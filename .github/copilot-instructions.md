@@ -8,7 +8,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
 - **Current Phase**: **Phase 1 – Visual-First** (visual-first, mock-data-driven UI development)
-- **Stack**: Next.js 16 (with Turbopack), React 19, TypeScript 5, Mantine 7, @tabler/icons-react, mantine-react-table
+- **Stack**: Next.js 16 (with Turbopack), React 19, TypeScript 6, Mantine 9, @tabler/icons-react, Storybook 11
 - **Key Architecture**: Server-first data flow + schema-driven property renderers
 - **Location**: All code in `nextapp/` folder; configuration files in root (`docs/`, `.github/`)
 
@@ -216,7 +216,7 @@ export async function getSpaceOverview(
 
 ### Mantine Only
 
-- **REQUIRED**: Use Mantine 7 components and theme tokens
+- **REQUIRED**: Use Mantine 9 components and theme tokens
 - **FORBIDDEN**: Tailwind, shadcn, Radix, raw CSS frameworks
 - Layout: `Grid`, `GridCol`, `Stack`, `Flex` (not div hacks)
 - Icons: `@tabler/icons-react` (not custom SVGs)

@@ -12,7 +12,7 @@ Storybook serves two purposes in NextLaBIS:
 
 ## Setup (Installed)
 
-Storybook 10 is installed in `nextapp/` with the `@storybook/nextjs-vite` framework (Vite builder, Next.js shims for `next/link`, `next/image`, routing).
+Storybook 11 is installed in `nextapp/` with the `@storybook/nextjs-vite` framework (Vite builder, Next.js shims for `next/link`, `next/image`, routing).
 
 | File | Purpose |
 | ---- | ------- |

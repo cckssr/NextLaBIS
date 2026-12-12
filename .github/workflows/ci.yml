@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: ./nextapp/package-lock.json
 
@@ -55,8 +55,7 @@ jobs:
           retention-days: 1
 
   storybook:
-    # Pinned: Playwright 1.59 does not support Ubuntu 26.04 (ubuntu-latest) yet
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     defaults:
       run:
@@ -69,7 +68,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: ./nextapp/package-lock.json
 

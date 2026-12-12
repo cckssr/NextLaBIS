@@ -6,11 +6,11 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 - **Next.js 16** - Next.js App Router for file-based routing, server components, and hybrid static & dynamic rendering.
 - **React 19** – Core UI library powering reusable components and client interactions.
-- **TypeScript 5** – Adds static typing and better tooling for a growing contributor base.
+- **TypeScript 6** – Adds static typing and better tooling for a growing contributor base. (TypeScript 7 waits for `typescript-eslint` support.)
 
-## UI and Stylin
+## UI and Styling
 
-- **Mantine 7** – Component library with accessible defaults, theming support, and rapid prototyping capabilities.
+- **Mantine 9** – Component library with accessible defaults, theming support, and rapid prototyping capabilities.
 - **@tabler/icons-react** – Icon set used across layout and masterdata components.
 - **CSS Modules & Global CSS** – Scoped styles for components and shared global tokens defined in `src/app/globals.css`.
 
@@ -21,21 +21,19 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 ## Tooling
 
-- **ESLint 9** – Linting configuration derived from `eslint-config-next` with plans for custom rules to enforce project standards.
+- **ESLint 10** – Flat config with `@next/eslint-plugin-next`, `typescript-eslint` and `eslint-plugin-storybook`.
 - **TypeScript ESLint** – Ensures consistent typing practices and prevents common pitfalls.
 - **npm** – Package manager used for scripts and dependency management.
 
-## Testing (Roadmap)
+## Testing
 
-Testing infrastructure will expand with the application:
-
-- **Jest / Vitest** – Unit testing frameworks under evaluation.
-- **React Testing Library** – Encouraged for component-level tests that mirror user interactions.
-- **Playwright** – Considered for end-to-end regression coverage when core workflows are available.
+- **Storybook 11** – Component workbench and living documentation; every component has stories (enforced by `check-stories`).
+- **Vitest 5 browser mode + Playwright** – Renders every story in headless Chromium (`npm run test-storybook`).
+- **React Testing Library** – Planned for logic-heavy components that stories do not cover.
 
 ## Infrastructure (Roadmap)
 
 - **Vercel or Static Hosting** – For previews and production deployments.
-- **GitHub Actions** – Planned for automated linting, testing, and preview builds on pull requests.
+- **GitHub Actions** – CI on Node 26 LTS (naming, stories, lint, typecheck, build, story tests) and a weekly milestone progress report.
 
 Refer back to this document as the stack evolves. Major changes should be proposed in an issue before implementation.
