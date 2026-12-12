@@ -55,7 +55,8 @@ jobs:
           retention-days: 1
 
   storybook:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.59 does not support Ubuntu 26.04 (ubuntu-latest) yet
+    runs-on: ubuntu-24.04
 
     defaults:
       run:
