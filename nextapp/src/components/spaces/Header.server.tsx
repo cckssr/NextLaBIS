@@ -1,4 +1,3 @@
-"use server";
 import { Button, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { IconPlus, IconSettings } from "@tabler/icons-react";
 
@@ -24,7 +23,7 @@ interface HeaderProps {
  * Server/Client:
  * - Server Component (static data)
  */
-export async function Header({ spaceName, spaceDescription }: HeaderProps) {
+export function Header({ spaceName, spaceDescription }: HeaderProps) {
   return (
     <Stack justify="flex-start" align="flex-start">
       <Group w="100%" align="center">
