@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint --config eslint.config.mjs .",
     "check-naming": "node scripts/check-naming.js",
+    "check-stories": "node scripts/check-stories.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.storybook.json",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

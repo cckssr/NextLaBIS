@@ -27,6 +27,7 @@ npm run dev          # Dev server (Turbopack)
 npm run build        # Production build
 npm run lint         # ESLint
 npm run check-naming # Enforce file naming conventions (also runs in CI)
+npm run check-stories # Every component has a story (also runs in CI)
 npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.storybook.json)
 
 npm run storybook        # Storybook dev server on :6006
@@ -34,7 +35,7 @@ npm run build-storybook  # Static Storybook build
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 ```
 
-The only automated tests are the Storybook story tests (first run needs `npx playwright install chromium-headless-shell`, or set `PLAYWRIGHT_BROWSER_CHANNEL=chrome` to use the installed Google Chrome). CI runs `check-naming → lint → typecheck → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
+The only automated tests are the Storybook story tests (first run needs `npx playwright install chromium-headless-shell`, or set `PLAYWRIGHT_BROWSER_CHANNEL=chrome` to use the installed Google Chrome). CI runs `check-naming → check-stories → lint → typecheck → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
 
 ## Architecture
 
@@ -79,9 +80,23 @@ export default async function Page({ params }: PageProps) {
 }
 ```
 
-### Storybook
+### Storybook (required, enforced by CI)
 
-Every presentational component gets a co-located `<Component>.stories.tsx` (CSF3, `satisfies Meta<typeof X>`). Import types from `@storybook/nextjs-vite`, never `@storybook/react`. Set `title` to `<Folder>/<Component>` (e.g. `Dashboard/SpaceCard`, `Shared/RightsPill`), put shared defaults in `meta.args`, and add one story per meaningful state (roles, empty, long text, overflow). The global decorator in `.storybook/preview.ts` already wraps stories in `MantineProvider` with the app theme and a light/dark toolbar toggle. Only synchronous components can be stories; keep async data loading in pages and `get<Entity>Overview` functions.
+Storybook is the primary place to build and review UI in Phase 1: build the component in Storybook first, then wire it into the page.
+
+- **Every component in `src/components/` needs a co-located `<Name>.stories.tsx`** (e.g. `SpaceCard.server.tsx` → `SpaceCard.stories.tsx`). `npm run check-stories` fails CI otherwise.
+- `scripts/stories-baseline.json` lists legacy components without stories. Only ever remove entries (when you add the story); never add new ones.
+- When you change a component's props or states, update its stories in the same PR.
+- CSF3 with `satisfies Meta<typeof X>`; import types from `@storybook/nextjs-vite`, never `@storybook/react`.
+- `title` is `<Folder>/<Component>` (e.g. `Dashboard/SpaceCard`, `Shared/RightsPill`); shared defaults go in `meta.args`.
+- One story per meaningful state: default, each role/variant, empty, long text, overflow, error. A story that reproduces a bug is named after it and references the issue.
+- Story data comes from `src/lib/mocks/` where possible, so Storybook and the app show the same data.
+- `.storybook/preview.ts` already wraps stories in `MantineProvider` with the app theme and a light/dark toggle.
+- Only synchronous components can be stories. Async server components load data and pass it to a synchronous presentational component; the story targets that component.
+
+### Definition of Done (Phase 1 feature)
+
+A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. API work for the same feature is tracked as a separate Phase 2 issue.
 
 ## Naming conventions (enforced by CI)
 

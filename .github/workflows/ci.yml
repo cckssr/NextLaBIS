@@ -34,6 +34,9 @@ jobs:
       - name: Check file naming conventions
         run: npm run check-naming
 
+      - name: Check every component has a story
+        run: npm run check-stories
+
       - name: Run linter
         run: npm run lint
 

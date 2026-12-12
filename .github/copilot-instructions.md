@@ -239,6 +239,12 @@ import styles from "./MyComponent.module.css";
 
 ---
 
+## Storybook (Required)
+
+- Every component in `src/components/` needs a co-located `<Name>.stories.tsx`; `npm run check-stories` fails CI otherwise. Legacy exceptions live in `nextapp/scripts/stories-baseline.json` (only remove entries, never add).
+- Cover every meaningful state (default, variants, empty, long text, overflow, error); import from `@storybook/nextjs-vite`.
+- Full rules and the Phase 1 Definition of Done: `CLAUDE.md` → "Storybook" and "Definition of Done".
+
 ## Naming & File Conventions
 
 | Item              | Convention                                           | Examples                                         |
