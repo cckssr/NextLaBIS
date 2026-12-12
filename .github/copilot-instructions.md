@@ -1,6 +1,6 @@
 # Copilot Instructions – NextLaBIS
 
-NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with Next.js App Router, React Server Components, and Mantine 7. This document guides AI agents in being immediately productive.
+NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with Next.js App Router, React Server Components, and Mantine 9. This document guides AI agents in being immediately productive.
 
 ---
 
@@ -311,22 +311,26 @@ export default function DashboardPage() {
 ### Client Component for User Interaction
 
 ```tsx
-// src/components/spaces/ProjectsTable.client.tsx
+// src/components/spaces/ProjectsTable.client.tsx (simplified)
 "use client";
-import { MantineReactTable, type MRT_ColumnDef } from "mantine-react-table";
-import { Project } from "@/types/openbis";
+import { SortableTable } from "../shared/SortableTable/Table.client";
+import { SpaceOverview } from "@/lib/spaces/model";
 
-interface ProjectsTableProps {
-  projects: Project[];
+export interface ProjectsTableProps {
+  projects: SpaceOverview["projects"];
 }
 
 export function ProjectsTable({ projects }: ProjectsTableProps) {
-  const columns: MRT_ColumnDef<Project>[] = [
-    { accessorKey: "code", header: "Code" },
-    { accessorKey: "description", header: "Description" },
-  ];
-
-  return <MantineReactTable columns={columns} data={projects} />;
+  return (
+    <SortableTable
+      data={projects}
+      columns={[
+        { key: "code", label: "Code", sortable: true },
+        { key: "description", label: "Description" },
+      ]}
+      rowKey="code"
+    />
+  );
 }
 ```
 
