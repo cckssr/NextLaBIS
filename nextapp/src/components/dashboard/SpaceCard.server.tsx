@@ -7,6 +7,7 @@ import {
   Flex,
   Grid,
   GridCol,
+  Pill,
 } from "@mantine/core";
 import {
   IconClock,
@@ -20,6 +21,9 @@ import RightsPill from "../shared/RightsPill/RightsPill";
 import Link from "next/link";
 
 import { formatRelativeTime } from "@/lib/utils/datetimeFunctions";
+
+/** Number of tags shown in the card header before collapsing the rest into a "+N" pill. */
+export const MAX_VISIBLE_TAGS = 3;
 
 /**
  * Props for SpaceCard component.
@@ -51,6 +55,8 @@ export function SpaceCard({
   const formattedCode =
     code.charAt(0).toUpperCase() + code.slice(1).toLowerCase(); // TODO:: Replace with proper formatting logic
   const gridSpan = { md: "content" as const, sm: 6, xs: 12 };
+  const visibleTags = tags.slice(0, MAX_VISIBLE_TAGS);
+  const hiddenTags = tags.slice(MAX_VISIBLE_TAGS);
   return (
     <Link
       href={`/space/${encodeURIComponent(code)}`}
@@ -58,15 +64,30 @@ export function SpaceCard({
     >
       <Card withBorder={true} p="lg" shadow="md" radius="lg">
         {/* TODO: Add hover effect with SSR still enabled */}
-        <Flex gap="sm" pr="md" wrap="nowrap" style={{ overflow: "hidden" }}>
+        <Flex
+          gap="sm"
+          pr="md"
+          wrap="nowrap"
+          align="center"
+          style={{ overflow: "hidden" }}
+        >
           <Title order={4} mr="lg">
             {formattedCode}
           </Title>
           <RightsPill role={spaceRights} />
-          {/* FIXME: too many tags break layout / overflow */}
-          {tags.map((tag, i) => (
+          {visibleTags.map((tag, i) => (
             <TagPill key={i} label={tag} />
           ))}
+          {hiddenTags.length > 0 && (
+            <Tooltip label={hiddenTags.join(", ")} multiline maw={300}>
+              <Pill
+                style={{ flexShrink: 0 }}
+                aria-label={`${hiddenTags.length} more tags: ${hiddenTags.join(", ")}`}
+              >
+                +{hiddenTags.length}
+              </Pill>
+            </Tooltip>
+          )}
         </Flex>
         <Text c="dimmed" lineClamp={2}>
           {description}
