@@ -29,7 +29,10 @@ function bar(done, total, width = 20) {
   return `\`${"█".repeat(filled)}${"░".repeat(width - filled)}\` ${Math.round(ratio * 100)}%`;
 }
 
-const milestones = ghList(`repos/${REPO}/milestones?state=all&sort=due_on&direction=asc`);
+// Titles start with "Phase N", so sorting by title gives phase order.
+const milestones = ghList(`repos/${REPO}/milestones?state=all`).sort((a, b) =>
+  a.title.localeCompare(b.title, undefined, { numeric: true }),
+);
 const epics = ghList(`repos/${REPO}/issues?state=all&labels=type:epic`).filter((i) => !i.pull_request);
 const closed = ghList(
   `search/issues?q=${encodeURIComponent(`repo:${REPO} is:issue is:closed closed:>=${isoDate(since)}`)}`,
