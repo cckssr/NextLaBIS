@@ -86,6 +86,7 @@ All labels follow a `namespace:value` pattern. **Every issue must have one label
 | ------------------ | ---------------- | ----------------------------- |
 | `good first issue` | `#7057FF` purple | Suitable for new contributors |
 | `help wanted`      | `#008672` teal   | Extra attention needed        |
+| `type:report`      | `#1D76DB` blue   | Automated progress report issue |
 
 ---
 
@@ -128,10 +129,29 @@ Create one GitHub Project (Projects v2) for the repository. Recommended configur
 
 ### Milestones
 
-Use GitHub Milestones to group issues by phase completion target:
+One milestone per phase. Epics carry the milestone; their sub-issues (features, tasks) inherit it automatically (see [Progress Reporting](#progress-reporting)), so the milestone bar shows finished features, not just finished epics.
 
-| Milestone                 | Goal                                                   |
-| ------------------------- | ------------------------------------------------------ |
+| Milestone                     | Goal                                                         |
+| ----------------------------- | ------------------------------------------------------------ |
+| `Phase 1 (Visual-First)`      | All core UI views with mock data, every component in Storybook |
+| `Phase 2 (API Integration)`   | openBIS JSON-RPC API, authentication, real data              |
+| `Phase 3 (Advanced Features)` | Advanced ELN / LIMS features                                 |
+
+To deliberately move a single feature to another phase, set its milestone by hand: the sync never overwrites an existing milestone.
+
+### Progress Reporting
+
+Progress is reported automatically from the issue tree, so it stays consistent without manual bookkeeping.
+
+- **Workflow**: `.github/workflows/progress-report.yml` runs every Monday 06:00 UTC (and on demand via *Actions → Progress report → Run workflow*).
+- **Step 1, milestone sync**: `.github/scripts/sync-milestones.mjs` gives every sub-issue without a milestone the milestone of its epic.
+- **Step 2, report**: `.github/scripts/progress-report.mjs` lists each milestone's progress and due date, per-epic progress from sub-issues, issues closed and PRs merged in the window, and issues labeled `status:in-progress` / `status:ready`.
+- **Output**: the pinned issue *Milestone progress report* (label `type:report`) always shows the latest report in its body; each run also adds the report as a comment, which forms the progress history.
+- **Locally**: `node .github/scripts/sync-milestones.mjs --dry-run` and `node .github/scripts/progress-report.mjs --days 14` (requires `gh auth login`).
+
+Accurate reports depend on three habits: close feature issues through PRs (`Closes #N`), create new features as **sub-issues** of their epic, and keep `status:in-progress` / `status:ready` labels current.
+
+------------------------- | ------------------------------------------------------ |
 | `v0.1 – Phase 1 Complete` | All foundation UI views with mock data; Storybook docs |
 | `v0.2 – Phase 2 Core`     | Spaces, Collections, Objects, Datasets with real API   |
 | `v0.3 – Phase 2 Complete` | Auth, Users, Search, Grids fully integrated            |
@@ -174,10 +194,9 @@ Use GitHub Milestones to group issues by phase completion target:
 
 ### 5. Closing Out
 
-1. Merge PR → task closes automatically via "Closes #N".
-2. Update parent feature's checklist (tick off the completed task).
-3. When all feature tasks are done, close the feature issue and tick it off in the epic.
-4. When all features in an epic are done, close the epic.
+1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`).
+2. The parent epic's sub-issue progress and the milestone bar update automatically; no checklists to tick.
+3. When all sub-issues of an epic are closed, close the epic.
 
 ---
 

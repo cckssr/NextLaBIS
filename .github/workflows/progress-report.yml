@@ -1,0 +1,66 @@
+name: Progress report
+
+# Weekly milestone progress report. Keeps one pinned tracking issue whose body
+# is always the latest report; every run also adds the report as a comment,
+# so the comment history documents progress over time.
+#
+# Note: scheduled and manually dispatched workflows run from the default
+# branch, so this starts working once it is merged into that branch.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Reporting window in days"
+        required: false
+        default: "7"
+
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+
+concurrency:
+  group: progress-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TRACKING_TITLE: "Milestone progress report"
+      TRACKING_LABEL: "type:report"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Inherit epic milestones on sub-issues
+        run: node .github/scripts/sync-milestones.mjs
+
+      - name: Generate report
+        run: node .github/scripts/progress-report.mjs --days "${{ inputs.days || '7' }}" --out report.md
+
+      - name: Publish to tracking issue
+        run: |
+          gh label create "$TRACKING_LABEL" --color 1D76DB \
+            --description "Automated progress reporting" 2>/dev/null || true
+          number=$(gh issue list --state open --label "$TRACKING_LABEL" \
+            --search "\"$TRACKING_TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -z "$number" ]; then
+            url=$(gh issue create --title "$TRACKING_TITLE" --label "$TRACKING_LABEL" --body-file report.md)
+            number="${url##*/}"
+            gh issue pin "$number" || true
+          else
+            gh issue edit "$number" --body-file report.md
+          fi
+          gh issue comment "$number" --body-file report.md
+          echo "Report published to issue #$number" >> "$GITHUB_STEP_SUMMARY"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
