@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: ./nextapp/package-lock.json
 
@@ -37,8 +37,8 @@ jobs:
       - name: Run linter
         run: npm run lint
 
-      - name: Check TypeScript
-        run: npx tsc --noEmit
+      - name: Check TypeScript (app + stories)
+        run: npm run typecheck
 
       - name: Build Next.js
         run: npm run build
@@ -50,3 +50,33 @@ jobs:
           name: nextjs-build
           path: ./nextapp/.next
           retention-days: 1
+
+  storybook:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./nextapp
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run story tests
+        run: npm run test-storybook
+
+      - name: Build Storybook
+        run: npm run build-storybook

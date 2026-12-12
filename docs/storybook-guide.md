@@ -10,90 +10,38 @@ Storybook serves two purposes in NextLaBIS:
 
 ---
 
-## Setup (When Ready)
+## Setup (Installed)
 
-### Step 1: Initialize Storybook in `nextapp/`
+Storybook 10 is installed in `nextapp/` with the `@storybook/nextjs-vite` framework (Vite builder, Next.js shims for `next/link`, `next/image`, routing).
 
-```bash
-cd nextapp
-npx storybook@latest init
-```
+| File | Purpose |
+| ---- | ------- |
+| `.storybook/main.ts` | Story globs (`src/**/*.stories.tsx`, `src/**/*.mdx`) and addons: docs, a11y, themes, vitest, chromatic |
+| `.storybook/preview.ts` | Global `MantineProvider` decorator with the app theme, light/dark toolbar toggle, a11y settings |
+| `.storybook/env.d.ts` | Vite ambient types (CSS modules, assets) for the Storybook typecheck |
+| `tsconfig.storybook.json` | Typechecks `.storybook/` and all `*.stories.tsx` (the app `tsconfig.json` excludes stories) |
+| `vitest.config.ts` | Runs every story as a smoke test in headless Chromium via `@storybook/addon-vitest` |
 
-Choose:
-
-- **React** (framework)
-- **Vite** (builder, matches Next.js Turbopack philosophy)
-
-### Step 2: Install Mantine Theme Addon
+### Commands (run in `nextapp/`)
 
 ```bash
-npm install --save-dev @storybook/addon-themes
+npm run storybook        # Dev server on http://localhost:6006
+npm run build-storybook  # Static build into storybook-static/
+npm run test-storybook   # Render all stories in headless Chromium
+npm run typecheck        # App + stories typecheck
 ```
 
-### Step 3: Configure Storybook (`.storybook/main.ts`)
-
-```typescript
-import type { StorybookConfig } from "@storybook/react-vite";
-
-const config: StorybookConfig = {
-  stories: ["../src/**/*.stories.tsx"],
-  addons: [
-    "@storybook/addon-themes",
-    "@storybook/addon-essentials", // already included
-  ],
-  framework: {
-    name: "@storybook/react-vite",
-    options: {},
-  },
-  docs: {
-    autodocs: "tag",
-  },
-};
-
-export default config;
-```
-
-### Step 4: Configure Mantine Theme (`.storybook/preview.tsx`)
-
-```typescript
-import type { Preview } from "@storybook/react";
-import { MantineProvider } from "@mantine/core";
-import { theme } from "../src/app/styles/theme";
-import "@mantine/core/styles.css";
-
-const preview: Preview = {
-  decorators: [
-    (Story) => (
-      <MantineProvider theme={theme}>
-        <Story />
-      </MantineProvider>
-    ),
-  ],
-  parameters: {
-    layout: "padded",
-  },
-};
-
-export default preview;
-```
-
-### Step 5: Add npm Scripts (`nextapp/package.json`)
-
-```json
-{
-  "scripts": {
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
-  }
-}
-```
-
-### Step 6: Run Storybook
+The first `test-storybook` run needs the Playwright browser: `npx playwright install chromium-headless-shell`. If that install is not possible, use the locally installed Google Chrome instead:
 
 ```bash
-npm run storybook
-# Opens http://localhost:6006
+PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook
 ```
+ CI runs `test-storybook` and `build-storybook` in a dedicated job.
+
+### Limitations
+
+- Only synchronous components can be rendered. Async Server Components (e.g. `ActivitiesOverviewCard`) need their data passed as props, or a sync presentational child component that gets the story.
+- Import `Meta`/`StoryObj` from `@storybook/nextjs-vite` and test helpers from `storybook/test`. ESLint (`storybook/no-renderer-packages`) rejects `@storybook/react`.
 
 ---
 
@@ -105,7 +53,7 @@ Create one `.stories.tsx` file per component (or per folder for shared component
 
 ```typescript
 // src/components/masterdata/boolean.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { BooleanForm } from "./boolean";
 
 const meta: Meta<typeof BooleanForm> = {
@@ -157,9 +105,9 @@ export const LongDescription: Story = {
 
 ```typescript
 // src/components/dashboard/SpacesOverviewCard.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { SpacesOverviewCard } from "./SpacesOverviewCard.server";
-import { MOCK_SPACES } from "@/app/dashboard/mock/spaces";
+import { spaceOverviewMock as MOCK_SPACES } from "@/lib/mocks/mockSpace";
 
 const meta: Meta<typeof SpacesOverviewCard> = {
   component: SpacesOverviewCard,
@@ -211,7 +159,7 @@ export const ReadOnlyUser: Story = {
 
 ```typescript
 // src/components/shared/RightsPill/RightsPill.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { RightsPill } from "./RightsPill";
 
 const meta: Meta<typeof RightsPill> = {
@@ -284,7 +232,7 @@ For every component, create stories for:
 ### 2. **Reuse Mock Data**
 
 ```typescript
-import { MOCK_SPACES } from "@/app/dashboard/mock/spaces";
+import { spaceOverviewMock as MOCK_SPACES } from "@/lib/mocks/mockSpace";
 
 export const Default: Story = {
   args: { spaces: MOCK_SPACES },
@@ -298,7 +246,7 @@ This keeps mock data DRY and ensures consistency between Storybook and your app.
 Use `play()` function for interactive testing:
 
 ```typescript
-import { userEvent, within } from "@storybook/test";
+import { userEvent, within } from "storybook/test";
 
 export const InteractiveCheckbox: Story = {
   args: { ...Default.args },
@@ -364,7 +312,7 @@ export const TabletView: Story = {
 
 ## Integration with Development Workflow
 
-### Phase 0: Stories as You Build
+### Phase 1: Stories as You Build
 
 ```bash
 # Start Storybook alongside dev server
@@ -377,7 +325,7 @@ npm run dev
 - Test in browser → verify in Storybook
 - Iterate design → update story
 
-### Phase 1: Stories as Regression Tests
+### Phase 2: Stories as Regression Tests
 
 Use tools like **Chromatic** (cloud visual testing):
 
@@ -455,8 +403,8 @@ Delete story files when their components are removed.
 
 | Phase       | Storybook Usage                                     |
 | ----------- | --------------------------------------------------- |
-| **Phase 0** | Document components as you build (design reference) |
-| **Phase 1** | Add visual regression testing (Chromatic)           |
-| **Phase 2** | Integrate with design system documentation          |
+| **Phase 1** | Document components as you build (design reference) |
+| **Phase 2** | Add visual regression testing (Chromatic)           |
+| **Phase 3** | Integrate with design system documentation          |
 
 Storybook amplifies the visual-first development approach by making component states explicit and testable.
