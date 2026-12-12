@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how NextLaBIS uses a **visual-first, mock-data-driven approach** to reduce complexity and enable rapid iteration during Phase 0.
+This document describes how NextLaBIS uses a **visual-first, mock-data-driven approach** to reduce complexity and enable rapid iteration during Phase 1.
 
 ---
 
@@ -18,13 +18,13 @@ Traditional approaches separate concerns too early:
 - **Build UI first** with realistic mock data
 - **Keep components independent** of data source
 - **Define contracts (prop interfaces) early**
-- **Replace mock data in Phase 1** with zero component changes
+- **Replace mock data in Phase 2** with zero component changes
 
 ---
 
-## Workflow: Phase 0 → Phase 1
+## Workflow: Phase 1 → Phase 2
 
-### Phase 0: Visual-First Development
+### Phase 1: Visual-First Development
 
 **Goal**: Build reusable, testable components with mock data.
 
@@ -125,7 +125,7 @@ export default function DashboardPage() {
 
 ```typescript
 // src/components/dashboard/SpacesOverviewCard.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { SpacesOverviewCard } from "./SpacesOverviewCard.server";
 import { MOCK_SPACES } from "./mock/spaces";
 
@@ -152,14 +152,14 @@ export const SingleSpace: Story = {
 
 ---
 
-### Phase 1: Real API Integration
+### Phase 2: Real API Integration
 
 **No component changes needed.** Only the data source changes:
 
 #### Step 1: Create openBIS Client
 
 ```typescript
-// src/lib/openbis/server.ts (new file, Phase 1+)
+// src/lib/openbis/server.ts (new file, Phase 2+)
 import { ApiClient } from "@/lib/openbis/client";
 
 export async function fetchSpaces() {
@@ -182,7 +182,7 @@ export async function fetchSpaces() {
 #### Step 2: Update Page (Same Signature!)
 
 ```typescript
-// src/app/dashboard/page.tsx (Phase 1)
+// src/app/dashboard/page.tsx (Phase 2)
 import { SpacesOverviewCard } from "@/components/dashboard/SpacesOverviewCard.server";
 import { fetchSpaces } from "@/lib/openbis/server";
 
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
 
 ## Git & Commit Strategy
 
-### During Phase 0: Commit Frequently
+### During Phase 1: Commit Frequently
 
 Work in feature branches and commit often:
 
@@ -253,13 +253,13 @@ Before merging a component to main, ensure:
 
 ---
 
-## Handling Phase 1 Integration
+## Handling Phase 2 Integration
 
 ### Checklist When openBIS API Becomes Available
 
 - [ ] Implement `src/lib/openbis/server.ts` with fetch functions
 - [ ] Create mapper functions to transform API responses to component prop interfaces
-- [ ] Add error handling and loading states (optional, may add in Phase 1)
+- [ ] Add error handling and loading states (optional, may add in Phase 2)
 - [ ] Update all pages to call fetch functions instead of using mock data
 - [ ] Delete mock data files (or keep for tests)
 - [ ] Update Storybook to use real API data (optional)
@@ -285,7 +285,7 @@ Whether data comes from mock or API, the test is identical.
 
 ## Example: Dashboard → Object View
 
-### Phase 0: Build Object View with Mock Data
+### Phase 1: Build Object View with Mock Data
 
 ```shell
 [feature/object-view]
@@ -303,10 +303,10 @@ Whether data comes from mock or API, the test is identical.
   └── ... etc (all accept FormProps interface)
 ```
 
-### Phase 1: Swap Mock Data for Real API
+### Phase 2: Swap Mock Data for Real API
 
 ```shell
-[phase1/object-view]
+[phase2/object-view]
   ├── Implement openBIS.getObject(permId) in lib/openbis/server.ts
   ├── Create mapper: API response → ObjectViewProps
   ├── Update src/app/objects/[permId]/page.tsx to call API
@@ -320,7 +320,7 @@ Whether data comes from mock or API, the test is identical.
 
 | Aspect               | What You Get                                                             |
 | -------------------- | ------------------------------------------------------------------------ |
-| **No waste**         | Components built in Phase 0 work in Phase 1 (prop interface is contract) |
+| **No waste**         | Components built in Phase 1 work in Phase 2 (prop interface is contract) |
 | **Fast feedback**    | Mock data = instant iteration, no API roundtrips                         |
 | **Clear transition** | Data source change is isolated to pages & lib/, not components           |
 | **Testability**      | Same prop interface used in tests, mock data, and real API               |

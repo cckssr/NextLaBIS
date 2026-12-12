@@ -10,7 +10,7 @@ labels: ["type:epic", "status:backlog"]
      Reference: docs/NEW_UI_FEATURE_CHECKLIST.md §[section number] -->
 
 **Checklist section:** <!-- e.g., §1 Authentication & Session Management -->
-**Phase target:** <!-- phase:0-foundations | phase:1-api | phase:2-eln -->
+**Phase target:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->
 **Domain:** <!-- domain:auth | domain:entities | domain:navigation | ... -->
 
 ## Goal

@@ -29,7 +29,7 @@ function keyOf(list: Crumb[]): string {
 
 /**
  * Parse pathname and build breadcrumb trail.
- * Phase 0: Uses codes as labels. Phase 1: Replace with openBIS API calls.
+ * Phase 1: Uses codes as labels. Phase 2: Replace with openBIS API calls.
  */
 function buildBreadcrumbs(pathname: string): Crumb[] | null {
   const parts = pathname.split("?")[0].split("#")[0].split("/").filter(Boolean);

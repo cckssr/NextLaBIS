@@ -9,7 +9,7 @@ labels: ["type:task", "status:backlog"]
 <!-- One sentence: what exactly needs to be done? -->
 
 **Parent:** #<!-- feature or epic issue number -->
-**Phase:** <!-- phase:0-foundations | phase:1-api | phase:2-eln -->
+**Phase:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->
 **Domain:** <!-- domain:auth | domain:entities | domain:navigation | ... -->
 
 ## Context

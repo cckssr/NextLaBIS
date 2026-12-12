@@ -10,7 +10,7 @@ labels: ["type:bug", "status:backlog"]
 
 **Domain:** <!-- domain:auth | domain:entities | domain:navigation | ... -->
 **Priority:** <!-- priority:critical | priority:high | priority:medium | priority:low -->
-**Phase found in:** <!-- phase:0-foundations | phase:1-api | phase:2-eln -->
+**Phase found in:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->
 
 ## Steps to Reproduce
 
@@ -31,7 +31,7 @@ labels: ["type:bug", "status:backlog"]
 - Browser:
 - OS:
 - Branch/Commit:
-- openBIS version (if Phase 1+):
+- openBIS version (if Phase 2+):
 
 ## Impact
 

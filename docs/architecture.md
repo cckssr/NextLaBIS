@@ -7,7 +7,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 ## Project Context
 
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
-- **Current Phase**: **Phase 0 – Foundations** (dashboard and object views with mock data; visual-first development approach)
+- **Current Phase**: **Phase 1 – Visual-First** (dashboard and object views with mock data; visual-first development approach)
 - **Stack**: Next.js 16, React 19, TypeScript 5, Mantine 7, @tabler/icons-react
 - **Key Architecture**: Server-first data flow + schema-driven property renderers
 - **Location**: All code lives in `nextapp/` folder
@@ -16,14 +16,14 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 ## Development Approach: Visual-First with Mock Data
 
-**Current Strategy** (Phase 0):
+**Current Strategy** (Phase 1):
 
 - Build dashboard and object views with **mock data first** for direct visual iteration
 - Components developed independently of openBIS API integration
 - Clear separation: mock data implementation → real API integration path
 - All components designed to accept data via props (server-side injection ready)
 
-**Transition Path** (Phase 1):
+**Transition Path** (Phase 2):
 
 - Replace mock data with `/app/api/*` endpoints
 - Implement openBIS client in `src/lib/openbis/` (does not yet exist)
@@ -43,12 +43,12 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 ### Data Flow
 
-- Fetch data on the **server** (currently mock, Phase 1: openBIS API)
+- Fetch data on the **server** (currently mock, Phase 2: openBIS API)
 - Pass data to Client Components via **props only**
 - Do not duplicate openBIS logic in UI code
 - Do not use raw openBIS DTOs in components; transform server-side
 
-### openBIS Access (Phase 1+)
+### openBIS Access (Phase 2+)
 
 - openBIS will be **server-only**
 - **NEVER** call openBIS from the browser
@@ -62,14 +62,14 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 | Folder                       | Purpose                       | Rules                                                                       | Examples                                                |
 | ---------------------------- | ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `src/app/`                   | Routes, pages, layouts        | Server Components by default. No business logic.                            | `dashboard/page.tsx`, `layout.tsx`                      |
-| `src/app/api/`               | API endpoints (Phase 1+)      | Currently empty. Will interface with openBIS.                               | `/api/spaces/[id]` (future)                             |
+| `src/app/api/`               | API endpoints (Phase 2+)      | Currently empty. Will interface with openBIS.                               | `/api/spaces/[id]` (future)                             |
 | `src/components/dashboard/`  | Dashboard-specific UI         | Server Components with `.server.tsx` suffix. Cards, summaries, overviews.   | `Header.server.tsx`, `SearchCard.server.tsx`            |
 | `src/components/masterdata/` | Property-type renderers       | Schema-driven. One component per openBIS property kind. No openBIS imports. | `boolean.tsx`, `varchar.tsx`, `integer.tsx`, `real.tsx` |
 | `src/components/shared/`     | Reusable UI primitives        | Used across multiple features (dashboard, object views, etc.).              | `RightsPill/`, `TagPill/`                               |
 | `src/components/shell/`      | App shell & navigation        | Client Components (`.client.tsx`). Layout wrapper, sidebar, topnav.         | `AppShellRoot.client.tsx`, `TopNav.client.tsx`          |
 | `src/lib/model/`             | Domain models & types         | Entity definitions, type schemas. No openBIS API yet.                       | `OpenBISModel.ts`                                       |
 | `src/types/`                 | Shared TypeScript types       | Global type definitions (roles, enums, interfaces).                         | `openbis.ts`                                            |
-| `src/lib/`                   | Utilities & future API client | Reserved for: openBIS client (Phase 1+), shared hooks, utilities.           | (Phase 1+)                                              |
+| `src/lib/`                   | Utilities & future API client | Reserved for: openBIS client (Phase 2+), shared hooks, utilities.           | (Phase 2+)                                              |
 
 ---
 
@@ -195,9 +195,9 @@ import styles from "./Component.module.css";
 
 ## Mock Data Strategy & API Integration Path
 
-### Phase 0: Mock Data Development
+### Phase 1: Mock Data Development
 
-- All data flows through props (no changes needed for Phase 1)
+- All data flows through props (no changes needed for Phase 2)
 - Mock data stored alongside page components or in `src/lib/mock/` (future)
 - Use realistic data structures that match openBIS entities
 - Document mock data assumptions in comments
@@ -219,12 +219,12 @@ export default function DashboardPage() {
 }
 ```
 
-### Phase 1: Real API Integration
+### Phase 2: Real API Integration
 
 **No component changes required.** Only data source changes:
 
 ```tsx
-// src/app/dashboard/page.tsx (Phase 1)
+// src/app/dashboard/page.tsx (Phase 2)
 import { fetchSpaces } from "@/lib/openbis/server";
 
 export default async function DashboardPage() {
@@ -273,7 +273,7 @@ One `.stories.tsx` file per component (or per folder):
 
 ```tsx
 // src/components/masterdata/boolean.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { BooleanForm } from "./boolean";
 
 const meta: Meta<typeof BooleanForm> = {
@@ -316,11 +316,11 @@ export const WithError: Story = {
 
 ---
 
-## What NOT to Do (Phase 0)
+## What NOT to Do (Phase 1)
 
 - ❌ Import `lib/openbis/*` (doesn't exist yet)
-- ❌ Create `/app/api/*` route handlers (Phase 1)
-- ❌ Add state management beyond `useState` (Zustand/Context in Phase 1)
+- ❌ Create `/app/api/*` route handlers (Phase 2)
+- ❌ Add state management beyond `useState` (Zustand/Context in Phase 2)
 - ❌ Call `fetch()` from Client Components to external APIs
 - ❌ Use raw openBIS DTOs; transform server-side
 - ❌ Introduce new UI libraries (Tailwind, shadcn, Radix)
@@ -344,20 +344,20 @@ To reduce git history noise and clarify your visual-first workflow:
 
 ### Issue/Epic Structure (adapted to visual-first)
 
-Instead of "Phase 0 → Phase 1":
+Instead of "Phase 1 → Phase 2":
 
 ```shell
 Epic: Dashboard View
 ├── [x] Mock data structure
 ├── [x] UI scaffolding with mock
-├── [ ] API integration point (Phase 1)
-└── [ ] Real openBIS data (Phase 1)
+├── [ ] API integration point (Phase 2)
+└── [ ] Real openBIS data (Phase 2)
 
 Epic: Object View
 ├── [ ] Mock data structure
 ├── [ ] UI scaffolding with mock
-├── [ ] API integration point (Phase 1)
-└── [ ] Real openBIS data (Phase 1)
+├── [ ] API integration point (Phase 2)
+└── [ ] Real openBIS data (Phase 2)
 ```
 
 ### Commit Message Strategy
@@ -367,8 +367,8 @@ Epic: Object View
 [feature/dashboard] Fix responsive layout on mobile
 [refactor/shared] Extract TagPill to shared components
 
-// When ready for Phase 1:
-[phase1/dashboard] Integrate real spaces API
+// When ready for Phase 2:
+[phase2/dashboard] Integrate real spaces API
 ```
 
 This way, your commits reflect both the feature AND the development stage.
@@ -381,6 +381,6 @@ This way, your commits reflect both the feature AND the development stage.
 - **Schema-driven** property renderers
 - **Strict naming** enforced by CI
 - **Visual-first** with mock data (reusable components)
-- **Clear Phase 0 → Phase 1** integration path
+- **Clear Phase 1 → Phase 2** integration path
 - **Storybook** for documentation & regression testing
 - **Components are contracts** (define prop interfaces early)

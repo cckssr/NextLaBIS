@@ -15,7 +15,7 @@ Epic  (type:epic)
 | Level       | Definition                                                                                                                                            | Example                                        |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | **Epic**    | A major initiative mapping to one section of the [feature checklist](NEW_UI_FEATURE_CHECKLIST.md). Spans multiple features; may span multiple phases. | §1 Authentication & Session Management         |
-| **Feature** | A single user-facing capability within an epic. Has clear Phase 0 (UI) and Phase 1 (API) task lists.                                                  | Personal Access Token (PAT) management         |
+| **Feature** | A single user-facing capability within an epic. Has clear Phase 1 (UI) and Phase 2 (API) task lists.                                                  | Personal Access Token (PAT) management         |
 | **Task**    | A focused implementation step: one component, one API call, one refactor. Assigned to a single contributor.                                           | Build `PATListTable.client.tsx` with mock data |
 | **Bug**     | A defect or regression. Linked to the domain and phase where it was found.                                                                            | PAT creation form crashes on empty input       |
 
@@ -99,7 +99,7 @@ Create one GitHub Project (Projects v2) for the repository. Recommended configur
 
 | Field          | Type          | Options                                                                                                                          |
 | -------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `Phase`        | Single select | Phase 0 · Phase 1 · Phase 2 · Backlog                                                                                            |
+| `Phase`        | Single select | Phase 1 · Phase 2 · Phase 3 · Backlog                                                                                            |
 | `Priority`     | Single select | Critical · High · Medium · Low                                                                                                   |
 | `Domain`       | Single select | Auth · Navigation · Entities · Files · Properties · Types · Users · Search · Grids · Import/Export · ELN · Admin · Shell · Infra |
 | `Sprint`       | Iteration     | 2-week iterations starting from project kick-off                                                                                 |
@@ -132,10 +132,10 @@ Use GitHub Milestones to group issues by phase completion target:
 
 | Milestone                 | Goal                                                   |
 | ------------------------- | ------------------------------------------------------ |
-| `v0.1 – Phase 0 Complete` | All foundation UI views with mock data; Storybook docs |
-| `v0.2 – Phase 1 Core`     | Spaces, Collections, Objects, Datasets with real API   |
-| `v0.3 – Phase 1 Complete` | Auth, Users, Search, Grids fully integrated            |
-| `v1.0 – Phase 2`          | Advanced ELN, File management, Import/Export           |
+| `v0.1 – Phase 1 Complete` | All foundation UI views with mock data; Storybook docs |
+| `v0.2 – Phase 2 Core`     | Spaces, Collections, Objects, Datasets with real API   |
+| `v0.3 – Phase 2 Complete` | Auth, Users, Search, Grids fully integrated            |
+| `v1.0 – Phase 3`          | Advanced ELN, File management, Import/Export           |
 
 ---
 
@@ -152,7 +152,7 @@ Use GitHub Milestones to group issues by phase completion target:
 
 1. For each major item within the epic, create a **Feature** issue.
 2. Link to the parent epic with "Part of #N" in the body.
-3. Use the Feature template — fill in both Phase 0 and Phase 1 task lists.
+3. Use the Feature template — fill in both Phase 1 and Phase 2 task lists.
 4. Label: `type:feature`, matching phase/domain/priority labels.
 5. The epic's issue body should list child features as `- [ ] #N Feature name`.
 
@@ -198,9 +198,9 @@ Use GitHub Milestones to group issues by phase completion target:
 
 ---
 
-## Phase 0 Active Epics
+## Phase 1 Active Epics
 
-The following epics are in scope for Phase 0 (visual-first, mock data):
+The following epics are in scope for Phase 1 (visual-first, mock data):
 
 | #   | Epic                                                       | Checklist | Priority            |
 | --- | ---------------------------------------------------------- | --------- | ------------------- |

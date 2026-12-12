@@ -7,12 +7,12 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 ## Project Context & Phase
 
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
-- **Current Phase**: **Phase 0 – Foundations** (visual-first, mock-data-driven UI development)
+- **Current Phase**: **Phase 1 – Visual-First** (visual-first, mock-data-driven UI development)
 - **Stack**: Next.js 16 (with Turbopack), React 19, TypeScript 5, Mantine 7, @tabler/icons-react, mantine-react-table
 - **Key Architecture**: Server-first data flow + schema-driven property renderers
 - **Location**: All code in `nextapp/` folder; configuration files in root (`docs/`, `.github/`)
 
-**Phase 0 Constraints** – Do NOT implement these (Phase 1+):
+**Phase 1 Constraints** – Do NOT implement these (Phase 2+):
 
 - ❌ openBIS API client (`lib/openbis/` — reserved but empty)
 - ❌ Authentication or session management
@@ -45,11 +45,11 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 ```
 Server Component (app/ or components/)
-  ↓ fetches data (Phase 1: from openBIS)
+  ↓ fetches data (Phase 2: from openBIS)
   ↓ passes props
 Client Component (only for user interaction)
   ↓ setState, onChange handlers
-  ↓ calls /app/api/* endpoints (Phase 1)
+  ↓ calls /app/api/* endpoints (Phase 2)
 ```
 
 **The Golden Rule**: Data fetching and openBIS logic **never** leave the server.
@@ -59,7 +59,7 @@ Client Component (only for user interaction)
 | Folder                       | Rules & Current Use                                                                                               | Examples                                               |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `src/app/`                   | Pages, layouts, routes. **Server Components by default** (no `"use client"`). Fetch data, pass props to children. | `(misc)/dashboard/page.tsx`, `layout.tsx`              |
-| `src/app/api/`               | API endpoints. **Empty in Phase 0**. Phase 1: openBIS API proxies.                                                | (Reserved for Phase 1+)                                |
+| `src/app/api/`               | API endpoints. **Empty in Phase 1**. Phase 2: openBIS API proxies.                                                | (Reserved for Phase 2+)                                |
 | `src/app/(entities)/`        | Dynamic routes for openBIS entities: `space/[spaceCode]`, `project/[projectPermId]`, etc. Server Components.      | `space/[spaceCode]/page.tsx`                           |
 | `src/app/(misc)/`            | Dashboard, search, inventory, user settings. Grouped routes for non-entity pages.                                 | `dashboard/page.tsx`, `search/page.tsx`                |
 | `src/components/dashboard/`  | Dashboard overview cards. **Server Components** (`.server.tsx` suffix). Accept data via props.                    | `SpacesOverviewCard.server.tsx`                        |
@@ -68,7 +68,7 @@ Client Component (only for user interaction)
 | `src/components/shell/`      | App shell layout, nav, breadcrumbs. **Client Components** (`.client.tsx`). Manages state, routing.                | `AppShellRoot.client.tsx`, `TopNav.client.tsx`         |
 | `src/components/shared/`     | Reusable UI patterns (tables, pills, selectors). Used across components.                                          | `AdvancedTable/`, `TagPill/`, `RightsPill/`            |
 | `src/lib/spaces/`            | Data fetching logic & mock providers. **Server-side only**. Transforms mock data to component props.              | `getSpaceOverview.ts`, `mockProvider.ts`               |
-| `src/lib/mocks/`             | Mock data fixtures for Phase 0 development. Replace in Phase 1.                                                   | `mockSpace.ts`                                         |
+| `src/lib/mocks/`             | Mock data fixtures for Phase 1 development. Replace in Phase 2.                                                   | `mockSpace.ts`                                         |
 | `src/lib/utils/`             | Utility functions (dates, user formatting). Language agnostic, reusable.                                          | `datetimeFunctions.ts`, `userFunctions.ts`             |
 | `src/types/`                 | Global TypeScript types and interfaces.                                                                           | `openbis.ts` (shared types)                            |
 
@@ -126,7 +126,7 @@ export function BooleanForm({
 
 ---
 
-## Dynamic Routing & Data Fetching (Phase 0 Pattern)
+## Dynamic Routing & Data Fetching (Phase 1 Pattern)
 
 ### Route Structure
 
@@ -196,19 +196,19 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
 export async function getSpaceOverview(
   spaceCode: string,
 ): Promise<SpaceOverview> {
-  // Phase 0: mock
+  // Phase 1: mock
   const spaceOverview = getSpaceOverviewMock(spaceCode);
   if (!spaceOverview) throw new Error(`Space not found: ${spaceCode}`);
   return spaceOverview;
 
-  // Phase 1: replace with API call
+  // Phase 2: replace with API call
   // const response = await fetch(`/api/spaces/${spaceCode}`);
   // if (!response.ok) throw new Error(`Space not found: ${spaceCode}`);
   // return response.json();
 }
 ```
 
-**Transition to Phase 1**: Update `getSpaceOverview()` function only; components remain unchanged.
+**Transition to Phase 2**: Update `getSpaceOverview()` function only; components remain unchanged.
 
 ---
 
@@ -427,7 +427,7 @@ These same checks run in GitHub Actions on pull requests to `main` or `develop`.
 5. Create PR: Base branch = **`develop`**, Compare = `feature/your-feature`
 6. After merge: Commits squashed into develop
 
-**Only `main` receives stable releases** (after Phase 0 complete):
+**Only `main` receives stable releases** (after Phase 1 complete):
 
 - `develop` → `main` (tagged v0.1.0, v0.2.0, etc.)
 - Direct commits to `main` prohibited
@@ -436,12 +436,12 @@ See `docs/git-workflow.md` for details.
 
 ---
 
-## What NOT to Do (Phase 0)
+## What NOT to Do (Phase 1)
 
 - ❌ Import `lib/openbis/*` or auth modules (don't exist yet)
-- ❌ Create `/app/api/*` route handlers for openBIS (Phase 1)
+- ❌ Create `/app/api/*` route handlers for openBIS (Phase 2)
 - ❌ Add state management beyond `useState` (no Zustand/Context yet)
-- ❌ Call `fetch()` from Client Components to external APIs (Phase 1)
+- ❌ Call `fetch()` from Client Components to external APIs (Phase 2)
 - ❌ Hardcode openBIS data types; use schemas instead
 - ❌ Use raw DTOs in components; transform server-side
 - ❌ Introduce new UI libraries (Tailwind, shadcn, Radix)
@@ -453,11 +453,11 @@ See `docs/git-workflow.md` for details.
 1. **Check existing patterns**: Look at `src/components/masterdata/*.tsx` – they're reference implementations
 2. **Read docs**:
    - `docs/architecture.md` – Folder structure, naming conventions, schema-driven patterns
-   - `docs/visual-first-workflow.md` – Mock data strategy, Phase 0 → Phase 1 integration
+   - `docs/visual-first-workflow.md` – Mock data strategy, Phase 1 → Phase 2 integration
    - `docs/storybook-guide.md` – Component documentation & regression testing
    - `docs/coding-standards.md` – Code quality, TypeScript, accessibility
    - `docs/tech-stack.md` – Dependencies, tooling roadmap
-3. **Verify approach**: Are you building with mock data (Phase 0) or integrating real API (Phase 1)?
+3. **Verify approach**: Are you building with mock data (Phase 1) or integrating real API (Phase 2)?
 4. **Test Mantine first**: 99% of UI needs are solved by Mantine. Don't custom-code layouts.
 5. **Use TypeScript**: Always define prop interfaces; let inference handle the rest.
 
@@ -465,15 +465,15 @@ See `docs/git-workflow.md` for details.
 
 ## Project Management & Development Workflow
 
-- **Phases**: Phase 0 (Foundations) → Phase 1 (API Integration) → Phase 2 (Advanced ELN)
-- **Development approach**: Visual-first with mock data (Phase 0), real API integration (Phase 1+)
+- **Phases**: Phase 1 (Visual-First) → Phase 2 (API Integration) → Phase 3 (Advanced Features)
+- **Development approach**: Visual-first with mock data (Phase 1), real API integration (Phase 2+)
 - **Issue hierarchy**: Epic → Feature → Task. Every issue needs `type:*`, `phase:*`, and `domain:*` labels.
 - **Issue templates**: Use the correct template — `epic.md`, `feature_request.md`, `sub_issue.md`, or `bug_report.md`
-- **Phase labels**: `phase:0-foundations`, `phase:1-api`, `phase:2-eln`, `phase:backlog`
+- **Phase labels**: `phase:1-visual-first`, `phase:2-api`, `phase:3-advanced`, `phase:backlog`
 - **Domain labels**: `domain:auth`, `domain:navigation`, `domain:entities`, `domain:files`, `domain:properties`, `domain:types`, `domain:users`, `domain:search`, `domain:grids`, `domain:import-export`, `domain:eln`, `domain:admin`, `domain:shell`, `domain:infra`
 - **Branches**: `feature/<domain>-<short-name>` branched from `develop`, squash-merged via PR
 - **Commits**: Conventional Commits — `feat(entities): add ObjectPanel component (#42)`
-- **Testing**: Storybook stories (Phase 0+), unit tests with React Testing Library (Phase 1+)
+- **Testing**: Storybook stories (Phase 1+), unit tests with React Testing Library (Phase 2+)
 
 See `docs/project-management.md` for the full label registry, GitHub Projects setup, and workflow.
 See `docs/git-workflow.md` for detailed branch, commit, and PR strategies.
@@ -485,7 +485,7 @@ See `docs/git-workflow.md` for detailed branch, commit, and PR strategies.
 - **Server-first**: Data fetching on server, Props to Client Components
 - **Schema-driven**: Property renderers in `masterdata/` map to openBIS types
 - **Mantine-only**: No other UI frameworks
-- **Phase-aware**: Phase 0 = UI scaffolding only, no API/auth yet
+- **Phase-aware**: Phase 1 = UI scaffolding only, no API/auth yet
 - **Strict layering**: `app/` ≠ `components/` ≠ `lib/`
 - **TypeScript strict**: Fix type errors, don't suppress
 

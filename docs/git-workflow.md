@@ -18,7 +18,7 @@ Current situation:
 ### Main Branches (Protected)
 
 - **`main`**: Production-ready, stable releases only. Tagged with version numbers (v0.1.0, v0.2.0, etc.)
-- **`develop`**: Integration branch. Base for all feature development. Where Phase 0 features accumulate.
+- **`develop`**: Integration branch. Base for all feature development. Where Phase 1 features accumulate.
 
 ### Feature Branches (Temporary)
 
@@ -29,21 +29,21 @@ feature/<feature_name>     # New feature (visual-first + mock data) → PR to de
 refactor/<feature_name>    # Code cleanup, extraction → PR to develop
 fix/<feature_name>         # Bug fixes → PR to develop
 docs/<topic>               # Documentation only → PR to develop
-phase1/<feature_name>      # Real API integration (Phase 1) → PR to develop
+phase2/<feature_name>      # Real API integration (Phase 2) → PR to develop
 ```
 
 ### Examples
 
 ```bash
-# Phase 0: Visual-first work (all branch from develop)
+# Phase 1: Visual-first work (all branch from develop)
 feature/dashboard-overview
 feature/object-view
 feature/property-renderers
 feature/shared-components
 
-# Phase 1: API integration (later)
-phase1/dashboard-overview
-phase1/object-view-api
+# Phase 2: API integration (later)
+phase2/dashboard-overview
+phase2/object-view-api
 
 # Refactoring & cleanup
 refactor/extract-shared-components
@@ -84,17 +84,17 @@ git push origin feature/dashboard-overview --force
 
 ### Merging to `main` (Release)
 
-Only when Phase 0 is complete and tested:
+Only when Phase 1 is complete and tested:
 
 ```bash
 # On GitHub: Create PR from develop → main (no squash, preserve history)
-# Title: "Release v0.1.0: Phase 0 Complete"
+# Title: "Release v0.1.0: Phase 1 Complete"
 # After approval:
 
 git checkout main
 git pull origin main
 git merge develop --no-ff
-git tag -a v0.1.0 -m "Phase 0: Visual-First Foundations"
+git tag -a v0.1.0 -m "Phase 1: Visual-First Foundations"
 git push origin main --tags
 ```
 
@@ -150,7 +150,7 @@ Instead of strict phases, organize by **feature + development stage**:
 ```markdown
 # Feature: Dashboard Overview
 
-## Phase 0: Visual-First (In Progress)
+## Phase 1: Visual-First (In Progress)
 
 - [ ] Define prop interfaces
 - [ ] Create mock data structure
@@ -159,7 +159,7 @@ Instead of strict phases, organize by **feature + development stage**:
 - [ ] Add Storybook documentation
 - [ ] Test accessibility
 
-## Phase 1: API Integration (Future)
+## Phase 2: API Integration (Future)
 
 - [ ] Implement openBIS.getSpaces() in lib/openbis/server.ts
 - [ ] Create mapper: API response → SpacesOverviewCardProps
@@ -179,8 +179,8 @@ Instead of strict phases, organize by **feature + development stage**:
 ### Labels
 
 ```shell
-phase:0-visual-first     # Phase 0 UI work
-phase:1-api-integration  # Phase 1 API work
+phase:1-visual-first     # Phase 1 UI work
+phase:2-api  # Phase 2 API work
 feature:dashboard        # Related to dashboard
 feature:object-view      # Related to object view
 type:component           # New component
@@ -208,7 +208,7 @@ Week 3-4: feature/object-view
 ├── Similar workflow
 └── Merge to main
 
-Week 5: Refactor & prepare for Phase 1
+Week 5: Refactor & prepare for Phase 2
 ├── Extract shared components
 ├── Consolidate mock data
 ├── Update documentation
@@ -285,13 +285,13 @@ Adds the dashboard overview feature with mock data.
 
 ## Phase Status
 
-**Phase 0**: ✅ Visual-first with mock data
+**Phase 1**: ✅ Visual-first with mock data
 
 - Prop interface defined
 - Components built and tested
 - Storybook documented
 
-**Phase 1**: ⏳ Ready for API integration
+**Phase 2**: ⏳ Ready for API integration
 
 - Can replace mock data with `fetchSpaces()` call
 - No component changes required
@@ -324,7 +324,7 @@ Closes #15 (Feature: Dashboard Overview)
 
 ---
 
-## Phase 1 Migration Checklist
+## Phase 2 Migration Checklist
 
 When ready to integrate real APIs:
 
@@ -332,7 +332,7 @@ When ready to integrate real APIs:
 # For each feature:
 
 # 1. Create phase1 branch
-git checkout -b phase1/dashboard-overview
+git checkout -b phase2/dashboard-overview
 
 # 2. Implement API client
 # src/lib/openbis/server.ts
@@ -348,10 +348,10 @@ git checkout -b phase1/dashboard-overview
 npm run build  # Should work without component changes
 
 # 5. Create PR
-# Title: "[phase1/dashboard] Integrate real openBIS API"
-# Description should reference original Phase 0 PR
+# Title: "[phase2/dashboard] Integrate real openBIS API"
+# Description should reference original Phase 1 PR
 
-git push origin phase1/dashboard-overview
+git push origin phase2/dashboard-overview
 ```
 
 ---
@@ -465,7 +465,7 @@ git rebase -i main
 | Squash before merge                   | Clean main history                           |
 | Clear commit messages                 | Easy to understand what changed and why      |
 | Storybook stories                     | Document component states alongside code     |
-| Phase 0 → Phase 1 naming              | Clear when work transitions from UI to API   |
+| Phase 1 → Phase 2 naming              | Clear when work transitions from UI to API   |
 | Serial features (or clear boundaries) | Reduce merge conflicts, cleaner reviews      |
 
 This workflow turns simultaneous work into a **clean, reviewable history** while keeping you free to explore in feature branches.
