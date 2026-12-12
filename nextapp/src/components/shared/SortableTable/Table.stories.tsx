@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { SortableTable, type ColumnDef } from "./Table.client";
 import { TextInput, Stack } from "@mantine/core";

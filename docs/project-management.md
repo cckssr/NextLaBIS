@@ -15,7 +15,7 @@ Epic  (type:epic)
 | Level       | Definition                                                                                                                                            | Example                                        |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | **Epic**    | A major initiative mapping to one section of the [feature checklist](NEW_UI_FEATURE_CHECKLIST.md). Spans multiple features; may span multiple phases. | §1 Authentication & Session Management         |
-| **Feature** | A single user-facing capability within an epic. Has clear Phase 0 (UI) and Phase 1 (API) task lists.                                                  | Personal Access Token (PAT) management         |
+| **Feature** | A single user-facing capability within an epic. Has clear Phase 1 (UI) and Phase 2 (API) task lists.                                                  | Personal Access Token (PAT) management         |
 | **Task**    | A focused implementation step: one component, one API call, one refactor. Assigned to a single contributor.                                           | Build `PATListTable.client.tsx` with mock data |
 | **Bug**     | A defect or regression. Linked to the domain and phase where it was found.                                                                            | PAT creation form crashes on empty input       |
 
@@ -86,6 +86,7 @@ All labels follow a `namespace:value` pattern. **Every issue must have one label
 | ------------------ | ---------------- | ----------------------------- |
 | `good first issue` | `#7057FF` purple | Suitable for new contributors |
 | `help wanted`      | `#008672` teal   | Extra attention needed        |
+| `type:report`      | `#1D76DB` blue   | Automated progress report issue |
 
 ---
 
@@ -99,7 +100,7 @@ Create one GitHub Project (Projects v2) for the repository. Recommended configur
 
 | Field          | Type          | Options                                                                                                                          |
 | -------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `Phase`        | Single select | Phase 0 · Phase 1 · Phase 2 · Backlog                                                                                            |
+| `Phase`        | Single select | Phase 1 · Phase 2 · Phase 3 · Backlog                                                                                            |
 | `Priority`     | Single select | Critical · High · Medium · Low                                                                                                   |
 | `Domain`       | Single select | Auth · Navigation · Entities · Files · Properties · Types · Users · Search · Grids · Import/Export · ELN · Admin · Shell · Infra |
 | `Sprint`       | Iteration     | 2-week iterations starting from project kick-off                                                                                 |
@@ -128,14 +129,33 @@ Create one GitHub Project (Projects v2) for the repository. Recommended configur
 
 ### Milestones
 
-Use GitHub Milestones to group issues by phase completion target:
+One milestone per phase. Epics carry the milestone; their sub-issues (features, tasks) inherit it automatically (see [Progress Reporting](#progress-reporting)), so the milestone bar shows finished features, not just finished epics.
 
-| Milestone                 | Goal                                                   |
-| ------------------------- | ------------------------------------------------------ |
-| `v0.1 – Phase 0 Complete` | All foundation UI views with mock data; Storybook docs |
-| `v0.2 – Phase 1 Core`     | Spaces, Collections, Objects, Datasets with real API   |
-| `v0.3 – Phase 1 Complete` | Auth, Users, Search, Grids fully integrated            |
-| `v1.0 – Phase 2`          | Advanced ELN, File management, Import/Export           |
+| Milestone                     | Goal                                                         |
+| ----------------------------- | ------------------------------------------------------------ |
+| `Phase 1 (Visual-First)`      | All core UI views with mock data, every component in Storybook |
+| `Phase 2 (API Integration)`   | openBIS JSON-RPC API, authentication, real data              |
+| `Phase 3 (Advanced Features)` | Advanced ELN / LIMS features                                 |
+
+To deliberately move a single feature to another phase, set its milestone by hand: the sync never overwrites an existing milestone.
+
+### Progress Reporting
+
+Progress is reported automatically from the issue tree, so it stays consistent without manual bookkeeping.
+
+- **Workflow**: `.github/workflows/progress-report.yml` runs every Monday 06:00 UTC (and on demand via *Actions → Progress report → Run workflow*).
+- **Step 1, milestone sync**: `.github/scripts/sync-milestones.mjs` gives every sub-issue without a milestone the milestone of its epic.
+- **Step 2, report**: `.github/scripts/progress-report.mjs` lists each milestone's progress and due date, per-epic progress from sub-issues, issues closed and PRs merged in the window, and issues labeled `status:in-progress` / `status:ready`.
+- **Output**: the pinned issue *Milestone progress report* (label `type:report`) always shows the latest report in its body; each run also adds the report as a comment, which forms the progress history.
+- **Locally**: `node .github/scripts/sync-milestones.mjs --dry-run` and `node .github/scripts/progress-report.mjs --days 14` (requires `gh auth login`).
+
+Accurate reports depend on three habits: close feature issues through PRs (`Closes #N`), create new features as **sub-issues** of their epic, and keep `status:in-progress` / `status:ready` labels current.
+
+------------------------- | ------------------------------------------------------ |
+| `v0.1 – Phase 1 Complete` | All foundation UI views with mock data; Storybook docs |
+| `v0.2 – Phase 2 Core`     | Spaces, Collections, Objects, Datasets with real API   |
+| `v0.3 – Phase 2 Complete` | Auth, Users, Search, Grids fully integrated            |
+| `v1.0 – Phase 3`          | Advanced ELN, File management, Import/Export           |
 
 ---
 
@@ -152,7 +172,7 @@ Use GitHub Milestones to group issues by phase completion target:
 
 1. For each major item within the epic, create a **Feature** issue.
 2. Link to the parent epic with "Part of #N" in the body.
-3. Use the Feature template — fill in both Phase 0 and Phase 1 task lists.
+3. Use the Feature template — fill in both Phase 1 and Phase 2 task lists.
 4. Label: `type:feature`, matching phase/domain/priority labels.
 5. The epic's issue body should list child features as `- [ ] #N Feature name`.
 
@@ -174,10 +194,9 @@ Use GitHub Milestones to group issues by phase completion target:
 
 ### 5. Closing Out
 
-1. Merge PR → task closes automatically via "Closes #N".
-2. Update parent feature's checklist (tick off the completed task).
-3. When all feature tasks are done, close the feature issue and tick it off in the epic.
-4. When all features in an epic are done, close the epic.
+1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`).
+2. The parent epic's sub-issue progress and the milestone bar update automatically; no checklists to tick.
+3. When all sub-issues of an epic are closed, close the epic.
 
 ---
 
@@ -198,9 +217,9 @@ Use GitHub Milestones to group issues by phase completion target:
 
 ---
 
-## Phase 0 Active Epics
+## Phase 1 Active Epics
 
-The following epics are in scope for Phase 0 (visual-first, mock data):
+The following epics are in scope for Phase 1 (visual-first, mock data):
 
 | #   | Epic                                                       | Checklist | Priority            |
 | --- | ---------------------------------------------------------- | --------- | ------------------- |

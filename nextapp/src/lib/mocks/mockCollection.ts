@@ -3,7 +3,7 @@
  * Each collection contains multiple objects with properties.
  * Follows hierarchy: Space → Project → Collection → Object
  *
- * NOTE: numberOfObjects values are defined here but in Phase 1 will be
+ * NOTE: numberOfObjects values are defined here but in Phase 2 will be
  * calculated from actual object data, matching API behavior.
  */
 import { CollectionOverview } from "@/lib/collections/model";

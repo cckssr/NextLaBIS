@@ -28,7 +28,8 @@ const RULES = {
 
 function checkDir(dir, category = "default") {
   const rule = RULES[category] || RULES.default;
-  const files = fs.readdirSync(dir);
+  // Skip OS metadata files (e.g. macOS .DS_Store) that are not source files
+  const files = fs.readdirSync(dir).filter((file) => file !== ".DS_Store");
   const violations = [];
 
   files.forEach((file) => {

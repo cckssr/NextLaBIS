@@ -10,7 +10,7 @@ labels: ["type:feature", "status:backlog"]
      Reference: docs/NEW_UI_FEATURE_CHECKLIST.md §[section].[subsection] -->
 
 **Parent epic:** #<!-- epic issue number -->
-**Phase target:** <!-- phase:0-foundations | phase:1-api | phase:2-eln -->
+**Phase target:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->
 **Domain:** <!-- domain:auth | domain:entities | domain:navigation | ... -->
 **Priority:** <!-- priority:critical | priority:high | priority:medium | priority:low -->
 
@@ -18,7 +18,7 @@ labels: ["type:feature", "status:backlog"]
 
 <!-- As a [researcher / admin / power user], I want [goal], so that [benefit]. -->
 
-## Phase 0 Tasks (Visual-First)
+## Phase 1 Tasks (Visual-First)
 
 - [ ] Define TypeScript prop interfaces
 - [ ] Create mock data fixture
@@ -27,7 +27,7 @@ labels: ["type:feature", "status:backlog"]
 - [ ] Storybook story added
 - [ ] CI checks pass
 
-## Phase 1 Tasks (API Integration)
+## Phase 2 Tasks (API Integration)
 
 - [ ] Implement openBIS API call
 - [ ] Create response mapper / data transformer

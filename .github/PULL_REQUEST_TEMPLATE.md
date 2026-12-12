@@ -30,9 +30,9 @@
 
 **Scope:**
 
-## Screenshots (if applicable)
+## Screenshots / Stories (for UI changes)
 
-<!-- Add screenshots for UI changes -->
+<!-- Name the stories to review (e.g. Dashboard/SpaceCard → ManyTags) and add screenshots -->
 
 ## Breaking Changes
 
@@ -43,14 +43,16 @@ None
 ## Checklist
 
 - [ ] Code follows project conventions (Mantine only, Server Components by default)
-- [ ] `npm run check-naming` passes
-- [ ] `npm run lint` passes
-- [ ] `npm run build` succeeds
+- [ ] Every new or changed component has stories covering its states (`npm run check-stories` passes)
+- [ ] `npm run check-naming`, `npm run lint`, `npm run typecheck` pass
+- [ ] `npm run test-storybook` and `npm run build` succeed
 - [ ] Self-reviewed the code
 
 ## Related Issues
 
-<!-- Link related issues: "Closes #123" or "Related to #456" -->
+<!-- Required: "Closes #123" for each feature issue this PR finishes, so milestone progress updates automatically -->
+
+Closes #
 
 ---
 

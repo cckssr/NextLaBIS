@@ -4,7 +4,7 @@
  * Follows hierarchy: Space → Project → Collection → Object
  *
  * NOTE: numberOfCollections and numberOfObjects are calculated from actual
- * collection and object data, matching Phase 1 API behavior.
+ * collection and object data, matching Phase 2 API behavior.
  */
 
 import { OpenbisPermId } from "../model/OpenBISModel";

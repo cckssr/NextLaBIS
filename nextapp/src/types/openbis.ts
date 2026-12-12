@@ -6,7 +6,7 @@ export type OpenBISRole = "admin" | "power_user" | "user" | "observer";
 
 /**
  * Space data for display in cards and lists.
- * This is a simplified view model for Phase 0 UI development.
+ * This is a simplified view model for Phase 1 UI development.
  */
 export interface SpaceDisplayData {
   code: string;

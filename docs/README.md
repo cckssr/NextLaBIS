@@ -63,7 +63,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
    - Labels and status tracking
 
 2. **Development approach**: [visual-first-workflow.md](./visual-first-workflow.md)
-   - Phase 0 (mock data) → Phase 1 (real API)
+   - Phase 1 (mock data) → Phase 2 (real API)
    - Why components don't waste
 
 3. **Timeline planning**: [git-workflow.md](./git-workflow.md)
@@ -77,7 +77,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
 | File                                                   | Purpose                                                                                |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | [architecture.md](./architecture.md)                   | Project structure, folder responsibilities, naming conventions, schema-driven patterns |
-| [visual-first-workflow.md](./visual-first-workflow.md) | How to build features with mock data; Phase 0 → Phase 1 integration path               |
+| [visual-first-workflow.md](./visual-first-workflow.md) | How to build features with mock data; Phase 1 → Phase 2 integration path               |
 | [git-workflow.md](./git-workflow.md)                   | Branch strategy, commit hygiene, PR workflow, issue organization                       |
 | [storybook-guide.md](./storybook-guide.md)             | Component documentation, testing, design hand-off                                      |
 | [coding-standards.md](./coding-standards.md)           | TypeScript, React, accessibility, state management                                     |
@@ -93,11 +93,11 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
 Build UI with mock data first, replace mock data with real API later. **Components never change.**
 
 ```shell
-Phase 0: Component + Mock Data
+Phase 1: Component + Mock Data
   ↓
 Define prop interface
   ↓
-Phase 1: Same Component + Real API
+Phase 2: Same Component + Real API
 ```
 
 ### Schema-Driven Components
@@ -120,15 +120,15 @@ Enforced by CI:
 - **Server components**: `.server.tsx` suffix (e.g., `Header.server.tsx`)
 - **Client components**: `.client.tsx` suffix (e.g., `AppShellRoot.client.tsx`)
 
-### Phase 0 → Phase 1
+### Phase 1 → Phase 2
 
-**Phase 0** (now):
+**Phase 1** (now):
 
 - UI scaffolding with mock data
 - Component development
 - Storybook documentation
 
-**Phase 1** (upcoming):
+**Phase 2** (upcoming):
 
 - Real openBIS API integration
 - Authentication flows
@@ -149,7 +149,7 @@ Enforced by CI:
 
 ### "How do I integrate with the openBIS API?"
 
-Wait for Phase 1 or read [visual-first-workflow.md](./visual-first-workflow.md#phase-1-real-api-integration) for the pattern.
+Wait for Phase 2 or read [visual-first-workflow.md](./visual-first-workflow.md#phase-2-real-api-integration) for the pattern.
 
 ### "How do I keep my git history clean?"
 

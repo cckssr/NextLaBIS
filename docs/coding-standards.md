@@ -87,13 +87,13 @@ Code must respect the current development phase. Phase constraints are enforced 
 
 | Phase                 | Allowed                                             | Forbidden                                    |
 | --------------------- | --------------------------------------------------- | -------------------------------------------- |
-| **Phase 0** (current) | UI components, mock data, Storybook stories         | openBIS API calls, auth, `/app/api/*` routes |
-| **Phase 1**           | API integration, real data fetching, route handlers | Direct DOM manipulation, non-Mantine UI libs |
-| **Phase 2**           | Advanced ELN features, rich text, file upload       | Skipping Phase 1 patterns                    |
+| **Phase 1** (current) | UI components, mock data, Storybook stories         | openBIS API calls, auth, `/app/api/*` routes |
+| **Phase 2**           | API integration, real data fetching, route handlers | Direct DOM manipulation, non-Mantine UI libs |
+| **Phase 3**           | Advanced ELN features, rich text, file upload       | Skipping Phase 2 patterns                    |
 
-- Tag every new file mentally with its phase: is it UI-only (Phase 0) or does it touch real data (Phase 1+)?
-- Mock data lives in `src/lib/<domain>/mockProvider.ts`. Never import mock providers from Phase 1 code.
-- Phase 1 integration means replacing the `mockProvider` call in `get<Entity>.ts` only — components are unchanged.
+- Tag every new file mentally with its phase: is it UI-only (Phase 1) or does it touch real data (Phase 2+)?
+- Mock data lives in `src/lib/<domain>/mockProvider.ts`. Never import mock providers from Phase 2 code.
+- Phase 2 integration means replacing the `mockProvider` call in `get<Entity>.ts` only — components are unchanged.
 
 ## openBIS Terminology
 
