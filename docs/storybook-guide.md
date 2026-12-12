@@ -14,13 +14,13 @@ Storybook serves two purposes in NextLaBIS:
 
 Storybook 11 is installed in `nextapp/` with the `@storybook/nextjs-vite` framework (Vite builder, Next.js shims for `next/link`, `next/image`, routing).
 
-| File | Purpose |
-| ---- | ------- |
-| `.storybook/main.ts` | Story globs (`src/**/*.stories.tsx`, `src/**/*.mdx`) and addons: docs, a11y, themes, vitest, chromatic |
-| `.storybook/preview.ts` | Global `MantineProvider` decorator with the app theme, light/dark toolbar toggle, a11y settings |
-| `.storybook/env.d.ts` | Vite ambient types (CSS modules, assets) for the Storybook typecheck |
-| `tsconfig.storybook.json` | Typechecks `.storybook/` and all `*.stories.tsx` (the app `tsconfig.json` excludes stories) |
-| `vitest.config.ts` | Runs every story as a smoke test in headless Chromium via `@storybook/addon-vitest` |
+| File                      | Purpose                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `.storybook/main.ts`      | Story globs (`src/**/*.stories.tsx`, `src/**/*.mdx`) and addons: docs, a11y, themes, vitest, chromatic |
+| `.storybook/preview.ts`   | Global `MantineProvider` decorator with the app theme, light/dark toolbar toggle, a11y settings        |
+| `.storybook/env.d.ts`     | Vite ambient types (CSS modules, assets) for the Storybook typecheck                                   |
+| `tsconfig.storybook.json` | Typechecks `.storybook/` and all `*.stories.tsx` (the app `tsconfig.json` excludes stories)            |
+| `vitest.config.ts`        | Runs every story as a smoke test in headless Chromium via `@storybook/addon-vitest`                    |
 
 ### Commands (run in `nextapp/`)
 
@@ -36,7 +36,8 @@ The first `test-storybook` run needs the Playwright browser: `npx playwright ins
 ```bash
 PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook
 ```
- CI runs `test-storybook` and `build-storybook` in a dedicated job.
+
+CI runs `test-storybook` and `build-storybook` in a dedicated job.
 
 ### Limitations
 

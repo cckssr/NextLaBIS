@@ -28,11 +28,15 @@ const components = files.filter(
 );
 
 function storyPathFor(component) {
-  const base = path.basename(component).replace(/(\.server|\.client)?\.tsx$/, "");
+  const base = path
+    .basename(component)
+    .replace(/(\.server|\.client)?\.tsx$/, "");
   return path.join(path.dirname(component), `${base}.stories.tsx`);
 }
 
-const baseline = new Set(JSON.parse(fs.readFileSync(BASELINE_FILE, "utf8")).components);
+const baseline = new Set(
+  JSON.parse(fs.readFileSync(BASELINE_FILE, "utf8")).components,
+);
 
 const missing = [];
 const stale = [];
@@ -43,15 +47,20 @@ for (const component of components) {
   if (hasStory && exempt) stale.push(component);
 }
 for (const entry of baseline) {
-  if (!components.includes(entry)) stale.push(`${entry} (file no longer exists)`);
+  if (!components.includes(entry))
+    stale.push(`${entry} (file no longer exists)`);
 }
 
 if (missing.length > 0) {
-  console.error("❌ Components without a story (add <Name>.stories.tsx next to them):");
+  console.error(
+    "❌ Components without a story (add <Name>.stories.tsx next to them):",
+  );
   missing.forEach((c) => console.error(`  ${c} -> ${storyPathFor(c)}`));
 }
 if (stale.length > 0) {
-  console.error(`❌ Remove these entries from ${BASELINE_FILE} (story exists or file is gone):`);
+  console.error(
+    `❌ Remove these entries from ${BASELINE_FILE} (story exists or file is gone):`,
+  );
   stale.forEach((c) => console.error(`  ${c}`));
 }
 if (missing.length > 0 || stale.length > 0) process.exit(1);

@@ -186,9 +186,7 @@ Store mock data in `src/lib/spaces/` (or similar) alongside data-fetching functi
 ```tsx
 // src/lib/spaces/mockProvider.ts
 export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
-  const mockData = {
-    /* ... */
-  };
+  const mockData = {/* ... */};
   return mockData;
 }
 
@@ -291,9 +289,7 @@ export default async function SpaceOverviewPage({
 ```tsx
 // src/app/(misc)/dashboard/page.tsx
 export default function DashboardPage() {
-  const MOCK_SPACES = [
-    /* ... */
-  ];
+  const MOCK_SPACES = [/* ... */];
 
   return (
     <Grid>
