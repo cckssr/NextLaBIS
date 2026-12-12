@@ -52,11 +52,11 @@ app/page.tsx (Server)
 
 ### Phases (= GitHub milestones)
 
-| Phase | Milestone | Label | Scope |
-|---|---|---|---|
-| **1 (current)** | Phase 1 (Visual-First) | `phase:1-visual-first` | UI components, mock data, Storybook stories |
-| 2 | Phase 2 (API Integration) | `phase:2-api` | openBIS JSON-RPC API, auth, real data |
-| 3 | Phase 3 (Advanced Features) | `phase:3-advanced` | Advanced ELN / LIMS features |
+| Phase           | Milestone                   | Label                  | Scope                                       |
+| --------------- | --------------------------- | ---------------------- | ------------------------------------------- |
+| **1 (current)** | Phase 1 (Visual-First)      | `phase:1-visual-first` | UI components, mock data, Storybook stories |
+| 2               | Phase 2 (API Integration)   | `phase:2-api`          | openBIS JSON-RPC API, auth, real data       |
+| 3               | Phase 3 (Advanced Features) | `phase:3-advanced`     | Advanced ELN / LIMS features                |
 
 ### Phase 1 constraint
 
@@ -100,13 +100,13 @@ A Phase 1 feature issue is closed when its PR is merged with: the component(s) p
 
 ## Naming conventions (enforced by CI)
 
-| Artifact | Convention | Example |
-|---|---|---|
-| React components | `PascalCase.tsx` | `ProjectsTable.client.tsx` |
-| Server Components | `.server.tsx` suffix | `Header.server.tsx` |
+| Artifact          | Convention           | Example                      |
+| ----------------- | -------------------- | ---------------------------- |
+| React components  | `PascalCase.tsx`     | `ProjectsTable.client.tsx`   |
+| Server Components | `.server.tsx` suffix | `Header.server.tsx`          |
 | Client Components | `.client.tsx` suffix | `AppShellContent.client.tsx` |
-| Utilities / hooks | `camelCase.ts` | `datetimeFunctions.ts` |
-| Types | `PascalCase.ts` | `OpenBISModel.ts` |
+| Utilities / hooks | `camelCase.ts`       | `datetimeFunctions.ts`       |
+| Types             | `PascalCase.ts`      | `OpenBISModel.ts`            |
 
 `npm run check-naming` will fail the CI if these rules are violated.
 

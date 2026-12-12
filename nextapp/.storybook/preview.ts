@@ -11,7 +11,8 @@ type ColorScheme = "light" | "dark";
  * the same theme as in Next.js. The color scheme follows the toolbar global.
  */
 const withMantine: Decorator = (Story, context) => {
-  const scheme: ColorScheme = context.globals.theme === "dark" ? "dark" : "light";
+  const scheme: ColorScheme =
+    context.globals.theme === "dark" ? "dark" : "light";
   return createElement(
     MantineProvider,
     { theme, forceColorScheme: scheme },

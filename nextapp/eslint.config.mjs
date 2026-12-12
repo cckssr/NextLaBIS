@@ -4,14 +4,19 @@ import storybook from "eslint-plugin-storybook";
 import tseslint from "typescript-eslint";
 import nextPlugin from "@next/eslint-plugin-next";
 
-export default [{
-  ignores: [".next/", "node_modules/", "dist/"],
-}, ...tseslint.configs.recommended, {
-  plugins: {
-    "@next/next": nextPlugin,
+export default [
+  {
+    ignores: [".next/", "node_modules/", "dist/"],
   },
-  rules: {
-    ...nextPlugin.configs.recommended.rules,
-    ...nextPlugin.configs["core-web-vitals"].rules,
+  ...tseslint.configs.recommended,
+  {
+    plugins: {
+      "@next/next": nextPlugin,
+    },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs["core-web-vitals"].rules,
+    },
   },
-}, ...storybook.configs["flat/recommended"]];
+  ...storybook.configs["flat/recommended"],
+];

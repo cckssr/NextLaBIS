@@ -8,7 +8,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
 - **Current Phase**: **Phase 1 – Visual-First** (dashboard and object views with mock data; visual-first development approach)
-- **Stack**: Next.js 16, React 19, TypeScript 5, Mantine 7, @tabler/icons-react
+- **Stack**: Next.js 16, React 19, TypeScript 6, Mantine 9, @tabler/icons-react, Storybook 11
 - **Key Architecture**: Server-first data flow + schema-driven property renderers
 - **Location**: All code lives in `nextapp/` folder
 
@@ -170,7 +170,7 @@ export function BooleanForm({
 
 ### Mantine Only
 
-- **REQUIRED**: Use Mantine 7 components and theme tokens
+- **REQUIRED**: Use Mantine 9 components and theme tokens
 - **FORBIDDEN**: Tailwind, shadcn, Radix, or custom CSS frameworks
 - Layout: `Grid`, `GridCol`, `Stack`, `Flex` (responsive by design)
 - Icons: `@tabler/icons-react` only

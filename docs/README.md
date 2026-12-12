@@ -46,7 +46,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
    - Reference: [storybook-guide.md](./storybook-guide.md)
 
 2. **System overview**: [tech-stack.md](./tech-stack.md)
-   - Mantine 7 components
+   - Mantine 9 components
    - Color theme
    - Responsive breakpoints
 

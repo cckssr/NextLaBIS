@@ -1,6 +1,6 @@
 # Copilot Instructions – NextLaBIS
 
-NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with Next.js App Router, React Server Components, and Mantine 7. This document guides AI agents in being immediately productive.
+NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with Next.js App Router, React Server Components, and Mantine 9. This document guides AI agents in being immediately productive.
 
 ---
 
@@ -8,7 +8,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
 - **Current Phase**: **Phase 1 – Visual-First** (visual-first, mock-data-driven UI development)
-- **Stack**: Next.js 16 (with Turbopack), React 19, TypeScript 5, Mantine 7, @tabler/icons-react, mantine-react-table
+- **Stack**: Next.js 16 (with Turbopack), React 19, TypeScript 6, Mantine 9, @tabler/icons-react, Storybook 11
 - **Key Architecture**: Server-first data flow + schema-driven property renderers
 - **Location**: All code in `nextapp/` folder; configuration files in root (`docs/`, `.github/`)
 
@@ -186,9 +186,7 @@ Store mock data in `src/lib/spaces/` (or similar) alongside data-fetching functi
 ```tsx
 // src/lib/spaces/mockProvider.ts
 export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
-  const mockData = {
-    /* ... */
-  };
+  const mockData = {/* ... */};
   return mockData;
 }
 
@@ -216,7 +214,7 @@ export async function getSpaceOverview(
 
 ### Mantine Only
 
-- **REQUIRED**: Use Mantine 7 components and theme tokens
+- **REQUIRED**: Use Mantine 9 components and theme tokens
 - **FORBIDDEN**: Tailwind, shadcn, Radix, raw CSS frameworks
 - Layout: `Grid`, `GridCol`, `Stack`, `Flex` (not div hacks)
 - Icons: `@tabler/icons-react` (not custom SVGs)
@@ -291,9 +289,7 @@ export default async function SpaceOverviewPage({
 ```tsx
 // src/app/(misc)/dashboard/page.tsx
 export default function DashboardPage() {
-  const MOCK_SPACES = [
-    /* ... */
-  ];
+  const MOCK_SPACES = [/* ... */];
 
   return (
     <Grid>
@@ -311,22 +307,26 @@ export default function DashboardPage() {
 ### Client Component for User Interaction
 
 ```tsx
-// src/components/spaces/ProjectsTable.client.tsx
+// src/components/spaces/ProjectsTable.client.tsx (simplified)
 "use client";
-import { MantineReactTable, type MRT_ColumnDef } from "mantine-react-table";
-import { Project } from "@/types/openbis";
+import { SortableTable } from "../shared/SortableTable/Table.client";
+import { SpaceOverview } from "@/lib/spaces/model";
 
-interface ProjectsTableProps {
-  projects: Project[];
+export interface ProjectsTableProps {
+  projects: SpaceOverview["projects"];
 }
 
 export function ProjectsTable({ projects }: ProjectsTableProps) {
-  const columns: MRT_ColumnDef<Project>[] = [
-    { accessorKey: "code", header: "Code" },
-    { accessorKey: "description", header: "Description" },
-  ];
-
-  return <MantineReactTable columns={columns} data={projects} />;
+  return (
+    <SortableTable
+      data={projects}
+      columns={[
+        { key: "code", label: "Code", sortable: true },
+        { key: "description", label: "Description" },
+      ]}
+      rowKey="code"
+    />
+  );
 }
 ```
 

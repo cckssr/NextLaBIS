@@ -6,9 +6,26 @@
   width: 100%;
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   white-space: nowrap;
+}
 
-  @mixin hover {
-    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+/* Plain-CSS equivalent of Mantine's `@mixin hover` (no postcss-preset-mantine in this project) */
+@media (hover: hover) {
+  .control:hover {
+    background-color: var(--mantine-color-gray-0);
+  }
+
+  [data-mantine-color-scheme="dark"] .control:hover {
+    background-color: var(--mantine-color-dark-6);
+  }
+}
+
+@media (hover: none) {
+  .control:active {
+    background-color: var(--mantine-color-gray-0);
+  }
+
+  [data-mantine-color-scheme="dark"] .control:active {
+    background-color: var(--mantine-color-dark-6);
   }
 }
 

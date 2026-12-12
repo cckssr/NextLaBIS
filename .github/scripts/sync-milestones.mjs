@@ -22,16 +22,25 @@ let kept = 0;
 const seen = new Set();
 
 function sync(parent, milestone, depth) {
-  for (const child of ghList(`repos/${REPO}/issues/${parent.number}/sub_issues`)) {
+  for (const child of ghList(
+    `repos/${REPO}/issues/${parent.number}/sub_issues`,
+  )) {
     if (seen.has(child.number)) continue;
     seen.add(child.number);
     const indent = "  ".repeat(depth);
     if (!child.milestone) {
-      console.log(`${indent}+ #${child.number} -> "${milestone.title}"  ${child.title}`);
-      if (!dryRun) ghPatch(`repos/${REPO}/issues/${child.number}`, { milestone: milestone.number });
+      console.log(
+        `${indent}+ #${child.number} -> "${milestone.title}"  ${child.title}`,
+      );
+      if (!dryRun)
+        ghPatch(`repos/${REPO}/issues/${child.number}`, {
+          milestone: milestone.number,
+        });
       assigned++;
     } else if (child.milestone.number !== milestone.number) {
-      console.log(`${indent}= #${child.number} keeps "${child.milestone.title}"  ${child.title}`);
+      console.log(
+        `${indent}= #${child.number} keeps "${child.milestone.title}"  ${child.title}`,
+      );
       kept++;
     }
     sync(child, milestone, depth + 1);
