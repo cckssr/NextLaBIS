@@ -26,8 +26,8 @@ interface AppShellLayoutProps {
  * - Synchronous on purpose: it fetches no data, and a synchronous component
  *   can be rendered in Storybook (see AppShellLayout.stories.tsx)
  *
- * Note: Breadcrumb resolution happens client-side in AppShellContent
- * using BreadcrumbsResolver to leverage usePathname() hook.
+ * Note: Breadcrumbs are not part of the shell; entity pages render them
+ * with a trail from lib/breadcrumbs/getBreadcrumbs.ts.
  *
  * @param {AppShellLayoutProps} props - Component props
  * @returns {React.ReactElement} Rendered app shell

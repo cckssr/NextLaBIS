@@ -194,7 +194,7 @@ Accurate reports depend on three habits: close feature issues through PRs (`Clos
 
 ### 5. Closing Out
 
-1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`).
+1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`). GitHub itself only does this for merges into `main`; for PRs into `develop` the workflow `.github/workflows/close-linked-issues.yml` closes them and comments with the PR number.
 2. The parent epic's sub-issue progress and the milestone bar update automatically; no checklists to tick.
 3. When all sub-issues of an epic are closed, close the epic.
 

@@ -2,10 +2,13 @@ import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent } from "storybook/test";
 
+import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
+import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { shellRoutesMock } from "../../lib/mocks/mockShellRoutes";
 import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
 
 import AppShellContent from "./AppShellContent.client";
+import { Breadcrumbs } from "./Breadcrumbs.client";
 
 const { space } = spaceOverviewMock[0];
 
@@ -53,38 +56,42 @@ const openNavigation: Story["play"] = async ({ canvasElement }) => {
   ).toHaveAttribute("data-opened");
 };
 
-/** Counts the breadcrumb links rendered in the shell. */
-const breadcrumbLinks = (canvasElement: HTMLElement) =>
-  canvasElement.querySelectorAll(".mantine-Breadcrumbs-root a");
-
-/** Dashboard route: navigation collapsed, no breadcrumbs. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    await expect(breadcrumbLinks(canvasElement)).toHaveLength(0);
-  },
-};
+/** Dashboard route: navigation collapsed. */
+export const Default: Story = {};
 
 export const NavigationOpen: Story = {
   play: openNavigation,
 };
 
-/** Space route: breadcrumbs show the space. */
-export const SpaceRoute: Story = {
-  parameters: {
-    nextjs: { navigation: { pathname: shellRoutesMock.space } },
-  },
-  play: async ({ canvasElement }) => {
-    await expect(breadcrumbLinks(canvasElement)).toHaveLength(1);
-  },
-};
+const object = qd_batch_001_objects[0];
 
-/** Object route: full Space → Project → Collection → Object trail. */
-export const ObjectRoute: Story = {
+/**
+ * Entity page in the shell: the page renders its breadcrumb trail as the first
+ * element of the main area (#597), below the fixed header.
+ */
+export const EntityPage: Story = {
   parameters: {
     nextjs: { navigation: { pathname: shellRoutesMock.object } },
   },
-  play: async ({ canvasElement }) => {
-    await expect(breadcrumbLinks(canvasElement)).toHaveLength(4);
+  args: {
+    children: (
+      <Stack>
+        <Breadcrumbs crumbs={getBreadcrumbsMock("OBJECT", object.permId)} />
+        <Title order={2}>{object.code}</Title>
+        <Paper withBorder p="md">
+          <Text>{object.description}</Text>
+        </Paper>
+      </Stack>
+    ),
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const trail = canvas.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(trail).toBeVisible();
+    const header = canvasElement.querySelector("header");
+    if (!header) throw new Error("AppShell header not found");
+    await expect(trail.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.getBoundingClientRect().bottom,
+    );
   },
 };
 

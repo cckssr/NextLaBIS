@@ -239,7 +239,10 @@ Shared/
   └── TagPill
 
 Shell/
-  ├── AppShellRoot
+  ├── AppShellContent
+  ├── AppShellLayout
+  ├── Breadcrumbs
+  ├── SideNav
   └── TopNav
 ```
 

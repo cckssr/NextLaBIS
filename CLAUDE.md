@@ -15,7 +15,7 @@ NextLaBIS/
 │       ├── lib/      # Data fetching, mock providers, models
 │       └── types/
 ├── docs/             # Architecture & coding-standards docs
-└── .github/          # CI, copilot-instructions.md, issue templates
+└── .github/          # CI workflows, issue and PR templates
 ```
 
 ## Commands
