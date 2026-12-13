@@ -9,6 +9,11 @@ name: Close linked issues
 # resolve/resolves/resolved, followed by one or more issues of this
 # repository, e.g. "Closes #12" or "Closes #12, #13 and #14".
 #
+# An issue that still has open sub-issues is not closed; it gets a comment
+# instead. Task-list checkboxes are not checked (every generated issue has
+# unchecked template boxes). For partial work write "Refs #N" or
+# "Part of #N", which never closes anything.
+#
 # pull_request_target gives a write token for PRs from forks too. It is safe
 # here because the workflow never checks out or runs code from the PR; it
 # only reads the PR body from the event payload.
@@ -49,6 +54,7 @@ jobs:
 
             const { owner, repo } = context.repo;
             const closed = [];
+            const kept = [];
             for (const issue_number of numbers) {
               try {
                 const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
@@ -58,6 +64,22 @@ jobs:
                 }
                 if (issue.state === "closed") {
                   core.info(`#${issue_number} is already closed.`);
+                  continue;
+                }
+                const subIssues = await github.paginate(
+                  "GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues",
+                  { owner, repo, issue_number, per_page: 100 },
+                );
+                const openSubIssues = subIssues.filter((sub) => sub.state === "open");
+                if (openSubIssues.length > 0) {
+                  const list = openSubIssues.map((sub) => `#${sub.number}`).join(", ");
+                  await github.rest.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number,
+                    body: `#${pr.number} (merged into \`${pr.base.ref}\`) references this issue with a closing keyword, but it stays open: ${openSubIssues.length} sub-issue(s) are still open (${list}).`,
+                  });
+                  kept.push(issue_number);
                   continue;
                 }
                 await github.rest.issues.createComment({
@@ -79,8 +101,8 @@ jobs:
               }
             }
 
-            const summary = closed.length
-              ? `Closed ${closed.map((n) => `#${n}`).join(", ")}`
-              : "No issues closed";
+            const refs = (list) => list.map((n) => `#${n}`).join(", ");
+            let summary = closed.length ? `Closed ${refs(closed)}` : "No issues closed";
+            if (kept.length) summary += `; left open (open sub-issues): ${refs(kept)}`;
             core.info(summary);
             await core.summary.addRaw(`${summary} (PR #${pr.number}).`).write();

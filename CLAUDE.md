@@ -100,7 +100,7 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 
 ### Definition of Done (Phase 1 feature)
 
-A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. API work for the same feature is tracked as a separate Phase 2 issue.
+A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. Use `Closes` only for issues the PR finishes; for issues it only advances, write `Refs #<issue>`. API work for the same feature is tracked as a separate Phase 2 issue.
 
 ## Naming conventions (enforced by CI)
 

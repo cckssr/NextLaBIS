@@ -220,12 +220,12 @@ Accurate reports depend on three habits: close feature issues through PRs (`Clos
 2. Commit frequently (messy is fine during development).
 3. Before PR: clean up with `git rebase -i origin/develop`.
 4. Open PR against `develop`; fill in the PR template.
-5. Reference the task: "Closes #N" in the PR body.
+5. Reference the task: "Closes #N" in the PR body, only for issues the PR finishes. For an issue it only advances, write "Refs #N" or "Part of #N"; that links the PR without closing anything.
 6. Maintainer squash-merges; the commit message becomes: `type(domain): summary (#PR)`.
 
 ### 5. Closing Out
 
-1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`). GitHub itself only does this for merges into `main`; for PRs into `develop` the workflow `.github/workflows/close-linked-issues.yml` closes them and comments with the PR number.
+1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`). GitHub itself only does this for merges into `main`; for PRs into `develop` the workflow `.github/workflows/close-linked-issues.yml` closes them and comments with the PR number. An issue that still has open sub-issues stays open and gets a comment instead.
 2. The parent epic's sub-issue progress and the milestone bar update automatically; no checklists to tick.
 3. When all sub-issues of an epic are closed, close the epic.
 
