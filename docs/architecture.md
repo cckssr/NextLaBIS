@@ -259,13 +259,9 @@ Components developed with mock data remain **100% reusable**:
 
 Storybook amplifies the visual-first approach by documenting component states and variations.
 
-### Setup (when ready)
+### Setup
 
-```bash
-cd nextapp
-npx storybook@latest init
-npm install @storybook/addon-themes
-```
+Storybook 11 is installed in `nextapp/`; see [storybook-guide.md](storybook-guide.md) for configuration, commands and the agent skills.
 
 ### Story Convention
 

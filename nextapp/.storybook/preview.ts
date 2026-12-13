@@ -1,10 +1,19 @@
 import type { Decorator, Preview } from "@storybook/nextjs-vite";
+// Same global styles as src/app/layout.tsx
 import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
 import { MantineProvider } from "@mantine/core";
+import MockDate from "mockdate";
 import { createElement } from "react";
 import { theme } from "../src/app/styles/theme";
 
 type ColorScheme = "light" | "dark";
+
+/**
+ * Fixed "now" for every story, so relative dates ("modified 1 month ago")
+ * render the same on every run and in visual diffs.
+ */
+const STORYBOOK_NOW = "2026-03-01T12:00:00Z";
 
 /**
  * Wraps every story in the app's MantineProvider so components render with
@@ -22,6 +31,10 @@ const withMantine: Decorator = (Story, context) => {
 
 const preview: Preview = {
   decorators: [withMantine],
+  beforeEach() {
+    MockDate.set(STORYBOOK_NOW);
+    return () => MockDate.reset();
+  },
   globalTypes: {
     theme: {
       description: "Mantine color scheme",
