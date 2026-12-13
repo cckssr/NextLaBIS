@@ -2,6 +2,38 @@
 
 NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with Next.js App Router, React Server Components, and Mantine. This document describes the current architecture, folder structure, and coding patterns.
 
+## Contents
+
+- [Architecture – NextLaBIS](#architecture--nextlabis)
+  - [Contents](#contents)
+  - [Project Context](#project-context)
+  - [Development Approach: Visual-First with Mock Data](#development-approach-visual-first-with-mock-data)
+  - [Golden Rules (Non-Negotiable)](#golden-rules-non-negotiable)
+    - [Rendering \& Components](#rendering--components)
+    - [Data Flow](#data-flow)
+    - [openBIS Access (Phase 2+)](#openbis-access-phase-2)
+  - [Folder Responsibilities](#folder-responsibilities)
+  - [File \& Naming Conventions](#file--naming-conventions)
+  - [Schema-Driven Pattern](#schema-driven-pattern)
+  - [Styling Rules](#styling-rules)
+    - [Mantine Only](#mantine-only)
+    - [Responsive Design](#responsive-design)
+    - [CSS Modules](#css-modules)
+  - [Mock Data Strategy \& API Integration Path](#mock-data-strategy--api-integration-path)
+    - [Phase 1: Mock Data Development](#phase-1-mock-data-development)
+    - [Phase 2: Real API Integration](#phase-2-real-api-integration)
+  - [Component Reusability \& Preservation](#component-reusability--preservation)
+  - [Storybook Documentation (Visual-First Workflow)](#storybook-documentation-visual-first-workflow)
+    - [Setup](#setup)
+    - [Story Convention](#story-convention)
+    - [Benefits](#benefits)
+  - [What NOT to Do (Phase 1)](#what-not-to-do-phase-1)
+  - [Recommended Project Management Structure](#recommended-project-management-structure)
+    - [Branch Strategy](#branch-strategy)
+    - [Issue/Epic Structure (adapted to visual-first)](#issueepic-structure-adapted-to-visual-first)
+    - [Commit Message Strategy](#commit-message-strategy)
+  - [Summary](#summary)
+
 ---
 
 ## Project Context
@@ -66,7 +98,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 | `src/components/dashboard/`  | Dashboard-specific UI         | Server Components with `.server.tsx` suffix. Cards, summaries, overviews.   | `Header.server.tsx`, `SearchCard.server.tsx`            |
 | `src/components/masterdata/` | Property-type renderers       | Schema-driven. One component per openBIS property kind. No openBIS imports. | `boolean.tsx`, `varchar.tsx`, `integer.tsx`, `real.tsx` |
 | `src/components/shared/`     | Reusable UI primitives        | Used across multiple features (dashboard, object views, etc.).              | `RightsPill/`, `TagPill/`                               |
-| `src/components/shell/`      | App shell & navigation        | Client Components (`.client.tsx`). Layout wrapper, sidebar, topnav.         | `AppShellRoot.client.tsx`, `TopNav.client.tsx`          |
+| `src/components/shell/`      | App shell & navigation        | Client Components (`.client.tsx`). Layout wrapper, sidebar, topnav.         | `AppShellContent.client.tsx`, `TopNav.client.tsx`       |
 | `src/lib/model/`             | Domain models & types         | Entity definitions, type schemas. No openBIS API yet.                       | `OpenBISModel.ts`                                       |
 | `src/types/`                 | Shared TypeScript types       | Global type definitions (roles, enums, interfaces).                         | `openbis.ts`                                            |
 | `src/lib/`                   | Utilities & future API client | Reserved for: openBIS client (Phase 2+), shared hooks, utilities.           | (Phase 2+)                                              |
@@ -81,7 +113,7 @@ Enforced by `scripts/check-naming.js`:
 | ----------------- | ---------------------------- | ---------------------------------- | -------------------------------------- |
 | Components        | `PascalCase.tsx`             | `^[A-Z][a-zA-Z0-9]*\.tsx?$`        | `BooleanForm.tsx`, `Header.server.tsx` |
 | Server Components | `.server.tsx` suffix         | Clarity in `components/dashboard/` | `Header.server.tsx`                    |
-| Client Components | `.client.tsx` suffix         | Interactive components             | `AppShellRoot.client.tsx`              |
+| Client Components | `.client.tsx` suffix         | Interactive components             | `AppShellContent.client.tsx`           |
 | Utilities         | `snake_case.ts`              | `^[a-z][a-z0-9_]*\.tsx?$`          | `common_functions.ts`                  |
 | Type files        | Type definition files        | `openbis.ts`, `OpenBISModel.ts`    | `src/types/openbis.ts`                 |
 | Default           | `kebab-case` or `snake_case` | `^[a-z][a-z0-9_-]*\.(tsx?│jsx?)$`  | Other files                            |

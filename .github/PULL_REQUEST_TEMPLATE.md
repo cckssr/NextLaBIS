@@ -50,7 +50,7 @@ None
 
 ## Related Issues
 
-<!-- Required: "Closes #123" for each feature issue this PR finishes, so milestone progress updates automatically -->
+<!-- Required: "Closes #123" for each feature issue this PR finishes, so milestone progress updates automatically. For issues it only advances, write "Refs #123" (never closes). -->
 
 Closes #
 

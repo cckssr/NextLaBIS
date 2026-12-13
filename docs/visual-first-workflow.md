@@ -4,6 +4,36 @@
 
 This document describes how NextLaBIS uses a **visual-first, mock-data-driven approach** to reduce complexity and enable rapid iteration during Phase 1.
 
+# Contents
+
+- [Visual-First Development Workflow](#visual-first-development-workflow)
+  - [Overview](#overview)
+- [Contents](#contents)
+  - [The Challenge](#the-challenge)
+  - [Our Solution: Visual-First](#our-solution-visual-first)
+  - [Workflow: Phase 1 → Phase 2](#workflow-phase-1--phase-2)
+    - [Phase 1: Visual-First Development](#phase-1-visual-first-development)
+      - [1. **Design the Component Interface** (Prop Contract)](#1-design-the-component-interface-prop-contract)
+      - [2. **Create Realistic Mock Data**](#2-create-realistic-mock-data)
+      - [3. **Build the Component**](#3-build-the-component)
+      - [4. **Use in Page with Mock Data**](#4-use-in-page-with-mock-data)
+      - [5. **Document in Storybook** (when ready)](#5-document-in-storybook-when-ready)
+    - [Phase 2: Real API Integration](#phase-2-real-api-integration)
+      - [Step 1: Create openBIS Client](#step-1-create-openbis-client)
+      - [Step 2: Update Page (Same Signature!)](#step-2-update-page-same-signature)
+  - [Git \& Commit Strategy](#git--commit-strategy)
+    - [During Phase 1: Commit Frequently](#during-phase-1-commit-frequently)
+    - [Before PR: Squash or Rebase](#before-pr-squash-or-rebase)
+    - [Commit Message Format](#commit-message-format)
+  - [Component Reusability Checklist](#component-reusability-checklist)
+  - [Handling Phase 2 Integration](#handling-phase-2-integration)
+    - [Checklist When openBIS API Becomes Available](#checklist-when-openbis-api-becomes-available)
+    - [Testing Transition](#testing-transition)
+  - [Example: Dashboard → Object View](#example-dashboard--object-view)
+    - [Phase 1: Build Object View with Mock Data](#phase-1-build-object-view-with-mock-data)
+    - [Phase 2: Swap Mock Data for Real API](#phase-2-swap-mock-data-for-real-api)
+  - [Summary: Visual-First Guarantees](#summary-visual-first-guarantees)
+
 ---
 
 ## The Challenge

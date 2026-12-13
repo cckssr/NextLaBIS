@@ -19,7 +19,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "QD_CHAR_2024",
-        permId: "/SPACE_ONE/QD_CHAR_2024" as OpenbisPermId,
+        permId: "20240110090000001-6001" as OpenbisPermId,
         description:
           "Optical and electronic characterization of semiconductor quantum dots.",
         registratedBy: commonUsers.johnDoe,
@@ -32,7 +32,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "LASER_SPEC",
-        permId: "/SPACE_ONE/LASER_SPEC" as OpenbisPermId,
+        permId: "20231103144500002-6002" as OpenbisPermId,
         description: "High-resolution laser spectroscopy measurements.",
         registratedBy: commonUsers.charlesLi,
         modifiedBy: commonUsers.bobSmith,
@@ -44,7 +44,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "PHOTONIC_2023",
-        permId: "/SPACE_ONE/PHOTONIC_2023" as OpenbisPermId,
+        permId: "20230618112500003-6003" as OpenbisPermId,
         description: "Band gap measurements in 2D photonic crystal structures.",
         registratedBy: commonUsers.aliceWilson,
         modifiedBy: commonUsers.charlesLi,
@@ -56,7 +56,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "TEMP_CAL_2024",
-        permId: "/SPACE_ONE/TEMP_CAL_2024" as OpenbisPermId,
+        permId: "20240202133000004-6004" as OpenbisPermId,
         description:
           "Instrument temperature calibration and validation procedures.",
         registratedBy: commonUsers.davidBrown,
@@ -84,7 +84,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "AFM_SURF_2024",
-        permId: "/NANO_LAB/AFM_SURF_2024" as OpenbisPermId,
+        permId: "20240122100000000-7101" as OpenbisPermId,
         description: "AFM-based surface roughness and adhesion measurements.",
         registratedBy: commonUsers.aliceWilson,
         modifiedBy: commonUsers.bobSmith,
@@ -96,7 +96,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "THINFILM_ALD",
-        permId: "/NANO_LAB/THINFILM_ALD" as OpenbisPermId,
+        permId: "20230314114000000-7102" as OpenbisPermId,
         description: "Atomic layer deposition of oxide thin films.",
         registratedBy: commonUsers.bobSmith,
         modifiedBy: commonUsers.aliceWilson,
@@ -123,7 +123,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "COSMIC_MUONS",
-        permId: "/ASTRO_DET/COSMIC_MUONS" as OpenbisPermId,
+        permId: "20220901123000000-7103" as OpenbisPermId,
         description:
           "Long-term muon rate measurements with scintillator arrays.",
         registratedBy: commonUsers.charlesLi,
@@ -136,7 +136,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "DAQ_CAL",
-        permId: "/ASTRO_DET/DAQ_CAL" as OpenbisPermId,
+        permId: "20230520151000000-7104" as OpenbisPermId,
         description: "Calibration and validation of DAQ electronics.",
         registratedBy: commonUsers.davidBrown,
         modifiedBy: commonUsers.charlesLi,
@@ -163,7 +163,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "OPTICS_GP",
-        permId: "/TEACH_LABS/OPTICS_GP" as OpenbisPermId,
+        permId: "20200201100000000-7105" as OpenbisPermId,
         description: "Basic optics experiments for first-year students.",
         registratedBy: commonUsers.sophiaDavis,
         modifiedBy: commonUsers.mariaGarcia,
@@ -175,7 +175,7 @@ export const spaceOverviewMock = [
       {
         kind: "PROJECT",
         code: "ELEC_GP",
-        permId: "/TEACH_LABS/ELEC_GP" as OpenbisPermId,
+        permId: "20210312111500000-7106" as OpenbisPermId,
         description: "Electronics lab experiments and measurement training.",
         registratedBy: commonUsers.mariaGarcia,
         modifiedBy: commonUsers.sophiaDavis,

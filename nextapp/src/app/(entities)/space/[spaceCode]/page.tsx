@@ -2,6 +2,8 @@ import { Stack } from "@mantine/core";
 import { Header } from "@/components/spaces/Header.server";
 import { MetadataPanel } from "@/components/spaces/MetadataPanel.server";
 import { ProjectsTable } from "@/components/spaces/ProjectsTable.client";
+import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
 
 /**
@@ -21,10 +23,14 @@ export default async function SpaceOverviewPage({
 }: SpaceOverviewPageProps) {
   const { spaceCode } = await params;
 
-  const spaceOverview = await getSpaceOverview(spaceCode);
+  const [spaceOverview, crumbs] = await Promise.all([
+    getSpaceOverview(spaceCode),
+    getBreadcrumbs("SPACE", spaceCode),
+  ]);
 
   return (
     <Stack>
+      <Breadcrumbs crumbs={crumbs} />
       <Header
         spaceName={spaceOverview.space.code}
         spaceDescription={spaceOverview.space.description ?? undefined}

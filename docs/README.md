@@ -15,9 +15,34 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
 
 ---
 
+## Contents
+
+- [NextLaBIS Documentation](#nextlabis-documentation)
+  - [Quick Start](#quick-start)
+  - [Contents](#contents)
+  - [For Different Roles](#for-different-roles)
+    - [Frontend Developers](#frontend-developers)
+    - [Designers](#designers)
+    - [Project Managers](#project-managers)
+  - [File Reference](#file-reference)
+  - [Key Concepts](#key-concepts)
+    - [Visual-First Development](#visual-first-development)
+    - [Schema-Driven Components](#schema-driven-components)
+    - [Strict Naming Conventions](#strict-naming-conventions)
+    - [Phase 1 → Phase 2](#phase-1--phase-2)
+  - [Common Tasks](#common-tasks)
+    - ["How do I build a new dashboard card?"](#how-do-i-build-a-new-dashboard-card)
+    - ["How do I integrate with the openBIS API?"](#how-do-i-integrate-with-the-openbis-api)
+    - ["How do I keep my git history clean?"](#how-do-i-keep-my-git-history-clean)
+    - ["How do I document a component?"](#how-do-i-document-a-component)
+    - ["What files can I touch and when?"](#what-files-can-i-touch-and-when)
+  - [Getting Help](#getting-help)
+  - [Contributing](#contributing)
+  - [Document Index](#document-index)
+
 ## For Different Roles
 
-### 👨‍💻 Frontend Developers
+### Frontend Developers
 
 1. **Start here**: [architecture.md](./architecture.md)
    - Folder structure
@@ -39,7 +64,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
    - React patterns
    - Testing approach
 
-### 🎨 Designers
+### Designers
 
 1. **Component library**:
    - View Storybook (`npm run storybook`) for all component states
@@ -55,7 +80,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
    - Storybook shows actual implementation
    - See [storybook-guide.md](./storybook-guide.md) for integration
 
-### 🗂️ Project Managers
+### Project Managers
 
 1. **Roadmap & tracking**: [project-management.md](./project-management.md)
    - How issues are organized
@@ -118,7 +143,7 @@ Enforced by CI:
 - **Components**: `PascalCase.tsx` (e.g., `BooleanForm.tsx`)
 - **Utilities**: `snake_case.ts` (e.g., `common_functions.ts`)
 - **Server components**: `.server.tsx` suffix (e.g., `Header.server.tsx`)
-- **Client components**: `.client.tsx` suffix (e.g., `AppShellRoot.client.tsx`)
+- **Client components**: `.client.tsx` suffix (e.g., `AppShellContent.client.tsx`)
 
 ### Phase 1 → Phase 2
 
@@ -170,7 +195,7 @@ Read [architecture.md](./architecture.md#folder-responsibilities).
 1. **Check the docs** – Most answers are here
 2. **Look at existing code** – `src/components/masterdata/` has examples
 3. **Ask in issues** – GitHub issues are for discussion
-4. **Read copilot instructions** – `.github/copilot-instructions.md`
+4. **Read the agent instructions** – `CLAUDE.md` and `nextapp/AGENTS.md`
 
 ---
 

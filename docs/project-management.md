@@ -2,6 +2,37 @@
 
 NextLaBIS tracks work through a three-level hierarchy — **Epic → Feature → Task** — using GitHub Issues and GitHub Projects. This document is the single source of truth for labels, workflows, and project board setup.
 
+## Contents
+
+- [Project Management](#project-management)
+  - [Contents](#contents)
+  - [Hierarchy](#hierarchy)
+  - [Labels](#labels)
+    - [Type](#type)
+    - [Phase](#phase)
+    - [Domain (maps to checklist sections)](#domain-maps-to-checklist-sections)
+    - [Priority](#priority)
+    - [Status](#status)
+    - [Utility](#utility)
+  - [GitHub Projects Setup](#github-projects-setup)
+    - [Board: "NextLaBIS Roadmap"](#board-nextlabis-roadmap)
+      - [Custom Fields](#custom-fields)
+      - [Views](#views)
+      - [Automation (built-in GitHub Actions)](#automation-built-in-github-actions)
+    - [Milestones](#milestones)
+    - [Progress Reporting](#progress-reporting)
+  - [Workflow](#workflow)
+    - [1. Planning an Epic](#1-planning-an-epic)
+    - [2. Breaking Down Features](#2-breaking-down-features)
+    - [3. Executing Tasks](#3-executing-tasks)
+    - [4. Branch and PR](#4-branch-and-pr)
+    - [5. Closing Out](#5-closing-out)
+  - [Issue Writing Guidelines](#issue-writing-guidelines)
+    - [Good issue titles](#good-issue-titles)
+    - [Avoid](#avoid)
+  - [Phase 1 Active Epics](#phase-1-active-epics)
+  - [Keeping the Board Healthy](#keeping-the-board-healthy)
+
 ---
 
 ## Hierarchy
@@ -189,12 +220,12 @@ Accurate reports depend on three habits: close feature issues through PRs (`Clos
 2. Commit frequently (messy is fine during development).
 3. Before PR: clean up with `git rebase -i origin/develop`.
 4. Open PR against `develop`; fill in the PR template.
-5. Reference the task: "Closes #N" in the PR body.
+5. Reference the task: "Closes #N" in the PR body, only for issues the PR finishes. For an issue it only advances, write "Refs #N" or "Part of #N"; that links the PR without closing anything.
 6. Maintainer squash-merges; the commit message becomes: `type(domain): summary (#PR)`.
 
 ### 5. Closing Out
 
-1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`).
+1. Merge PR → the issue closes automatically via "Closes #N" (see the Definition of Done in `CLAUDE.md`). GitHub itself only does this for merges into `main`; for PRs into `develop` the workflow `.github/workflows/close-linked-issues.yml` closes them and comments with the PR number. An issue that still has open sub-issues stays open and gets a comment instead.
 2. The parent epic's sub-issue progress and the milestone bar update automatically; no checklists to tick.
 3. When all sub-issues of an epic are closed, close the epic.
 

@@ -1,5 +1,42 @@
 # Git Workflow & Project Management
 
+## Contents
+
+- [Git Workflow \& Project Management](#git-workflow--project-management)
+  - [Contents](#contents)
+  - [The Problem with Simultaneous Work](#the-problem-with-simultaneous-work)
+  - [The Solution: Feature Branches + Strategic Commits](#the-solution-feature-branches--strategic-commits)
+  - [Branch Strategy](#branch-strategy)
+    - [Main Branches (Protected)](#main-branches-protected)
+    - [Feature Branches (Temporary)](#feature-branches-temporary)
+    - [Examples](#examples)
+    - [Daily Workflow](#daily-workflow)
+    - [Merging to `main` (Release)](#merging-to-main-release)
+  - [Commit Message Strategy](#commit-message-strategy)
+    - [During Development (Feature Branch)](#during-development-feature-branch)
+    - [Before PR: Squash or Reorder](#before-pr-squash-or-reorder)
+    - [After Merge: Clean History](#after-merge-clean-history)
+  - [GitHub Issues \& Epics (Adapted)](#github-issues--epics-adapted)
+    - [Issue Template](#issue-template)
+    - [Labels](#labels)
+  - [Workflow: One Feature at a Time (Or Clear Boundaries)](#workflow-one-feature-at-a-time-or-clear-boundaries)
+    - [Option 1: Serial Features (Recommended)](#option-1-serial-features-recommended)
+    - [Option 2: Parallel with Clear Separation](#option-2-parallel-with-clear-separation)
+  - [Pull Request Workflow](#pull-request-workflow)
+    - [Before Creating a PR](#before-creating-a-pr)
+    - [PR Description Template](#pr-description-template)
+    - [Code Review Checklist (For Reviewers)](#code-review-checklist-for-reviewers)
+  - [Phase 2 Migration Checklist](#phase-2-migration-checklist)
+  - [Keeping Main Branch Clean](#keeping-main-branch-clean)
+    - [Merge Strategy](#merge-strategy)
+    - [GitHub Actions Integration](#github-actions-integration)
+  - [Tips for Clean Git History](#tips-for-clean-git-history)
+    - [1. Use Descriptive Branch Names](#1-use-descriptive-branch-names)
+    - [2. Commit Logically](#2-commit-logically)
+    - [3. Use `.gitignore` Properly](#3-use-gitignore-properly)
+    - [4. Review Your Own PR](#4-review-your-own-pr)
+  - [Summary](#summary)
+
 ## The Problem with Simultaneous Work
 
 Current situation:

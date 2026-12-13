@@ -2,10 +2,8 @@
 import { AppShell } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useRouter } from "next/navigation";
-import { Suspense } from "react";
 import { TopNav } from "./TopNav.client";
 import { Navbar } from "./SideNav.client";
-import { Breadcrumbs } from "./Breadcrumbs.client";
 
 /**
  * Props for AppShellContent component.
@@ -22,8 +20,9 @@ interface AppShellContentProps {
  * This component:
  * - Manages sidebar navigation state
  * - Handles navigation button interactions
- * - Renders header, sidebar, breadcrumbs, and main content
- * - Resolves breadcrumbs client-side using BreadcrumbsResolver
+ * - Renders header, sidebar, and main content
+ * - Breadcrumbs are rendered by the entity pages, which resolve the trail
+ *   on the server (see lib/breadcrumbs/getBreadcrumbs.ts)
  *
  * Server/Client:
  * - Client Component (interactive state management)
@@ -63,9 +62,6 @@ export default function AppShellContent({ children }: AppShellContentProps) {
       <Navbar />
 
       <AppShell.Main maw={1200} ml={navigationOpen ? "md" : "auto"} mr="auto">
-        <Suspense fallback={null}>
-          <Breadcrumbs />
-        </Suspense>
         {children}
       </AppShell.Main>
     </AppShell>

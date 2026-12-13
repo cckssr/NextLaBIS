@@ -38,15 +38,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Dashboard route: no breadcrumbs. */
+/** Dashboard route. */
 export const Default: Story = {};
-
-/** Project route: breadcrumbs show Space → Project. */
-export const ProjectRoute: Story = {
-  parameters: {
-    nextjs: { navigation: { pathname: shellRoutesMock.project } },
-  },
-};
 
 export const EmptyContent: Story = {
   args: { children: null },
