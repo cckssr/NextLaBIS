@@ -1,4 +1,3 @@
-"use server";
 import { Card, Group, Stack, Text, Title } from "@mantine/core";
 import { IconActivity } from "@tabler/icons-react";
 
@@ -17,9 +16,9 @@ interface ActivitiesOverviewCardProps {
  * Server Component: Displays overview of recent user activities.
  *
  * @param {ActivitiesOverviewCardProps} props - Component props
- * @returns {Promise<React.ReactElement>} Rendered activities card
+ * @returns {React.ReactElement} Rendered activities card
  */
-export async function ActivitiesOverviewCard({
+export function ActivitiesOverviewCard({
   // maxActivityCount = 4,
   // activities = [],
 }: ActivitiesOverviewCardProps = {}) {

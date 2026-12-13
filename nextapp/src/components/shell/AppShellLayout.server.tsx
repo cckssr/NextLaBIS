@@ -1,4 +1,3 @@
-"use server";
 import React from "react";
 import AppShellContent from "./AppShellContent.client";
 
@@ -24,15 +23,17 @@ interface AppShellLayoutProps {
  *
  * Server/Client:
  * - Server Component (no "use client")
+ * - Synchronous on purpose: it fetches no data, and a synchronous component
+ *   can be rendered in Storybook (see AppShellLayout.stories.tsx)
  *
  * Note: Breadcrumb resolution happens client-side in AppShellContent
  * using BreadcrumbsResolver to leverage usePathname() hook.
  *
  * @param {AppShellLayoutProps} props - Component props
- * @returns {Promise<React.ReactElement>} Rendered app shell
+ * @returns {React.ReactElement} Rendered app shell
  */
-export default async function AppShellLayout({
+export default function AppShellLayout({
   children,
-}: AppShellLayoutProps): Promise<React.ReactElement> {
+}: AppShellLayoutProps): React.ReactElement {
   return <AppShellContent>{children}</AppShellContent>;
 }

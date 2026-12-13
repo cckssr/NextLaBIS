@@ -1,4 +1,3 @@
-"use server";
 /**
  * Server Component: Placeholder for activities card.
  *

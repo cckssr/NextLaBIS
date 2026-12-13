@@ -1,21 +1,4 @@
 {
   "_comment": "Components that existed before stories were required. Only remove entries (when adding a story); never add new ones. See scripts/check-stories.mjs.",
-  "components": [
-    "src/components/dashboard/ActivitiesCard.server.tsx",
-    "src/components/dashboard/ActivitiesOverviewCard.server.tsx",
-    "src/components/dashboard/Header.server.tsx",
-    "src/components/dashboard/SpacesOverviewCard.server.tsx",
-    "src/components/shared/AdvancedTable/Example.client.tsx",
-    "src/components/shared/AdvancedTable/Table.client.tsx",
-    "src/components/shell/AppShellContent.client.tsx",
-    "src/components/shell/AppShellLayout.server.tsx",
-    "src/components/shell/AppShellRoot.client.tsx",
-    "src/components/shell/Breadcrumbs.client.tsx",
-    "src/components/shell/SideNav.client.tsx",
-    "src/components/shell/TopNav.client.tsx",
-    "src/components/shell/TopNav.tsx",
-    "src/components/spaces/Header.server.tsx",
-    "src/components/spaces/MetadataPanel.server.tsx",
-    "src/components/spaces/ProjectsTable.client.tsx"
-  ]
+  "components": []
 }

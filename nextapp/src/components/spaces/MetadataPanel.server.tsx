@@ -1,5 +1,3 @@
-"use server";
-
 import { Grid, GridCol, Group, Text, Tooltip } from "@mantine/core";
 import { IconClock, IconFolder, IconUser } from "@tabler/icons-react";
 import { formatLocaleDateTime } from "@/lib/utils/datetimeFunctions";
@@ -31,7 +29,7 @@ interface MetadataPanelProps {
  * Server/Client:
  * - Server Component (static data)
  */
-export async function MetadataPanel({
+export function MetadataPanel({
   registratedBy,
   modificationDate,
   registrationDate,
