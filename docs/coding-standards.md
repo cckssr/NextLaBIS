@@ -2,6 +2,22 @@
 
 Consistent code enables contributors to collaborate effectively. The following conventions apply to all code in the `nextapp/` project.
 
+## Contents
+
+- [Coding Standards](#coding-standards)
+  - [Contents](#contents)
+  - [General Principles](#general-principles)
+  - [TypeScript \& React](#typescript--react)
+  - [Styling](#styling)
+  - [Accessibility](#accessibility)
+  - [State Management](#state-management)
+  - [Data Fetching](#data-fetching)
+  - [Testing](#testing)
+  - [Git \& Commits](#git--commits)
+  - [Documentation \& Comments](#documentation--comments)
+  - [Phase-Aware Development](#phase-aware-development)
+  - [openBIS Terminology](#openbis-terminology)
+
 ## General Principles
 
 - Write small, composable components and functions.

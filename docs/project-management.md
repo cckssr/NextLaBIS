@@ -2,6 +2,37 @@
 
 NextLaBIS tracks work through a three-level hierarchy — **Epic → Feature → Task** — using GitHub Issues and GitHub Projects. This document is the single source of truth for labels, workflows, and project board setup.
 
+## Contents
+
+- [Project Management](#project-management)
+  - [Contents](#contents)
+  - [Hierarchy](#hierarchy)
+  - [Labels](#labels)
+    - [Type](#type)
+    - [Phase](#phase)
+    - [Domain (maps to checklist sections)](#domain-maps-to-checklist-sections)
+    - [Priority](#priority)
+    - [Status](#status)
+    - [Utility](#utility)
+  - [GitHub Projects Setup](#github-projects-setup)
+    - [Board: "NextLaBIS Roadmap"](#board-nextlabis-roadmap)
+      - [Custom Fields](#custom-fields)
+      - [Views](#views)
+      - [Automation (built-in GitHub Actions)](#automation-built-in-github-actions)
+    - [Milestones](#milestones)
+    - [Progress Reporting](#progress-reporting)
+  - [Workflow](#workflow)
+    - [1. Planning an Epic](#1-planning-an-epic)
+    - [2. Breaking Down Features](#2-breaking-down-features)
+    - [3. Executing Tasks](#3-executing-tasks)
+    - [4. Branch and PR](#4-branch-and-pr)
+    - [5. Closing Out](#5-closing-out)
+  - [Issue Writing Guidelines](#issue-writing-guidelines)
+    - [Good issue titles](#good-issue-titles)
+    - [Avoid](#avoid)
+  - [Phase 1 Active Epics](#phase-1-active-epics)
+  - [Keeping the Board Healthy](#keeping-the-board-healthy)
+
 ---
 
 ## Hierarchy

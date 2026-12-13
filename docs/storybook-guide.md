@@ -8,6 +8,38 @@ Storybook serves two purposes in NextLaBIS:
 2. **Visual regression testing** – Catch unintended design changes early
 3. **Design hand-off** – Developers & designers review components in isolation
 
+## Contents
+
+- [Storybook Setup \& Best Practices](#storybook-setup--best-practices)
+  - [Overview](#overview)
+  - [Contents](#contents)
+  - [Setup (Installed)](#setup-installed)
+    - [Commands (run in `nextapp/`)](#commands-run-in-nextapp)
+    - [Shared preview](#shared-preview)
+    - [Agent skills](#agent-skills)
+    - [Limitations](#limitations)
+  - [Story Convention](#story-convention)
+    - [Basic Story Template](#basic-story-template)
+    - [Dashboard Component Story](#dashboard-component-story)
+    - [Shared Component Story](#shared-component-story)
+  - [Story Organization (Folder Structure in Storybook UI)](#story-organization-folder-structure-in-storybook-ui)
+  - [Best Practices](#best-practices)
+    - [1. **Cover All States**](#1-cover-all-states)
+    - [2. **Reuse Mock Data**](#2-reuse-mock-data)
+    - [3. **Document Complex Interactions**](#3-document-complex-interactions)
+    - [4. **Use `parameters` for Layout Control**](#4-use-parameters-for-layout-control)
+    - [5. **Tag for Filtering**](#5-tag-for-filtering)
+    - [6. **Viewport Testing**](#6-viewport-testing)
+  - [Integration with Development Workflow](#integration-with-development-workflow)
+    - [Phase 1: Stories as You Build](#phase-1-stories-as-you-build)
+    - [Phase 2: Stories as Regression Tests](#phase-2-stories-as-regression-tests)
+    - [CI Integration (GitHub Actions)](#ci-integration-github-actions)
+  - [Storybook vs. Figma](#storybook-vs-figma)
+  - [Maintenance](#maintenance)
+    - [Keep Stories in Sync with Components](#keep-stories-in-sync-with-components)
+    - [Cleanup Unused Stories](#cleanup-unused-stories)
+  - [Summary](#summary)
+
 ---
 
 ## Setup (Installed)
