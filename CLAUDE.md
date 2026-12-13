@@ -33,9 +33,10 @@ npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.stor
 npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
+npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
 
-The only automated tests are the Storybook story tests (first run needs `npx playwright install chromium-headless-shell`, or set `PLAYWRIGHT_BROWSER_CHANNEL=chrome` to use the installed Google Chrome). CI runs `check-naming → check-stories → lint → typecheck → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
+The only automated tests are the Storybook story tests (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
 
 ## Architecture
 
@@ -91,8 +92,11 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 - `title` is `<Folder>/<Component>` (e.g. `Dashboard/SpaceCard`, `Shared/RightsPill`); shared defaults go in `meta.args`.
 - One story per meaningful state: default, each role/variant, empty, long text, overflow, error. A story that reproduces a bug is named after it and references the issue.
 - Story data comes from `src/lib/mocks/` where possible, so Storybook and the app show the same data.
-- `.storybook/preview.ts` already wraps stories in `MantineProvider` with the app theme and a light/dark toggle.
+- `.storybook/preview.ts` already wraps stories in `MantineProvider` with the app theme and a light/dark toggle, loads the same global CSS as `app/layout.tsx`, and pins "now" to `2026-03-01T12:00:00Z` with `mockdate`, so relative dates are stable. `Shared/RightsPill` → `CssCheck` fails if the global CSS stops loading.
 - Only synchronous components can be stories. Async server components load data and pass it to a synchronous presentational component; the story targets that component.
+- In `play` functions, use the `canvas` and `userEvent` the function receives (`async ({ canvas, userEvent }) => …`) instead of `within(canvasElement)`; older stories still use `within`, leave them unless you are editing them anyway.
+- Accessibility checks run with `parameters.a11y.test: "todo"`: violations are reported, not failed. Do not change that level to make a test pass.
+- Storybook skills (`/component-docs`, `/write-stories`, `/test-stories`, `/ui-review`) live in `.claude/skills/` (copy in `.agents/skills/` for other agents) and are pinned in `skills-lock.json`. Run their `npx storybook …` commands from `nextapp/`. Where the generated "Storybook" section at the end of this file differs from these rules, these rules win; in particular, keep the explicit `title`.
 
 ### Definition of Done (Phase 1 feature)
 
@@ -120,3 +124,21 @@ Strict mode is on (`strict: true`, `noUnusedLocals`, `noUnusedParameters`). Fix 
 - Feature branches: `feature/<domain>-<short-name>`
 - `main` receives only stable releases (end of a phase)
 - Commits on `develop` are squash-merged from PRs
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. To test stories in the CLI run:
+   ```sh
+   npx storybook tools test run [files...]   # every story, or these story files
+   npx storybook tools test run --changed    # the stories your changes affect
+   ```
+4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->

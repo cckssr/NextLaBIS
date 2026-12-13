@@ -14,13 +14,13 @@ Storybook serves two purposes in NextLaBIS:
 
 Storybook 11 is installed in `nextapp/` with the `@storybook/nextjs-vite` framework (Vite builder, Next.js shims for `next/link`, `next/image`, routing).
 
-| File                      | Purpose                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `.storybook/main.ts`      | Story globs (`src/**/*.stories.tsx`, `src/**/*.mdx`) and addons: docs, a11y, themes, vitest, chromatic |
-| `.storybook/preview.ts`   | Global `MantineProvider` decorator with the app theme, light/dark toolbar toggle, a11y settings        |
-| `.storybook/env.d.ts`     | Vite ambient types (CSS modules, assets) for the Storybook typecheck                                   |
-| `tsconfig.storybook.json` | Typechecks `.storybook/` and all `*.stories.tsx` (the app `tsconfig.json` excludes stories)            |
-| `vitest.config.ts`        | Runs every story as a smoke test in headless Chromium via `@storybook/addon-vitest`                    |
+| File                      | Purpose                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`      | Story globs (`src/**/*.stories.tsx`, `src/**/*.mdx`) and addons: docs, a11y, vitest, chromatic      |
+| `.storybook/preview.ts`   | `MantineProvider` with the app theme, light/dark toggle, app global CSS, pinned date, a11y settings |
+| `.storybook/env.d.ts`     | Vite ambient types (CSS modules, assets) for the Storybook typecheck                                |
+| `tsconfig.storybook.json` | Typechecks `.storybook/` and all `*.stories.tsx` (the app `tsconfig.json` excludes stories)         |
+| `vitest.config.ts`        | Runs every story as a smoke test in headless Chromium via `@storybook/addon-vitest`                 |
 
 ### Commands (run in `nextapp/`)
 
@@ -29,15 +29,42 @@ npm run storybook        # Dev server on http://localhost:6006
 npm run build-storybook  # Static build into storybook-static/
 npm run test-storybook   # Render all stories in headless Chromium
 npm run typecheck        # App + stories typecheck
+
+npx storybook tools test run            # Story tests plus an accessibility report
+npx storybook tools test run --changed  # Only the stories your uncommitted changes affect
 ```
 
-The first `test-storybook` run needs the Playwright browser: `npx playwright install chromium-headless-shell`. If that install is not possible, use the locally installed Google Chrome instead:
+The first test run needs the Playwright browser: `npx playwright install chromium-headless-shell`. If that install is not possible, `npm run test-storybook` can use the locally installed Google Chrome instead (`npx storybook tools test run` cannot):
 
 ```bash
 PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook
 ```
 
+`npx storybook tools test run` reuses a running `npm run storybook` dev server. If it reports that the browser executable does not exist although it is installed, restart the dev server.
+
 CI runs `test-storybook` and `build-storybook` in a dedicated job.
+
+### Shared preview
+
+- **Global CSS:** the preview imports the same stylesheets as `src/app/layout.tsx` (`@mantine/core` and `@mantine/dates`). Keep both lists in sync.
+- **Pinned date:** every story runs with "now" fixed to `2026-03-01T12:00:00Z` (`mockdate`, set in `beforeEach`), so relative dates such as "modified 1 month ago" are stable. Choose mock dates relative to that.
+- **CSS check:** `Shared/RightsPill` → `CssCheck` asserts the computed background color of the admin pill. It is the only story that fails when the global CSS, the theme or CSS modules stop loading; keep exactly one such story.
+- **Accessibility:** `parameters.a11y.test` is `"todo"`, so violations are reported (Storybook UI, `npx storybook tools test run`) but do not fail tests. Do not change the level to make a test pass.
+
+### Agent skills
+
+Storybook ships agent skills, installed in `.claude/skills/` (and `.agents/skills/` for other agents) and pinned in `skills-lock.json`. Each skill runs `npx storybook skills <name>` and follows its output; run them from `nextapp/`.
+
+| Skill                | Use                                                                    |
+| -------------------- | ---------------------------------------------------------------------- |
+| `/component-docs`    | Look up existing components, props and usage before building a new one |
+| `/write-stories`     | Rules for writing stories for this Storybook version                   |
+| `/test-stories`      | Run story tests with accessibility checks                              |
+| `/ui-review`         | Create a Storybook review page of changed or named stories             |
+| `/storybook-setup`   | Set up Storybook for a project (already done here)                     |
+| `/storybook-upgrade` | Upgrade Storybook; keeps the skills and `skills-lock.json` in step     |
+
+Where the generated rules differ from this project's conventions (for example, they leave `title` out; we set it), `CLAUDE.md` wins.
 
 ### Limitations
 
@@ -247,17 +274,18 @@ This keeps mock data DRY and ensures consistency between Storybook and your app.
 Use `play()` function for interactive testing:
 
 ```typescript
-import { userEvent, within } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 export const InteractiveCheckbox: Story = {
-  args: { ...Default.args },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const checkbox = canvas.getByRole("checkbox");
-    await userEvent.click(checkbox);
+  args: { ...Default.args, onChange: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox"));
+    await expect(args.onChange).toHaveBeenCalled();
   },
 };
 ```
+
+Use the `canvas` and `userEvent` the play function receives; don't wrap `canvasElement` in `within()`.
 
 ### 4. **Use `parameters` for Layout Control**
 
@@ -292,20 +320,12 @@ const meta: Meta<typeof Component> = {
 ```typescript
 export const MobileView: Story = {
   args: { ... },
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1', // iPhone 12
-    },
-  },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
   args: { ... },
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet', // iPad
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };
 ```
 
