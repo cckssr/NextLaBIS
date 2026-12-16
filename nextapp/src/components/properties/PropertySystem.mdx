@@ -99,17 +99,19 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 - **INTEGER beyond 2^53** loses precision in JavaScript (story _BeyondSafeIntegerRange_). Documented, not handled.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
-## BOOLEAN ([#214](https://github.com/cckssr/NextLaBIS/issues/214)): two variants under evaluation
+## BOOLEAN ([#214](https://github.com/cckssr/NextLaBIS/issues/214))
 
-`BooleanCheckboxPropertyField` (A) and `BooleanChipPropertyField` (B); shared logic in `useBooleanPropertyField`, codec in `lib/properties/booleanCodecs.ts`. The story [BooleanCheckboxPropertyField → Comparison](?path=/story/properties-booleancheckboxpropertyfield--comparison) shows both in every state. One variant is kept and renamed to `BooleanPropertyField` once decided.
+`BooleanPropertyField`; state in `useBooleanPropertyField`, codec in `lib/properties/booleanCodecs.ts`.
 
 - **Three states: Yes, No, unset.** openBIS keeps an absent property apart from `false`, so unset is a state of its own, never shown as "No".
-- **A: Checkbox.** Checked = Yes, empty = No, outlined dash (indeterminate) = unset. The state is written next to the box ("Yes" / "No" / "Not set"), because an empty box alone reads as unset.
-- **B: Chip.** Tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset. The × sits inside the chip on the right.
-- **Both:** a click toggles Yes ⇄ No; from unset it sets Yes. Clicks never return to unset: the × button does, and so do Delete and Backspace on the control. After clearing, focus stays on the control. Underneath both is a native checkbox (`indeterminate` for unset), so screen readers announce "checked", "not checked" or "mixed".
+- **One chip that names its state**: tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset ("Not set"). The × to clear sits inside the chip on the right. Chosen over a checkbox with an indeterminate state: an empty box reads as unset, and "indeterminate" conventionally means "partly selected", not "no value".
+- **Yes and No chips are equally wide** (both texts share one grid cell, the inactive one hidden), so toggling does not move the layout. "Not set" keeps its own width.
+- **A click toggles Yes ⇄ No**; from unset it sets Yes. Clicks never return to unset: the × does, and so do Delete and Backspace on the chip. After clearing, focus stays on the chip.
+- **Underneath is a native checkbox** (checked = Yes, `indeterminate` = unset), so screen readers announce "checked", "not checked" or "mixed", and Space toggles.
 - **View mode** shows "Yes" / "No" / dash, never a disabled control.
 - **Stored values**: "true" / "false" in any case, or a JSON boolean. Anything else ("yes", "1") is an invalid stored value: openBIS itself would read it as `false`, so we show it with an error instead of guessing. In edit mode the field starts unset with the error; the user picks Yes or No, or clears it, which writes the property as unset (decision 25 otherwise keeps it).
 - **Mandatory**: unset is a form-level error ("Required"), like for every field.
+- **Known**: "Not set" uses the theme's `dimmed` color (contrast 3.3:1, reported by the accessibility check).
 
 ## Story checklist for every field
 
@@ -117,22 +119,22 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ## Field status
 
-| Data type                          | Field            | Issue                                                  | Status             | Documentation                                                                                                                        |
-| ---------------------------------- | ---------------- | ------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| INTEGER, REAL                      | Numeric          | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done               | [Integer](?path=/docs/properties-integerpropertyfield--docs); [Real](?path=/docs/properties-realpropertyfield--docs)                 |
-| BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | in review (A / B)  | [Checkbox](?path=/docs/properties-booleancheckboxpropertyfield--docs); [Chip](?path=/docs/properties-booleanchippropertyfield--docs) |
-| VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | planned            | -                                                                                                                                    |
-| MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | planned            | -                                                                                                                                    |
-| MULTILINE_VARCHAR (Word Processor) | Rich text        | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned            | -                                                                                                                                    |
-| DATE, TIMESTAMP                    | Date / date-time | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | planned            | -                                                                                                                                    |
-| CONTROLLEDVOCABULARY               | Dropdown         | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | planned            | -                                                                                                                                    |
-| HYPERLINK                          | Link             | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | planned            | -                                                                                                                                    |
-| OBJECT                             | Object picker    | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | planned            | -                                                                                                                                    |
-| MATERIAL                           | Material picker  | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | planned            | -                                                                                                                                    |
-| JSON                               | JSON editor      | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | planned            | -                                                                                                                                    |
-| XML                                | XML editor       | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | planned            | -                                                                                                                                    |
-| ARRAY\_\*                          | List input       | [#607](https://github.com/cckssr/NextLaBIS/issues/607) | planned            | -                                                                                                                                    |
-| –                                  | Form assembly    | [#221](https://github.com/cckssr/NextLaBIS/issues/221) | after three fields | -                                                                                                                                    |
+| Data type                          | Field            | Issue                                                  | Status             | Documentation                                                                                                        |
+| ---------------------------------- | ---------------- | ------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| INTEGER, REAL                      | Numeric          | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done               | [Integer](?path=/docs/properties-integerpropertyfield--docs); [Real](?path=/docs/properties-realpropertyfield--docs) |
+| BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | done               | [Boolean](?path=/docs/properties-booleanpropertyfield--docs)                                                         |
+| VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | planned            | -                                                                                                                    |
+| MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | planned            | -                                                                                                                    |
+| MULTILINE_VARCHAR (Word Processor) | Rich text        | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned            | -                                                                                                                    |
+| DATE, TIMESTAMP                    | Date / date-time | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | planned            | -                                                                                                                    |
+| CONTROLLEDVOCABULARY               | Dropdown         | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | planned            | -                                                                                                                    |
+| HYPERLINK                          | Link             | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | planned            | -                                                                                                                    |
+| OBJECT                             | Object picker    | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | planned            | -                                                                                                                    |
+| MATERIAL                           | Material picker  | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | planned            | -                                                                                                                    |
+| JSON                               | JSON editor      | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | planned            | -                                                                                                                    |
+| XML                                | XML editor       | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | planned            | -                                                                                                                    |
+| ARRAY\_\*                          | List input       | [#607](https://github.com/cckssr/NextLaBIS/issues/607) | planned            | -                                                                                                                    |
+| –                                  | Form assembly    | [#221](https://github.com/cckssr/NextLaBIS/issues/221) | after three fields | -                                                                                                                    |
 
 ## Known issues
 

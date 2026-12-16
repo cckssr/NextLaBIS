@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Box, SimpleGrid, Text } from "@mantine/core";
+import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
@@ -14,10 +14,9 @@ import { booleanCodec } from "../../lib/properties/booleanCodecs";
 import { rawToFieldState } from "../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
 import {
-  BooleanCheckboxPropertyField,
-  type BooleanCheckboxPropertyFieldProps,
-} from "./BooleanCheckboxPropertyField.client";
-import { BooleanChipPropertyField } from "./BooleanChipPropertyField.client";
+  BooleanPropertyField,
+  type BooleanPropertyFieldProps,
+} from "./BooleanPropertyField.client";
 
 const validated = mockPropertyTypes.IS_VALIDATED;
 
@@ -25,11 +24,11 @@ const validated = mockPropertyTypes.IS_VALIDATED;
  * Holds the value like a form would, and forwards to the spies. A change
  * replaces a stored invalid value, so its error goes too.
  */
-function ControlledField(args: BooleanCheckboxPropertyFieldProps) {
+function ControlledField(args: BooleanPropertyFieldProps) {
   const [value, setValue] = useState(args.value);
   const [error, setError] = useState(args.error);
   return (
-    <BooleanCheckboxPropertyField
+    <BooleanPropertyField
       {...args}
       value={value}
       error={error}
@@ -43,8 +42,8 @@ function ControlledField(args: BooleanCheckboxPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/BooleanCheckboxPropertyField",
-  component: BooleanCheckboxPropertyField,
+  title: "Properties/BooleanPropertyField",
+  component: BooleanPropertyField,
   args: {
     code: validated.code,
     label: validated.label,
@@ -71,7 +70,7 @@ const meta = {
       </Box>
     ),
   ],
-} satisfies Meta<typeof BooleanCheckboxPropertyField>;
+} satisfies Meta<typeof BooleanPropertyField>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -103,8 +102,8 @@ export const ViewEmpty: Story = {
 };
 
 /**
- * Creating an object: unset (indeterminate). A click sets Yes, the next
- * one No; clicks never return to unset.
+ * Creating an object: a hollow chip (indeterminate). A click sets Yes, the
+ * next one No; clicks never return to unset.
  */
 export const EditEmpty: Story = {
   args: { value: null },
@@ -252,70 +251,14 @@ export const NativeRawValue: Story = {
   },
 };
 
-const comparisonStates = [
-  { title: "Yes", raw: "true" },
-  { title: "No", raw: "false" },
-  { title: "Unset", raw: null },
-  { title: "Invalid stored value", raw: propertyInvalidValues.IS_VALIDATED },
-] as const;
-
-/**
- * Variant A (this checkbox) next to variant B
- * ([BooleanChipPropertyField](?path=/docs/properties-booleanchippropertyfield--docs))
- * in every state, for the decision in
- * [#214](https://github.com/cckssr/NextLaBIS/issues/214). Both are live.
- */
-export const Comparison: Story = {
-  decorators: [(Story) => <Story />],
-  render: (args) => (
-    <SimpleGrid cols={3} spacing="lg" verticalSpacing="md" maw={720}>
-      <Text size="xs" c="dimmed" fw={600}>
-        State
-      </Text>
-      <Text size="xs" c="dimmed" fw={600}>
-        A: Checkbox
-      </Text>
-      <Text size="xs" c="dimmed" fw={600}>
-        B: Chip
-      </Text>
-      {comparisonStates.flatMap((state) => {
-        const fieldArgs = {
-          ...args,
-          ...rawToFieldState(booleanCodec, state.raw),
-        };
-        return [
-          <Text key={`${state.title}-t`} size="sm">
-            {state.title}
-          </Text>,
-          <ControlledField
-            key={`${state.title}-a`}
-            {...fieldArgs}
-            code={`A_${state.title}`}
-          />,
-          <ComparisonChip
-            key={`${state.title}-b`}
-            {...fieldArgs}
-            code={`B_${state.title}`}
-          />,
-        ];
-      })}
-    </SimpleGrid>
-  ),
+/** Yes and No chips are equally wide, so toggling does not move the layout. */
+export const EqualWidth: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("checkbox");
+    const chip = () => box.parentElement?.querySelector("label") as HTMLElement;
+    const yesWidth = chip().getBoundingClientRect().width;
+    await userEvent.click(box);
+    await expect(box).not.toBeChecked();
+    await expect(chip().getBoundingClientRect().width).toBeCloseTo(yesWidth, 0);
+  },
 };
-
-function ComparisonChip(args: BooleanCheckboxPropertyFieldProps) {
-  const [value, setValue] = useState(args.value);
-  const [error, setError] = useState(args.error);
-  return (
-    <BooleanChipPropertyField
-      {...args}
-      value={value}
-      error={error}
-      onChange={(next) => {
-        setValue(next);
-        setError(undefined);
-        args.onChange?.(next);
-      }}
-    />
-  );
-}

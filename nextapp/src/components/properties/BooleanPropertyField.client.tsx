@@ -1,38 +1,47 @@
 "use client";
 
-import { ActionIcon, Box, Chip, Input, Stack, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Box,
+  Chip,
+  Group,
+  Input,
+  Stack,
+  Tooltip,
+} from "@mantine/core";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import { useEffect } from "react";
 
+import { BOOLEAN_LABELS } from "../../lib/properties/booleanCodecs";
 import { PropertyFieldShell } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { useBooleanPropertyField } from "./useBooleanPropertyField";
 
-export type BooleanChipPropertyFieldProps = PropertyFieldProps<boolean>;
+export type BooleanPropertyFieldProps = PropertyFieldProps<boolean>;
 
 /** Room for the clear button inside the chip, right of the text. */
 const CLEAR_SLOT = 26;
 
 /**
- * Field for `BOOLEAN` properties, variant B: one chip that names its state,
- * with a small clear button inside on the right.
+ * Field for `BOOLEAN` properties ([#214](https://github.com/cckssr/NextLaBIS/issues/214)):
+ * one chip that names its state, with a small clear button inside on the
+ * right.
  *
  * - Yes: tinted chip with a check mark.
- * - No: plain outlined chip.
+ * - No: plain chip, as wide as the Yes chip, so the layout does not jump
+ *   while toggling.
  * - Unset: hollow chip with a dashed border, "Not set".
  *
  * A click toggles Yes ⇄ No (from unset to Yes); the × (or Delete /
  * Backspace) switches back to hollow. Underneath it is a native checkbox
- * (checked = Yes, indeterminate = unset), so keyboard and screen readers
- * behave like variant A. View mode shows "Yes" / "No" / dash.
- *
- * Under evaluation against `BooleanCheckboxPropertyField` ([#214](https://github.com/cckssr/NextLaBIS/issues/214)).
+ * (checked = Yes, indeterminate = unset, announced as "mixed"). View mode
+ * shows "Yes" / "No" / dash, never a disabled control.
  */
-export function BooleanChipPropertyField(props: BooleanChipPropertyFieldProps) {
+export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
   const field = useBooleanPropertyField(props);
   const { indeterminate, ...inputProps } = field.inputProps;
   const { inputRef } = field;
-  const unset = props.value === null;
+  const { value } = props;
   const invalid = Boolean(field.shownError);
 
   // Chip does not support `indeterminate`; set the DOM property for "mixed".
@@ -54,11 +63,14 @@ export function BooleanChipPropertyField(props: BooleanChipPropertyFieldProps) {
             onChange={field.toggle}
             variant="light"
             color="teal"
-            icon={<IconCheck size={12} stroke={3} aria-hidden />}
+            // The check mark is part of the label, see `ChipLabel`.
+            icon={null}
             styles={{
               label: {
+                paddingInlineStart:
+                  value === null ? undefined : "var(--chip-checked-padding)",
                 paddingInlineEnd: field.canClear ? CLEAR_SLOT : undefined,
-                ...(unset && {
+                ...(value === null && {
                   border: "1px dashed var(--mantine-color-default-border)",
                   backgroundColor: "transparent",
                   color: "var(--mantine-color-dimmed)",
@@ -67,7 +79,7 @@ export function BooleanChipPropertyField(props: BooleanChipPropertyFieldProps) {
               },
             }}
           >
-            {field.stateText}
+            <ChipLabel value={value} />
           </Chip>
           {field.canClear && (
             <Tooltip label="Clear (Delete)" withArrow openDelay={400}>
@@ -97,5 +109,38 @@ export function BooleanChipPropertyField(props: BooleanChipPropertyFieldProps) {
         )}
       </Stack>
     </PropertyFieldShell>
+  );
+}
+
+/**
+ * Chip text. Yes (with check mark) and No sit in the same grid cell, the
+ * inactive one hidden, so both chips take the width of the wider one in any
+ * font. Hidden text is not part of the accessible name.
+ */
+function ChipLabel({ value }: { value: boolean | null }) {
+  if (value === null) return BOOLEAN_LABELS.unset;
+  const hidden = { visibility: "hidden" } as const;
+  return (
+    <Box
+      component="span"
+      display="inline-grid"
+      style={{ justifyItems: "center", verticalAlign: "middle" }}
+    >
+      <Group
+        component="span"
+        gap={6}
+        wrap="nowrap"
+        style={{ gridArea: "1 / 1", ...(value ? {} : hidden) }}
+      >
+        <IconCheck size={12} stroke={3} aria-hidden />
+        {BOOLEAN_LABELS.true}
+      </Group>
+      <Box
+        component="span"
+        style={{ gridArea: "1 / 1", ...(value ? hidden : {}) }}
+      >
+        {BOOLEAN_LABELS.false}
+      </Box>
+    </Box>
   );
 }

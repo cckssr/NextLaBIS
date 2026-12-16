@@ -6,7 +6,7 @@ import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { propertyFieldIds } from "./propertyFieldIds";
 
 /**
- * Shared state of the BOOLEAN field variants (checkbox, chip).
+ * State of `BooleanPropertyField`, kept apart from its markup.
  *
  * Three states: `true`, `false` and unset (`null`); openBIS keeps "unset"
  * (property absent) apart from `false`. A click toggles: unset → Yes →
@@ -108,7 +108,7 @@ export function useBooleanPropertyField(props: PropertyFieldProps<boolean>) {
     hint: shownError ? undefined : hint,
     toggle,
     clear,
-    /** Props for the native checkbox input of either variant. */
+    /** Props for the native checkbox input under the chip. */
     inputProps: {
       id: inputId,
       name: code,
