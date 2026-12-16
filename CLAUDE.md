@@ -102,6 +102,10 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 
 A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. Use `Closes` only for issues the PR finishes; for issues it only advances, write `Refs #<issue>`. API work for the same feature is tracked as a separate Phase 2 issue.
 
+## Terminology
+
+Use the current openBIS terms everywhere (types, enums, identifiers, file names, mocks, UI text, docs): **Object**, **Collection**, **Dataset**, and the property data type `OBJECT`. Never use the legacy API names `Sample`, `Experiment`, `DataSet` / `SAMPLE`, `EXPERIMENT`, `DATA_SET`; only the Phase 2 API adapter in `src/lib/openbis/` maps them. Every term is defined technically in `docs/glossary.md`; add new terms there.
+
 ## Naming conventions (enforced by CI)
 
 | Artifact          | Convention           | Example                      |

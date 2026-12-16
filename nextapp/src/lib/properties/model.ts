@@ -6,11 +6,12 @@
  */
 
 /**
- * openBIS property data types, spelled as the V3 JSON-RPC API spells them
- * (`as.dto.property.DataType`).
+ * openBIS property data types, as in the V3 JSON-RPC API
+ * (`as.dto.property.DataType`), with one deliberate exception:
  *
- * - `SAMPLE` is shown as "Object" in the UI (openBIS renamed samples to
- *   objects in the UI only; the API keeps `SAMPLE`).
+ * - `OBJECT` is a reference to an object. The API still uses the legacy
+ *   name for it; the Phase 2 API adapter maps it. This project uses the
+ *   current openBIS terms everywhere (see docs/glossary.md).
  * - `JSON` and the `ARRAY_*` types exist from openBIS 7 on.
  * - There is no `ENUM` data type; enumerations are `CONTROLLEDVOCABULARY`.
  */
@@ -24,7 +25,7 @@ export type PropertyDataType =
   | "DATE"
   | "TIMESTAMP"
   | "CONTROLLEDVOCABULARY"
-  | "SAMPLE"
+  | "OBJECT"
   | "MATERIAL"
   | "XML"
   | "JSON"
@@ -44,7 +45,7 @@ export const PROPERTY_DATA_TYPES: readonly PropertyDataType[] = [
   "DATE",
   "TIMESTAMP",
   "CONTROLLEDVOCABULARY",
-  "SAMPLE",
+  "OBJECT",
   "MATERIAL",
   "XML",
   "JSON",
@@ -84,8 +85,8 @@ export interface PropertyTypeDefinition {
   multiValue?: boolean;
   /** Terms, for `CONTROLLEDVOCABULARY`. */
   vocabularyTerms?: VocabularyTerm[];
-  /** Restricts `SAMPLE` properties to objects of this type. */
-  sampleTypeCode?: string;
+  /** Restricts `OBJECT` properties to objects of this object type. */
+  objectTypeCode?: string;
   /**
    * Free-form metadata of the property type (`metaData` in the API). openBIS
    * uses `custom_widget` here (`Spreadsheet`, `Word Processor`), and we will
@@ -197,7 +198,7 @@ export const PROPERTY_LAYOUT_SPAN: Record<PropertyDataType, PropertyLayoutSpan> 
     CONTROLLEDVOCABULARY: "medium",
     MATERIAL: "medium",
     HYPERLINK: "wide",
-    SAMPLE: "wide",
+    OBJECT: "wide",
     ARRAY_INTEGER: "wide",
     ARRAY_REAL: "wide",
     ARRAY_STRING: "wide",

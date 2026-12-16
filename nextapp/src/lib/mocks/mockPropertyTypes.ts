@@ -128,13 +128,13 @@ export const mockPropertyTypes = {
     label: "Expires",
     dataType: "TIMESTAMP",
   },
-  // SAMPLE (shown as "Object")
+  // OBJECT (reference to an object)
   PRECURSOR: {
     code: "PRECURSOR",
     label: "Precursor",
     description: "Precursor solution the batch was synthesized from.",
-    dataType: "SAMPLE",
-    sampleTypeCode: "PRECURSOR_SOLUTION",
+    dataType: "OBJECT",
+    objectTypeCode: "PRECURSOR_SOLUTION",
   },
   // MATERIAL (legacy)
   LEGACY_MATERIAL: {

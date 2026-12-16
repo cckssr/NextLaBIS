@@ -102,6 +102,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
 | File                                                   | Purpose                                                                                |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | [architecture.md](./architecture.md)                   | Project structure, folder responsibilities, naming conventions, schema-driven patterns |
+| [glossary.md](./glossary.md)                           | Technical meaning of every openBIS and project term; current names vs. legacy API names |
 | [visual-first-workflow.md](./visual-first-workflow.md) | How to build features with mock data; Phase 1 → Phase 2 integration path               |
 | [git-workflow.md](./git-workflow.md)                   | Branch strategy, commit hygiene, PR workflow, issue organization                       |
 | [storybook-guide.md](./storybook-guide.md)             | Component documentation, testing, design hand-off                                      |

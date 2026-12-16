@@ -33,7 +33,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 1. **One component per data type**, named `<Type>PropertyField.client.tsx`, implementing `PropertyFieldProps<T>`. Each ships a codec and a field-level validator as pure functions.
 2. **The contract extends the former `FormProps`**: `name` → `label` (openBIS term), `pastValue` → controlled `value` + `onChange`, `editable` → `mode` + `readOnly`. The shape matches `@mantine/form`'s `getInputProps`, so a form can spread it in.
-3. **Two modes, `view` and `edit`, set for the whole entity.** openBIS edits and saves an entity as a whole (as the ELN does). The API could express single-property updates (`SampleUpdate.properties` only holds the properties you set). Inline per-field editing would need save/confirm at form level, not in the fields, so the components do not depend on that choice.
+3. **Two modes, `view` and `edit`, set for the whole entity.** openBIS edits and saves an entity as a whole (as the ELN does). The API could express single-property updates (an object update only holds the properties you set). Inline per-field editing would need save/confirm at form level, not in the fields, so the components do not depend on that choice.
 4. **`readOnly` is separate from `mode`**: a field openBIS manages itself is shown as text with a lock icon at input height inside the edit form, not as a disabled input (disabled inputs have poor contrast and cannot be copied from).
 5. **Empty is a value (`null`), not a mode.** Absent, `""` and `[]` all mean unset; the UI never writes `""`, clearing an input unsets the property.
 
@@ -66,7 +66,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### openBIS details to keep in mind
 
-18. **Data types** are spelled as in the API: `SAMPLE` is shown as "Object"; `JSON` and `ARRAY_*` exist from openBIS 7 on. There is no `ENUM` type: enumerations are `CONTROLLEDVOCABULARY`.
+18. **Data types** are spelled as in the API, except that the object reference type is `OBJECT`: this project uses the current openBIS terms everywhere (Object, Collection, Dataset), and the Phase 2 API adapter maps the legacy API names. The terms and their API names are in `docs/glossary.md`. `JSON` and `ARRAY_*` exist from openBIS 7 on. There is no `ENUM` type: enumerations are `CONTROLLEDVOCABULARY`.
 19. **`multiValue`** (openBIS 7, on the property type) turns any data type into a list. It gets a separate variant per field later, not a prop of the single-value field.
 20. **History**: the API returns `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`), so a per-field history (e.g. an indicator in the shell's label row with a popover) is possible. Not now: view-only, later.
 21. **Units**: for now users write the unit in the label. Planned later: a unit-aware custom input. The server stores the value in one defined unit (kept in the property type's `metaData`, like openBIS' `custom_widget`), the user enters and reads it in any compatible unit, and the client converts.
@@ -88,7 +88,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 | DATE, TIMESTAMP | Date / date-time | #212 | planned |
 | CONTROLLEDVOCABULARY | Dropdown | #213 | planned |
 | HYPERLINK | Link | #216 | planned |
-| SAMPLE | Object picker | #217 | planned |
+| OBJECT | Object picker | #217 | planned |
 | MATERIAL | Material picker | #218 | planned |
 | JSON | JSON editor | #219 | planned |
 | XML | XML editor | #220 | planned |
