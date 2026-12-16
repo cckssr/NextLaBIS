@@ -268,8 +268,8 @@ export const quantumDotValuesPartial: RawPropertyValues = {
 export const quantumDotValuesNew: RawPropertyValues = {};
 
 /**
- * Edge cases for the codecs and the layout. Values marked "invalid" do not
- * parse for their data type; fields must show them, not crash.
+ * Valid but extreme values for the codecs and the layout: long text,
+ * unicode, numbers beyond 2^53, very small and very large reals.
  */
 export const propertyEdgeCaseValues: RawPropertyValues = {
   SAMPLE_NAME:
@@ -281,11 +281,24 @@ export const propertyEdgeCaseValues: RawPropertyValues = {
   PARTICLE_SIZE_NM: "0.000000012",
   EMISSION_WAVELENGTH_NM: "1.2345678901234567e3",
   CARRIER_MOBILITY: "6.02214076E23",
-  // invalid: openBIS stores "." as decimal separator
+};
+
+/**
+ * Stored values that do not parse for their data type. Fields show them
+ * with an error and let the user correct them; they never crash or drop
+ * them.
+ */
+export const propertyInvalidValues: RawPropertyValues = {
+  // a decimal in an INTEGER property
+  QUALITY_SCORE: "92.5",
+  // a unit inside the value
+  STORAGE_TEMPERATURE: "-20 °C",
+  // openBIS stores "." as decimal separator
   PHOTOLUMINESCENCE_QY: "0,87",
-  // invalid: not a boolean
+  EMISSION_WAVELENGTH_NM: "n/a",
+  // not a boolean
   IS_VALIDATED: "yes",
-  // invalid: not a term of the vocabulary
+  // not a term of the vocabulary
   CORE_MATERIAL: "GAAS",
 };
 
