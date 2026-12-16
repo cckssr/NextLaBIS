@@ -112,54 +112,38 @@ Create one `.stories.tsx` file per component (or per folder for shared component
 ### Basic Story Template
 
 ```typescript
-// src/components/masterdata/boolean.stories.tsx
+// src/components/<folder>/<Component>.stories.tsx
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { BooleanForm } from "./boolean";
+import { expect } from "storybook/test";
+import { MyComponent } from "./MyComponent";
 
-const meta: Meta<typeof BooleanForm> = {
-  component: BooleanForm,
-  title: "Masterdata/Boolean",
-  tags: ["autodocs"], // Auto-generate docs
-};
+const meta = {
+  title: "<Folder>/<Component>",
+  component: MyComponent,
+  args: { label: "Sample name" }, // shared defaults
+} satisfies Meta<typeof MyComponent>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Default happy path
-export const Default: Story = {
-  args: {
-    code: "IS_ACTIVE",
-    name: "Is Active",
-    description: "Whether this object is active in the system",
-    editable: true,
-    mandatory: false,
-  },
+export const Default: Story = {};
+
+export const Empty: Story = { args: { value: null } };
+
+export const LongText: Story = {
+  args: { label: "A very long label that has to wrap on small screens" },
 };
 
-// Mandatory field (shows asterisk)
-export const Mandatory: Story = {
-  args: { ...Default.args, mandatory: true },
-};
-
-// Readonly (disabled state)
-export const Readonly: Story = {
-  args: { ...Default.args, editable: false, pastValue: true },
-};
-
-// With validation error
-export const WithError: Story = {
-  args: { ...Default.args, error: "This field is required" },
-};
-
-// Long description (tests text wrapping)
-export const LongDescription: Story = {
-  args: {
-    ...Default.args,
-    description:
-      "This is a very long description that explains the purpose and usage of this boolean field in great detail. It may wrap across multiple lines on smaller screens.",
+export const ErrorState: Story = {
+  name: "Error",
+  args: { error: "Enter a number" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Enter a number")).toBeVisible();
   },
 };
 ```
+
+`src/components/properties/PropertyFieldShell.stories.tsx` is a complete real example (every state, `play` tests, narrow container, grid).
 
 ### Dashboard Component Story
 

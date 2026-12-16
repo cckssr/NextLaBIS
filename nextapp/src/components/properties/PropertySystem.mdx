@@ -1,0 +1,101 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/Introduction" />
+
+# Property system
+
+Every openBIS property data type gets its own field component in `src/components/properties/`. A form for an entity (object, collection, dataset) puts them together from the entity type's property assignments (#221). This page is the decision log; per-field decisions go into the field's section below and briefly into its issue.
+
+Epic: #65 · Foundation: #606 · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
+
+## Building blocks
+
+| File | Role |
+| --- | --- |
+| `lib/properties/model.ts` | Data types, property type, assignment, raw value, codec/validator types, layout spans |
+| `lib/properties/rawPropertyValue.ts` | Normalizes unset values |
+| `components/properties/PropertyFieldProps.ts` | The contract every field implements |
+| `components/properties/PropertyFieldShell.tsx` | Shared frame: label, description, required marker, view/read-only value |
+| `components/properties/propertyFieldIds.ts` | `propertyInputProps`: id, hint, error and ARIA for the field's input |
+| `lib/mocks/mockPropertyTypes.ts` | All 17 data types, assignments with sections, raw value sets |
+
+**Data flow**
+
+```
+openBIS properties (raw)  ──codec.parse──▶  typed value  ──▶  <XyzPropertyField value onChange>
+                                                                         │
+openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀───────────┘
+```
+
+## Decisions
+
+### Contract and modes
+
+1. **One component per data type**, named `<Type>PropertyField.client.tsx`, implementing `PropertyFieldProps<T>`. Each ships a codec and a field-level validator as pure functions.
+2. **The contract extends the former `FormProps`**: `name` → `label` (openBIS term), `pastValue` → controlled `value` + `onChange`, `editable` → `mode` + `readOnly`. The shape matches `@mantine/form`'s `getInputProps`, so a form can spread it in.
+3. **Two modes, `view` and `edit`, set for the whole entity.** openBIS edits and saves an entity as a whole (as the ELN does). The API could express single-property updates (an object update only holds the properties you set). Inline per-field editing would need save/confirm at form level, not in the fields, so the components do not depend on that choice.
+4. **`readOnly` is separate from `mode`**: a field openBIS manages itself is shown as text with a lock icon at input height inside the edit form, not as a disabled input (disabled inputs have poor contrast and cannot be copied from).
+5. **Empty is a value (`null`), not a mode.** Absent, `""` and `[]` all mean unset; the UI never writes `""`, clearing an input unsets the property.
+
+### Look of a field
+
+6. **The label sits above the value in both modes, never floating inside the input.** View and edit share one layout, so switching modes moves nothing; floating labels hide the placeholder and are harder to scan in dense forms.
+7. **Empty edit state (creation):** label on top, an example value as placeholder (`e.g. 595`), the hint below the input, the required asterisk next to the label. Placeholders never carry essential information: they vanish on input.
+8. **The property description is a tooltip on an info button** next to the label (hover, focus, touch). openBIS descriptions can be long; inline text would make rows uneven.
+9. **The error replaces the hint**, so a field does not grow when it becomes invalid. Errors also show in view mode, e.g. for a stored value that does not parse.
+10. **Labels wrap, they never truncate**: users put units in labels ("Wavelength (nm)").
+11. **The required marker shows in edit mode only.**
+
+### Validation
+
+12. **Fields validate only their own value** (format, range, precision). Mandatory checks and cross-field rules are form-level (#221). The validator is the same pure function in the field and in the form.
+13. **openBIS-side validation** (`pattern` + `patternType` on the assignment, `unique`): the API types them as plain strings; we show and enforce them once the pattern types are confirmed against a server (Phase 2).
+
+### Raw values
+
+14. **Raw values follow the JSON-RPC API, not a client library.** `properties` is typed `Serializable`: a value can arrive as a string (`"42"`, `"true"`) or in native form (number, boolean, epoch ms for timestamps), lists for `ARRAY_*` and multi-value properties. Until Phase 2 confirms what a server sends, **every codec accepts both forms**; the mocks contain both (`propertyEdgeCaseValues`, `propertyEdgeCaseValuesNative`).
+
+### Layout
+
+15. **A field states a preferred span, the grid decides.** `PROPERTY_LAYOUT_SPAN` maps each data type to `narrow`, `medium`, `wide` or `full`; `PROPERTY_LAYOUT_MIN_WIDTH` gives the width each span must still render at without overflow (narrow 160 px, medium 240 px, wide and full 360 px). Every field has a `NarrowContainer` story at its minimum.
+16. **Responsiveness follows the container, not the viewport**: fields live in pages, panels and drawers of different widths. The grid with container queries is built in #221.
+
+### Accessibility
+
+17. **Mantine wires ids and ARIA only through its own input wrapper** (it replaces any `aria-describedby` passed in). So the shell renders the label, and the input renders hint and error via `propertyInputProps(inputId, { hint, error, mandatory })`. Mandatory uses `aria-required`, not `required`, so the browser shows no native validation bubble.
+
+### openBIS details to keep in mind
+
+18. **Data types** are spelled as in the API, except that the object reference type is `OBJECT`: this project uses the current openBIS terms everywhere (Object, Collection, Dataset), and the Phase 2 API adapter maps the legacy API names. The terms and their API names are in `docs/glossary.md`. `JSON` and `ARRAY_*` exist from openBIS 7 on. There is no `ENUM` type: enumerations are `CONTROLLEDVOCABULARY`.
+19. **`multiValue`** (openBIS 7, on the property type) turns any data type into a list. It gets a separate variant per field later, not a prop of the single-value field.
+20. **History**: the API returns `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`), so a per-field history (e.g. an indicator in the shell's label row with a popover) is possible. Not now: view-only, later.
+21. **Units**: for now users write the unit in the label. Planned later: a unit-aware custom input. The server stores the value in one defined unit (kept in the property type's `metaData`, like openBIS' `custom_widget`), the user enters and reads it in any compatible unit, and the client converts.
+22. **INTEGER** is a Java long in openBIS; values beyond 2^53 lose precision in JavaScript. Documented, not handled.
+
+## Story checklist for every field
+
+`View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `Error` · `ErrorInView` (stored value does not parse) · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · both raw forms from the mocks · `play` tests for invalid input and for clearing a value.
+
+## Field status
+
+| Data type | Field | Issue | Status |
+| --- | --- | --- | --- |
+| INTEGER, REAL | Numeric | #215 | next |
+| BOOLEAN | Boolean | #214 | planned |
+| VARCHAR | Text | #209 | planned |
+| MULTILINE_VARCHAR | Multiline text | #210 | planned |
+| MULTILINE_VARCHAR (Word Processor) | Rich text | #211 | planned |
+| DATE, TIMESTAMP | Date / date-time | #212 | planned |
+| CONTROLLEDVOCABULARY | Dropdown | #213 | planned |
+| HYPERLINK | Link | #216 | planned |
+| OBJECT | Object picker | #217 | planned |
+| MATERIAL | Material picker | #218 | planned |
+| JSON | JSON editor | #219 | planned |
+| XML | XML editor | #220 | planned |
+| ARRAY_* | List input | #607 | planned |
+| – | Form assembly | #221 | after three fields |
+
+## Known issues
+
+- **The `@/` path alias does not resolve at runtime in Storybook and its Vitest run** (only type-only imports work). Story files import values with relative paths until the alias is configured for Vite.
+- **Mantine's default hint and error colours fail WCAG AA contrast** at 12 px (3.3 : 1). This is theme-wide and reported by the a11y checks as warnings; changing it is a design decision for the theme, not for single fields.

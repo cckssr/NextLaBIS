@@ -41,7 +41,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 - **Project**: NextLaBIS – Web UI for openBIS Electronic Lab Notebook / Laboratory Information Management System
 - **Current Phase**: **Phase 1 – Visual-First** (dashboard and object views with mock data; visual-first development approach)
 - **Stack**: Next.js 16, React 19, TypeScript 6, Mantine 9, @tabler/icons-react, Storybook 11
-- **Key Architecture**: Server-first data flow + schema-driven property renderers
+- **Key Architecture**: Server-first data flow + schema-driven property fields
 - **Location**: All code lives in `nextapp/` folder
 
 ---
@@ -96,7 +96,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 | `src/app/`                   | Routes, pages, layouts        | Server Components by default. No business logic.                            | `dashboard/page.tsx`, `layout.tsx`                      |
 | `src/app/api/`               | API endpoints (Phase 2+)      | Currently empty. Will interface with openBIS.                               | `/api/spaces/[id]` (future)                             |
 | `src/components/dashboard/`  | Dashboard-specific UI         | Server Components with `.server.tsx` suffix. Cards, summaries, overviews.   | `Header.server.tsx`, `SearchCard.server.tsx`            |
-| `src/components/masterdata/` | Property-type renderers       | Schema-driven. One component per openBIS property kind. No openBIS imports. | `boolean.tsx`, `varchar.tsx`, `integer.tsx`, `real.tsx` |
+| `src/components/properties/` | Property fields               | Schema-driven. One field component per openBIS data type, sharing one contract and shell. No openBIS API imports. | `PropertyFieldShell.tsx` |
 | `src/components/shared/`     | Reusable UI primitives        | Used across multiple features (dashboard, object views, etc.).              | `RightsPill/`, `TagPill/`                               |
 | `src/components/shell/`      | App shell & navigation        | Client Components (`.client.tsx`). Layout wrapper, sidebar, topnav.         | `AppShellContent.client.tsx`, `TopNav.client.tsx`       |
 | `src/lib/model/`             | Domain models & types         | Entity definitions, type schemas. No openBIS API yet.                       | `OpenBISModel.ts`                                       |
@@ -109,14 +109,15 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 
 Enforced by `scripts/check-naming.js`:
 
-| File Type         | Convention                   | Pattern                            | Examples                               |
-| ----------------- | ---------------------------- | ---------------------------------- | -------------------------------------- |
-| Components        | `PascalCase.tsx`             | `^[A-Z][a-zA-Z0-9]*\.tsx?$`        | `BooleanForm.tsx`, `Header.server.tsx` |
-| Server Components | `.server.tsx` suffix         | Clarity in `components/dashboard/` | `Header.server.tsx`                    |
-| Client Components | `.client.tsx` suffix         | Interactive components             | `AppShellContent.client.tsx`           |
-| Utilities         | `snake_case.ts`              | `^[a-z][a-z0-9_]*\.tsx?$`          | `common_functions.ts`                  |
-| Type files        | Type definition files        | `openbis.ts`, `OpenBISModel.ts`    | `src/types/openbis.ts`                 |
-| Default           | `kebab-case` or `snake_case` | `^[a-z][a-z0-9_-]*\.(tsx?│jsx?)$`  | Other files                            |
+| File type         | Convention                       | Example                                     |
+| ----------------- | -------------------------------- | ------------------------------------------- |
+| Components        | `PascalCase.tsx`                 | `PropertyFieldShell.tsx`                    |
+| Server Components | `.server.tsx` suffix             | `Header.server.tsx`                         |
+| Client Components | `.client.tsx` suffix             | `AppShellContent.client.tsx`                |
+| Stories           | `<Component>.stories.tsx`        | `PropertyFieldShell.stories.tsx`            |
+| Storybook docs    | `PascalCase.mdx` in `components` | `PropertySystem.mdx`                        |
+| Utilities / hooks | `camelCase.ts`                   | `datetimeFunctions.ts`                      |
+| Types             | `PascalCase.ts` (or `model.ts`)  | `OpenBISModel.ts`, `lib/properties/model.ts` |
 
 **Enforcement**: Run `npm run check-naming` locally before committing. CI will reject violations.
 
@@ -124,77 +125,20 @@ Enforced by `scripts/check-naming.js`:
 
 ## Schema-Driven Pattern
 
-Each openBIS property kind maps to a component in `src/components/masterdata/`:
+Entity forms are driven by configuration, not hand-written per entity type: an entity type's property assignments decide which fields appear, in which section and order. This splits into three layers:
 
-**Current Implementation** (flat structure):
+1. **Domain model** (`src/lib/properties/`): data types, property types, assignments and raw values, independent of React. Each data type has a **codec** (raw openBIS value ⇄ typed value) and a **field-level validator**, both pure functions.
+2. **Field components** (`src/components/properties/`): one per data type. All implement the same controlled contract (`PropertyFieldProps<T>`: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, …) and render inside one shared shell, so every field looks and behaves alike in view, edit, read-only and empty state. Fields only see typed values; they never parse openBIS strings themselves.
+3. **Form assembly**: maps each assignment to its field and codec, groups by section, orders by ordinal, lays fields out by their preferred span, and owns form-level validation (mandatory fields).
 
-```shell
-masterdata/
-  boolean.tsx           → BooleanForm component
-  integer.tsx           → IntegerForm component
-  varchar.tsx           → VarcharForm component
-  real.tsx              → RealForm component
-  ... etc
+```
+raw properties ──codec.parse──▶ typed value ──▶ <Field value onChange />
+update map     ◀──codec.serialize── typed value ◀──┘
 ```
 
-**Component Interface** (`FormProps`):
+The data-fetching functions remain the single swap point for Phase 2: they return raw values, so the same codecs work with mock data and with the openBIS API.
 
-```typescript
-interface FormProps {
-  code: string; // Property code (unique)
-  name: string; // Display name
-  description: string; // Long-form description
-  pastValue?: string | boolean | number; // Previous value (for forms)
-  editable?: boolean; // Readonly if false
-  mandatory?: boolean; // Shows asterisk if true
-  error?: string; // Validation error message
-}
-```
-
-**Example** (`src/components/masterdata/boolean.tsx`):
-
-```tsx
-"use client";
-import { Checkbox, GridCol } from "@mantine/core";
-import { useState } from "react";
-
-interface FormProps {
-  code: string;
-  name: string;
-  description: string;
-  pastValue?: boolean;
-  editable?: boolean;
-  mandatory?: boolean;
-  error?: string;
-}
-
-export function BooleanForm({
-  code,
-  name,
-  description,
-  pastValue = false,
-  editable = true,
-  mandatory = false,
-  error = null,
-}: FormProps) {
-  const [checked, setChecked] = useState(pastValue);
-  const gridSpan = { base: 12, sm: 6, lg: "content" };
-
-  return (
-    <GridCol span={gridSpan}>
-      <Checkbox
-        label={name}
-        checked={checked}
-        onChange={(e) => setChecked(e.currentTarget.checked)}
-        disabled={!editable}
-        withAsterisk={mandatory}
-        description={description}
-        error={error}
-      />
-    </GridCol>
-  );
-}
-```
+The detailed decisions (look of each state, validation scope, layout, accessibility, openBIS specifics) and the story checklist every field must meet live in the Storybook page **Properties/Introduction** (`src/components/properties/PropertySystem.mdx`).
 
 ---
 
@@ -275,8 +219,8 @@ Components developed with mock data remain **100% reusable**:
    - Directly reuse in dashboard, object views, forms
    - No mock data embedded
 
-2. **Masterdata Components** (`src/components/masterdata/`) are schema-driven
-   - Input: `FormProps` interface (consistent across all property types)
+2. **Property Fields** (`src/components/properties/`) are schema-driven
+   - Input: one contract (`PropertyFieldProps<T>`) shared by all data types
    - Reuse in any form (object creation, editing, filtering)
 
 3. **Dashboard Components** (`src/components/dashboard/`) accept data via props
@@ -297,43 +241,7 @@ Storybook 11 is installed in `nextapp/`; see [storybook-guide.md](storybook-guid
 
 ### Story Convention
 
-One `.stories.tsx` file per component (or per folder):
-
-```tsx
-// src/components/masterdata/boolean.stories.tsx
-import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { BooleanForm } from "./boolean";
-
-const meta: Meta<typeof BooleanForm> = {
-  component: BooleanForm,
-  title: "Masterdata/Boolean",
-};
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
-  args: {
-    code: "BOOL_PROP",
-    name: "Is Active",
-    description: "Whether this object is active",
-    editable: true,
-    mandatory: false,
-  },
-};
-
-export const Mandatory: Story = {
-  args: { ...Default.args, mandatory: true },
-};
-
-export const Readonly: Story = {
-  args: { ...Default.args, editable: false, pastValue: true },
-};
-
-export const WithError: Story = {
-  args: { ...Default.args, error: "This field is required" },
-};
-```
+One `<Component>.stories.tsx` file next to each component, with one story per meaningful state (default, each variant, empty, long text, overflow, error) and `play` functions for interaction. The full rules are in `CLAUDE.md` and [storybook-guide.md](storybook-guide.md); `src/components/properties/PropertyFieldShell.stories.tsx` is a complete example.
 
 ### Benefits
 
@@ -364,7 +272,7 @@ To reduce git history noise and clarify your visual-first workflow:
 - **Feature branches per view/feature**:
   - `feature/dashboard-overview` → mock data + UI
   - `feature/object-view` → mock data + UI
-  - `feature/property-renderers` → all masterdata components
+  - `feature/props-<type>` → one property field per branch
 - **Work-in-progress commits** (squash before merge):
   - Commit frequently while exploring UI
   - Squash into logical chunks before PR
@@ -406,7 +314,7 @@ This way, your commits reflect both the feature AND the development stage.
 ## Summary
 
 - **Server-first** data flow (mock → API)
-- **Schema-driven** property renderers
+- **Schema-driven** property fields
 - **Strict naming** enforced by CI
 - **Visual-first** with mock data (reusable components)
 - **Clear Phase 1 → Phase 2** integration path

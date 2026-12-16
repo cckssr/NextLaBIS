@@ -102,6 +102,7 @@ Welcome to the NextLaBIS documentation. This folder contains guides for develope
 | File                                                   | Purpose                                                                                |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | [architecture.md](./architecture.md)                   | Project structure, folder responsibilities, naming conventions, schema-driven patterns |
+| [glossary.md](./glossary.md)                           | Technical meaning of every openBIS and project term; current names vs. legacy API names |
 | [visual-first-workflow.md](./visual-first-workflow.md) | How to build features with mock data; Phase 1 → Phase 2 integration path               |
 | [git-workflow.md](./git-workflow.md)                   | Branch strategy, commit hygiene, PR workflow, issue organization                       |
 | [storybook-guide.md](./storybook-guide.md)             | Component documentation, testing, design hand-off                                      |
@@ -127,14 +128,7 @@ Phase 2: Same Component + Real API
 
 ### Schema-Driven Components
 
-Each openBIS property type has a component. Components accept data via props, not hardcoded.
-
-```shell
-src/components/masterdata/
-  ├── boolean.tsx       → BooleanForm component
-  ├── integer.tsx       → IntegerForm component
-  └── varchar.tsx       → VarcharForm component
-```
+Each openBIS property data type has a field component in `src/components/properties/`, all sharing one contract and one shell. Components accept data via props, not hardcoded. See [architecture.md](architecture.md#schema-driven-pattern) and the Storybook page **Properties/Introduction**.
 
 ### Strict Naming Conventions
 
@@ -193,7 +187,7 @@ Read [architecture.md](./architecture.md#folder-responsibilities).
 ## Getting Help
 
 1. **Check the docs** – Most answers are here
-2. **Look at existing code** – `src/components/masterdata/` has examples
+2. **Look at existing code and Storybook** – `src/components/` and `npm run storybook` show every component and its states
 3. **Ask in issues** – GitHub issues are for discussion
 4. **Read the agent instructions** – `CLAUDE.md` and `nextapp/AGENTS.md`
 

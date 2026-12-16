@@ -4,9 +4,10 @@ import path from "path";
 const RULES = {
   components: {
     // PascalCase components with optional suffixes (.server, .client, .stories, .module)
-    // Also allows camelCase for utility/data files and CSS modules
+    // Also allows camelCase for utility/data files and CSS modules,
+    // and PascalCase .mdx Storybook docs pages
     pattern:
-      /^([A-Z][a-zA-Z0-9]*(\.(server|client|stories|module))?|[a-z][a-zA-Z0-9]*(\.(module))?)\.(tsx?|css)$/,
+      /^([A-Z][a-zA-Z0-9]*(\.(server|client|stories|module))?|[a-z][a-zA-Z0-9]*(\.(module))?)\.(tsx?|css)$|^[A-Z][a-zA-Z0-9]*\.mdx$/,
     description:
       "Component files must use PascalCase, utility files can use camelCase",
   },

@@ -1,0 +1,154 @@
+import {
+  ActionIcon,
+  Box,
+  Group,
+  Input,
+  Stack,
+  Text,
+  Tooltip,
+  VisuallyHidden,
+} from "@mantine/core";
+import { IconInfoCircle, IconLock } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+
+import type { PropertyFieldMode } from "./PropertyFieldProps";
+import { propertyFieldIds } from "./propertyFieldIds";
+
+/** Height of a Mantine `sm` input; read-only values keep it in edit mode. */
+const INPUT_HEIGHT = 36;
+
+export interface PropertyFieldShellProps {
+  /** Id of the input the label points to; other ids derive from it. */
+  inputId: string;
+  label: string;
+  /** Help text from the property type, shown in a tooltip. */
+  description?: string;
+  /** Shows the required marker (edit mode only). */
+  mandatory?: boolean;
+  mode: PropertyFieldMode;
+  /** In edit mode, shows `viewValue` instead of the input. */
+  readOnly?: boolean;
+  /** The value is unset; view and read-only show a placeholder dash. */
+  isEmpty: boolean;
+  /** Formatted value for view mode and read-only edit mode. */
+  viewValue?: ReactNode;
+  /**
+   * Error below the value in view and read-only mode. In edit mode the input
+   * shows the error itself (see `propertyInputProps`).
+   */
+  error?: ReactNode;
+  /**
+   * The input, rendered in edit mode unless `readOnly`. Spread
+   * `propertyInputProps(inputId, …)` onto it; it renders hint and error.
+   */
+  children?: ReactNode;
+}
+
+/**
+ * Frame shared by every property field: label with required marker and
+ * description tooltip on top, then the input (edit) or the formatted value
+ * (view, read-only) with its error. It has no state, so it renders in Server
+ * and Client Components alike.
+ *
+ * The label always sits above the value, never floating inside the input,
+ * so view and edit mode share the same layout. Labels wrap instead of
+ * truncating, because users put units in labels.
+ */
+export function PropertyFieldShell({
+  inputId,
+  label,
+  description,
+  mandatory = false,
+  mode,
+  readOnly = false,
+  isEmpty,
+  viewValue,
+  error,
+  children,
+}: PropertyFieldShellProps) {
+  const ids = propertyFieldIds(inputId);
+  const isEditing = mode === "edit" && !readOnly;
+
+  return (
+    <Stack
+      gap={4}
+      miw={0}
+      data-mode={mode}
+      data-readonly={readOnly || undefined}
+      role={isEditing ? undefined : "group"}
+      aria-labelledby={isEditing ? undefined : ids.label}
+    >
+      <Group gap={4} wrap="nowrap" align="flex-start">
+        <Input.Label
+          id={ids.label}
+          htmlFor={isEditing ? inputId : undefined}
+          labelElement={isEditing ? "label" : "div"}
+          required={mode === "edit" && mandatory}
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {label}
+        </Input.Label>
+        {description && (
+          <>
+            <Tooltip
+              label={description}
+              multiline
+              w={280}
+              withArrow
+              events={{ hover: true, focus: true, touch: true }}
+            >
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="xs"
+                aria-label={`About ${label}`}
+              >
+                <IconInfoCircle size={14} aria-hidden />
+              </ActionIcon>
+            </Tooltip>
+          </>
+        )}
+      </Group>
+
+      {isEditing ? (
+        children
+      ) : (
+        <Group
+          gap="xs"
+          wrap="nowrap"
+          mih={mode === "edit" ? INPUT_HEIGHT : undefined}
+        >
+          {isEmpty ? (
+            <>
+              <Text size="sm" c="dimmed" aria-hidden>
+                —
+              </Text>
+              <VisuallyHidden>Not set</VisuallyHidden>
+            </>
+          ) : (
+            <Text
+              component="div"
+              size="sm"
+              miw={0}
+              style={{ overflowWrap: "anywhere" }}
+            >
+              {viewValue}
+            </Text>
+          )}
+          {mode === "edit" && readOnly && (
+            <>
+              <Tooltip label="Not editable" withArrow>
+                <Box component="span" c="dimmed" lh={0}>
+                  <IconLock size={14} aria-hidden />
+                </Box>
+              </Tooltip>
+              <VisuallyHidden>Not editable</VisuallyHidden>
+            </>
+          )}
+        </Group>
+      )}
+
+      {!isEditing && error && <Input.Error id={ids.error}>{error}</Input.Error>}
+    </Stack>
+  );
+}
