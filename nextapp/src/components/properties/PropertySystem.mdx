@@ -4,22 +4,22 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Property system
 
-Every openBIS property data type gets its own field component in `src/components/properties/`. A form for an entity (object, collection, dataset) puts them together from the entity type's property assignments (#221). This page is the decision log; per-field decisions go into the field's section below and briefly into its issue.
+Every openBIS property data type gets its own field component in `src/components/properties/`. A form for an entity (object, collection, dataset) puts them together from the entity type's property assignments ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). This page is the decision log; per-field decisions go into the field's section below and briefly into its issue.
 
-Epic: #65 · Foundation: #606 · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
+Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606](https://github.com/cckssr/NextLaBIS/issues/606) · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
 
 ## Building blocks
 
-| File | Role |
-| --- | --- |
-| `lib/properties/model.ts` | Data types, property type, assignment, raw value, codec/validator types, layout spans |
-| `lib/properties/rawPropertyValue.ts` | Normalizes unset values |
-| `components/properties/PropertyFieldProps.ts` | The contract every field implements |
-| `components/properties/PropertyFieldShell.tsx` | Shared frame: label, description, required marker, view/read-only value |
-| `components/properties/propertyFieldIds.ts` | `propertyInputProps`: id, hint, error and ARIA for the field's input |
-| `lib/properties/fieldState.ts` | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field |
-| `lib/properties/numberFormat.ts`, `numericCodecs.ts` | INTEGER and REAL parsing, formatting, codecs, validators |
-| `lib/mocks/mockPropertyTypes.ts` | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
+| File                                                 | Role                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `lib/properties/model.ts`                            | Data types, property type, assignment, raw value, codec/validator types, layout spans      |
+| `lib/properties/rawPropertyValue.ts`                 | Normalizes unset values                                                                    |
+| `components/properties/PropertyFieldProps.ts`        | The contract every field implements                                                        |
+| `components/properties/PropertyFieldShell.tsx`       | Shared frame: label, description, required marker, view/read-only value                    |
+| `components/properties/propertyFieldIds.ts`          | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
+| `lib/properties/fieldState.ts`                       | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
+| `lib/properties/numberFormat.ts`, `numericCodecs.ts` | INTEGER and REAL parsing, formatting, codecs, validators                                   |
+| `lib/mocks/mockPropertyTypes.ts`                     | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Data flow**
 
@@ -50,7 +50,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Validation
 
-12. **Fields validate only their own value** (format, range, precision). Mandatory checks and cross-field rules are form-level (#221). The validator is the same pure function in the field and in the form.
+12. **Fields validate only their own value** (format, range, precision). Mandatory checks and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
 13. **openBIS-side validation** (`pattern` + `patternType` on the assignment, `unique`): the API types them as plain strings; we show and enforce them once the pattern types are confirmed against a server (Phase 2).
 
 ### Raw values
@@ -60,7 +60,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Layout
 
 15. **A field states a preferred span, the grid decides.** `PROPERTY_LAYOUT_SPAN` maps each data type to `narrow`, `medium`, `wide` or `full`; `PROPERTY_LAYOUT_MIN_WIDTH` gives the width each span must still render at without overflow (narrow 160 px, medium 240 px, wide and full 360 px). Every field has a `NarrowContainer` story at its minimum.
-16. **Responsiveness follows the container, not the viewport**: fields live in pages, panels and drawers of different widths. The grid with container queries is built in #221.
+16. **Responsiveness follows the container, not the viewport**: fields live in pages, panels and drawers of different widths. The grid with container queries is built in [#221](https://github.com/cckssr/NextLaBIS/issues/221).
 
 ### Accessibility
 
@@ -76,18 +76,18 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Added while building fields
 
-23. **Invalid stored values are kept, not dropped** (added with #215). A raw value that does not parse reaches the field as `invalidValue` (text) with `value = null` and the codec's error (`rawToFieldState`). View mode shows it with the error; edit mode starts with it as input text, so the user corrects it instead of silently losing it.
-24. **A field reports its own error** through `onValidationChange` (added with #215). While the input cannot be parsed, `onChange` is not called and the form keeps the last valid value; the form needs the error to block saving.
-25. **The form writes only changed properties** (for #221). Together with 23, an invalid stored value survives a save unless the user edits it. The API supports this: an update only carries the properties it sets.
-26. **`hint` is part of the contract** (added with #215): an optional input helper per property, below the input in edit mode.
+23. **Invalid stored values are kept, not dropped** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). A raw value that does not parse reaches the field as `invalidValue` (text) with `value = null` and the codec's error (`rawToFieldState`). View mode shows it with the error; edit mode starts with it as input text, so the user corrects it instead of silently losing it.
+24. **A field reports its own error** through `onValidationChange` (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). While the input cannot be parsed, `onChange` is not called and the form keeps the last valid value; the form needs the error to block saving.
+25. **The form writes only changed properties** (for [#221](https://github.com/cckssr/NextLaBIS/issues/221)). Together with 23, an invalid stored value survives a save unless the user edits it. The API supports this: an update only carries the properties it sets.
+26. **`hint` is part of the contract** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)): an optional input helper per property, below the input in edit mode.
 
-## INTEGER and REAL (#215)
+## INTEGER and REAL ([#215](https://github.com/cckssr/NextLaBIS/issues/215))
 
 `IntegerPropertyField`, `RealPropertyField`; shared logic in `useNumericPropertyField`, parsing and formatting in `lib/properties/numberFormat.ts`.
 
 - **Input is a `TextInput`, not Mantine's `NumberInput`.** `NumberInput` cannot take scientific notation or both decimal separators. The text keyboard is used on purpose: numeric keypads on iOS lack "-" and "e".
 - **Decimal separator: "." or ","**, never both in one number ("1.234,5" is an error), never twice. Because digit groups are separated only by spaces, "," is never a thousands separator, so "1,234" is always 1.234: no ambiguity.
-- **Accepted on input:** spaces between digit groups ("1 588 000", also narrow and no-break spaces), a typeset minus ("−20"), powers of ten as `1.5e-3`, `1.5E-3`, `1.5×10^-3`, `1.5 x 10^-3`, and `1.5 × 10⁻³` exactly as view mode shows it, so copying from view and pasting into edit works. INTEGER also accepts whole numbers written as "4.0" or "1e3". The story *RealPropertyField → InputFormats* is the tested reference.
+- **Accepted on input:** spaces between digit groups ("1 588 000", also narrow and no-break spaces), a typeset minus ("−20"), powers of ten as `1.5e-3`, `1.5E-3`, `1.5×10^-3`, `1.5 x 10^-3`, and `1.5 × 10⁻³` exactly as view mode shows it, so copying from view and pasting into edit works. INTEGER also accepts whole numbers written as "4.0" or "1e3". The story _RealPropertyField → InputFormats_ is the tested reference.
 - **The input keeps its own text while typing** ("1.", "1e" are not numbers yet). Valid text goes to `onChange` at once; an error shows from the first blur on, then updates while typing (reward early, punish late).
 - **On blur the input is rewritten in machine format** ("1,5" → "1.5", "1 000" → "1000"), so the user sees how it was understood. Blur also commits a corrected stored value nobody typed into.
 - **No hint by default.** A permanent format hint under every number would make rows uneven; the placeholder (`e.g. 1.5e-3`, `e.g. 42`) shows the exponent format, and the error message lists the accepted forms (`Enter a number, e.g. 1.5, 1,5 or 1.5e-3`).
@@ -95,7 +95,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 - **Stored values are strict machine format**: a raw "0,87" is an invalid stored value (shown with its error), even though "0,87" typed by a user is accepted. Both JSON forms (string, number) parse.
 - **Codecs write strings** in machine format; whether a server also takes JSON numbers is confirmed in Phase 2.
 - **No min / max**: openBIS property types have no numeric range; ranges may come from the assignment's `pattern` later (decision 13).
-- **INTEGER beyond 2^53** loses precision in JavaScript (story *BeyondSafeIntegerRange*). Documented, not handled.
+- **INTEGER beyond 2^53** loses precision in JavaScript (story _BeyondSafeIntegerRange_). Documented, not handled.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
 ## Story checklist for every field
@@ -104,22 +104,22 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ## Field status
 
-| Data type | Field | Issue | Status |
-| --- | --- | --- | --- |
-| INTEGER, REAL | Numeric | #215 | done |
-| BOOLEAN | Boolean | #214 | next |
-| VARCHAR | Text | #209 | planned |
-| MULTILINE_VARCHAR | Multiline text | #210 | planned |
-| MULTILINE_VARCHAR (Word Processor) | Rich text | #211 | planned |
-| DATE, TIMESTAMP | Date / date-time | #212 | planned |
-| CONTROLLEDVOCABULARY | Dropdown | #213 | planned |
-| HYPERLINK | Link | #216 | planned |
-| OBJECT | Object picker | #217 | planned |
-| MATERIAL | Material picker | #218 | planned |
-| JSON | JSON editor | #219 | planned |
-| XML | XML editor | #220 | planned |
-| ARRAY_* | List input | #607 | planned |
-| – | Form assembly | #221 | after three fields |
+| Data type                          | Field            | Issue                                                  | Status             | Documentation                                                                                                        |
+| ---------------------------------- | ---------------- | ------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| INTEGER, REAL                      | Numeric          | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done               | [Integer](?path=/docs/properties-integerpropertyfield--docs); [Real](?path=/docs/properties-realpropertyfield--docs) |
+| BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | next               | -                                                                                                                    |
+| VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | planned            | -                                                                                                                    |
+| MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | planned            | -                                                                                                                    |
+| MULTILINE_VARCHAR (Word Processor) | Rich text        | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned            | -                                                                                                                    |
+| DATE, TIMESTAMP                    | Date / date-time | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | planned            | -                                                                                                                    |
+| CONTROLLEDVOCABULARY               | Dropdown         | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | planned            | -                                                                                                                    |
+| HYPERLINK                          | Link             | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | planned            | -                                                                                                                    |
+| OBJECT                             | Object picker    | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | planned            | -                                                                                                                    |
+| MATERIAL                           | Material picker  | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | planned            | -                                                                                                                    |
+| JSON                               | JSON editor      | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | planned            | -                                                                                                                    |
+| XML                                | XML editor       | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | planned            | -                                                                                                                    |
+| ARRAY\_\*                          | List input       | [#607](https://github.com/cckssr/NextLaBIS/issues/607) | planned            | -                                                                                                                    |
+| –                                  | Form assembly    | [#221](https://github.com/cckssr/NextLaBIS/issues/221) | after three fields | -                                                                                                                    |
 
 ## Known issues
 
