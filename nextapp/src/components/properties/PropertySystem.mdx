@@ -19,6 +19,7 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `components/properties/propertyFieldIds.ts`          | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
 | `lib/properties/fieldState.ts`                       | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
 | `lib/properties/numberFormat.ts`, `numericCodecs.ts` | INTEGER and REAL parsing, formatting, codecs, validators                                   |
+| `lib/properties/textCodecs.ts`                       | VARCHAR codec, validator, text normalization (NFC, trim, single line)                      |
 | `lib/mocks/mockPropertyTypes.ts`                     | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Data flow**
@@ -98,6 +99,19 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 - **INTEGER beyond 2^53** loses precision in JavaScript (story _BeyondSafeIntegerRange_). Documented, not handled.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
+## VARCHAR ([#209](https://github.com/cckssr/NextLaBIS/issues/209))
+
+[`VarcharPropertyField`](?path=/docs/properties-varcharpropertyfield--docs); state in `useTextPropertyField` (meant to be shared with MULTILINE_VARCHAR, [#210](https://github.com/cckssr/NextLaBIS/issues/210)), codec in `lib/properties/textCodecs.ts`.
+
+- **Mantine `TextInput`**, no spell check and no browser autocomplete: VARCHAR values are mostly names and codes, where red underlines and suggestions from other forms are noise.
+- **What the user types is normalized before it becomes the value**: edges trimmed, Unicode NFC (text pasted from PDFs often has decomposed accents; NFC looks the same but compares and searches correctly), whitespace-only means unset. Inner spaces are kept. The normalized text is committed on every change, so trailing spaces never reach `onChange`; on blur the input shows it.
+- **Pasted line breaks become single spaces.** Browsers drop line breaks in single-line inputs and glue the lines together ("CdSe coreZnS shell").
+- **Stored text is never changed on read**: no trimming, no normalization; only what the user edits is normalized (decision 25 keeps untouched values as they are). A whitespace-only stored value counts as unset, a JSON number or boolean is read as its text.
+- **A list is an invalid stored value** (a single-value property cannot hold one). It is shown as text with the error; unlike the numeric fields, leaving the field without typing commits nothing, because joining a list into one text changes the data instead of correcting its notation.
+- **No default placeholder**: a generic example does not fit names, codes and free text alike, so placeholders come per property.
+- **No length limit and no format check yet**: openBIS defines none on the property type; a server-side limit and the assignment's `pattern` (decision 13) are confirmed in Phase 2.
+- **View mode** shows the text as is; long unbroken values wrap. Links in text are not made clickable: that is what HYPERLINK is for ([#216](https://github.com/cckssr/NextLaBIS/issues/216)).
+
 ## Story checklist for every field
 
 `View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `Error` · `ErrorInView` (stored value does not parse) · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · both raw forms from the mocks · `play` tests for invalid input and for clearing a value.
@@ -108,8 +122,8 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 | ---------------------------------- | ---------------- | ------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | INTEGER, REAL                      | Numeric          | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done               | [Integer](?path=/docs/properties-integerpropertyfield--docs); [Real](?path=/docs/properties-realpropertyfield--docs) |
 | BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | next               | -                                                                                                                    |
-| VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | planned            | -                                                                                                                    |
-| MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | planned            | -                                                                                                                    |
+| VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | done               | [Varchar](?path=/docs/properties-varcharpropertyfield--docs)                                                         |
+| MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | next               | -                                                                                                                    |
 | MULTILINE_VARCHAR (Word Processor) | Rich text        | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned            | -                                                                                                                    |
 | DATE, TIMESTAMP                    | Date / date-time | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | planned            | -                                                                                                                    |
 | CONTROLLEDVOCABULARY               | Dropdown         | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | planned            | -                                                                                                                    |

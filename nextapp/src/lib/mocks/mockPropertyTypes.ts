@@ -289,6 +289,8 @@ export const propertyEdgeCaseValues: RawPropertyValues = {
  * them.
  */
 export const propertyInvalidValues: RawPropertyValues = {
+  // a list in a single-value VARCHAR property
+  SAMPLE_NAME: ["QD_B1_001", "QD_B1_002"],
   // a decimal in an INTEGER property
   QUALITY_SCORE: "92.5",
   // a unit inside the value
@@ -307,6 +309,8 @@ export const propertyInvalidValues: RawPropertyValues = {
  * as the API's typed getters declare them. Codecs must accept both forms.
  */
 export const propertyEdgeCaseValuesNative: RawPropertyValues = {
+  // a VARCHAR sent as a JSON number
+  BATCH_NUMBER: 1001,
   QUALITY_SCORE: 92,
   STORAGE_TEMPERATURE: -20,
   PARTICLE_SIZE_NM: 4.2,
