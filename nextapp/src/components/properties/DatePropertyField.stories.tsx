@@ -4,6 +4,7 @@ import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
 import { DATE_ERRORS } from "../../lib/properties/dateTime";
+import { runDateCases } from "../../lib/properties/dateTimeCases";
 import { dateCodec } from "../../lib/properties/dateTimeCodecs";
 import {
   dateTimeEdgeCaseValues,
@@ -270,5 +271,19 @@ export const LeapDay: Story = {
   args: {
     mode: "view",
     ...rawToFieldState(dateCodec, dateTimeEdgeCaseValues.SYNTHESIS_DATE),
+  },
+};
+
+/**
+ * Generated parsing matrix (`lib/properties/dateTimeCases.ts`): 13 boundary
+ * dates (leap days, month ends, the two-digit-year pivot) in every spelling
+ * (3 separators, padded or not, YYYY-first, day-first, two-digit year, digits
+ * only, extra whitespace), the order rules, about 35 invalid inputs, and raw
+ * values. Failures are listed in the assertion message.
+ */
+export const ParsingMatrix: Story = {
+  args: { mode: "view" },
+  play: async () => {
+    await expect(runDateCases()).toEqual([]);
   },
 };

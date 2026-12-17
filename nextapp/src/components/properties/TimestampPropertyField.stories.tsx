@@ -4,6 +4,7 @@ import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
 import { TIMESTAMP_ERRORS } from "../../lib/properties/dateTime";
+import { runTimestampCases } from "../../lib/properties/dateTimeCases";
 import { timestampCodec } from "../../lib/properties/dateTimeCodecs";
 import {
   dateTimeEdgeCaseValues,
@@ -282,5 +283,18 @@ export const NativeRawValue: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2026-09-29 22:00 +00:00")).toBeVisible();
+  },
+};
+
+/**
+ * Generated parsing matrix (`lib/properties/dateTimeCases.ts`): 6 date
+ * spellings × 8 time forms × 10 offset forms (with a space, glued, or `T`),
+ * invalid dates, times and offsets, raw values, and a serialize/parse round
+ * trip. Failures are listed in the assertion message.
+ */
+export const ParsingMatrix: Story = {
+  args: { mode: "view" },
+  play: async () => {
+    await expect(runTimestampCases()).toEqual([]);
   },
 };
