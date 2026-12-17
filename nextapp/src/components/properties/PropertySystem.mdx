@@ -17,6 +17,7 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `components/properties/PropertyFieldProps.ts`        | The contract every field implements                                                        |
 | `components/properties/PropertyFieldShell.tsx`       | Shared frame: label, description, required marker, view/read-only value                    |
 | `components/properties/propertyFieldIds.ts`          | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
+| `lib/properties/booleanCodecs.ts`                    | BOOLEAN codec, validator, display text                                                     |
 | `lib/properties/fieldState.ts`                       | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
 | `lib/properties/numberFormat.ts`, `numericCodecs.ts` | INTEGER and REAL parsing, formatting, codecs, validators                                   |
 | `lib/mocks/mockPropertyTypes.ts`                     | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
@@ -98,6 +99,20 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 - **INTEGER beyond 2^53** loses precision in JavaScript (story _BeyondSafeIntegerRange_). Documented, not handled.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
+## BOOLEAN ([#214](https://github.com/cckssr/NextLaBIS/issues/214))
+
+`BooleanPropertyField`; state in `useBooleanPropertyField`, codec in `lib/properties/booleanCodecs.ts`.
+
+- **Three states: Yes, No, unset.** openBIS keeps an absent property apart from `false`, so unset is a state of its own, never shown as "No".
+- **One chip that names its state**: tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset ("Not set"). The × to clear sits inside the chip on the right. Chosen over a checkbox with an indeterminate state: an empty box reads as unset, and "indeterminate" conventionally means "partly selected", not "no value".
+- **Yes and No chips are equally wide** (both texts share one grid cell, the inactive one hidden), so toggling does not move the layout. "Not set" keeps its own width.
+- **A click toggles Yes ⇄ No**; from unset it sets Yes. Clicks never return to unset: the × does, and so do Delete and Backspace on the chip. After clearing, focus stays on the chip.
+- **Underneath is a native checkbox** (checked = Yes, `indeterminate` = unset), so screen readers announce "checked", "not checked" or "mixed", and Space toggles.
+- **View mode** shows "Yes" / "No" / dash, never a disabled control.
+- **Stored values**: "true" / "false" in any case, or a JSON boolean. Anything else ("yes", "1") is an invalid stored value: openBIS itself would read it as `false`, so we show it with an error instead of guessing. In edit mode the field starts unset with the error; the user picks Yes or No, or clears it, which writes the property as unset (decision 25 otherwise keeps it).
+- **Mandatory**: unset is a form-level error ("Required"), like for every field.
+- **Known**: "Not set" uses the theme's `dimmed` color (contrast 3.3:1, reported by the accessibility check).
+
 ## Story checklist for every field
 
 `View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `Error` · `ErrorInView` (stored value does not parse) · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · both raw forms from the mocks · `play` tests for invalid input and for clearing a value.
@@ -107,7 +122,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 | Data type                          | Field            | Issue                                                  | Status             | Documentation                                                                                                        |
 | ---------------------------------- | ---------------- | ------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | INTEGER, REAL                      | Numeric          | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done               | [Integer](?path=/docs/properties-integerpropertyfield--docs); [Real](?path=/docs/properties-realpropertyfield--docs) |
-| BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | next               | -                                                                                                                    |
+| BOOLEAN                            | Boolean          | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | done               | [Boolean](?path=/docs/properties-booleanpropertyfield--docs)                                                         |
 | VARCHAR                            | Text             | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | planned            | -                                                                                                                    |
 | MULTILINE_VARCHAR                  | Multiline text   | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | planned            | -                                                                                                                    |
 | MULTILINE_VARCHAR (Word Processor) | Rich text        | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned            | -                                                                                                                    |
