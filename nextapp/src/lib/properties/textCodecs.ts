@@ -1,7 +1,7 @@
 /**
- * Parsing and normalization of text values (VARCHAR; MULTILINE_VARCHAR
- * later). Decisions are logged in the Storybook page "Properties/Introduction",
- * section VARCHAR.
+ * Parsing and normalization of text values (VARCHAR, MULTILINE_VARCHAR).
+ * Decisions are logged in the Storybook pages "Properties/Introduction",
+ * section VARCHAR, and "Properties/Multiline Text".
  */
 import type { PropertyCodec, PropertyValidator } from "./model";
 import { normalizeRawValue } from "./rawPropertyValue";
@@ -15,6 +15,15 @@ import { normalizeRawValue } from "./rawPropertyValue";
 export function normalizeTextInput(text: string): string | null {
   const normalized = text.normalize("NFC").trim();
   return normalized === "" ? null : normalized;
+}
+
+/**
+ * `normalizeTextInput` for multi-line text: Windows and old Mac line breaks
+ * (CRLF, CR) become LF first. Only the edges of the whole text are trimmed;
+ * blank lines, indentation and trailing spaces inside it are kept.
+ */
+export function normalizeMultilineTextInput(text: string): string | null {
+  return normalizeTextInput(text.replace(/\r\n?/g, "\n"));
 }
 
 /** Joins the lines of pasted text with single spaces (single-line inputs). */
@@ -47,3 +56,14 @@ export const varcharCodec: PropertyCodec<string> = {
  * once its pattern types are confirmed (decision 13).
  */
 export const validateVarchar: PropertyValidator<string> = () => null;
+
+/**
+ * MULTILINE_VARCHAR: same rules as VARCHAR. openBIS differs only in storage
+ * (no length limit) and in allowing line breaks, which the codec keeps
+ * either way.
+ */
+export const multilineVarcharCodec: PropertyCodec<string> = varcharCodec;
+
+/** Field-level validation of MULTILINE_VARCHAR: none (see `validateVarchar`). */
+export const validateMultilineVarchar: PropertyValidator<string> =
+  validateVarchar;

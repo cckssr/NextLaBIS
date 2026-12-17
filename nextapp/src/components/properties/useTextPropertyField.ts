@@ -1,6 +1,10 @@
 import { useId, useState, type ChangeEvent, type ClipboardEvent } from "react";
 
-import { normalizeTextInput, toSingleLine } from "../../lib/properties/textCodecs";
+import {
+  normalizeMultilineTextInput,
+  normalizeTextInput,
+  toSingleLine,
+} from "../../lib/properties/textCodecs";
 import type { PropertyFieldShellProps } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { propertyInputProps } from "./propertyFieldIds";
@@ -18,8 +22,19 @@ import { propertyInputProps } from "./propertyFieldIds";
  * the user did not edit: turning a stored list into one text would change
  * the data, not correct its notation. A `value` changed from outside
  * replaces the draft.
+ *
+ * With `multiline` (MULTILINE_VARCHAR) line breaks are kept (CRLF becomes
+ * LF), pasted text is inserted as is, and spell check is on, because the
+ * value is prose rather than a name or code.
  */
-export function useTextPropertyField(props: PropertyFieldProps<string>) {
+export function useTextPropertyField(
+  props: PropertyFieldProps<string>,
+  options: { multiline?: boolean } = {},
+) {
+  const { multiline = false } = options;
+  const normalize = multiline
+    ? normalizeMultilineTextInput
+    : normalizeTextInput;
   const {
     code,
     label,
@@ -54,19 +69,23 @@ export function useTextPropertyField(props: PropertyFieldProps<string>) {
   function update(text: string) {
     setDraft(text);
     setDirty(true);
-    const next = normalizeTextInput(text);
+    const next = normalize(text);
     if (next === syncedValue) return;
     setSyncedValue(next);
     onChange?.(next);
   }
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleChange(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
     update(event.currentTarget.value);
   }
 
-  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
+  function handlePaste(
+    event: ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
     const pasted = event.clipboardData.getData("text");
-    if (!/[\r\n]/.test(pasted)) return;
+    if (multiline || !/[\r\n]/.test(pasted)) return;
     event.preventDefault();
     const input = event.currentTarget;
     const start = input.selectionStart ?? draft.length;
@@ -78,7 +97,7 @@ export function useTextPropertyField(props: PropertyFieldProps<string>) {
   }
 
   function handleBlur() {
-    if (dirty) setDraft(normalizeTextInput(draft) ?? "");
+    if (dirty) setDraft(normalize(draft) ?? "");
     onBlur?.();
   }
 
@@ -103,10 +122,11 @@ export function useTextPropertyField(props: PropertyFieldProps<string>) {
     onBlur: handleBlur,
     onFocus,
     placeholder,
-    // VARCHAR values are mostly names and codes: no browser suggestions
-    // from other forms, no red spell-check underlines.
+    // No browser suggestions from other forms. VARCHAR values are mostly
+    // names and codes, where spell-check underlines are noise; multi-line
+    // text is prose, where they help.
     autoComplete: "off",
-    spellCheck: false,
+    spellCheck: multiline,
   };
 
   return { shellProps, inputProps };
