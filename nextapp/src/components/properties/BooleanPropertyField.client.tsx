@@ -28,7 +28,7 @@ const CLEAR_SLOT = 26;
  * right.
  *
  * - Yes: tinted chip with a check mark.
- * - No: plain chip, as wide as the Yes chip, so the layout does not jump
+ * - No: plain chip, as wide as the Yes and Not set chips, so the layout does not jump
  *   while toggling.
  * - Unset: hollow chip with a dashed border, "Not set".
  *
@@ -67,9 +67,9 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
             icon={null}
             styles={{
               label: {
-                paddingInlineStart:
-                  value === null ? undefined : "var(--chip-checked-padding)",
-                paddingInlineEnd: field.canClear ? CLEAR_SLOT : undefined,
+                // Same padding in every state, so all three chips are equally wide.
+                paddingInlineStart: "var(--chip-checked-padding)",
+                paddingInlineEnd: CLEAR_SLOT,
                 ...(value === null && {
                   border: "1px dashed var(--mantine-color-default-border)",
                   backgroundColor: "transparent",
@@ -113,13 +113,16 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
 }
 
 /**
- * Chip text. Yes (with check mark) and No sit in the same grid cell, the
- * inactive one hidden, so both chips take the width of the wider one in any
- * font. Hidden text is not part of the accessible name.
+ * Chip text. Yes (with check mark), No and Not set sit in the same grid cell,
+ * the inactive ones hidden, so all chips take the width of the widest one in
+ * any font. Hidden text is not part of the accessible name.
  */
 function ChipLabel({ value }: { value: boolean | null }) {
-  if (value === null) return BOOLEAN_LABELS.unset;
   const hidden = { visibility: "hidden" } as const;
+  const cell = (active: boolean) => ({
+    gridArea: "1 / 1",
+    ...(active ? {} : hidden),
+  });
   return (
     <Box
       component="span"
@@ -130,16 +133,23 @@ function ChipLabel({ value }: { value: boolean | null }) {
         component="span"
         gap={6}
         wrap="nowrap"
-        style={{ gridArea: "1 / 1", ...(value ? {} : hidden) }}
+        style={cell(value === true)}
       >
         <IconCheck size={12} stroke={3} aria-hidden />
         {BOOLEAN_LABELS.true}
       </Group>
+      <Box component="span" style={cell(value === false)}>
+        {BOOLEAN_LABELS.false}
+      </Box>
       <Box
         component="span"
-        style={{ gridArea: "1 / 1", ...(value ? hidden : {}) }}
+        style={{
+          ...cell(value === null),
+          // No clear button here: re-center within the asymmetric padding.
+          transform: `translateX(calc((${CLEAR_SLOT}px - var(--chip-checked-padding)) / 2))`,
+        }}
       >
-        {BOOLEAN_LABELS.false}
+        {BOOLEAN_LABELS.unset}
       </Box>
     </Box>
   );
