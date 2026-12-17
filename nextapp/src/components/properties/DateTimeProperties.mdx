@@ -1,0 +1,26 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/DATE and TIMESTAMP" />
+
+# DATE and TIMESTAMP
+
+Fields: `DatePropertyField`, `TimestampPropertyField` ([#212](https://github.com/cckssr/NextLaBIS/issues/212)). Parsing and formatting: `lib/properties/dateTime.ts`; codecs: `lib/properties/dateTimeCodecs.ts` (`timestampCodec` is also the item codec of `ARRAY_TIMESTAMP`, [#607](https://github.com/cckssr/NextLaBIS/issues/607)). General decisions: see **Properties/Introduction**.
+
+| File                                                 | Role                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| `lib/properties/dateTime.ts`                         | Parse, format, validate DATE and TIMESTAMP                    |
+| `lib/properties/dateTimeCodecs.ts`                   | `dateCodec`, `timestampCodec`                                 |
+| `components/properties/useDateTimePropertyField.ts`  | Shared draft state of both fields                             |
+| `components/properties/PropertyDatePopover.client.tsx` | Calendar button (`@mantine/dates` `DatePicker`)             |
+| `lib/mocks/mockDateTimeValues.ts`                    | Edge-case, invalid and native raw values                      |
+
+## Decisions
+
+1. **Typed values are strings, not `Date`.** DATE is `"2026-02-12"`, TIMESTAMP is `"2026-09-30T00:00:00+02:00"` (ISO 8601, always seconds and offset). A `Date` lives in the browser's zone: a DATE would shift a day when the zone changes, and a TIMESTAMP would lose the stored offset. Strings compare with `===`, so the fields' change detection is the same as for numbers.
+2. **Typing comes first, the calendar helps.** The issue requires that typing works. Both fields are a text input (same draft, error-on-blur and `onValidationChange` behaviour as INTEGER and REAL) with a calendar button inside. `DateTimePicker` of `@mantine/dates` is a picker button without free typing, so it is not used; the calendar is only `DatePicker`.
+3. **Accepted input is a list of patterns** (`DATE_INPUT_PATTERNS` in `dateTime.ts`), tried in order; the first that matches and is a real day wins. Only ISO (year first) and German/European (day first) order, never month first. Separators `-`, `.` or `/` (the same twice), one-digit day and month: `2026-02-12`, `12.02.2026`, `15-1-2027`, `5/3/2026`. Two-digit year: `15.3.26` (00–69 → 2000s, 70–99 → 1900s). Digits only: `20261230` (YYYYMMDD is tried first), `15012027` (not a valid YYYYMMDD, so DDMMYYYY), `150326` (DDMMYY). Ambiguous cases follow the order, e.g. `12.11.10` is 12 Nov 2010. Time (TIMESTAMP): `14:30` or `14:30:15`, optional; a date alone means midnight. Offset: `+02:00`, `+0200`, `+02`, `-05:00`, `Z`. ISO with `T` works too. Typing a long date passes shorter valid prefixes (`2026-02-3` is Feb 3) to `onChange` on the way; the final text wins and blur rewrites it as ISO. Stored raw values stay strict ISO: patterns are for people, not for the API.
+4. **Time zone: keep the stored offset, do not convert.** The issue leaves "show in the user's zone" open. We show the stored wall time with its offset (`2026-09-30 00:00 +02:00`): that is what the person who entered it saw, converting would show a different clock time than in the openBIS ELN, and it needs no zone database on server and client. A typed time without offset keeps the offset of the last value (also after clearing), so correcting "14:30" does not move the instant; a field that never had a value takes the browser's zone at that time. Calendar pick changes only the date.
+5. **Display is ISO, not locale-formatted.** `2026-02-12` is unambiguous in every locale and renders identically on server and client (no hydration mismatch). Seconds show only when not zero. A localized display and a relative hint ("in 7 months") are possible later; not part of this PR.
+6. **Raw forms.** Strings: DATE `YYYY-MM-DD`; TIMESTAMP `YYYY-MM-DD HH:mm:ss ±HHmm` (as in the mocks), also ISO with `T`, without seconds, or without offset (read as UTC). Native: epoch ms. It carries no zone, so it is read in UTC (DATE: the UTC day, TIMESTAMP: offset `+00:00`). Confirm against a server in Phase 2. Serialization always writes the string forms (`2026-09-30 00:00:00 +0200`).
+7. **Dates are checked against the calendar** (`2026-02-30` and `29.02.2025` are errors; 2024-02-29 is valid).
+8. **Out of scope:** date ranges, min/max (openBIS has none on the property type; `pattern` is Phase 2), time zone picker, relative hint.
