@@ -149,6 +149,19 @@ export const TypingHelpers: Story = {
   },
 };
 
+/** The date part takes every spelling of a DATE; the time follows after a space. */
+export const DateSpellings: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.clear(input);
+    await userEvent.type(input, "20261230 14:30");
+    await expect(args.onChange).toHaveBeenLastCalledWith("2026-12-30T14:30:00+02:00");
+    await userEvent.clear(input);
+    await userEvent.type(input, "15.3.26 8:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith("2026-03-15T08:00:00+02:00");
+  },
+};
+
 /** Date without a time means midnight. */
 export const DateOnlyIsMidnight: Story = {
   play: async ({ canvas, userEvent, args }) => {

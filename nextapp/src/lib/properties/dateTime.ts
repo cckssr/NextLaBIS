@@ -15,7 +15,7 @@ import type { PropertyParseResult, RawPropertyValue } from "./model";
 import { normalizeRawValue } from "./rawPropertyValue";
 
 export const DATE_ERRORS = {
-  format: "Enter a date, e.g. 2026-02-12 or 12.02.2026",
+  format: "Enter a date, e.g. 2026-02-12, 12.02.2026 or 20260212",
   invalid: "This date does not exist",
 } as const;
 
@@ -26,8 +26,66 @@ export const TIMESTAMP_ERRORS = {
   invalidOffset: "Write the time zone as +02:00, -05:00 or Z",
 } as const;
 
+/** Strict ISO date: the only form openBIS stores and the codecs accept. */
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const DOTTED_DATE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
+
+/** Two-digit years: 00-69 mean 2000-2069, 70-99 mean 1970-1999. */
+const TWO_DIGIT_YEAR_PIVOT = 70;
+
+type YearMonthDay = [year: number, month: number, day: number];
+
+interface DatePattern {
+  /** For the docs and error messages. */
+  name: string;
+  regex: RegExp;
+  read(match: RegExpExecArray): YearMonthDay;
+}
+
+const toYear2 = (text: string) => {
+  const yy = Number(text);
+  return yy < TWO_DIGIT_YEAR_PIVOT ? 2000 + yy : 1900 + yy;
+};
+
+/**
+ * Spellings accepted when a user types or pastes a date, tried in order; the
+ * first one that matches and is a real calendar day wins. Only ISO
+ * (year first) and German/European (day first) order, never month first.
+ * Separators `-`, `.` or `/` (the same one twice); day and month may have one
+ * digit. All-digit forms: YYYYMMDD is tried before DDMMYYYY, so `20261230` is
+ * 30 Dec 2026 and `15012027` (not a valid YYYYMMDD) is 15 Jan 2027.
+ */
+export const DATE_INPUT_PATTERNS: readonly DatePattern[] = [
+  {
+    name: "YYYY-MM-DD",
+    regex: /^(\d{4})([-./])(\d{1,2})\2(\d{1,2})$/,
+    read: (m) => [Number(m[1]), Number(m[3]), Number(m[4])],
+  },
+  {
+    name: "DD.MM.YYYY",
+    regex: /^(\d{1,2})([-./])(\d{1,2})\2(\d{4})$/,
+    read: (m) => [Number(m[4]), Number(m[3]), Number(m[1])],
+  },
+  {
+    name: "DD.MM.YY",
+    regex: /^(\d{1,2})([-./])(\d{1,2})\2(\d{2})$/,
+    read: (m) => [toYear2(m[4]), Number(m[3]), Number(m[1])],
+  },
+  {
+    name: "YYYYMMDD",
+    regex: /^(\d{4})(\d{2})(\d{2})$/,
+    read: (m) => [Number(m[1]), Number(m[2]), Number(m[3])],
+  },
+  {
+    name: "DDMMYYYY",
+    regex: /^(\d{2})(\d{2})(\d{4})$/,
+    read: (m) => [Number(m[3]), Number(m[2]), Number(m[1])],
+  },
+  {
+    name: "DDMMYY",
+    regex: /^(\d{2})(\d{2})(\d{2})$/,
+    read: (m) => [toYear2(m[3]), Number(m[2]), Number(m[1])],
+  },
+];
 const TIME_AND_OFFSET =
   /^(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,]\d+)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
 const CANONICAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,22 +129,21 @@ function normalizeOffset(text: string): string | null {
   return `${match[1]}${pad(hours)}:${pad(minutes)}`;
 }
 
-/** Accepts `2026-02-12` and `12.02.2026`; returns canonical or an error key. */
+/** Reads a typed date with `DATE_INPUT_PATTERNS`; canonical or an error key. */
 function parseDatePart(
   text: string,
 ): { date: string; year: number; month: number; day: number } | "format" | "invalid" {
-  const iso = ISO_DATE.exec(text);
-  const dotted = DOTTED_DATE.exec(text);
-  let year: number, month: number, day: number;
-  if (iso) {
-    [year, month, day] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
-  } else if (dotted) {
-    [day, month, year] = [Number(dotted[1]), Number(dotted[2]), Number(dotted[3])];
-  } else {
-    return "format";
+  let matched = false;
+  for (const pattern of DATE_INPUT_PATTERNS) {
+    const match = pattern.regex.exec(text);
+    if (!match) continue;
+    matched = true;
+    const [year, month, day] = pattern.read(match);
+    if (year >= 1 && isRealDate(year, month, day)) {
+      return { date: `${pad(year, 4)}-${pad(month)}-${pad(day)}`, year, month, day };
+    }
   }
-  if (!isRealDate(year, month, day)) return "invalid";
-  return { date: `${pad(year, 4)}-${pad(month)}-${pad(day)}`, year, month, day };
+  return matched ? "invalid" : "format";
 }
 
 /** Parses what a user typed or pasted into a DATE value. */

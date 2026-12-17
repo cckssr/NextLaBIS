@@ -130,6 +130,32 @@ export const TypingHelpers: Story = {
 };
 
 /**
+ * Accepted spellings (ISO and German, never US): separators `-` `.` `/`,
+ * one-digit day and month, two-digit years, and digits only.
+ */
+export const InputFormats: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    const cases: [string, string][] = [
+      ["20261230", "2026-12-30"],
+      ["15012027", "2027-01-15"],
+      ["15-1-2027", "2027-01-15"],
+      ["15.3.26", "2026-03-15"],
+      ["15.3.70", "1970-03-15"],
+      ["150326", "2026-03-15"],
+      ["2026/3/5", "2026-03-05"],
+      ["2026.03.05", "2026-03-05"],
+    ];
+    for (const [typed, expected] of cases) {
+      await userEvent.clear(input);
+      await userEvent.type(input, typed);
+      await expect(args.onChange).toHaveBeenLastCalledWith(expected);
+    }
+  },
+};
+
+/**
  * A day that does not exist: the error appears on blur, the form keeps the
  * last valid value and learns the error through `onValidationChange`.
  */
@@ -142,7 +168,7 @@ export const InvalidInput: Story = {
     await userEvent.tab();
     await expect(canvas.getByText(DATE_ERRORS.invalid)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalledWith("2026-02-30");
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(DATE_ERRORS.invalid);
 
     await userEvent.clear(input);
