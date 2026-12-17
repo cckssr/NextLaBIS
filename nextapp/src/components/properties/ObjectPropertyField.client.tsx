@@ -122,6 +122,7 @@ export function ObjectPropertyField({
   const generatedId = useId();
   const inputId = id ?? `${code}-${generatedId}`;
   const [search, setSearch] = useState("");
+  const [opened, setOpened] = useState(false);
 
   const resolved =
     value === null ? undefined : findObjectReference(value, objects);
@@ -204,6 +205,39 @@ export function ObjectPropertyField({
           if (selected !== null && search.trim() === "") onChange?.(null);
           onBlur?.();
         }}
+        styles={{
+          option: {
+            // Mantine fills the keyboard-highlighted option with the primary
+            // colour and white text, which makes the dimmed secondary text
+            // unreadable. Re-point both variables to a light fill.
+            "--mantine-primary-color-filled":
+              "light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))",
+            "--mantine-color-white": "var(--mantine-color-text)",
+          },
+        }}
+        onKeyDown={(event) => {
+          // Enter confirms the only remaining match when no option is
+          // highlighted; with a highlighted option Mantine selects it.
+          if (event.key !== "Enter" || search.trim() === "") return;
+          if (selected !== null && byPermId.get(selected)?.code === search) {
+            return;
+          }
+          if (event.currentTarget.getAttribute("aria-activedescendant")) return;
+          const matches = filter({
+            options: data,
+            search,
+            limit: 2,
+          }) as ComboboxItem[];
+          if (matches.length === 1) {
+            event.preventDefault();
+            setSearch(matches[0].label);
+            onChange?.(matches[0].value);
+            setOpened(false);
+          }
+        }}
+        dropdownOpened={opened}
+        onDropdownOpen={() => setOpened(true)}
+        onDropdownClose={() => setOpened(false)}
         searchable
         clearable
         filter={filter}

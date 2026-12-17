@@ -129,6 +129,33 @@ export const EditEmpty: Story = {
   },
 };
 
+/** Enter confirms the only remaining match without arrow keys. */
+export const EnterConfirmsSingleMatch: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByLabelText(labelText);
+    await userEvent.type(input, "zinc{Enter}");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "20260111093000019-7019",
+    );
+    await expect(screen.queryByRole("option")).toBeNull();
+  },
+};
+
+/** Arrow-key highlight keeps the option text readable (light fill). */
+export const KeyboardHighlight: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByLabelText(labelText));
+    await userEvent.keyboard("{ArrowDown}");
+    const option = await screen.findByRole("option", {
+      name: /PRECURSOR_017/,
+    });
+    await expect(option).toHaveAttribute("data-combobox-selected", "true");
+    await expect(getComputedStyle(option).backgroundColor).not.toBe("rgb(132, 132, 132)");
+  },
+};
+
 export const EditFilled: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText(labelText)).toHaveValue("PRECURSOR_018");
