@@ -1,0 +1,41 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/Object and Material" />
+
+# OBJECT and MATERIAL
+
+Decision log for the reference fields `ObjectPropertyField` ([#217](https://github.com/cckssr/NextLaBIS/issues/217)) and `MaterialPropertyField` ([#218](https://github.com/cckssr/NextLaBIS/issues/218)). The general decisions are in [Properties/Introduction](?path=/docs/properties-introduction--docs).
+
+| File                                                   | Role                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| `lib/properties/objectReference.ts`                    | `objectCodec`, `objectReferenceValidator`, lookup, `objectHref` |
+| `lib/properties/materialReference.ts`                  | `materialCodec` (`CODE (TYPE)`)                                 |
+| `components/properties/ObjectPropertyField.client.tsx` | Object picker                                                   |
+| `components/properties/MaterialPropertyField.tsx`      | Read-only display of a legacy material                          |
+| `lib/mocks/mockObjectReferences.ts`                    | Referenceable objects, raw values incl. unresolved and invalid  |
+
+## OBJECT
+
+- **The value is the reference as text**: a permId (what the V3 API returns, `SamplePermId`) or an identifier (older data, the mocks). Both parse; the field resolves them against its `objects` prop. The picker always writes a permId, because identifiers change when an object moves.
+- **No separate native raw form.** The API sends a reference as a string either way; numbers, booleans and lists are invalid stored values.
+- **View mode** links the object's code to its page (`/object/<permId>`), with the `NAME` property dimmed next to it and the identifier below. Without a name, code and identifier only.
+- **Edit mode is a searchable Mantine `Select`.** Search matches code, name, identifier and permId, word by word (`zinc oleate`); at most 50 options at once. The option shows code, name and identifier; the input shows the code. Clearable: clearing unsets the property.
+- **`objectTypeCode` restricts the picker** to objects of that type, and the placeholder names it (`Search PRECURSOR_SOLUTION objects`). Without it every object is offered.
+- **A stored reference that does not resolve** (object deleted or not visible to the user) **or points to another object type** is shown as text with an error in view mode; in edit mode the picker stays empty and the error (which names the reference) is shown until the user picks an object. Since the form writes only changed properties, an unresolved reference survives a save unless the user changes it.
+- **These errors are not reported through `onValidationChange`.** That callback is for input that cannot be parsed, and the picker cannot produce invalid input. The form can still run `objectReferenceValidator` itself if it wants to block saving.
+- **Phase 2:** `objects` comes from the data layer: the referenced object plus a server-side search (debounced, restricted to `objectTypeCode`). The contract of the field stays; the filter moves to the server. Not built now because Phase 1 has no API.
+- **Not now:** multi-value references (`multiValue`, decision 19), creating a new object from the picker, a table/tree browser for large instances.
+
+## MATERIAL (legacy)
+
+**What it was.** Materials were global records outside the space hierarchy, identified by code plus material type (`MaterialPermId(code, typeCode)`), mainly used by the screening (HCS) installations for genes, compounds and oligos. A `MATERIAL` property referenced one material, optionally restricted to a material type (`materialType` on the property type). openBIS writes the reference as `CODE (TYPE)` (dynamic property scripts build it with `material(code, typeCode)`).
+
+**Status in openBIS.** The admin documentation says material types "are no longer supported and will be decommissioned soon. They should NOT be used", and lists the `MATERIAL` data type as "Not used in ELN. It will be dismissed." pyBIS calls materials deprecated. Objects replace them.
+
+**Decision: display only.**
+
+- `MaterialPropertyField` shows a stored reference as `CODE (TYPE)` and is **always read-only**, also in edit mode (lock icon), whatever `readOnly` says. No picker, no search: an installation still using materials edits them in the legacy UI or migrates them to objects.
+- `materialCodec` accepts only the `CODE (TYPE)` string; anything else is an invalid stored value, shown with its error. Whether the V3 API sends exactly this text is confirmed in Phase 2.
+- No link: NextLaBIS has no material pages.
+- No `materialTypeCode` in the property type model: without editing nothing needs it.
+- This deviates from #218's design note ("editing with a simple search") on purpose: building a picker for a data type openBIS is removing is wasted work.
