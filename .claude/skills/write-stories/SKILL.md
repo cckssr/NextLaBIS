@@ -11,3 +11,8 @@ Prerequisites:
 Run every Storybook CLI command from the package where Storybook is installed (in a monorepo often a leaf package such as `packages/ui`).
 
 Run `npx storybook skills write-stories` in a command of its own, without `head` or `tail`, before you write a component or a story, and read its output: the rules for the stories of this project, with its imports, `play` functions, and mocks.
+
+Story Features:
+
+- References to another documentation or story should include a link to it, e.g. `[Button](?path=/docs/button--docs)`. Verify that the link works.
+- Mentioning Github Issues or Pull Requests should include a link to them, e.g. `[#214](https://github.com/cckssr/NextLaBIS/issues/214)`.

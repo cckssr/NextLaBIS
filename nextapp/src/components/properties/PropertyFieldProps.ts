@@ -59,6 +59,21 @@ export interface PropertyFieldProps<TValue> {
   error?: ReactNode;
   /** Overrides the field's default placeholder (an example value). */
   placeholder?: string;
+  /** Input helper below the input in edit mode; an error replaces it. */
+  hint?: ReactNode;
+  /**
+   * The stored raw value as text when it does not parse for the data type
+   * (`value` is then `null`). View mode shows it with `error`; edit mode
+   * starts with it as input text, so the user can correct it.
+   */
+  invalidValue?: string;
+  /**
+   * Called when the field-level error changes: the message while the input
+   * cannot be parsed, `null` once it can. While invalid, `onChange` is not
+   * called and the form keeps the last valid value, so it needs this to
+   * block saving.
+   */
+  onValidationChange?: (error: string | null) => void;
   /** Overrides the input id; defaults to a unique id derived from `code`. */
   id?: string;
 }

@@ -149,15 +149,20 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Raw property value** (`RawPropertyValue`): a value as the API transports it in `properties` (`Serializable`): a string, or a number / boolean (timestamps as epoch ms), lists for `ARRAY_*` and multi-value properties, `null` / absent when unset.
 - **Unset**: the property has no value: absent, `null`, `""` or `[]` in raw form, `null` as typed value. NextLaBIS never writes `""`.
 - **Typed value**: the parsed value a field edits, e.g. `number` for `INTEGER`; `null` when unset.
+- **Machine format**: the strict text form of a value as openBIS stores it, e.g. numbers with "." as decimal separator and `e` for powers of ten (`1.5e-3`). Codecs write it; raw strings must be in it.
+- **Invalid stored value** (`invalidValue`): a raw value that does not parse for its data type (e.g. `"0,87"` in a REAL property). Passed to the field as text with `value = null` and the codec's error, so it is shown and can be corrected instead of being lost.
+- **Field state** (`rawToFieldState`): `value`, `invalidValue` and `error` derived from one raw value with a codec; what the form passes to a field.
 - **Codec** (`PropertyCodec<T>`): per data type, `parse` (raw → typed, or an error) and `serialize` (typed → raw). Accepts both the string and the native raw form.
 - **Field-level validation** (`PropertyValidator<T>`): checks one value's format, range and precision; a pure function used by the field and by the form.
 - **Form-level validation**: checks that need the whole entity: mandatory properties, cross-field rules. Done by the form assembly (#221), not by fields.
 - **Property field**: the component for one data type (`<Type>PropertyField.client.tsx`), implementing the field contract.
-- **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `mode`, `mandatory`, `readOnly`, `error`, `placeholder`, `id`.
+- **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `onValidationChange`, `mode`, `mandatory`, `readOnly`, `error`, `hint`, `invalidValue`, `placeholder`, `id`.
 - **Property field shell** (`PropertyFieldShell`): the shared frame of every field: label row (label, required marker, description tooltip) and the value area for view and read-only mode.
 - **Mode** (`PropertyFieldMode`): `view` (value as text) or `edit` (input). Set for a whole entity at once.
 - **Read-only**: in edit mode, a field shown as text with a lock icon instead of an input, e.g. for managed-internally or dynamic properties.
-- **Hint**: input helper text below an input in edit mode (e.g. how to type scientific notation). Replaced by the error when there is one.
+- **Hint**: input helper text below an input in edit mode. Replaced by the error when there is one.
+- **Draft**: the text currently in a field's input, kept by the field because many texts are not values yet (`"1."`, `"1e"`). Only a draft that parses reaches `onChange`.
+- **Commit**: passing a parsed draft to `onChange`. Numeric fields commit on every valid change and on blur; on blur they also rewrite the draft in machine format.
 - **Layout span** (`PropertyLayoutSpan`): preferred width of a field in a form grid: `narrow`, `medium`, `wide`, `full`; one per data type (`PROPERTY_LAYOUT_SPAN`). The grid decides the actual width.
 - **Minimum width** (`PROPERTY_LAYOUT_MIN_WIDTH`): the width each span must still render at without overflow.
 - **Form assembly**: renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation (#221).
