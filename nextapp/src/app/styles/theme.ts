@@ -1,5 +1,23 @@
 import { createTheme } from "@mantine/core";
 
+/**
+ * Mantine fills the keyboard-highlighted combobox option with the primary
+ * colour and white text. The primary palette is grey, so dimmed secondary
+ * text in an option (object name, term description) becomes unreadable.
+ * Re-point both variables to a light fill with normal text instead.
+ *
+ * Plain objects, not `Select.extend(...)`: the theme is imported by the
+ * Server Component layout, where Mantine components are client references
+ * without `.extend` (build error otherwise).
+ */
+const readableOptionHighlight = {
+  option: {
+    "--mantine-primary-color-filled":
+      "light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))",
+    "--mantine-color-white": "var(--mantine-color-text)",
+  },
+};
+
 export const theme = createTheme({
   primaryColor: "primary",
   // https://mantine.dev/colors-generator/
@@ -55,6 +73,11 @@ export const theme = createTheme({
   defaultRadius: "lg",
 
   components: {
+    Autocomplete: { styles: readableOptionHighlight },
+    Combobox: { styles: readableOptionHighlight },
+    MultiSelect: { styles: readableOptionHighlight },
+    Select: { styles: readableOptionHighlight },
+    TagsInput: { styles: readableOptionHighlight },
     Button: {
       defaultProps: {
         color: "primary.7",
