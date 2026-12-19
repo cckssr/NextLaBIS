@@ -142,7 +142,7 @@ export const EnterConfirmsSingleMatch: Story = {
   },
 };
 
-/** Arrow-key highlight keeps the option text readable (light fill). */
+/** Arrow-key highlight keeps the option text readable (light fill from the theme). */
 export const KeyboardHighlight: Story = {
   args: { value: null },
   play: async ({ canvas, userEvent }) => {
@@ -152,7 +152,10 @@ export const KeyboardHighlight: Story = {
       name: /PRECURSOR_017/,
     });
     await expect(option).toHaveAttribute("data-combobox-selected", "true");
-    await expect(getComputedStyle(option).backgroundColor).not.toBe("rgb(132, 132, 132)");
+    // Light fill (gray.2) with normal text, set in the theme for every Select.
+    const style = getComputedStyle(option);
+    await expect(style.backgroundColor).toBe("rgb(233, 236, 239)");
+    await expect(style.color).not.toBe("rgb(255, 255, 255)");
   },
 };
 

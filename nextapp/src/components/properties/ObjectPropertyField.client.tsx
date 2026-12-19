@@ -205,16 +205,6 @@ export function ObjectPropertyField({
           if (selected !== null && search.trim() === "") onChange?.(null);
           onBlur?.();
         }}
-        styles={{
-          option: {
-            // Mantine fills the keyboard-highlighted option with the primary
-            // colour and white text, which makes the dimmed secondary text
-            // unreadable. Re-point both variables to a light fill.
-            "--mantine-primary-color-filled":
-              "light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))",
-            "--mantine-color-white": "var(--mantine-color-text)",
-          },
-        }}
         onKeyDown={(event) => {
           // Enter confirms the only remaining match when no option is
           // highlighted; with a highlighted option Mantine selects it.
