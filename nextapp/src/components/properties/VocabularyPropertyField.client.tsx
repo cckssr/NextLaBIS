@@ -4,8 +4,9 @@ import { Badge, Group, Select, Stack, Text } from "@mantine/core";
 import type {
   ComboboxItem,
   ComboboxLikeRenderOptionInput,
+  OptionsFilter,
 } from "@mantine/core";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 
 import type { VocabularyTerm } from "../../lib/properties/model";
 import { findVocabularyTerm } from "../../lib/properties/vocabularyCodecs";
@@ -40,7 +41,11 @@ function UnofficialBadge() {
  *   the error; edit mode shows it selected, with the error, until the user
  *   picks a term.
  * - Mandatory fields cannot be cleared from the dropdown; optional ones have
- *   a clear button. Missing mandatory values are form-level errors.
+ *   a clear button, and emptying the input and leaving it clears them too
+ *   (the clear button is mouse-only). Missing mandatory values are
+ *   form-level errors.
+ * - Enter picks the only remaining match without arrow keys, like the
+ *   OBJECT picker.
  */
 export function VocabularyPropertyField({
   code,
@@ -62,6 +67,8 @@ export function VocabularyPropertyField({
 }: VocabularyPropertyFieldProps) {
   const generatedId = useId();
   const inputId = id ?? `${code}-${generatedId}`;
+  const [search, setSearch] = useState("");
+  const [opened, setOpened] = useState(false);
 
   const term = value === null ? undefined : findVocabularyTerm(terms, value);
   const selected = value ?? invalidValue ?? null;
@@ -77,6 +84,15 @@ export function VocabularyPropertyField({
     }
     return items;
   }, [terms, invalidValue]);
+
+  const filter: OptionsFilter = ({ options, search: text }) => {
+    const query = text.trim().toLowerCase();
+    return (options as ComboboxItem[]).filter(
+      (option) =>
+        option.label.toLowerCase().includes(query) ||
+        option.value.toLowerCase().includes(query),
+    );
+  };
 
   const termsByCode = useMemo(
     () => new Map(terms.map((t) => [t.code, t])),
@@ -141,7 +157,34 @@ export function VocabularyPropertyField({
           onChange?.(next);
         }}
         onFocus={onFocus}
-        onBlur={onBlur}
+        searchValue={search}
+        onSearchChange={setSearch}
+        onBlur={() => {
+          // Mantine restores the label when the search is emptied; an empty
+          // input on blur means "unset", so keyboard users can clear too.
+          if (!mandatory && selected !== null && search.trim() === "") {
+            onChange?.(null);
+          }
+          onBlur?.();
+        }}
+        onKeyDown={(event) => {
+          // Enter confirms the only remaining match when no option is
+          // highlighted; with a highlighted option Mantine selects it.
+          if (event.key !== "Enter" || search.trim() === "") return;
+          const current = data.find((item) => item.value === selected);
+          if (current?.label === search) return;
+          if (event.currentTarget.getAttribute("aria-activedescendant")) return;
+          const matches = filter({ options: data, search, limit: 2 });
+          if (matches.length === 1 && "value" in matches[0]) {
+            event.preventDefault();
+            setSearch(matches[0].label);
+            onChange?.(matches[0].value);
+            setOpened(false);
+          }
+        }}
+        dropdownOpened={opened}
+        onDropdownOpen={() => setOpened(true)}
+        onDropdownClose={() => setOpened(false)}
         placeholder={
           placeholder ?? (terms.length === 0 ? "No terms" : "Select a term")
         }
@@ -150,14 +193,7 @@ export function VocabularyPropertyField({
         allowDeselect={false}
         nothingFoundMessage="No matching term"
         renderOption={renderOption}
-        filter={({ options, search }) => {
-          const query = search.trim().toLowerCase();
-          return (options as ComboboxItem[]).filter(
-            (option) =>
-              option.label.toLowerCase().includes(query) ||
-              option.value.toLowerCase().includes(query),
-          );
-        }}
+        filter={filter}
         comboboxProps={{ transitionProps: { duration: 0 } }}
         autoComplete="off"
       />

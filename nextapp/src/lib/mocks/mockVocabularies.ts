@@ -74,3 +74,11 @@ export const longLabelTerms: VocabularyTerm[] = [
   },
   { code: "SHORT", label: "Short", official: true },
 ];
+
+/**
+ * Native raw values that are no term code: openBIS stores codes as text, so
+ * a number is an invalid stored value.
+ */
+export const vocabularyInvalidNativeValues = {
+  CORE_MATERIAL: 42,
+} as const;

@@ -7,6 +7,7 @@ import {
   elementTerms,
   instrumentTerms,
   longLabelTerms,
+  vocabularyInvalidNativeValues,
 } from "../../lib/mocks/mockVocabularies";
 import {
   mockPropertyTypes,
@@ -184,6 +185,52 @@ export const Clearing: Story = {
   },
 };
 
+/** Keyboard users clear by emptying the input and leaving the field. */
+export const ClearingByKeyboard: Story = {
+  args: solventArgs,
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("combobox");
+    await userEvent.clear(input);
+    await userEvent.tab();
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
+    await expect(input).toHaveValue("");
+  },
+};
+
+/** Enter picks the only remaining match without arrow keys. */
+export const EnterConfirmsSingleMatch: Story = {
+  args: { ...solventArgs, value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("combobox");
+    await userEvent.type(input, "chloro{Enter}");
+    await expect(args.onChange).toHaveBeenLastCalledWith("CHLOROFORM");
+    await expect(input).toHaveValue("Chloroform");
+    await expect(screen.queryByRole("option")).toBeNull();
+  },
+};
+
+/** Arrow-key highlight keeps the description readable (light fill from the theme). */
+export const KeyboardHighlight: Story = {
+  args: {
+    code: "MEASURED_WITH",
+    label: "Measured with",
+    description: undefined,
+    terms: instrumentTerms,
+    value: null,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox"));
+    await userEvent.keyboard("{ArrowDown}");
+    const option = (await screen.findAllByRole("option")).find(
+      (item) => item.getAttribute("data-combobox-selected") === "true",
+    );
+    await expect(option).toBeDefined();
+    const style = getComputedStyle(option as HTMLElement);
+    await expect(style.backgroundColor).toBe("rgb(233, 236, 239)");
+    await expect(style.color).not.toBe("rgb(255, 255, 255)");
+  },
+};
+
 /** Terms show their description under the label in the list. */
 export const WithDescriptions: Story = {
   args: {
@@ -318,6 +365,23 @@ export const NarrowContainer: Story = {
       </Box>
     ),
   ],
+};
+
+/** A number instead of a string: term codes are always text. */
+export const InvalidNativeRawValue: Story = {
+  args: {
+    mode: "view",
+    ...rawToVocabularyFieldState(
+      materialTerms,
+      vocabularyInvalidNativeValues.CORE_MATERIAL,
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("42")).toBeVisible();
+    await expect(
+      canvas.getByText(/is not a vocabulary term code/),
+    ).toBeVisible();
+  },
 };
 
 /** Codes arrive in any case or with whitespace; the field shows the term. */
