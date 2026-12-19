@@ -17,6 +17,10 @@ import { propertyFieldIds } from "./propertyFieldIds";
 /** Height of a Mantine `sm` input; read-only values keep it in edit mode. */
 const INPUT_HEIGHT = 36;
 
+/** Height of one line of `sm` text. */
+const TEXT_LINE_HEIGHT =
+  "calc(var(--mantine-font-size-sm) * var(--mantine-line-height-sm))";
+
 export interface PropertyFieldShellProps {
   /** Id of the input the label points to; other ids derive from it. */
   inputId: string;
@@ -32,6 +36,12 @@ export interface PropertyFieldShellProps {
   isEmpty: boolean;
   /** Formatted value for view mode and read-only edit mode. */
   viewValue?: ReactNode;
+  /**
+   * The value can span several lines: the lock icon stays next to its first
+   * line instead of the vertical middle, and read-only edit mode centers the
+   * first line in the input height.
+   */
+  multiline?: boolean;
   /**
    * Error below the value in view and read-only mode. In edit mode the input
    * shows the error itself (see `propertyInputProps`).
@@ -63,6 +73,7 @@ export function PropertyFieldShell({
   readOnly = false,
   isEmpty,
   viewValue,
+  multiline = false,
   error,
   children,
 }: PropertyFieldShellProps) {
@@ -116,7 +127,13 @@ export function PropertyFieldShell({
         <Group
           gap="xs"
           wrap="nowrap"
+          align={multiline ? "flex-start" : "center"}
           mih={mode === "edit" ? INPUT_HEIGHT : undefined}
+          py={
+            multiline && mode === "edit"
+              ? `calc((${INPUT_HEIGHT}px - ${TEXT_LINE_HEIGHT}) / 2)`
+              : undefined
+          }
         >
           {isEmpty ? (
             <>
@@ -138,7 +155,14 @@ export function PropertyFieldShell({
           {mode === "edit" && readOnly && (
             <>
               <Tooltip label="Not editable" withArrow>
-                <Box component="span" c="dimmed" lh={0}>
+                <Box
+                  component="span"
+                  c="dimmed"
+                  lh={0}
+                  display="flex"
+                  style={{ alignItems: "center", flexShrink: 0 }}
+                  h={multiline ? TEXT_LINE_HEIGHT : undefined}
+                >
                   <IconLock size={14} aria-hidden />
                 </Box>
               </Tooltip>
