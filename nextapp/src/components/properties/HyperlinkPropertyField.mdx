@@ -1,0 +1,18 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/Decisions/Hyperlink" />
+
+# HYPERLINK ([#216](https://github.com/cckssr/NextLaBIS/issues/216))
+
+`HyperlinkPropertyField`; parsing, codec and validator in `lib/properties/hyperlink.ts`. Stories: _Properties/HyperlinkPropertyField_.
+
+## Decisions
+
+- **Only `http://` and `https://` links.** Everything else (`javascript:`, `data:`, `file:`, `ftp:`, `mailto:`) is rejected on input, and a stored value with another scheme is never rendered as a link, only as text with the error. Rendering `javascript:` URLs as `href` is an XSS risk.
+- **The scheme is optional on input.** "www.example.org/x" and "example.org" are accepted and stored as `https://…`; the input shows the prefixed text after blur. `https` is assumed because most sites redirect to it; a site that only serves `http` needs the explicit `http://`. The host must contain a dot (or be `localhost`), so "see wiki" or "foo" are errors; `host:8080` is not mistaken for a scheme.
+- **Otherwise the value is stored as typed**, only trimmed and prefixed if needed. It is not normalized through `URL` (that would add a trailing slash, lowercase the host, encode characters). Whitespace inside is an error. The same rules apply to stored raw values, so a stored "example.org" parses to `https://example.org`.
+- **The value is a `string`.** The codec accepts the raw string; a native non-string raw value (number, boolean, list) is an invalid stored value, since openBIS stores HYPERLINK as text.
+- **View mode shows the URL on one line, cut off with an ellipsis where the width runs out, and the full URL in a tooltip** (hover, keyboard focus, touch). Wide containers show short URLs completely. The link opens in a new tab with `rel="noopener noreferrer"`, an external-link icon and a visually hidden "(opens in a new tab)"; the link text in the DOM is always the full URL, so screen readers and copy work. The end of the URL is what gets cut, because plain CSS cannot truncate in the middle. Host-only display was dropped: it hides which document is linked.
+- **Edit mode is a `TextInput` with `type="url"` and `inputMode="url"`** (URL keyboard on mobile). Native validation does not trigger: the field validates itself, errors show from the first blur on, like the numeric fields.
+- **Blur trims** and writes the trimmed text back; blank unsets the property (`null`).
+- **No link check.** The field does not test whether the URL is reachable; that is slow, needs network, and fails for intranet links.
