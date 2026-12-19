@@ -117,7 +117,7 @@ export const ErrorState: Story = {
 };
 
 /**
- * Text without a scheme is not a link: the error appears on blur, the form
+ * Free text is not a link: the error appears on blur, the form
  * keeps the last valid value and learns the error through
  * `onValidationChange`.
  */
@@ -125,7 +125,7 @@ export const InvalidInput: Story = {
   args: { value: null },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
-    await userEvent.type(input, "protocols.example.org");
+    await userEvent.type(input, "see wiki");
     await expect(canvas.queryByText(HYPERLINK_ERRORS.invalid)).toBeNull();
     await userEvent.tab();
     await expect(canvas.getByText(HYPERLINK_ERRORS.invalid)).toBeVisible();
@@ -138,6 +138,26 @@ export const InvalidInput: Story = {
     await expect(canvas.queryByText(HYPERLINK_ERRORS.invalid)).toBeNull();
     await expect(args.onChange).toHaveBeenLastCalledWith("https://protocols.example.org");
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/**
+ * An address without scheme ("www.example.org/a", "example.org") is accepted:
+ * `https://` is added, and the input shows it after blur.
+ */
+export const AddsScheme: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.type(input, "www.example.org/a");
+    await expect(args.onChange).toHaveBeenLastCalledWith("https://www.example.org/a");
+    await userEvent.tab();
+    await expect(input).toHaveValue("https://www.example.org/a");
+    await expect(canvas.queryByText(HYPERLINK_ERRORS.invalid)).toBeNull();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "example.org");
+    await expect(args.onChange).toHaveBeenLastCalledWith("https://example.org");
   },
 };
 
@@ -203,7 +223,7 @@ export const EditInvalidStored: Story = {
   args: rawToFieldState(hyperlinkCodec, hyperlinkInvalidValues.PROTOCOL_URL),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
-    await expect(input).toHaveValue("protocols.example.org/qd/cdse-zns-v3");
+    await expect(input).toHaveValue("see wiki page");
     await userEvent.clear(input);
     await userEvent.type(input, "https://protocols.example.org/qd");
     await expect(args.onChange).toHaveBeenLastCalledWith("https://protocols.example.org/qd");

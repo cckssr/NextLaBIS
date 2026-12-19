@@ -11,33 +11,42 @@ import type {
 import { normalizeRawValue } from "./rawPropertyValue";
 
 export const HYPERLINK_ERRORS = {
-  invalid: "Enter a link starting with http:// or https://",
+  invalid: "Enter a web address, e.g. https://example.org or www.example.org",
   notText: "The stored value is not a link",
 } as const;
 
-/** Schemes the field accepts. Everything else is never rendered as a link. */
-const ALLOWED_SCHEME = /^https?:\/\//i;
+const HTTP_SCHEME = /^https?:\/\//i;
+/** Any other scheme ("javascript:", "ftp://", "mailto:"); "host:8080" is not one. */
+const OTHER_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 
 /**
  * Parses what a user typed or pasted. Surrounding whitespace is dropped;
- * blank means unset. The text is otherwise kept exactly as typed (not
- * normalized through `URL`), so the stored value is what the user entered.
+ * blank means unset. An address without scheme ("www.example.org/x",
+ * "example.org") gets `https://`; `http://` and `https://` are kept as
+ * typed, and the rest of the text is not normalized through `URL`. Other
+ * schemes, whitespace inside and hosts without a dot (except `localhost`)
+ * are errors.
  */
 export function parseHyperlinkInput(
   text: string,
 ): PropertyParseResult<string> {
   const trimmed = text.trim();
   if (trimmed === "") return { ok: true, value: null };
-  if (!ALLOWED_SCHEME.test(trimmed) || /\s/.test(trimmed)) {
+  if (/\s/.test(trimmed)) return { ok: false, error: HYPERLINK_ERRORS.invalid };
+  const hasHttp = HTTP_SCHEME.test(trimmed);
+  if (!hasHttp && OTHER_SCHEME.test(trimmed)) {
     return { ok: false, error: HYPERLINK_ERRORS.invalid };
   }
+  const value = hasHttp ? trimmed : `https://${trimmed}`;
   try {
-    const url = new URL(trimmed);
-    if (url.hostname === "") return { ok: false, error: HYPERLINK_ERRORS.invalid };
+    const { hostname } = new URL(value);
+    if (hostname !== "localhost" && !hostname.includes(".")) {
+      return { ok: false, error: HYPERLINK_ERRORS.invalid };
+    }
   } catch {
     return { ok: false, error: HYPERLINK_ERRORS.invalid };
   }
-  return { ok: true, value: trimmed };
+  return { ok: true, value };
 }
 
 /** HYPERLINK: raw string ⇄ `string`. Native non-string values are invalid. */

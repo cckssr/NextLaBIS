@@ -8,8 +8,8 @@ export const hyperlinkEdgeCaseValues: RawPropertyValues = {
 
 /** Stored HYPERLINK values that do not parse; shown as text, never as links. */
 export const hyperlinkInvalidValues: RawPropertyValues = {
-  // no scheme
-  PROTOCOL_URL: "protocols.example.org/qd/cdse-zns-v3",
+  // free text instead of an address
+  PROTOCOL_URL: "see wiki page",
 };
 
 /** A scheme that would run code if rendered as a link. */
