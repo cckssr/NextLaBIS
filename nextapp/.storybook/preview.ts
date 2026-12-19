@@ -78,6 +78,13 @@ const preview: Preview = {
   },
   parameters: {
     layout: "padded",
+    docs: {
+      // No "Show code" panel: the generated snippet cannot resolve args built
+      // with function calls (`...rawToFieldState(codec, raw)`) and reports
+      // "Incomplete code snippet" on every interactive example. The story
+      // files are the source of truth.
+      canvas: { sourceState: "none" },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
