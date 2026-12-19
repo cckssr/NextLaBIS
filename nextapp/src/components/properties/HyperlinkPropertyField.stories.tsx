@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Box } from "@mantine/core";
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import { HYPERLINK_ERRORS, hyperlinkCodec } from "../../lib/properties/hyperlink";
 import {
@@ -249,11 +249,20 @@ export const LongLabel: Story = {
   },
 };
 
-/** A very long URL without break points wraps instead of overflowing. */
+/** A very long URL is cut off with an ellipsis; the tooltip shows all of it. */
 export const LongUrl: Story = {
   args: {
     mode: "view",
     ...rawToFieldState(hyperlinkCodec, hyperlinkEdgeCaseValues.PROTOCOL_URL),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole("link");
+    await expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
+    await userEvent.hover(link);
+    const tooltip = await within(document.body).findByRole("tooltip");
+    await expect(tooltip).toHaveTextContent(
+      "https://protocols.example.org/quantum-dots/cdse-zns/core-shell-synthesis/version-3/appendix-b/purification-by-repeated-precipitation-and-redispersion?revision=2026-03-01&section=washing-steps&highlight=ethanol-hexane-ratio",
+    );
   },
 };
 
@@ -262,6 +271,13 @@ export const NarrowContainer: Story = {
   args: {
     ...rawToFieldState(hyperlinkCodec, hyperlinkEdgeCaseValues.PROTOCOL_URL),
     mode: "view",
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link");
+    await expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
+    await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
+      PROPERTY_LAYOUT_MIN_WIDTH.wide,
+    );
   },
   decorators: [
     (Story) => (
