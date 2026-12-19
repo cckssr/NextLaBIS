@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/Multiline Text" />
+
+# MULTILINE_VARCHAR
+
+Decision log for `MultilineVarcharPropertyField` ([#210](https://github.com/cckssr/NextLaBIS/issues/210)). The general decisions are in [Properties/Introduction](?path=/docs/properties-introduction--docs), the VARCHAR rules it builds on in its section VARCHAR. The widget layer it is the base for is decided in [#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247).
+
+| File                                                             | Role                                                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `components/properties/MultilineVarcharPropertyField.client.tsx` | Field: autosizing `Textarea`, view with line breaks                       |
+| `components/properties/useTextPropertyField.ts`                  | State shared with VARCHAR, option `multiline`                             |
+| `lib/properties/textCodecs.ts`                                   | `multilineVarcharCodec` (= `varcharCodec`), `normalizeMultilineTextInput` |
+| `components/properties/PropertyFieldShell.tsx`                   | Prop `multiline`: value and lock icon aligned to the first line           |
+| `lib/mocks/mockMultilineText.ts`                                 | Long, CRLF, HTML and invalid raw values                                   |
+
+## What the data type is
+
+In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length limit) and in allowing line breaks. Rich text is not part of the data type: it comes from the `Word Processor` custom widget, which stores HTML in the same text. This field is the **plain base field**; rich text becomes a widget on top of it ([#211](https://github.com/cckssr/NextLaBIS/issues/211), rules in #509).
+
+## Decisions
+
+- **Mantine `Textarea` with `autosize`, at least 3 rows, no maximum.** The input grows with its content and never scrolls inside: the user sees the whole text by scrolling the page. Layout span `full`.
+- **Same normalization as VARCHAR, line breaks kept**: Unicode NFC, edges of the whole text trimmed, whitespace-only means unset. CRLF and CR become LF. Blank lines, indentation and trailing spaces inside the text are kept; indentation of the first line is lost with the trimmed edge, which is accepted.
+- **Pasted text is inserted as is**, line breaks included (VARCHAR joins the lines).
+- **Spell check on**, browser autocomplete off: the value is prose, not a name or code.
+- **Tab moves focus** to the next field and does not indent (keyboard navigation).
+- **Same codec as VARCHAR** (`multilineVarcharCodec` is `varcharCodec`): a JSON number or boolean is read as its text, a list is an invalid stored value, stored text is never changed on read.
+- **No length limit and no character counter**: openBIS defines none.
+- **View mode keeps line breaks** (`white-space: pre-wrap`) and shows the whole text. Only on small screens (below the `sm` breakpoint) text taller than about 8 lines collapses behind "Show more" (Mantine `Spoiler`). The same applies to read-only edit mode.
+- **Read-only alignment**: the lock icon sits next to the first line, and in edit mode a one-line value is centered in the input height like the neighboring inputs.
+- **Any value is plain text**, also HTML from a property that used the `Word Processor`: tags are shown, never interpreted. No detection, no hint.
+- **No `Word Processor` handling yet**: the field does not look at `custom_widget`. Choosing a widget is the job of the field registry ([#221](https://github.com/cckssr/NextLaBIS/issues/221)).

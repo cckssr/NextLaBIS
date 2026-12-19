@@ -162,7 +162,8 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Read-only**: in edit mode, a field shown as text with a lock icon instead of an input, e.g. for managed-internally or dynamic properties.
 - **Hint**: input helper text below an input in edit mode. Replaced by the error when there is one.
 - **Draft**: the text currently in a field's input, kept by the field because many texts are not values yet (`"1."`, `"1e"`). Only a draft that parses reaches `onChange`.
-- **Commit**: passing a parsed draft to `onChange`. Numeric fields commit on every valid change and on blur; on blur they also rewrite the draft in machine format.
+- **Commit**: passing a parsed draft to `onChange`. Numeric fields commit on every valid change and on blur; on blur they also rewrite the draft in machine format. Text fields commit the normalized text on every change; an untouched invalid stored value is not committed on blur.
+- **Text normalization** (`normalizeTextInput`): what a text field does to typed text before committing it: Unicode NFC (composed characters, so visually equal texts compare equal), edges trimmed, whitespace-only → unset. Stored text is never normalized on read.
 - **Layout span** (`PropertyLayoutSpan`): preferred width of a field in a form grid: `narrow`, `medium`, `wide`, `full`; one per data type (`PROPERTY_LAYOUT_SPAN`). The grid decides the actual width.
 - **Minimum width** (`PROPERTY_LAYOUT_MIN_WIDTH`): the width each span must still render at without overflow.
 - **Form assembly**: renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation (#221).
