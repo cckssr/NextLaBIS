@@ -15,7 +15,8 @@ export type TimestampPropertyFieldProps = PropertyFieldProps<string>;
  * accepts `2026-09-30 14:30`, `30.09.2026 14:30:15`, ISO with `T`, and an
  * optional offset (`+02:00`, `+0200`, `Z`). The calendar button changes only
  * the date. The stored offset is kept and shown (`2026-09-30 14:30 +02:00`),
- * not converted to the browser's zone.
+ * not converted to the browser's zone. View mode shows it in the display
+ * locale ("Sep 30, 2026, 2:30 PM +02:00"); the input stays ISO.
  */
 export function TimestampPropertyField(props: TimestampPropertyFieldProps) {
   const { shellProps, inputProps, calendarDate, handlePick } =

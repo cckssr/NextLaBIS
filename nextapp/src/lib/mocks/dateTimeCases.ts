@@ -10,7 +10,7 @@ import {
   parseRawTimestamp,
   parseTimestampText,
   serializeTimestamp,
-} from "./dateTime";
+} from "../properties/dateTime";
 
 export interface ParsingCase {
   /** What the user types. */
@@ -22,7 +22,8 @@ export interface ParsingCase {
 type Ymd = [year: number, month: number, day: number];
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
-const iso = ([y, m, d]: Ymd) => `${String(y).padStart(4, "0")}-${pad2(m)}-${pad2(d)}`;
+const iso = ([y, m, d]: Ymd) =>
+  `${String(y).padStart(4, "0")}-${pad2(m)}-${pad2(d)}`;
 
 /** Dates that hit boundaries: leap day, month ends, century, year pivot. */
 export const MATRIX_DATES: readonly Ymd[] = [
@@ -79,7 +80,10 @@ export function spellingsOf([y, m, d]: Ymd): string[] {
 
 /** Valid date spellings, plus the same with surrounding whitespace. */
 export function dateParsingCases(): ParsingCase[] {
-  const cases: ParsingCase[] = [{ input: "", expected: null }, { input: "   ", expected: null }];
+  const cases: ParsingCase[] = [
+    { input: "", expected: null },
+    { input: "   ", expected: null },
+  ];
   for (const date of MATRIX_DATES) {
     for (const input of spellingsOf(date)) {
       cases.push({ input, expected: iso(date) });
@@ -205,11 +209,20 @@ export function timestampParsingCases(): TimestampCase[] {
         if (timeText === "" && offsetText !== "") continue;
         const expected = `${date}T${time}${offset ?? FALLBACK_OFFSET}`;
         const rest = [timeText, offsetText].filter(Boolean);
-        const separators = timeText === "" ? [""] : [" ", dateText.includes("-") && /^\d{4}-/.test(dateText) ? "T" : " "];
+        const separators =
+          timeText === ""
+            ? [""]
+            : [
+                " ",
+                dateText.includes("-") && /^\d{4}-/.test(dateText) ? "T" : " ",
+              ];
         for (const sep of separators) {
           const withSpace = rest.join(" ");
           const noSpace = rest.join("");
-          cases.push({ input: `${dateText}${sep}${withSpace}`.trimEnd(), expected });
+          cases.push({
+            input: `${dateText}${sep}${withSpace}`.trimEnd(),
+            expected,
+          });
           if (offsetText !== "") {
             cases.push({ input: `${dateText}${sep}${noSpace}`, expected });
           }
@@ -300,7 +313,9 @@ export function runDateCases(): string[] {
         ? "invalid"
         : "format";
     if (actual !== expected) {
-      failures.push(`parseDateText(${JSON.stringify(input)}): expected ${expected}, got ${actual}`);
+      failures.push(
+        `parseDateText(${JSON.stringify(input)}): expected ${expected}, got ${actual}`,
+      );
     }
   }
   for (const [raw, expected] of RAW_DATE_CASES) {
@@ -310,7 +325,8 @@ export function runDateCases(): string[] {
     }
   }
   for (const raw of RAW_DATE_REJECTED) {
-    if (parseRawDate(raw as never).ok) failures.push(`parseRawDate(${String(raw)}) must fail`);
+    if (parseRawDate(raw as never).ok)
+      failures.push(`parseRawDate(${String(raw)}) must fail`);
   }
   return failures;
 }
@@ -337,7 +353,9 @@ export function runTimestampCases(): string[] {
   for (const { input, expected } of INVALID_TIMESTAMP_CASES) {
     const result = parseTimestampText(input, FALLBACK_OFFSET);
     if (result.ok || !kinds[expected as string].test(result.error)) {
-      failures.push(`parseTimestampText(${JSON.stringify(input)}): expected ${expected} error`);
+      failures.push(
+        `parseTimestampText(${JSON.stringify(input)}): expected ${expected} error`,
+      );
     }
   }
   for (const [raw, expected] of RAW_TIMESTAMP_CASES) {
@@ -355,7 +373,9 @@ export function runTimestampCases(): string[] {
   for (const { expected } of timestampParsingCases()) {
     const back = parseRawTimestamp(serializeTimestamp(expected));
     if (!back.ok || back.value !== expected) {
-      failures.push(`round trip of ${expected} gave ${back.ok ? back.value : back.error}`);
+      failures.push(
+        `round trip of ${expected} gave ${back.ok ? back.value : back.error}`,
+      );
     }
   }
   return failures;

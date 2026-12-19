@@ -4,7 +4,7 @@ import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
 import { TIMESTAMP_ERRORS } from "../../lib/properties/dateTime";
-import { runTimestampCases } from "../../lib/properties/dateTimeCases";
+import { runTimestampCases } from "../../lib/mocks/dateTimeCases";
 import { timestampCodec } from "../../lib/properties/dateTimeCodecs";
 import {
   dateTimeEdgeCaseValues,
@@ -77,7 +77,9 @@ type Story = StoryObj<typeof meta>;
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("2026-09-30 00:00 +02:00")).toBeVisible();
+    await expect(
+      canvas.getByText(/^Sep 30, 2026, 12:00\sAM \+02:00$/),
+    ).toBeVisible();
   },
 };
 
@@ -88,7 +90,18 @@ export const ViewWithSecondsAndNegativeOffset: Story = {
     ...rawToFieldState(timestampCodec, dateTimeEdgeCaseValues.EXPIRATION_DATE),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("2026-12-31 23:59:59 -05:00")).toBeVisible();
+    await expect(
+      canvas.getByText(/^Dec 31, 2026, 11:59:59\sPM -05:00$/),
+    ).toBeVisible();
+  },
+};
+
+/** German display locale: 24-hour clock, stored offset kept. */
+export const ViewGermanLocale: Story = {
+  args: { mode: "view" },
+  globals: { locale: "de-DE" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("30.09.2026, 00:00 +02:00")).toBeVisible();
   },
 };
 
@@ -109,19 +122,26 @@ export const EditEmpty: Story = {
 
 export const EditFilled: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveValue("2026-09-30 00:00 +02:00");
+    await expect(canvas.getByRole("textbox")).toHaveValue(
+      "2026-09-30 00:00 +02:00",
+    );
   },
 };
 
 export const Mandatory: Story = {
   args: { mandatory: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
 export const WithHint: Story = {
-  args: { hint: "Date, time and optional offset, e.g. 2026-09-30 14:30 +02:00" },
+  args: {
+    hint: "Date, time and optional offset, e.g. 2026-09-30 14:30 +02:00",
+  },
 };
 
 /** A form-level error, e.g. a mandatory value missing on save. */
@@ -140,11 +160,15 @@ export const TypingHelpers: Story = {
     const input = canvas.getByRole("textbox");
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-01 14:30");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-10-01T14:30:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-10-01T14:30:00+02:00",
+    );
 
     await userEvent.clear(input);
     await userEvent.type(input, "30.09.2026 8:05:07 Z");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-09-30T08:05:07+00:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-09-30T08:05:07+00:00",
+    );
     await userEvent.tab();
     await expect(input).toHaveValue("2026-09-30 08:05:07 +00:00");
   },
@@ -156,10 +180,14 @@ export const DateSpellings: Story = {
     const input = canvas.getByRole("textbox");
     await userEvent.clear(input);
     await userEvent.type(input, "20261230 14:30");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-12-30T14:30:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-12-30T14:30:00+02:00",
+    );
     await userEvent.clear(input);
     await userEvent.type(input, "15.3.26 8:00");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-03-15T08:00:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-03-15T08:00:00+02:00",
+    );
   },
 };
 
@@ -169,7 +197,9 @@ export const DateOnlyIsMidnight: Story = {
     const input = canvas.getByRole("textbox");
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-01");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-10-01T00:00:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-10-01T00:00:00+02:00",
+    );
   },
 };
 
@@ -196,7 +226,9 @@ export const InvalidInput: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "2026-09-30 23:00 +02:00");
     await expect(canvas.queryByText(TIMESTAMP_ERRORS.invalidTime)).toBeNull();
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-09-30T23:00:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-09-30T23:00:00+02:00",
+    );
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
   },
 };
@@ -214,9 +246,13 @@ export const PickFromCalendar: Story = {
   args: rawToFieldState(timestampCodec, "2026-09-30 14:30:00 +0200"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Pick a date" }));
-    const day = await within(document.body).findByRole("button", { name: /15 September 2026/ });
+    const day = await within(document.body).findByRole("button", {
+      name: /15 September 2026/,
+    });
     await userEvent.click(day);
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-09-15T14:30:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-09-15T14:30:00+02:00",
+    );
   },
 };
 
@@ -240,7 +276,9 @@ export const EditInvalidStored: Story = {
     await expect(input).toHaveValue("next Friday");
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-02 09:00 +02:00");
-    await expect(args.onChange).toHaveBeenLastCalledWith("2026-10-02T09:00:00+02:00");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "2026-10-02T09:00:00+02:00",
+    );
   },
 };
 
@@ -248,7 +286,9 @@ export const ReadOnly: Story = {
   args: { readOnly: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("2026-09-30 00:00 +02:00")).toBeVisible();
+    await expect(
+      canvas.getByText(/^Sep 30, 2026, 12:00\sAM \+02:00$/),
+    ).toBeVisible();
   },
 };
 
@@ -258,7 +298,8 @@ export const ReadOnlyEmpty: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: "Moment after which the sample must be discarded according to the storage policy",
+    label:
+      "Moment after which the sample must be discarded according to the storage policy",
     mandatory: true,
   },
 };
@@ -282,7 +323,9 @@ export const NativeRawValue: Story = {
     ...rawToFieldState(timestampCodec, dateTimeNativeValues.EXPIRATION_DATE),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("2026-09-29 22:00 +00:00")).toBeVisible();
+    await expect(
+      canvas.getByText(/^Sep 29, 2026, 10:00\sPM \+00:00$/),
+    ).toBeVisible();
   },
 };
 

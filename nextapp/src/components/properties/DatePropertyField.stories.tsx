@@ -4,7 +4,7 @@ import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
 import { DATE_ERRORS } from "../../lib/properties/dateTime";
-import { runDateCases } from "../../lib/properties/dateTimeCases";
+import { runDateCases } from "../../lib/mocks/dateTimeCases";
 import { dateCodec } from "../../lib/properties/dateTimeCodecs";
 import {
   dateTimeEdgeCaseValues,
@@ -76,7 +76,16 @@ type Story = StoryObj<typeof meta>;
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("2026-02-12")).toBeVisible();
+    await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
+  },
+};
+
+/** German display locale; edit mode keeps ISO (see the MDX page). */
+export const ViewGermanLocale: Story = {
+  args: { mode: "view" },
+  globals: { locale: "de-DE" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("12.02.2026")).toBeVisible();
   },
 };
 
@@ -100,7 +109,10 @@ export const EditFilled: Story = {};
 export const Mandatory: Story = {
   args: { mandatory: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -170,7 +182,9 @@ export const InvalidInput: Story = {
     await expect(canvas.getByText(DATE_ERRORS.invalid)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalledWith("2026-02-30");
-    await expect(args.onValidationChange).toHaveBeenLastCalledWith(DATE_ERRORS.invalid);
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(
+      DATE_ERRORS.invalid,
+    );
 
     await userEvent.clear(input);
     await userEvent.type(input, "2026-02-28");
@@ -193,7 +207,9 @@ export const PickFromCalendar: Story = {
   args: { value: null },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Pick a date" }));
-    const day = await within(document.body).findByRole("button", { name: /15 March 2026/ });
+    const day = await within(document.body).findByRole("button", {
+      name: /15 March 2026/,
+    });
     await userEvent.click(day);
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-03-15");
     await expect(canvas.getByRole("textbox")).toHaveValue("2026-03-15");
@@ -228,7 +244,7 @@ export const ReadOnly: Story = {
   args: { readOnly: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("2026-02-12")).toBeVisible();
+    await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
   },
 };
 
@@ -238,7 +254,8 @@ export const ReadOnlyEmpty: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: "Date of the last successful synthesis before the batch was split (calendar day)",
+    label:
+      "Date of the last successful synthesis before the batch was split (calendar day)",
     mandatory: true,
   },
 };
@@ -262,7 +279,7 @@ export const NativeRawValue: Story = {
     ...rawToFieldState(dateCodec, dateTimeNativeValues.SYNTHESIS_DATE),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("2026-02-12")).toBeVisible();
+    await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
   },
 };
 

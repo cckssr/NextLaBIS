@@ -13,6 +13,7 @@
  */
 import type { PropertyParseResult, RawPropertyValue } from "./model";
 import { normalizeRawValue } from "./rawPropertyValue";
+import { DEFAULT_DISPLAY_LOCALE } from "./displayLocale";
 
 export const DATE_ERRORS = {
   format: "Enter a date, e.g. 2026-02-12, 12.02.2026 or 20260212",
@@ -132,7 +133,10 @@ function normalizeOffset(text: string): string | null {
 /** Reads a typed date with `DATE_INPUT_PATTERNS`; canonical or an error key. */
 function parseDatePart(
   text: string,
-): { date: string; year: number; month: number; day: number } | "format" | "invalid" {
+):
+  | { date: string; year: number; month: number; day: number }
+  | "format"
+  | "invalid" {
   let matched = false;
   for (const pattern of DATE_INPUT_PATTERNS) {
     const match = pattern.regex.exec(text);
@@ -140,7 +144,12 @@ function parseDatePart(
     matched = true;
     const [year, month, day] = pattern.read(match);
     if (year >= 1 && isRealDate(year, month, day)) {
-      return { date: `${pad(year, 4)}-${pad(month)}-${pad(day)}`, year, month, day };
+      return {
+        date: `${pad(year, 4)}-${pad(month)}-${pad(day)}`,
+        year,
+        month,
+        day,
+      };
     }
   }
   return matched ? "invalid" : "format";
@@ -166,7 +175,10 @@ export function parseTimestampText(
   text: string,
   fallbackOffset?: string,
 ): PropertyParseResult<string> {
-  const trimmed = text.trim().replace(/\s+/g, " ").replace(/(\d)T(?=\d)/, "$1 ");
+  const trimmed = text
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/(\d)T(?=\d)/, "$1 ");
   if (trimmed === "") return { ok: true, value: null };
 
   const space = trimmed.indexOf(" ");
@@ -175,14 +187,21 @@ export function parseTimestampText(
 
   const date = parseDatePart(datePart);
   if (date === "format") return { ok: false, error: TIMESTAMP_ERRORS.format };
-  if (date === "invalid") return { ok: false, error: TIMESTAMP_ERRORS.invalidDate };
+  if (date === "invalid")
+    return { ok: false, error: TIMESTAMP_ERRORS.invalidDate };
 
-  let hour = 0, minute = 0, second = 0;
+  let hour = 0,
+    minute = 0,
+    second = 0;
   let offset: string | null = null;
   if (rest !== "") {
     const match = TIME_AND_OFFSET.exec(rest);
     if (!match) return { ok: false, error: TIMESTAMP_ERRORS.format };
-    [hour, minute, second] = [Number(match[1]), Number(match[2]), Number(match[3] ?? "0")];
+    [hour, minute, second] = [
+      Number(match[1]),
+      Number(match[2]),
+      Number(match[3] ?? "0"),
+    ];
     if (hour > 23 || minute > 59 || second > 59) {
       return { ok: false, error: TIMESTAMP_ERRORS.invalidTime };
     }
@@ -192,7 +211,8 @@ export function parseTimestampText(
     }
   }
   offset ??=
-    fallbackOffset ?? localOffsetAt(date.year, date.month, date.day, hour, minute);
+    fallbackOffset ??
+    localOffsetAt(date.year, date.month, date.day, hour, minute);
   return {
     ok: true,
     value: `${date.date}T${pad(hour)}:${pad(minute)}:${pad(second)}${offset}`,
@@ -286,11 +306,46 @@ export function withDatePart(value: string | null, date: string): string {
   return `${date}T00:00:00${localOffsetAt(year, month, day, 0, 0)}`;
 }
 
-/** Timestamp as shown in input and view: `2026-09-30 14:30 +02:00`. */
+/** Timestamp as shown in the input: `2026-09-30 14:30 +02:00`. */
 export function formatTimestamp(value: string): string {
   const time = value.slice(11, 19);
   const shortTime = time.endsWith(":00") ? time.slice(0, 5) : time;
   return `${value.slice(0, 10)} ${shortTime} ${value.slice(19)}`;
+}
+
+/**
+ * DATE as shown in view mode, in the display locale: "Feb 12, 2026" (en-US),
+ * "12.02.2026" (de-DE). Formatted in UTC, so the day never shifts.
+ */
+export function formatDateForDisplay(
+  value: string,
+  locale: string = DEFAULT_DISPLAY_LOCALE,
+): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day));
+}
+
+/**
+ * TIMESTAMP as shown in view mode: the stored wall time in the display
+ * locale, followed by the stored offset, never converted (decision 4):
+ * "Sep 30, 2026, 2:30 PM +02:00" (en-US), "30.09.2026, 14:30 +02:00"
+ * (de-DE). Seconds show only when not zero.
+ */
+export function formatTimestampForDisplay(
+  value: string,
+  locale: string = DEFAULT_DISPLAY_LOCALE,
+): string {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const [hour, minute, second] = value.slice(11, 19).split(":").map(Number);
+  const text = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: second === 0 ? "short" : "medium",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day, hour, minute, second));
+  return `${text} ${value.slice(19)}`;
 }
 
 /** Field-level validation of a typed DATE value (canonical and real). */

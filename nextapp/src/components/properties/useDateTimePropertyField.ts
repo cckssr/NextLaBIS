@@ -1,7 +1,10 @@
 import { useId, useState, type ChangeEvent } from "react";
 
+import { useDisplayLocale } from "../../lib/properties/displayLocaleContext";
 import {
+  formatDateForDisplay,
   formatTimestamp,
+  formatTimestampForDisplay,
   parseDateText,
   parseTimestampText,
   timestampDatePart,
@@ -18,6 +21,8 @@ export type DateTimeKind = "date" | "timestamp";
 interface KindConfig {
   parse(text: string, currentValue: string | null): PropertyParseResult<string>;
   format(value: string): string;
+  /** View-mode text in the display locale. */
+  display(value: string, locale: string): string;
   placeholder: string;
   /** Date part of a value, for the calendar. */
   datePart(value: string | null): string | null;
@@ -29,13 +34,16 @@ const KINDS: Record<DateTimeKind, KindConfig> = {
   date: {
     parse: (text) => parseDateText(text),
     format: (value) => value,
+    display: formatDateForDisplay,
     placeholder: "e.g. 2026-02-12",
     datePart: (value) => value,
     pick: (_value, date) => date,
   },
   timestamp: {
-    parse: (text, current) => parseTimestampText(text, timestampOffset(current)),
+    parse: (text, current) =>
+      parseTimestampText(text, timestampOffset(current)),
     format: formatTimestamp,
+    display: formatTimestampForDisplay,
     placeholder: "e.g. 2026-09-30 14:30",
     datePart: timestampDatePart,
     pick: withDatePart,
@@ -58,6 +66,7 @@ export function useDateTimePropertyField(
   kind: DateTimeKind,
 ) {
   const config = KINDS[kind];
+  const locale = useDisplayLocale();
   const {
     code,
     label,
@@ -153,7 +162,9 @@ export function useDateTimePropertyField(
     mode,
     readOnly,
     isEmpty: value === null && invalidValue === undefined,
-    viewValue: invalidValue ?? (value === null ? undefined : config.format(value)),
+    viewValue:
+      invalidValue ??
+      (value === null ? undefined : config.display(value, locale)),
     error,
   };
 

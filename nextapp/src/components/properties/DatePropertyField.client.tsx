@@ -13,8 +13,8 @@ export type DatePropertyFieldProps = PropertyFieldProps<string>;
 /**
  * Field for `DATE` properties: a calendar date without time or zone. Typing
  * accepts `2026-02-12` and `12.02.2026`; the calendar button picks a date.
- * View mode shows `2026-02-12` (ISO 8601: unambiguous, the same in every
- * locale and on server and client).
+ * View mode shows the date in the display locale ("Feb 12, 2026",
+ * "12.02.2026"); the input stays ISO.
  */
 export function DatePropertyField(props: DatePropertyFieldProps) {
   const { shellProps, inputProps, calendarDate, handlePick } =
@@ -23,7 +23,9 @@ export function DatePropertyField(props: DatePropertyFieldProps) {
     <PropertyFieldShell {...shellProps}>
       <TextInput
         {...inputProps}
-        rightSection={<PropertyDatePopover value={calendarDate} onPick={handlePick} />}
+        rightSection={
+          <PropertyDatePopover value={calendarDate} onPick={handlePick} />
+        }
       />
     </PropertyFieldShell>
   );
