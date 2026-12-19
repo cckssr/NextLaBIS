@@ -169,6 +169,50 @@ export const PasteFromView: Story = {
   },
 };
 
+/**
+ * German display locale: "," as decimal separator in view mode, also in
+ * powers of ten. Grouping stays a narrow space in every locale.
+ */
+export const ViewGermanLocale: Story = {
+  args: { mode: "view", value: 1588000.5 },
+  globals: { locale: "de-DE" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("1\u202F588\u202F000,5", {
+        normalizer: (text) => text.trim(),
+      }),
+    ).toBeVisible();
+  },
+};
+
+export const ViewSmallGermanLocale: Story = {
+  ...ViewSmall,
+  globals: { locale: "de-DE" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("1,2 × 10⁻⁸")).toBeVisible();
+  },
+};
+
+/**
+ * German display locale in edit mode: "." is still accepted, blur rewrites
+ * the input with ",", and view text pastes back.
+ */
+export const EditGermanLocale: Story = {
+  args: { value: null },
+  globals: { locale: "de-DE" },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox", { name: wavelength.label });
+    await expect(input).toHaveAttribute("placeholder", "e.g. 1,5e-3");
+    await userEvent.type(input, "1.5");
+    await expect(args.onChange).toHaveBeenLastCalledWith(1.5);
+    await userEvent.tab();
+    await expect(input).toHaveValue("1,5");
+    await userEvent.clear(input);
+    await userEvent.paste("1,2 × 10⁻⁸");
+    await expect(args.onChange).toHaveBeenLastCalledWith(1.2e-8);
+  },
+};
+
 /** "." and "," in one number is ambiguous and rejected. */
 export const BothSeparators: Story = {
   args: { value: null },

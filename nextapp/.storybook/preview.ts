@@ -6,6 +6,7 @@ import { MantineProvider } from "@mantine/core";
 import MockDate from "mockdate";
 import { createElement } from "react";
 import { theme } from "../src/app/styles/theme";
+import { DisplayLocaleProvider } from "../src/lib/properties/displayLocaleContext";
 
 type ColorScheme = "light" | "dark";
 
@@ -29,8 +30,18 @@ const withMantine: Decorator = (Story, context) => {
   );
 };
 
+/**
+ * Display locale of property values, from the toolbar global. The app
+ * resolves it from `Accept-Language`; stories pin it with `globals.locale`.
+ */
+const withDisplayLocale: Decorator = (Story, context) =>
+  createElement(DisplayLocaleProvider, {
+    locale: String(context.globals.locale ?? "en-US"),
+    children: createElement(Story),
+  });
+
 const preview: Preview = {
-  decorators: [withMantine],
+  decorators: [withDisplayLocale, withMantine],
   beforeEach() {
     MockDate.set(STORYBOOK_NOW);
     return () => MockDate.reset();
@@ -48,9 +59,22 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    locale: {
+      description: "Display locale of property values",
+      toolbar: {
+        title: "Locale",
+        icon: "globe",
+        items: [
+          { value: "en-US", title: "English (US)" },
+          { value: "de-DE", title: "Deutsch" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: "light",
+    locale: "en-US",
   },
   parameters: {
     layout: "padded",
