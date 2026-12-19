@@ -1,4 +1,4 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Meta, Stories } from "@storybook/addon-docs/blocks";
 
 import * as VocabularyStories from "./VocabularyPropertyField.stories";
 
@@ -7,6 +7,12 @@ import * as VocabularyStories from "./VocabularyPropertyField.stories";
 # VocabularyPropertyField (CONTROLLEDVOCABULARY)
 
 Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213). Files: `VocabularyPropertyField.client.tsx`, `lib/properties/vocabularyCodecs.ts`, extra mock vocabularies in `lib/mocks/mockVocabularies.ts`.
+
+## Example
+
+<Canvas of={VocabularyStories.EditFilled} />
+
+<Controls of={VocabularyStories.EditFilled} />
 
 ## Decisions
 
@@ -24,3 +30,7 @@ Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213). Files: `Vocabulary
 12. **Layout**: span `medium`; the story _NarrowContainer_ renders it at 240 px. Long term labels wrap.
 13. **Keyboard**: Enter picks the only remaining match without arrow keys, and the arrow-key highlight is a light fill with normal text (set in the theme for every `Select`), so descriptions stay readable. Same behaviour as the OBJECT picker.
 14. **Large vocabularies**: the list is scrollable and searched client-side; fine up to a few hundred terms. Very large vocabularies would need server-side search (Phase 2).
+
+## All stories
+
+<Stories />
