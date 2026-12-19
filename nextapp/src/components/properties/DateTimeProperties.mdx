@@ -1,13 +1,10 @@
-import { Meta, Canvas } from "@storybook/addon-docs/blocks";
-
-import * as DateStories from "./DatePropertyField.stories";
-import * as TimestampStories from "./TimestampPropertyField.stories";
+import { Meta } from "@storybook/addon-docs/blocks";
 
 <Meta title="Properties/DATE and TIMESTAMP" />
 
 # DATE and TIMESTAMP
 
-Fields for the openBIS data types `DATE` and `TIMESTAMP` ([#212](https://github.com/cckssr/NextLaBIS/issues/212)). You can type a date in many spellings or pick it in a calendar; the stored value is always ISO. General decisions are in **Properties/Introduction**.
+Fields for the openBIS data types `DATE` and `TIMESTAMP` ([#212](https://github.com/cckssr/NextLaBIS/issues/212)). You can type a date in many spellings or pick it in a calendar; the stored value is always ISO. General decisions are in **Properties/Introduction**; the states of each field are its stories under *Properties*.
 
 |               | `DATE`              | `TIMESTAMP`                    |
 | ------------- | ------------------- | ------------------------------ |
@@ -18,20 +15,6 @@ Fields for the openBIS data types `DATE` and `TIMESTAMP` ([#212](https://github.
 | View (de-DE)  | `12.02.2026`        | `30.09.2026, 14:30 +02:00`     |
 | Raw (openBIS) | `2026-02-12`        | `2026-09-30 14:30:00 +0200`    |
 | Layout span   | narrow (160 px)     | medium (240 px)                |
-
-## Live examples
-
-### DATE
-
-<Canvas of={DateStories.EditFilled} />
-
-<Canvas of={DateStories.View} />
-
-### TIMESTAMP
-
-<Canvas of={TimestampStories.EditFilled} />
-
-<Canvas of={TimestampStories.View} />
 
 ## What you can type
 
@@ -77,8 +60,6 @@ While typing, shorter valid prefixes reach `onChange` (`2026-02-3` is Feb 3); th
 
 8. **View mode follows the display locale** (decision 27 in **Properties/Introduction**), formatted in UTC from the stored wall time, so nothing shifts. Seconds show only when not zero; the stored offset is always appended. Server and first render use en-US; the browser locale applies right after hydration.
 9. **A relative hint** ("in 7 months") is left out for now.
-
-<Canvas of={DateStories.ViewGermanLocale} />
 
 ### Out of scope
 
