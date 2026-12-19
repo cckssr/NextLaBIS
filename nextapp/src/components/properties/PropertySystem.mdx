@@ -105,7 +105,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 - **Three states: Yes, No, unset.** openBIS keeps an absent property apart from `false`, so unset is a state of its own, never shown as "No".
 - **One chip that names its state**: tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset ("Not set"). The × to clear sits inside the chip on the right. Chosen over a checkbox with an indeterminate state: an empty box reads as unset, and "indeterminate" conventionally means "partly selected", not "no value".
-- **Yes and No chips are equally wide** (both texts share one grid cell, the inactive one hidden), so toggling does not move the layout. "Not set" keeps its own width.
+- **Yes, No and Not set chips are equally wide** (all three texts share one grid cell, the inactive ones hidden, and the slot of the clear button is always reserved), so toggling or clearing does not move the layout.
 - **A click toggles Yes ⇄ No**; from unset it sets Yes. Clicks never return to unset: the × does, and so do Delete and Backspace on the chip. After clearing, focus stays on the chip.
 - **Underneath is a native checkbox** (checked = Yes, `indeterminate` = unset), so screen readers announce "checked", "not checked" or "mixed", and Space toggles.
 - **View mode** shows "Yes" / "No" / dash, never a disabled control.

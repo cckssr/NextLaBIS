@@ -251,7 +251,7 @@ export const NativeRawValue: Story = {
   },
 };
 
-/** Yes and No chips are equally wide, so toggling does not move the layout. */
+/** Yes, No and Not set chips are equally wide, so toggling never moves the layout. */
 export const EqualWidth: Story = {
   play: async ({ canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox");
@@ -259,6 +259,11 @@ export const EqualWidth: Story = {
     const yesWidth = chip().getBoundingClientRect().width;
     await userEvent.click(box);
     await expect(box).not.toBeChecked();
+    await expect(chip().getBoundingClientRect().width).toBeCloseTo(yesWidth, 0);
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Clear ${validated.label}` }),
+    );
+    await expect(box).toHaveProperty("indeterminate", true);
     await expect(chip().getBoundingClientRect().width).toBeCloseTo(yesWidth, 0);
   },
 };
