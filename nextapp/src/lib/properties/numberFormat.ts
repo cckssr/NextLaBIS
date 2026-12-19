@@ -3,6 +3,7 @@
  * the Storybook page "Properties/Introduction", section INTEGER and REAL.
  */
 import type { PropertyParseResult, RawPropertyValue } from "./model";
+import { DEFAULT_DISPLAY_LOCALE, decimalSeparator } from "./displayLocale";
 import { normalizeRawValue } from "./rawPropertyValue";
 
 export const NUMBER_ERRORS = {
@@ -28,9 +29,18 @@ const MINUS_SIGNS = /[\u2212\u2012\u2013]/g;
 const NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
 
 const FROM_SUPERSCRIPT: Record<string, string> = {
-  "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
-  "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
-  "⁻": "-", "⁺": "+",
+  "⁰": "0",
+  "¹": "1",
+  "²": "2",
+  "³": "3",
+  "⁴": "4",
+  "⁵": "5",
+  "⁶": "6",
+  "⁷": "7",
+  "⁸": "8",
+  "⁹": "9",
+  "⁻": "-",
+  "⁺": "+",
 };
 const TO_SUPERSCRIPT: Record<string, string> = Object.fromEntries(
   Object.entries(FROM_SUPERSCRIPT).map(([sup, plain]) => [plain, sup]),
@@ -41,7 +51,8 @@ function checkNumber(
   options: NumberParseOptions,
   error: string,
 ): PropertyParseResult<number> {
-  if (!Number.isFinite(value)) return { ok: false, error: NUMBER_ERRORS.tooLarge };
+  if (!Number.isFinite(value))
+    return { ok: false, error: NUMBER_ERRORS.tooLarge };
   if (options.integer && !Number.isInteger(value)) return { ok: false, error };
   return { ok: true, value };
 }
@@ -115,23 +126,37 @@ function toSuperscript(text: string): string {
 }
 
 /**
- * View-mode text of a number, without rounding: "." as decimal separator,
- * thousands grouped with narrow spaces from five digits on, and very small
- * or very large values as powers of ten ("1.2 × 10⁻⁸").
+ * View-mode text of a number, without rounding: the locale's decimal
+ * separator ("1.5" in en-US, "1,5" in de-DE), thousands grouped with narrow
+ * spaces from five digits on in every locale (SI style), and very small or
+ * very large values as powers of ten ("1.2 × 10⁻⁸"). Edit mode accepts all
+ * of these back, so view text can be pasted.
  */
-export function formatNumberForDisplay(value: number): string {
+export function formatNumberForDisplay(
+  value: number,
+  locale: string = DEFAULT_DISPLAY_LOCALE,
+): string {
+  const separator = decimalSeparator(locale);
   const abs = Math.abs(value);
   if (value !== 0 && (abs < 1e-4 || abs >= 1e9)) {
     const [mantissa, exponent] = value.toExponential().split("e");
-    return `${mantissa} × 10${toSuperscript(String(Number(exponent)))}`;
+    return `${mantissa.replace(".", separator)} × 10${toSuperscript(String(Number(exponent)))}`;
   }
   const [integerPart, fraction] = String(value).split(".");
   const sign = integerPart.startsWith("-") ? "-" : "";
   const grouped = groupThousands(integerPart.replace("-", ""));
-  return `${sign}${grouped}${fraction ? `.${fraction}` : ""}`;
+  return `${sign}${grouped}${fraction ? `${separator}${fraction}` : ""}`;
 }
 
-/** Edit-mode text of a number: machine format, no grouping ("1.5e-8"). */
-export function formatNumberForInput(value: number): string {
-  return String(value).replace("e+", "e");
+/**
+ * Edit-mode text of a number: no grouping, exponent as "e" ("1.5e-8"), with
+ * the locale's decimal separator ("1,5e-8" in de-DE).
+ */
+export function formatNumberForInput(
+  value: number,
+  locale: string = DEFAULT_DISPLAY_LOCALE,
+): string {
+  return String(value)
+    .replace("e+", "e")
+    .replace(".", decimalSeparator(locale));
 }
