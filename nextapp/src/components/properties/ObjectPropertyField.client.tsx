@@ -1,26 +1,19 @@
 "use client";
 
-import {
-  Anchor,
-  Select,
-  Stack,
-  Text,
-  type ComboboxItem,
-  type ComboboxParsedItem,
-  type OptionsFilter,
-} from "@mantine/core";
+import { Anchor, Select, Stack, Text, type ComboboxItem } from "@mantine/core";
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo } from "react";
 
 import {
   findObjectReference,
   objectHref,
   objectReferenceValidator,
   type ObjectReferenceOption,
-} from "../../lib/properties/objectReference";
+} from "../../lib/properties/objectCodecs";
 import { PropertyFieldShell } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { propertyInputProps } from "./propertyFieldIds";
+import { usePropertySelect } from "./usePropertySelect";
 
 /** Options shown at once; typing narrows the list. */
 const OPTION_LIMIT = 50;
@@ -38,7 +31,7 @@ export interface ObjectPropertyFieldProps extends PropertyFieldProps<string> {
   objectTypeCode?: string;
 }
 
-function searchText(object: ObjectReferenceOption): string {
+function objectSearchText(object: ObjectReferenceOption): string {
   return [object.code, object.name, object.identifier, object.permId]
     .filter(Boolean)
     .join(" ")
@@ -96,7 +89,9 @@ function ObjectSummary({
  * page with code, name and identifier. Edit mode is a searchable picker
  * (code, name, identifier, permId) limited to `objectTypeCode`; it always
  * sets a permId. A stored reference that does not resolve, or points to an
- * object of another type, is shown as text with an error in both modes.
+ * object of another type, is shown as text with an error in both modes and
+ * stays selected in edit mode until the user picks an object. Picker
+ * behaviour is `usePropertySelect`, shared with CONTROLLEDVOCABULARY.
  *
  * Parse with `objectCodec`; validate with `objectReferenceValidator`.
  *
@@ -124,8 +119,6 @@ export function ObjectPropertyField({
 }: ObjectPropertyFieldProps) {
   const generatedId = useId();
   const inputId = id ?? `${code}-${generatedId}`;
-  const [search, setSearch] = useState("");
-  const [opened, setOpened] = useState(false);
 
   const resolved =
     value === null ? undefined : findObjectReference(value, objects);
@@ -146,7 +139,7 @@ export function ObjectPropertyField({
     () => new Map(candidates.map((object) => [object.permId, object])),
     [candidates],
   );
-  const data = useMemo(
+  const items = useMemo(
     () =>
       candidates.map((object) => ({
         value: object.permId,
@@ -154,25 +147,26 @@ export function ObjectPropertyField({
       })),
     [candidates],
   );
-
-  const filter: OptionsFilter<string> = ({ options, search, limit }) => {
-    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = (options as ComboboxParsedItem<string>[]).filter((item) => {
-      if (!("value" in item)) return false;
+  const searchText = useCallback(
+    (item: ComboboxItem) => {
       const object = byPermId.get(item.value);
-      if (!object) return false;
-      const text = searchText(object);
-      return words.every((word) => text.includes(word));
-    });
-    return matches.slice(0, limit);
-  };
+      return object ? objectSearchText(object) : item.label;
+    },
+    [byPermId],
+  );
 
-  // Only an object of the allowed type is selected in the picker; anything
-  // else stays out of the input and shows through the error.
-  const selected =
-    resolved && byPermId.has(resolved.permId) && !referenceError
-      ? resolved.permId
-      : null;
+  // Only an object of the allowed type is selected as an option; any other
+  // stored reference stays selected as text, with the error.
+  const valid = resolved !== undefined && referenceError === null;
+  const select = usePropertySelect({
+    items,
+    searchText,
+    value: valid ? resolved.permId : null,
+    staleValue: valid ? undefined : (invalidValue ?? value ?? undefined),
+    onChange,
+    onFocus,
+    onBlur,
+  });
 
   return (
     <PropertyFieldShell
@@ -195,45 +189,8 @@ export function ObjectPropertyField({
     >
       <Select
         {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
+        {...select}
         name={code}
-        data={data}
-        value={selected}
-        onChange={(next) => onChange?.(next)}
-        onFocus={onFocus}
-        searchValue={search}
-        onSearchChange={setSearch}
-        onBlur={() => {
-          // Mantine restores the label when the search is emptied; an empty
-          // input on blur means "unset", so keyboard users can clear too.
-          if (selected !== null && search.trim() === "") onChange?.(null);
-          onBlur?.();
-        }}
-        onKeyDown={(event) => {
-          // Enter confirms the only remaining match when no option is
-          // highlighted; with a highlighted option Mantine selects it.
-          if (event.key !== "Enter" || search.trim() === "") return;
-          if (selected !== null && byPermId.get(selected)?.code === search) {
-            return;
-          }
-          if (event.currentTarget.getAttribute("aria-activedescendant")) return;
-          const matches = filter({
-            options: data,
-            search,
-            limit: 2,
-          }) as ComboboxItem[];
-          if (matches.length === 1) {
-            event.preventDefault();
-            setSearch(matches[0].label);
-            onChange?.(matches[0].value);
-            setOpened(false);
-          }
-        }}
-        dropdownOpened={opened}
-        onDropdownOpen={() => setOpened(true)}
-        onDropdownClose={() => setOpened(false)}
-        searchable
-        clearable
-        filter={filter}
         limit={OPTION_LIMIT}
         nothingFoundMessage="No matching objects"
         placeholder={
@@ -250,8 +207,6 @@ export function ObjectPropertyField({
             option.label
           );
         }}
-        autoComplete="off"
-        spellCheck={false}
       />
     </PropertyFieldShell>
   );
