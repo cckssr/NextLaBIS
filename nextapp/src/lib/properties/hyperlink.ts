@@ -1,6 +1,6 @@
 /**
  * Parsing and validation of HYPERLINK values. Decisions are logged in
- * src/components/properties/HyperlinkPropertyField.mdx.
+ * the Storybook page "Properties/Introduction", section HYPERLINK.
  */
 import type {
   PropertyCodec,

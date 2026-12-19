@@ -26,6 +26,9 @@ const COLLAPSED_HEIGHT = 160;
  * Same normalization as VARCHAR, except that line breaks are kept.
  *
  * Parse with `multilineVarcharCodec`.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * MULTILINE_VARCHAR.
  */
 export function MultilineVarcharPropertyField(
   props: MultilineVarcharPropertyFieldProps,

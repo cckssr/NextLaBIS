@@ -39,11 +39,6 @@ function ControlledField(args: MultilineVarcharPropertyFieldProps) {
   );
 }
 
-/**
- * Plain multi-line text for `MULTILINE_VARCHAR` properties
- * ([#210](https://github.com/cckssr/NextLaBIS/issues/210)). Decisions:
- * [Properties/Multiline Text](?path=/docs/properties-multiline-text--docs).
- */
 const meta = {
   title: "Properties/MultilineVarcharPropertyField",
   component: MultilineVarcharPropertyField,

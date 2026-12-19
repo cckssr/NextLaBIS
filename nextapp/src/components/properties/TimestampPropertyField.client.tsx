@@ -17,6 +17,9 @@ export type TimestampPropertyFieldProps = PropertyFieldProps<string>;
  * the date. The stored offset is kept and shown (`2026-09-30 14:30 +02:00`),
  * not converted to the browser's zone. View mode shows it in the display
  * locale ("Sep 30, 2026, 2:30 PM +02:00"); the input stays ISO.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * DATE and TIMESTAMP.
  */
 export function TimestampPropertyField(props: TimestampPropertyFieldProps) {
   const { shellProps, inputProps, calendarDate, handlePick } =

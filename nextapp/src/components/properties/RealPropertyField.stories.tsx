@@ -146,6 +146,14 @@ export const ErrorState: Story = {
   args: { value: null, mandatory: true, error: "Required" },
 };
 
+/** Clearing the input unsets the property. */
+export const Clearing: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.clear(canvas.getByRole("textbox"));
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
 /** Scientific notation with e or E. */
 export const ScientificInput: Story = {
   args: { ...mobilityArgs, value: null },

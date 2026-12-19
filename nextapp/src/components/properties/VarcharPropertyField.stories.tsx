@@ -36,12 +36,6 @@ function ControlledField(args: VarcharPropertyFieldProps) {
   );
 }
 
-/**
- * Single-line text for `VARCHAR` properties
- * ([#209](https://github.com/cckssr/NextLaBIS/issues/209)). Decisions:
- * [Properties/Introduction](?path=/docs/properties-introduction--docs),
- * section VARCHAR.
- */
 const meta = {
   title: "Properties/VarcharPropertyField",
   component: VarcharPropertyField,

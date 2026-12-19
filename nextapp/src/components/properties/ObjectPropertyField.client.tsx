@@ -99,6 +99,9 @@ function ObjectSummary({
  * object of another type, is shown as text with an error in both modes.
  *
  * Parse with `objectCodec`; validate with `objectReferenceValidator`.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * OBJECT.
  */
 export function ObjectPropertyField({
   code,

@@ -30,7 +30,7 @@ export function formatMaterialReference(material: MaterialReference): string {
 /**
  * Codec for legacy `MATERIAL` properties. Accepts only the `CODE (TYPE)`
  * string: the API sends no other form. Kept for reading old data; NextLaBIS
- * never writes material references (see "Properties/Object and Material").
+ * never writes material references (see "Properties/Introduction", section MATERIAL).
  */
 export const materialCodec: PropertyCodec<MaterialReference> = {
   parse(raw: RawPropertyValue) {

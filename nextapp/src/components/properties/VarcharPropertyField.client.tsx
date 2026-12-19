@@ -15,6 +15,9 @@ export type VarcharPropertyFieldProps = PropertyFieldProps<string>;
  * helps when it fits the property, so it comes per property.
  *
  * Parse with `varcharCodec`.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * VARCHAR.
  */
 export function VarcharPropertyField(props: VarcharPropertyFieldProps) {
   const { shellProps, inputProps } = useTextPropertyField(props);

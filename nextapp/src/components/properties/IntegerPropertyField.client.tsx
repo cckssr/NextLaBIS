@@ -16,6 +16,9 @@ export type IntegerPropertyFieldProps = PropertyFieldProps<number>;
  *
  * Parse with `integerCodec`; values beyond 2^53 lose precision (documented,
  * not handled).
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * INTEGER and REAL.
  */
 export function IntegerPropertyField(props: IntegerPropertyFieldProps) {
   const { shellProps, inputProps } = useNumericPropertyField(props, {

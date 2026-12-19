@@ -36,6 +36,9 @@ const CLEAR_SLOT = 26;
  * Backspace) switches back to hollow. Underneath it is a native checkbox
  * (checked = Yes, indeterminate = unset, announced as "mixed"). View mode
  * shows "Yes" / "No" / dash, never a disabled control.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * BOOLEAN.
  */
 export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
   const field = useBooleanPropertyField(props);

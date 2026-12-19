@@ -21,6 +21,9 @@ export type HyperlinkPropertyFieldProps = PropertyFieldProps<string>;
  * Parse with `hyperlinkCodec`. Same draft/blur behaviour as the numeric
  * fields: valid text goes to `onChange` at once, an error shows from the
  * first blur on.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * HYPERLINK.
  */
 export function HyperlinkPropertyField({
   code,

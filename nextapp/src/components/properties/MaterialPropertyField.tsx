@@ -16,6 +16,9 @@ export type MaterialPropertyFieldProps = PropertyFieldProps<MaterialReference>;
  *
  * Parse with `materialCodec`. No state, so it renders in Server and Client
  * Components alike.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * MATERIAL.
  */
 export function MaterialPropertyField({
   code,

@@ -15,6 +15,9 @@ export type DatePropertyFieldProps = PropertyFieldProps<string>;
  * accepts `2026-02-12` and `12.02.2026`; the calendar button picks a date.
  * View mode shows the date in the display locale ("Feb 12, 2026",
  * "12.02.2026"); the input stays ISO.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * DATE and TIMESTAMP.
  */
 export function DatePropertyField(props: DatePropertyFieldProps) {
   const { shellProps, inputProps, calendarDate, handlePick } =

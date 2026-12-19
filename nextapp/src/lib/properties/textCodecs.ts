@@ -1,7 +1,7 @@
 /**
  * Parsing and normalization of text values (VARCHAR, MULTILINE_VARCHAR).
- * Decisions are logged in the Storybook pages "Properties/Introduction",
- * section VARCHAR, and "Properties/Multiline Text".
+ * Decisions are logged in the Storybook page "Properties/Introduction",
+ * sections VARCHAR and MULTILINE_VARCHAR.
  */
 import type { PropertyCodec, PropertyValidator } from "./model";
 import { normalizeRawValue } from "./rawPropertyValue";

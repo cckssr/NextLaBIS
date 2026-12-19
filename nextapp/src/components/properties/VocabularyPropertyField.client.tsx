@@ -46,6 +46,9 @@ function UnofficialBadge() {
  *   form-level errors.
  * - Enter picks the only remaining match without arrow keys, like the
  *   OBJECT picker.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * CONTROLLEDVOCABULARY.
  */
 export function VocabularyPropertyField({
   code,

@@ -1,7 +1,7 @@
 /**
  * Parsing and formatting of DATE and TIMESTAMP values. Decisions are logged
- * in the Storybook page "Properties/DATE and TIMESTAMP"
- * (src/components/properties/DateTimeProperties.mdx).
+ * in the Storybook page "Properties/Introduction", section DATE and
+ * TIMESTAMP (src/components/properties/PropertySystem.mdx).
  *
  * Typed values are strings, not `Date` objects: a `Date` is an instant in the
  * browser's zone and would lose both the calendar date of a `DATE` (a day

@@ -15,10 +15,6 @@ import { MaterialPropertyField } from "./MaterialPropertyField";
 
 const material = mockPropertyTypes.LEGACY_MATERIAL;
 
-/**
- * Legacy `MATERIAL` properties are shown, never edited: edit mode is always
- * read-only. Decisions: "Properties/Object and Material".
- */
 const meta = {
   title: "Properties/MaterialPropertyField",
   component: MaterialPropertyField,

@@ -2,7 +2,7 @@
  * The locale property values are displayed in (decimal separator, date
  * format). Input always accepts both "." and "," and ISO dates, whatever the
  * locale; only view mode follows it. Decisions in the Storybook page
- * "Properties/Introduction", section Display locale.
+ * "Properties/Introduction", decision 27.
  */
 
 /** Used on the server, and when the browser names no supported language. */

@@ -15,6 +15,9 @@ export type RealPropertyFieldProps = PropertyFieldProps<number>;
  * shows very small or large values as powers of ten.
  *
  * Parse with `realCodec`.
+ *
+ * Decisions: Storybook page "Properties/Introduction", section
+ * INTEGER and REAL.
  */
 export function RealPropertyField(props: RealPropertyFieldProps) {
   const { shellProps, inputProps } = useNumericPropertyField(props, {
