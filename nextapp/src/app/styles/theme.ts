@@ -6,9 +6,9 @@ import { createTheme } from "@mantine/core";
  * text in an option (object name, term description) becomes unreadable.
  * Re-point both variables to a light fill with normal text instead.
  *
- * Plain objects, not `Select.extend(…)`: the theme is imported by the root
- * layout, a Server Component, where the static `extend` of client
- * components is not available (the build fails).
+ * Plain objects, not `Select.extend(...)`: the theme is imported by the
+ * Server Component layout, where Mantine components are client references
+ * without `.extend` (build error otherwise).
  */
 const readableOptionHighlight = {
   option: {
