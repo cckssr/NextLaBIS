@@ -1,17 +1,14 @@
-import {
-  Autocomplete,
-  Combobox,
-  createTheme,
-  MultiSelect,
-  Select,
-  TagsInput,
-} from "@mantine/core";
+import { createTheme } from "@mantine/core";
 
 /**
  * Mantine fills the keyboard-highlighted combobox option with the primary
  * colour and white text. The primary palette is grey, so dimmed secondary
  * text in an option (object name, term description) becomes unreadable.
  * Re-point both variables to a light fill with normal text instead.
+ *
+ * Plain objects, not `Select.extend(...)`: the theme is imported by the
+ * Server Component layout, where Mantine components are client references
+ * without `.extend` (build error otherwise).
  */
 const readableOptionHighlight = {
   option: {
@@ -76,11 +73,11 @@ export const theme = createTheme({
   defaultRadius: "lg",
 
   components: {
-    Autocomplete: Autocomplete.extend({ styles: readableOptionHighlight }),
-    Combobox: Combobox.extend({ styles: readableOptionHighlight }),
-    MultiSelect: MultiSelect.extend({ styles: readableOptionHighlight }),
-    Select: Select.extend({ styles: readableOptionHighlight }),
-    TagsInput: TagsInput.extend({ styles: readableOptionHighlight }),
+    Autocomplete: { styles: readableOptionHighlight },
+    Combobox: { styles: readableOptionHighlight },
+    MultiSelect: { styles: readableOptionHighlight },
+    Select: { styles: readableOptionHighlight },
+    TagsInput: { styles: readableOptionHighlight },
     Button: {
       defaultProps: {
         color: "primary.7",
