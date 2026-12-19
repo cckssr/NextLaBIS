@@ -278,6 +278,11 @@ export const NarrowContainer: Story = {
     await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
       PROPERTY_LAYOUT_MIN_WIDTH.wide,
     );
+    // No horizontal scrollbar: nothing may stick out of the container
+    // (the hidden "opens in a new tab" text once did).
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
   },
   decorators: [
     (Story) => (

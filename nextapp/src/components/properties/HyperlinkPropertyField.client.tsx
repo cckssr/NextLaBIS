@@ -121,6 +121,7 @@ export function HyperlinkPropertyField({
               rel="noopener noreferrer"
               size="sm"
               truncate="end"
+              pos="relative"
             >
               {value}
               <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
