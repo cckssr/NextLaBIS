@@ -143,7 +143,7 @@ export const ErrorState: Story = {
 };
 ```
 
-`src/components/properties/PropertyFieldShell.stories.tsx` is a complete real example (every state, `play` tests, narrow container, grid).
+`src/components/properties/shared/PropertyFieldShell.stories.tsx` is a complete real example (every state, `play` tests, narrow container, grid).
 
 ### Dashboard Component Story
 

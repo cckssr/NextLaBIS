@@ -241,7 +241,7 @@ Storybook 11 is installed in `nextapp/`; see [storybook-guide.md](storybook-guid
 
 ### Story Convention
 
-One `<Component>.stories.tsx` file next to each component, with one story per meaningful state (default, each variant, empty, long text, overflow, error) and `play` functions for interaction. The full rules are in `CLAUDE.md` and [storybook-guide.md](storybook-guide.md); `src/components/properties/PropertyFieldShell.stories.tsx` is a complete example.
+One `<Component>.stories.tsx` file next to each component, with one story per meaningful state (default, each variant, empty, long text, overflow, error) and `play` functions for interaction. The full rules are in `CLAUDE.md` and [storybook-guide.md](storybook-guide.md); `src/components/properties/shared/PropertyFieldShell.stories.tsx` is a complete example.
 
 ### Benefits
 
