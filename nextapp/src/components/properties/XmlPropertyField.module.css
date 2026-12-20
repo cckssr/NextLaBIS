@@ -7,6 +7,8 @@
   --xml-attribute-value: var(--mantine-color-teal-9);
   --xml-entity: var(--mantine-color-orange-9);
 
+  /* Room for the copy button in the top-right corner. */
+  padding-right: calc(var(--mantine-spacing-xs) + 28px);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: var(--mantine-font-size-xs);
@@ -19,6 +21,12 @@
   --xml-attribute-name: var(--mantine-color-grape-3);
   --xml-attribute-value: var(--mantine-color-teal-3);
   --xml-entity: var(--mantine-color-orange-3);
+}
+
+/* Copy button at the top of the input instead of its vertical middle. */
+.copySection {
+  align-items: flex-start;
+  padding-top: 5px;
 }
 
 .input {

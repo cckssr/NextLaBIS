@@ -327,3 +327,46 @@ export const NarrowContainerView: Story = {
   ...NarrowContainer,
   args: { ...NarrowContainer.args, mode: "view" },
 };
+
+/** Stands in for the clipboard, which headless test browsers deny. */
+const writeText = fn(async () => {});
+
+function stubClipboard() {
+  writeText.mockClear();
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  return () => {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else delete (navigator as { clipboard?: Clipboard }).clipboard;
+  };
+}
+
+/** The copy button in the top-right corner copies the whole stored source. */
+export const CopyInView: Story = {
+  args: { mode: "view" },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Copy XML" }));
+    await expect(writeText).toHaveBeenCalledWith(xmlInstrumentConfig);
+    await expect(
+      await canvas.findByRole("button", { name: "Copied" }),
+    ).toBeVisible();
+  },
+};
+
+/** In edit mode it copies the current input, also while it is invalid. */
+export const CopyInEdit: Story = {
+  args: { value: null },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Copy XML" });
+    await expect(button).toBeDisabled();
+    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.paste("<a><b></a>");
+    await userEvent.click(button);
+    await expect(writeText).toHaveBeenCalledWith("<a><b></a>");
+  },
+};

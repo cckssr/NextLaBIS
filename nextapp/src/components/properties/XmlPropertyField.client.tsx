@@ -1,11 +1,12 @@
 "use client";
 
-import { Code, Spoiler, Textarea, useMantineTheme } from "@mantine/core";
+import { Box, Code, Spoiler, Textarea, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useMemo } from "react";
 
 import { validateXml } from "../../lib/properties/xmlCodecs";
 import { scanXml } from "../../lib/properties/xmlSyntax";
+import { PropertyCopyButton } from "./PropertyCopyButton.client";
 import { PropertyFieldShell } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { useDraftPropertyField } from "./useDraftPropertyField";
@@ -25,26 +26,36 @@ const COLLAPSED_HEIGHT = 160;
  */
 const MAX_HIGHLIGHTED_LENGTH = 100_000;
 
-/** The XML source with syntax colors; the text itself is unchanged. */
+const COPY_LABEL = "Copy XML";
+
+/**
+ * The XML source with syntax colors; the text itself is unchanged. A copy
+ * button in the top-right corner copies the whole source.
+ */
 function XmlSource({ text }: { text: string }) {
   const tokens = useMemo(
     () => (text.length > MAX_HIGHLIGHTED_LENGTH ? null : scanXml(text).tokens),
     [text],
   );
   return (
-    <Code block className={classes.code} data-xml-source>
-      {tokens
-        ? tokens.map((token, index) =>
-            token.type === "text" ? (
-              token.text
-            ) : (
-              <span key={index} className={classes[token.type]}>
-                {token.text}
-              </span>
-            ),
-          )
-        : text}
-    </Code>
+    <Box pos="relative">
+      <Code block className={classes.code} data-xml-source>
+        {tokens
+          ? tokens.map((token, index) =>
+              token.type === "text" ? (
+                token.text
+              ) : (
+                <span key={index} className={classes[token.type]}>
+                  {token.text}
+                </span>
+              ),
+            )
+          : text}
+      </Code>
+      <Box pos="absolute" top={6} right={6}>
+        <PropertyCopyButton value={text} label={COPY_LABEL} />
+      </Box>
+    </Box>
   );
 }
 
@@ -53,7 +64,9 @@ function XmlSource({ text }: { text: string }) {
  * syntax colors (own scanner, no dependency), wrapped to the column width;
  * on small screens long sources collapse behind "Show more", as with
  * MULTILINE_VARCHAR. Edit mode is a monospace text area that grows with its
- * content and checks well-formedness while typing (decision 28).
+ * content and checks well-formedness while typing (decision 28). In both
+ * modes a copy button in the top-right corner copies the whole text (in
+ * edit mode the current input).
  *
  * The value is stored exactly as typed or as stored: no trimming, no
  * reformatting. Interpreting XML (e.g. the `Spreadsheet` widget) is the job
@@ -106,6 +119,11 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
         autosize
         minRows={MIN_ROWS}
         classNames={{ input: classes.input }}
+        rightSection={
+          <PropertyCopyButton value={inputProps.value} label={COPY_LABEL} />
+        }
+        rightSectionPointerEvents="all"
+        rightSectionProps={{ className: classes.copySection }}
       />
     </PropertyFieldShell>
   );
