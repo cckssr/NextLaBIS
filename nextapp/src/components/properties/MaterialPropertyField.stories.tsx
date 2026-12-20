@@ -9,7 +9,7 @@ import {
 } from "../../lib/mocks/mockObjectReferences";
 import { mockPropertyTypes } from "../../lib/mocks/mockPropertyTypes";
 import { rawToFieldState } from "../../lib/properties/fieldState";
-import { materialCodec } from "../../lib/properties/materialReference";
+import { materialCodec } from "../../lib/properties/materialCodecs";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
 import { MaterialPropertyField } from "./MaterialPropertyField";
 

@@ -16,7 +16,7 @@ import {
 import { mockPropertyTypes } from "../../lib/mocks/mockPropertyTypes";
 import { rawToFieldState } from "../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
-import { objectCodec } from "../../lib/properties/objectReference";
+import { objectCodec } from "../../lib/properties/objectCodecs";
 import {
   ObjectPropertyField,
   type ObjectPropertyFieldProps,
@@ -29,12 +29,19 @@ const labelText = new RegExp(`^${precursor.label}`);
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: ObjectPropertyFieldProps) {
   const [value, setValue] = useState(args.value);
+  const [invalidValue, setInvalidValue] = useState(args.invalidValue);
+  const [error, setError] = useState(args.error);
   return (
     <ObjectPropertyField
       {...args}
       value={value}
+      invalidValue={invalidValue}
+      error={error}
       onChange={(next) => {
         setValue(next);
+        setInvalidValue(undefined);
+        // Picking an object resolves the error of an invalid stored value.
+        if (invalidValue !== undefined) setError(undefined);
         args.onChange?.(next);
       }}
     />
@@ -226,9 +233,9 @@ export const ErrorState: Story = {
 
 /**
  * A stored reference to an object that is gone or not visible: shown as
- * text with the error; the picker stays empty until the user picks one.
+ * text with the error.
  */
-export const ErrorInView: Story = {
+export const UnresolvedInView: Story = {
   args: {
     mode: "view",
     ...rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
@@ -240,12 +247,17 @@ export const ErrorInView: Story = {
   },
 };
 
-/** Picking an object replaces an unresolved stored reference. */
+/**
+ * An unresolved stored reference stays selected as text, with the error,
+ * until the user picks an object.
+ */
 export const EditUnresolvedStored: Story = {
   args: rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText(labelText);
+    await expect(input).toHaveValue("20250101000000099-9999");
     await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(args.onChange).not.toHaveBeenCalled();
     await expect(canvas.getByText(/20250101000000099-9999/)).toBeVisible();
     await userEvent.click(input);
     await userEvent.click(
@@ -274,13 +286,31 @@ export const WrongObjectType: Story = {
 };
 
 /** A stored value that is no reference at all does not parse. */
-export const InvalidStored: Story = {
+export const ErrorInView: Story = {
   args: {
     mode: "view",
     ...rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/is not an object reference/)).toBeVisible();
+  },
+};
+
+/** In edit mode it stays selected as text, with the error, until replaced. */
+export const EditInvalidStored: Story = {
+  args: rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByLabelText(labelText);
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).not.toHaveValue("");
+    await userEvent.click(input);
+    await userEvent.click(
+      await screen.findByRole("option", { name: /PRECURSOR_017/ }),
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "20260110101500017-7017",
+    );
+    await expect(canvas.queryByText(/is not an object reference/)).toBeNull();
   },
 };
 

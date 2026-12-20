@@ -42,6 +42,8 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `components/properties/PropertyFieldProps.ts`                | The contract every field implements                                                        |
 | `components/properties/PropertyFieldShell.tsx`               | Shared frame: label, description, required marker, view/read-only value                    |
 | `components/properties/propertyFieldIds.ts`                  | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
+| `components/properties/useDraftPropertyField.ts`             | Draft state of every typed text input (decision 28)                                        |
+| `components/properties/usePropertySelect.ts`                 | Shared behaviour of the pickers on Mantine `Select` (decision 30)                          |
 | `lib/mocks/mockPropertyTypes.ts`                             | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Per data type**
@@ -52,13 +54,13 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | BOOLEAN              | `BooleanPropertyField`<br />`useBooleanPropertyField`                         | `booleanCodecs.ts`                    |
 | VARCHAR              | `VarcharPropertyField`<br />`useTextPropertyField`                            | `textCodecs.ts`                       |
 | MULTILINE_VARCHAR    | `MultilineVarcharPropertyField`<br />`useTextPropertyField`                   | `textCodecs.ts`                       |
-| HYPERLINK            | `HyperlinkPropertyField`<br />in the component                                | `hyperlink.ts`                        |
+| HYPERLINK            | `HyperlinkPropertyField`<br />`useDraftPropertyField`                         | `hyperlinkCodecs.ts`                  |
 | DATE, TIMESTAMP      | `DatePropertyField`, `TimestampPropertyField`<br />`useDateTimePropertyField` | `dateTimeCodecs.ts`, `dateTime.ts`    |
-| CONTROLLEDVOCABULARY | `VocabularyPropertyField`<br />in the component                               | `vocabularyCodecs.ts`                 |
-| OBJECT               | `ObjectPropertyField`<br />in the component                                   | `objectReference.ts`                  |
-| MATERIAL             | `MaterialPropertyField`<br />none (stateless)                                 | `materialReference.ts`                |
+| CONTROLLEDVOCABULARY | `VocabularyPropertyField`<br />`usePropertySelect`                            | `vocabularyCodecs.ts`                 |
+| OBJECT               | `ObjectPropertyField`<br />`usePropertySelect`                                | `objectCodecs.ts`                     |
+| MATERIAL             | `MaterialPropertyField`<br />none (stateless)                                 | `materialCodecs.ts`                   |
 
-Components and hooks are in `components/properties/`, codecs in `lib/properties/`. Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL). The date inputs share the calendar button `PropertyDatePopover`.
+Components and hooks are in `components/properties/`, codecs in `lib/properties/`. `useNumericPropertyField` and `useDateTimePropertyField` are thin wrappers around `useDraftPropertyField`. Naming: `<type>Codecs.ts` holds the codec and the validator of a type (parsing and formatting helpers may live next to it, e.g. `numberFormat.ts`); `validateX` is a validator, `xValidator(…)` builds one from data the field gets as a prop (`vocabularyTermValidator(terms)`, `objectReferenceValidator(objects, objectTypeCode)`). Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL). The date inputs share the calendar button `PropertyDatePopover`.
 
 **Data flow**
 
@@ -81,7 +83,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Look of a field
 
 6. **The label sits above the value in both modes, never floating inside the input.** View and edit share one layout, so switching modes moves nothing; floating labels hide the placeholder and are harder to scan in dense forms.
-7. **Empty edit state (creation):** label on top, an example value as placeholder (`e.g. 595`), the hint below the input, the required asterisk next to the label. Placeholders never carry essential information: they vanish on input. Pickers (vocabulary, object) say what to do instead (`Select a term`); text fields have none by default (see VARCHAR).
+7. **Empty edit state (creation):** label on top, an example value as placeholder (`e.g. 595`), the hint below the input, the required asterisk next to the label. Placeholders never carry essential information: they vanish on input. Pickers (vocabulary, object) say what to do instead (`Select a term`, `Search PRECURSOR_SOLUTION objects`); text fields have none by default (see VARCHAR).
 8. **The property description is a tooltip on an info button** next to the label (hover, focus, touch). openBIS descriptions can be long; inline text would make rows uneven.
 9. **The error replaces the hint**, so a field does not grow when it becomes invalid. Errors also show in view mode, e.g. for a stored value that does not parse.
 10. **Labels wrap, they never truncate**: users put units in labels ("Wavelength (nm)").
@@ -116,16 +118,17 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Added while building fields
 
 23. **Invalid stored values are kept, not dropped** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). A raw value that does not parse reaches the field as `invalidValue` (text) with `value = null` and the codec's error (`rawToFieldState`). View mode shows it with the error; edit mode starts with it as input text, so the user corrects it instead of silently losing it.
-24. **A field reports its own error** through `onValidationChange` (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). While the input cannot be parsed, `onChange` is not called and the form keeps the last valid value; the form needs the error to block saving. Fields whose input cannot be invalid (BOOLEAN, VARCHAR, MULTILINE_VARCHAR, the pickers) never call it.
+24. **A field reports its own error** through `onValidationChange` (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). While the input cannot be parsed, `onChange` is not called and the form keeps the last valid value; the form needs the error to block saving. Fields whose input cannot be invalid (BOOLEAN, VARCHAR, MULTILINE_VARCHAR, the pickers) never call it; a picker validates a stored value against its options itself and shows the error (decision 30).
 25. **The form writes only changed properties** (for [#221](https://github.com/cckssr/NextLaBIS/issues/221)). Together with 23, an invalid stored value survives a save unless the user edits it. The API supports this: an update only carries the properties it sets.
 26. **`hint` is part of the contract** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)): an optional input helper per property, below the input in edit mode.
 27. **Values are displayed in the browser language** (decimal separator, date format; not grouping, which stays a narrow space everywhere). Fields read it with `useDisplayLocale()`: the server and the first client render use `en-US`, right after hydration the client switches to `navigator.languages` (`resolveDisplayLocale`) and follows changes of it. Pages stay static and hydration matches; the price is a brief switch from "1.5" to "1,5" after load for non-English browsers. Input accepts both separators in every locale, and stored values stay machine format. In Storybook the toolbar item _Locale_ pins it through `DisplayLocaleProvider`; stories pin it with `globals: { locale: "de-DE" }`. Phase 2 can take the locale from the openBIS user settings instead, without changing fields.
-28. **Typed inputs share one draft behaviour** (INTEGER, REAL, HYPERLINK, DATE, TIMESTAMP): the input keeps its own text while typing; valid text goes to `onChange` at once, invalid text to `onValidationChange`. The error shows from the first blur on, then updates while typing (reward early, punish late). Blur rewrites valid text in its canonical form and also commits a corrected stored value nobody typed into.
+28. **Typed inputs share one draft behaviour** (INTEGER, REAL, HYPERLINK, DATE, TIMESTAMP; `useDraftPropertyField`): the input keeps its own text while typing; valid text goes to `onChange` at once, invalid text to `onValidationChange`. The error shows from the first blur on, then updates while typing (reward early, punish late). Blur rewrites valid text in its canonical form and also commits a corrected stored value nobody typed into.
 29. **A field is a basis field per data type; widgets come on top** ([#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247)). A widget (e.g. rich text on MULTILINE_VARCHAR, units on REAL) implements the same `PropertyFieldProps<T>` and never changes the storage format; the basis field is always the fallback. Which one renders is decided centrally in the field registry of [#221](https://github.com/cckssr/NextLaBIS/issues/221), not inside a field.
+30. **Pickers share one behaviour** (CONTROLLEDVOCABULARY, OBJECT; `usePropertySelect` on a searchable Mantine `Select`). Search matches every typed word anywhere in the option's search text. Enter picks the only remaining match without arrow keys; the arrow-key highlight is a light fill with normal text (set in the theme for every `Select`). The clear button, or emptying the input and leaving it, unsets the property, also in mandatory fields (decision 12: a missing mandatory value is a form-level error); clicking the selected option does not deselect it. The value is the stored reference as text, and the field checks it against its options itself (`xValidator(…)`): a value that is no option (deleted term, unresolved object, wrong object type) or does not parse is shown as text with its error in both modes and **stays selected** in edit mode, so the user sees what is stored, until they pick an option. Nothing is written before that (decision 25).
 
 ## Story checklist for every field
 
-`View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `ErrorState` (form-level error) · `ErrorInView` (stored value does not parse) · `EditInvalidStored` · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · `NativeRawValue` (or `InvalidNativeRawValue` where the type has no native form) · `Clearing` · `play` tests for invalid input. Type-specific stories come after these. A story that does not apply to a type is left out (e.g. no `Mandatory` for the read-only MATERIAL field).
+`View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `ErrorState` (form-level error) · `ErrorInView` and `EditInvalidStored` (invalid stored value) · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · `NativeRawValue` (or `InvalidNativeRawValue` where the type has no native form) · `Clearing` · `play` tests for invalid input. Type-specific stories come after these. A story that does not apply to a type is left out (e.g. no `Mandatory` for the read-only MATERIAL field).
 
 ## INTEGER and REAL
 
@@ -196,7 +199,7 @@ Issue [#216](https://github.com/cckssr/NextLaBIS/issues/216) · Stories: [Hyperl
 - **The scheme is optional on input.** `www.example.org/x` and `example.org` are accepted and stored as `https://…`; the input shows the prefixed text after blur. `https` is assumed because most sites redirect to it; a site that only serves `http` needs the explicit `http://`. The host must contain a dot (or be `localhost`), so "see wiki" or "foo" are errors; `host:8080` is not mistaken for a scheme.
 - **Otherwise the value is stored as typed**, only trimmed and prefixed if needed. It is not normalized through `URL` (that would add a trailing slash, lowercase the host, encode characters). Whitespace inside is an error. The same rules apply to stored raw values, so a stored "example.org" parses to `https://example.org`.
 - **The value is a `string`.** The codec accepts the raw string; a native non-string raw value (number, boolean, list) is an invalid stored value, since openBIS stores HYPERLINK as text.
-- **Edit mode is a `TextInput` with `type="url"` and `inputMode="url"`** (URL keyboard on mobile). Native validation does not trigger: draft behaviour as in decision 28; blank unsets the property.
+- **Edit mode is a `TextInput` with `type="url"` and `inputMode="url"`** (URL keyboard on mobile). Native validation does not trigger: draft behaviour as in decision 28; blank unsets the property. Placeholder `e.g. https://example.org/protocol`.
 - **View mode shows the URL on one line, cut off with an ellipsis where the width runs out, and the full URL in a tooltip** (hover, keyboard focus, touch). Wide containers show short URLs completely. The link opens in a new tab with `rel="noopener noreferrer"`, an external-link icon and a visually hidden "(opens in a new tab)"; the link text in the DOM is always the full URL, so screen readers and copy work. The end of the URL is what gets cut, because plain CSS cannot truncate in the middle. Host-only display was dropped: it hides which document is linked.
 - **No link check.** The field does not test whether the URL is reachable; that is slow, needs network, and fails for intranet links.
 
@@ -266,19 +269,16 @@ Besides the usual state stories, each field has a generated `ParsingMatrix` stor
 
 Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213) · Stories: [Vocabulary](?path=/docs/properties-vocabularypropertyfield--docs) · Span: medium.
 
-- **Mantine `Select`, searchable.** It shows the term `label` and stores the term `code`, which is what openBIS keeps as the property value. Search matches label and code (users know codes like `CDSE` from the ELN).
+- **Picker as in decision 30.** It shows the term `label` and stores the term `code`, which is what openBIS keeps as the property value. Search matches label and code (users know codes like `CDSE` from the ELN).
 - **The vocabulary is a prop (`terms`)**, not part of the field contract. A form passes `propertyType.vocabularyTerms`. Terms keep their given order (openBIS orders by `ordinal`); the field does not sort.
 - **Descriptions are option hints**: shown in small grey text under the label in the list. They are not shown in view mode, where only the label counts.
 - **Unofficial terms** (`official: false`, added by users, awaiting approval) are valid but carry an "Unofficial" badge in the list and in view mode.
-- **A stored code that is no term is kept, not dropped** (decision 23). `rawToVocabularyFieldState(terms, raw)` returns `value = null`, the code as `invalidValue` and an error. View mode shows the code with the error. Edit mode shows it selected with the error until the user picks a term; nothing is written before that (decision 25). Reason: terms can be deleted or replaced in openBIS while objects still reference them.
+- **A stored code that is no term is kept, not dropped** (decisions 23 and 30). The form passes it as `value` (`rawToFieldState(vocabularyCodec, raw)`), and the field shows it with the error `"GAAS" is not a term of this vocabulary any more`. Reason: terms can be deleted or replaced in openBIS while objects still reference them.
 - **Codes are matched case-insensitively** and the term's own spelling is returned (openBIS upper-cases term codes; a stored `cdse` means `CDSE`). Surrounding whitespace is ignored.
-- **The codec only checks shape** (string in, string out). Whether the code is a term depends on the vocabulary, so it is a separate pure function: `validateVocabularyTerm(terms)`.
-- **Optional fields have a clear button, mandatory fields do not** and cannot be deselected by clicking the selected option. Clearing unsets the property (`onChange(null)`). The clear button is mouse-only, so emptying the input and leaving the field clears an optional field too. A missing mandatory value is a form-level error (`error="Required"`).
-- **No `onValidationChange`** (decision 24): the field offers terms only. The one invalid state, a stale stored code, arrives from outside as `invalidValue` and `error`.
+- **The codec only checks shape** (string in, string out). Whether the code is a term depends on the vocabulary, so it is a separate pure function, `vocabularyTermValidator(terms)`, which the field runs itself.
 - **No free text and no "add term".** Adding terms is a vocabulary administration task and, for non-admins, openBIS creates unofficial terms through a separate request. Out of scope for the field.
 - **Multi-value vocabularies** (`multiValue`, openBIS 7) get a `MultiSelect` variant later (decision 19).
 - **Long term labels wrap**; the story _NarrowContainer_ renders the field at 240 px.
-- **Keyboard**: Enter picks the only remaining match without arrow keys, and the arrow-key highlight is a light fill with normal text (set in the theme for every `Select`), so descriptions stay readable. Same behaviour as the OBJECT picker.
 - **Large vocabularies**: the list is scrollable and searched client-side; fine up to a few hundred terms. Very large vocabularies would need server-side search (Phase 2).
 
 ## OBJECT
@@ -288,11 +288,10 @@ Issue [#217](https://github.com/cckssr/NextLaBIS/issues/217) · Stories: [Object
 - **The value is the reference as text**: a permId (what the V3 API returns, `SamplePermId`) or an identifier (older data, the mocks). Both parse; the field resolves them against its `objects` prop. The picker always writes a permId, because identifiers change when an object moves.
 - **No separate native raw form.** The API sends a reference as a string either way; numbers, booleans and lists are invalid stored values.
 - **View mode** links the object's code to its page (`/object/<permId>`), with the `NAME` property dimmed next to it and the identifier below. Without a name, code and identifier only.
-- **Edit mode is a searchable Mantine `Select`.** Search matches code, name, identifier and permId, word by word (`zinc oleate`); at most 50 options at once. The option shows code, name and identifier; the input shows the code. Clearable with the clear button, and by emptying the input and leaving the field: clearing unsets the property.
-- **Keyboard**: Enter picks the only remaining match, the arrow-key highlight is the theme's light fill (same as CONTROLLEDVOCABULARY).
+- **Edit mode is a picker as in decision 30.** Search matches code, name, identifier and permId (`zinc oleate`); at most 50 options at once. The option shows code, name and identifier; the input shows the code.
 - **`objectTypeCode` restricts the picker** to objects of that type, and the placeholder names it (`Search PRECURSOR_SOLUTION objects`). Without it every object is offered.
-- **A stored reference that does not resolve** (object deleted or not visible to the user) **or points to another object type** is shown as text with an error in view mode; in edit mode the picker stays empty and the error (which names the reference) is shown until the user picks an object. Since the form writes only changed properties, an unresolved reference survives a save unless the user changes it.
-- **These errors are not reported through `onValidationChange`** (decision 24): the picker cannot produce invalid input. The form can run `objectReferenceValidator` itself if it wants to block saving.
+- **A stored reference that does not resolve** (object deleted or not visible to the user) **or points to another object type** is shown as text with an error; in edit mode it stays selected as text with the error until the user picks an object (decision 30). Since the form writes only changed properties, an unresolved reference survives a save unless the user changes it.
+- **These errors are not reported through `onValidationChange`** (decision 24): the picker cannot produce invalid input. The form can run `objectReferenceValidator(objects, objectTypeCode)` itself if it wants to block saving.
 - **Phase 2:** `objects` comes from the data layer: the referenced object plus a server-side search (debounced, restricted to `objectTypeCode`). The contract of the field stays; the filter moves to the server. Not built now because Phase 1 has no API.
 - **Not now:** multi-value references (decision 19), creating a new object from the picker, a table/tree browser for large instances.
 

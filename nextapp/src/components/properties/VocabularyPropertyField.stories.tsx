@@ -15,9 +15,10 @@ import {
   quantumDotValues,
 } from "../../lib/mocks/mockPropertyTypes";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
+import { rawToFieldState } from "../../lib/properties/fieldState";
 import {
-  rawToVocabularyFieldState,
-  validateVocabularyTerm,
+  vocabularyCodec,
+  vocabularyTermValidator,
 } from "../../lib/properties/vocabularyCodecs";
 import {
   VocabularyPropertyField,
@@ -59,7 +60,7 @@ const meta = {
     label: material.label,
     description: material.description,
     terms: materialTerms,
-    ...rawToVocabularyFieldState(materialTerms, quantumDotValues.CORE_MATERIAL),
+    ...rawToFieldState(vocabularyCodec, quantumDotValues.CORE_MATERIAL),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -90,7 +91,7 @@ const solventArgs = {
   label: solvent.label,
   description: undefined,
   terms: solventTerms,
-  ...rawToVocabularyFieldState(solventTerms, quantumDotValues.STORAGE_SOLVENT),
+  ...rawToFieldState(vocabularyCodec, quantumDotValues.STORAGE_SOLVENT),
 };
 
 export const View: Story = {
@@ -125,15 +126,20 @@ export const EditFilled: Story = {
   },
 };
 
+/**
+ * Mandatory fields can be cleared like optional ones: a missing mandatory
+ * value is a form-level error, as for every field.
+ */
 export const Mandatory: Story = {
   args: { mandatory: true },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole("combobox")).toHaveAttribute(
       "aria-required",
       "true",
     );
-    // A mandatory field has no clear button.
-    await expect(canvas.queryByRole("button", { name: /clear/i })).toBeNull();
+    await userEvent.clear(canvas.getByRole("combobox"));
+    await userEvent.tab();
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
   },
 };
 
@@ -175,7 +181,7 @@ export const NoMatch: Story = {
   },
 };
 
-/** Optional fields can be cleared; that unsets the property. */
+/** The clear button unsets the property. */
 export const Clearing: Story = {
   args: solventArgs,
   play: async ({ canvas, userEvent, args }) => {
@@ -272,10 +278,7 @@ export const UnofficialTermInView: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToVocabularyFieldState(
-      materialTerms,
-      propertyInvalidValues.CORE_MATERIAL,
-    ),
+    ...rawToFieldState(vocabularyCodec, propertyInvalidValues.CORE_MATERIAL),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("GAAS")).toBeVisible();
@@ -288,10 +291,7 @@ export const ErrorInView: Story = {
 export const EditInvalidStored: Story = {
   args: {
     mandatory: true,
-    ...rawToVocabularyFieldState(
-      materialTerms,
-      propertyInvalidValues.CORE_MATERIAL,
-    ),
+    ...rawToFieldState(vocabularyCodec, propertyInvalidValues.CORE_MATERIAL),
   },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("combobox");
@@ -309,7 +309,7 @@ export const EditInvalidStored: Story = {
 export const ValidatorCheck: Story = {
   args: { mode: "view" },
   play: async () => {
-    const validate = validateVocabularyTerm(materialTerms);
+    const validate = vocabularyTermValidator(materialTerms);
     await expect(validate("CDSE")).toBeNull();
     await expect(validate("cdse")).toBeNull();
     await expect(validate(null)).toBeNull();
@@ -371,8 +371,8 @@ export const NarrowContainer: Story = {
 export const InvalidNativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToVocabularyFieldState(
-      materialTerms,
+    ...rawToFieldState(
+      vocabularyCodec,
       vocabularyInvalidNativeValues.CORE_MATERIAL,
     ),
   },
@@ -388,6 +388,6 @@ export const InvalidNativeRawValue: Story = {
 export const StoredCodeNormalized: Story = {
   args: {
     mode: "view",
-    ...rawToVocabularyFieldState(materialTerms, " cdse "),
+    ...rawToFieldState(vocabularyCodec, " cdse "),
   },
 };

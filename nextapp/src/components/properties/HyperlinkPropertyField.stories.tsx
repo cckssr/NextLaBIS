@@ -3,7 +3,7 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { HYPERLINK_ERRORS, hyperlinkCodec } from "../../lib/properties/hyperlink";
+import { HYPERLINK_ERRORS, hyperlinkCodec } from "../../lib/properties/hyperlinkCodecs";
 import {
   hyperlinkEdgeCaseValues,
   hyperlinkInvalidValues,
@@ -91,7 +91,7 @@ export const EditEmpty: Story = {
   args: { value: null },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox", { name: protocol.label });
-    await expect(input).toHaveAttribute("placeholder", "https://example.org/protocol");
+    await expect(input).toHaveAttribute("placeholder", "e.g. https://example.org/protocol");
     await userEvent.type(input, "https://example.org/a");
     await expect(args.onChange).toHaveBeenLastCalledWith("https://example.org/a");
   },

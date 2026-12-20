@@ -4,7 +4,6 @@ import type {
   RawPropertyValue,
   VocabularyTerm,
 } from "./model";
-import type { PropertyFieldState } from "./fieldState";
 import { normalizeRawValue } from "./rawPropertyValue";
 
 /** Error texts of CONTROLLEDVOCABULARY, shared by codec, validator and tests. */
@@ -20,7 +19,7 @@ export const VOCABULARY_ERRORS = {
  *
  * openBIS stores the term *code* as the property value. The codec does not
  * know the vocabulary (a property type's terms are separate data), so it only
- * checks the shape; whether the code is a term is `validateVocabularyTerm`.
+ * checks the shape; whether the code is a term is `vocabularyTermValidator`.
  * Surrounding whitespace is ignored.
  */
 export const vocabularyCodec: PropertyCodec<string> = {
@@ -49,11 +48,12 @@ export function findVocabularyTerm(
 }
 
 /**
- * Field-level validation of a typed value against the vocabulary: the code
- * must be a term. Mandatory is form-level. A term that is not official yet is
- * valid; the field only marks it.
+ * Builds the field-level validator of a vocabulary: the code must be a term
+ * (case-insensitive). Mandatory is form-level. A term that is not official
+ * yet is valid; the field only marks it. `VocabularyPropertyField` runs it
+ * itself; a form can run it to block saving.
  */
-export function validateVocabularyTerm(
+export function vocabularyTermValidator(
   terms: readonly VocabularyTerm[],
 ): PropertyValidator<string> {
   return (value) => {
@@ -61,28 +61,5 @@ export function validateVocabularyTerm(
     return findVocabularyTerm(terms, value)
       ? null
       : VOCABULARY_ERRORS.unknownTerm(value);
-  };
-}
-
-/**
- * Like `rawToFieldState`, but also checks the code against the vocabulary.
- * A code that is no term (any more) is kept as `invalidValue` with an error,
- * never dropped. A known code is returned in the term's own spelling.
- */
-export function rawToVocabularyFieldState(
-  terms: readonly VocabularyTerm[],
-  raw: RawPropertyValue | undefined,
-): PropertyFieldState<string> {
-  const parsed = vocabularyCodec.parse(raw ?? null);
-  if (!parsed.ok) {
-    return { value: null, invalidValue: String(raw), error: parsed.error };
-  }
-  if (parsed.value === null) return { value: null };
-  const term = findVocabularyTerm(terms, parsed.value);
-  if (term) return { value: term.code };
-  return {
-    value: null,
-    invalidValue: parsed.value,
-    error: VOCABULARY_ERRORS.unknownTerm(parsed.value),
   };
 }
