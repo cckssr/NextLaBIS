@@ -185,7 +185,9 @@ export function ObjectPropertyField({
           (value ?? undefined)
         ))
       }
-      copyText={invalidValue ?? value ?? undefined}
+      // Always the permId, also for older data stored by identifier
+      // (Cedric); only an unresolved reference is copied as stored.
+      copyText={resolved?.permId ?? invalidValue ?? value ?? undefined}
       error={shownError}
     >
       <Select
