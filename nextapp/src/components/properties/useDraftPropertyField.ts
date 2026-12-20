@@ -23,7 +23,7 @@ export interface DraftFieldConfig<TValue> {
 
 /**
  * Shared state of every field with a typed text input (INTEGER, REAL,
- * HYPERLINK, DATE, TIMESTAMP; decision 28 in "Properties/Introduction").
+ * HYPERLINK, DATE, TIMESTAMP, XML; decision 28 in "Properties/Introduction").
  *
  * The input holds its own text (the draft), because many texts are not
  * values yet ("1.", "1e", "2026-02-"). Each change is parsed: a valid text
@@ -104,7 +104,9 @@ export function useDraftPropertyField<TValue>(
     onChange?.(next);
   }
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleChange(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
     const text = event.currentTarget.value;
     setDraft(text);
     const result = config.parse(text, lastValue);
