@@ -265,6 +265,8 @@ export const UnresolvedInView: Story = {
     await expect(canvas.getByText("20250101000000099-9999")).toBeVisible();
     await expect(canvas.getByText(/Object not found/)).toBeVisible();
     await expect(canvas.queryByRole("link")).toBeNull();
+    // A value shown with an error is not offered for copying (decision 31).
+    await expect(canvas.queryByRole("button", { name: /^Copy/ })).toBeNull();
   },
 };
 

@@ -269,6 +269,8 @@ export const ErrorInView: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("next Friday")).toBeVisible();
     await expect(canvas.getByText(/is not a timestamp/)).toBeVisible();
+    // A value shown with an error is not offered for copying (decision 31).
+    await expect(canvas.queryByRole("button", { name: /^Copy/ })).toBeNull();
   },
 };
 

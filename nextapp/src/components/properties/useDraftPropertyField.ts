@@ -164,8 +164,9 @@ export function useDraftPropertyField<TValue>(
       (value === null ? undefined : config.display(value, locale)),
     error,
     copyText:
-      config.toCopyText &&
-      (invalidValue ?? (value === null ? undefined : config.toCopyText(value))),
+      invalidValue === undefined && value !== null
+        ? config.toCopyText?.(value)
+        : undefined,
   };
 
   const inputProps = {

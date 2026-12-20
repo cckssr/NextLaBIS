@@ -58,7 +58,9 @@ export function MaterialPropertyField({
         ))
       }
       copyText={
-        invalidValue ?? (value ? formatMaterialReference(value) : undefined)
+        invalidValue === undefined && value
+          ? formatMaterialReference(value)
+          : undefined
       }
       error={error}
     />
