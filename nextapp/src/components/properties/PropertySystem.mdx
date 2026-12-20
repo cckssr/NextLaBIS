@@ -39,11 +39,11 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `lib/properties/rawPropertyValue.ts`                         | Normalizes unset values                                                                    |
 | `lib/properties/fieldState.ts`                               | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
 | `lib/properties/displayLocale.ts`, `displayLocaleContext.ts` | Display locale (decision 27): `useDisplayLocale`, `DisplayLocaleProvider`                  |
-| `components/properties/PropertyFieldProps.ts`                | The contract every field implements                                                        |
-| `components/properties/PropertyFieldShell.tsx`               | Shared frame: label, description, required marker, view/read-only value                    |
-| `components/properties/propertyFieldIds.ts`                  | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
-| `components/properties/useDraftPropertyField.ts`             | Draft state of every typed text input (decision 28)                                        |
-| `components/properties/usePropertySelect.ts`                 | Shared behaviour of the pickers on Mantine `Select` (decision 30)                          |
+| `components/properties/shared/PropertyFieldProps.ts`         | The contract every field implements                                                        |
+| `components/properties/shared/PropertyFieldShell.tsx`        | Shared frame: label, description, required marker, view/read-only value                    |
+| `components/properties/shared/propertyFieldIds.ts`           | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
+| `components/properties/shared/useDraftPropertyField.ts`      | Draft state of every typed text input (decision 28)                                        |
+| `components/properties/shared/usePropertySelect.ts`          | Shared behaviour of the pickers on Mantine `Select` (decision 30)                          |
 | `lib/mocks/mockPropertyTypes.ts`                             | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Per data type**
@@ -62,7 +62,7 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | XML                  | `XmlPropertyField`<br />`useDraftPropertyField`                               | `xmlCodecs.ts`, `xmlSyntax.ts`        |
 | JSON                 | `JsonPropertyField`<br />`useDraftPropertyField`                              | `jsonCodecs.ts`                       |
 
-Components and hooks are in `components/properties/`, codecs in `lib/properties/`. `useNumericPropertyField` and `useDateTimePropertyField` are thin wrappers around `useDraftPropertyField`. Naming: `<type>Codecs.ts` holds the codec and the validator of a type (parsing and formatting helpers may live next to it, e.g. `numberFormat.ts`); `validateX` is a validator, `xValidator(…)` builds one from data the field gets as a prop (`vocabularyTermValidator(terms)`, `objectReferenceValidator(objects, objectTypeCode)`). Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts`. The date inputs share the calendar button `PropertyDatePopover`.
+Components and hooks are in `components/properties/`, grouped by behaviour: `shared/` (shell, contract, ids, the draft and picker hooks, copy button), `scalar/` (one value typed into an input: BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP, with their hooks and `PropertyDatePopover`), `structured/` (JSON, XML) and `reference/` (CONTROLLEDVOCABULARY, OBJECT, MATERIAL: values chosen from a list). Each story sits next to its component. Codecs are in `lib/properties/`. `useNumericPropertyField` and `useDateTimePropertyField` are thin wrappers around `useDraftPropertyField`. Naming: `<type>Codecs.ts` holds the codec and the validator of a type (parsing and formatting helpers may live next to it, e.g. `numberFormat.ts`); `validateX` is a validator, `xValidator(…)` builds one from data the field gets as a prop (`vocabularyTermValidator(terms)`, `objectReferenceValidator(objects, objectTypeCode)`). Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts`. The date inputs share the calendar button `PropertyDatePopover`.
 
 **Data flow**
 
