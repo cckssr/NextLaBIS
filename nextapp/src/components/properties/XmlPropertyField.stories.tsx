@@ -1,0 +1,329 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Box } from "@mantine/core";
+import { useState } from "react";
+import { expect, fn } from "storybook/test";
+
+import {
+  instrumentConfigPropertyType,
+  xmlInstrumentConfig,
+  xmlInvalidList,
+  xmlLongConfig,
+  xmlNotWellFormed,
+  xmlSingleLine,
+  xmlSpreadsheetData,
+} from "../../lib/mocks/mockXmlValues";
+import { rawToFieldState } from "../../lib/properties/fieldState";
+import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
+import { xmlCodec } from "../../lib/properties/xmlCodecs";
+import {
+  XmlPropertyField,
+  type XmlPropertyFieldProps,
+} from "./XmlPropertyField.client";
+
+const config = instrumentConfigPropertyType;
+const mobile = { viewport: { value: "mobile1", isRotated: false } };
+
+/** Holds the value like a form would, and forwards to the spies. */
+function ControlledField(args: XmlPropertyFieldProps) {
+  const [value, setValue] = useState(args.value);
+  return (
+    <XmlPropertyField
+      {...args}
+      value={value}
+      onChange={(next) => {
+        setValue(next);
+        args.onChange?.(next);
+      }}
+    />
+  );
+}
+
+const meta = {
+  title: "Properties/XmlPropertyField",
+  component: XmlPropertyField,
+  args: {
+    code: config.code,
+    label: config.label,
+    description: config.description,
+    ...rawToFieldState(xmlCodec, xmlInstrumentConfig),
+    mode: "edit",
+    onChange: fn(),
+    onBlur: fn(),
+    onValidationChange: fn(),
+  },
+  argTypes: {
+    mode: { control: "inline-radio", options: ["view", "edit"] },
+  },
+  render: (args) => (
+    <ControlledField
+      key={`${args.mode}-${String(args.value)}-${args.invalidValue}`}
+      {...args}
+    />
+  ),
+  decorators: [
+    (Story) => (
+      <Box maw={720}>
+        <Story />
+      </Box>
+    ),
+  ],
+} satisfies Meta<typeof XmlPropertyField>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * The source with syntax colors, exactly as stored: indentation, comment
+ * and entities unchanged.
+ */
+export const View: Story = {
+  args: { mode: "view" },
+  play: async ({ canvasElement }) => {
+    const source =
+      canvasElement.querySelector<HTMLElement>("[data-xml-source]");
+    await expect(source?.textContent).toBe(xmlInstrumentConfig);
+    await expect(getComputedStyle(source!).whiteSpace).toBe("pre-wrap");
+    // Tag names, attributes and values are colored spans.
+    await expect(source?.querySelectorAll("span").length).toBeGreaterThan(20);
+  },
+};
+
+export const ViewEmpty: Story = {
+  args: { mode: "view", value: null },
+};
+
+/** XML stored on one line wraps instead of scrolling sideways. */
+export const ViewSingleLine: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, xmlSingleLine) },
+};
+
+/**
+ * Spreadsheet data as the ELN stores it: the basis field shows it raw (the
+ * `Spreadsheet` widget comes later), and the long base64 word wraps.
+ */
+export const ViewSpreadsheetData: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, xmlSpreadsheetData) },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth,
+    );
+  },
+};
+
+/** On large screens the whole source is shown, without "Show more". */
+export const ViewLongSource: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, xmlLongConfig) },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Show more" }),
+    ).toBeNull();
+  },
+};
+
+/** On small screens a long source collapses behind "Show more". */
+export const ViewLongSourceMobile: Story = {
+  ...ViewLongSource,
+  globals: mobile,
+  play: async ({ canvas, userEvent }) => {
+    const toggle = await canvas.findByRole("button", { name: "Show more" });
+    await userEvent.click(toggle);
+    await expect(
+      canvas.getByRole("button", { name: "Show less" }),
+    ).toBeVisible();
+  },
+};
+
+/** Creating an object: an empty monospace input of three rows. */
+export const EditEmpty: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox", { name: config.label });
+    await expect(input).toHaveAttribute("rows", "3");
+    await expect(input).not.toHaveAttribute("placeholder");
+    await expect(input).toHaveAttribute("spellcheck", "false");
+    await userEvent.click(input);
+    await userEvent.paste('<settings mode="fast"/>');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      '<settings mode="fast"/>',
+    );
+  },
+};
+
+export const EditFilled: Story = {};
+
+/**
+ * Focusing and leaving the field writes nothing: the stored text is kept
+ * byte for byte, also its trailing line break.
+ */
+export const EditKeepsStoredText: Story = {
+  args: rawToFieldState(xmlCodec, `${xmlSingleLine as string}\n`),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.click(input);
+    await userEvent.tab();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(input).toHaveValue(`${xmlSingleLine as string}\n`);
+  },
+};
+
+export const Mandatory: Story = {
+  args: { mandatory: true, value: null },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
+  },
+};
+
+export const WithHint: Story = {
+  args: { hint: "Paste the export of the spectrometer software", value: null },
+};
+
+/** A form-level error, e.g. a mandatory value missing on save. */
+export const ErrorState: Story = {
+  name: "Error",
+  args: { mandatory: true, value: null, error: "Required" },
+};
+
+/**
+ * Ill-formed input: the error with line and column appears on blur, the
+ * form keeps the last valid value and learns the error through
+ * `onValidationChange`. Fixing the input clears it while typing.
+ */
+export const InvalidInput: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.click(input);
+    await userEvent.paste("<a><b></a>");
+    const message =
+      "Not well-formed XML: Expected </b>, found </a> (line 1, column 7)";
+    await expect(canvas.queryByText(message)).toBeNull();
+    await userEvent.tab();
+    await expect(canvas.getByText(message)).toBeVisible();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(message);
+
+    await userEvent.clear(input);
+    await userEvent.paste("<a><b/></a>");
+    await expect(canvas.queryByText(message)).toBeNull();
+    await expect(args.onChange).toHaveBeenLastCalledWith("<a><b/></a>");
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/** The errors users run into most, one per line of the check. */
+export const InvalidInputKinds: Story = {
+  args: { value: null },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox");
+    const cases: [string, RegExp][] = [
+      ["plain text", /Text before the root element/],
+      ["<a/><b/>", /Only one root element is allowed/],
+      ["<a>R&D</a>", /'&' must be written as &amp;/],
+      ["<a>1 < 2</a>", /'<' must be written as &lt;/],
+      ["<a x=1/>", /Attribute value must be in quotes/],
+      ["<a>\n  <b>\n</a>", /Expected <\/b>, found <\/a> \(line 3, column 1\)/],
+    ];
+    for (const [text, error] of cases) {
+      await userEvent.clear(input);
+      await userEvent.click(input);
+      await userEvent.paste(text);
+      await userEvent.tab();
+      await expect(canvas.getByText(error)).toBeVisible();
+    }
+  },
+};
+
+/** A stored value that is not well-formed: shown as is, with the error. */
+export const ErrorInView: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, xmlNotWellFormed) },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/Expected <\/emission>, found <\/instrument>/),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Edit mode starts with the ill-formed text and the error; leaving the
+ * field without fixing it commits nothing.
+ */
+export const EditInvalidStored: Story = {
+  args: rawToFieldState(xmlCodec, xmlNotWellFormed),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await expect(input).toHaveValue(xmlNotWellFormed as string);
+    await userEvent.click(input);
+    await userEvent.tab();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A list in a single-value property is not XML. */
+export const InvalidListStored: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, xmlInvalidList) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/is a list, not XML/)).toBeVisible();
+  },
+};
+
+/** XML has no native JSON form: a number is an invalid stored value. */
+export const InvalidNativeRawValue: Story = {
+  args: { mode: "view", ...rawToFieldState(xmlCodec, 42) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Stored value is not XML")).toBeVisible();
+  },
+};
+
+/** The lock icon stays next to the first line. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, mandatory: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+  },
+};
+
+export const ReadOnlyEmpty: Story = {
+  args: { readOnly: true, value: null },
+};
+
+export const LongLabel: Story = {
+  args: {
+    label:
+      "Instrument configuration as exported by the spectrometer software (FluoroScan)",
+    mandatory: true,
+  },
+};
+
+/** Emptying the input unsets the property. */
+export const Clearing: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.clear(canvas.getByRole("textbox"));
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/** The smallest width an XML field ("full") must support. */
+export const NarrowContainer: Story = {
+  args: {
+    mandatory: true,
+    error: "Required",
+    ...rawToFieldState(xmlCodec, xmlSpreadsheetData),
+  },
+  decorators: [
+    (Story) => (
+      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
+        <Story />
+      </Box>
+    ),
+  ],
+};
+
+/** The same width in view mode: long lines and the base64 word wrap. */
+export const NarrowContainerView: Story = {
+  ...NarrowContainer,
+  args: { ...NarrowContainer.args, mode: "view" },
+};

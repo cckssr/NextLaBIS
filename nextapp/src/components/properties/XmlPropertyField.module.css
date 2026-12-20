@@ -1,0 +1,55 @@
+/* XML source in view mode: wraps instead of scrolling sideways, so the
+   field never overflows its column. Token colors per color scheme. */
+.code {
+  --xml-muted: var(--mantine-color-gray-7);
+  --xml-tag: var(--mantine-color-blue-8);
+  --xml-attribute-name: var(--mantine-color-grape-8);
+  --xml-attribute-value: var(--mantine-color-teal-9);
+  --xml-entity: var(--mantine-color-orange-9);
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.6;
+}
+
+:global([data-mantine-color-scheme="dark"]) .code {
+  --xml-muted: var(--mantine-color-dark-1);
+  --xml-tag: var(--mantine-color-blue-3);
+  --xml-attribute-name: var(--mantine-color-grape-3);
+  --xml-attribute-value: var(--mantine-color-teal-3);
+  --xml-entity: var(--mantine-color-orange-3);
+}
+
+.input {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.punctuation,
+.processingInstruction,
+.doctype {
+  color: var(--xml-muted);
+}
+
+.comment {
+  color: var(--xml-muted);
+  font-style: italic;
+}
+
+.tagName {
+  color: var(--xml-tag);
+}
+
+.attributeName {
+  color: var(--xml-attribute-name);
+}
+
+.attributeValue {
+  color: var(--xml-attribute-value);
+}
+
+.entity,
+.cdata {
+  color: var(--xml-entity);
+}
