@@ -3,6 +3,7 @@ import {
   formatNumberForInput,
   parseNumberInput,
 } from "../../lib/properties/numberFormat";
+import { integerCodec, realCodec } from "../../lib/properties/numericCodecs";
 import { decimalSeparator } from "../../lib/properties/displayLocale";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { useDraftPropertyField } from "./useDraftPropertyField";
@@ -27,6 +28,8 @@ export function useNumericPropertyField(
   const { shellProps, inputProps } = useDraftPropertyField(props, {
     parse: (text) => parseNumberInput(text, parseOptions),
     format: formatNumberForInput,
+    toCopyText: (value) =>
+      String((options.integer ? integerCodec : realCodec).serialize(value)),
     display: formatNumberForDisplay,
     placeholder: (locale) =>
       options.placeholder.replace(

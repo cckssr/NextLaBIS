@@ -3,8 +3,15 @@ import { Box, SimpleGrid, TextInput } from "@mantine/core";
 import { expect, screen } from "storybook/test";
 
 import { mockPropertyTypes } from "../../lib/mocks/mockPropertyTypes";
+import {
+  clipboardWriteText,
+  stubClipboard,
+} from "../../lib/mocks/clipboardStub";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
-import { PropertyFieldShell, type PropertyFieldShellProps } from "./PropertyFieldShell";
+import {
+  PropertyFieldShell,
+  type PropertyFieldShellProps,
+} from "./PropertyFieldShell";
 import { propertyInputProps } from "./propertyFieldIds";
 
 const emission = mockPropertyTypes.EMISSION_WAVELENGTH_NM;
@@ -20,7 +27,11 @@ function ShellWithInput({ hint, ...args }: ShellStoryArgs) {
   return (
     <PropertyFieldShell {...args}>
       <TextInput
-        {...propertyInputProps(args.inputId, { hint, error: args.error, mandatory: args.mandatory })}
+        {...propertyInputProps(args.inputId, {
+          hint,
+          error: args.error,
+          mandatory: args.mandatory,
+        })}
         name={args.inputId}
         defaultValue={args.isEmpty ? "" : "595"}
         placeholder="e.g. 595"
@@ -61,7 +72,9 @@ type Story = StoryObj<typeof meta>;
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("group", { name: emission.label })).toBeVisible();
+    await expect(
+      canvas.getByRole("group", { name: emission.label }),
+    ).toBeVisible();
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
 };
@@ -94,7 +107,10 @@ export const EditFilled: Story = {};
 export const Mandatory: Story = {
   args: { mandatory: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -153,7 +169,9 @@ export const ReadOnlyEmpty: Story = {
 /** The description opens on hover, focus and touch of the info button. */
 export const DescriptionTooltip: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("button", { name: `About ${emission.label}` }));
+    await userEvent.hover(
+      canvas.getByRole("button", { name: `About ${emission.label}` }),
+    );
     await expect(await screen.findByRole("tooltip")).toHaveTextContent(
       emission.description ?? "",
     );
@@ -185,7 +203,10 @@ export const NarrowContainer: Story = {
   args: { mandatory: true, hint: "e.g. 1.5e-3" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow} style={{ outline: "1px dashed var(--mantine-color-gray-4)" }}>
+      <Box
+        w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}
+        style={{ outline: "1px dashed var(--mantine-color-gray-4)" }}
+      >
         <Story />
       </Box>
     ),
@@ -234,4 +255,50 @@ export const InGrid: Story = {
       })}
     </SimpleGrid>
   ),
+};
+
+/**
+ * View mode with `copyText`: a copy button right after the value copies the
+ * stored value, not the formatted one (decision 31). It shows on hover and
+ * keyboard focus, and always on touch devices.
+ */
+export const CopyInView: Story = {
+  args: { mode: "view", viewValue: "1\u202F588,5", copyText: "1588.5" },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Copy ${emission.label}` }),
+    );
+    await expect(clipboardWriteText).toHaveBeenCalledWith("1588.5");
+  },
+};
+
+/** An input has no copy button: users select its text themselves. */
+export const NoCopyInEdit: Story = {
+  args: { copyText: "1588.5" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: `Copy ${emission.label}` }),
+    ).toBeNull();
+  },
+};
+
+/** Read-only values can be copied like view values. */
+export const CopyReadOnly: Story = {
+  args: { readOnly: true, copyText: "595" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: `Copy ${emission.label}` }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** Nothing set: no copy button. */
+export const NoCopyWhenEmpty: Story = {
+  args: { mode: "view", isEmpty: true, copyText: "" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: `Copy ${emission.label}` }),
+    ).toBeNull();
+  },
 };

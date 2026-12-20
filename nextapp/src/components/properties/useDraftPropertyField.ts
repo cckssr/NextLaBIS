@@ -19,6 +19,11 @@ export interface DraftFieldConfig<TValue> {
   display(value: TValue, locale: string): ReactNode;
   /** Default placeholder, an example value (`e.g. …`). */
   placeholder(locale: string): string;
+  /**
+   * Text the shell's copy button copies in view mode: the stored value
+   * (decision 31). Omit it for fields with their own copy button.
+   */
+  toCopyText?(value: TValue): string;
 }
 
 /**
@@ -158,6 +163,9 @@ export function useDraftPropertyField<TValue>(
       invalidValue ??
       (value === null ? undefined : config.display(value, locale)),
     error,
+    copyText:
+      config.toCopyText &&
+      (invalidValue ?? (value === null ? undefined : config.toCopyText(value))),
   };
 
   const inputProps = {

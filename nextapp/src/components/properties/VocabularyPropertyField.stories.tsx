@@ -15,6 +15,10 @@ import {
   quantumDotValues,
 } from "../../lib/mocks/mockPropertyTypes";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
+import {
+  clipboardWriteText,
+  stubClipboard,
+} from "../../lib/mocks/clipboardStub";
 import { rawToFieldState } from "../../lib/properties/fieldState";
 import {
   vocabularyCodec,
@@ -389,5 +393,17 @@ export const StoredCodeNormalized: Story = {
   args: {
     mode: "view",
     ...rawToFieldState(vocabularyCodec, " cdse "),
+  },
+};
+
+/** Copy in view mode copies the stored term code, not the label (decision 31). */
+export const CopyStoredValue: Story = {
+  args: { mode: "view" },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
+    );
+    await expect(clipboardWriteText).toHaveBeenCalledWith(args.value);
   },
 };

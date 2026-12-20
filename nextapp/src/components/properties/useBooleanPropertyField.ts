@@ -95,6 +95,7 @@ export function useBooleanPropertyField(props: PropertyFieldProps<boolean>) {
       invalidValue ??
       (value === null ? undefined : formatBooleanForDisplay(value)),
     error,
+    copyText: invalidValue ?? (value === null ? undefined : String(value)),
   };
 
   return {

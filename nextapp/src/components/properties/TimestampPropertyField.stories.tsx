@@ -5,6 +5,10 @@ import { expect, fn, within } from "storybook/test";
 
 import { TIMESTAMP_ERRORS } from "../../lib/properties/dateTime";
 import { runTimestampCases } from "../../lib/mocks/dateTimeCases";
+import {
+  clipboardWriteText,
+  stubClipboard,
+} from "../../lib/mocks/clipboardStub";
 import { timestampCodec } from "../../lib/properties/dateTimeCodecs";
 import {
   dateTimeEdgeCaseValues,
@@ -339,5 +343,19 @@ export const ParsingMatrix: Story = {
   args: { mode: "view" },
   play: async () => {
     await expect(runTimestampCases()).toEqual([]);
+  },
+};
+
+/** Copy in view mode copies the timestamp as openBIS stores it (decision 31). */
+export const CopyStoredValue: Story = {
+  args: { mode: "view" },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
+    );
+    await expect(clipboardWriteText).toHaveBeenCalledWith(
+      timestampCodec.serialize(args.value ?? null),
+    );
   },
 };

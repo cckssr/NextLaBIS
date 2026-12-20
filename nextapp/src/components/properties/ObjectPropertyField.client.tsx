@@ -185,6 +185,7 @@ export function ObjectPropertyField({
           (value ?? undefined)
         ))
       }
+      copyText={invalidValue ?? value ?? undefined}
       error={shownError}
     >
       <Select

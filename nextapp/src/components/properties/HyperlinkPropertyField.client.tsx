@@ -35,6 +35,7 @@ export function HyperlinkPropertyField(props: HyperlinkPropertyFieldProps) {
     format: (value) => value,
     display: (value) => <HyperlinkView url={value} />,
     placeholder: () => "e.g. https://example.org/protocol",
+    toCopyText: (value) => value,
   });
   return (
     <PropertyFieldShell {...shellProps}>
