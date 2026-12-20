@@ -127,7 +127,8 @@ Strict mode is on (`strict: true`, `noUnusedLocals`, `noUnusedParameters`). Fix 
 - All PRs target `develop`, not `main`
 - Feature branches: `feature/<domain>-<short-name>`
 - `main` receives only stable releases (end of a phase)
-- Commits on `develop` are squash-merged from PRs
+- PRs into `develop` are squash-merged by default. The squash commit takes the PR title and the PR description, so keep the description short (Summary, Changes, `Closes`/`Refs`); the DoD checks are enforced by CI, not listed in the PR
+- Use a merge commit instead when the separate commits matter (e.g. a move-only commit next to follow-up fixes) or for stacked PRs, where squashing breaks the PRs built on top
 
 <!-- BEGIN:storybook-skills -->
 <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
