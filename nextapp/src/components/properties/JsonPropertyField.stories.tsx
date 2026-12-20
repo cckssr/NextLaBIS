@@ -25,6 +25,21 @@ import {
 const settings = mockPropertyTypes.MEASUREMENT_SETTINGS;
 const storedValue = quantumDotValues.MEASUREMENT_SETTINGS as string;
 
+/** Stands in for the clipboard, which headless test browsers deny. */
+const writeText = fn<(text: string) => Promise<void>>(async () => {});
+function stubClipboard() {
+  writeText.mockClear();
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  return () => {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else delete (navigator as { clipboard?: Clipboard }).clipboard;
+  };
+}
+
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: JsonPropertyFieldProps) {
   const [value, setValue] = useState(args.value);
@@ -96,6 +111,36 @@ export const ViewLongDocument: Story = {
     await expect(
       canvas.getByRole("button", { name: "Show less" }),
     ).toBeVisible();
+  },
+};
+
+/** "Copy JSON" copies the whole document as shown, also when collapsed. */
+export const CopyInView: Story = {
+  args: { mode: "view", ...rawToFieldState(jsonCodec, jsonLongValue) },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
+    await expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = writeText.mock.calls[0][0];
+    await expect(JSON.parse(copied)).toEqual(JSON.parse(jsonLongValue));
+    await expect(copied).toContain('\n  "instrument": {');
+    await expect(
+      await canvas.findByRole("button", { name: "Copied" }),
+    ).toBeVisible();
+  },
+};
+
+/** In edit mode "Copy JSON" copies the current text, also if invalid. */
+export const CopyInEdit: Story = {
+  args: { value: null },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    const copy = canvas.getByRole("button", { name: "Copy JSON" });
+    await expect(copy).toBeDisabled();
+    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.paste('{"a": ');
+    await userEvent.click(copy);
+    await expect(writeText).toHaveBeenLastCalledWith('{"a": ');
   },
 };
 

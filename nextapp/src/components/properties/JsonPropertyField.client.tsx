@@ -1,6 +1,14 @@
 "use client";
 
-import { ActionIcon, Code, JsonInput, Spoiler, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Box,
+  Code,
+  Group,
+  JsonInput,
+  Spoiler,
+  Tooltip,
+} from "@mantine/core";
 import { IconIndentIncrease } from "@tabler/icons-react";
 import { useMemo } from "react";
 
@@ -9,6 +17,7 @@ import {
   formatJson,
   parseJsonInput,
 } from "../../lib/properties/jsonCodecs";
+import { PropertyCopyButton } from "./PropertyCopyButton.client";
 import { PropertyFieldShell } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { useDraftPropertyField } from "./useDraftPropertyField";
@@ -20,6 +29,9 @@ const MIN_ROWS = 4;
 
 /** Height after which a long document collapses in view mode (~18 lines). */
 const COLLAPSED_HEIGHT = 320;
+
+/** Room for the copy and format buttons in the input's top-right corner. */
+const RIGHT_SECTION_WIDTH = 64;
 
 /** Accepts any text: JSON validity is checked by `parseJsonInput`. */
 const keepText = (text: string) => text;
@@ -38,7 +50,9 @@ const keepText = (text: string) => text;
  * duplicate keys.
  *
  * View mode shows the document formatted (display only, the stored text is
- * unchanged) and collapses long documents behind "Show more". An invalid
+ * unchanged) and collapses long documents behind "Show more". Both modes
+ * have a "Copy JSON" button in the top-right corner that copies the whole
+ * document (view: as shown; edit: the current text). An invalid
  * stored value is shown as stored, with its error.
  *
  * Parse with `jsonCodec`.
@@ -92,7 +106,13 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
         deserialize={keepText}
         autosize
         minRows={MIN_ROWS}
-        rightSection={formatButton}
+        rightSection={
+          <Group gap={2} wrap="nowrap">
+            <PropertyCopyButton value={draft} label="Copy JSON" />
+            {formatButton}
+          </Group>
+        }
+        rightSectionWidth={RIGHT_SECTION_WIDTH}
         rightSectionPointerEvents="all"
         rightSectionProps={{
           style: { alignItems: "flex-start", paddingTop: 6 },
@@ -102,17 +122,31 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
   );
 }
 
-/** The document formatted, collapsing behind "Show more" when long. */
+/**
+ * The document formatted, collapsing behind "Show more" when long, with a
+ * button in the top-right corner that copies all of it (also when
+ * collapsed).
+ */
 function JsonView({ text }: { text: string }) {
+  const formatted = formatJson(text);
   return (
-    <Spoiler
-      maxHeight={COLLAPSED_HEIGHT}
-      showLabel="Show more"
-      hideLabel="Show less"
-    >
-      <Code block style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-        {formatJson(text)}
-      </Code>
-    </Spoiler>
+    <Box pos="relative">
+      <Spoiler
+        maxHeight={COLLAPSED_HEIGHT}
+        showLabel="Show more"
+        hideLabel="Show less"
+      >
+        <Code
+          block
+          pr={40}
+          style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+        >
+          {formatted}
+        </Code>
+      </Spoiler>
+      <Box pos="absolute" top={6} right={6}>
+        <PropertyCopyButton value={formatted} label="Copy JSON" />
+      </Box>
+    </Box>
   );
 }
