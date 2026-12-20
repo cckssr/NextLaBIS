@@ -52,7 +52,7 @@ const keepText = (text: string) => text;
  * View mode shows the document formatted (display only, the stored text is
  * unchanged) and collapses long documents behind "Show more". Both modes
  * have a "Copy JSON" button in the top-right corner that copies the whole
- * document (view: as shown; edit: the current text). An invalid
+ * document (view: the stored text; edit: the current text). An invalid
  * stored value is shown as stored, with its error.
  *
  * Parse with `jsonCodec`.
@@ -124,8 +124,8 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
 
 /**
  * The document formatted, collapsing behind "Show more" when long, with a
- * button in the top-right corner that copies all of it (also when
- * collapsed).
+ * button in the top-right corner that copies the stored text, not the
+ * formatted one (also when collapsed).
  */
 function JsonView({ text }: { text: string }) {
   const formatted = formatJson(text);
@@ -145,7 +145,7 @@ function JsonView({ text }: { text: string }) {
         </Code>
       </Spoiler>
       <Box pos="absolute" top={6} right={6}>
-        <PropertyCopyButton value={formatted} label="Copy JSON" />
+        <PropertyCopyButton value={text} label="Copy JSON" />
       </Box>
     </Box>
   );
