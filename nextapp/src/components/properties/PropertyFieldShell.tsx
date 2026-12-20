@@ -11,6 +11,8 @@ import {
 import { IconInfoCircle, IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
+import { PropertyCopyButton } from "./PropertyCopyButton.client";
+import classes from "./PropertyFieldShell.module.css";
 import type { PropertyFieldMode } from "./PropertyFieldProps";
 import { propertyFieldIds } from "./propertyFieldIds";
 
@@ -48,6 +50,12 @@ export interface PropertyFieldShellProps {
    */
   error?: ReactNode;
   /**
+   * Text the copy button puts on the clipboard in view and read-only mode:
+   * the stored value, not the formatted one (decision 31). Omit it, or pass
+   * an empty string, for no button.
+   */
+  copyText?: string;
+  /**
    * The input, rendered in edit mode unless `readOnly`. Spread
    * `propertyInputProps(inputId, …)` onto it; it renders hint and error.
    */
@@ -75,6 +83,7 @@ export function PropertyFieldShell({
   viewValue,
   multiline = false,
   error,
+  copyText,
   children,
 }: PropertyFieldShellProps) {
   const ids = propertyFieldIds(inputId);
@@ -84,6 +93,7 @@ export function PropertyFieldShell({
     <Stack
       gap={4}
       miw={0}
+      className={classes.root}
       data-mode={mode}
       data-readonly={readOnly || undefined}
       role={isEditing ? undefined : "group"}
@@ -151,6 +161,22 @@ export function PropertyFieldShell({
             >
               {viewValue}
             </Text>
+          )}
+          {!isEmpty && copyText && (
+            // Next to the first line, also for values that wrap (OBJECT).
+            // Read-only single-line values stay centered in the input height.
+            <Box
+              className={classes.copy}
+              lh={0}
+              h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
+              style={
+                multiline || mode === "view"
+                  ? { alignSelf: "flex-start" }
+                  : undefined
+              }
+            >
+              <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
+            </Box>
           )}
           {mode === "edit" && readOnly && (
             <>

@@ -144,6 +144,7 @@ export function VocabularyPropertyField({
       readOnly={readOnly}
       isEmpty={value === null && invalidValue === undefined}
       viewValue={viewValue}
+      copyText={invalidValue === undefined ? term?.code : undefined}
       error={shownError}
     >
       <Select

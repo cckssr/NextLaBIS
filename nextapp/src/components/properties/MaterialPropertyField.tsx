@@ -1,7 +1,10 @@
 import { Text } from "@mantine/core";
 import { useId } from "react";
 
-import type { MaterialReference } from "../../lib/properties/materialCodecs";
+import {
+  formatMaterialReference,
+  type MaterialReference,
+} from "../../lib/properties/materialCodecs";
 import { PropertyFieldShell } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 
@@ -53,6 +56,11 @@ export function MaterialPropertyField({
             </Text>
           </>
         ))
+      }
+      copyText={
+        invalidValue === undefined && value
+          ? formatMaterialReference(value)
+          : undefined
       }
       error={error}
     />

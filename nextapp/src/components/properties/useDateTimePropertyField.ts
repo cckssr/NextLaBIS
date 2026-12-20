@@ -8,7 +8,11 @@ import {
   timestampOffset,
   withDatePart,
 } from "../../lib/properties/dateTime";
-import type { PropertyParseResult } from "../../lib/properties/model";
+import { dateCodec, timestampCodec } from "../../lib/properties/dateTimeCodecs";
+import type {
+  PropertyCodec,
+  PropertyParseResult,
+} from "../../lib/properties/model";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { useDraftPropertyField } from "./useDraftPropertyField";
 
@@ -20,6 +24,8 @@ interface KindConfig {
   /** View-mode text in the display locale. */
   display(value: string, locale: string): string;
   placeholder: string;
+  /** Codec of the data type; copy copies its stored form (decision 31). */
+  codec: PropertyCodec<string>;
   /** Date part of a value, for the calendar. */
   datePart(value: string | null): string | null;
   /** The value after a calendar pick. */
@@ -32,6 +38,7 @@ const KINDS: Record<DateTimeKind, KindConfig> = {
     format: (value) => value,
     display: formatDateForDisplay,
     placeholder: "e.g. 2026-02-12",
+    codec: dateCodec,
     datePart: (value) => value,
     pick: (_value, date) => date,
   },
@@ -41,6 +48,7 @@ const KINDS: Record<DateTimeKind, KindConfig> = {
     format: formatTimestamp,
     display: formatTimestampForDisplay,
     placeholder: "e.g. 2026-09-30 14:30",
+    codec: timestampCodec,
     datePart: timestampDatePart,
     pick: withDatePart,
   },
@@ -67,6 +75,7 @@ export function useDateTimePropertyField(
       format: config.format,
       display: config.display,
       placeholder: () => config.placeholder,
+      toCopyText: (value) => String(config.codec.serialize(value)),
     });
 
   return {

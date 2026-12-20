@@ -111,6 +111,7 @@ export function useTextPropertyField(
     isEmpty: value === null && invalidValue === undefined,
     viewValue: invalidValue ?? value ?? undefined,
     error,
+    copyText: invalidValue === undefined ? (value ?? undefined) : undefined,
   };
 
   const inputProps = {

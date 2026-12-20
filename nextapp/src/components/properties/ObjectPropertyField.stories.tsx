@@ -13,6 +13,10 @@ import {
   objectReferenceValues,
   objectReferenceWrongTypeValues,
 } from "../../lib/mocks/mockObjectReferences";
+import {
+  clipboardWriteText,
+  stubClipboard,
+} from "../../lib/mocks/clipboardStub";
 import { mockPropertyTypes } from "../../lib/mocks/mockPropertyTypes";
 import { rawToFieldState } from "../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
@@ -109,6 +113,23 @@ export const ViewByIdentifier: Story = {
     await expect(
       canvas.getByRole("link", { name: "PRECURSOR_017" }),
     ).toBeVisible();
+  },
+};
+
+/**
+ * Copy in view mode copies the permId, also when the stored reference is an
+ * identifier (decision 31).
+ */
+export const CopyPermId: Story = {
+  args: ViewByIdentifier.args,
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
+    );
+    await expect(clipboardWriteText).toHaveBeenCalledWith(
+      "20260110101500017-7017",
+    );
   },
 };
 
@@ -244,6 +265,8 @@ export const UnresolvedInView: Story = {
     await expect(canvas.getByText("20250101000000099-9999")).toBeVisible();
     await expect(canvas.getByText(/Object not found/)).toBeVisible();
     await expect(canvas.queryByRole("link")).toBeNull();
+    // A value shown with an error is not offered for copying (decision 31).
+    await expect(canvas.queryByRole("button", { name: /^Copy/ })).toBeNull();
   },
 };
 

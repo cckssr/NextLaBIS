@@ -185,6 +185,8 @@ export function ObjectPropertyField({
           (value ?? undefined)
         ))
       }
+      // Always the permId, also for older data stored by identifier.
+      copyText={valid ? resolved.permId : undefined}
       error={shownError}
     >
       <Select

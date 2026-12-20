@@ -10,6 +10,10 @@ import {
   propertyInvalidValues,
   quantumDotValues,
 } from "../../lib/mocks/mockPropertyTypes";
+import {
+  clipboardWriteText,
+  stubClipboard,
+} from "../../lib/mocks/clipboardStub";
 import { rawToFieldState } from "../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../lib/properties/model";
 import {
@@ -18,7 +22,10 @@ import {
   parseNumberInput,
 } from "../../lib/properties/numberFormat";
 import { realCodec } from "../../lib/properties/numericCodecs";
-import { RealPropertyField, type RealPropertyFieldProps } from "./RealPropertyField.client";
+import {
+  RealPropertyField,
+  type RealPropertyFieldProps,
+} from "./RealPropertyField.client";
 
 const wavelength = mockPropertyTypes.EMISSION_WAVELENGTH_NM;
 const quantumYield = mockPropertyTypes.PHOTOLUMINESCENCE_QY;
@@ -114,7 +121,11 @@ export const ViewLarge: Story = {
 export const ViewGrouped: Story = {
   args: { mode: "view", value: 1588000.5 },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("1\u202F588\u202F000.5", { normalizer: (text) => text.trim() })).toBeVisible();
+    await expect(
+      canvas.getByText("1\u202F588\u202F000.5", {
+        normalizer: (text) => text.trim(),
+      }),
+    ).toBeVisible();
   },
 };
 
@@ -314,7 +325,10 @@ export const NativeRawValue: Story = {
   args: {
     ...mobilityArgs,
     mode: "view",
-    ...rawToFieldState(realCodec, propertyEdgeCaseValuesNative.CARRIER_MOBILITY),
+    ...rawToFieldState(
+      realCodec,
+      propertyEdgeCaseValuesNative.CARRIER_MOBILITY,
+    ),
   },
 };
 
@@ -341,7 +355,10 @@ function describeParse(input: string) {
   const result = parseNumberInput(input);
   if (!result.ok) return { parsed: result.error, view: "" };
   if (result.value === null) return { parsed: "unset", view: "" };
-  return { parsed: String(result.value), view: formatNumberForDisplay(result.value) };
+  return {
+    parsed: String(result.value),
+    view: formatNumberForDisplay(result.value),
+  };
 }
 
 /**
@@ -387,5 +404,21 @@ export const InputFormats: Story = {
     for (const [index, [, expected]] of inputFormats.entries()) {
       await expect(rows[index].children[1]).toHaveTextContent(expected);
     }
+  },
+};
+
+/**
+ * Copy in view mode copies the stored number, not the German display text,
+ * so it pastes into any tool (decision 31).
+ */
+export const CopyStoredValue: Story = {
+  args: { mode: "view", value: 1588000.5 },
+  globals: { locale: "de-DE" },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
+    );
+    await expect(clipboardWriteText).toHaveBeenCalledWith("1588000.5");
   },
 };
