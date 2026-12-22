@@ -23,6 +23,18 @@ npx storybook tools test run --changed  # affected stories, with accessibility r
 
 The first test run needs `npx playwright install chromium-headless-shell`. If that is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome.
 
+## How it relates to this documentation
+
+Storybook and this site are two separate builds that are published together:
+
+| | Storybook | This site |
+| --- | --- | --- |
+| Source | Stories and `.mdx` pages in `nextapp/src/` | Markdown in `docs/` |
+| Built by | `npm run build-storybook` in `nextapp/` | `npm run build` in `docs-site/` |
+| Published at | `/NextLaBIS/storybook/` | `/NextLaBIS/` |
+
+On every push to `develop`, `.github/workflows/docs.yml` builds this site, builds Storybook into its `storybook/` folder and publishes both. In a PR, CI builds and tests Storybook but publishes nothing. The search of this site does not find Storybook content, and `npm run dev` in `docs-site/` does not include Storybook: its link leads to the published version.
+
 ## Conventions
 
 - One file `<Name>.stories.tsx` next to each component. `npm run check-stories` enforces it.

@@ -16,7 +16,7 @@ Code: `nextapp/src/components/shared/`
 | `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |
 | `TagPill`       | One tag                                                                                         |
 
-Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shared*.
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shared*, except `SortableTable`, which is under *Components*.
 
 ## When a component belongs here
 

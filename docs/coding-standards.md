@@ -38,7 +38,7 @@ Checked by `npm run check-naming` (**CI**).
 ## Styling
 
 - Use Mantine components and theme tokens; no other UI or CSS framework ([decision 3](decisions/0003-use-mantine-as-the-only-ui-library.md)).
-- If Mantine is not enough, use a CSS module next to the component. Global CSS is for resets only.
+- If Mantine is not enough, use a CSS module next to the component. Do not add global CSS. See [Styling and theme](architecture/styling-and-theme.md).
 - Design for small screens first and check the common breakpoints.
 
 ## Accessibility

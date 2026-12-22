@@ -15,12 +15,13 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 - **Mantine 9** – Component library with accessible defaults, theming support, and rapid prototyping capabilities.
 - **@tabler/icons-react** – Icon set used across layout and masterdata components.
-- **CSS Modules & Global CSS** – Scoped styles for components and shared global tokens defined in `nextapp/src/app/styles/globals.css`.
+- **CSS Modules** – Scoped styles for components where Mantine is not enough, see [Styling and theme](architecture/styling-and-theme.md).
+- **@mantine/notifications** – Installed for user feedback, not used yet.
 
-## State & Data (Planned)
+## State & Data
 
-- **React Query or TanStack Query (planned)** – For server state synchronisation once openBIS APIs are integrated.
-- **Zustand or Context modules (planned)** – For lightweight client state such as form drafts and UI preferences.
+- **@mantine/form** – Holds the state of entity forms ([#221](https://github.com/cckssr/NextLaBIS/issues/221), in progress).
+- **Not decided yet** – A library for server state in the browser (e.g. TanStack Query) or for global client state (e.g. Zustand). Pages load data on the server, so neither is needed so far. Choosing one needs a [decision record](decisions/index.md).
 
 ## Tooling
 
@@ -37,7 +38,7 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 ## Infrastructure (Roadmap)
 
-- **Vercel or Static Hosting** – For previews and production deployments.
+- **Hosting of the app** – Not decided. It needs a Node.js server, because pages render on the server; static hosting is not an option.
 - **GitHub Actions** – CI on Node 26 LTS (naming, stories, lint, typecheck, build, story tests), the documentation, and a weekly milestone progress report.
 - **Astro Starlight + GitHub Pages** – Builds and publishes this documentation together with Storybook.
 

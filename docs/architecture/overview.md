@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-NextLaBIS is a Next.js app that offers an alternative to the openBIS web interfaces: first for daily lab work, later also for administration. It keeps no data of its own: openBIS stays the only source of truth, and the official openBIS UI must keep working on the same server ([decision 7](../decisions/0007-run-alongside-the-openbis-ui.md)).
+NextLaBIS is a Next.js app that offers an alternative to the openBIS web interfaces: first for daily lab work, later also for administration ([decision 11](../decisions/0011-aim-for-a-complete-openbis-frontend.md)). It keeps no data of its own: openBIS stays the only source of truth, and the official openBIS UI must keep working on the same server ([decision 7](../decisions/0007-run-alongside-the-openbis-ui.md)).
 
 ## Layers
 

@@ -32,7 +32,7 @@ const withMantine: Decorator = (Story, context) => {
 
 /**
  * Display locale of property values, from the toolbar global. The app
- * resolves it from `Accept-Language`; stories pin it with `globals.locale`.
+ * follows the browser language; stories pin it with `globals.locale`.
  */
 const withDisplayLocale: Decorator = (Story, context) =>
   createElement(DisplayLocaleProvider, {

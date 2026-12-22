@@ -9,7 +9,7 @@ All application code is in `nextapp/src/`.
 
 | Folder                                | Purpose                                         | Page                                      |
 | ------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
-| `nextapp/src/app/`                    | Routes, layouts, global styles, theme           | [Routes](routes.md)                       |
+| `nextapp/src/app/`                    | Routes, layouts, theme                          | [Routes](routes.md)                       |
 | `nextapp/src/components/shell/`       | App frame: header, side navigation, breadcrumbs | [App shell](shell.md)                     |
 | `nextapp/src/components/dashboard/`   | Cards of the dashboard                          | [Entity views](entity-views.md)           |
 | `nextapp/src/components/spaces/`      | Parts of the space page                         | [Entity views](entity-views.md)           |

@@ -12,6 +12,8 @@ Code: `nextapp/src/components/dashboard/`, `nextapp/src/components/spaces/`
 
 Each view has its own folder, named after the view. Its components are Server Components unless they need interaction.
 
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Dashboard* and *Spaces*.
+
 ## Dashboard
 
 | Component                | Role                                                                   |
