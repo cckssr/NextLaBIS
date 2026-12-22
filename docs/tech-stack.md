@@ -32,6 +32,7 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 - **Storybook 11** – Component workbench and living documentation; every component has stories (enforced by `check-stories`).
 - **Vitest 5 browser mode + Playwright** – Renders every story in headless Chromium (`npm run test-storybook`).
+- **Vitest 5 (Node)** – Unit tests of pure functions in `src/lib/`, next to the code as `<name>.test.ts` (`npm run test-unit`).
 - **React Testing Library** – Planned for logic-heavy components that stories do not cover.
 
 ## Infrastructure (Roadmap)

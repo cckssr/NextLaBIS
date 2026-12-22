@@ -36,11 +36,11 @@ export interface DraftFieldConfig<TValue> {
  * goes to `onChange` (`null` for an empty input); an invalid text does not,
  * and `onValidationChange` reports the error instead. The error shows from
  * the first blur on, then updates while typing ("reward early, punish
- * late"). On blur a valid draft is committed and rewritten in canonical
- * form, so a corrected stored value (`invalidValue`) is saved even if the
- * user only left the field. A `value` changed from outside (e.g. a form
- * reset) replaces the draft; a display locale switch after hydration
- * rewrites an untouched draft.
+ * late"). On blur an edited draft that is valid is rewritten in canonical
+ * form. Leaving the field without an edit does nothing: an invalid stored
+ * value (`invalidValue`) stays as stored, even if its text would parse here.
+ * A `value` changed from outside (e.g. a form reset) replaces the draft; a
+ * display locale switch after hydration rewrites an untouched draft.
  */
 export function useDraftPropertyField<TValue>(
   props: PropertyFieldProps<TValue>,
@@ -79,6 +79,12 @@ export function useDraftPropertyField<TValue>(
   const [syncedLocale, setSyncedLocale] = useState(locale);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  // The user changed the text since the last blur.
+  const [edited, setEdited] = useState(false);
+  // The invalid stored value is still in place.
+  const [storedInvalid, setStoredInvalid] = useState(
+    invalidValue !== undefined,
+  );
 
   // Outside change: adjust state while rendering (no effect needed).
   if (value !== syncedValue) {
@@ -86,6 +92,7 @@ export function useDraftPropertyField<TValue>(
     if (value !== null) setLastValue(value);
     setDraft(toText(value, locale));
     setFieldError(null);
+    setEdited(false);
   }
 
   // Locale switch after hydration (server renders en-US): rewrite an
@@ -104,7 +111,10 @@ export function useDraftPropertyField<TValue>(
   }
 
   function commit(next: TValue | null) {
-    if (next === syncedValue) return;
+    // Clearing an invalid stored value is a change, although `value` was
+    // already `null`.
+    if (next === syncedValue && !storedInvalid) return;
+    setStoredInvalid(false);
     setSyncedValue(next);
     if (next !== null) setLastValue(next);
     onChange?.(next);
@@ -113,6 +123,7 @@ export function useDraftPropertyField<TValue>(
   /** Applies text the user typed or inserted, like a change event. */
   function setText(text: string) {
     setDraft(text);
+    setEdited(true);
     const result = config.parse(text, lastValue);
     if (!result.ok) {
       reportError(result.error);
@@ -130,14 +141,11 @@ export function useDraftPropertyField<TValue>(
 
   function handleBlur() {
     setTouched(true);
-    const result = config.parse(draft, lastValue);
-    if (result.ok) {
-      reportError(null);
-      // Also commits a corrected stored value nobody typed into.
-      commit(result.value);
-      setDraft(toText(result.value, locale));
-    } else {
-      reportError(result.error);
+    if (edited) {
+      setEdited(false);
+      // Value and error were already reported while typing.
+      const result = config.parse(draft, lastValue);
+      if (result.ok) setDraft(toText(result.value, locale));
     }
     onBlur?.();
   }

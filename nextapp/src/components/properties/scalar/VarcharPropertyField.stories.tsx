@@ -222,6 +222,15 @@ export const EditInvalidStored: Story = {
   },
 };
 
+/** Emptying the input unsets an invalid stored value. */
+export const ClearInvalidStored: Story = {
+  args: rawToFieldState(varcharCodec, propertyInvalidValues.SAMPLE_NAME),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.clear(canvas.getByRole("textbox"));
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
 /** A property openBIS manages itself (`managedInternally`). */
 export const ReadOnly: Story = {
   args: {

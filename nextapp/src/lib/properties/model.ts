@@ -95,9 +95,33 @@ export interface PropertyTypeDefinition {
   metaData?: Record<string, string>;
   /** XML schema, for `XML`. */
   schema?: string;
-  /** Value is set by openBIS (e.g. dynamic or managed property). */
+  /**
+   * The property type belongs to the openBIS internal namespace: only the
+   * system user may change its definition. Says nothing about the value,
+   * which users edit like any other (see `PropertyAssignment.plugin` for
+   * values computed by the server).
+   */
   managedInternally?: boolean;
 }
+
+/**
+ * Server-side script on a property assignment (`PluginType` in the API;
+ * `ENTITY_VALIDATION` is left out, it belongs to entity types).
+ *
+ * - `DYNAMIC_PROPERTY`: openBIS computes the value; users cannot edit it.
+ * - `MANAGED_PROPERTY`: edited only through a form the script defines;
+ *   deprecated in openBIS.
+ */
+export interface PropertyPlugin {
+  name: string;
+  type: "DYNAMIC_PROPERTY" | "MANAGED_PROPERTY";
+}
+
+/**
+ * How `PropertyAssignment.pattern` is read, as documented for openBIS 7. The
+ * API types it as a plain string.
+ */
+export type PropertyPatternType = "NONE" | "PATTERN" | "RANGES" | "VALUES";
 
 /**
  * A property type assigned to an entity type (object, collection or dataset
@@ -116,13 +140,14 @@ export interface PropertyAssignment {
   showRawValueInForms?: boolean;
   /**
    * openBIS-side validation of the value (`pattern` + `patternType` on the
-   * assignment). The API types both as plain strings; the allowed pattern
-   * types are to be confirmed against a server in Phase 2.
+   * assignment). Enforced by the server.
    */
   pattern?: string;
-  patternType?: string;
+  patternType?: PropertyPatternType;
   /** The value must be unique among entities of this type. */
   unique?: boolean;
+  /** Script that computes or manages the value, if any. */
+  plugin?: PropertyPlugin;
 }
 
 /** A single raw value as the JSON-RPC API transports it. */
