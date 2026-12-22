@@ -5,7 +5,7 @@ description: Every feature the openBIS web UI should support, linked to its epic
 
 This is the list of every feature the new openBIS web UI should support, derived from analysis of the current Admin UI, ELN-LIMS UI, Java V3 API, Data Store Server, Screening module, core plugins, and Python API (PyBIS).
 
-Each section is an epic, and each feature links to its issue, which shows the current status. Planning happens in the issues; this page only gives the overview. Items marked "no issue yet" are not planned in detail, crossed-out items are not going to be built.
+Each section is an epic, and each feature links to its issue, which shows the current status. Planning happens in the issues; this page only gives the overview. Crossed-out items are not going to be built.
 
 ---
 
@@ -20,13 +20,13 @@ Epic: [#53](https://github.com/cckssr/NextLaBIS/issues/53)
 - Session keep-alive / auto-refresh ([#59](https://github.com/cckssr/NextLaBIS/issues/59))
 - Session expiry handling and re-login prompt ([#60](https://github.com/cckssr/NextLaBIS/issues/60))
 - Display current session information (user, roles, login time) ([#61](https://github.com/cckssr/NextLaBIS/issues/61))
-- Personal Access Token (PAT) management (no issue yet)
+- Personal Access Token (PAT) management ([#629](https://github.com/cckssr/NextLaBIS/issues/629))
   - Create PATs with name, validity period, session expiry
   - List all PATs (admin)
   - Edit PAT settings (admin)
   - Revoke/delete PATs
   - View PAT last access information (admin)
-- Active sessions overview (admin) (no issue yet)
+- Active sessions overview (admin) ([#630](https://github.com/cckssr/NextLaBIS/issues/630))
 
 ---
 
@@ -36,7 +36,7 @@ Epic: [#62](https://github.com/cckssr/NextLaBIS/issues/62)
 
 ### 2.1 Main Navigation Structure
 
-- Tab-based or sidebar navigation with major sections (no issue yet):
+- Tab-based or sidebar navigation with major sections ([#631](https://github.com/cckssr/NextLaBIS/issues/631)):
   - Lab Notebook (ELN)
   - Inventory / LIMS
   - Database browser (admin)
@@ -146,7 +146,7 @@ Epic: [#63](https://github.com/cckssr/NextLaBIS/issues/63)
 - Edit dataset properties ([#155](https://github.com/cckssr/NextLaBIS/issues/155))
 - Delete dataset (trackable, goes to trash) ([#156](https://github.com/cckssr/NextLaBIS/issues/156))
 - View dataset details (properties, files, metadata) ([#157](https://github.com/cckssr/NextLaBIS/issues/157))
-- Dataset kinds (no issue yet):
+- Dataset kinds ([#632](https://github.com/cckssr/NextLaBIS/issues/632)):
   - Physical datasets (files stored in DSS)
   - Link datasets (external references)
   - Container datasets (grouping)
@@ -305,11 +305,11 @@ Epic: [#66](https://github.com/cckssr/NextLaBIS/issues/66)
 
 ### 6.3 Dataset Types
 
-- List all dataset types (no issue yet)
-- Create dataset type (no issue yet)
-- Edit dataset type (no issue yet)
-- Delete dataset type (no issue yet)
-- Manage assigned properties (no issue yet)
+- List all dataset types ([#633](https://github.com/cckssr/NextLaBIS/issues/633))
+- Create dataset type ([#634](https://github.com/cckssr/NextLaBIS/issues/634))
+- Edit dataset type ([#635](https://github.com/cckssr/NextLaBIS/issues/635))
+- Delete dataset type ([#636](https://github.com/cckssr/NextLaBIS/issues/636))
+- Manage assigned properties ([#637](https://github.com/cckssr/NextLaBIS/issues/637))
 
 ~~### 6.4 Material Types~~
 
@@ -333,7 +333,7 @@ Epic: [#66](https://github.com/cckssr/NextLaBIS/issues/66)
 - Create vocabulary (code, description) ([#248](https://github.com/cckssr/NextLaBIS/issues/248))
 - Edit vocabulary ([#249](https://github.com/cckssr/NextLaBIS/issues/249))
 - Delete vocabulary ([#250](https://github.com/cckssr/NextLaBIS/issues/250))
-- Manage vocabulary terms (no issue yet):
+- Manage vocabulary terms ([#638](https://github.com/cckssr/NextLaBIS/issues/638)):
   - Add term (code, label, description)
   - Edit term
   - Delete term
@@ -437,30 +437,30 @@ Epic: [#68](https://github.com/cckssr/NextLaBIS/issues/68)
 Epic: [#69](https://github.com/cckssr/NextLaBIS/issues/69)
 
 - Display entities in sortable data grids ([#296](https://github.com/cckssr/NextLaBIS/issues/296))
-- Column management (no issue yet):
+- Column management ([#639](https://github.com/cckssr/NextLaBIS/issues/639)):
   - Show/hide columns
   - Reorder columns
   - Resize columns
   - Save column preferences per user
-- Filtering (no issue yet):
+- Filtering ([#640](https://github.com/cckssr/NextLaBIS/issues/640)):
   - Filter by column values
   - Multi-criteria filtering
   - Global filter across all visible columns
   - Save filter preferences
-- Sorting (no issue yet):
+- Sorting ([#641](https://github.com/cckssr/NextLaBIS/issues/641)):
   - Sort by any column
   - Multi-column sorting
   - Ascending/descending toggle
-- Selection (no issue yet):
+- Selection ([#642](https://github.com/cckssr/NextLaBIS/issues/642)):
   - Single row selection
   - Multi-row selection (checkboxes)
   - Select all
   - Bulk operations on selected rows
-- Pagination (no issue yet):
+- Pagination ([#643](https://github.com/cckssr/NextLaBIS/issues/643)):
   - Configurable page size
   - Page navigation
   - Total count display
-- Export grid data (no issue yet):
+- Export grid data ([#644](https://github.com/cckssr/NextLaBIS/issues/644)):
   - Export to CSV
   - Export to TSV
   - Export filtered/sorted data
