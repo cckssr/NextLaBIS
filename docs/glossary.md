@@ -1,4 +1,7 @@
-# Glossary
+---
+title: Glossary
+description: Technical meaning of the openBIS and project terms used in code, docs and issues.
+---
 
 Technical meaning of the terms used in NextLaBIS code, docs and issues. Written for developers, not end users.
 

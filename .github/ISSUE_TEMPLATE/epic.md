@@ -7,7 +7,7 @@ labels: ["type:epic", "status:backlog"]
 # Overview
 
 <!-- What is this epic? Which section of the feature checklist does it cover?
-     Reference: docs/NEW_UI_FEATURE_CHECKLIST.md §[section number] -->
+     Reference: docs/ui-feature-list.md §[section number] -->
 
 **Checklist section:** <!-- e.g., §1 Authentication & Session Management -->
 **Phase target:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->

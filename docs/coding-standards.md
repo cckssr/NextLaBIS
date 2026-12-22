@@ -1,125 +1,60 @@
-# Coding Standards
+---
+title: Coding standards
+description: Rules for TypeScript, React, styling, accessibility, tests and terminology.
+---
 
-Consistent code enables contributors to collaborate effectively. The following conventions apply to all code in the `nextapp/` project.
+These rules apply to all code in `nextapp/`. Rules marked with **CI** are checked automatically.
 
-## Contents
+## TypeScript
 
-- [Coding Standards](#coding-standards)
-  - [Contents](#contents)
-  - [General Principles](#general-principles)
-  - [TypeScript \& React](#typescript--react)
-  - [Styling](#styling)
-  - [Accessibility](#accessibility)
-  - [State Management](#state-management)
-  - [Data Fetching](#data-fetching)
-  - [Testing](#testing)
-  - [Git \& Commits](#git--commits)
-  - [Documentation \& Comments](#documentation--comments)
-  - [Phase-Aware Development](#phase-aware-development)
-  - [openBIS Terminology](#openbis-terminology)
+- Strict mode stays on. Fix type errors instead of suppressing them (**CI**).
+- No `any`; use `unknown` or generics.
+- Add TSDoc to exported functions, hooks, components and their props. Storybook shows it.
+- Import from `src/` with the alias `@/`. Story files are an exception, see [Storybook](workflows/storybook.md#limits).
 
-## General Principles
+## File names
 
-- Write small, composable components and functions.
-- Prefer clarity over cleverness—optimise for readability first.
-- Maintain TypeScript strictness by fixing type errors rather than suppressing them.
-- Document assumptions via comments or ADRs when behaviour is non-obvious.
+Checked by `npm run check-naming` (**CI**).
 
-## TypeScript & React
+| Artifact          | Convention             | Example                                          |
+| ----------------- | ---------------------- | ------------------------------------------------ |
+| Component         | `PascalCase.tsx`       | `PropertyFieldShell.tsx`                         |
+| Server Component  | `.server.tsx`          | `Header.server.tsx`                              |
+| Client Component  | `.client.tsx`          | `AppShellContent.client.tsx`                     |
+| Story             | `<Name>.stories.tsx`   | `SpaceCard.stories.tsx`                          |
+| Storybook page    | `PascalCase.mdx`       | `PropertySystem.mdx`                             |
+| Helper, hook      | `camelCase.ts`         | `datetimeFunctions.ts`                           |
+| Types             | `PascalCase.ts` or `model.ts` | `OpenBISModel.ts`, `model.ts`             |
 
-- Use functional components with explicit `React.FC` types only when children typing is required—otherwise rely on inferred return types.
-- Type props and state explicitly. Avoid `any`; use `unknown` or generics when necessary.
-- Destructure props at the top of the component body.
-- Use hooks (e.g., `useMemo`, `useCallback`) judiciously; reach for them only when there is a demonstrated performance need.
-- Keep components focused. Move domain logic into hooks or utility modules under `src/`.
+## React
+
+- Server Components by default; see [Rendering and data flow](architecture/rendering-and-data-flow.md#server-and-client).
+- Components get data as props and do not fetch it.
+- Keep components small. Logic without UI goes into hooks or helpers in `.ts` files.
+- Use local state first. Introduce shared state only when several components need the same data.
+- Use `useMemo` and `useCallback` only for a measured problem.
 
 ## Styling
 
-- Prefer Mantine components and theme tokens for layout, spacing, and typography.
-- When custom styles are required, use CSS modules (`*.module.css`) scoped to the component. Keep global CSS limited to resets and tokens.
-- Follow a mobile-first approach and verify responsive behaviour at common breakpoints.
-- Provide accessible colour contrast and focus states. Lean on Mantine defaults where available.
+- Use Mantine components and theme tokens; no other UI or CSS framework ([decision 3](decisions/0003-use-mantine-as-the-only-ui-library.md)).
+- If Mantine is not enough, use a CSS module next to the component. Global CSS is for resets only.
+- Design for small screens first and check the common breakpoints.
 
 ## Accessibility
 
-- Ensure interactive elements are keyboard accessible and labelled with `aria-` attributes when semantic elements are not sufficient.
-- Use semantic HTML tags (`header`, `main`, `section`, etc.) within layouts.
-- Provide alt text for images and text alternatives for icon-only buttons.
+- Everything interactive works with the keyboard and has a visible focus.
+- Icon-only buttons have a label.
+- Use semantic elements, and let Mantine connect labels, hints and errors to inputs.
+- Do not lower the accessibility check level to silence a finding.
 
-## State Management
+## Tests
 
-- Use local component state (`useState`) for UI-only concerns.
-- Introduce shared state solutions (Context, Zustand, React Query) only when multiple components require the same data.
-- Keep network calls abstracted into dedicated service modules when API integration begins.
+Components are tested through their stories: states as stories, behaviour in `play` functions (**CI**). See [Storybook](workflows/storybook.md).
 
-## Data Fetching
+## Terms
 
-- Use Next.js Server Components for data fetching where possible; fall back to Client Components when user interaction requires it.
-- Gracefully handle loading and error states with user-friendly messaging.
+Use the current openBIS terms Object, Collection and Dataset, never Sample or Experiment ([decision 4](decisions/0004-use-current-openbis-terms.md)). New terms go into the [glossary](glossary.md).
 
-## Testing
+## Comments
 
-- Prioritise tests that reflect user behaviour (React Testing Library).
-- When adding or refactoring components, include tests that cover critical states (empty, error, success).
-- Keep test files alongside their implementation (e.g., `component.test.tsx`).
-
-## Git & Commits
-
-- Follow the [branching strategy](branching-strategy.md).
-- Commit frequently to capture logical steps. Avoid committing generated files.
-- Use Conventional Commits format for all commit messages:
-
-```text
-<type>(<scope>): <short summary>
-
-Types:  feat | fix | docs | style | refactor | perf | test | chore
-Scope:  domain label value — auth | navigation | entities | files |
-        properties | types | users | search | grids | shell | infra
-```
-
-Examples:
-
-```text
-feat(entities): add ObjectPropertiesPanel component with mock data
-fix(shell): correct navbar collapse on mobile breakpoint
-refactor(grids): extract column config to shared helper
-docs(infra): update CI check instructions in copilot-instructions
-```
-
-- PR titles and squash commits follow `type(scope): summary (#PR)`.
-- Keep the summary under 72 characters; add a body for non-obvious changes.
-
-## Documentation & Comments
-
-- Update README or docs when behaviour changes.
-- Use comments to explain intent, not obvious code.
-- Include JSDoc/TSDoc for complex functions or hooks.
-
-By adhering to these standards, we ensure the codebase remains maintainable as the project grows.
-
-## Phase-Aware Development
-
-Code must respect the current development phase. Phase constraints are enforced by CI and code review.
-
-| Phase                 | Allowed                                             | Forbidden                                    |
-| --------------------- | --------------------------------------------------- | -------------------------------------------- |
-| **Phase 1** (current) | UI components, mock data, Storybook stories         | openBIS API calls, auth, `/app/api/*` routes |
-| **Phase 2**           | API integration, real data fetching, route handlers | Direct DOM manipulation, non-Mantine UI libs |
-| **Phase 3**           | Advanced ELN features, rich text, file upload       | Skipping Phase 2 patterns                    |
-
-- Tag every new file mentally with its phase: is it UI-only (Phase 1) or does it touch real data (Phase 2+)?
-- Mock data lives in `src/lib/<domain>/mockProvider.ts`. Never import mock providers from Phase 2 code.
-- Phase 2 integration means replacing the `mockProvider` call in `get<Entity>.ts` only — components are unchanged.
-
-## openBIS Terminology
-
-Use current openBIS terminology exclusively. Old API names exist only in type definitions.
-
-| Use        | Avoid       |
-| ---------- | ----------- |
-| Object     | Sample      |
-| Collection | Experiment  |
-| Space      | (unchanged) |
-| Dataset    | (unchanged) |
-
-These terms appear in: component names, prop names, route segments, issue titles, and comments.
+Explain why, not what. If a comment explains a decision that affects other modules, write a [decision record](decisions/index.md) instead.

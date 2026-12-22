@@ -1,0 +1,59 @@
+---
+title: Overview
+description: What NextLaBIS is, its layers, and the phase it is in.
+sidebar:
+  order: 1
+---
+
+NextLaBIS is a Next.js app that offers an alternative to the openBIS web interfaces: first for daily lab work, later also for administration. It keeps no data of its own: openBIS stays the only source of truth, and the official openBIS UI must keep working on the same server ([decision 7](../decisions/0007-run-alongside-the-openbis-ui.md)).
+
+## Layers
+
+```mermaid
+flowchart TD
+  routes["Routes<br/>src/app"]
+  components["Components<br/>src/components"]
+  domains["Domain functions<br/>src/lib/&lt;domain&gt;/get…"]
+  model["Model and codecs<br/>src/lib/model, src/lib/properties"]
+  mocks["Mock providers and fixtures<br/>src/lib/&lt;domain&gt;/mockProvider, src/lib/mocks"]
+  adapter["API adapter (Phase 2)<br/>src/lib/openbis"]
+  openbis[("openBIS server")]
+
+  routes -->|await| domains
+  routes -->|props| components
+  components --> model
+  domains --> model
+  domains -->|Phase 1| mocks
+  domains -.->|Phase 2| adapter
+  adapter -.->|JSON-RPC| openbis
+```
+
+- **Routes** load data on the server and compose components. They hold no business logic.
+- **Components** receive data as props. They do not know where it comes from.
+- **Domain functions** are the only way a route gets data, and the single place that changes when the API replaces the mocks.
+- **Model and codecs** define the entities and convert property values. They are plain TypeScript without components.
+- **The API adapter** does not exist yet. It will be the only code that talks to openBIS.
+
+[Rendering and data flow](rendering-and-data-flow.md) follows one request through these layers; [Modules](../modules/index.md) describes each folder.
+
+## Phases
+
+| Phase           | Scope                                       | Not allowed yet                              |
+| --------------- | ------------------------------------------- | -------------------------------------------- |
+| **1 (current)** | UI components, mock data, Storybook stories | openBIS calls, authentication, `/app/api/*`  |
+| 2               | openBIS API, authentication, real data      | Skipping the adapter from components         |
+| 3               | Advanced ELN and LIMS features              |                                              |
+
+Phases are GitHub milestones. [Decision 2](../decisions/0002-build-the-ui-first-with-mock-data.md) explains why the UI comes first.
+
+## What exists today
+
+| Area                                | State                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| Property fields                     | One field per data type is done, except the `ARRAY_*` types and rich text |
+| Space page                          | Built, with mock data                                                  |
+| Dashboard                           | Spaces with mock data; activities and search are not functional         |
+| Project, collection, object, dataset pages | Route and breadcrumbs only                                      |
+| Inventory, search, create, settings, user pages | Placeholder                                                |
+| Entity form                         | Next step, [#221](https://github.com/cckssr/NextLaBIS/issues/221)      |
+| API access, authentication          | Phase 2                                                                |

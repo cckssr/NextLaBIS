@@ -7,7 +7,7 @@ labels: ["type:feature", "status:backlog"]
 ## Summary
 
 <!-- What does this feature do? Which checklist item(s) does it cover?
-     Reference: docs/NEW_UI_FEATURE_CHECKLIST.md §[section].[subsection] -->
+     Reference: docs/ui-feature-list.md §[section].[subsection] -->
 
 **Parent epic:** #<!-- epic issue number -->
 **Phase target:** <!-- phase:1-visual-first | phase:2-api | phase:3-advanced -->

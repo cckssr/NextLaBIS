@@ -1,0 +1,69 @@
+---
+title: Documentation
+description: Where each kind of information belongs, the writing rules, and how CI checks them.
+sidebar:
+  order: 6
+covers:
+  - docs-site
+---
+
+## One place for each fact
+
+| Information                                  | Place                                                        |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| Props, states and behaviour of a component   | Its stories; an `.mdx` page for complex areas                |
+| How a module works and how to extend it      | `docs/modules/`                                              |
+| How the parts fit together                   | `docs/architecture/`                                         |
+| How we work                                  | `docs/workflows/`                                            |
+| Why something was decided                    | `docs/decisions/`                                            |
+| Meaning of a term                            | `docs/glossary.md`                                           |
+| Why this line of code is the way it is       | A comment in the code                                        |
+| Plans and open work                          | GitHub issues, not the documentation                         |
+
+`README.md`, `CONTRIBUTING.md` and `CLAUDE.md` are entry points. They name the most important rules and link here for the rest.
+
+## Rules
+
+1. **A PR that changes a module updates its page.** Not in a later PR.
+2. **Describe what exists.** Mark what is planned as planned and link the issue.
+3. **Link instead of repeating.** If two pages need the same fact, one of them links.
+4. **Explain what the code cannot show**: purpose, boundaries, reasons, pitfalls. Do not list props or retell functions.
+5. **Name files with their path from the repository root**, in backticks, so the check can verify them.
+6. **Write in English**, in short, plain sentences.
+
+## Front matter
+
+```yaml
+---
+title: Shared components
+description: One sentence for search results and link previews.
+covers: # module and workflow pages: the code this page describes
+  - nextapp/src/components/shared
+---
+```
+
+`title` replaces the first heading, so a page starts with text or a `##` heading. Decision records also have `status` and `date`.
+
+## What CI checks
+
+`npm run check-docs` in `docs-site/` fails when
+
+- a link leads to a missing file or heading,
+- a page names a path that does not exist,
+- a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
+- a decision record lacks its number, status, date or sections, or is missing from the list.
+
+In a PR it also **warns** when covered code changed but its page did not. That is a reminder, not an error, because many changes do not affect what the page says.
+
+## Commands
+
+Run in `docs-site/`:
+
+```bash
+npm install
+npm run dev         # preview with live reload
+npm run check-docs  # the checks above
+npm run build       # full build, as in CI
+```
+
+Links between pages are relative file paths such as `../glossary.md#types`, so they work on GitHub too. The build turns them into site URLs.

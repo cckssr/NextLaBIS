@@ -1,0 +1,38 @@
+---
+title: Property fields
+description: Folder structure of the property fields and codecs, and how to add a data type.
+sidebar:
+  order: 4
+covers:
+  - nextapp/src/components/properties
+  - nextapp/src/lib/properties
+---
+
+Code: `nextapp/src/components/properties/` (fields), `nextapp/src/lib/properties/` (codecs, validators, formats)
+
+Read [Property system](../architecture/property-system.md) first for the concept. Decisions and behaviour of every field are in Storybook under [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
+
+## Fields
+
+| Folder        | Data types                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
+| `structured/` | JSON, XML                                                                                   |
+| `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
+| `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
+
+Two hooks carry the shared behaviour. Use them instead of writing the logic again:
+
+- `useDraftPropertyField`: text inputs whose text is not always a valid value while typing.
+- `usePropertySelect`: pickers that choose from a list.
+
+## Codecs
+
+`<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown; stored values are never localized.
+
+## Adding a data type
+
+1. Write codec and validator in `nextapp/src/lib/properties/`. The codec accepts the string and the native JSON form.
+2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
+3. Write the stories from the checklist in *Properties/Introduction*.
+4. Add a section with the type's decisions and a row in the status table there.

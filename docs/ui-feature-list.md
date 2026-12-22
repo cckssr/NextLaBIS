@@ -1,4 +1,7 @@
-# openBIS New Web UI - Complete Feature Checklist
+---
+title: Feature checklist
+description: Every feature the openBIS web UI should support; the epics are numbered after its sections.
+---
 
 This document is a comprehensive checklist of every feature the new openBIS web UI should support, derived from analysis of the current Admin UI, ELN-LIMS UI, Java V3 API, Data Store Server, Screening module, core plugins, and Python API (PyBIS).
 

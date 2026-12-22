@@ -1,0 +1,48 @@
+---
+title: Issues and planning
+description: Epics, features and tasks, labels, milestones and the progress report.
+sidebar:
+  order: 5
+---
+
+## Hierarchy
+
+| Level   | Meaning                                                                     | Label          |
+| ------- | --------------------------------------------------------------------------- | -------------- |
+| Epic    | One section of the [feature checklist](../ui-feature-list.md)               | `type:epic`    |
+| Feature | One thing a user can do; sub-issue of an epic                               | `type:feature` |
+| Task    | One implementation step, usually one PR; sub-issue of a feature             | `type:task`    |
+| Bug     | A defect, with the domain and phase where it was found                      | `type:bug`     |
+
+Use GitHub's sub-issues for the hierarchy, not checklists in the text. Progress is calculated from them.
+
+## Labels
+
+Every issue has one label each for type, phase and domain.
+
+| Group    | Values                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------- |
+| Type     | `type:epic`, `type:feature`, `type:task`, `type:bug`, `type:docs`, `type:refactor`, `type:todo`                        |
+| Phase    | `phase:1-visual-first`, `phase:2-api`, `phase:3-advanced`, `phase:backlog`                                            |
+| Domain   | `domain:auth`, `domain:nav`, `domain:entities`, `domain:datastore`, `domain:props`, `domain:search`, `domain:exim`, `domain:admin`, `domain:infra` |
+| Priority | `priority:critical`, `priority:high`, `priority:medium`, `priority:low`                                              |
+| Status   | `status:backlog`, `status:needs-scoping`, `status:ready`, `status:in-progress`, `status:needs-review`, `status:blocked` |
+
+## Milestones
+
+Each phase is a milestone. Epics carry it, and sub-issues without a milestone inherit it from their epic. To move one feature to another phase, set its milestone by hand; the automation never overwrites it.
+
+## Progress report
+
+`.github/workflows/progress-report.yml` updates the pinned issue *Milestone progress report* and adds each report as a comment. Whether it runs depends on the default branch, see [CI and automation](ci.md#which-branch-a-workflow-runs-from). To run the scripts locally (requires `gh auth login`):
+
+```bash
+node .github/scripts/sync-milestones.mjs --dry-run
+node .github/scripts/progress-report.mjs --days 14
+```
+
+## Titles
+
+- `[Epic] Authentication & Session Management`
+- `[Feature] Personal access tokens: create, list, revoke`
+- `[Bug] Token form crashes on empty validity`
