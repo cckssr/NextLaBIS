@@ -18,10 +18,9 @@ import { propertyInputProps } from "../shared/propertyFieldIds";
  * normally. On blur the draft shows the committed text. Pasted line breaks
  * become spaces (browsers would silently drop them and glue the lines).
  *
- * Unlike the numeric fields, blur does not commit an invalid stored value
- * the user did not edit: turning a stored list into one text would change
- * the data, not correct its notation. A `value` changed from outside
- * replaces the draft.
+ * As in `useDraftPropertyField`, leaving the field without an edit keeps an
+ * invalid stored value as stored. A `value` changed from outside replaces the
+ * draft.
  *
  * With `multiline` (MULTILINE_VARCHAR) line breaks are kept (CRLF becomes
  * LF), pasted text is inserted as is, and spell check is on, because the
@@ -58,6 +57,10 @@ export function useTextPropertyField(
   const [draft, setDraft] = useState(() => invalidValue ?? value ?? "");
   const [syncedValue, setSyncedValue] = useState(value);
   const [dirty, setDirty] = useState(false);
+  // The invalid stored value is still in place.
+  const [storedInvalid, setStoredInvalid] = useState(
+    invalidValue !== undefined,
+  );
 
   // Outside change: adjust state while rendering (no effect needed).
   if (value !== syncedValue) {
@@ -70,7 +73,10 @@ export function useTextPropertyField(
     setDraft(text);
     setDirty(true);
     const next = normalize(text);
-    if (next === syncedValue) return;
+    // Clearing an invalid stored value is a change, although `value` was
+    // already `null`.
+    if (next === syncedValue && !storedInvalid) return;
+    setStoredInvalid(false);
     setSyncedValue(next);
     onChange?.(next);
   }
