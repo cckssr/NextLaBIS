@@ -28,6 +28,7 @@ npm run check-naming
 npm run check-stories
 npm run lint
 npm run typecheck
+npm run test-unit
 npm run test-storybook
 npm run build
 ```

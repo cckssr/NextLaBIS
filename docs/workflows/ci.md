@@ -10,7 +10,7 @@ covers:
 
 | Workflow                                    | Runs on                                    | Does                                                                      |
 | ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`                  | PRs that change `nextapp/`                 | Naming, stories, lint, types, build; story tests and Storybook build      |
+| `.github/workflows/ci.yml`                  | PRs that change `nextapp/`                 | Naming, stories, lint, types, unit tests, build; story tests and Storybook build      |
 | `.github/workflows/docs.yml`                | PRs that change docs or app code; push to `develop` | Checks and builds the documentation; on push, publishes site and Storybook |
 | `.github/workflows/close-linked-issues.yml` | PR merged into `develop`                   | Closes issues named with `Closes #…`, unless they have open sub-issues    |
 | `.github/workflows/progress-report.yml`     | Mondays 06:00 UTC, or by hand              | Gives sub-issues the milestone of their epic and updates the progress report issue |

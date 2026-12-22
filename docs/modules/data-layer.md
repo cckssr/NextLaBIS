@@ -36,6 +36,8 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 
 `nextapp/src/lib/model/OpenBISModel.ts` defines spaces, projects, collections, objects and datasets with the current openBIS terms. `OpenbisPermId` is a branded string, so a code cannot be passed where a permId is expected.
 
+Lists and tables use the base types. For detail pages there are `OpenbisObjectDetail`, `OpenbisCollectionDetail` and `OpenbisDatasetDetail`, which also contain the property values, because the API returns those only on request.
+
 One known gap: the model gives spaces a timestamp permId as well, although in openBIS the code of a space is its permId.
 
 ## Mocks

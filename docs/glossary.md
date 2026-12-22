@@ -177,7 +177,7 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 
 ## Storybook and testing
 
-- **Story**: one rendered state of a component in a `<Component>.stories.tsx` file (CSF3). The only automated tests in the project.
+- **Story**: one rendered state of a component in a `<Component>.stories.tsx` file (CSF3). Every story is also an automated test.
 - **Play function**: `play` of a story; drives the rendered component with user events and asserts the result.
 - **Docs page**: an `.mdx` page in Storybook, such as *Properties/Introduction*.
 - **Accessibility check**: axe run on every story; level `todo` reports violations without failing the test.

@@ -11,7 +11,7 @@ In openBIS, administrators define which properties an entity type has. NextLaBIS
 
 1. **Domain model** (`nextapp/src/lib/properties/`): data types, assignments, raw values. Every data type has a **codec** (raw value ⇄ typed value) and a **validator**, both pure functions.
 2. **Field components** (`nextapp/src/components/properties/`): one per data type, all with the same props (`PropertyFieldProps<T>`) and the same frame (`PropertyFieldShell`).
-3. **Form assembly** ([#221](https://github.com/cckssr/NextLaBIS/issues/221), not built yet): picks field and codec for each assignment, groups by section, orders, and validates what concerns the whole entity.
+3. **Form assembly** ([#221](https://github.com/cckssr/NextLaBIS/issues/221), not built yet): picks the field for each assignment, groups by section, orders, and validates what concerns the whole entity. The logic for its state, locked properties and saving already exists in `nextapp/src/lib/properties/`.
 
 ```mermaid
 flowchart LR

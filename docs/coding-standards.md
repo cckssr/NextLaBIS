@@ -24,6 +24,7 @@ Checked by `npm run check-naming` (**CI**).
 | Story             | `<Name>.stories.tsx`   | `SpaceCard.stories.tsx`                          |
 | Storybook page    | `PascalCase.mdx`       | `PropertySystem.mdx`                             |
 | Helper, hook      | `camelCase.ts`         | `datetimeFunctions.ts`                           |
+| Unit test         | `<name>.test.ts`       | `formValues.test.ts`                             |
 | Types             | `PascalCase.ts` or `model.ts` | `OpenBISModel.ts`, `model.ts`             |
 
 ## React
@@ -49,7 +50,8 @@ Checked by `npm run check-naming` (**CI**).
 
 ## Tests
 
-Components are tested through their stories: states as stories, behaviour in `play` functions (**CI**). See [Storybook](workflows/storybook.md).
+- Components are tested through their stories: states as stories, behaviour in `play` functions (**CI**). See [Storybook](workflows/storybook.md).
+- Pure functions in `nextapp/src/lib/` have unit tests next to the code, `<name>.test.ts`, run with `npm run test-unit` (**CI**).
 
 ## Terms
 

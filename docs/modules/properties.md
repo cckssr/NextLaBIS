@@ -30,9 +30,22 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 `<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown; stored values are never localized.
 
+## Form logic
+
+These functions prepare the form ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). They do not depend on React or a form library:
+
+| Function            | Role                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `getPropertyCodec`  | Finds the codec of a property type; `null` if values of the type cannot be edited yet  |
+| `getPropertyLock`   | Says why a property cannot be edited, or `null`. The only place for this rule          |
+| `toFormState`       | Turns the stored values of an entity into the state of its form                        |
+| `toPropertyPatch`   | Returns what to write: only what the user changed                                      |
+| `isSamePropertyValue` | Compares two stored values, to notice changes made elsewhere in the meantime         |
+
 ## Adding a data type
 
 1. Write codec and validator in `nextapp/src/lib/properties/`. The codec accepts the string and the native JSON form.
 2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
 3. Write the stories from the checklist in *Properties/Introduction*.
-4. Add a section with the type's decisions and a row in the status table there.
+4. Register the codec in `nextapp/src/lib/properties/codecRegistry.ts`.
+5. Add a section with the type's decisions and a row in the status table there.
