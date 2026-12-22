@@ -43,6 +43,9 @@ jobs:
       - name: Check TypeScript (app + stories)
         run: npm run typecheck
 
+      - name: Run unit tests
+        run: npm run test-unit
+
       - name: Build Next.js
         run: npm run build
 

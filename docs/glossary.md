@@ -73,16 +73,16 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 
 - **Property**: one typed value of an entity, keyed by its property type code. An entity only holds values for the property types assigned to its entity type.
 - **Property type** (`PropertyTypeDefinition`): defines a property independent of where it is used: `code`, `label`, `description`, `dataType`, `multiValue`, vocabulary (for `CONTROLLEDVOCABULARY`), object type (for `OBJECT`), XML `schema`, `metaData`, `managedInternally`.
-- **Property assignment** (`PropertyAssignment`): a property type assigned to one entity type, with the settings that belong to that use: `mandatory`, `section`, `ordinal`, `showInEditView`, `showRawValueInForms`, `pattern`, `patternType`, `unique`, plugin.
+- **Property assignment** (`PropertyAssignment`): a property type assigned to one entity type, with the settings that belong to that use: `mandatory`, `section`, `ordinal`, `showInEditView`, `showRawValueInForms`, `pattern`, `patternType`, `unique`, `plugin`.
 - **Property value**: the value an entity holds for a property. See *raw property value* and *typed value*.
 - **Mandatory**: the property must have a value when the entity is saved. Checked at form level in NextLaBIS and by the server.
 - **Section**: heading under which the property is grouped in forms; assignments without a section form an unnamed group.
 - **Ordinal**: display order of an assignment within its entity type, ascending.
 - **Show in edit view** (`showInEditView`): when false, the property is not offered in edit forms (it may still be shown in view mode).
 - **Show raw value in forms** (`showRawValueInForms`): show the stored value as is (e.g. XML source) instead of a rendered form.
-- **Pattern / pattern type**: server-side validation of a value on the assignment. Both are plain strings in the API; the allowed pattern types are not defined in the API package and must be confirmed against a server before NextLaBIS uses them.
+- **Pattern / pattern type**: server-side validation of a value on the assignment. Pattern types (`PropertyPatternType`) as documented for openBIS 7: `NONE`, `PATTERN` (regular expression), `RANGES`, `VALUES`. The API types both as plain strings.
 - **Unique**: the value must be unique among entities of that type.
-- **Managed internally**: the property type, assignment or vocabulary term is maintained by openBIS itself (e.g. ELN system properties, often with `$`-prefixed codes). Shown read-only.
+- **Managed internally**: the property type, assignment or vocabulary term belongs to the openBIS internal namespace (e.g. ELN system properties; `$`-prefixed codes before openBIS 7): only the system user changes its definition. Property values are edited like any other.
 - **Multi-value** (`multiValue`, openBIS 7): the property holds a list of values of its data type instead of one value. Not the same as the `ARRAY_*` data types; a multi-value `ARRAY_*` property holds a list of lists.
 - **Metadata** (`metaData`): free key/value strings on property types, entity types and entities. openBIS uses `custom_widget` here; NextLaBIS will use it for unit information.
 - **Custom widget**: `metaData.custom_widget` on a property type selects a special editor: `Word Processor` (rich text on `MULTILINE_VARCHAR`), `Spreadsheet` (table stored in `XML`).
@@ -153,13 +153,17 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Invalid stored value** (`invalidValue`): a raw value that does not parse for its data type (e.g. `"0,87"` in a REAL property). Passed to the field as text with `value = null` and the codec's error, so it is shown and can be corrected instead of being lost.
 - **Field state** (`rawToFieldState`): `value`, `invalidValue` and `error` derived from one raw value with a codec; what the form passes to a field.
 - **Codec** (`PropertyCodec<T>`): per data type, `parse` (raw → typed, or an error) and `serialize` (typed → raw). Accepts both the string and the native raw form.
+- **Property lock** (`getPropertyLock`): why a property cannot be edited (computed by openBIS, managed by a script, hidden in edit forms, legacy MATERIAL, no editor yet), or `null`. Locked properties are never written.
+- **Entity detail** (`OpenbisObjectDetail`, …): an entity loaded with its raw property values (`WithProperties`). The base types used by lists do not have them, as the API returns properties only when requested.
+- **Form state** (`PropertyFormState`): typed values and invalid stored values of all properties of an entity, keyed by `propertyFieldKey(code)`.
+- **Property patch** (`toPropertyPatch`): the raw values sent on save: only the properties the user changed, `null` to unset one.
 - **Field-level validation** (`PropertyValidator<T>`): checks one value's format, range and precision; a pure function used by the field and by the form.
 - **Form-level validation**: checks that need the whole entity: mandatory properties, cross-field rules. Done by the form assembly (#221), not by fields.
 - **Property field**: the component for one data type (`<Type>PropertyField.client.tsx`), implementing the field contract.
 - **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `onValidationChange`, `mode`, `mandatory`, `readOnly`, `error`, `hint`, `invalidValue`, `placeholder`, `id`.
 - **Property field shell** (`PropertyFieldShell`): the shared frame of every field: label row (label, required marker, description tooltip) and the value area for view and read-only mode.
 - **Mode** (`PropertyFieldMode`): `view` (value as text) or `edit` (input). Set for a whole entity at once.
-- **Read-only**: in edit mode, a field shown as text with a lock icon instead of an input, e.g. for managed-internally or dynamic properties.
+- **Read-only**: in edit mode, a field shown as text with a lock icon instead of an input, e.g. for dynamic properties. See *property lock*.
 - **Hint**: input helper text below an input in edit mode. Replaced by the error when there is one.
 - **Draft**: the text currently in a field's input, kept by the field because many texts are not values yet (`"1."`, `"1e"`). Only a draft that parses reaches `onChange`.
 - **Commit**: passing a parsed draft to `onChange`. Numeric fields commit on every valid change and on blur; on blur they also rewrite the draft in machine format. Text fields commit the normalized text on every change; an untouched invalid stored value is not committed on blur.
