@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.storybook.json",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test-unit": "vitest run --project=unit",
     "test-storybook": "vitest run --project=storybook"
   },
   "dependencies": {

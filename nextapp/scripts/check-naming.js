@@ -12,8 +12,8 @@ const RULES = {
       "Component files must use PascalCase, utility files can use camelCase",
   },
   lib: {
-    // camelCase or PascalCase for lib files
-    pattern: /^[a-zA-Z][a-zA-Z0-9_]*\.tsx?$/,
+    // camelCase or PascalCase for lib files, .test.ts for their unit tests
+    pattern: /^[a-zA-Z][a-zA-Z0-9_]*(\.test)?\.tsx?$/,
     description: "Library files must use camelCase or PascalCase",
   },
   utils: {

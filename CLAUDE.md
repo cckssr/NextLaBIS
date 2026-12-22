@@ -32,11 +32,12 @@ npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.stor
 
 npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
+npm run test-unit        # Unit tests of pure functions in src/lib (Vitest, no browser)
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
 
-The only automated tests are the Storybook story tests (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
+Automated tests are the Storybook story tests and unit tests for pure functions in `src/lib/` (`<name>.test.ts` next to the code). Components are tested through their stories. The story tests need a browser (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → test-unit → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
 
 ## Architecture
 
@@ -100,7 +101,7 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 
 ### Definition of Done (Phase 1 feature)
 
-A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. Use `Closes` only for issues the PR finishes; for issues it only advances, write `Refs #<issue>`. API work for the same feature is tracked as a separate Phase 2 issue.
+A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-unit`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. Use `Closes` only for issues the PR finishes; for issues it only advances, write `Refs #<issue>`. API work for the same feature is tracked as a separate Phase 2 issue.
 
 ## Terminology
 

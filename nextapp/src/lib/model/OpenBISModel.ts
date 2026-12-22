@@ -1,3 +1,5 @@
+import type { RawPropertyValues } from "../properties/model";
+
 /**
  * Defines the base entity types used in OpenBIS.
  * These types represent the core entities managed within the OpenBIS system.
@@ -101,6 +103,20 @@ export interface OpenbisDataset extends OpenbisEntityBase {
   frozenForComponents?: boolean;
   frozenForContainers?: boolean;
 }
+
+/**
+ * Property values of an entity. The API only returns them when they are
+ * requested (`withProperties`), so they are not part of the base types that
+ * lists and tables use. Spaces and projects have no properties in openBIS.
+ */
+export interface WithProperties {
+  properties: RawPropertyValues;
+}
+
+/** Entities loaded with their property values, e.g. for a detail page. */
+export type OpenbisCollectionDetail = OpenbisCollection & WithProperties;
+export type OpenbisObjectDetail = OpenbisObject & WithProperties;
+export type OpenbisDatasetDetail = OpenbisDataset & WithProperties;
 
 export interface OpenbisUser {
   userPermId: string; // NOT like OpenbisPermId, different format
