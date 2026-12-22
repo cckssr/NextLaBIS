@@ -1,6 +1,6 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Feature Checklist (full scope)
+  - name: Feature list (full scope)
     url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/ui-feature-list.md
     about: See all ~600 planned features before opening a new issue.
   - name: Project Management Guide

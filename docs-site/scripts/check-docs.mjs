@@ -4,7 +4,8 @@
  * - relative links lead to an existing file and heading,
  * - repository paths in backticks exist,
  * - every module folder is covered by a page (`covers` in the front matter),
- * - decision records are complete, uniquely numbered and listed.
+ * - decision records are complete, uniquely numbered and listed,
+ * - every feature in the feature list links to an issue or says there is none.
  *
  * With `--changed <base>`, it also warns about pages whose covered code
  * changed since <base> while the page did not. Warnings never fail.
@@ -177,6 +178,15 @@ function checkDecisions() {
   return records.length;
 }
 
+function checkFeatureList() {
+  const page = pageByFile.get("docs/ui-feature-list.md");
+  // Top-level items only; crossed-out ones are not going to be built.
+  for (const match of page.text.matchAll(/^- (?!~~).+$/gm)) {
+    if (!/\(\[#\d+\]\(|\(no issue yet\)/.test(match[0]))
+      report(page, match.index, `feature without issue link: ${match[0]}`);
+  }
+}
+
 function warnAboutChanges(base) {
   const changed = execFileSync(
     "git",
@@ -221,6 +231,7 @@ for (const page of pages) {
 }
 const moduleCount = checkCoverage();
 const decisionCount = checkDecisions();
+checkFeatureList();
 
 const baseIndex = process.argv.indexOf("--changed");
 if (baseIndex !== -1) warnAboutChanges(process.argv[baseIndex + 1]);

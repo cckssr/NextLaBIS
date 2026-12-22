@@ -9,12 +9,14 @@ sidebar:
 
 | Level   | Meaning                                                                     | Label          |
 | ------- | --------------------------------------------------------------------------- | -------------- |
-| Epic    | One section of the [feature checklist](../ui-feature-list.md)               | `type:epic`    |
+| Epic    | One section of the [feature list](../ui-feature-list.md)               | `type:epic`    |
 | Feature | One thing a user can do; sub-issue of an epic                               | `type:feature` |
 | Task    | One implementation step, usually one PR; sub-issue of a feature             | `type:task`    |
 | Bug     | A defect, with the domain and phase where it was found                      | `type:bug`     |
 
 Use GitHub's sub-issues for the hierarchy, not checklists in the text. Progress is calculated from them.
+
+The [feature list](../ui-feature-list.md) links every section to its epic and every feature to its issue. When you create an issue for a feature, add the link there.
 
 ## Labels
 

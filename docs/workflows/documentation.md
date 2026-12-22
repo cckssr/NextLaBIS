@@ -51,7 +51,8 @@ covers: # module and workflow pages: the code this page describes
 - a link leads to a missing file or heading,
 - a page names a path that does not exist,
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
-- a decision record lacks its number, status, date or sections, or is missing from the list.
+- a decision record lacks its number, status, date or sections, or is missing from the list,
+- a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet".
 
 In a PR it also **warns** when covered code changed but its page did not. That is a reminder, not an error, because many changes do not affect what the page says.
 
