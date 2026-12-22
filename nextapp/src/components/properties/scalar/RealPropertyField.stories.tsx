@@ -270,8 +270,9 @@ export const ErrorInView: Story = {
 };
 
 /**
- * Editing the stored "0,87": the input starts with it, and leaving the
- * field commits 0.87 even without typing.
+ * Editing the stored "0,87": the input starts with it. Leaving the field
+ * without typing keeps the stored value, although the text would parse;
+ * only an edit writes it.
  */
 export const EditInvalidStored: Story = {
   args: {
@@ -285,8 +286,34 @@ export const EditInvalidStored: Story = {
     await expect(input).toHaveValue("0,87");
     await userEvent.click(input);
     await userEvent.tab();
-    await expect(args.onChange).toHaveBeenLastCalledWith(0.87);
-    await expect(input).toHaveValue("0.87");
+    await expect(args.onBlur).toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.onValidationChange).not.toHaveBeenCalled();
+    await expect(input).toHaveValue("0,87");
+
+    await userEvent.type(input, "5");
+    await userEvent.tab();
+    await expect(args.onChange).toHaveBeenLastCalledWith(0.875);
+    await expect(input).toHaveValue("0.875");
+  },
+};
+
+/**
+ * Emptying the input unsets an invalid stored value. The form has to hear of
+ * it, although `value` was `null` all along.
+ */
+export const ClearInvalidStored: Story = {
+  args: {
+    code: quantumYield.code,
+    label: quantumYield.label,
+    description: quantumYield.description,
+    ...rawToFieldState(realCodec, propertyInvalidValues.EMISSION_WAVELENGTH_NM),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await expect(input).toHaveValue("n/a");
+    await userEvent.clear(input);
+    await expect(args.onChange).toHaveBeenLastCalledWith(null);
   },
 };
 

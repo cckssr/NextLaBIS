@@ -210,6 +210,10 @@ export const EditInvalidStored: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("-20 °C");
+    // Only leaving the field reports nothing: the stored value may stay.
+    await userEvent.click(input);
+    await userEvent.tab();
+    await expect(args.onValidationChange).not.toHaveBeenCalled();
     await userEvent.clear(input);
     await userEvent.type(input, "-20");
     await expect(args.onChange).toHaveBeenLastCalledWith(-20);
