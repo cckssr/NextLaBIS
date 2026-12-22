@@ -158,7 +158,7 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Form state** (`PropertyFormState`): typed values and invalid stored values of all properties of an entity, keyed by `propertyFieldKey(code)`.
 - **Property patch** (`toPropertyPatch`): the raw values sent on save: only the properties the user changed, `null` to unset one.
 - **Field-level validation** (`PropertyValidator<T>`): checks one value's format, range and precision; a pure function used by the field and by the form.
-- **Form-level validation**: checks that need the whole entity: mandatory properties, cross-field rules. Done by the form assembly (#221), not by fields.
+- **Form-level validation**: checks that need the whole entity: mandatory properties, cross-field rules. Done by the form assembly, not by fields.
 - **Property field**: the component for one data type (`<Type>PropertyField.client.tsx`), implementing the field contract.
 - **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `onValidationChange`, `mode`, `mandatory`, `readOnly`, `error`, `hint`, `invalidValue`, `placeholder`, `id`.
 - **Property field shell** (`PropertyFieldShell`): the shared frame of every field: label row (label, required marker, description tooltip) and the value area for view and read-only mode.
@@ -170,7 +170,8 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Text normalization** (`normalizeTextInput`): what a text field does to typed text before committing it: Unicode NFC (composed characters, so visually equal texts compare equal), edges trimmed, whitespace-only → unset. Stored text is never normalized on read.
 - **Layout span** (`PropertyLayoutSpan`): preferred width of a field in a form grid: `narrow`, `medium`, `wide`, `full`; one per data type (`PROPERTY_LAYOUT_SPAN`). The grid decides the actual width.
 - **Minimum width** (`PROPERTY_LAYOUT_MIN_WIDTH`): the width each span must still render at without overflow.
-- **Form assembly**: renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation (#221).
+- **Form assembly** (`EntityPropertyForm`): renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation. State in `usePropertyForm`.
+- **Save result** (`PropertySaveResult`): outcome of saving a property patch: success, or errors per property and for the whole entity.
 
 ## Storybook and testing
 

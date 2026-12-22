@@ -7,6 +7,7 @@ import {
 } from "../mocks/mockObjectDetail";
 import {
   codeFromFieldKey,
+  findMissingMandatory,
   isSamePropertyValue,
   propertyFieldKey as key,
   toFormState,
@@ -108,7 +109,11 @@ describe("toPropertyPatch", () => {
   });
 
   it("is empty again when a change is undone", () => {
-    const current = edit(edit(initial, "QUALITY_SCORE", 95), "QUALITY_SCORE", 92);
+    const current = edit(
+      edit(initial, "QUALITY_SCORE", 95),
+      "QUALITY_SCORE",
+      92,
+    );
     expect(toPropertyPatch(assignments, initial, current)).toEqual({});
   });
 
@@ -190,5 +195,36 @@ describe("isSamePropertyValue", () => {
   it("keeps whitespace and case differences in text", () => {
     expect(same("VARCHAR", "a", "a ")).toBe(false);
     expect(same("VARCHAR", "a", "A")).toBe(false);
+  });
+});
+
+describe("findMissingMandatory", () => {
+  const missing = (state: PropertyFormState) =>
+    findMissingMandatory(assignments, state).map(codeFromFieldKey);
+
+  it("lists every mandatory property of a new object", () => {
+    expect(missing(toFormState(assignments, {}))).toEqual([
+      "SAMPLE_NAME",
+      "BATCH_NUMBER",
+      "CORE_MATERIAL",
+      "STORAGE_TEMPERATURE",
+    ]);
+  });
+
+  it("accepts an invalid stored value until it is cleared", () => {
+    const state = toFormState(assignments, objectDetailInvalidMock.properties);
+    expect(missing(state)).toEqual([]);
+    expect(missing(edit(state, "STORAGE_TEMPERATURE", null))).toEqual([
+      "STORAGE_TEMPERATURE",
+    ]);
+  });
+
+  it("ignores properties the user cannot edit", () => {
+    const computed = assignments
+      .filter((a) => a.propertyType.code === "BAND_GAP_EV")
+      .map((a) => ({ ...a, mandatory: true }));
+    expect(findMissingMandatory(computed, toFormState(computed, {}))).toEqual(
+      [],
+    );
   });
 });

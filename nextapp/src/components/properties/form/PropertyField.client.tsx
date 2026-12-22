@@ -1,0 +1,164 @@
+"use client";
+
+import { memo } from "react";
+
+import { formatRawList } from "../../../lib/properties/formatRawList";
+import type { InvalidStoredValue } from "../../../lib/properties/formValues";
+import type { MaterialReference } from "../../../lib/properties/materialCodecs";
+import type {
+  PropertyAssignment,
+  RawPropertyValue,
+} from "../../../lib/properties/model";
+import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
+import { getPropertyLock } from "../../../lib/properties/propertyAccess";
+import { MaterialPropertyField } from "../reference/MaterialPropertyField";
+import { ObjectPropertyField } from "../reference/ObjectPropertyField.client";
+import { VocabularyPropertyField } from "../reference/VocabularyPropertyField.client";
+import { BooleanPropertyField } from "../scalar/BooleanPropertyField.client";
+import { DatePropertyField } from "../scalar/DatePropertyField.client";
+import { HyperlinkPropertyField } from "../scalar/HyperlinkPropertyField.client";
+import { IntegerPropertyField } from "../scalar/IntegerPropertyField.client";
+import { MultilineVarcharPropertyField } from "../scalar/MultilineVarcharPropertyField.client";
+import { RealPropertyField } from "../scalar/RealPropertyField.client";
+import { TimestampPropertyField } from "../scalar/TimestampPropertyField.client";
+import { VarcharPropertyField } from "../scalar/VarcharPropertyField.client";
+import type { PropertyFieldMode } from "../shared/PropertyFieldProps";
+import { PropertyFieldShell } from "../shared/PropertyFieldShell";
+import { JsonPropertyField } from "../structured/JsonPropertyField.client";
+import { XmlPropertyField } from "../structured/XmlPropertyField.client";
+
+export interface PropertyFieldComponentProps {
+  assignment: PropertyAssignment;
+  /** Key of the property in the form state; passed back to the callbacks. */
+  fieldKey: string;
+  /** Id of the input. */
+  id: string;
+  /** Typed value from the form state; `null` when unset. */
+  value: unknown;
+  /** Set while the stored value does not parse. */
+  invalid?: InvalidStoredValue;
+  /** Raw value, shown when the data type has no field yet. */
+  raw?: RawPropertyValue;
+  mode: PropertyFieldMode;
+  /** Form-level or server error. */
+  error?: string | null;
+  /** Objects an OBJECT property can resolve and offer. */
+  objects: readonly ObjectReferenceOption[];
+  onChange: (fieldKey: string, value: unknown) => void;
+  onValidationChange: (fieldKey: string, error: string | null) => void;
+}
+
+/**
+ * Renders the field of one property: the single place that maps a property
+ * type to its component (decision 29 in "Properties/Introduction"). Widgets
+ * (`metaData.custom_widget`, units) will be chosen here before the data type.
+ *
+ * Locked properties (`getPropertyLock`) are read-only. Multi-value and
+ * `ARRAY_*` properties have no field yet and show their stored values.
+ *
+ * Memoized: in a form with 100 properties, typing renders only one field.
+ */
+export const PropertyField = memo(function PropertyField({
+  assignment,
+  fieldKey,
+  id,
+  value,
+  invalid,
+  raw,
+  mode,
+  error,
+  objects,
+  onChange,
+  onValidationChange,
+}: PropertyFieldComponentProps) {
+  const { propertyType, mandatory } = assignment;
+  const readOnly = getPropertyLock(assignment) !== null;
+
+  const common = {
+    id,
+    code: propertyType.code,
+    label: propertyType.label,
+    description: propertyType.description,
+    // No required marker on a field the user cannot fill in.
+    mandatory: mandatory && !readOnly,
+    mode,
+    readOnly,
+    error: error ?? invalid?.error,
+    invalidValue: invalid?.text,
+    onChange: (next: unknown) => onChange(fieldKey, next),
+    onValidationChange: (next: string | null) =>
+      onValidationChange(fieldKey, next),
+  };
+  // The codec registry guarantees the type of `value` per data type.
+  const text = value as string | null;
+
+  const list = (
+    <PropertyFieldShell
+      inputId={id}
+      label={common.label}
+      description={common.description}
+      mode={mode}
+      readOnly
+      multiline
+      isEmpty={formatRawList(propertyType, raw) === null}
+      viewValue={formatRawList(propertyType, raw)}
+    />
+  );
+  if (propertyType.multiValue) return list;
+
+  switch (propertyType.dataType) {
+    case "INTEGER":
+      return (
+        <IntegerPropertyField {...common} value={value as number | null} />
+      );
+    case "REAL":
+      return <RealPropertyField {...common} value={value as number | null} />;
+    case "BOOLEAN":
+      return (
+        <BooleanPropertyField {...common} value={value as boolean | null} />
+      );
+    case "VARCHAR":
+      return <VarcharPropertyField {...common} value={text} />;
+    case "MULTILINE_VARCHAR":
+      return <MultilineVarcharPropertyField {...common} value={text} />;
+    case "HYPERLINK":
+      return <HyperlinkPropertyField {...common} value={text} />;
+    case "DATE":
+      return <DatePropertyField {...common} value={text} />;
+    case "TIMESTAMP":
+      return <TimestampPropertyField {...common} value={text} />;
+    case "CONTROLLEDVOCABULARY":
+      return (
+        <VocabularyPropertyField
+          {...common}
+          value={text}
+          terms={propertyType.vocabularyTerms ?? []}
+        />
+      );
+    case "OBJECT":
+      return (
+        <ObjectPropertyField
+          {...common}
+          value={text}
+          objects={objects}
+          objectTypeCode={propertyType.objectTypeCode}
+        />
+      );
+    case "MATERIAL":
+      return (
+        <MaterialPropertyField
+          {...common}
+          value={value as MaterialReference | null}
+        />
+      );
+    case "XML":
+      return <XmlPropertyField {...common} value={text} />;
+    case "JSON":
+      return <JsonPropertyField {...common} value={text} />;
+    case "ARRAY_INTEGER":
+    case "ARRAY_REAL":
+    case "ARRAY_STRING":
+    case "ARRAY_TIMESTAMP":
+      return list;
+  }
+});
