@@ -1,0 +1,76 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 37,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "50",
+    "method": "searchTags",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.tag.search.TagSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.CodeSearchCriteria",
+            "fieldName": "code",
+            "fieldType": "ATTRIBUTE",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringStartsWithValue",
+              "value": "SPIKE"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.tag.fetchoptions.TagFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "50",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.tag.Tag",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.tag.fetchoptions.TagFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "experiments": null,
+            "samples": null,
+            "dataSets": null,
+            "owner": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.tag.id.TagPermId",
+            "@id": 4,
+            "permId": "/admin/SPIKE_TAG"
+          },
+          "code": "SPIKE_TAG",
+          "description": "API spike tag",
+          "experiments": null,
+          "samples": null,
+          "dataSets": null,
+          "registrationDate": 1798062813671,
+          "owner": null,
+          "private": true
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+}

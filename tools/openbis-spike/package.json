@@ -7,7 +7,11 @@
     "version-info": "tsx src/versionInfo.ts",
     "inventory": "tsx src/inventory.ts",
     "seed": "tsx src/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "read-entities": "tsx src/readEntities.ts",
+    "move-test": "tsx src/moveTest.ts",
+    "test": "node --test --import tsx src/*.test.ts",
+    "field-table": "tsx src/fieldTable.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",

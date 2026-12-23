@@ -1,0 +1,67 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 37,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "3",
+    "method": "getSpaces",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.space.id.SpacePermId",
+          "permId": "SPIKE_A"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.space.fetchoptions.SpaceFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "3",
+    "result": {
+      "SPIKE_A": {
+        "@type": "as.dto.space.Space",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "registrator": null,
+          "samples": null,
+          "projects": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "id": {
+          "@type": "as.dto.space.id.SpaceTechId",
+          "@id": 3,
+          "techId": 10,
+          "id": "10"
+        },
+        "permId": {
+          "@type": "as.dto.space.id.SpacePermId",
+          "@id": 4,
+          "permId": "SPIKE_A"
+        },
+        "code": "SPIKE_A",
+        "description": "API spike seed",
+        "frozen": false,
+        "frozenForProjects": false,
+        "frozenForSamples": false,
+        "registrationDate": 1798062004168,
+        "modificationDate": 1798062004168,
+        "registrator": null,
+        "samples": null,
+        "projects": null
+      }
+    }
+  }
+}

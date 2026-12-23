@@ -1,0 +1,331 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 48,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "29",
+    "method": "getRoleAssignments",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "techId": 1,
+          "id": "1"
+        },
+        {
+          "@id": 1,
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "techId": 2,
+          "id": "2"
+        },
+        {
+          "@id": 2,
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "techId": 3,
+          "id": "3"
+        }
+      ],
+      {
+        "@id": 3,
+        "@type": "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions",
+        "user": {
+          "@id": 4,
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+        },
+        "authorizationGroup": {
+          "@id": 5,
+          "@type": "as.dto.authorizationgroup.fetchoptions.AuthorizationGroupFetchOptions"
+        },
+        "space": {
+          "@id": 6,
+          "@type": "as.dto.space.fetchoptions.SpaceFetchOptions"
+        },
+        "project": {
+          "@id": 7,
+          "@type": "as.dto.project.fetchoptions.ProjectFetchOptions"
+        },
+        "registrator": {
+          "@id": 8,
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "29",
+    "result": {
+      "1": {
+        "@type": "as.dto.roleassignment.RoleAssignment",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "registrator": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "user": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 4,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "authorizationGroup": {
+            "@type": "as.dto.authorizationgroup.fetchoptions.AuthorizationGroupFetchOptions",
+            "@id": 5,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "users": null,
+            "roleAssignments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "space": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 6,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "project": {
+            "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+            "@id": 7,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "experiments": null,
+            "samples": null,
+            "history": null,
+            "spaceHistory": null,
+            "experimentsHistory": null,
+            "samplesHistory": null,
+            "unknownHistory": null,
+            "space": null,
+            "registrator": null,
+            "modifier": null,
+            "leader": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "sort": null,
+          "sortBy": null
+        },
+        "id": {
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "@id": 8,
+          "techId": 1,
+          "id": "1"
+        },
+        "user": {
+          "@type": "as.dto.person.Person",
+          "@id": 9,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 10,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 11,
+            "permId": "etlserver"
+          },
+          "userId": "etlserver",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798048375353,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        "authorizationGroup": null,
+        "role": "ETL_SERVER",
+        "roleLevel": "INSTANCE",
+        "space": null,
+        "project": null,
+        "registrationDate": 1798048375353,
+        "registrator": {
+          "@type": "as.dto.person.Person",
+          "@id": 12,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 13,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 14,
+            "permId": "system"
+          },
+          "userId": "system",
+          "firstName": "",
+          "lastName": "System User",
+          "email": "",
+          "registrationDate": 1798048306227,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        }
+      },
+      "2": {
+        "@type": "as.dto.roleassignment.RoleAssignment",
+        "@id": 15,
+        "fetchOptions": 2,
+        "id": {
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "@id": 16,
+          "techId": 2,
+          "id": "2"
+        },
+        "user": {
+          "@type": "as.dto.person.Person",
+          "@id": 17,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 18,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 19,
+            "permId": "afsserver"
+          },
+          "userId": "afsserver",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798048379621,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        "authorizationGroup": null,
+        "role": "ETL_SERVER",
+        "roleLevel": "INSTANCE",
+        "space": null,
+        "project": null,
+        "registrationDate": 1798048379621,
+        "registrator": 12
+      },
+      "3": {
+        "@type": "as.dto.roleassignment.RoleAssignment",
+        "@id": 20,
+        "fetchOptions": 2,
+        "id": {
+          "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+          "@id": 21,
+          "techId": 3,
+          "id": "3"
+        },
+        "user": {
+          "@type": "as.dto.person.Person",
+          "@id": 22,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 23,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 24,
+            "permId": "admin"
+          },
+          "userId": "admin",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798055734241,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        "authorizationGroup": null,
+        "role": "ADMIN",
+        "roleLevel": "INSTANCE",
+        "space": null,
+        "project": null,
+        "registrationDate": 1798055734241,
+        "registrator": 12
+      }
+    }
+  }
+}

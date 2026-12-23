@@ -1,0 +1,45 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 32,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "method": "getSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "space": {
+          "@id": 2,
+          "@type": "as.dto.space.fetchoptions.SpaceFetchOptions"
+        },
+        "project": {
+          "@id": 3,
+          "@type": "as.dto.project.fetchoptions.ProjectFetchOptions"
+        },
+        "experiment": {
+          "@id": 4,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions"
+        },
+        "history": {
+          "@id": 5,
+          "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "result": {}
+  }
+}

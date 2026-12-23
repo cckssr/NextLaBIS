@@ -1,0 +1,182 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 44,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "40",
+    "method": "searchDataSetTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.dataset.search.DataSetTypeSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.CodeSearchCriteria",
+            "fieldName": "code",
+            "fieldType": "ATTRIBUTE",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringStartsWithValue",
+              "value": "SPIKE"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.dataset.fetchoptions.DataSetTypeFetchOptions",
+        "propertyAssignments": {
+          "@id": 4,
+          "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+          "propertyType": {
+            "@id": 5,
+            "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+            "vocabulary": {
+              "@id": 6,
+              "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+              "terms": {
+                "@id": 7,
+                "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions"
+              }
+            }
+          },
+          "plugin": {
+            "@id": 8,
+            "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+          },
+          "registrator": {
+            "@id": 9,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+          }
+        },
+        "validationPlugin": {
+          "@id": 10,
+          "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "40",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.dataset.DataSetType",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.dataset.fetchoptions.DataSetTypeFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "propertyAssignments": {
+              "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+                "@id": 5,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "vocabulary": {
+                  "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+                  "@id": 6,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "registrator": null,
+                  "terms": {
+                    "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                    "@id": 7,
+                    "count": null,
+                    "from": null,
+                    "cacheMode": "NO_CACHE",
+                    "vocabulary": null,
+                    "registrator": null,
+                    "sort": null,
+                    "sortBy": null
+                  },
+                  "sort": null,
+                  "sortBy": null
+                },
+                "sampleType": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "semanticAnnotations": null,
+              "registrator": {
+                "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+                "@id": 8,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "space": null,
+                "registrator": null,
+                "roleAssignments": null,
+                "webAppSettings": null,
+                "allWebAppSettings": false,
+                "sort": null
+              },
+              "sort": null,
+              "plugin": {
+                "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+                "@id": 9,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "sort": null,
+                "script": null,
+                "sortBy": null
+              },
+              "sortBy": null
+            },
+            "validationPlugin": {
+              "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "registrator": null,
+              "sort": null,
+              "script": null,
+              "sortBy": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.entitytype.id.EntityTypePermId",
+            "@id": 11,
+            "permId": "SPIKE_DATA",
+            "entityKind": "DATA_SET"
+          },
+          "code": "SPIKE_DATA",
+          "description": "API spike dataset type",
+          "mainDataSetPattern": null,
+          "mainDataSetPath": null,
+          "disallowDeletion": false,
+          "modificationDate": 1798062009305,
+          "propertyAssignments": [],
+          "validationPlugin": null,
+          "metaData": {},
+          "managedInternally": false
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+}

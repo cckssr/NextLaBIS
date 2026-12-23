@@ -1,0 +1,29 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 33,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "19",
+    "method": "getDataSets",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.dataset.id.DataSetPermId",
+          "permId": "SPIKE_DS_OBJECT"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "19",
+    "result": {}
+  }
+}

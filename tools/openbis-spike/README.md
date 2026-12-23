@@ -15,6 +15,11 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`.
 | `src/versionInfo.ts` | Server version → `captures/setup/` |
 | `src/inventory.ts` | AP1: method inventory and diff against `@openbis/openbis.esm@6.6.0` → `inventory.md`, `inventory.json` |
 | `src/seed.ts` | AP2: idempotent seed (codes prefixed `SPIKE_`) → `captures/seed/` |
+| `src/readEntities.ts` | AP3: get/search per entity with empty and full fetch options → `captures/read/` |
+| `src/moveTest.ts` | AP3: move an object to another collection and back → `captures/move/` |
+| `src/decodeRefs.ts` | Resolves `@id` back-references in responses (test: `npm test`) |
+| `src/fieldTable.ts` | AP3: field tables in `analysis/entities.md` |
+| `analysis/entities.md` | AP3: API fields vs `OpenBISModel.ts`, findings B1–B10 |
 | `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
 | `FINDINGS.md` | Day 1 results |
 
@@ -39,6 +44,10 @@ npm install
 npm run version-info
 npm run inventory
 npm run seed
+npm run read-entities
+npm run move-test
+npm run field-table
+npm test
 ```
 
 ## Captures

@@ -1,0 +1,84 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 55,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "7",
+    "method": "getProjects",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.project.id.ProjectIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.project.fetchoptions.ProjectFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "7",
+    "result": {
+      "/SPIKE_A/SPIKE_PROJ_A": {
+        "@type": "as.dto.project.Project",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "experiments": null,
+          "samples": null,
+          "history": null,
+          "spaceHistory": null,
+          "experimentsHistory": null,
+          "samplesHistory": null,
+          "unknownHistory": null,
+          "space": null,
+          "registrator": null,
+          "modifier": null,
+          "leader": null,
+          "attachments": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.project.id.ProjectPermId",
+          "@id": 3,
+          "permId": "20261223214004474-104"
+        },
+        "identifier": {
+          "@type": "as.dto.project.id.ProjectIdentifier",
+          "@id": 4,
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+        },
+        "code": "SPIKE_PROJ_A",
+        "description": "API spike seed",
+        "frozen": false,
+        "frozenForExperiments": false,
+        "frozenForSamples": false,
+        "registrationDate": 1798062004474,
+        "modificationDate": 1798062025539,
+        "experiments": null,
+        "samples": null,
+        "history": null,
+        "spaceHistory": null,
+        "experimentsHistory": null,
+        "samplesHistory": null,
+        "unknownHistory": null,
+        "space": null,
+        "registrator": null,
+        "modifier": null,
+        "leader": null,
+        "attachments": null
+      }
+    }
+  }
+}

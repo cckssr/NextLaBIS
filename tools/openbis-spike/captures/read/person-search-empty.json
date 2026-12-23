@@ -1,0 +1,238 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 49,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "22",
+    "method": "searchPersons",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.person.search.PersonSearchCriteria",
+        "operator": "AND",
+        "criteria": []
+      },
+      {
+        "@id": 1,
+        "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "22",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 4,
+            "permId": "system"
+          },
+          "userId": "system",
+          "firstName": "",
+          "lastName": "System User",
+          "email": "",
+          "registrationDate": 1798048306227,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 5,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 6,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 7,
+            "permId": "etlserver"
+          },
+          "userId": "etlserver",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798048375353,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 8,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 9,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 10,
+            "permId": "afsserver"
+          },
+          "userId": "afsserver",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798048379621,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 11,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 12,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 13,
+            "permId": "spike_observer"
+          },
+          "userId": "spike_observer",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798062709151,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 14,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 15,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 16,
+            "permId": "admin"
+          },
+          "userId": "admin",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798055734241,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        },
+        {
+          "@type": "as.dto.person.Person",
+          "@id": 17,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 18,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 19,
+            "permId": "spike_user"
+          },
+          "userId": "spike_user",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798062708818,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        }
+      ],
+      "totalCount": 6
+    }
+  }
+}

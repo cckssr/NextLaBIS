@@ -1,0 +1,93 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 62,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "11",
+    "method": "getExperiments",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.experiment.id.ExperimentIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "11",
+    "result": {
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": {
+        "@type": "as.dto.experiment.Experiment",
+        "@id": 1,
+        "properties": {},
+        "fetchOptions": {
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": null,
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.experiment.id.ExperimentPermId",
+          "@id": 3,
+          "permId": "20261223214005096-106"
+        },
+        "identifier": {
+          "@type": "as.dto.experiment.id.ExperimentIdentifier",
+          "@id": 4,
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A"
+        },
+        "code": "SPIKE_COLL_A",
+        "frozen": false,
+        "frozenForDataSets": false,
+        "frozenForSamples": false,
+        "registrationDate": 1798062005096,
+        "modificationDate": 1798062075937,
+        "type": null,
+        "project": null,
+        "dataSets": null,
+        "samples": null,
+        "history": null,
+        "propertiesHistory": null,
+        "projectHistory": null,
+        "samplesHistory": null,
+        "dataSetsHistory": null,
+        "unknownHistory": null,
+        "sampleProperties": null,
+        "tags": null,
+        "registrator": null,
+        "modifier": null,
+        "attachments": null,
+        "metaData": {},
+        "immutableDataDate": null
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 42,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "26",
+    "method": "searchRoleAssignments",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.roleassignment.search.RoleAssignmentSearchCriteria",
+        "operator": "AND",
+        "criteria": []
+      },
+      {
+        "@id": 1,
+        "@type": "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "26",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.roleassignment.RoleAssignment",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "user": null,
+            "authorizationGroup": null,
+            "space": null,
+            "project": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+            "@id": 4,
+            "techId": 1,
+            "id": "1"
+          },
+          "user": null,
+          "authorizationGroup": null,
+          "role": "ETL_SERVER",
+          "roleLevel": "INSTANCE",
+          "space": null,
+          "project": null,
+          "registrationDate": 1798048375353,
+          "registrator": null
+        },
+        {
+          "@type": "as.dto.roleassignment.RoleAssignment",
+          "@id": 5,
+          "fetchOptions": 3,
+          "id": {
+            "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+            "@id": 6,
+            "techId": 2,
+            "id": "2"
+          },
+          "user": null,
+          "authorizationGroup": null,
+          "role": "ETL_SERVER",
+          "roleLevel": "INSTANCE",
+          "space": null,
+          "project": null,
+          "registrationDate": 1798048379621,
+          "registrator": null
+        },
+        {
+          "@type": "as.dto.roleassignment.RoleAssignment",
+          "@id": 7,
+          "fetchOptions": 3,
+          "id": {
+            "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+            "@id": 8,
+            "techId": 3,
+            "id": "3"
+          },
+          "user": null,
+          "authorizationGroup": null,
+          "role": "ADMIN",
+          "roleLevel": "INSTANCE",
+          "space": null,
+          "project": null,
+          "registrationDate": 1798055734241,
+          "registrator": null
+        },
+        {
+          "@type": "as.dto.roleassignment.RoleAssignment",
+          "@id": 9,
+          "fetchOptions": 3,
+          "id": {
+            "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+            "@id": 10,
+            "techId": 4,
+            "id": "4"
+          },
+          "user": null,
+          "authorizationGroup": null,
+          "role": "USER",
+          "roleLevel": "SPACE",
+          "space": null,
+          "project": null,
+          "registrationDate": 1798062708958,
+          "registrator": null
+        },
+        {
+          "@type": "as.dto.roleassignment.RoleAssignment",
+          "@id": 11,
+          "fetchOptions": 3,
+          "id": {
+            "@type": "as.dto.roleassignment.id.RoleAssignmentTechId",
+            "@id": 12,
+            "techId": 5,
+            "id": "5"
+          },
+          "user": null,
+          "authorizationGroup": null,
+          "role": "OBSERVER",
+          "roleLevel": "SPACE",
+          "space": null,
+          "project": null,
+          "registrationDate": 1798062709280,
+          "registrator": null
+        }
+      ],
+      "totalCount": 5
+    }
+  }
+}
