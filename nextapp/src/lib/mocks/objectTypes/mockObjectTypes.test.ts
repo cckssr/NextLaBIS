@@ -135,6 +135,10 @@ describe("coverage of all mock object types", () => {
       "managed internally",
       (a: PropertyAssignment) => !!a.propertyType.managedInternally,
     ],
+    [
+      "unit in a separate field",
+      (a: PropertyAssignment) => a.propertyType.code.endsWith("_UNIT"),
+    ],
     ["no section", (a: PropertyAssignment) => a.section === undefined],
     ["empty section", (a: PropertyAssignment) => a.section === ""],
     ["no description", (a: PropertyAssignment) => !a.propertyType.description],

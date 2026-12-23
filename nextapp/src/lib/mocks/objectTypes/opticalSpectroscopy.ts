@@ -51,8 +51,15 @@ function spreadsheetValue(rows: string[][]): string {
   return `<?xml version="1.0" encoding="UTF-8"?><DATA>${btoa(JSON.stringify(sheet))}</DATA>`;
 }
 
+/** Units of the spectral range: the unit lives in its own field. */
+export const spectralUnitTerms = [
+  { code: "NM", label: "nm", official: true },
+  { code: "EV", label: "eV", official: true },
+  { code: "WAVENUMBER", label: "cm⁻¹", official: true },
+];
+
 export const opticalSpectroscopyType: MockObjectType = {
-  code: "OPTICAL_SPECTROSCOPY",
+  code: "EXPERIMENTAL_STEP.OPTICAL_SPECTROSCOPY",
   description:
     "Steady-state optical spectroscopy of a sample: absorption, emission and Raman.",
   field: "Optics / spectroscopy",
@@ -269,9 +276,52 @@ export const opticalSpectroscopyType: MockObjectType = {
       ordinal: 17,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "OPT_SPECTRAL_RANGE_START",
+        label: "Spectral range start",
+        description:
+          "Lower end of the recorded range, in the unit chosen below.",
+        dataType: "REAL",
+      },
+      mandatory: false,
+      section: "Spectral range",
+      ordinal: 18,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "OPT_SPECTRAL_RANGE_END",
+        label: "Spectral range end",
+        description:
+          "Upper end of the recorded range, in the unit chosen below.",
+        dataType: "REAL",
+      },
+      mandatory: false,
+      section: "Spectral range",
+      ordinal: 19,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "OPT_SPECTRAL_RANGE_UNIT",
+        label: "Spectral range unit",
+        description:
+          "Unit of the two values above, kept in a separate field as in the BAM ellipsometry types.",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: spectralUnitTerms,
+      },
+      mandatory: false,
+      section: "Spectral range",
+      ordinal: 20,
+      showInEditView: true,
+    },
   ],
   values: {
     QD_OP_ABS_001: {
+      OPT_SPECTRAL_RANGE_START: "300.0",
+      OPT_SPECTRAL_RANGE_END: "800.0",
+      OPT_SPECTRAL_RANGE_UNIT: "NM",
       OPT_TECHNIQUE: "UV_VIS_ABSORPTION",
       OPT_MEASUREMENT_DATE: "2025-09-18",
       OPT_ACQUISITION_TIMES: ["2025-09-18 08:12:00 +0000"],
@@ -292,6 +342,9 @@ export const opticalSpectroscopyType: MockObjectType = {
       ]),
     },
     QD_OP_FL_001: {
+      OPT_SPECTRAL_RANGE_START: "420.0",
+      OPT_SPECTRAL_RANGE_END: "750.0",
+      OPT_SPECTRAL_RANGE_UNIT: "NM",
       OPT_TECHNIQUE: "PHOTOLUMINESCENCE",
       OPT_MEASUREMENT_DATE: "2025-10-02",
       OPT_SOLVENT_OR_SUBSTRATE: "Toluene",
@@ -306,6 +359,9 @@ export const opticalSpectroscopyType: MockObjectType = {
       OPT_FWHM: "29.5",
     },
     QD_OP_PL_TEMP: {
+      OPT_SPECTRAL_RANGE_START: "1.9",
+      OPT_SPECTRAL_RANGE_END: "2.3",
+      OPT_SPECTRAL_RANGE_UNIT: "EV",
       OPT_TECHNIQUE: "TEMPERATURE_DEPENDENT_PL",
       OPT_MEASUREMENT_DATE: "2026-01-21",
       OPT_ACQUISITION_TIMES: [
@@ -336,6 +392,9 @@ export const opticalSpectroscopyType: MockObjectType = {
         "Voigt fit after linear baseline subtraction.\nRange 800-820 nm excluded (second order of the laser).\nDetector response correction applied.",
     },
     QD_OP_RAMAN: {
+      OPT_SPECTRAL_RANGE_START: "100.0",
+      OPT_SPECTRAL_RANGE_END: "3200.0",
+      OPT_SPECTRAL_RANGE_UNIT: "WAVENUMBER",
       OPT_TECHNIQUE: "RAMAN",
       OPT_MEASUREMENT_DATE: "2026-02-05",
       OPT_EXCITATION_WAVELENGTH: "532.0",
