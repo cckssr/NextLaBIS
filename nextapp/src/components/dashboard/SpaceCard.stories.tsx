@@ -52,6 +52,15 @@ export const Minimal: Story = {
   },
 };
 
+/** Reproduces issue #601: counts of one read "1 projects / 1 collections". */
+export const SingleCounts: Story = {
+  args: { numberOfProjects: 1, numberOfCollections: 1 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("1 project")).toBeVisible();
+    await expect(canvas.getByText("1 collection")).toBeVisible();
+  },
+};
+
 export const LongDescription: Story = {
   args: {
     description:

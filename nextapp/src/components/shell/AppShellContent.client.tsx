@@ -1,9 +1,23 @@
 "use client";
 import { AppShell } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { TopNav } from "./TopNav.client";
 import { Navbar } from "./SideNav.client";
+
+/** Top nav view of each route that has its own nav button. */
+const VIEW_BY_SEGMENT: Record<string, string> = {
+  dashboard: "dashboard",
+  inventory: "inventory",
+  search: "search",
+  create: "create-object",
+  settings: "settings",
+};
+
+/** View of a pathname; "other" (no active button) for e.g. entity pages. */
+function getViewType(pathname: string): string {
+  return VIEW_BY_SEGMENT[pathname.split("/")[1]] ?? "other";
+}
 
 /**
  * Props for AppShellContent component.
@@ -32,6 +46,7 @@ interface AppShellContentProps {
  */
 export default function AppShellContent({ children }: AppShellContentProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [navigationOpen, { toggle: burgerToggle }] = useDisclosure();
 
   const handleNavigateToDashboard = () => {
@@ -49,7 +64,7 @@ export default function AppShellContent({ children }: AppShellContentProps) {
       }}
     >
       <TopNav
-        currentView={{ type: "dashboard" }}
+        currentView={{ type: getViewType(pathname) }}
         isNavigationOpen={navigationOpen}
         toggleNavigation={burgerToggle}
         navigateToDashboard={handleNavigateToDashboard}

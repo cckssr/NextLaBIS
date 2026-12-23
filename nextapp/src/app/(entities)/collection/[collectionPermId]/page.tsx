@@ -1,7 +1,9 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { Stack, Title, Text } from "@mantine/core";
+import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 
 /**
  * Props for the CollectionPage component.
@@ -18,12 +20,16 @@ export default async function CollectionOverviewPage({
   params,
 }: CollectionOverviewPageProps) {
   const { collectionPermId } = await params;
-  const crumbs = await getBreadcrumbs("COLLECTION", collectionPermId);
+  const [overview, crumbs] = await Promise.all([
+    getCollectionOverview(collectionPermId),
+    getBreadcrumbs("COLLECTION", collectionPermId),
+  ]);
+  if (!overview) notFound();
 
   return (
     <Stack>
       <Breadcrumbs crumbs={crumbs} />
-      <Title order={2}>Collection: {collectionPermId}</Title>
+      <Title order={2}>Collection: {overview.collection.code}</Title>
       <Text c="dimmed">Collection details will be displayed here.</Text>
     </Stack>
   );

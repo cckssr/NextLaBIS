@@ -6,7 +6,7 @@
  * NOTE: numberOfObjects values are defined here but in Phase 2 will be
  * calculated from actual object data, matching API behavior.
  */
-import { CollectionOverview } from "@/lib/collections/model";
+import { ProjectCollections } from "@/lib/collections/model";
 import { OpenbisPermId } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { projectOverviewMock } from "./mockProject";
@@ -22,7 +22,7 @@ if (!qdCharProject) {
 }
 
 // Collection Overview for project QD_CHAR_2024 in SPACE_ONE
-export const collectionOverviewMock: CollectionOverview = {
+export const collectionOverviewMock: ProjectCollections = {
   project: qdCharProject,
   collections: [
     {

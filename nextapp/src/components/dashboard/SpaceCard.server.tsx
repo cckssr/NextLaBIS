@@ -21,6 +21,7 @@ import RightsPill from "../shared/RightsPill/RightsPill";
 import Link from "next/link";
 
 import { formatRelativeTime } from "@/lib/utils/datetimeFunctions";
+import { formatCount } from "@/lib/utils/pluralize";
 
 /** Number of tags shown in the card header before collapsing the rest into a "+N" pill. */
 export const MAX_VISIBLE_TAGS = 3;
@@ -97,7 +98,7 @@ export function SpaceCard({
             <Group gap={0} align="left">
               <IconFlask size={16} stroke="dimmed" />
               <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                {numberOfProjects} projects
+                {formatCount(numberOfProjects, "project")}
               </Text>
             </Group>
           </GridCol>
@@ -105,7 +106,7 @@ export function SpaceCard({
             <Group gap={0} align="left">
               <IconFolder size={16} stroke="dimmed" />
               <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                {numberOfCollections} collections
+                {formatCount(numberOfCollections, "collection")}
               </Text>
             </Group>
           </GridCol>

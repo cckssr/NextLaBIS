@@ -1,10 +1,12 @@
 import { Stack } from "@mantine/core";
+import { notFound } from "next/navigation";
 import { Header } from "@/components/spaces/Header.server";
 import { MetadataPanel } from "@/components/spaces/MetadataPanel.server";
 import { ProjectsTable } from "@/components/spaces/ProjectsTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
+import { formatUserName } from "@/lib/utils/userFunctions";
 
 /**
  * Props for the SpaceOverviewPage component.
@@ -27,6 +29,7 @@ export default async function SpaceOverviewPage({
     getSpaceOverview(spaceCode),
     getBreadcrumbs("SPACE", spaceCode),
   ]);
+  if (!spaceOverview) notFound();
 
   return (
     <Stack>
@@ -36,10 +39,7 @@ export default async function SpaceOverviewPage({
         spaceDescription={spaceOverview.space.description ?? undefined}
       />
       <MetadataPanel
-        registratedBy={
-          spaceOverview.space.registratedBy.firstName ||
-          spaceOverview.space.registratedBy.userId
-        }
+        registratedBy={formatUserName(spaceOverview.space.registratedBy)}
         modificationDate={spaceOverview.space.modificationDate}
         registrationDate={spaceOverview.space.registrationDate}
         numberOfProjects={spaceOverview.projects.length}

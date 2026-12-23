@@ -2,10 +2,9 @@ import type { Decorator, Preview } from "@storybook/nextjs-vite";
 // Same global styles as src/app/layout.tsx
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
-import { MantineProvider } from "@mantine/core";
 import MockDate from "mockdate";
 import { createElement } from "react";
-import { theme } from "../src/app/styles/theme";
+import { ThemeProvider } from "../src/app/styles/theme-provider.client";
 import { DisplayLocaleProvider } from "../src/lib/properties/displayLocaleContext";
 
 type ColorScheme = "light" | "dark";
@@ -17,15 +16,15 @@ type ColorScheme = "light" | "dark";
 const STORYBOOK_NOW = "2026-03-01T12:00:00Z";
 
 /**
- * Wraps every story in the app's MantineProvider so components render with
+ * Wraps every story in the app's ThemeProvider so components render with
  * the same theme as in Next.js. The color scheme follows the toolbar global.
  */
 const withMantine: Decorator = (Story, context) => {
   const scheme: ColorScheme =
     context.globals.theme === "dark" ? "dark" : "light";
   return createElement(
-    MantineProvider,
-    { theme, forceColorScheme: scheme },
+    ThemeProvider,
+    { forceColorScheme: scheme },
     createElement(Story),
   );
 };

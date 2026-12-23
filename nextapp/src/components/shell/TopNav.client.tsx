@@ -72,6 +72,8 @@ export function TopNav({
           onClick={toggleNavigation}
           size="md"
           mx="md"
+          aria-label="Toggle navigation"
+          aria-expanded={isNavigationOpen}
         />
 
         {/* Logo and title */}
@@ -155,11 +157,14 @@ function NavigationButton({
   label,
   viewType,
 }: NavigationButtonProps) {
+  const isActive = currentView.type === viewType;
+
   return (
     <Group>
       {/* Desktop: Icon + Button*/}
       <Button
-        variant={currentView.type === viewType ? "light" : "subtle"}
+        variant={isActive ? "light" : "subtle"}
+        aria-current={isActive ? "page" : undefined}
         size="sm"
         onClick={onClick}
         leftSection={<IconComponent stroke={1.5} />}
@@ -169,7 +174,9 @@ function NavigationButton({
       </Button>
       {/* Mobile: Icon only */}
       <ActionIcon
-        variant={currentView.type === viewType ? "light" : "subtle"}
+        variant={isActive ? "light" : "subtle"}
+        aria-current={isActive ? "page" : undefined}
+        aria-label={label}
         size="xl"
         onClick={onClick}
         hiddenFrom="md"

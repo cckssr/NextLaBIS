@@ -36,19 +36,12 @@ A gap is removed from this list in the PR that closes it.
 | Side navigation has no tree | [#103](https://github.com/cckssr/NextLaBIS/issues/103) |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
-| Dashboard reads its spaces from a constant in the page and uses the older view model `SpaceDisplayData` | [#603](https://github.com/cckssr/NextLaBIS/issues/603) |
+| Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Buttons in the header of the space page have no function | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | No `error.tsx`, `loading.tsx` and `not-found.tsx` | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
-| `getSpaceOverview` throws for an unknown space instead of returning `null`, so the page shows an error instead of a 404 | no issue yet |
-| `getCollectionOverview` is unused, and its mock provider compares the permId with a project code | no issue yet |
 | The entity model gives spaces a timestamp permId | [#45](https://github.com/cckssr/NextLaBIS/issues/45) |
-| No mock data for datasets, so their breadcrumbs are empty | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 | `@mantine/notifications` is installed but unused | [#494](https://github.com/cckssr/NextLaBIS/issues/494) |
-| `nextapp/src/app/styles/globals.css` is not imported anywhere | no issue yet |
-| Alias `@/` does not resolve for values in Storybook and its tests; stories use relative imports | no issue yet |
-| Hint and error colours of Mantine miss the WCAG AA contrast at 12 px (3.3 : 1) | no issue yet |
-| Import rules between modules are not checked by a tool | no issue yet |
 
 ## Open decisions
 

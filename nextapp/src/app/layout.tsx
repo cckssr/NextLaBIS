@@ -2,14 +2,10 @@
 // All packages except `@mantine/hooks` require styles imports
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
-import { theme } from "./styles/theme";
+import { ThemeProvider } from "./styles/theme-provider.client";
 import AppShellLayout from "@/components/shell/AppShellLayout.server";
 
-import {
-  ColorSchemeScript,
-  MantineProvider,
-  mantineHtmlProps,
-} from "@mantine/core";
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 
 export const metadata = {
   title: "NextLaBIS",
@@ -27,9 +23,9 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body>
-        <MantineProvider theme={theme}>
+        <ThemeProvider>
           <AppShellLayout>{children}</AppShellLayout>
-        </MantineProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

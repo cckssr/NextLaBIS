@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 
 import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
 import { formatUserName } from "../../lib/utils/userFunctions";
@@ -24,11 +25,17 @@ export const Default: Story = {};
 
 export const NoProjects: Story = {
   args: { numberOfProjects: 0 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("0 projects")).toBeVisible();
+  },
 };
 
-/** The label is not pluralised yet, so one project reads "1 projects". */
+/** Reproduces issue #601: one project read "1 projects". */
 export const SingleProject: Story = {
   args: { numberOfProjects: 1 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("1 project")).toBeVisible();
+  },
 };
 
 export const ManyProjects: Story = {

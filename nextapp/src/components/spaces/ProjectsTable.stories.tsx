@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { commonUsers } from "../../lib/mocks/commonUsers";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
-import type { SpaceOverview } from "../../lib/spaces/model";
+import { commonUsers } from "@/lib/mocks/commonUsers";
+import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
+import type { SpaceOverview } from "@/lib/spaces/model";
 import { ProjectsTable } from "./ProjectsTable.client";
 
 type Project = SpaceOverview["projects"][number];

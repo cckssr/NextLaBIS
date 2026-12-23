@@ -41,4 +41,4 @@ flowchart LR
 - `components` import types from `lib/<domain>/model.ts`, but never a `get…` function or a mock. The component that connects a form may import the domain's `save…` function, as `ObjectProperties` does.
 - Area folders (`dashboard`, `spaces`, …) do not import from each other. What two of them need moves to `shared`. Exception: every entity area may use `properties`.
 
-The rules are checked in reviews.
+ESLint enforces these rules with `no-restricted-imports` in `nextapp/eslint.config.mjs` (**CI**). Story files are exempt.

@@ -1,6 +1,6 @@
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent } from "storybook/test";
+import { expect } from "storybook/test";
 
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
@@ -45,19 +45,46 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Opens the side navigation by clicking the burger in the top bar. */
-const openNavigation: Story["play"] = async ({ canvasElement }) => {
-  const burger = canvasElement.querySelector<HTMLButtonElement>(
-    ".mantine-Burger-root",
-  );
-  if (!burger) throw new Error("Burger button not found");
+const openNavigation: Story["play"] = async ({ canvas, userEvent }) => {
+  const burger = canvas.getByRole("button", { name: "Toggle navigation" });
   await userEvent.click(burger);
-  await expect(
-    canvasElement.querySelector(".mantine-Burger-burger"),
-  ).toHaveAttribute("data-opened");
+  await expect(burger).toHaveAttribute("aria-expanded", "true");
 };
 
+/**
+ * Story for a route: asserts that the named top nav button, and no other one,
+ * is marked as the current page (#598).
+ */
+function route(pathname: string, activeLabel: string | null): Story {
+  return {
+    parameters: { nextjs: { navigation: { pathname } } },
+    play: async ({ canvas }) => {
+      const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
+      for (const name of labels) {
+        const button = canvas.getByRole("button", { name });
+        if (name === activeLabel) {
+          await expect(button).toHaveAttribute("aria-current", "page");
+        } else {
+          await expect(button).not.toHaveAttribute("aria-current");
+        }
+      }
+    },
+  };
+}
+
 /** Dashboard route: navigation collapsed. */
-export const Default: Story = {};
+export const Default: Story = route(shellRoutesMock.dashboard, "Dashboard");
+
+export const InventoryRoute: Story = route("/inventory", "Inventory");
+
+export const SearchRoute: Story = route("/search", "Search");
+
+export const CreateRoute: Story = route("/create", "Create");
+
+export const SettingsRoute: Story = route("/settings", "Settings");
+
+/** Entity pages have no nav button of their own: none is active. */
+export const SpaceRoute: Story = route(shellRoutesMock.space, null);
 
 export const NavigationOpen: Story = {
   play: openNavigation,

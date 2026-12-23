@@ -5,7 +5,14 @@ type CollectionTable = OpenbisCollection & {
   numberOfObjects: number;
 };
 
-export type CollectionOverview = {
+/** The collections of one project, as listed in mockCollection.ts. */
+export type ProjectCollections = {
   project: OpenbisProject;
   collections: Array<CollectionTable>;
+};
+
+/** Data of the collection page: the collection and its project. */
+export type CollectionOverview = {
+  project: OpenbisProject;
+  collection: CollectionTable;
 };
