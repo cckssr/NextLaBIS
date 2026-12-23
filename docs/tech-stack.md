@@ -14,10 +14,12 @@ The technology choices reflect the goal of building a responsive, component-driv
 - **@tabler/icons-react** – Icon set used across layout and masterdata components.
 - **CSS Modules & Global CSS** – Scoped styles for components and shared global tokens defined in `src/app/globals.css`.
 
-## State & Data (Planned)
+## State & Data
 
+- **@mantine/form** – Values and errors of entity forms, wrapped by `usePropertyForm`.
+- **idb-keyval** – Small IndexedDB wrapper for local drafts, used only in `src/lib/drafts/draftStore.ts`.
 - **React Query or TanStack Query (planned)** – For server state synchronisation once openBIS APIs are integrated.
-- **Zustand or Context modules (planned)** – For lightweight client state such as form drafts and UI preferences.
+- **Zustand or Context modules (planned)** – For lightweight client state such as UI preferences.
 
 ## Tooling
 

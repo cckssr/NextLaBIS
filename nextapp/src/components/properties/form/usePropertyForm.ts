@@ -1,6 +1,8 @@
 import { useForm } from "@mantine/form";
 import { useCallback, useMemo, useState } from "react";
 
+import { getPropertyCodec } from "../../../lib/properties/codecRegistry";
+import { rawToFieldState } from "../../../lib/properties/fieldState";
 import {
   findMissingMandatory,
   propertyFieldKey,
@@ -13,10 +15,17 @@ import type {
   RawPropertyValues,
 } from "../../../lib/properties/model";
 import { getPropertyLock } from "../../../lib/properties/propertyAccess";
+import {
+  planDraftRestore,
+  toDraftEntries,
+  type PropertyDraftPlan,
+  type UnrestorableChange,
+} from "../../../lib/properties/propertyDraft";
 import type {
   PropertySaveResult,
   SaveProperties,
 } from "../../../lib/properties/propertySave";
+import { usePropertyDraft } from "./usePropertyDraft";
 
 export const PROPERTY_FORM_ERRORS = {
   required: "Required",
@@ -29,6 +38,10 @@ export interface UsePropertyFormOptions {
   /** Raw values as loaded. Read once: remount the form for another entity. */
   properties: RawPropertyValues;
   onSave: SaveProperties;
+  /** Keeps unsaved changes in the browser under this key (`toDraftKey`). */
+  draftKey?: string;
+  /** Nothing can be restored into a frozen entity. */
+  frozen?: boolean;
 }
 
 /** A copy of `record` without `key`; the same object if it has no such key. */
@@ -47,17 +60,20 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  *
  * Fields keep text that does not parse to themselves and only report the
  * error, so discarding cannot reach that text through `value`. Render fields
- * with `revision` in their `key`: it changes on discard and after a save.
+ * with `getRevision` in their `key`: it changes on discard and after a save.
  */
 export function usePropertyForm({
   assignments,
   properties,
   onSave,
+  draftKey,
+  frozen,
 }: UsePropertyFormOptions) {
   // What is stored on the server, as far as this form knows.
   const [stored, setStored] = useState(() =>
     toFormState(assignments, properties),
   );
+  const [storedRaw, setStoredRaw] = useState(properties);
   // "controlled": the fields need `value`, not `defaultValue`.
   const form = useForm<Record<string, unknown>>({
     mode: "controlled",
@@ -68,11 +84,20 @@ export function usePropertyForm({
   );
   // Errors of input that does not parse, reported by the fields.
   const [inputErrors, setInputErrors] = useState<Record<string, string>>({});
+  // The text behind `inputErrors`, only for the local draft.
+  const [inputTexts, setInputTexts] = useState<Record<string, string>>({});
+  // Restored properties someone else changed since: the value the user
+  // started from, by code.
+  const [conflictBases, setConflictBases] = useState<RawPropertyValues>({});
+  const [unrestorable, setUnrestorable] = useState<UnrestorableChange[]>([]);
   // A save was blocked: also show input errors of fields not left yet.
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [fieldRevisions, setFieldRevisions] = useState<Record<string, number>>(
+    {},
+  );
 
   const { setFieldValue, clearFieldError } = form;
 
@@ -81,6 +106,8 @@ export function usePropertyForm({
     (key: string, value: unknown) => {
       setFieldValue(key, value);
       setInvalid((current) => without(current, key));
+      // A restored input was never reported as invalid by the field itself.
+      setInputErrors((current) => without(current, key));
     },
     [setFieldValue],
   );
@@ -102,6 +129,82 @@ export function usePropertyForm({
     [assignments, stored, form.values, invalid],
   );
 
+  const setInputText = useCallback((key: string, text: string) => {
+    setInputTexts((current) => ({ ...current, [key]: text }));
+  }, []);
+
+  const changes = useMemo(
+    () =>
+      toDraftEntries(
+        assignments,
+        { ...storedRaw, ...conflictBases },
+        patch,
+        Object.fromEntries(
+          Object.entries(inputErrors).map(([key, error]) => [
+            key,
+            { text: inputTexts[key] ?? "", error },
+          ]),
+        ),
+      ),
+    [assignments, storedRaw, conflictBases, patch, inputErrors, inputTexts],
+  );
+
+  const draft = usePropertyDraft({
+    draftKey,
+    changes,
+    planRestore: (found) =>
+      planDraftRestore(assignments, properties, found, { frozen }),
+  });
+
+  /** Puts a found draft into the form, on top of the stored values. */
+  function restoreDraft({ restore, conflicts, dropped }: PropertyDraftPlan) {
+    const values = { ...stored.values };
+    const nextInvalid = { ...stored.invalid };
+    const errors: Record<string, string> = {};
+    const texts: Record<string, string> = {};
+    for (const { propertyType } of assignments) {
+      const entry = restore[propertyType.code];
+      const codec = getPropertyCodec(propertyType);
+      if (!entry || !codec) continue;
+      const key = propertyFieldKey(propertyType.code);
+      if (entry.input) {
+        nextInvalid[key] = entry.input;
+        errors[key] = entry.input.error;
+        texts[key] = entry.input.text;
+      } else {
+        values[key] = rawToFieldState(codec, entry.value).value;
+        delete nextInvalid[key];
+      }
+    }
+    form.setValues(values);
+    resetStatus();
+    setInvalid(nextInvalid);
+    setInputErrors(errors);
+    setInputTexts(texts);
+    setConflictBases(
+      Object.fromEntries(conflicts.map((code) => [code, restore[code].base])),
+    );
+    setUnrestorable(dropped);
+    draft.acceptFound();
+  }
+
+  /** Resolves a conflict with the value stored in openBIS. */
+  function takeStoredValue(code: string) {
+    const key = propertyFieldKey(code);
+    form.setFieldValue(key, stored.values[key]);
+    setInvalid((current) =>
+      key in stored.invalid
+        ? { ...current, [key]: stored.invalid[key] }
+        : without(current, key),
+    );
+    setInputError(key, null);
+    setConflictBases((current) => without(current, code));
+    setFieldRevisions((current) => ({
+      ...current,
+      [key]: (current[key] ?? 0) + 1,
+    }));
+  }
+
   /** Error that keeps the form from being saved, or `null`. */
   function getError(key: string): string | null {
     const inputError = saveBlocked ? inputErrors[key] : undefined;
@@ -112,6 +215,9 @@ export function usePropertyForm({
   function resetStatus() {
     form.clearErrors();
     setInputErrors({});
+    setInputTexts({});
+    setConflictBases({});
+    setUnrestorable([]);
     setSaveBlocked(false);
     setFormError(null);
     setRevision((current) => current + 1);
@@ -174,6 +280,7 @@ export function usePropertyForm({
         return false;
       }
       setStored(current);
+      setStoredRaw({ ...storedRaw, ...patch });
     }
     resetStatus();
     return true;
@@ -196,10 +303,22 @@ export function usePropertyForm({
     formError,
     changeCount: changedCodes.size,
     saving,
-    revision,
+    /** Changes when the field has to start over; goes into its `key`. */
+    getRevision: (key: string) => `${revision}-${fieldRevisions[key] ?? 0}`,
     setValue,
     setInputError,
+    setInputText,
     discard,
     save,
+    /** A draft of an earlier visit, waiting for the user's decision. */
+    foundDraft: draft.found,
+    restoreDraft,
+    discardFoundDraft: draft.discardFound,
+    draftStatus: draft.status,
+    /** Changes the restored draft had but the form cannot take. */
+    unrestorable,
+    /** Restored properties whose value in openBIS changed since the draft. */
+    hasConflict: (code: string) => code in conflictBases,
+    takeStoredValue,
   };
 }

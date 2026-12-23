@@ -55,6 +55,7 @@ export function useDraftPropertyField<TValue>(
     onFocus,
     onBlur,
     onValidationChange,
+    onInvalidInput,
     mode = "view",
     mandatory = false,
     readOnly = false,
@@ -127,6 +128,7 @@ export function useDraftPropertyField<TValue>(
     const result = config.parse(text, lastValue);
     if (!result.ok) {
       reportError(result.error);
+      onInvalidInput?.(text);
       return;
     }
     reportError(null);

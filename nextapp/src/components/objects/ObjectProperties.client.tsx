@@ -14,7 +14,7 @@ export interface ObjectPropertiesProps {
  * to `saveObjectProperties`.
  */
 export function ObjectProperties({ overview }: ObjectPropertiesProps) {
-  const { object, assignments, referenceObjects } = overview;
+  const { object, assignments, referenceObjects, draftKey } = overview;
   return (
     <EntityPropertyForm
       // Start over for another object or a newer version of this one.
@@ -23,6 +23,7 @@ export function ObjectProperties({ overview }: ObjectPropertiesProps) {
       properties={object.properties}
       objects={referenceObjects}
       frozen={object.frozen}
+      draftKey={draftKey}
       onSave={(patch) => saveObjectProperties(object.permId, patch)}
     />
   );

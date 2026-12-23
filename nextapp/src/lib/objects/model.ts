@@ -9,4 +9,6 @@ export interface ObjectOverview {
   assignments: PropertyAssignment[];
   /** Objects its OBJECT properties can resolve and offer. */
   referenceObjects: ObjectReferenceOption[];
+  /** Key of the user's local draft of this object (`toDraftKey`). */
+  draftKey: string;
 }

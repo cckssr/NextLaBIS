@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
+import { deleteDraft } from "../../lib/drafts/draftStore";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import {
   objectDetailAssignments,
@@ -14,12 +15,15 @@ const overview = {
   object: objectDetailMock,
   assignments: objectDetailAssignments,
   referenceObjects: mockReferenceObjects,
+  draftKey: "story:object-properties",
 };
 
 const meta = {
   title: "Objects/ObjectProperties",
   component: ObjectProperties,
   args: { overview },
+  // Stories share one IndexedDB; none may find the draft of another.
+  beforeEach: () => deleteDraft(overview.draftKey),
 } satisfies Meta<typeof ObjectProperties>;
 
 export default meta;
@@ -46,6 +50,7 @@ export const NoProperties: Story = {
       object: { ...qd_batch_001_objects[0], properties: {} },
       assignments: [],
       referenceObjects: [],
+      draftKey: "story:object-properties-empty",
     },
   },
 };

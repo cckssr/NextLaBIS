@@ -160,12 +160,14 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Field-level validation** (`PropertyValidator<T>`): checks one value's format, range and precision; a pure function used by the field and by the form.
 - **Form-level validation**: checks that need the whole entity: mandatory properties, cross-field rules. Done by the form assembly, not by fields.
 - **Property field**: the component for one data type (`<Type>PropertyField.client.tsx`), implementing the field contract.
-- **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `onValidationChange`, `mode`, `mandatory`, `readOnly`, `error`, `hint`, `invalidValue`, `placeholder`, `id`.
+- **Field contract** (`PropertyFieldProps<T>`): props every property field takes: `code`, `label`, `description`, `value`, `onChange`, `onFocus`, `onBlur`, `onValidationChange`, `onInvalidInput`, `mode`, `mandatory`, `readOnly`, `error`, `hint`, `invalidValue`, `placeholder`, `id`.
 - **Property field shell** (`PropertyFieldShell`): the shared frame of every field: label row (label, required marker, description tooltip) and the value area for view and read-only mode.
 - **Mode** (`PropertyFieldMode`): `view` (value as text) or `edit` (input). Set for a whole entity at once.
 - **Read-only**: in edit mode, a field shown as text with a lock icon instead of an input, e.g. for dynamic properties. See *property lock*.
 - **Hint**: input helper text below an input in edit mode. Replaced by the error when there is one.
 - **Draft**: the text currently in a field's input, kept by the field because many texts are not values yet (`"1."`, `"1e"`). Only a draft that parses reaches `onChange`.
+- **Local draft** (`PropertyDraft`): the unsaved changes of an entity's form, kept in the browser (IndexedDB) against a crash. Not to be confused with the *draft* of a single input. Not stored in openBIS.
+- **Draft conflict**: a property changed both in a local draft and, since then, in openBIS.
 - **Commit**: passing a parsed draft to `onChange`. Typed fields commit on every valid change and rewrite an edited draft in canonical form on blur. Text fields commit the normalized text on every change. Leaving a field without an edit commits nothing, so an invalid stored value stays as stored.
 - **Text normalization** (`normalizeTextInput`): what a text field does to typed text before committing it: Unicode NFC (composed characters, so visually equal texts compare equal), edges trimmed, whitespace-only → unset. Stored text is never normalized on read.
 - **Layout span** (`PropertyLayoutSpan`): preferred width of a field in a form grid: `narrow`, `medium`, `wide`, `full`; one per data type (`PROPERTY_LAYOUT_SPAN`). The grid decides the actual width.

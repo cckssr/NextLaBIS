@@ -3,6 +3,11 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 
 import {
+  deleteDraft,
+  readDraft,
+  writeDraft,
+} from "../../../lib/drafts/draftStore";
+import {
   manyPropertiesMock,
   objectDetailAssignments,
   objectDetailInvalidMock,
@@ -15,6 +20,12 @@ import {
   quantumDotValuesPartial,
 } from "../../../lib/mocks/mockPropertyTypes";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
+import {
+  PROPERTY_DRAFT_MAX_AGE_MS,
+  PROPERTY_DRAFT_VERSION,
+  type PropertyDraft,
+  type PropertyDraftEntries,
+} from "../../../lib/properties/propertyDraft";
 import type { PropertySaveResult } from "../../../lib/properties/propertySave";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
@@ -355,4 +366,243 @@ export const ManyProperties: Story = {
 /** The entity type has no properties assigned. */
 export const NoProperties: Story = {
   args: { assignments: [], properties: {} },
+};
+
+const DRAFT_KEY = "story:entity-property-form";
+
+function draftOf(
+  properties: PropertyDraftEntries,
+  savedAt = Date.parse("2026-02-28T17:42:00Z"),
+): PropertyDraft {
+  return { version: PROPERTY_DRAFT_VERSION, savedAt, properties };
+}
+
+const sizeDraft: PropertyDraftEntries = {
+  PARTICLE_SIZE_NM: { dataType: "REAL", base: "4.2", value: "5.1" },
+};
+
+/** Story setup: this draft is stored when the form opens. */
+function withDraft(draft: PropertyDraft | null) {
+  return async () => {
+    if (draft) await writeDraft(DRAFT_KEY, draft);
+    else await deleteDraft(DRAFT_KEY);
+    return () => deleteDraft(DRAFT_KEY);
+  };
+}
+
+/** Changes are kept in the browser while editing, and gone after a save. */
+export const DraftIsKept: Story = {
+  args: { draftKey: DRAFT_KEY, initialMode: "edit" },
+  beforeEach: withDraft(null),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "X");
+    // Input that does not parse is kept, too.
+    await userEvent.type(canvas.getByLabelText(/^Measurement settings/), "x");
+    await expect(
+      await canvas.findByText(
+        "2 unsaved changes, kept in this browser",
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeVisible();
+    const draft = (await readDraft(DRAFT_KEY)) as PropertyDraft;
+    await expect(draft.properties.SAMPLE_NAME).toEqual({
+      dataType: "VARCHAR",
+      base: "QD_B1_001",
+      value: "QD_B1_001X",
+    });
+    await expect(draft.properties.MEASUREMENT_SETTINGS.input?.text).toBe(
+      `${objectDetailMock.properties.MEASUREMENT_SETTINGS}x`,
+    );
+
+    await userEvent.type(
+      canvas.getByLabelText(/^Measurement settings/),
+      "{Backspace}",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(async () =>
+      expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
+    );
+  },
+};
+
+/** The form is locked until the user decides about the draft. */
+export const DraftFound: Story = {
+  args: { draftKey: DRAFT_KEY },
+  beforeEach: withDraft(draftOf(sizeDraft)),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(/^Unsaved changes from Feb 28, 2026/),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+  },
+};
+
+/** Restoring opens edit mode; saving sends the restored changes. */
+export const DraftRestored: Story = {
+  ...DraftFound,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    await expect(canvas.getByLabelText(/^Particle size/)).toHaveValue("5.1");
+    await expect(canvas.getByText(/^1 unsaved change/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      PARTICLE_SIZE_NM: "5.1",
+    });
+    await waitFor(async () =>
+      expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
+    );
+  },
+};
+
+/** Discarding the draft leaves the stored values. */
+export const DraftDiscarded: Story = {
+  ...DraftFound,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Discard changes" }),
+    );
+    await expect(canvas.getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(canvas.getByText("4.2")).toBeVisible();
+    await waitFor(async () =>
+      expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
+    );
+  },
+};
+
+/** Restored input that does not parse blocks saving until it is corrected. */
+export const DraftWithInvalidInput: Story = {
+  args: { draftKey: DRAFT_KEY },
+  beforeEach: withDraft(
+    draftOf({
+      QUALITY_SCORE: {
+        dataType: "INTEGER",
+        base: "92",
+        value: "92",
+        input: { text: "9x", error: NUMBER_ERRORS.integer },
+      },
+    }),
+  ),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    const score = canvas.getByLabelText(/^Quality score/);
+    await expect(score).toHaveValue("9x");
+    await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).not.toHaveBeenCalled();
+
+    // Corrected at once, without another invalid text in between.
+    await userEvent.type(score, "{Backspace}");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({ QUALITY_SCORE: "9" });
+  },
+};
+
+/**
+ * Someone changed the same property in openBIS since: the restored value
+ * stays next to the stored one, and the user picks.
+ */
+export const DraftConflict: Story = {
+  args: { draftKey: DRAFT_KEY },
+  beforeEach: withDraft(
+    draftOf({
+      ...sizeDraft,
+      BATCH_NUMBER: {
+        dataType: "VARCHAR",
+        base: "BATCH_000",
+        value: "BATCH_777",
+      },
+    }),
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      await canvas.findByText(/^Changed in openBIS since then: Batch number\./),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+    await expect(canvas.getByLabelText(/^Batch number/)).toHaveValue(
+      "BATCH_777",
+    );
+    await expect(canvas.getByText(/^Changed in openBIS since:/)).toBeVisible();
+  },
+};
+
+/** Taking the stored value settles the conflict; other changes stay. */
+export const DraftConflictSettled: Story = {
+  ...DraftConflict,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Use the openBIS value for Batch number",
+      }),
+    );
+    await expect(canvas.getByLabelText(/^Batch number/)).toHaveValue(
+      "BATCH_001",
+    );
+    await expect(canvas.queryByText(/^Changed in openBIS since:/)).toBeNull();
+    await expect(canvas.getByText(/^1 unsaved change/)).toBeVisible();
+  },
+};
+
+/** Properties that are gone or locked now are listed as text to copy. */
+export const DraftNotRestorable: Story = {
+  args: { draftKey: DRAFT_KEY },
+  beforeEach: withDraft(
+    draftOf({
+      ...sizeDraft,
+      REMOVED_NOTE: { dataType: "VARCHAR", base: null, value: "Lost text" },
+    }),
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    // Still there after restoring.
+    await expect(canvas.getByText("Not restored")).toBeVisible();
+    await expect(canvas.getByText(/Lost text/)).toBeVisible();
+  },
+};
+
+/** A new entity has a draft, too; its form is locked until the decision. */
+export const DraftOfNewObject: Story = {
+  args: {
+    draftKey: DRAFT_KEY,
+    properties: quantumDotValuesNew,
+    initialMode: "edit",
+  },
+  beforeEach: withDraft(
+    draftOf({
+      SAMPLE_NAME: { dataType: "VARCHAR", base: null, value: "QD_NEW" },
+    }),
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const restore = await canvas.findByRole("button", { name: "Restore" });
+    await expect(canvas.getByLabelText(/^Sample name/)).toBeDisabled();
+    await userEvent.click(restore);
+    await expect(canvas.getByLabelText(/^Sample name/)).toHaveValue("QD_NEW");
+    await expect(canvas.getByLabelText(/^Sample name/)).toBeEnabled();
+  },
+};
+
+/** After 30 days a draft is deleted without asking. */
+export const DraftExpired: Story = {
+  args: { draftKey: DRAFT_KEY },
+  beforeEach: withDraft(
+    draftOf(
+      sizeDraft,
+      Date.parse("2026-03-01T12:00:00Z") - PROPERTY_DRAFT_MAX_AGE_MS - 1,
+    ),
+  ),
+  play: async ({ canvas }) => {
+    await waitFor(async () =>
+      expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
+    );
+    await expect(canvas.queryByText(/^Unsaved changes from/)).toBeNull();
+  },
 };

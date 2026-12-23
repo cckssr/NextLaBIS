@@ -1,6 +1,8 @@
 // Mock data provider for objects
 // This will be replaced with real openBIS API calls in Phase 2
 
+import { toDraftKey } from "@/lib/drafts/draftKey";
+import { commonUsers } from "@/lib/mocks/commonUsers";
 import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
 import {
   objectDetailAssignments,
@@ -22,11 +24,19 @@ import type { ObjectOverview } from "./model";
 export function getObjectOverviewMock(permId: string): ObjectOverview | null {
   const object = allObjectsFlat.find((o) => o.permId === permId);
   if (!object) return null;
+  // Phase 2: server and user of the session
+  const draftKey = toDraftKey({
+    instance: "mock",
+    userId: commonUsers.johnDoe.userId,
+    kind: "OBJECT",
+    id: { permId },
+  });
   if (object.objectType !== objectDetailMock.objectType) {
     return {
       object: { ...object, properties: {} },
       assignments: [],
       referenceObjects: [],
+      draftKey,
     };
   }
   return {
@@ -42,5 +52,6 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
           },
     assignments: objectDetailAssignments,
     referenceObjects: mockReferenceObjects,
+    draftKey,
   };
 }
