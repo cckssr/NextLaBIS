@@ -73,6 +73,11 @@ export interface PropertyFieldProps<TValue> {
    * block saving.
    */
   onValidationChange?: (error: string | null) => void;
+  /**
+   * Called with the input text on every change that cannot be parsed, so a
+   * form can keep it in a local draft and put it back as `invalidValue`.
+   */
+  onInvalidInput?: (text: string) => void;
   /** Overrides the input id; defaults to a unique id derived from `code`. */
   id?: string;
 }

@@ -46,6 +46,8 @@ export interface PropertyFieldComponentProps {
   objects: readonly ObjectReferenceOption[];
   onChange: (fieldKey: string, value: unknown) => void;
   onValidationChange: (fieldKey: string, error: string | null) => void;
+  /** Input text that does not parse, for the local draft. */
+  onInvalidInput?: (fieldKey: string, text: string) => void;
 }
 
 /**
@@ -70,6 +72,7 @@ export const PropertyField = memo(function PropertyField({
   objects,
   onChange,
   onValidationChange,
+  onInvalidInput,
 }: PropertyFieldComponentProps) {
   const { propertyType, mandatory } = assignment;
   const readOnly = getPropertyLock(assignment) !== null;
@@ -88,6 +91,7 @@ export const PropertyField = memo(function PropertyField({
     onChange: (next: unknown) => onChange(fieldKey, next),
     onValidationChange: (next: string | null) =>
       onValidationChange(fieldKey, next),
+    onInvalidInput: (text: string) => onInvalidInput?.(fieldKey, text),
   };
   // The codec registry guarantees the type of `value` per data type.
   const text = value as string | null;

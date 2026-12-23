@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  deleteDraft,
+  deleteExpiredDrafts,
+  readDraft,
+  writeDraft,
+} from "../../../lib/drafts/draftStore";
+import {
+  isExpiredDraft,
+  parsePropertyDraft,
+  PROPERTY_DRAFT_VERSION,
+  type PropertyDraft,
+  type PropertyDraftEntries,
+  type PropertyDraftPlan,
+} from "../../../lib/properties/propertyDraft";
+
+/** Pause in typing after which the draft is written. */
+const WRITE_DELAY_MS = 1000;
+
+/** Longest time without a write while the user keeps typing. */
+const MAX_WRITE_DELAY_MS = 5000;
+
+/** A draft from an earlier visit the user has not decided about yet. */
+export interface FoundPropertyDraft {
+  savedAt: number;
+  plan: PropertyDraftPlan;
+}
+
+export interface UsePropertyDraftOptions {
+  /** Key of the draft (`toDraftKey`); without one nothing is stored. */
+  draftKey?: string;
+  /** Unsaved changes, `null` when there are none. Keep it memoized. */
+  changes: PropertyDraftEntries | null;
+  /** Compares a stored draft with the entity as loaded. */
+  planRestore: (draft: PropertyDraft) => PropertyDraftPlan | null;
+}
+
+/**
+ * Keeps the unsaved changes of a form in the browser (decision 40 in
+ * "Properties/Introduction"): writes them shortly after each change and when
+ * the page is hidden or left, and deletes them once nothing is unsaved.
+ *
+ * While `found` is set nothing is written, so an old draft is never
+ * overwritten before the user decided about it.
+ */
+export function usePropertyDraft({
+  draftKey,
+  changes,
+  planRestore,
+}: UsePropertyDraftOptions) {
+  const [loaded, setLoaded] = useState(false);
+  const [found, setFound] = useState<FoundPropertyDraft | null>(null);
+  const [status, setStatus] = useState<"none" | "kept" | "failed">("none");
+  // A draft of this form is stored; other tabs may have their own.
+  const owned = useRef(false);
+  const unwrittenSince = useRef<number | null>(null);
+  const flush = useRef<(() => void) | null>(null);
+  // The entity as loaded; the form reads it once, too.
+  const [plan] = useState(() => planRestore);
+
+  useEffect(() => {
+    if (!draftKey) return;
+    let cancelled = false;
+    async function load(key: string) {
+      try {
+        const now = Date.now();
+        const draft = parsePropertyDraft(await readDraft(key), now);
+        const restorePlan = draft && plan(draft);
+        if (draft && !restorePlan) await deleteDraft(key);
+        if (cancelled) return;
+        if (draft && restorePlan) {
+          setFound({ savedAt: draft.savedAt, plan: restorePlan });
+        }
+        void deleteExpiredDrafts((d) => isExpiredDraft(d, now)).catch(() => {});
+      } catch {
+        // No storage: the first write reports it.
+      }
+      if (!cancelled) setLoaded(true);
+    }
+    void load(draftKey);
+    return () => {
+      cancelled = true;
+    };
+  }, [draftKey, plan]);
+
+  // Leaving the page inside the app. Declared before the effect below, whose
+  // cleanup would clear `flush` first.
+  useEffect(() => () => flush.current?.(), []);
+
+  useEffect(() => {
+    if (!draftKey || !loaded || found) return;
+    if (changes === null) {
+      unwrittenSince.current = null;
+      if (owned.current) {
+        owned.current = false;
+        deleteDraft(draftKey).then(
+          () => setStatus("none"),
+          () => {},
+        );
+      }
+      return;
+    }
+
+    const entries = changes;
+    let written = false;
+    function write() {
+      if (written || !draftKey) return;
+      written = true;
+      owned.current = true;
+      unwrittenSince.current = null;
+      const draft: PropertyDraft = {
+        version: PROPERTY_DRAFT_VERSION,
+        savedAt: Date.now(),
+        properties: entries,
+      };
+      writeDraft(draftKey, draft).then(
+        () => setStatus("kept"),
+        () => setStatus("failed"),
+      );
+    }
+    function writeWhenHidden() {
+      if (document.visibilityState === "hidden") write();
+    }
+
+    unwrittenSince.current ??= performance.now();
+    const waited = performance.now() - unwrittenSince.current;
+    const delay = Math.max(
+      0,
+      Math.min(WRITE_DELAY_MS, MAX_WRITE_DELAY_MS - waited),
+    );
+    const timer = setTimeout(write, delay);
+    document.addEventListener("visibilitychange", writeWhenHidden);
+    window.addEventListener("pagehide", write);
+    flush.current = write;
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", writeWhenHidden);
+      window.removeEventListener("pagehide", write);
+      flush.current = null;
+    };
+  }, [draftKey, loaded, found, changes]);
+
+  /** The user took over the found draft: this form owns it from now on. */
+  const acceptFound = useCallback(() => {
+    owned.current = true;
+    setFound(null);
+  }, []);
+
+  const discardFound = useCallback(() => {
+    if (draftKey) deleteDraft(draftKey).catch(() => {});
+    setFound(null);
+  }, [draftKey]);
+
+  return { found, status, acceptFound, discardFound };
+}

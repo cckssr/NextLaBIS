@@ -53,6 +53,9 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `components/properties/form/PropertyField.client.tsx`        | The one mapping from property type to field component                                      |
 | `components/properties/form/usePropertyForm.ts`              | Central state of an entity form (decision 34)                                              |
 | `components/properties/form/EntityPropertyForm.client.tsx`   | Sections, grid, view/edit switch, save and discard                                         |
+| `lib/properties/propertyDraft.ts`                            | Content of a local draft, and what of it can be restored                                   |
+| `lib/drafts/draftKey.ts`, `draftStore.ts`                    | Key and storage (IndexedDB) of local drafts                                                |
+| `components/properties/form/usePropertyDraft.ts`             | Writes, finds and deletes the draft of a form (decision 40)                                |
 | `lib/mocks/mockPropertyTypes.ts`                             | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Per data type**
@@ -155,6 +158,14 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
+
+### Local drafts
+
+40. **Unsaved changes are kept in the browser** (`usePropertyDraft`, IndexedDB through `lib/drafts/draftStore.ts`): written 1 s after the last change, every 5 s while typing without a pause, and when the page is hidden or left. A draft protects against a crash; it is no archive: it is unencrypted on the user's computer, and browsers may delete it. The bar says whether the backup works. It is deleted after saving, discarding, and 30 days.
+41. **A draft holds only the changes**: per property the data type, the raw value it is based on and the new raw value, plus input that does not parse (half-written JSON or XML would be the biggest loss). A field reports that text through `onInvalidInput`.
+42. **The user decides about a found draft before editing.** Until then the form is locked, so a new edit cannot overwrite the old draft.
+43. **Restoring compares per property**, by codec (`isSamePropertyValue`), not by modification date. If the value in openBIS changed since, both values are shown at the field and the user picks. Changes that were already saved are skipped; those to properties that are gone, retyped or locked now are listed as text to copy.
+44. **The key names server, user, entity kind and entity** (`toDraftKey`). A new entity has no permId and uses an id made up by the browser. Two tabs editing the same entity share one draft: the last write wins.
 
 ## Story checklist for every field
 

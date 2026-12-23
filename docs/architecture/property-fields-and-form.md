@@ -47,7 +47,7 @@ flowchart TB
   fields -->|"onChange, onValidationChange"| form
 ```
 
-A field has no access to raw API values or to other properties. The form has no access to input text that does not parse. Codecs are testable without React, and fields can be rendered in Storybook without a form.
+A field has no access to raw API values or to other properties. The form does not interpret input text that does not parse; it only passes it on to the [local draft](#local-drafts). Codecs are testable without React, and fields can be rendered in Storybook without a form.
 
 ## One component per data type
 
@@ -143,6 +143,7 @@ Two rules apply on the way back:
 | --- | --- |
 | `EntityPropertyForm` | Sections, grid, switch between view and edit mode, save and discard |
 | `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
+| `usePropertyDraft` | Writes, finds and deletes the local draft of the form [40] |
 | `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
 
 `EntityPropertyForm` receives assignments, raw values and the callback `onSave`. It does not depend on an entity kind, so objects, collections and datasets can use it. A wrapper per entity kind connects it to the domain function, e.g. `ObjectProperties`.
@@ -196,6 +197,34 @@ The update contains only changed properties [25]. Consequences:
 - Locked properties are never written [33].
 - Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32].
 
+### Local drafts
+
+Unsaved changes are kept in the browser (IndexedDB), so they survive a crash, a reload or a closed tab [40]. The draft is not sent to openBIS.
+
+```mermaid
+flowchart TB
+  open(["Open entity"]):::ui
+  found{"Draft with<br/>unsaved changes?"}
+  ask["Form locked:<br/>restore or discard?"]:::ui
+  edit["Edit"]:::ui
+  store["Local draft"]:::state
+  open --> found
+  found -->|no| edit
+  found -->|yes| ask
+  ask -->|restore| edit
+  ask -->|"discard:<br/>delete"| store
+  edit -->|"pause in typing,<br/>page hidden or left"| store
+  edit -->|"save or discard:<br/>delete"| store
+```
+
+- **Content.** Per changed property: data type, the raw value the change is based on, the new raw value, and input that does not parse [41]. Fields report such input through `onInvalidInput`.
+- **Restore.** Each property is compared with openBIS through `isSamePropertyValue`. If its value changed there as well, both values are shown at the field. Changes that no longer fit the type configuration are listed as text [43].
+- **Lock.** The form is locked until the draft is restored or discarded, so new input cannot overwrite it [42].
+- **Key.** Server, user, entity kind and entity [44]. Two tabs with the same entity share one draft; the last write wins.
+- **Limits.** Drafts are unencrypted, expire after 30 days and can be deleted by the browser. If the browser refuses to store a draft, the form shows this next to the number of unsaved changes.
+
+A form keeps drafts only if it receives a `draftKey`. The storage is behind `nextapp/src/lib/drafts/draftStore.ts`.
+
 ### Form library
 
 `@mantine/form` only stores values and errors. Parsing, locks, mandatory check and patch are pure functions in `nextapp/src/lib/properties/` [32]. They have no dependency on React or on the form library and are covered by unit tests.
@@ -220,3 +249,4 @@ The update contains only changed properties [25]. Consequences:
 | New data type | Codec, field and stories, see [Property fields](../modules/properties.md#adding-a-data-type) |
 | New reason for a lock | `getPropertyLock` |
 | Sections, order, save behaviour | Form |
+| Content of a local draft | `nextapp/src/lib/properties/propertyDraft.ts` |

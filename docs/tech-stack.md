@@ -21,6 +21,7 @@ The technology choices reflect the goal of building a responsive, component-driv
 ## State & Data
 
 - **@mantine/form** – Stores values and errors of entity forms, see [Property fields and the form](architecture/property-fields-and-form.md#form-library).
+- **idb-keyval** – Small IndexedDB wrapper for [local drafts](architecture/property-fields-and-form.md#local-drafts), used only in `nextapp/src/lib/drafts/draftStore.ts`.
 - **Global state and client-side queries** – No library. Adding one requires a [decision record](decisions/index.md).
 
 ## Tooling

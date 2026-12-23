@@ -55,9 +55,9 @@ function ObjectSummary({
             href={objectHref(object)}
             size="sm"
             fw={500}
-            // The theme's primary grey is too light for text; underline
-            // marks the link, since the colour does not.
-            c="primary.9"
+            // The theme's primary grey is too light for text, and its darkest
+            // shade is black in dark mode, too; the underline marks the link.
+            c="var(--mantine-color-text)"
             underline="always"
           >
             {object.code}

@@ -6,9 +6,10 @@ sidebar:
 covers:
   - nextapp/src/components/properties
   - nextapp/src/lib/properties
+  - nextapp/src/lib/drafts
 ---
 
-Code: `nextapp/src/components/properties/` (fields), `nextapp/src/lib/properties/` (codecs, validators, formats)
+Code: `nextapp/src/components/properties/` (fields), `nextapp/src/lib/properties/` (codecs, validators, formats), `nextapp/src/lib/drafts/` (storage of local drafts)
 
 Read [Property system](../architecture/property-system.md) first for the concept. Decisions and behaviour of every field are in Storybook under [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 
@@ -20,7 +21,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
-| `form/`       | `EntityPropertyForm`, its state hook and the mapping from property type to field            |
+| `form/`       | `EntityPropertyForm`, its hooks for state and local draft, the draft notice, and the mapping from property type to field |
 
 Two hooks carry the shared behaviour. Use them instead of writing the logic again:
 
@@ -44,6 +45,16 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 | `findMissingMandatory` | Returns the editable mandatory properties without a value; an invalid stored value counts as a value |
 | `groupBySection`    | Groups assignments by section and orders them by ordinal                                |
 | `isSamePropertyValue` | Compares two raw values, to detect concurrent changes                                |
+| `toDraftEntries`    | Returns the content of the local draft: every unsaved change with the value it is based on |
+| `planDraftRestore`  | Compares a found draft with the stored values: what to restore, conflicts, what cannot be applied |
+
+## Local drafts
+
+The concept is described in [Property fields and the form](../architecture/property-fields-and-form.md#local-drafts). To keep drafts for another entity kind, pass a `draftKey` built with `toDraftKey` to `EntityPropertyForm`.
+
+- Raise `PROPERTY_DRAFT_VERSION` when the content of a draft changes; drafts of other versions are ignored.
+- `writeDraft` commits its transaction explicitly. Without this, the browser drops a write made while the page is closing.
+- Stories share one IndexedDB. A story with a `draftKey` deletes its draft in `beforeEach`.
 
 ## Adding a data type
 

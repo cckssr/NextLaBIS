@@ -14,7 +14,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Area | State |
 | --- | --- |
 | Property fields | One field per data type, except `ARRAY_*`, multi-value and rich text |
-| Entity form | Built, used on the object page |
+| Entity form | Built, used on the object page; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
 | Object page | Code, type and properties, mock data; saving stores nothing |
 | Project, collection, dataset pages | Route, breadcrumbs and title |
@@ -31,6 +31,7 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
+| Local drafts of all users share one key per entity, because server and user in the key are mock values; logout does not delete drafts | no issue yet |
 | Header buttons other than the dashboard have no function | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | Side navigation has no tree | [#103](https://github.com/cckssr/NextLaBIS/issues/103) |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
