@@ -1,0 +1,32 @@
+{
+  "admin": {
+    "serverInformation": {
+      "openbis-version": "7.1.0",
+      "api-version": "7.1",
+      "hasServiceProperties": true
+    },
+    "systemPersonRegistrationDate": 1798048306227,
+    "dataStores": [
+      {
+        "code": "DSS1",
+        "downloadUrl": "https://local.openbis.ch",
+        "registrationDate": 1798048375763
+      }
+    ]
+  },
+  "spike_observer": {
+    "serverInformation": {
+      "openbis-version": "7.1.0",
+      "api-version": "7.1",
+      "hasServiceProperties": false
+    },
+    "systemPersonRegistrationDate": 1798048306227,
+    "dataStores": [
+      {
+        "code": "DSS1",
+        "downloadUrl": "https://local.openbis.ch",
+        "registrationDate": 1798048375763
+      }
+    ]
+  }
+}

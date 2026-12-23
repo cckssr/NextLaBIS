@@ -1,0 +1,23 @@
+{
+  "api-session-token": {
+    "loggedIn": true,
+    "loginFormShown": false,
+    "tokensSentByEln": [
+      "same-as-cookie"
+    ]
+  },
+  "personal-access-token": {
+    "loggedIn": false,
+    "loginFormShown": true,
+    "tokensSentByEln": [
+      "same-as-cookie"
+    ]
+  },
+  "invalid-token": {
+    "loggedIn": false,
+    "loginFormShown": true,
+    "tokensSentByEln": [
+      "same-as-cookie"
+    ]
+  }
+}

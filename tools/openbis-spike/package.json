@@ -15,7 +15,12 @@
     "property-matrix": "tsx src/propertyMatrix.ts",
     "codec-check": "tsx src/codecCheck.ts",
     "eln-capture": "tsx src/elnCapture.ts",
-    "property-report": "tsx src/propertyReport.ts"
+    "property-report": "tsx src/propertyReport.ts",
+    "write-conflicts": "tsx src/writeConflicts.ts",
+    "session-rights": "tsx src/sessionRights.ts",
+    "eln-token-check": "tsx src/elnTokenCheck.ts",
+    "server-identity": "tsx src/serverIdentity.ts",
+    "error-catalog": "tsx src/errorCatalog.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",

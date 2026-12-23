@@ -37,6 +37,16 @@ Still open:
 
 Roles as seen by the users (`captures/read/as-spike_*`): both see only `SPIKE_A` in `searchSpaces`. `getRights` returns `["UPDATE"]` on `SPIKE_OBJ_ALL` for the USER and `[]` for the OBSERVER, and no entry at all for the `SpacePermId` that was also asked for. `updateSamples` as OBSERVER is refused with "Access denied … None of method roles '[PROJECT_USER, …]'".
 
+## AP5 and AP6 (details in `analysis/`)
+
+- No optimistic locking: concurrent writes to the same property silently overwrite (last write wins); `modificationDate` changes on every update, also `properties: {}`. Detection for #485 in `analysis/write-and-conflicts.md`.
+- `executeOperations` and multi-update `updateSamples` are atomic (rolled back on the first error).
+- Deletion: trash (`deleteSamples` → `DeletionTechId`) → `revertDeletions` / `confirmDeletions`; deleting an unknown identifier returns `null` without error; a project or space with an object (also one in the trash) cannot be deleted. USER may create but not delete.
+- `freeze: true` alone blocks property updates and deletion, not parent/child changes or moves; `freeze: false` is ignored.
+- All errors: HTTP 200, `code` 0, category only from the message text (`analysis/errors.md`).
+- Sessions: 12 h inactivity timeout, default 5 sessions per user; PATs (max 30 days, longer requests silently cut) work for the API but not in the ELN cookie; API and ELN session tokens are interchangeable.
+- Created by AP5 and left on the instance: frozen collection `SPIKE_FROZEN_COLL` with `SPIKE_DEL_IN_FROZEN_COLL`, frozen object `SPIKE_FROZEN_PROPS`. All other test objects, the space `SPIKE_DEL_SPACE` and all PATs were deleted again.
+
 ## Server configuration changes
 
 All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/as/`, which is what `jetty/etc` resolves to). The start script only patches database/URL lines with `sed`, so the changes survive a restart.

@@ -1,0 +1,41 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 49,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "6",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL"
+          },
+          "properties": {
+            "SPIKE_VARCHAR": "plain text"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "6",
+    "error": {
+      "code": 0,
+      "message": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL]. Authorization failure: ERROR: \"None of method roles '[PROJECT_USER, PROJECT_POWER_USER, PROJECT_ADMIN, SPACE_ADMIN, INSTANCE_ADMIN, SPACE_POWER_USER, SPACE_USER, SPACE_ETL_SERVER, INSTANCE_ETL_SERVER]' could be found in roles of user 'spike_observer'.\".",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL]. Authorization failure: ERROR: \"None of method roles '[PROJECT_USER, PROJECT_POWER_USER, PROJECT_ADMIN, SPACE_ADMIN, INSTANCE_ADMIN, SPACE_POWER_USER, SPACE_USER, SPACE_ETL_SERVER, INSTANCE_ETL_SERVER]' could be found in roles of user 'spike_observer'.\". (Context: [checking access (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 8,\n    \"permId\" : \"20261223214011437-110\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL\"\n  },\n  \"update\" : {\n    \"@type\" : \"as.dto.sample.update.SampleUpdate\",\n    \"@id\" : 1,\n    \"properties\" : {\n      \"SPIKE_VARCHAR\" : \"plain text\"\n    },\n    \"sampleId\" : {\n      \"@type\" : \"as.dto.sample.id.SampleIdentifier\",\n      \"@id\" : 2,\n      \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL\"\n    },\n    \"freeze\" : false,\n    \"freezeForComponents\" : false,\n    \"freezeForChildren\" : false,\n    \"freezeForParents\" : false,\n    \"freezeForDataSets\" : false,\n    \"immutableData\" : false\n  }\n}])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<15921 chars>"
+      }
+    }
+  }
+}

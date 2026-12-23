@@ -1,0 +1,113 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 59,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "25",
+    "method": "getRights",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL"
+        },
+        {
+          "@id": 1,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B"
+        },
+        {
+          "@id": 2,
+          "@type": "as.dto.experiment.id.ExperimentIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A"
+        },
+        {
+          "@id": 3,
+          "@type": "as.dto.experiment.id.ExperimentIdentifier",
+          "identifier": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B"
+        },
+        {
+          "@id": 4,
+          "@type": "as.dto.project.id.ProjectIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+        },
+        {
+          "@id": 5,
+          "@type": "as.dto.project.id.ProjectIdentifier",
+          "identifier": "/SPIKE_B/SPIKE_PROJ_B"
+        },
+        {
+          "@id": 6,
+          "@type": "as.dto.space.id.SpacePermId",
+          "permId": "SPIKE_A"
+        },
+        {
+          "@id": 7,
+          "@type": "as.dto.space.id.SpacePermId",
+          "permId": "SPIKE_B"
+        }
+      ],
+      {
+        "@id": 8,
+        "@type": "as.dto.rights.fetchoptions.RightsFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "25",
+    "result": {
+      "/SPIKE_B/SPIKE_PROJ_B": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 1,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 2,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 3,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 4,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 5,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "/SPIKE_A/SPIKE_PROJ_A": {
+        "@type": "as.dto.rights.Rights",
+        "@id": 6,
+        "rights": [
+          "UPDATE",
+          "DELETE"
+        ]
+      }
+    }
+  }
+}

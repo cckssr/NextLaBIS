@@ -25,6 +25,14 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `src/elnSession.ts`, `src/elnCapture.ts` | AP4: ELN in headless Chromium with an API session cookie; records the save requests → `captures/eln/` |
 | `src/propertyReport.ts` | AP4: case table in `analysis/properties.md` |
 | `analysis/properties.md` | AP4: per data type read/write forms, errors, codec status, ELN save behaviour |
+| `src/writeConflicts.ts` | AP5: concurrent updates, rollback, deletion lifecycle, freeze → `captures/write/` |
+| `src/errorCatalog.ts` | AP5: groups every JSON-RPC error of the captures into `analysis/errors.md` |
+| `src/sessionRights.ts` | AP6: session calls, personal access tokens, rights matrix → `captures/session/` |
+| `src/elnTokenCheck.ts` | AP6: which tokens the ELN accepts in its cookie → `captures/eln/token-check*` |
+| `src/serverIdentity.ts` | AP6: stable server identifiers for draft keys → `captures/session/server-identity.json` |
+| `analysis/write-and-conflicts.md` | AP5: conflicts (#485), atomicity, deletion, freeze |
+| `analysis/errors.md` | AP5: error format and catalogue with UI categories |
+| `analysis/session-and-rights.md` | AP6: sessions, PATs, rights, ELN session sharing, draft keys |
 | `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
 | `FINDINGS.md` | Day 1 results |
 
@@ -56,6 +64,11 @@ npm run property-matrix
 npm run codec-check
 npm run eln-capture
 npm run property-report
+npm run write-conflicts
+npm run session-rights
+npm run eln-token-check
+npm run server-identity
+npm run error-catalog
 npm test
 ```
 
@@ -63,4 +76,4 @@ npm test
 
 Every file is `{ endpoint, httpStatus, durationMs, request, response }`. The session token, the
 password and `*key*` / `*password*` / `*secret*` server properties are replaced by placeholders
-(`<SESSION_TOKEN>`, `<PASSWORD>`, `<MASKED>`). Failed calls are captured too: they are findings.
+(`<SESSION_TOKEN>`, `<PASSWORD>`, `<MASKED>`); personal access token hashes become `<PAT>`. Failed calls are captured too: they are findings.

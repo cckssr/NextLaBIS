@@ -64,10 +64,13 @@ export interface CaptureTarget {
   name: string;
 }
 
+const PAT_PATTERN = /\$pat-[\w.@-]+/g;
 const TOKEN_PATTERN = /\b[\w.@-]+-[0-9]{12,}x[0-9A-F]{16,}\b/g;
 const SECRET_PROPERTY_PATTERN = /([\w.-]*(?:key|password|secret)[\w.-]*=)(?!\*\*\*\*\*)[^\\\n"]+/gi;
 
 export class RpcClient {
+  /** Further values to mask in every capture of every client (e.g. personal access token hashes). */
+  static readonly extraSecrets = new Set<string>();
   private token: string | null = null;
   private seq = 0;
 
@@ -85,6 +88,8 @@ export class RpcClient {
     let out = text;
     if (this.token) out = out.split(this.token).join("<SESSION_TOKEN>");
     for (const secret of [this.env.pass, ...this.env.secrets]) if (secret) out = out.split(secret).join("<PASSWORD>");
+    for (const secret of RpcClient.extraSecrets) out = out.split(secret).join("<PAT>");
+    out = out.replace(PAT_PATTERN, "<PAT>");
     out = out.replace(TOKEN_PATTERN, "<SESSION_TOKEN>");
     out = out.replace(SECRET_PROPERTY_PATTERN, "$1<MASKED>");
     return out;
@@ -120,6 +125,11 @@ export class RpcClient {
   async login(capture?: CaptureTarget, user: string = this.env.user, pass: string = this.env.pass): Promise<void> {
     const token = await this.raw<string | null>("login", [user, pass], capture);
     if (!token) throw new Error("login returned null (wrong user or password)");
+    this.token = token;
+  }
+
+  /** Uses an existing token (e.g. a personal access token hash) instead of logging in. */
+  useToken(token: string | null): void {
     this.token = token;
   }
 

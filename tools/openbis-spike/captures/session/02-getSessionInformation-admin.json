@@ -1,0 +1,96 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 73,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "method": "getSessionInformation",
+    "params": [
+      "<SESSION_TOKEN>"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "result": {
+      "@type": "as.dto.session.SessionInformation",
+      "@id": 1,
+      "fetchOptions": {
+        "@type": "as.dto.session.fetchoptions.SessionInformationFetchOptions",
+        "@id": 2,
+        "count": null,
+        "from": null,
+        "cacheMode": "NO_CACHE",
+        "person": {
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+          "@id": 3,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "allWebAppSettings": false,
+          "sort": null
+        },
+        "creatorPerson": {
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+          "@id": 4,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "allWebAppSettings": false,
+          "sort": null
+        },
+        "sort": null,
+        "sortBy": null
+      },
+      "sessionToken": "<SESSION_TOKEN>",
+      "userName": "admin",
+      "homeGroupCode": null,
+      "personalAccessTokenSession": false,
+      "personalAccessTokenSessionName": null,
+      "person": {
+        "@type": "as.dto.person.Person",
+        "@id": 5,
+        "fetchOptions": {
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+          "@id": 6,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "allWebAppSettings": false,
+          "sort": null
+        },
+        "permId": {
+          "@type": "as.dto.person.id.PersonPermId",
+          "@id": 7,
+          "permId": "admin"
+        },
+        "userId": "admin",
+        "firstName": "",
+        "lastName": "",
+        "email": null,
+        "registrationDate": 1798055734241,
+        "active": true,
+        "space": null,
+        "registrator": null,
+        "roleAssignments": null,
+        "webAppSettings": null,
+        "expiryDate": null,
+        "metaData": {}
+      },
+      "creatorPerson": 5
+    }
+  }
+}

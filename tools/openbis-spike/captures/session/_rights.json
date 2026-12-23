@@ -1,0 +1,59 @@
+{
+  "admin": {
+    "searchSpaces": "SPIKE_A,SPIKE_B",
+    "searchSamples-total": 20,
+    "get-object-SPIKE_A": "found",
+    "get-object-SPIKE_B": "found",
+    "update-object-SPIKE_A": "ok",
+    "update-object-SPIKE_B": "ok",
+    "create-object-SPIKE_A": "ok",
+    "delete-own-object-SPIKE_A": "ok",
+    "create-object-SPIKE_B": "ok",
+    "delete-own-object-SPIKE_B": "ok",
+    "getRights": {
+      "/SPIKE_B/SPIKE_PROJ_B": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "UPDATE+DELETE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "UPDATE+DELETE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A": "UPDATE+DELETE"
+    }
+  },
+  "spike_user": {
+    "searchSpaces": "SPIKE_A",
+    "searchSamples-total": 13,
+    "get-object-SPIKE_A": "found",
+    "get-object-SPIKE_B": "absent",
+    "update-object-SPIKE_A": "ok",
+    "update-object-SPIKE_B": "ERROR: Access denied to object with SampleIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B]. Autho",
+    "create-object-SPIKE_A": "ok",
+    "delete-own-object-SPIKE_A": "ERROR: Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_RIGHTS_SPIKE_",
+    "create-object-SPIKE_B": "ERROR: Access denied to object with ExperimentIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B].",
+    "getRights": {
+      "/SPIKE_B/SPIKE_PROJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "UPDATE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "UPDATE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A": "UPDATE"
+    }
+  },
+  "spike_observer": {
+    "searchSpaces": "SPIKE_A",
+    "searchSamples-total": 13,
+    "get-object-SPIKE_A": "found",
+    "get-object-SPIKE_B": "absent",
+    "update-object-SPIKE_A": "ERROR: Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL]. Aut",
+    "update-object-SPIKE_B": "ERROR: Access denied to object with SampleIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B]. Autho",
+    "create-object-SPIKE_A": "ERROR: Authorization failure: ERROR: \"None of method roles '[SPACE_ETL_SERVER, INSTANCE_ETL_SERVE",
+    "create-object-SPIKE_B": "ERROR: Access denied to object with ExperimentIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B].",
+    "getRights": {
+      "/SPIKE_B/SPIKE_PROJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A": "-"
+    }
+  }
+}
