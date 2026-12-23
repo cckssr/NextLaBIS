@@ -4,6 +4,7 @@
  * - relative links lead to an existing file and heading,
  * - repository paths in backticks exist,
  * - every module folder is covered by a page (`covers` in the front matter),
+ * - pages are written impersonally (no "you", "we", "our"),
  * - decision records are complete, uniquely numbered and listed,
  * - every feature in the feature list links to an issue or says there is none.
  *
@@ -110,6 +111,15 @@ function checkPaths(page) {
     if (!exists(match[1]))
       report(page, match.index, `path does not exist: ${match[1]}`);
   }
+}
+
+/** Direct address outside code and quotations. */
+function checkStyle(page) {
+  const text = page.text.replace(/`[^`\n]*`|"[^"\n]*"/g, (quoted) =>
+    " ".repeat(quoted.length),
+  );
+  for (const match of text.matchAll(/\b(you|your|yours|we|our|ours)\b/gi))
+    report(page, match.index, `direct address: "${match[0]}"`);
 }
 
 function checkCoverage() {
@@ -229,6 +239,7 @@ for (const page of pages) {
   checkLinks(page);
   checkPaths(page);
 }
+docs.forEach(checkStyle);
 const moduleCount = checkCoverage();
 const decisionCount = checkDecisions();
 checkFeatureList();

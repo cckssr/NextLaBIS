@@ -10,12 +10,12 @@ NextLaBIS is a web frontend for the electronic lab notebook and LIMS [openBIS](h
 | Question                                                  | Place                                                          |
 | --------------------------------------------------------- | -------------------------------------------------------------- |
 | How is the app built, and how does data flow through it?  | [Architecture](architecture/overview.md)                       |
-| What does this folder do, and what may it depend on?      | [Modules](modules/index.md)                                    |
-| How do I build a feature, open a PR, release?             | [Workflows](workflows/development.md)                          |
+| What does a folder contain, and what may it depend on?     | [Modules](modules/index.md)                                    |
+| How is a feature built, reviewed and released?            | [Workflows](workflows/development.md)                          |
 | Why was it done this way?                                 | [Decisions](decisions/index.md)                                |
 | What does this openBIS or project term mean?              | [Glossary](glossary.md)                                        |
 | Which props and states does a component have?             | [Storybook](https://cckssr.github.io/NextLaBIS/storybook/)     |
-| What do I have to do to change this documentation?        | [Documentation workflow](workflows/documentation.md)           |
+| How is this documentation changed?                        | [Documentation workflow](workflows/documentation.md)           |
 
 ## First steps
 

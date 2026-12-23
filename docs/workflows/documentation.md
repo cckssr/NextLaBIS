@@ -14,7 +14,7 @@ covers:
 | Props, states and behaviour of a component   | Its stories; an `.mdx` page for complex areas                |
 | How a module works and how to extend it      | `docs/modules/`                                              |
 | How the parts fit together                   | `docs/architecture/`                                         |
-| How we work                                  | `docs/workflows/`                                            |
+| Working processes                            | `docs/workflows/`                                            |
 | Why something was decided                    | `docs/decisions/`                                            |
 | Meaning of a term                            | `docs/glossary.md`                                           |
 | Why this line of code is the way it is       | A comment in the code                                        |
@@ -30,6 +30,7 @@ covers:
 4. **Explain what the code cannot show**: purpose, boundaries, reasons, pitfalls. Do not list props or retell functions.
 5. **Name files with their path from the repository root**, in backticks, so the check can verify them.
 6. **Write in English**, in short, plain sentences.
+7. **Write technically and impersonally.** No "you" or "we", no rhetorical questions, no conversational phrases. Name the component, function or prop instead of paraphrasing it. The imperative is reserved for instructions and rules.
 
 ## Front matter
 
@@ -66,6 +67,7 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 - a link leads to a missing file or heading,
 - a page names a path that does not exist,
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
+- a page contains "you", "we" or "our",
 - a decision record lacks its number, status, date or sections, or is missing from the list,
 - a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet".
 

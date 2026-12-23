@@ -17,7 +17,7 @@ Pages and layouts are Server Components. They load data on the server and pass i
 
 ## Consequences
 
-- The translation from openBIS responses to our model happens in one place, on the server.
+- The translation from openBIS responses to the NextLaBIS model happens in one place, on the server.
 - Components stay independent of the data source, which [decision 2](0002-build-the-ui-first-with-mock-data.md) relies on.
 - Client Components need an own endpoint to write or search (Phase 2).
 - Async Server Components cannot be rendered in Storybook, so pages load the data and components stay synchronous.

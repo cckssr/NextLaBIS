@@ -9,7 +9,7 @@ sidebar:
 
 ## Context
 
-The Markdown files in `docs/` had grown without structure: three of them described the Git workflow, some described plans as facts, and nothing noticed when they became outdated. Only Storybook was maintained reliably, because CI enforces it.
+The Markdown files in `docs/` had grown without structure: three of them described the Git workflow, some described plans as facts, and outdated content was not detected. Only Storybook was maintained reliably, because CI enforces it.
 
 ## Decision
 
@@ -22,11 +22,11 @@ The Markdown files in `docs/` had grown without structure: three of them describ
 ## Alternatives
 
 - **Fumadocs** fits Next.js, but brings Tailwind and follows Next.js major versions.
-- **Docusaurus** offers versioned documentation, which we do not need, and is heavier.
+- **Docusaurus** offers versioned documentation, which is not needed, and is heavier.
 - **Storybook pages only** need no new tool, but suit long texts and other audiences poorly.
 - **GitHub wiki** cannot be reviewed in a PR or checked in CI.
 
 ## Consequences
 
 - A second npm package with its own dependencies has to be kept up to date.
-- Changing a module without its page is noticed in the PR, see [Documentation](../workflows/documentation.md).
+- A PR that changes a module without its page gets a warning, see [Documentation](../workflows/documentation.md).

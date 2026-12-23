@@ -18,5 +18,5 @@ Types, variables, file names, mocks, UI text and documentation use **Object**, *
 ## Consequences
 
 - Code and UI speak the same language as users.
-- Whoever reads the openBIS API documentation needs the table in the [glossary](../glossary.md#naming-rule).
+- Reading the openBIS API documentation requires the table in the [glossary](../glossary.md#naming-rule).
 - A legacy name outside the adapter is a bug.

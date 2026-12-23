@@ -45,7 +45,7 @@ npm run test-storybook
 npm run build
 ```
 
-Run in `docs-site/` if you changed documentation, or moved or renamed files:
+Run in `docs-site/` after changes to the documentation, or after moving or renaming files:
 
 ```bash
 npm run check-docs

@@ -40,7 +40,7 @@ These functions prepare the form ([#221](https://github.com/cckssr/NextLaBIS/iss
 | `getPropertyLock`   | Says why a property cannot be edited, or `null`. The only place for this rule          |
 | `toFormState`       | Turns the stored values of an entity into the state of its form                        |
 | `toPropertyPatch`   | Returns what to write: only what the user changed                                      |
-| `isSamePropertyValue` | Compares two stored values, to notice changes made elsewhere in the meantime         |
+| `isSamePropertyValue` | Compares two raw values, to detect concurrent changes                                |
 
 ## Adding a data type
 

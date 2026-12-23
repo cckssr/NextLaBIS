@@ -16,7 +16,7 @@ sidebar:
 
 Use GitHub's sub-issues for the hierarchy, not checklists in the text. Progress is calculated from them.
 
-The [feature list](../ui-feature-list.md) links every section to its epic and every feature to its issue. When you create an issue for a feature, add the link there.
+The [feature list](../ui-feature-list.md) links every section to its epic and every feature to its issue. The link is added there when the issue of a feature is created.
 
 ## Labels
 

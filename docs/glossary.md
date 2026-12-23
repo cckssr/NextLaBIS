@@ -47,7 +47,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Collection** (API: `Experiment`): belongs to one project; groups objects and datasets. Has a collection type and properties.
 - **Object** (API: `Sample`): the main record type: a sample, protocol, instrument, experimental step, …, whatever its object type defines. Belongs to a space, optionally to a project and a collection. Has properties, parents, children, components and datasets.
 - **Dataset** (API: `DataSet`): metadata about data. Attached to a collection or an object; the files themselves live on a DSS.
-- **Dataset kind** (API: `DataSetKind`): `PHYSICAL` (files stored on a DSS), `CONTAINER` (groups other datasets as components, no own files), `LINK` (points to data in an external data management system). Our model currently knows `Physical` and `Link`.
+- **Dataset kind** (API: `DataSetKind`): `PHYSICAL` (files stored on a DSS), `CONTAINER` (groups other datasets as components, no own files), `LINK` (points to data in an external data management system). The NextLaBIS model currently contains `Physical` and `Link`.
 - **Material** (legacy): global, typed records outside the space hierarchy (e.g. chemicals). Replaced by objects; still readable through the API and referenced by the `MATERIAL` data type. Not created or edited in NextLaBIS.
 - **Code**: user-visible key of an entity, unique within its parent (e.g. object code within its space). Uppercase letters, digits, `_`, `-`, `.`. Can be generated from the type's code prefix.
 - **Identifier**: path built from codes: `/SPACE`, `/SPACE/PROJECT`, `/SPACE/PROJECT/COLLECTION`, `/SPACE/OBJECT` or `/SPACE/PROJECT/OBJECT`. Changes when an entity is moved; never use it as a stable key.

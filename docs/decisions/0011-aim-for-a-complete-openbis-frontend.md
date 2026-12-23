@@ -21,6 +21,6 @@ NextLaBIS aims to be a complete alternative, including administration. It is bui
 
 ## Consequences
 
-- The [feature list](../ui-feature-list.md) covers administration too, and its issues stay open even if nobody works on them yet.
+- The [feature list](../ui-feature-list.md) covers administration too, and its issues stay open before work on them is scheduled.
 - Until everything exists, users need the official UI for the rest, which [decision 7](0007-run-alongside-the-openbis-ui.md) makes possible.
-- Work that does not serve daily lab work waits, even if it is easy.
+- Features outside daily lab work have lower priority, regardless of effort.

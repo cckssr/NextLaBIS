@@ -40,7 +40,7 @@ const [spaceOverview, crumbs] = await Promise.all([
 
 Pages and layouts are Server Components and never get `"use client"`. A component becomes a Client Component only when it needs state, event handlers or browser APIs, and is then kept small. The file name says which one it is: `.server.tsx` or `.client.tsx`. Components without a suffix, such as `PropertyFieldShell.tsx`, work on both sides.
 
-Two consequences that are easy to miss:
+Consequences:
 
 - **The theme is imported by the server layout.** `nextapp/src/app/styles/theme.ts` must therefore use plain objects, not `Select.extend(...)`; Mantine components are only references on the server, and the build fails.
 - **Async Server Components cannot be shown in Storybook.** Load the data in the page and pass it to a synchronous component.
@@ -54,8 +54,8 @@ This only works if components never import mocks or providers themselves. Fixtur
 ## Rules for Phase 2
 
 - openBIS is called on the server only, never from the browser.
-- Client Components that need to write or search call our own `/app/api/*` routes.
-- openBIS DTOs stop at the adapter in `src/lib/openbis/`. It returns our model and translates the legacy names ([decision 4](../decisions/0004-use-current-openbis-terms.md)).
+- Client Components that need to write or search call the app's own `/app/api/*` routes.
+- openBIS DTOs stop at the adapter in `src/lib/openbis/`. It returns the NextLaBIS model and translates the legacy names ([decision 4](../decisions/0004-use-current-openbis-terms.md)).
 
 ## Known deviations
 

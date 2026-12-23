@@ -40,7 +40,7 @@ Commits on a branch may be rough. The PR title and description must not be, beca
 
 ## Pull requests
 
-- Open it as a draft while you work, and mark it ready when all checks pass.
+- A PR starts as a draft and is marked ready when all checks pass.
 - Fill in the template: summary, changes, and stories to look at. Keep it short.
 - `Closes #12` only for issues the PR finishes, `Refs #12` for the others.
 
@@ -60,4 +60,4 @@ There is no release yet. When a phase is finished:
 1. Open a PR from `develop` to `main` and merge it with a merge commit.
 2. Tag the result with a version, e.g. `v0.1.0`, and write a GitHub release.
 
-Between releases nothing is merged into `main`. PRs to `main` during a phase would only add work: nobody consumes that branch yet. Reasons are in [decision 9](../decisions/0009-integrate-on-develop-and-squash-merge.md).
+Between releases nothing is merged into `main`. PRs to `main` during a phase would have no effect, because that branch has no consumers yet. Reasons are in [decision 9](../decisions/0009-integrate-on-develop-and-squash-merge.md).

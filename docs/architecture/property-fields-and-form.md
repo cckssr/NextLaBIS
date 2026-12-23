@@ -1,27 +1,27 @@
 ---
 title: Property fields and the form
-description: Why every data type has its own component with a view and an edit state, and why the form is a separate layer.
+description: Separation of codec, field and form; view and edit state of a field; ownership of values.
 sidebar:
   order: 4
 ---
 
-This page explains the reasoning behind the [property system](property-system.md): what was separated from what, and which problem that solves. The numbers in brackets are the decisions in Storybook under [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs), which has the details.
+This page describes the abstraction behind the [property system](property-system.md) and the reasons for it. Numbers in brackets refer to the decision log in Storybook, [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 
-Fields and form rules exist. The form component that connects them is in review ([PR 645](https://github.com/cckssr/NextLaBIS/pull/645)).
+Status: codecs, fields and form rules are implemented. The form component is in review ([PR 645](https://github.com/cckssr/NextLaBIS/pull/645)).
 
-## The problem
+## Requirements
 
-A lab configures its own object types in openBIS. We do not know at build time which properties an object has, how many there are, or in which form a value was stored years ago. The same property also has to work in very different situations: reading a protocol, correcting one number, creating an object from scratch.
+- Object, collection and dataset types are configured per openBIS instance. The set of properties of an entity is known only at runtime.
+- A raw value can arrive as a string or in its native JSON form, and stored values may not parse for their data type.
+- Every property has to be displayed, edited and entered for a new entity.
 
-Three questions come up for every property, and they change for different reasons:
+## Separation of concerns
 
-| Question | Changes when | Answered by |
-| --- | --- | --- |
-| What does the stored value mean? | openBIS changes its API or format | **Codec** and validator |
-| How is one value shown and entered? | we improve the UI of a data type | **Field** |
-| Which properties belong together, and may they be saved? | an administrator changes the type, or the user edits | **Form** |
-
-That is why there are three layers instead of one large form component:
+| Layer | Scope | Responsibility | Reason to change |
+| --- | --- | --- | --- |
+| **Codec** and validator | One data type | Raw value ⇄ typed value; format, range and precision | API or storage format |
+| **Field** | One property | Display and input of a typed value | UI of a data type |
+| **Form** | One entity | Field selection, order and sections; mode; mandatory check; save | Type configuration, save behaviour |
 
 ```mermaid
 flowchart TB
@@ -30,30 +30,28 @@ flowchart TB
     assignment["Property assignments<br/>type, label, section, order"]:::external
     raw["Stored values"]:::external
   end
-  subgraph form["Form: knows the entity"]
+  subgraph form["Form: one entity"]
     direction LR
-    formstate["All values and errors"]:::state
+    formstate["Typed values and errors"]:::state
     rules["Mandatory, locked,<br/>what changed"]:::logic
   end
-  subgraph fields["Fields: know one value"]
+  subgraph fields["Fields: one property each"]
     direction LR
     real["RealPropertyField"]:::ui
     date["DatePropertyField"]:::ui
     more["…one per data type"]:::ui
   end
-  assignment -->|"which fields, in which order"| form
-  raw -->|"codec: text to typed value"| form
+  assignment -->|"selects and orders the fields"| form
+  raw -->|"codec.parse: raw to typed value"| form
   form -->|"value, mode, error"| fields
   fields -->|"onChange, onValidationChange"| form
 ```
 
-A field never sees openBIS or its neighbours. The form never sees what a user is typing. Each side can be changed, tested and shown in Storybook without the other.
+A field has no access to raw API values or to other properties. The form has no access to input text that does not parse. Codecs are testable without React, and fields can be rendered in Storybook without a form.
 
-## Why one component per data type
+## One component per data type
 
-A number, a date and a reference to another object have little in common when you enter them. A number accepts `1,5` and `1.5e-3`, a date needs a calendar, a reference needs a search. One generic input would become a long list of special cases in which every change can break another type.
-
-What the types do share is taken out of the components instead of being repeated:
+The data types differ in input behaviour: numbers accept two decimal separators and scientific notation, dates use a calendar, references use a search. A generic input would combine these cases in one component, so a change for one type could affect all others. Each data type therefore has its own component [1]. Common behaviour is factored out:
 
 ```mermaid
 flowchart LR
@@ -71,15 +69,18 @@ flowchart LR
   select --> picked
 ```
 
-- **The contract** makes fields interchangeable. The form passes the same props to every one of them [1, 2].
-- **The frame** makes them look alike: label on top, then the value, then hint or error.
-- **Two hooks** make them behave alike [28, 30].
+| Shared part | Provides |
+| --- | --- |
+| `PropertyFieldProps<T>` | The controlled contract of all fields: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, … [2] |
+| `PropertyFieldShell` | Label, required marker, description, and the value in view and read-only state |
+| `useDraftPropertyField` | Draft text, parsing on change, error timing, canonical form on blur [28] |
+| `usePropertySelect` | Search, selection and unresolved references of pickers [30] |
 
-The same contract is the extension point for later: a special editor, such as rich text or a number with units, is another component with the same props. It replaces the plain field without changing the form or the stored format [29].
+The contract is also the extension point for widgets such as rich text or numbers with units. A widget implements the same props, replaces the basis field and does not change the storage format [29].
 
-## Why view and edit are one component
+## View and edit state
 
-Reading and editing are two **states of the same field**, selected by the prop `mode`. A separate property `readOnly` covers values that cannot be edited although the rest of the form can.
+A field renders one of three outputs, determined by the props `mode` and `readOnly`:
 
 ```mermaid
 flowchart LR
@@ -94,26 +95,25 @@ flowchart LR
   ro -->|no| input
 ```
 
-Reasons for one component:
+View and edit are states of one component for these reasons:
 
-- **Nothing jumps.** Label and value stay in the same place when the user presses *Edit* [6].
-- **Both states agree.** A number copied from view mode can be pasted into edit mode, because display and parsing belong together.
-- **Problems are visible in both.** A stored value that does not parse is shown with its error while reading, and can be corrected while editing [9, 23].
-- **A locked value is text, not a disabled input.** Disabled inputs have poor contrast and cannot be copied from [4].
+- **Stable layout.** Label and value keep their position when the mode changes [6].
+- **Consistent formatting.** Display and input format of a data type are defined together. A number copied from view mode is valid input in edit mode.
+- **Errors in both states.** An invalid stored value is shown with its error in view mode and is the initial input text in edit mode [9, 23].
 
-"Empty" is deliberately not a third state. It is the value `null` in either mode [5].
+`readOnly` is separate from `mode`, because an entity in edit mode can contain locked properties. They are rendered as text with a lock icon instead of a disabled input, which has low contrast and does not allow copying [4].
 
-The price: a field is a Client Component even when it only displays a value.
+An unset property is not a separate state. It is represented by `value = null` in both modes [5].
 
-### Why the form sets the mode
+Trade-off: every field with an input is a Client Component, also when it only displays a value.
 
-The mode is switched for the whole entity, not per field [3]. openBIS and the ELN edit and save an entity as a whole, and one *Save* is easier to understand than many small ones. The fields do not depend on this choice: editing single fields would only need another form.
+### Mode is set per entity
 
-## Why the form is separate
+The form sets `mode` for all fields at once, because openBIS and the ELN edit and save an entity as a whole [3]. The fields do not depend on this. Inline editing of single properties would require a different form, but no change to the fields.
 
-Some rules cannot be decided by looking at one value: whether a mandatory property is missing, whether anything changed, whether saving is allowed. They belong to the form. Everything a field can decide alone stays in the field [12].
+## Ownership of values
 
-This leads to three places that hold a value, each in its own shape:
+Validation is split by scope. A field validates its own value; checks that need the whole entity (mandatory properties, detection of changes, permission to save) belong to the form [12]. A value consequently exists in three representations:
 
 ```mermaid
 flowchart TB
@@ -126,15 +126,18 @@ flowchart TB
   typed -->|only if it changed| stored
 ```
 
-| | Holds | Lives |
-| --- | --- | --- |
-| **Draft** in the field | The text in the input, which is often not a value yet: `1.`, `2026-02-` | While the user types |
-| **Typed value** in the form | The last valid value of every property | Until save or discard |
-| **Stored value** in openBIS | The official value | Permanently |
+| Representation | Owner | Content | Lifetime |
+| --- | --- | --- | --- |
+| **Draft** | Field | Input text, including text that is not a value yet (`1.`, `2026-02-`) | Until the value is changed from outside or the field is remounted |
+| **Typed value** | Form | Last valid value, `null` when unset | Until save or discard |
+| **Raw value** | openBIS | Stored value | Persistent |
 
-The two conditions on the way back are the core of the design. Half-typed text never reaches the form, and untouched values never reach openBIS.
+Two rules apply on the way back:
 
-### Typing a number
+1. A draft reaches the form only if it parses.
+2. A typed value is written to openBIS only if it was changed.
+
+### Input sequence
 
 ```mermaid
 sequenceDiagram
@@ -145,18 +148,18 @@ sequenceDiagram
   F->>S: onChange(1)
   U->>F: types "1."
   F->>S: onValidationChange("Enter a number …")
-  Note over F,S: The form keeps 1 and knows<br/>that it must not save now
+  Note over F,S: Form value stays 1,<br/>saving is blocked
   U->>F: types "1.5"
   F->>S: onValidationChange(null), onChange(1.5)
   U->>F: leaves the field
-  Note over F: Only now errors would become visible,<br/>and the text is tidied up
+  Note over F: From here on errors are shown,<br/>valid text is rewritten<br/>in canonical form
 ```
 
-The error is reported at once but shown only after the user leaves the field. Nobody wants to read "invalid" in the middle of typing a number [28].
+`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28].
 
-### Saving
+### Save sequence
 
-_The rules exist in `nextapp/src/lib/properties/formValues.ts`; the form that applies them is in review._
+The rules are implemented in `nextapp/src/lib/properties/formValues.ts`.
 
 ```mermaid
 flowchart TB
@@ -164,7 +167,7 @@ flowchart TB
   valid{"All input valid,<br/>mandatory<br/>values set?"}
   changed{"Anything<br/>changed?"}
   send["Send only the changed properties"]:::logic
-  stop["Stay in edit mode<br/>and show the problem"]:::problem
+  stop["Stay in edit mode,<br/>show the errors"]:::problem
   done["Back to view mode"]:::ui
   save --> valid
   valid -->|no| stop
@@ -175,35 +178,33 @@ flowchart TB
   send -->|rejected| stop
 ```
 
-Sending only the changes [25] has three effects:
+The update contains only changed properties [25]. Consequences:
 
-- An old value we cannot read survives, because nobody touched it.
+- Invalid stored values remain unchanged unless edited, and do not block saving.
 - Locked properties are never written [33].
-- Someone who edits another property in the official UI at the same time does not lose that change. If both change the *same* property, openBIS does not notice. Comparing before saving is prepared (`isSamePropertyValue`) and comes with the API.
+- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving, planned for Phase 2 [32].
 
-Only what the user can fix blocks saving. An invalid value from years ago does not.
+### Form library
 
-### Why the rules are not in the form library
-
-`@mantine/form` stores values and errors. Parsing, locking, the mandatory check and the comparison are plain functions in `nextapp/src/lib/properties/`, without React [32]. They have unit tests, and the library can be replaced without touching the rules.
+`@mantine/form` only stores values and errors. Parsing, locks, mandatory check and patch are pure functions in `nextapp/src/lib/properties/` [32]. They have no dependency on React or on the form library and are covered by unit tests.
 
 ## Alternatives
 
-| Alternative | Why not |
+| Alternative | Disadvantage |
 | --- | --- |
-| One generic input with a switch over the data type | All special cases in one place; types cannot be developed or tested alone |
-| Separate components for display and editing | Layout, formatting and error handling twice, and they drift apart |
-| Every field saves itself | Many requests, no common check of mandatory values, and unlike the ELN |
-| Fields work with the raw openBIS text | Every field would need to know API formats, and Phase 2 would touch all of them |
-| The form also holds the half-typed text | The form would need to know the input rules of every data type |
+| Generic input with a switch over the data type | Type-specific behaviour is coupled in one component; types cannot be developed or tested in isolation |
+| Separate components for display and input | Layout, formatting and error handling are duplicated and can diverge |
+| Save per field | One request per property, no common mandatory check, deviates from the ELN |
+| Fields operate on raw values | Every field depends on the API format; format changes affect all fields |
+| Drafts in the form state | The form depends on the input rules of every data type |
 
-## What this means when you change something
+## Extension points
 
-| You want to… | Change |
+| Change | Location |
 | --- | --- |
-| support another stored format | the codec |
-| improve how a date is entered | that field |
-| change how all labels or errors look | the frame, `PropertyFieldShell` |
-| add a data type | codec, field and stories, see [Property fields](../modules/properties.md#adding-a-data-type) |
-| lock a property for a new reason | `getPropertyLock` |
-| change sections, order or saving | the form |
+| Additional raw format | Codec of the data type |
+| Input behaviour of one data type | Field component |
+| Appearance of labels, view and read-only values | `PropertyFieldShell` |
+| New data type | Codec, field and stories, see [Property fields](../modules/properties.md#adding-a-data-type) |
+| New reason for a lock | `getPropertyLock` |
+| Sections, order, save behaviour | Form |
