@@ -59,6 +59,6 @@ This only works if components never import mocks or providers themselves. Fixtur
 
 ## Known deviations
 
-- There are no `error.tsx`, `loading.tsx` or `not-found.tsx` files yet. An unknown space therefore ends in the generic error page of Next.js instead of a 404.
+- There are no `error.tsx`, `loading.tsx` or `not-found.tsx` files yet. `getSpaceOverview` throws for an unknown space, which ends in the generic error page of Next.js. `getObjectOverview` returns `null`, and the object page answers with a 404 (`notFound()`); new domain functions follow this pattern.
 - The dashboard keeps its spaces in a constant inside `nextapp/src/app/(misc)/dashboard/page.tsx` instead of using a domain function.
 - `getCollectionOverview` is not used by any page yet, and its mock provider compares the permId it receives with a project code, so it never finds a collection.

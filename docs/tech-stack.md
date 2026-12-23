@@ -20,7 +20,7 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 ## State & Data
 
-- **@mantine/form** – Holds the state of entity forms ([#221](https://github.com/cckssr/NextLaBIS/issues/221), in progress).
+- **@mantine/form** – Stores values and errors of entity forms, see [Property fields and the form](architecture/property-fields-and-form.md#form-library).
 - **Not decided yet** – A library for server state in the browser (e.g. TanStack Query) or for global client state (e.g. Zustand). Pages load data on the server, so neither is needed so far. Choosing one needs a [decision record](decisions/index.md).
 
 ## Tooling

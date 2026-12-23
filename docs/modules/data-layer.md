@@ -7,6 +7,7 @@ covers:
   - nextapp/src/lib/spaces
   - nextapp/src/lib/projects
   - nextapp/src/lib/collections
+  - nextapp/src/lib/objects
   - nextapp/src/lib/model
   - nextapp/src/lib/mocks
   - nextapp/src/lib/utils
@@ -22,13 +23,14 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | File                     | Content                                                                    |
 | ------------------------ | -------------------------------------------------------------------------- |
 | `model.ts`               | The shape a page gets, e.g. `SpaceOverview`                                |
-| `get<Entity>Overview.ts` | Async function the page calls; throws if the entity does not exist         |
+| `get<Entity>Overview.ts` | Async function the page calls; returns `null` if the entity does not exist (`getSpaceOverview` still throws)         |
 | `mockProvider.ts`        | Phase 1 source, reads fixtures from `nextapp/src/lib/mocks/`               |
 
 | Domain        | Function                | Used by                              |
 | ------------- | ----------------------- | ------------------------------------ |
 | `spaces`      | `getSpaceOverview`      | Space page                           |
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
+| `objects`     | `getObjectOverview`, `saveObjectProperties` | Object page              |
 | `collections` | `getCollectionOverview` | Nothing yet                          |
 | `projects`    | Mock provider only      | Nothing yet                          |
 

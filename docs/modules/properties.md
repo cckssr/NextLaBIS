@@ -20,6 +20,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
+| `form/`       | `EntityPropertyForm`, its state hook and the mapping from property type to field            |
 
 Two hooks carry the shared behaviour. Use them instead of writing the logic again:
 
@@ -32,7 +33,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 ## Form logic
 
-These functions prepare the form ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). They do not depend on React or a form library:
+`EntityPropertyForm` in `form/` renders all properties of an entity; its structure is described in [Property fields and the form](../architecture/property-fields-and-form.md#parts-of-the-form). The rules are functions that do not depend on React or a form library:
 
 | Function            | Role                                                                                   |
 | ------------------- | -------------------------------------------------------------------------------------- |
@@ -40,6 +41,8 @@ These functions prepare the form ([#221](https://github.com/cckssr/NextLaBIS/iss
 | `getPropertyLock`   | Says why a property cannot be edited, or `null`. The only place for this rule          |
 | `toFormState`       | Turns the stored values of an entity into the state of its form                        |
 | `toPropertyPatch`   | Returns what to write: only what the user changed                                      |
+| `findMissingMandatory` | Returns the editable mandatory properties without a value; an invalid stored value counts as a value |
+| `groupBySection`    | Groups assignments by section and orders them by ordinal                                |
 | `isSamePropertyValue` | Compares two raw values, to detect concurrent changes                                |
 
 ## Adding a data type
@@ -47,5 +50,5 @@ These functions prepare the form ([#221](https://github.com/cckssr/NextLaBIS/iss
 1. Write codec and validator in `nextapp/src/lib/properties/`. The codec accepts the string and the native JSON form.
 2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
 3. Write the stories from the checklist in *Properties/Introduction*.
-4. Register the codec in `nextapp/src/lib/properties/codecRegistry.ts`.
+4. Register the codec in `nextapp/src/lib/properties/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
 5. Add a section with the type's decisions and a row in the status table there.

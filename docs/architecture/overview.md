@@ -58,7 +58,8 @@ Phases are GitHub milestones; the [epic overview](../epics.md) lists what belong
 | Property fields                     | One field per data type is done, except the `ARRAY_*` types and rich text |
 | Space page                          | Built, with mock data                                                  |
 | Dashboard                           | Spaces with mock data; activities and search are not functional         |
-| Project, collection, object, dataset pages | Route and breadcrumbs only                                      |
+| Object page                         | Properties in view and edit mode with mock data; saving is a mock and stores nothing |
+| Project, collection, dataset pages  | Route and breadcrumbs only                                             |
 | Inventory, search, create, settings, user pages | Placeholder                                                |
-| Entity form                         | Next step, [#221](https://github.com/cckssr/NextLaBIS/issues/221)      |
+| Entity form                         | Built (`EntityPropertyForm`), used on the object page                  |
 | API access, authentication          | Phase 2                                                                |

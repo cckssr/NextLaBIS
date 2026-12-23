@@ -7,7 +7,7 @@ sidebar:
 
 This page describes the abstraction behind the [property system](property-system.md) and the reasons for it. Numbers in brackets refer to the decision log in Storybook, [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 
-Status: codecs, fields and form rules are implemented. The form component is in review ([PR 645](https://github.com/cckssr/NextLaBIS/pull/645)).
+The implementation is in `nextapp/src/lib/properties/` (codecs, validators, form rules) and `nextapp/src/components/properties/` (fields and form).
 
 ## Requirements
 
@@ -137,6 +137,16 @@ Two rules apply on the way back:
 1. A draft reaches the form only if it parses.
 2. A typed value is written to openBIS only if it was changed.
 
+### Parts of the form
+
+| Part | Responsibility |
+| --- | --- |
+| `EntityPropertyForm` | Sections, grid, switch between view and edit mode, save and discard |
+| `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
+| `PropertyField` | The only mapping from property type to field component. Widgets will be selected here [29] |
+
+`EntityPropertyForm` receives assignments, raw values and the callback `onSave`. It does not depend on an entity kind, so objects, collections and datasets can use it. A wrapper per entity kind connects it to the domain function, e.g. `ObjectProperties`.
+
 ### Input sequence
 
 ```mermaid
@@ -159,7 +169,7 @@ sequenceDiagram
 
 ### Save sequence
 
-The rules are implemented in `nextapp/src/lib/properties/formValues.ts`.
+`usePropertyForm` runs the sequence; the rules are in `nextapp/src/lib/properties/formValues.ts`. In Phase 1 `saveObjectProperties` accepts every patch and stores nothing.
 
 ```mermaid
 flowchart TB
@@ -177,6 +187,8 @@ flowchart TB
   send -->|accepted| done
   send -->|rejected| stop
 ```
+
+A rejected save keeps the input. Errors are shown at the property, or above the buttons if they concern the entity or a property without an input [36]. A blocked save moves the focus to the first field with an error [35].
 
 The update contains only changed properties [25]. Consequences:
 
