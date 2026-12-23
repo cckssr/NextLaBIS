@@ -1,0 +1,42 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 32,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "67",
+    "method": "getPersons",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.person.id.PersonPermId",
+          "permId": "spike_user"
+        },
+        {
+          "@id": 1,
+          "@type": "as.dto.person.id.PersonPermId",
+          "permId": "spike_observer"
+        }
+      ],
+      {
+        "@id": 2,
+        "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+        "roleAssignments": {
+          "@id": 3,
+          "@type": "as.dto.roleassignment.fetchoptions.RoleAssignmentFetchOptions",
+          "space": {
+            "@id": 4,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions"
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "67",
+    "result": {}
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 62,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "52",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_ARRAY_TIMESTAMP",
+          "label": "array timestamp",
+          "description": "API spike: ARRAY_TIMESTAMP",
+          "dataType": "ARRAY_TIMESTAMP",
+          "multiValue": false,
+          "vocabularyId": null
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "52",
+    "result": [
+      {
+        "@type": "as.dto.property.id.PropertyTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_ARRAY_TIMESTAMP"
+      }
+    ]
+  }
+}

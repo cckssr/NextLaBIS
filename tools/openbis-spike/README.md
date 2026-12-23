@@ -15,7 +15,8 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`.
 | `src/versionInfo.ts` | Server version → `captures/setup/` |
 | `src/inventory.ts` | AP1: method inventory and diff against `@openbis/openbis.esm@6.6.0` → `inventory.md`, `inventory.json` |
 | `src/seed.ts` | AP2: idempotent seed (codes prefixed `SPIKE_`) → `captures/seed/` |
-| `captures/` | Request/response pairs, one JSON file per call |
+| `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
+| `FINDINGS.md` | Day 1 results |
 
 ## Run
 

@@ -1,0 +1,32 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 85,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "method": "createSpaces",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.space.create.SpaceCreation",
+          "code": "SPIKE_B",
+          "description": "API spike seed"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "result": [
+      {
+        "@type": "as.dto.space.id.SpacePermId",
+        "@id": 1,
+        "permId": "SPIKE_B"
+      }
+    ]
+  }
+}

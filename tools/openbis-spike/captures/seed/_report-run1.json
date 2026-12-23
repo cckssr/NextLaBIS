@@ -1,0 +1,219 @@
+[
+  {
+    "step": "space-SPIKE_A",
+    "status": "created"
+  },
+  {
+    "step": "space-SPIKE_B",
+    "status": "created"
+  },
+  {
+    "step": "project-SPIKE_A",
+    "status": "created"
+  },
+  {
+    "step": "project-SPIKE_B",
+    "status": "created"
+  },
+  {
+    "step": "collection-SPIKE_COLL_A",
+    "status": "created"
+  },
+  {
+    "step": "collection-SPIKE_COLL_B",
+    "status": "created"
+  },
+  {
+    "step": "vocabulary",
+    "status": "created"
+  },
+  {
+    "step": "vocabulary-term-unofficial",
+    "status": "created"
+  },
+  {
+    "step": "plugin-dynamic-property",
+    "status": "failed",
+    "detail": "User 'admin' is not allowed to change code plugins configuration. Use 'code-plugins.allowed-editing-users' property in AS service.properties to change the list of allowed users."
+  },
+  {
+    "step": "property-SPIKE_INTEGER",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_REAL",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_BOOLEAN",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_MULTILINE_VARCHAR",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_HYPERLINK",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_DATE",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_TIMESTAMP",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_XML",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_JSON",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_INTEGER",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_REAL",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_STRING",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_TIMESTAMP",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR_MULTI",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE_MULTI",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_PATTERN",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_UNIQUE",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_MANDATORY",
+    "status": "created"
+  },
+  {
+    "step": "property-SPIKE_DYNAMIC",
+    "status": "skipped",
+    "detail": "dynamic plugin missing"
+  },
+  {
+    "step": "object-type-SPIKE_ALL_TYPES",
+    "status": "created"
+  },
+  {
+    "step": "object-type-SPIKE_SIMPLE",
+    "status": "created"
+  },
+  {
+    "step": "dataset-type-SPIKE_DATA",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_PARENT_1",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_PARENT_2",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_ALL",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_B",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_CHILD",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_GRANDCHILD_B",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_CONTAINER",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_COMPONENT_1",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_COLLECTION",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_PROJECT",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_SHARED",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_FROZEN",
+    "status": "created"
+  },
+  {
+    "step": "freeze-SPIKE_FROZEN",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_TRASHED",
+    "status": "created"
+  },
+  {
+    "step": "trash-SPIKE_TRASHED",
+    "status": "created"
+  },
+  {
+    "step": "person-spike_user",
+    "status": "failed",
+    "detail": "Following persons unknown by the authentication service: [spike_user]"
+  },
+  {
+    "step": "person-spike_observer",
+    "status": "failed",
+    "detail": "Following persons unknown by the authentication service: [spike_observer]"
+  },
+  {
+    "step": "datasets",
+    "status": "skipped",
+    "detail": "no AFS data store; stores: DSS1(undefined)"
+  }
+]

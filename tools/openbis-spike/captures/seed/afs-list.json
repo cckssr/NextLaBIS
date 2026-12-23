@@ -1,0 +1,12 @@
+{
+  "endpoint": "/afs-server/api",
+  "httpMethod": "GET",
+  "params": {
+    "method": "list",
+    "owner": "20261223214011437-110",
+    "source": "/",
+    "recursively": "true"
+  },
+  "status": 200,
+  "body": "20261223214011437-110\t/spike-dir\tspike-dir\ttrue\t\t1798062077168"
+}

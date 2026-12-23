@@ -1,0 +1,54 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 33,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "68",
+    "method": "getDataSets",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.dataset.id.DataSetPermId",
+          "permId": "SPIKE_DS_OBJECT"
+        },
+        {
+          "@id": 1,
+          "@type": "as.dto.dataset.id.DataSetPermId",
+          "permId": "SPIKE_DS_COLLECTION"
+        }
+      ],
+      {
+        "@id": 2,
+        "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+        "type": {
+          "@id": 3,
+          "@type": "as.dto.dataset.fetchoptions.DataSetTypeFetchOptions"
+        },
+        "sample": {
+          "@id": 4,
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions"
+        },
+        "experiment": {
+          "@id": 5,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions"
+        },
+        "physicalData": {
+          "@id": 6,
+          "@type": "as.dto.dataset.fetchoptions.PhysicalDataFetchOptions"
+        },
+        "dataStore": {
+          "@id": 7,
+          "@type": "as.dto.datastore.fetchoptions.DataStoreFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "68",
+    "result": {}
+  }
+}

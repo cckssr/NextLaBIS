@@ -1,0 +1,60 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 55,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "57",
+    "method": "searchDataStores",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.datastore.search.DataStoreSearchCriteria",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.datastore.search.DataStoreKindSearchCriteria",
+            "dataStoreKinds": [
+              "AFS"
+            ]
+          }
+        ]
+      },
+      {
+        "@id": 2,
+        "@type": "as.dto.datastore.fetchoptions.DataStoreFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "57",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.datastore.DataStore",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.datastore.fetchoptions.DataStoreFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "sort": null,
+            "sortBy": null
+          },
+          "code": "AFS",
+          "downloadUrl": "https://local.openbis.ch/afs-server",
+          "remoteUrl": "",
+          "storageUuid": "85B68EC7-68AA-4C68-B247-B11C8F2A9083",
+          "registrationDate": 1798048379800,
+          "modificationDate": 1798048379801
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+}
