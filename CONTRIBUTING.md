@@ -1,82 +1,26 @@
 # Contributing to NextLaBIS
 
-Thank you for considering a contribution! The following guidelines help us maintain a predictable and friendly development workflow.
+Thank you for considering a contribution! Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
-## Table of Contents
+## Before you start
 
-1. [Before You Start](#before-you-start)
-2. [Development Environment](#development-environment)
-3. [Ways to Contribute](#ways-to-contribute)
-4. [Workflow Overview](#workflow-overview)
-5. [Submitting Code Changes](#submitting-code-changes)
-6. [Documentation Improvements](#documentation-improvements)
-7. [Issue Reporting](#issue-reporting)
-8. [Review Process](#review-process)
-9. [Community Expectations](#community-expectations)
+- Comment on the issue you want to work on, so nobody does it twice. If there is none, open one with a template.
+- Good starting points are issues labelled `good first issue` or `status:ready` in the current phase.
 
-## Before You Start
+## Making a change
 
-- Review the [Code of Conduct](CODE_OF_CONDUCT.md).
-- Check the [project management guide](docs/project-management.md) to understand the current phase and active epics.
-- Comment on an issue before starting work so everyone knows it is being handled. If no issue exists, open one using the appropriate template.
+1. Set up the app as described in [`nextapp/README.md`](nextapp/README.md).
+2. Follow [Building a feature](docs/workflows/development.md). It covers the steps, the checks before a PR and the definition of done.
+3. Open a pull request against `develop`, see [Git and releases](docs/workflows/git-and-releases.md) for branch names, PR titles and merging.
 
-## Development Environment
+The rules for code are in [Coding standards](docs/coding-standards.md), those for documentation in [Documentation](docs/workflows/documentation.md).
 
-The Next.js app lives in `nextapp/`. To set up the project locally:
+## Reporting issues
 
-```bash
-cd nextapp
-npm install
-npm run dev
-```
+- Use the issue templates. How issues are organised is explained in [Issues and planning](docs/workflows/issues-and-planning.md).
+- For bugs, include steps to reproduce, expected and actual behaviour, and a screenshot where it helps.
+- For feature requests, describe the problem, not only the solution.
 
-Refer to [`nextapp/README.md`](nextapp/README.md) for more detail, including linting, building, and available scripts.
+## Review
 
-## Ways to Contribute
-
-- **Feature work**: Implement functionality scoped within an epic or sub-issue.
-- **Bug fixes**: Reproduce the problem, add regression tests when possible, and deliver a fix.
-- **Documentation**: Improve guides, READMEs, or comment inline to clarify complex logic.
-- **Design feedback**: Share UX or accessibility recommendations through discussions or design issues.
-
-## Workflow Overview
-
-1. Pick an issue that belongs to the current phase (see labels `phase:x`) or a backlog epic.
-2. Create a topic branch that follows the [branching strategy](docs/branching-strategy.md).
-3. Make commits that are small, focused, and well-described.
-4. Ensure linting, type checks, and relevant tests pass locally.
-5. Open a pull request linking to the issue, describing the change, and including screenshots if UI elements are affected.
-
-## Submitting Code Changes
-
-- Follow the [coding standards](docs/coding-standards.md).
-- Run `npm run lint` from `nextapp/` before opening a PR.
-- Add tests where feasible. Even in early phases, aim to cover components with unit or visual regression tests once frameworks are in place.
-- Update documentation and storybook entries (when introduced) to reflect new behaviour.
-- Commit messages should be in the present tense and concise (e.g., `Add masterdata vocabulary component`).
-
-## Documentation Improvements
-
-- For small edits, open a PR directly. For larger restructuring, create an issue first to discuss the plan.
-- Keep documentation in `docs/` focused on single topics. Link between documents for discoverability.
-
-## Issue Reporting
-
-- Use the templates in `.github/ISSUE_TEMPLATE/`.
-- Include reproduction steps, expected vs. actual behaviour, screenshots or videos, and environment information for bug reports.
-- For feature requests, describe the problem the feature solves, not just the solution.
-- Epics and phases should remain high-level. Use sub-issues to track granular work items.
-
-## Review Process
-
-- Every pull request requires at least one approval before merging.
-- Reviewers focus on correctness, readability, accessibility, and alignment with the roadmap.
-- Address feedback promptly. If a request is unclear, start a conversation in the PR.
-
-## Community Expectations
-
-- Be kind, patient, and collaborative.
-- Ask questions early—there are no “dumb” questions.
-- Share learnings or helpful resources in discussions to help future contributors.
-
-We appreciate your efforts to improve NextLaBIS!
+Reviews look at correctness, readability, accessibility and fit with the roadmap. If a comment is unclear, ask in the pull request.
