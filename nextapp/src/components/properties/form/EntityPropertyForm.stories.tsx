@@ -19,6 +19,19 @@ import {
   quantumDotValuesNew,
   quantumDotValuesPartial,
 } from "../../../lib/mocks/mockPropertyTypes";
+import type { MockObjectType } from "../../../lib/mocks/objectTypes/MockObjectType";
+import { electricalCharacterizationType } from "../../../lib/mocks/objectTypes/electricalCharacterization";
+import { instrumentsType } from "../../../lib/mocks/objectTypes/instruments";
+import { magnetometryType } from "../../../lib/mocks/objectTypes/magnetometry";
+import { microscopyType } from "../../../lib/mocks/objectTypes/microscopy";
+import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
+import { opticalSpectroscopyType } from "../../../lib/mocks/objectTypes/opticalSpectroscopy";
+import { referenceSampleType } from "../../../lib/mocks/objectTypes/referenceSample";
+import { scintillationType } from "../../../lib/mocks/objectTypes/scintillation";
+import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
+import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnalysis";
+import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
+import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
@@ -606,3 +619,83 @@ export const DraftExpired: Story = {
     await expect(canvas.queryByText(/^Unsaved changes from/)).toBeNull();
   },
 };
+
+/**
+ * Stories of the mock object types from `lib/mocks/objectTypes/`: one field
+ * of physics each, with the fully filled object of the type.
+ */
+function objectTypeStory(
+  type: MockObjectType,
+  initialMode: "view" | "edit",
+): Story {
+  const [, properties] =
+    Object.entries(type.values).find(([, values]) =>
+      type.assignments.every((a) => values[a.propertyType.code] !== undefined),
+    ) ?? Object.entries(type.values)[0];
+  const shown = type.assignments.filter(
+    (a) => initialMode === "view" || a.showInEditView,
+  );
+  return {
+    name: `${type.field} (${initialMode})`,
+    args: {
+      assignments: type.assignments,
+      properties,
+      objects: allMockReferenceObjects,
+      initialMode,
+    },
+    play: async ({ canvasElement }) => {
+      await expect(
+        canvasElement.querySelectorAll("[data-property]"),
+      ).toHaveLength(shown.length);
+    },
+  };
+}
+
+/** Optics: UV-Vis, PL at 4 K, Raman; multi-value detectors, spreadsheet. */
+export const OpticalSpectroscopy = objectTypeStory(
+  opticalSpectroscopyType,
+  "view",
+);
+export const OpticalSpectroscopyEdit = objectTypeStory(
+  opticalSpectroscopyType,
+  "edit",
+);
+/** Solid-state electronics: RANGES pattern, computed mobility, 1.0E-9 A. */
+export const ElectricalCharacterization = objectTypeStory(
+  electricalCharacterizationType,
+  "view",
+);
+export const ElectricalCharacterizationEdit = objectTypeStory(
+  electricalCharacterizationType,
+  "edit",
+);
+/** Microscopy: 28 imaging modes, multi-value keywords, raw XML. */
+export const Microscopy = objectTypeStory(microscopyType, "view");
+export const MicroscopyEdit = objectTypeStory(microscopyType, "edit");
+/** Crystallography: XML with schema, managed property, Miller indices. */
+export const XrayDiffraction = objectTypeStory(xrayDiffractionType, "view");
+export const XrayDiffractionEdit = objectTypeStory(xrayDiffractionType, "edit");
+/** Thermal analysis: VALUES pattern, JSON program, Word Processor HTML. */
+export const ThermalAnalysis = objectTypeStory(thermalAnalysisType, "view");
+export const ThermalAnalysisEdit = objectTypeStory(thermalAnalysisType, "edit");
+/** Mechanics (after bam-masterdata): bilingual descriptions, linked objects. */
+export const TensileTest = objectTypeStory(tensileTestType, "view");
+export const TensileTestEdit = objectTypeStory(tensileTestType, "edit");
+/** Magnetism: SQUID on Mn-doped QDs, multi-value OBJECT, many mandatory. */
+export const Magnetometry = objectTypeStory(magnetometryType, "view");
+export const MagnetometryEdit = objectTypeStory(magnetometryType, "edit");
+/** Radiation detection: unofficial sources, internally managed barcode. */
+export const Scintillation = objectTypeStory(scintillationType, "view");
+export const ScintillationEdit = objectTypeStory(scintillationType, "edit");
+/**
+ * IR thermography (after bam-masterdata): properties without and with an
+ * empty section; the ftp:// link is valid in openBIS but our codec rejects it.
+ */
+export const Thermography = objectTypeStory(thermographyType, "view");
+export const ThermographyEdit = objectTypeStory(thermographyType, "edit");
+/** Reference material: unique lot, CAS PATTERN, hidden internal XML. */
+export const ReferenceSample = objectTypeStory(referenceSampleType, "view");
+export const ReferenceSampleEdit = objectTypeStory(referenceSampleType, "edit");
+/** Instruments as reference targets: unique serial number, calibration dates. */
+export const Instrument = objectTypeStory(instrumentsType, "view");
+export const InstrumentEdit = objectTypeStory(instrumentsType, "edit");

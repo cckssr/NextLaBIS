@@ -27,9 +27,7 @@ const OTHER_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
  * schemes, whitespace inside and hosts without a dot (except `localhost`)
  * are errors.
  */
-export function parseHyperlinkInput(
-  text: string,
-): PropertyParseResult<string> {
+export function parseHyperlinkInput(text: string): PropertyParseResult<string> {
   const trimmed = text.trim();
   if (trimmed === "") return { ok: true, value: null };
   if (/\s/.test(trimmed)) return { ok: false, error: HYPERLINK_ERRORS.invalid };

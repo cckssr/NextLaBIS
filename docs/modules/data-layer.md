@@ -47,6 +47,16 @@ For spaces, the code is the permId.
 
 Fixtures are shared by the app and Storybook, so both show the same data. Good fixtures contain the awkward cases too: long names, empty lists, values that do not parse. Storybook pins "now" to 2026-03-01, so choose dates relative to that.
 
+Property values come in the raw form openBIS 7.1 returns them: strings for single values (REAL in Java notation such as `1.0E-9`, TIMESTAMP in UTC as `2026-02-13 09:15:00 +0000`), JSON arrays for `ARRAY_*` and multi-value properties, permIds for `OBJECT`.
+
+| File | Content |
+| --- | --- |
+| `mocks/objectTypes/` | One file per object type (`MockObjectType`): assignments, values per object, invalid values, reference targets. The types stand for different fields of physics (optics, electronics, microscopy, crystallography, thermal analysis, mechanics, magnetism, radiation detection, thermography) and are registered in `mockObjectTypes.ts`, which the object page's mock provider reads. |
+| `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value parses and resolves, and that the types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
+| `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `properties/propertyValueCases.test.ts`. |
+
+The tensile test and thermography types adapt property codes and labels from [bam-masterdata](https://github.com/BAMresearch/bam-masterdata) (datamodel CC BY 4.0, © BAM); their files carry the attribution.
+
 ## Helpers
 
 `nextapp/src/lib/utils/` holds small pure functions for dates, user names and entity links. Formatting of property values does not belong there but in `nextapp/src/lib/properties/`.
