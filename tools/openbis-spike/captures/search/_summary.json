@@ -1,0 +1,593 @@
+[
+  {
+    "step": "by-type",
+    "ok": true,
+    "totalCount": 4,
+    "returned": 4,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B"
+    ],
+    "durationMs": 92
+  },
+  {
+    "step": "by-string-property-contains",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 52
+  },
+  {
+    "step": "by-string-property-contains-case",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 51
+  },
+  {
+    "step": "by-strictly-string-property",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 56
+  },
+  {
+    "step": "by-number-range",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 94
+  },
+  {
+    "step": "by-number-range-real",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 47
+  },
+  {
+    "step": "by-number-on-string-property",
+    "ok": false,
+    "error": "Criterion of type NumberPropertySearchCriteria cannot be applied to the data type VARCHAR. [fieldName=SPIKE_VARCHAR, dataTypeByPropertyCode={STORAGE.COLUMN_NUM=INTEGER, PUBLICATION=MULTILINE_VARCHAR, DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION=MULTILINE_VARCHAR, ORGANIZATION.IDENTIFIER=VARCHAR, DEFA"
+  },
+  {
+    "step": "by-date-property-range",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 48
+  },
+  {
+    "step": "by-timestamp-property",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 45
+  },
+  {
+    "step": "by-vocabulary-term",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 76
+  },
+  {
+    "step": "by-vocabulary-term-as-string",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 44
+  },
+  {
+    "step": "by-multi-vocabulary-term",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 56
+  },
+  {
+    "step": "by-boolean",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 48
+  },
+  {
+    "step": "by-object-property",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 48
+  },
+  {
+    "step": "by-any-property",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 66
+  },
+  {
+    "step": "by-registration-date",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 15,
+    "codes": [
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B",
+      "SPIKE_CHILD",
+      "SPIKE_GRANDCHILD_B",
+      "SPIKE_CONTAINER",
+      "SPIKE_COMPONENT_1",
+      "SPIKE_OBJ_NO_COLLECTION",
+      "SPIKE_OBJ_NO_PROJECT",
+      "SPIKE_OBJ_SHARED",
+      "SPIKE_FROZEN",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_DEL_IN_FROZEN_COLL"
+    ],
+    "durationMs": 52
+  },
+  {
+    "step": "by-registration-date-string",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 15,
+    "codes": [
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B",
+      "SPIKE_CHILD",
+      "SPIKE_GRANDCHILD_B",
+      "SPIKE_CONTAINER",
+      "SPIKE_COMPONENT_1",
+      "SPIKE_OBJ_NO_COLLECTION",
+      "SPIKE_OBJ_NO_PROJECT",
+      "SPIKE_OBJ_SHARED",
+      "SPIKE_FROZEN",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_DEL_IN_FROZEN_COLL"
+    ],
+    "durationMs": 58
+  },
+  {
+    "step": "by-modification-date",
+    "ok": true,
+    "totalCount": 7,
+    "returned": 7,
+    "codes": [
+      "SPIKE_FROZEN",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_PARENT_1",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_DEL_IN_FROZEN_COLL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B"
+    ],
+    "durationMs": 61
+  },
+  {
+    "step": "by-space",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_OBJ_B",
+      "SPIKE_GRANDCHILD_B"
+    ],
+    "durationMs": 58
+  },
+  {
+    "step": "by-project",
+    "ok": true,
+    "totalCount": 11,
+    "returned": 11,
+    "codes": [
+      "SPIKE_FROZEN",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_DEL_IN_FROZEN_COLL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_CHILD",
+      "SPIKE_CONTAINER",
+      "SPIKE_COMPONENT_1",
+      "SPIKE_OBJ_NO_COLLECTION"
+    ],
+    "durationMs": 55
+  },
+  {
+    "step": "by-collection",
+    "ok": true,
+    "totalCount": 9,
+    "returned": 9,
+    "codes": [
+      "SPIKE_FROZEN",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_CHILD",
+      "SPIKE_CONTAINER",
+      "SPIKE_COMPONENT_1"
+    ],
+    "durationMs": 53
+  },
+  {
+    "step": "without-collection",
+    "ok": true,
+    "totalCount": 3,
+    "returned": 3,
+    "codes": [
+      "SPIKE_OBJ_SHARED",
+      "SPIKE_OBJ_NO_COLLECTION",
+      "SPIKE_OBJ_NO_PROJECT"
+    ],
+    "durationMs": 45
+  },
+  {
+    "step": "by-parent",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "codes": [
+      "SPIKE_CHILD"
+    ],
+    "durationMs": 69
+  },
+  {
+    "step": "by-child",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2"
+    ],
+    "durationMs": 86
+  },
+  {
+    "step": "or-operator",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "codes": [
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2"
+    ],
+    "durationMs": 54
+  },
+  {
+    "step": "negation",
+    "ok": true,
+    "totalCount": 3,
+    "returned": 3,
+    "codes": [
+      "SPIKE_OBJ_SHARED",
+      "SPIKE_OBJ_B",
+      "SPIKE_GRANDCHILD_B"
+    ],
+    "durationMs": 49
+  },
+  {
+    "step": "sort-code-asc",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_CHILD",
+      "SPIKE_COMPONENT_1",
+      "SPIKE_CONTAINER",
+      "SPIKE_DEL_IN_FROZEN_COLL",
+      "SPIKE_FROZEN"
+    ],
+    "durationMs": 56
+  },
+  {
+    "step": "sort-code-desc",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_PARENT_2",
+      "SPIKE_PARENT_1",
+      "SPIKE_OBJ_SHARED",
+      "SPIKE_OBJ_NO_PROJECT"
+    ],
+    "durationMs": 59
+  },
+  {
+    "step": "sort-registration-date-desc",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_DEL_IN_FROZEN_COLL",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_FROZEN",
+      "SPIKE_OBJ_SHARED"
+    ],
+    "durationMs": 53
+  },
+  {
+    "step": "sort-modification-date-desc",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_OBJ_ALL",
+      "SPIKE_OBJ_B",
+      "SPIKE_FROZEN",
+      "SPIKE_PARENT_1",
+      "SPIKE_FROZEN_PROPS"
+    ],
+    "durationMs": 54
+  },
+  {
+    "step": "sort-type",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_COMPONENT_1"
+    ],
+    "durationMs": 46
+  },
+  {
+    "step": "sort-property-integer-desc",
+    "ok": false,
+    "error": "org.postgresql.util.PSQLException: ERROR: value \"9007199254740992\" is out of range for type integer"
+  },
+  {
+    "step": "sort-property-real-desc",
+    "ok": true,
+    "totalCount": 4,
+    "returned": 4,
+    "codes": [
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_B"
+    ],
+    "durationMs": 53
+  },
+  {
+    "step": "sort-property-varchar",
+    "ok": true,
+    "totalCount": 4,
+    "returned": 4,
+    "codes": [
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_PROPS_MATRIX",
+      "SPIKE_OBJ_B"
+    ],
+    "durationMs": 50
+  },
+  {
+    "step": "sort-unknown-field",
+    "ok": false,
+    "error": "Unknown column for sorting criteria field name: NOPE"
+  },
+  {
+    "step": "page-from-0-count-5",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_CHILD",
+      "SPIKE_COMPONENT_1",
+      "SPIKE_CONTAINER",
+      "SPIKE_DEL_IN_FROZEN_COLL",
+      "SPIKE_FROZEN"
+    ],
+    "durationMs": 43
+  },
+  {
+    "step": "page-from-5-count-5",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 5,
+    "codes": [
+      "SPIKE_FROZEN_PROPS",
+      "SPIKE_GRANDCHILD_B",
+      "SPIKE_OBJ_ALL",
+      "SPIKE_OBJ_B",
+      "SPIKE_OBJ_NO_COLLECTION"
+    ],
+    "durationMs": 48
+  },
+  {
+    "step": "page-from-beyond-end",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 0,
+    "codes": [],
+    "durationMs": 48
+  },
+  {
+    "step": "count-0",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 0,
+    "codes": [],
+    "durationMs": 40
+  },
+  {
+    "step": "page-without-sort",
+    "ok": true,
+    "totalCount": 15,
+    "returned": 3,
+    "codes": [
+      "SPIKE_PARENT_1",
+      "SPIKE_PARENT_2",
+      "SPIKE_OBJ_ALL"
+    ],
+    "durationMs": 44
+  },
+  {
+    "step": "collections-by-project",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 0,
+    "codes": [],
+    "durationMs": 41
+  },
+  {
+    "step": "global-code-fragment",
+    "ok": true,
+    "totalCount": 4,
+    "returned": 4,
+    "durationMs": 70,
+    "note": [
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX score=0 match=",
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL score=0 match=",
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_2 score=0 match=Identifier: /SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_2\nCode: SPIKE",
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1 score=0 match=Identifier: /SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1\nCode: SPIKE"
+    ]
+  },
+  {
+    "step": "global-property-text",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "durationMs": 100,
+    "note": [
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL score=0 match=Property 'varchar': plain text"
+    ]
+  },
+  {
+    "step": "global-permid",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "durationMs": 64,
+    "note": [
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL score=0 match=Perm ID: 20261223214011437-110"
+    ]
+  },
+  {
+    "step": "global-code-exact",
+    "ok": true,
+    "totalCount": 1,
+    "returned": 1,
+    "durationMs": 82,
+    "note": [
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL score=0 match=Identifier: /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL\nProperty 'dy"
+    ]
+  },
+  {
+    "step": "global-vocabulary-label",
+    "ok": true,
+    "totalCount": 2,
+    "returned": 2,
+    "durationMs": 68,
+    "note": [
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX score=0 match=Property 'controlledvocabulary': Unofficial 1\nProperty 'cont",
+      "SAMPLE /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL score=0 match=Property 'controlledvocabulary multi': Official 1\nProperty '"
+    ]
+  },
+  {
+    "step": "objectKindModifications",
+    "ok": true,
+    "returned": 16,
+    "note": {
+      "changed": [
+        "SAMPLE/UPDATE",
+        "EXPERIMENT/UPDATE"
+      ],
+      "before": {
+        "SAMPLE/CREATE_OR_DELETE": 1798066031813,
+        "SAMPLE/UPDATE": 1798066031812,
+        "EXPERIMENT/CREATE_OR_DELETE": 1798065862890,
+        "EXPERIMENT/UPDATE": 1798065859285,
+        "PROJECT/CREATE_OR_DELETE": 1798065856271,
+        "PROJECT/UPDATE": 1798065852060,
+        "SPACE/CREATE_OR_DELETE": 1798065856271,
+        "SPACE/UPDATE": 1798062659974,
+        "DATA_SET/CREATE_OR_DELETE": 1798065862890,
+        "DATA_SET/UPDATE": 1798065856271,
+        "DELETION/CREATE_OR_DELETE": 1798066031813,
+        "DELETION/UPDATE": 1798062659974,
+        "PROPERTY_TYPE/CREATE_OR_DELETE": 1798062659974,
+        "PROPERTY_TYPE/UPDATE": 1798062659974,
+        "VOCABULARY_TERM/CREATE_OR_DELETE": 1798062659974,
+        "VOCABULARY_TERM/UPDATE": 1798062659974
+      },
+      "after": {
+        "SAMPLE/CREATE_OR_DELETE": 1798066031813,
+        "SAMPLE/UPDATE": 1798066055766,
+        "EXPERIMENT/CREATE_OR_DELETE": 1798065862890,
+        "EXPERIMENT/UPDATE": 1798066056614,
+        "PROJECT/CREATE_OR_DELETE": 1798065856271,
+        "PROJECT/UPDATE": 1798065852060,
+        "SPACE/CREATE_OR_DELETE": 1798065856271,
+        "SPACE/UPDATE": 1798062659974,
+        "DATA_SET/CREATE_OR_DELETE": 1798065862890,
+        "DATA_SET/UPDATE": 1798065856271,
+        "DELETION/CREATE_OR_DELETE": 1798066031813,
+        "DELETION/UPDATE": 1798062659974,
+        "PROPERTY_TYPE/CREATE_OR_DELETE": 1798062659974,
+        "PROPERTY_TYPE/UPDATE": 1798062659974,
+        "VOCABULARY_TERM/CREATE_OR_DELETE": 1798062659974,
+        "VOCABULARY_TERM/UPDATE": 1798062659974
+      }
+    }
+  }
+]

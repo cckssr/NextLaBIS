@@ -73,6 +73,8 @@ export class RpcClient {
   static readonly extraSecrets = new Set<string>();
   private token: string | null = null;
   private seq = 0;
+  /** Size in characters and duration of the last response (for cost measurements). */
+  lastResponse = { chars: 0, durationMs: 0 };
 
   constructor(
     private readonly env: Env,
@@ -106,6 +108,7 @@ export class RpcClient {
     });
     const text = await res.text();
     const durationMs = Date.now() - started;
+    this.lastResponse = { chars: text.length, durationMs };
     let json: { result?: T; error?: RpcError };
     try {
       json = JSON.parse(text) as { result?: T; error?: RpcError };

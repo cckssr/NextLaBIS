@@ -1,0 +1,71 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 48,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "36",
+    "method": "searchSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.sample.search.SampleSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.CodeSearchCriteria",
+            "fieldName": "code",
+            "fieldType": "ATTRIBUTE",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringStartsWithValue",
+              "value": "SPIKE_"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "properties": {
+          "@id": 4,
+          "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+        },
+        "sort": {
+          "@id": 5,
+          "@type": "as.dto.sample.fetchoptions.SampleSortOptions",
+          "sortings": [
+            {
+              "@id": 6,
+              "@type": "as.dto.common.fetchoptions.Sorting",
+              "field": "NOPE",
+              "order": {
+                "@id": 7,
+                "@type": "as.dto.common.fetchoptions.SortOrder",
+                "asc": true
+              },
+              "parameters": null
+            }
+          ]
+        },
+        "count": 5
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "36",
+    "error": {
+      "code": 0,
+      "message": "Unknown column for sorting criteria field name: NOPE",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Unknown column for sorting criteria field name: NOPE (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<15041 chars>"
+      }
+    }
+  }
+}

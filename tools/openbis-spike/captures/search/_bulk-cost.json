@@ -1,0 +1,118 @@
+{
+  "objects": 1000,
+  "createBatchMs": {
+    "batchSize": 200,
+    "times": [
+      3532,
+      3695,
+      3745,
+      3528,
+      3707
+    ]
+  },
+  "searches": {
+    "count=1 fetch=empty": {
+      "medianMs": 54,
+      "chars": 1822
+    },
+    "count=1 fetch=properties": {
+      "medianMs": 51,
+      "chars": 2206
+    },
+    "count=1 fetch=properties+type+registrator": {
+      "medianMs": 58,
+      "chars": 3842
+    },
+    "count=1 fetch=+parents+children": {
+      "medianMs": 67,
+      "chars": 6914
+    },
+    "count=1 fetch=+experiment+space+project+modifier+tags": {
+      "medianMs": 71,
+      "chars": 8099
+    },
+    "count=100 fetch=empty": {
+      "medianMs": 87,
+      "chars": 170915
+    },
+    "count=100 fetch=properties": {
+      "medianMs": 85,
+      "chars": 196717
+    },
+    "count=100 fetch=properties+type+registrator": {
+      "medianMs": 85,
+      "chars": 197274
+    },
+    "count=100 fetch=+parents+children": {
+      "medianMs": 94,
+      "chars": 233741
+    },
+    "count=100 fetch=+experiment+space+project+modifier+tags": {
+      "medianMs": 107,
+      "chars": 199370
+    },
+    "count=1000 fetch=empty": {
+      "medianMs": 137,
+      "chars": 1712196
+    },
+    "count=1000 fetch=properties": {
+      "medianMs": 235,
+      "chars": 1954499
+    },
+    "count=1000 fetch=properties+type+registrator": {
+      "medianMs": 294,
+      "chars": 1954363
+    },
+    "count=1000 fetch=+parents+children": {
+      "medianMs": 330,
+      "chars": 2308702
+    },
+    "count=1000 fetch=+experiment+space+project+modifier+tags": {
+      "medianMs": 364,
+      "chars": 1936676
+    },
+    "count=1000 properties, sorted by PROPERTYSPIKE_VARCHAR": {
+      "medianMs": 80,
+      "chars": 197097
+    },
+    "count=100 from=900 properties": {
+      "medianMs": 84,
+      "chars": 192647
+    },
+    "count=100 no count limit (all) properties": {
+      "medianMs": 184,
+      "chars": 1963699
+    },
+    "string property contains, count=100": {
+      "medianMs": 78,
+      "chars": 197099
+    }
+  },
+  "counters": {
+    "collections": 15,
+    "count-only search for SPIKE_BULK (count=0)": {
+      "medianMs": 45,
+      "chars": 122
+    },
+    "one count-only search per collection, sequential (15 calls)": {
+      "totalMs": 631
+    },
+    "one count-only search per collection, parallel (15 calls)": {
+      "totalMs": 475
+    },
+    "searchExperiments with samples (no sample fetch options), count objects client-side": {
+      "medianMs": 135,
+      "chars": 1758776
+    },
+    "samplesCount0Shape": 0,
+    "searchExperiments, samples with count=0": {
+      "medianMs": 74,
+      "chars": 19174
+    }
+  },
+  "cleanup": {
+    "deleted": 1000,
+    "trashMs": 2863,
+    "confirmMs": 1873
+  }
+}
