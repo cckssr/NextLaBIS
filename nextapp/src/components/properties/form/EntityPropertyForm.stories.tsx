@@ -94,13 +94,15 @@ export const Edit: Story = {
       "QD_B1_001",
     );
     await expect(
-      canvasElement.querySelector('[data-property="LEGACY_MATERIAL"]'),
+      canvasElement.querySelector(
+        '[data-property="QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"]',
+      ),
     ).toBeNull();
     const locked = [
-      "BAND_GAP_EV",
-      "SHELL_MATERIALS",
-      "ABSORPTION_PEAKS_NM",
-      "SPECTRUM_TABLE",
+      "QUANTUM_DOT_SAMPLE.BAND_GAP_EV",
+      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
+      "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
+      "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE",
     ];
     for (const code of locked) {
       const field = canvasElement.querySelector(`[data-property="${code}"]`);
@@ -138,8 +140,8 @@ export const SaveChanges: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      PARTICLE_SIZE_NM: "5.1",
-      "TEM.OPERATOR": null,
+      "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "5.1",
+      "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": null,
     });
     const edit = await canvas.findByRole("button", { name: "Edit" });
     await waitFor(() => expect(edit).toHaveFocus());
@@ -204,7 +206,7 @@ export const InvalidStoredValues: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      BATCH_NUMBER: "BATCH_001B",
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_001B",
     });
   },
 };
@@ -260,8 +262,8 @@ export const ServerErrors: Story = {
         ok: false,
         formError: "Validation script: expiry must be after synthesis.",
         propertyErrors: {
-          BATCH_NUMBER: "Must be unique.",
-          BAND_GAP_EV: "Script failed.",
+          "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "Must be unique.",
+          "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": "Script failed.",
         },
       }),
     ),
@@ -371,7 +373,7 @@ export const ManyProperties: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      SAMPLE_NAME_4: "QD_B1_001X",
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME_4": "QD_B1_001X",
     });
   },
 };
@@ -391,7 +393,11 @@ function draftOf(
 }
 
 const sizeDraft: PropertyDraftEntries = {
-  PARTICLE_SIZE_NM: { dataType: "REAL", base: "4.2", value: "5.1" },
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": {
+    dataType: "REAL",
+    base: "4.2",
+    value: "5.1",
+  },
 };
 
 /** Story setup: this draft is stored when the form opens. */
@@ -419,13 +425,15 @@ export const DraftIsKept: Story = {
       ),
     ).toBeVisible();
     const draft = (await readDraft(DRAFT_KEY)) as PropertyDraft;
-    await expect(draft.properties.SAMPLE_NAME).toEqual({
+    await expect(draft.properties["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"]).toEqual({
       dataType: "VARCHAR",
       base: "QD_B1_001",
       value: "QD_B1_001X",
     });
-    await expect(draft.properties.MEASUREMENT_SETTINGS.input?.text).toBe(
-      `${objectDetailMock.properties.MEASUREMENT_SETTINGS}x`,
+    await expect(
+      draft.properties["QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"].input?.text,
+    ).toBe(
+      `${objectDetailMock.properties["QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"]}x`,
     );
 
     await userEvent.type(
@@ -462,7 +470,7 @@ export const DraftRestored: Story = {
     await expect(canvas.getByText(/^1 unsaved change/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledWith({
-      PARTICLE_SIZE_NM: "5.1",
+      "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "5.1",
     });
     await waitFor(async () =>
       expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
@@ -490,7 +498,7 @@ export const DraftWithInvalidInput: Story = {
   args: { draftKey: DRAFT_KEY },
   beforeEach: withDraft(
     draftOf({
-      QUALITY_SCORE: {
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": {
         dataType: "INTEGER",
         base: "92",
         value: "92",
@@ -511,7 +519,9 @@ export const DraftWithInvalidInput: Story = {
     // Corrected at once, without another invalid text in between.
     await userEvent.type(score, "{Backspace}");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(args.onSave).toHaveBeenCalledWith({ QUALITY_SCORE: "9" });
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "9",
+    });
   },
 };
 
@@ -524,7 +534,7 @@ export const DraftConflict: Story = {
   beforeEach: withDraft(
     draftOf({
       ...sizeDraft,
-      BATCH_NUMBER: {
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": {
         dataType: "VARCHAR",
         base: "BATCH_000",
         value: "BATCH_777",
@@ -591,7 +601,11 @@ export const DraftOfNewObject: Story = {
   },
   beforeEach: withDraft(
     draftOf({
-      SAMPLE_NAME: { dataType: "VARCHAR", base: null, value: "QD_NEW" },
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": {
+        dataType: "VARCHAR",
+        base: null,
+        value: "QD_NEW",
+      },
     }),
   ),
   play: async ({ canvas, userEvent }) => {

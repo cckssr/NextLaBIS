@@ -23,7 +23,9 @@ import {
 } from "./JsonPropertyField.client";
 
 const settings = mockPropertyTypes.MEASUREMENT_SETTINGS;
-const storedValue = quantumDotValues.MEASUREMENT_SETTINGS as string;
+const storedValue = quantumDotValues[
+  "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"
+] as string;
 
 /** Stands in for the clipboard, which headless test browsers deny. */
 const writeText = fn<(text: string) => Promise<void>>(async () => {});
@@ -61,7 +63,10 @@ const meta = {
   args: {
     code: settings.code,
     label: settings.label,
-    ...rawToFieldState(jsonCodec, quantumDotValues.MEASUREMENT_SETTINGS),
+    ...rawToFieldState(
+      jsonCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),

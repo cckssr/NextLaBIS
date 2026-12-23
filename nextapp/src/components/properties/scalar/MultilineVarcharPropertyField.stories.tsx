@@ -47,7 +47,7 @@ const meta = {
     label: notes.label,
     ...rawToFieldState(
       multilineVarcharCodec,
-      quantumDotValues.PREPARATION_NOTES,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.PREPARATION_NOTES"],
     ),
     mode: "edit",
     onChange: fn(),

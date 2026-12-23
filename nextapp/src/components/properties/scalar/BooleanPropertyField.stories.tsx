@@ -48,7 +48,10 @@ const meta = {
     code: validated.code,
     label: validated.label,
     description: validated.description,
-    ...rawToFieldState(booleanCodec, quantumDotValues.IS_VALIDATED),
+    ...rawToFieldState(
+      booleanCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -87,7 +90,10 @@ export const View: Story = {
 export const ViewNo: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(booleanCodec, quantumDotValuesPartial.IS_VALIDATED),
+    ...rawToFieldState(
+      booleanCodec,
+      quantumDotValuesPartial["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No")).toBeVisible();
@@ -124,7 +130,10 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const EditNo: Story = {
-  args: rawToFieldState(booleanCodec, quantumDotValuesPartial.IS_VALIDATED),
+  args: rawToFieldState(
+    booleanCodec,
+    quantumDotValuesPartial["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+  ),
 };
 
 /** The clear button and Delete / Backspace return to unset. */
@@ -179,7 +188,10 @@ export const ErrorState: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(booleanCodec, propertyInvalidValues.IS_VALIDATED),
+    ...rawToFieldState(
+      booleanCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("yes")).toBeVisible();
@@ -192,7 +204,10 @@ export const ErrorInView: Story = {
  * Yes or No, or clears it. Clearing is a change, so the form writes it.
  */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(booleanCodec, propertyInvalidValues.IS_VALIDATED),
+  args: rawToFieldState(
+    booleanCodec,
+    propertyInvalidValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByText(/is not Yes or No/)).toBeVisible();
     await userEvent.click(
@@ -244,7 +259,10 @@ export const NarrowContainer: Story = {
 export const NativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(booleanCodec, propertyEdgeCaseValuesNative.IS_VALIDATED),
+    ...rawToFieldState(
+      booleanCodec,
+      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No")).toBeVisible();

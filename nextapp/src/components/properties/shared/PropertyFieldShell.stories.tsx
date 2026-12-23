@@ -241,8 +241,8 @@ export const InGrid: Story = {
         const type = mockPropertyTypes[code];
         return (
           <ShellWithInput
-            key={code}
-            inputId={code}
+            key={type.code}
+            inputId={type.code}
             label={type.label}
             description={"description" in type ? type.description : undefined}
             mode={args.mode}

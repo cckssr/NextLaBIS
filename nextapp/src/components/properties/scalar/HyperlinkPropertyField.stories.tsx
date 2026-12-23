@@ -3,7 +3,10 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { HYPERLINK_ERRORS, hyperlinkCodec } from "../../../lib/properties/hyperlinkCodecs";
+import {
+  HYPERLINK_ERRORS,
+  hyperlinkCodec,
+} from "../../../lib/properties/hyperlinkCodecs";
 import {
   hyperlinkEdgeCaseValues,
   hyperlinkInvalidValues,
@@ -45,7 +48,10 @@ const meta = {
     code: protocol.code,
     label: protocol.label,
     description: "Link to the written synthesis protocol.",
-    ...rawToFieldState(hyperlinkCodec, quantumDotValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -76,7 +82,10 @@ export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link");
-    await expect(link).toHaveAttribute("href", "https://protocols.example.org/qd/cdse-zns-v3");
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://protocols.example.org/qd/cdse-zns-v3",
+    );
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   },
@@ -91,9 +100,14 @@ export const EditEmpty: Story = {
   args: { value: null },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox", { name: protocol.label });
-    await expect(input).toHaveAttribute("placeholder", "e.g. https://example.org/protocol");
+    await expect(input).toHaveAttribute(
+      "placeholder",
+      "e.g. https://example.org/protocol",
+    );
     await userEvent.type(input, "https://example.org/a");
-    await expect(args.onChange).toHaveBeenLastCalledWith("https://example.org/a");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "https://example.org/a",
+    );
   },
 };
 
@@ -102,7 +116,10 @@ export const EditFilled: Story = {};
 export const Mandatory: Story = {
   args: { mandatory: true, value: null },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -131,12 +148,16 @@ export const InvalidInput: Story = {
     await expect(canvas.getByText(HYPERLINK_ERRORS.invalid)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalled();
-    await expect(args.onValidationChange).toHaveBeenLastCalledWith(HYPERLINK_ERRORS.invalid);
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(
+      HYPERLINK_ERRORS.invalid,
+    );
 
     await userEvent.clear(input);
     await userEvent.type(input, "https://protocols.example.org");
     await expect(canvas.queryByText(HYPERLINK_ERRORS.invalid)).toBeNull();
-    await expect(args.onChange).toHaveBeenLastCalledWith("https://protocols.example.org");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "https://protocols.example.org",
+    );
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
   },
 };
@@ -150,7 +171,9 @@ export const AddsScheme: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "www.example.org/a");
-    await expect(args.onChange).toHaveBeenLastCalledWith("https://www.example.org/a");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "https://www.example.org/a",
+    );
     await userEvent.tab();
     await expect(input).toHaveValue("https://www.example.org/a");
     await expect(canvas.queryByText(HYPERLINK_ERRORS.invalid)).toBeNull();
@@ -190,7 +213,9 @@ export const TrimsWhitespace: Story = {
     await userEvent.paste("  https://example.org/a  ");
     await userEvent.tab();
     await expect(input).toHaveValue("https://example.org/a");
-    await expect(args.onChange).toHaveBeenLastCalledWith("https://example.org/a");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "https://example.org/a",
+    );
   },
 };
 
@@ -198,7 +223,10 @@ export const TrimsWhitespace: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(hyperlinkCodec, hyperlinkInvalidValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      hyperlinkInvalidValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
@@ -210,7 +238,10 @@ export const ErrorInView: Story = {
 export const UnsafeSchemeInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(hyperlinkCodec, hyperlinkUnsafeValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      hyperlinkUnsafeValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
@@ -220,13 +251,18 @@ export const UnsafeSchemeInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(hyperlinkCodec, hyperlinkInvalidValues.PROTOCOL_URL),
+  args: rawToFieldState(
+    hyperlinkCodec,
+    hyperlinkInvalidValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("see wiki page");
     await userEvent.clear(input);
     await userEvent.type(input, "https://protocols.example.org/qd");
-    await expect(args.onChange).toHaveBeenLastCalledWith("https://protocols.example.org/qd");
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "https://protocols.example.org/qd",
+    );
   },
 };
 
@@ -244,7 +280,8 @@ export const ReadOnlyEmpty: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: "Link to the full written synthesis protocol including safety data sheets (URL)",
+    label:
+      "Link to the full written synthesis protocol including safety data sheets (URL)",
     mandatory: true,
   },
 };
@@ -253,7 +290,10 @@ export const LongLabel: Story = {
 export const LongUrl: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(hyperlinkCodec, hyperlinkEdgeCaseValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      hyperlinkEdgeCaseValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
   },
   play: async ({ canvas, userEvent }) => {
     const link = canvas.getByRole("link");
@@ -269,7 +309,10 @@ export const LongUrl: Story = {
 /** The smallest width a HYPERLINK field ("wide") must support. */
 export const NarrowContainer: Story = {
   args: {
-    ...rawToFieldState(hyperlinkCodec, hyperlinkEdgeCaseValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      hyperlinkEdgeCaseValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
     mode: "view",
   },
   play: async ({ canvas }) => {
@@ -303,7 +346,10 @@ export const NarrowContainerEdit: Story = {
 export const NativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(hyperlinkCodec, hyperlinkNativeValues.PROTOCOL_URL),
+    ...rawToFieldState(
+      hyperlinkCodec,
+      hyperlinkNativeValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();

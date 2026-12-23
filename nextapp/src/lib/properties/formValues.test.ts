@@ -28,14 +28,16 @@ function edit(
 }
 
 describe("propertyFieldKey", () => {
-  it.each(["SAMPLE_NAME", "TEM.OPERATOR", "a-b.c_d.E", "constructor"])(
-    "encodes %s reversibly and without dots",
-    (code) => {
-      expect(key(code)).not.toContain(".");
-      expect(key(code)).not.toBe(code);
-      expect(codeFromFieldKey(key(code))).toBe(code);
-    },
-  );
+  it.each([
+    "QUANTUM_DOT_SAMPLE.SAMPLE_NAME",
+    "QUANTUM_DOT_SAMPLE.TEM_OPERATOR",
+    "a-b.c_d.E",
+    "constructor",
+  ])("encodes %s reversibly and without dots", (code) => {
+    expect(key(code)).not.toContain(".");
+    expect(key(code)).not.toBe(code);
+    expect(codeFromFieldKey(key(code))).toBe(code);
+  });
 
   it("keeps codes apart that differ only in the separator", () => {
     expect(new Set(["A.B", "A_B", "A-B"].map(key)).size).toBe(3);
@@ -48,16 +50,18 @@ describe("toFormState", () => {
       assignments,
       objectDetailMock.properties,
     );
-    expect(values[key("PARTICLE_SIZE_NM")]).toBe(4.2);
-    expect(values[key("IS_VALIDATED")]).toBe(true);
-    expect(values[key("TEM.OPERATOR")]).toBe("A. Example");
+    expect(values[key("QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM")]).toBe(4.2);
+    expect(values[key("QUANTUM_DOT_SAMPLE.IS_VALIDATED")]).toBe(true);
+    expect(values[key("QUANTUM_DOT_SAMPLE.TEM_OPERATOR")]).toBe("A. Example");
     expect(invalid).toEqual({});
   });
 
   it("holds null for unset properties", () => {
-    const { values } = toFormState(assignments, { SAMPLE_NAME: "" });
-    expect(values[key("SAMPLE_NAME")]).toBeNull();
-    expect(values[key("QUALITY_SCORE")]).toBeNull();
+    const { values } = toFormState(assignments, {
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "",
+    });
+    expect(values[key("QUANTUM_DOT_SAMPLE.SAMPLE_NAME")]).toBeNull();
+    expect(values[key("QUANTUM_DOT_SAMPLE.QUALITY_SCORE")]).toBeNull();
   });
 
   it("keeps invalid stored values with their error", () => {
@@ -65,9 +69,13 @@ describe("toFormState", () => {
       assignments,
       objectDetailInvalidMock.properties,
     );
-    expect(values[key("PHOTOLUMINESCENCE_QY")]).toBeNull();
-    expect(invalid[key("PHOTOLUMINESCENCE_QY")].text).toBe("0,87");
-    expect(invalid[key("PHOTOLUMINESCENCE_QY")].error).not.toBe("");
+    expect(values[key("QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY")]).toBeNull();
+    expect(invalid[key("QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY")].text).toBe(
+      "0,87",
+    );
+    expect(
+      invalid[key("QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY")].error,
+    ).not.toBe("");
   });
 
   it("leaves out properties without a codec", () => {
@@ -75,7 +83,10 @@ describe("toFormState", () => {
       assignments,
       objectDetailMock.properties,
     );
-    for (const code of ["SHELL_MATERIALS", "SYNONYMS"]) {
+    for (const code of [
+      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
+      "QUANTUM_DOT_SAMPLE.SYNONYMS",
+    ]) {
       expect(values).not.toHaveProperty([key(code)]);
       expect(invalid).not.toHaveProperty([key(code)]);
     }
@@ -98,48 +109,56 @@ describe("toPropertyPatch", () => {
 
   it("holds only the changed properties, by code", () => {
     const current = edit(
-      edit(initial, "TEM.OPERATOR", "B. Example"),
-      "QUALITY_SCORE",
+      edit(initial, "QUANTUM_DOT_SAMPLE.TEM_OPERATOR", "B. Example"),
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
       95,
     );
     expect(toPropertyPatch(assignments, initial, current)).toEqual({
-      "TEM.OPERATOR": "B. Example",
-      QUALITY_SCORE: "95",
+      "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": "B. Example",
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "95",
     });
   });
 
   it("is empty again when a change is undone", () => {
     const current = edit(
-      edit(initial, "QUALITY_SCORE", 95),
-      "QUALITY_SCORE",
+      edit(initial, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE", 95),
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
       92,
     );
     expect(toPropertyPatch(assignments, initial, current)).toEqual({});
   });
 
   it("unsets a cleared property with null", () => {
-    const current = edit(initial, "STORAGE_SOLVENT", null);
+    const current = edit(initial, "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT", null);
     expect(toPropertyPatch(assignments, initial, current)).toEqual({
-      STORAGE_SOLVENT: null,
+      "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT": null,
     });
   });
 
   it("writes an invalid stored value only once it is replaced or cleared", () => {
-    const replaced = edit(initialInvalid, "PHOTOLUMINESCENCE_QY", 0.87);
+    const replaced = edit(
+      initialInvalid,
+      "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY",
+      0.87,
+    );
     expect(toPropertyPatch(assignments, initialInvalid, replaced)).toEqual({
-      PHOTOLUMINESCENCE_QY: "0.87",
+      "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY": "0.87",
     });
-    const cleared = edit(initialInvalid, "IS_VALIDATED", null);
+    const cleared = edit(
+      initialInvalid,
+      "QUANTUM_DOT_SAMPLE.IS_VALIDATED",
+      null,
+    );
     expect(toPropertyPatch(assignments, initialInvalid, cleared)).toEqual({
-      IS_VALIDATED: null,
+      "QUANTUM_DOT_SAMPLE.IS_VALIDATED": null,
     });
   });
 
   it.each([
-    ["BAND_GAP_EV", 3],
-    ["SHELL_MATERIALS", "CDSE"],
-    ["SPECTRUM_TABLE", "<a/>"],
-    ["LEGACY_MATERIAL", { code: "A", typeCode: "B" }],
+    ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", 3],
+    ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "CDSE"],
+    ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "<a/>"],
+    ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", { code: "A", typeCode: "B" }],
   ])("never writes the locked property %s", (code, value) => {
     const current = edit(initial, code, value);
     expect(toPropertyPatch(assignments, initial, current)).toEqual({});
@@ -204,24 +223,24 @@ describe("findMissingMandatory", () => {
 
   it("lists every mandatory property of a new object", () => {
     expect(missing(toFormState(assignments, {}))).toEqual([
-      "SAMPLE_NAME",
-      "BATCH_NUMBER",
-      "CORE_MATERIAL",
-      "STORAGE_TEMPERATURE",
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME",
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER",
+      "QUANTUM_DOT_SAMPLE.CORE_MATERIAL",
+      "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE",
     ]);
   });
 
   it("accepts an invalid stored value until it is cleared", () => {
     const state = toFormState(assignments, objectDetailInvalidMock.properties);
     expect(missing(state)).toEqual([]);
-    expect(missing(edit(state, "STORAGE_TEMPERATURE", null))).toEqual([
-      "STORAGE_TEMPERATURE",
-    ]);
+    expect(
+      missing(edit(state, "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE", null)),
+    ).toEqual(["QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE"]);
   });
 
   it("ignores properties the user cannot edit", () => {
     const computed = assignments
-      .filter((a) => a.propertyType.code === "BAND_GAP_EV")
+      .filter((a) => a.propertyType.code === "QUANTUM_DOT_SAMPLE.BAND_GAP_EV")
       .map((a) => ({ ...a, mandatory: true }));
     expect(findMissingMandatory(computed, toFormState(computed, {}))).toEqual(
       [],

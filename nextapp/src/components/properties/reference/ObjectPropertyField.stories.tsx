@@ -61,7 +61,10 @@ const meta = {
     description: precursor.description,
     objectTypeCode: precursor.objectTypeCode,
     objects: mockReferenceObjects,
-    ...rawToFieldState(objectCodec, objectReferenceValues.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -107,7 +110,10 @@ export const View: Story = {
 export const ViewByIdentifier: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceByIdentifier.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceByIdentifier["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(
@@ -259,7 +265,10 @@ export const ErrorState: Story = {
 export const UnresolvedInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceUnresolvedValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("20250101000000099-9999")).toBeVisible();
@@ -275,7 +284,10 @@ export const UnresolvedInView: Story = {
  * until the user picks an object.
  */
 export const EditUnresolvedStored: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
+  args: rawToFieldState(
+    objectCodec,
+    objectReferenceUnresolvedValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText(labelText);
     await expect(input).toHaveValue("20250101000000099-9999");
@@ -297,7 +309,10 @@ export const EditUnresolvedStored: Story = {
 export const WrongObjectType: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceWrongTypeValues.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceWrongTypeValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(
@@ -312,7 +327,10 @@ export const WrongObjectType: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceInvalidValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/is not an object reference/)).toBeVisible();
@@ -321,7 +339,10 @@ export const ErrorInView: Story = {
 
 /** In edit mode it stays selected as text, with the error, until replaced. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
+  args: rawToFieldState(
+    objectCodec,
+    objectReferenceInvalidValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText(labelText);
     await expect(input).toHaveAttribute("aria-invalid", "true");
@@ -343,7 +364,7 @@ export const InvalidNativeRawValue: Story = {
     mode: "view",
     ...rawToFieldState(
       objectCodec,
-      objectReferenceInvalidNativeValues.PRECURSOR,
+      objectReferenceInvalidNativeValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
     ),
   },
 };
@@ -385,13 +406,19 @@ export const LongLabel: Story = {
 export const LongValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceLongValues.PRECURSOR),
+    ...rawToFieldState(
+      objectCodec,
+      objectReferenceLongValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+    ),
   },
 };
 
 /** The smallest width an OBJECT field ("wide") must support. */
 export const NarrowContainer: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceLongValues.PRECURSOR),
+  args: rawToFieldState(
+    objectCodec,
+    objectReferenceLongValues["QUANTUM_DOT_SAMPLE.PRECURSOR"],
+  ),
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.wide}>

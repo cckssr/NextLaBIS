@@ -64,7 +64,10 @@ const meta = {
     label: material.label,
     description: material.description,
     terms: materialTerms,
-    ...rawToFieldState(vocabularyCodec, quantumDotValues.CORE_MATERIAL),
+    ...rawToFieldState(
+      vocabularyCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.CORE_MATERIAL"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -95,7 +98,10 @@ const solventArgs = {
   label: solvent.label,
   description: undefined,
   terms: solventTerms,
-  ...rawToFieldState(vocabularyCodec, quantumDotValues.STORAGE_SOLVENT),
+  ...rawToFieldState(
+    vocabularyCodec,
+    quantumDotValues["QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT"],
+  ),
 };
 
 export const View: Story = {
@@ -282,7 +288,10 @@ export const UnofficialTermInView: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(vocabularyCodec, propertyInvalidValues.CORE_MATERIAL),
+    ...rawToFieldState(
+      vocabularyCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.CORE_MATERIAL"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("GAAS")).toBeVisible();
@@ -295,7 +304,10 @@ export const ErrorInView: Story = {
 export const EditInvalidStored: Story = {
   args: {
     mandatory: true,
-    ...rawToFieldState(vocabularyCodec, propertyInvalidValues.CORE_MATERIAL),
+    ...rawToFieldState(
+      vocabularyCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.CORE_MATERIAL"],
+    ),
   },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("combobox");
@@ -377,7 +389,7 @@ export const InvalidNativeRawValue: Story = {
     mode: "view",
     ...rawToFieldState(
       vocabularyCodec,
-      vocabularyInvalidNativeValues.CORE_MATERIAL,
+      vocabularyInvalidNativeValues["QUANTUM_DOT_SAMPLE.CORE_MATERIAL"],
     ),
   },
   play: async ({ canvas }) => {

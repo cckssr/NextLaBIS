@@ -53,7 +53,10 @@ const meta = {
     code: wavelength.code,
     label: wavelength.label,
     description: wavelength.description,
-    ...rawToFieldState(realCodec, quantumDotValues.EMISSION_WAVELENGTH_NM),
+    ...rawToFieldState(
+      realCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -98,7 +101,10 @@ export const ViewEmpty: Story = {
 export const ViewSmall: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(realCodec, propertyEdgeCaseValues.PARTICLE_SIZE_NM),
+    ...rawToFieldState(
+      realCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1.2 × 10⁻⁸")).toBeVisible();
@@ -110,7 +116,10 @@ export const ViewLarge: Story = {
   args: {
     ...mobilityArgs,
     mode: "view",
-    ...rawToFieldState(realCodec, propertyEdgeCaseValues.CARRIER_MOBILITY),
+    ...rawToFieldState(
+      realCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("6.02214076 × 10²³")).toBeVisible();
@@ -261,7 +270,10 @@ export const ErrorInView: Story = {
     label: quantumYield.label,
     description: quantumYield.description,
     mode: "view",
-    ...rawToFieldState(realCodec, propertyInvalidValues.PHOTOLUMINESCENCE_QY),
+    ...rawToFieldState(
+      realCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("0,87")).toBeVisible();
@@ -279,7 +291,10 @@ export const EditInvalidStored: Story = {
     code: quantumYield.code,
     label: quantumYield.label,
     description: quantumYield.description,
-    ...rawToFieldState(realCodec, propertyInvalidValues.PHOTOLUMINESCENCE_QY),
+    ...rawToFieldState(
+      realCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY"],
+    ),
   },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
@@ -307,7 +322,10 @@ export const ClearInvalidStored: Story = {
     code: quantumYield.code,
     label: quantumYield.label,
     description: quantumYield.description,
-    ...rawToFieldState(realCodec, propertyInvalidValues.EMISSION_WAVELENGTH_NM),
+    ...rawToFieldState(
+      realCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM"],
+    ),
   },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
@@ -331,7 +349,10 @@ export const LongLabel: Story = {
     label: quantumYield.label,
     description: quantumYield.description,
     mandatory: true,
-    ...rawToFieldState(realCodec, quantumDotValues.PHOTOLUMINESCENCE_QY),
+    ...rawToFieldState(
+      realCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY"],
+    ),
   },
 };
 
@@ -354,7 +375,7 @@ export const NativeRawValue: Story = {
     mode: "view",
     ...rawToFieldState(
       realCodec,
-      propertyEdgeCaseValuesNative.CARRIER_MOBILITY,
+      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY"],
     ),
   },
 };

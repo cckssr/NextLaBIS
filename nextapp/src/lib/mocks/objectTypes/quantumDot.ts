@@ -5,6 +5,7 @@ import {
 } from "../mockObjectDetail";
 import { mockReferenceObjects } from "../mockObjectReferences";
 import {
+  mockPropertyTypes,
   propertyInvalidValues,
   quantumDotValues,
   quantumDotValuesPartial,
@@ -26,7 +27,10 @@ export const quantumDotType: MockObjectType = {
         object.code,
         object.code === FULLY_FILLED
           ? { ...quantumDotValues, ...specialCaseValues }
-          : { ...quantumDotValuesPartial, SAMPLE_NAME: object.code },
+          : {
+              ...quantumDotValuesPartial,
+              [mockPropertyTypes.SAMPLE_NAME.code]: object.code,
+            },
       ]),
   ),
   invalidValues: propertyInvalidValues,

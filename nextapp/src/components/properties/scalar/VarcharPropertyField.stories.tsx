@@ -43,7 +43,10 @@ const meta = {
     code: sampleName.code,
     label: sampleName.label,
     description: sampleName.description,
-    ...rawToFieldState(varcharCodec, quantumDotValues.SAMPLE_NAME),
+    ...rawToFieldState(
+      varcharCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -84,7 +87,10 @@ export const ViewEmpty: Story = {
 export const ViewLongValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(varcharCodec, propertyEdgeCaseValues.SAMPLE_NAME),
+    ...rawToFieldState(
+      varcharCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+    ),
   },
 };
 
@@ -93,7 +99,10 @@ export const ViewUnicode: Story = {
     code: batchNumber.code,
     label: batchNumber.label,
     mode: "view",
-    ...rawToFieldState(varcharCodec, propertyEdgeCaseValues.BATCH_NUMBER),
+    ...rawToFieldState(
+      varcharCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
+    ),
   },
 };
 
@@ -118,7 +127,10 @@ export const WithPlaceholder: Story = {
 export const Mandatory: Story = {
   args: { mandatory: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -198,7 +210,10 @@ export const UnicodeNormalization: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(varcharCodec, propertyInvalidValues.SAMPLE_NAME),
+    ...rawToFieldState(
+      varcharCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("QD_B1_001,QD_B1_002")).toBeVisible();
@@ -212,7 +227,10 @@ export const ErrorInView: Story = {
  * data, so only an edit commits.
  */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(varcharCodec, propertyInvalidValues.SAMPLE_NAME),
+  args: rawToFieldState(
+    varcharCodec,
+    propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("QD_B1_001,QD_B1_002");
@@ -224,7 +242,10 @@ export const EditInvalidStored: Story = {
 
 /** Emptying the input unsets an invalid stored value. */
 export const ClearInvalidStored: Story = {
-  args: rawToFieldState(varcharCodec, propertyInvalidValues.SAMPLE_NAME),
+  args: rawToFieldState(
+    varcharCodec,
+    propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.clear(canvas.getByRole("textbox"));
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
@@ -239,7 +260,10 @@ export const ReadOnly: Story = {
     description: batchNumber.description,
     mandatory: true,
     readOnly: true,
-    ...rawToFieldState(varcharCodec, quantumDotValues.BATCH_NUMBER),
+    ...rawToFieldState(
+      varcharCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
@@ -253,7 +277,8 @@ export const ReadOnlyEmpty: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: "Name of the sample as written on the vial label and in the lab journal",
+    label:
+      "Name of the sample as written on the vial label and in the lab journal",
     mandatory: true,
   },
 };
@@ -263,7 +288,10 @@ export const NarrowContainer: Story = {
   args: {
     mandatory: true,
     error: "Required",
-    ...rawToFieldState(varcharCodec, propertyEdgeCaseValues.SAMPLE_NAME),
+    ...rawToFieldState(
+      varcharCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
+    ),
   },
   decorators: [
     (Story) => (
@@ -280,7 +308,10 @@ export const NativeRawValue: Story = {
     code: batchNumber.code,
     label: batchNumber.label,
     mode: "view",
-    ...rawToFieldState(varcharCodec, propertyEdgeCaseValuesNative.BATCH_NUMBER),
+    ...rawToFieldState(
+      varcharCodec,
+      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1001")).toBeVisible();

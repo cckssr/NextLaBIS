@@ -80,5 +80,5 @@ export const longLabelTerms: VocabularyTerm[] = [
  * a number is an invalid stored value.
  */
 export const vocabularyInvalidNativeValues = {
-  CORE_MATERIAL: 42,
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": 42,
 } as const;

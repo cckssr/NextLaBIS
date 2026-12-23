@@ -50,7 +50,10 @@ const meta = {
     code: expires.code,
     label: expires.label,
     description: "Moment the sample must be discarded.",
-    ...rawToFieldState(timestampCodec, quantumDotValues.EXPIRATION_DATE),
+    ...rawToFieldState(
+      timestampCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -91,7 +94,10 @@ export const View: Story = {
 export const ViewWithSecondsAndNegativeOffset: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(timestampCodec, dateTimeEdgeCaseValues.EXPIRATION_DATE),
+    ...rawToFieldState(
+      timestampCodec,
+      dateTimeEdgeCaseValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(
@@ -264,7 +270,10 @@ export const PickFromCalendar: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(timestampCodec, dateTimeInvalidValues.EXPIRATION_DATE),
+    ...rawToFieldState(
+      timestampCodec,
+      dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("next Friday")).toBeVisible();
@@ -276,7 +285,10 @@ export const ErrorInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(timestampCodec, dateTimeInvalidValues.EXPIRATION_DATE),
+  args: rawToFieldState(
+    timestampCodec,
+    dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("next Friday");
@@ -326,7 +338,10 @@ export const NarrowContainer: Story = {
 export const NativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(timestampCodec, dateTimeNativeValues.EXPIRATION_DATE),
+    ...rawToFieldState(
+      timestampCodec,
+      dateTimeNativeValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(

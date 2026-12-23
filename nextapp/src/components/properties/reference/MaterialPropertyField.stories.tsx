@@ -22,7 +22,10 @@ const meta = {
     code: material.code,
     label: material.label,
     description: "Legacy openBIS material; read-only in NextLaBIS.",
-    ...rawToFieldState(materialCodec, materialReferenceValues.LEGACY_MATERIAL),
+    ...rawToFieldState(
+      materialCodec,
+      materialReferenceValues["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"],
+    ),
     mode: "view",
   },
   argTypes: {
@@ -68,7 +71,7 @@ export const EditEmpty: Story = {
 export const ErrorInView: Story = {
   args: rawToFieldState(
     materialCodec,
-    materialReferenceInvalidValues.LEGACY_MATERIAL,
+    materialReferenceInvalidValues["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"],
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("CdSe")).toBeVisible();
@@ -81,7 +84,7 @@ export const ErrorInEdit: Story = {
     mode: "edit",
     ...rawToFieldState(
       materialCodec,
-      materialReferenceInvalidValues.LEGACY_MATERIAL,
+      materialReferenceInvalidValues["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"],
     ),
   },
 };
@@ -97,7 +100,7 @@ export const LongLabel: Story = {
 export const NarrowContainer: Story = {
   args: rawToFieldState(
     materialCodec,
-    materialReferenceLongValues.LEGACY_MATERIAL,
+    materialReferenceLongValues["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"],
   ),
   decorators: [
     (Story) => (

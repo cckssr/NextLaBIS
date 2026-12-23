@@ -43,7 +43,7 @@ const meta = {
   title: "Properties/PropertyField",
   component: PropertyField,
   args: {
-    ...propsOf("SAMPLE_NAME"),
+    ...propsOf("QUANTUM_DOT_SAMPLE.SAMPLE_NAME"),
     mode: "edit",
     objects: mockReferenceObjects,
     onChange: fn(),
@@ -78,11 +78,11 @@ export const ViewEveryDataType: Story = {
 
 /** Changes come back with the key of the property. */
 export const ReportsItsKey: Story = {
-  args: propsOf("TEM.OPERATOR"),
+  args: propsOf("QUANTUM_DOT_SAMPLE.TEM_OPERATOR"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox"), "!");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "p:TEM:OPERATOR",
+      "p:QUANTUM_DOT_SAMPLE:TEM_OPERATOR",
       "A. Example!",
     );
   },
@@ -91,8 +91,11 @@ export const ReportsItsKey: Story = {
 /** A value openBIS computes is read-only and never marked as required. */
 export const Computed: Story = {
   args: {
-    ...propsOf("BAND_GAP_EV"),
-    assignment: { ...propsOf("BAND_GAP_EV").assignment, mandatory: true },
+    ...propsOf("QUANTUM_DOT_SAMPLE.BAND_GAP_EV"),
+    assignment: {
+      ...propsOf("QUANTUM_DOT_SAMPLE.BAND_GAP_EV").assignment,
+      mandatory: true,
+    },
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
@@ -102,7 +105,7 @@ export const Computed: Story = {
 
 /** Multi-value properties have no field yet: the stored values as text. */
 export const MultiValue: Story = {
-  args: propsOf("SHELL_MATERIALS"),
+  args: propsOf("QUANTUM_DOT_SAMPLE.SHELL_MATERIALS"),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("CdSe, PbS")).toBeVisible();
   },
@@ -110,12 +113,17 @@ export const MultiValue: Story = {
 
 /** An array without entries is unset. */
 export const EmptyArray: Story = {
-  args: propsOf("DETECTOR_CHANNELS", { DETECTOR_CHANNELS: [] }),
+  args: propsOf("QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS", {
+    "QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS": [],
+  }),
 };
 
 /** A stored value that does not parse, with the codec's error. */
 export const InvalidStoredValue: Story = {
-  args: propsOf("STORAGE_TEMPERATURE", objectDetailInvalidMock.properties),
+  args: propsOf(
+    "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE",
+    objectDetailInvalidMock.properties,
+  ),
 };
 
 /** A form-level or server error. */

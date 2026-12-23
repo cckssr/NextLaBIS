@@ -44,7 +44,10 @@ const meta = {
     code: score.code,
     label: score.label,
     description: score.description,
-    ...rawToFieldState(integerCodec, quantumDotValues.QUALITY_SCORE),
+    ...rawToFieldState(
+      integerCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -76,7 +79,10 @@ const temperatureArgs = {
   label: temperature.label,
   description: undefined,
   mandatory: true,
-  ...rawToFieldState(integerCodec, quantumDotValues.STORAGE_TEMPERATURE),
+  ...rawToFieldState(
+    integerCodec,
+    quantumDotValues["QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE"],
+  ),
 };
 
 export const View: Story = {
@@ -110,7 +116,10 @@ export const EditFilled: Story = {};
 export const Mandatory: Story = {
   args: temperatureArgs,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -138,7 +147,9 @@ export const InvalidInput: Story = {
     await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalledWith(4.5);
-    await expect(args.onValidationChange).toHaveBeenLastCalledWith(NUMBER_ERRORS.integer);
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(
+      NUMBER_ERRORS.integer,
+    );
 
     await userEvent.clear(input);
     await userEvent.type(input, "45");
@@ -185,7 +196,11 @@ export const TypingHelpers: Story = {
 export const ViewGrouped: Story = {
   args: { mode: "view", value: 1588000 },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("1\u202F588\u202F000", { normalizer: (text) => text.trim() })).toBeVisible();
+    await expect(
+      canvas.getByText("1\u202F588\u202F000", {
+        normalizer: (text) => text.trim(),
+      }),
+    ).toBeVisible();
   },
 };
 
@@ -193,7 +208,10 @@ export const ViewGrouped: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(integerCodec, propertyInvalidValues.QUALITY_SCORE),
+    ...rawToFieldState(
+      integerCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("92.5")).toBeVisible();
@@ -205,7 +223,10 @@ export const ErrorInView: Story = {
 export const EditInvalidStored: Story = {
   args: {
     ...temperatureArgs,
-    ...rawToFieldState(integerCodec, propertyInvalidValues.STORAGE_TEMPERATURE),
+    ...rawToFieldState(
+      integerCodec,
+      propertyInvalidValues["QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE"],
+    ),
   },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
@@ -234,7 +255,8 @@ export const ReadOnlyEmpty: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: "Number of synthesis cycles until the emission peak stabilized (cycles)",
+    label:
+      "Number of synthesis cycles until the emission peak stabilized (cycles)",
     mandatory: true,
   },
 };
@@ -255,7 +277,10 @@ export const NarrowContainer: Story = {
 export const NativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(integerCodec, propertyEdgeCaseValuesNative.QUALITY_SCORE),
+    ...rawToFieldState(
+      integerCodec,
+      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"],
+    ),
   },
 };
 
@@ -266,6 +291,9 @@ export const NativeRawValue: Story = {
 export const BeyondSafeIntegerRange: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(integerCodec, propertyEdgeCaseValues.QUALITY_SCORE),
+    ...rawToFieldState(
+      integerCodec,
+      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"],
+    ),
   },
 };

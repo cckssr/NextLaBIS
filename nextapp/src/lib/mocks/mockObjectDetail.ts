@@ -20,7 +20,7 @@ import {
 export const specialCaseAssignments = [
   {
     propertyType: {
-      code: "BAND_GAP_EV",
+      code: "QUANTUM_DOT_SAMPLE.BAND_GAP_EV",
       label: "Band gap (eV)",
       description: "Computed by openBIS from the emission wavelength.",
       dataType: "REAL",
@@ -33,7 +33,7 @@ export const specialCaseAssignments = [
   },
   {
     propertyType: {
-      code: "SHELL_MATERIALS",
+      code: "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
       label: "Shell materials",
       dataType: "CONTROLLEDVOCABULARY",
       multiValue: true,
@@ -46,7 +46,7 @@ export const specialCaseAssignments = [
   },
   {
     propertyType: {
-      code: "TEM.OPERATOR",
+      code: "QUANTUM_DOT_SAMPLE.TEM_OPERATOR",
       label: "TEM operator",
       description: "Property codes may contain dots.",
       dataType: "VARCHAR",
@@ -60,9 +60,9 @@ export const specialCaseAssignments = [
 
 /** Values of `specialCaseAssignments`. */
 export const specialCaseValues: RawPropertyValues = {
-  BAND_GAP_EV: "2.08",
-  SHELL_MATERIALS: ["CDSE", "PBS"],
-  "TEM.OPERATOR": "A. Example",
+  "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": "2.08",
+  "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS": ["CDSE", "PBS"],
+  "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": "A. Example",
 };
 
 /** Every assignment of the detail mocks below, by ordinal. */

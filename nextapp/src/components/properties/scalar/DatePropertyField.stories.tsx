@@ -46,7 +46,10 @@ const meta = {
     code: synthesis.code,
     label: synthesis.label,
     description: "Day the batch was synthesized.",
-    ...rawToFieldState(dateCodec, quantumDotValues.SYNTHESIS_DATE),
+    ...rawToFieldState(
+      dateCodec,
+      quantumDotValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
+    ),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -220,7 +223,10 @@ export const PickFromCalendar: Story = {
 export const ErrorInView: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(dateCodec, dateTimeInvalidValues.SYNTHESIS_DATE),
+    ...rawToFieldState(
+      dateCodec,
+      dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2026-02-30")).toBeVisible();
@@ -230,7 +236,10 @@ export const ErrorInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(dateCodec, dateTimeInvalidValues.SYNTHESIS_DATE),
+  args: rawToFieldState(
+    dateCodec,
+    dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
+  ),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("2026-02-30");
@@ -276,7 +285,10 @@ export const NarrowContainer: Story = {
 export const NativeRawValue: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(dateCodec, dateTimeNativeValues.SYNTHESIS_DATE),
+    ...rawToFieldState(
+      dateCodec,
+      dateTimeNativeValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
@@ -287,7 +299,10 @@ export const NativeRawValue: Story = {
 export const LeapDay: Story = {
   args: {
     mode: "view",
-    ...rawToFieldState(dateCodec, dateTimeEdgeCaseValues.SYNTHESIS_DATE),
+    ...rawToFieldState(
+      dateCodec,
+      dateTimeEdgeCaseValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
+    ),
   },
 };
 
