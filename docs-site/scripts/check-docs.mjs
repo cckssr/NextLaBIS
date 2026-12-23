@@ -5,6 +5,7 @@
  * - repository paths in backticks exist,
  * - every module folder is covered by a page (`covers` in the front matter),
  * - pages are written impersonally (no "you", "we", "our"),
+ * - Mermaid diagrams parse and use only the roles of diagrams.css,
  * - decision records are complete, uniquely numbered and listed,
  * - every feature in the feature list links to an issue or says there is none.
  *
@@ -18,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import GithubSlugger from "github-slugger";
+import { JSDOM } from "jsdom";
 import { parse } from "yaml";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
@@ -35,6 +37,13 @@ const MODULE_ROOTS = ["nextapp/src/components", "nextapp/src/lib"];
 const MODULES = ["nextapp/src/app", "nextapp/src/types"];
 const ADR_SECTIONS = ["Context", "Decision", "Consequences"];
 const ADR_STATUS = ["proposed", "accepted", "superseded", "deprecated"];
+
+const DIAGRAM_ROLES = ["ui", "logic", "state", "external", "problem", "planned"];
+
+// Mermaid needs a DOM to parse flowcharts, and looks for it when it loads.
+globalThis.window = new JSDOM("").window;
+globalThis.document = window.document;
+const { default: mermaid } = await import("mermaid");
 
 const errors = [];
 const inRepo = (file) => path.join(REPO, file);
@@ -63,6 +72,7 @@ function readPage(file) {
     file,
     data: match ? parse(match[1]) : {},
     offset: match ? match[0].split("\n").length - 1 : 0,
+    body,
     text,
     headings,
     anchors: new Set(headings.map((h) => slugger.slug(plainText(h)))),
@@ -111,6 +121,26 @@ function checkPaths(page) {
     if (!exists(match[1]))
       report(page, match.index, `path does not exist: ${match[1]}`);
   }
+}
+
+async function checkDiagrams(page) {
+  let count = 0;
+  for (const match of page.body.matchAll(/^```mermaid\n([\s\S]*?)^```/gm)) {
+    count++;
+    const line = page.offset + page.body.slice(0, match.index).split("\n").length;
+    const problem = (message) =>
+      errors.push(`${page.file}:${line}: diagram: ${message}`);
+    try {
+      await mermaid.parse(match[1]);
+    } catch (error) {
+      problem(`does not parse: ${error.message}`);
+    }
+    for (const [, role] of match[1].matchAll(/:::([\w-]+)/g))
+      if (!DIAGRAM_ROLES.includes(role)) problem(`unknown role "${role}"`);
+    if (/^\s*(classDef|style|linkStyle)\s/m.test(match[1]))
+      problem("sets its own colours, use a role instead");
+  }
+  return count;
 }
 
 /** Direct address outside code and quotations. */
@@ -240,6 +270,8 @@ for (const page of pages) {
   checkPaths(page);
 }
 docs.forEach(checkStyle);
+let diagramCount = 0;
+for (const page of docs) diagramCount += await checkDiagrams(page);
 const moduleCount = checkCoverage();
 const decisionCount = checkDecisions();
 checkFeatureList();
@@ -253,5 +285,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `✅ Documentation: ${docs.length} pages, ${moduleCount} modules covered, ${decisionCount} decision records`,
+  `✅ Documentation: ${docs.length} pages, ${diagramCount} diagrams, ${moduleCount} modules covered, ${decisionCount} decision records`,
 );

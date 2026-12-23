@@ -58,6 +58,8 @@ Write diagrams in Mermaid, so they can be reviewed as text and also render on Gi
 | `problem` | Errors |
 | `planned` | Parts that do not exist yet or are not part of the app (dashed) |
 
+Boxes without a role, such as decisions, are grey.
+
 Keep a diagram to one idea and about ten boxes, and prefer top to bottom for longer chains: wide diagrams become unreadably small.
 
 ## What CI checks
@@ -67,6 +69,7 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 - a link leads to a missing file or heading,
 - a page names a path that does not exist,
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
+- a Mermaid diagram has a syntax error, an unknown role or its own colours,
 - a page contains "you", "we" or "our",
 - a decision record lacks its number, status, date or sections, or is missing from the list,
 - a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet".
