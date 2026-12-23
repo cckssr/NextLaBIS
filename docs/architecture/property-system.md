@@ -7,20 +7,26 @@ sidebar:
 
 In openBIS, administrators define which properties an entity type has. NextLaBIS therefore cannot hard-code forms: a form is built from the **property assignments** of the entity type, which give each field its data type, label, section and order.
 
+[Property fields and the form](property-fields-and-form.md) explains why it is split this way.
+
 ## Three layers
 
 1. **Domain model** (`nextapp/src/lib/properties/`): data types, assignments, raw values. Every data type has a **codec** (raw value ⇄ typed value) and a **validator**, both pure functions.
 2. **Field components** (`nextapp/src/components/properties/`): one per data type, all with the same props (`PropertyFieldProps<T>`) and the same frame (`PropertyFieldShell`).
-3. **Form assembly** ([#221](https://github.com/cckssr/NextLaBIS/issues/221), not built yet): picks the field for each assignment, groups by section, orders, and validates what concerns the whole entity. The logic for its state, locked properties and saving already exists in `nextapp/src/lib/properties/`.
+3. **Form assembly** ([#221](https://github.com/cckssr/NextLaBIS/issues/221), in review): picks the field for each assignment, groups by section, orders, and validates what concerns the whole entity. The logic for its state, locked properties and saving already exists in `nextapp/src/lib/properties/`.
 
 ```mermaid
-flowchart LR
-  raw["Raw value<br/>from openBIS"] -->|codec.parse| typed["Typed value"]
-  typed -->|value| field["Property field"]
-  field -->|onChange| typed2["Typed value"]
-  typed2 -->|codec.serialize| update["Raw value<br/>in the update"]
-  raw -.->|does not parse| invalid["invalidValue + error"]
-  invalid -.-> field
+flowchart TB
+  raw["Raw value<br/>from openBIS"]:::external
+  typed["Typed value"]:::state
+  field["Property field"]:::ui
+  update["Raw value<br/>in the update"]:::external
+  invalid["Original text<br/>and error"]:::problem
+  raw -->|"codec.parse"| typed
+  raw -.->|"does not parse"| invalid
+  typed <-->|"value, onChange"| field
+  invalid -.->|"shown, can be corrected"| field
+  typed -->|"codec.serialize, if changed"| update
 ```
 
 ## Guarantees

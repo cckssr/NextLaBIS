@@ -44,6 +44,21 @@ covers: # module and workflow pages: the code this page describes
 
 `title` replaces the first heading, so a page starts with text or a `##` heading. Decision records also have `status` and `date`.
 
+## Diagrams
+
+Write diagrams in Mermaid, so they can be reviewed as text and also render on GitHub. Do not set colours. Name the role of a box instead, e.g. `field["Property field"]:::ui`; `docs-site/src/styles/diagrams.css` gives every role a colour for light and dark mode.
+
+| Role | Use it for |
+| --- | --- |
+| `ui` | Components and everything the user sees |
+| `logic` | Functions, rules, checks |
+| `state` | Data held by the app, mocks |
+| `external` | openBIS, GitHub, the browser |
+| `problem` | Errors |
+| `planned` | Parts that do not exist yet or are not part of the app (dashed) |
+
+Keep a diagram to one idea and about ten boxes, and prefer top to bottom for longer chains: wide diagrams become unreadably small.
+
 ## What CI checks
 
 `npm run check-docs` in `docs-site/` fails when

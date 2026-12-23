@@ -2,7 +2,7 @@
 title: Styling and theme
 description: Where colours, spacing and styles come from, and the state of dark mode.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 The look of the app has three sources. Use the first one that is sufficient:

@@ -30,7 +30,22 @@ That is one reason why `develop` is the default branch: `main` can lag behind fo
 
 ## Publishing
 
-A push to `develop` publishes to GitHub Pages: the documentation at `/NextLaBIS/`, Storybook at `/NextLaBIS/storybook/`. This needs two repository settings:
+A push to `develop` publishes to GitHub Pages: the documentation at `/NextLaBIS/`, Storybook at `/NextLaBIS/storybook/`.
+
+```mermaid
+flowchart TB
+  push(["Push to develop"]):::external
+  docs["docs/<br/>built by docs-site"]:::ui
+  stories["Stories in nextapp/<br/>built by Storybook"]:::ui
+  site["One website"]:::logic
+  pages[("GitHub Pages")]:::external
+  push --> docs & stories
+  docs -->|"/"| site
+  stories -->|"/storybook/"| site
+  site --> pages
+```
+
+This needs two repository settings:
 
 - **Settings → Pages → Source**: GitHub Actions.
 - **Settings → Environments → github-pages**: `develop` must be an allowed deployment branch.

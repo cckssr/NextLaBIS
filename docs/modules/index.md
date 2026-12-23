@@ -22,14 +22,17 @@ All application code is in `nextapp/src/`.
 
 ```mermaid
 flowchart LR
-  app --> components
-  app --> domains["lib/&lt;domain&gt;"]
-  components --> shared["components/shared"]
-  components --> model["lib/model, lib/properties, lib/utils"]
-  domains --> model
-  domains --> mocks["lib/mocks"]
-  stories["*.stories.tsx"] --> components
-  stories --> mocks
+  app["app"]:::ui
+  stories["*.stories.tsx"]:::planned
+  components["components/…"]:::ui
+  shared["components/shared"]:::ui
+  domains["lib/…<br/>domain functions"]:::logic
+  model["lib/model<br/>lib/properties<br/>lib/utils"]:::logic
+  mocks["lib/mocks"]:::state
+  app --> components & domains
+  components --> shared & model
+  domains --> model & mocks
+  stories -.-> components & mocks
 ```
 
 - `lib` never imports from `components` or `app`.

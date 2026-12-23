@@ -7,7 +7,19 @@ sidebar:
 
 ```mermaid
 flowchart LR
-  issue[Issue] --> branch[Branch] --> props[Props and mocks] --> story[Component and stories] --> page[Wire the page] --> docs[Docs] --> checks[Checks] --> pr[PR to develop]
+  subgraph a["Prepare"]
+    direction TB
+    issue["Issue"]:::external --> branch["Branch"]:::external --> props["Props and mocks"]:::logic
+  end
+  subgraph b["Build"]
+    direction TB
+    story["Component<br/>and stories"]:::ui --> page["Wire the page"]:::ui --> docs["Docs"]:::ui
+  end
+  subgraph c["Deliver"]
+    direction TB
+    checks["Checks"]:::logic --> pr["PR to develop"]:::state
+  end
+  a --> b --> c
 ```
 
 1. **Pick an issue** labelled `status:ready` in the current phase. If it is unclear what "done" means, clarify that first.

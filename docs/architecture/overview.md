@@ -10,15 +10,18 @@ NextLaBIS is a Next.js app that offers an alternative to the openBIS web interfa
 ## Layers
 
 ```mermaid
-flowchart TD
-  routes["Routes<br/>src/app"]
-  components["Components<br/>src/components"]
-  domains["Domain functions<br/>src/lib/&lt;domain&gt;/get…"]
-  model["Model and codecs<br/>src/lib/model, src/lib/properties"]
-  mocks["Mock providers and fixtures<br/>src/lib/&lt;domain&gt;/mockProvider, src/lib/mocks"]
-  adapter["API adapter (Phase 2)<br/>src/lib/openbis"]
-  openbis[("openBIS server")]
-
+flowchart TB
+  browser(["Browser"]):::external
+  subgraph next["NextLaBIS server (Next.js)"]
+    routes["Routes<br/>src/app"]:::ui
+    components["Components<br/>src/components"]:::ui
+    domains["Domain functions<br/>src/lib/…/get…Overview"]:::logic
+    model["Model and codecs<br/>src/lib/model, src/lib/properties"]:::logic
+    mocks["Mock providers<br/>src/lib/…/mockProvider"]:::state
+    adapter["API adapter<br/>src/lib/openbis"]:::planned
+  end
+  openbis[("openBIS server")]:::external
+  browser -->|request| routes
   routes -->|await| domains
   routes -->|props| components
   components --> model
@@ -27,6 +30,8 @@ flowchart TD
   domains -.->|Phase 2| adapter
   adapter -.->|JSON-RPC| openbis
 ```
+
+Client Components also run in the browser; everything else stays on the server. Dashed parts are planned.
 
 - **Routes** load data on the server and compose components. They hold no business logic.
 - **Components** receive data as props. They do not know where it comes from.

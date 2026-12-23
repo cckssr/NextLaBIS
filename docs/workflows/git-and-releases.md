@@ -14,6 +14,19 @@ sidebar:
 | `feature/<domain>-<short-name>` | One feature, e.g. `feature/props-json`                       |
 | `fix/<domain>-<short-name>`     | One bug fix                                                  |
 
+```mermaid
+flowchart TB
+  feature["feature/…"]:::ui
+  fix["fix/…"]:::ui
+  develop["develop"]:::logic
+  main["main"]:::state
+  site["Docs and Storybook<br/>on GitHub Pages"]:::external
+  feature -->|squash merge| develop
+  fix -->|squash merge| develop
+  develop -->|"end of a phase:<br/>merge commit and tag"| main
+  develop -->|every push| site
+```
+
 Keep a branch to one topic, and keep it short-lived.
 
 ## Commit messages and PR titles

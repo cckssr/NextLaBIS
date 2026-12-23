@@ -17,12 +17,12 @@ sequenceDiagram
   participant M as mockProvider
   participant C as Components
   B->>P: GET /space/SPACE_ONE
-  P->>D: await getSpaceOverview(spaceCode)
-  D->>M: getSpaceOverviewMock(spaceCode)
+  P->>D: getSpaceOverview(code)
+  D->>M: find the space
   M-->>D: SpaceOverview or null
-  D-->>P: SpaceOverview, or throws
+  D-->>P: SpaceOverview or error
   P->>C: props
-  C-->>B: HTML, plus JavaScript for client components
+  C-->>B: HTML, JavaScript for client components
 ```
 
 The page awaits its params and loads everything it needs in parallel:
