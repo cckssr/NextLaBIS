@@ -13,11 +13,11 @@ Code: `nextapp/src/app/`
 
 Folders in parentheses group routes without appearing in the URL.
 
-| Group        | Routes                                                                                        | State                                     |
-| ------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `(entities)` | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` | Space and object properties are built; the others show breadcrumbs and a title |
-| `(misc)`     | `/dashboard`, `/inventory`, `/search`, `/create`, `/settings`, `/user`                        | Dashboard is built; the others are placeholders |
-| `(dev)`      | `/advancedTable`                                                                              | Table demo, not part of the product       |
+| Group        | Content                          | Routes |
+| ------------ | -------------------------------- | ------ |
+| `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
+| `(misc)`     | Pages that are not entities      | `/dashboard`, `/inventory`, `/search`, `/create`, `/settings`, `/user` |
+| `(dev)`      | Demos, not part of the product   | `/advancedTable` |
 
 `/` redirects to `/dashboard`.
 

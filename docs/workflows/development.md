@@ -24,7 +24,7 @@ flowchart LR
 
 1. **Pick an issue** labelled `status:ready` in the current phase. If it is unclear what "done" means, clarify that first.
 2. **Create a branch** from `develop`, see [Git and releases](git-and-releases.md).
-3. **Define the props.** They are the contract that the API has to fulfil later, so use the entity model and the terms from the [glossary](../glossary.md).
+3. **Define the props.** They are the contract that the API has to fulfil, so use the entity model and the terms from the [glossary](../glossary.md).
 4. **Add mock data** in `nextapp/src/lib/mocks/`, including awkward cases.
 5. **Build the component in Storybook**, one story per state, see [Storybook](storybook.md).
 6. **Wire the page** through a domain function, see [Data layer](../modules/data-layer.md).

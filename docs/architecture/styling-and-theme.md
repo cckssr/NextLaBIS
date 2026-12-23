@@ -17,11 +17,10 @@ Styles come from three sources, in this order of preference:
 
 - The theme must use plain objects, because a server layout imports it. See [Rendering and data flow](rendering-and-data-flow.md#server-and-client).
 - A new Mantine package needs its style import in the root layout and in the [Storybook preview](../workflows/storybook.md#shared-preview).
-- `nextapp/src/app/styles/globals.css` is not imported anywhere. Its variables have no effect.
 
 ## Dark mode
 
-The app always starts in light mode and has no switch yet. Storybook has one in its toolbar, where components are checked in both schemes. Theme colours and `light-dark()` adapt to the scheme; fixed colours do not.
+Components support a light and a dark scheme and are checked in both with the theme switch in the Storybook toolbar. Theme colours and `light-dark()` adapt to the scheme; fixed colours do not.
 
 ## Design drafts
 

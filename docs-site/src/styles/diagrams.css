@@ -96,7 +96,7 @@ pre.mermaid .node rect {
   rx: 8px;
   ry: 8px;
 }
-pre.mermaid .node.planned :is(rect, polygon, circle, ellipse, path) {
+pre.mermaid .node.outside :is(rect, polygon, circle, ellipse, path) {
   stroke-dasharray: 5 4 !important;
 }
 pre.mermaid :is(.nodeLabel, .cluster-label, .edgeLabel, .label) :is(p, span),

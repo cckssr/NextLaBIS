@@ -18,19 +18,35 @@ covers:
 | Why something was decided                    | `docs/decisions/`                                            |
 | Meaning of a term                            | `docs/glossary.md`                                           |
 | Why this line of code is the way it is       | A comment in the code                                        |
-| Plans and open work                          | GitHub issues, not the documentation                         |
+| Current state, gaps, temporary limitations   | `docs/status.md`, and nowhere else                           |
+| Plans, concepts and open work                | GitHub issues; `docs/epics.md` only lists the epics          |
 
 `README.md`, `CONTRIBUTING.md` and `CLAUDE.md` are entry points. They name the most important rules and link here for the rest.
 
 ## Rules
 
 1. **A PR that changes a module updates its page.** Not in a later PR.
-2. **Describe what exists.** Mark what is planned as planned and link the issue.
+2. **Separate structure, status and plan.** See the next section.
 3. **Link instead of repeating.** If two pages need the same fact, one of them links.
 4. **Explain what the code cannot show**: purpose, boundaries, reasons, pitfalls. Do not list props or retell functions.
 5. **Name files with their path from the repository root**, in backticks, so the check can verify them.
 6. **Write in English**, in short, plain sentences.
 7. **Write technically and impersonally.** No "you" or "we", no rhetorical questions, no conversational phrases. Name the component, function or prop instead of paraphrasing it. The imperative is reserved for instructions and rules.
+
+## Structure, status and plan
+
+Every statement belongs to exactly one of three categories:
+
+| Category | Question | Place | Changes |
+| --- | --- | --- | --- |
+| **Structure** | What is a part responsible for, and which rules apply? | Architecture, modules, workflows, glossary | With a design change |
+| **Status** | What works, what is missing? | [Project status](../status.md) | With progress |
+| **Plan** | What will be built, and how? | Epic and feature issues on GitHub | With planning |
+
+- A limitation that disappears when work continues is **status**. It is listed only in *Known gaps*, with its issue, and removed by the PR that closes it.
+- A limitation that follows from the design, such as async components in Storybook, is **structure** and stays on the page of its topic.
+- The concept for a feature is written in its epic or issue. When the feature is built, the resulting structure goes to the module page, and decisions that affect several modules go to a decision record.
+- Decision records are dated and may refer to the state at that time.
 
 ## Front matter
 
@@ -56,7 +72,7 @@ Write diagrams in Mermaid, so they can be reviewed as text and also render on Gi
 | `state` | Data held by the app, mocks |
 | `external` | openBIS, GitHub, the browser |
 | `problem` | Errors |
-| `planned` | Parts that do not exist yet or are not part of the app (dashed) |
+| `outside` | Parts that do not belong to the app, such as stories (dashed) |
 
 Boxes without a role, such as decisions, are grey.
 
@@ -71,6 +87,8 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
 - a Mermaid diagram has a syntax error, an unknown role or its own colours,
 - a page contains "you", "we" or "our",
+- a page other than the project status contains a time-dependent expression, such as "yet", "currently" or "planned",
+- a known gap neither links to an issue nor says "no issue yet",
 - a decision record lacks its number, status, date or sections, or is missing from the list,
 - a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet",
 - an epic of the feature list is missing in the [epic overview](../epics.md).

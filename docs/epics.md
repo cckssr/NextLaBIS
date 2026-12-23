@@ -5,11 +5,11 @@ description: All epics by phase, with their scope and links to the issue and the
 
 An epic covers one section of the [feature list](ui-feature-list.md). The issue of the epic contains its features as sub-issues and shows the progress. The phase corresponds to the GitHub milestone of the epic; a single feature can belong to a different phase. The process is described in [Issues and planning](workflows/issues-and-planning.md).
 
-| Phase | Epics | Progress |
-| --- | --- | --- |
-| [Phase 1: visual-first](#phase-1-visual-first) | 6 | [Milestone 1](https://github.com/cckssr/NextLaBIS/milestone/1) |
-| [Phase 2: API integration](#phase-2-api-integration) | 16 | [Milestone 2](https://github.com/cckssr/NextLaBIS/milestone/2) |
-| [Phase 3: advanced features](#phase-3-advanced-features) | 17 | [Milestone 3](https://github.com/cckssr/NextLaBIS/milestone/3) |
+| Phase | Scope | Epics | Progress |
+| --- | --- | --- | --- |
+| [Phase 1: visual-first](#phase-1-visual-first) | UI components, mock data, Storybook | 6 | [Milestone 1](https://github.com/cckssr/NextLaBIS/milestone/1) |
+| [Phase 2: API integration](#phase-2-api-integration) | openBIS API, authentication, real data | 16 | [Milestone 2](https://github.com/cckssr/NextLaBIS/milestone/2) |
+| [Phase 3: advanced features](#phase-3-advanced-features) | Advanced ELN and LIMS features | 17 | [Milestone 3](https://github.com/cckssr/NextLaBIS/milestone/3) |
 
 ## Phase 1: visual-first
 

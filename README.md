@@ -22,7 +22,7 @@ _Example object detail mockup featuring metadata and related datasets._
 
 ## Current Status
 
-Phase 1, visual-first: the UI is built with mock data, there is no connection to openBIS yet and no release. See [what exists today](docs/architecture/overview.md#what-exists-today).
+See [Project status](docs/status.md) for the current phase, the state of each area and known gaps.
 
 ## Quick Start
 

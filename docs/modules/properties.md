@@ -37,7 +37,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 | Function            | Role                                                                                   |
 | ------------------- | -------------------------------------------------------------------------------------- |
-| `getPropertyCodec`  | Finds the codec of a property type; `null` if values of the type cannot be edited yet  |
+| `getPropertyCodec`  | Finds the codec of a property type; `null` if there is no editor for the type  |
 | `getPropertyLock`   | Says why a property cannot be edited, or `null`. The only place for this rule          |
 | `toFormState`       | Turns the stored values of an entity into the state of its form                        |
 | `toPropertyPatch`   | Returns what to write: only what the user changed                                      |

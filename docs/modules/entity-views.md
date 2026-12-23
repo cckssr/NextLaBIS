@@ -20,18 +20,18 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | Component                | Role                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
 | `Header`                 | Title and create button                                                |
-| `SearchCard`             | Search input, without function so far                                  |
+| `SearchCard`             | Search input                                                           |
 | `SpacesOverviewCard`     | List of spaces, limited by `maxSpaceCount`                             |
 | `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights; links to the space page |
-| `ActivitiesOverviewCard` | Heading only; there is no activity model yet. `ActivitiesCard`, meant for one activity, is a placeholder too |
+| `ActivitiesOverviewCard` | Recent activities; `ActivitiesCard` shows one activity |
 
-The dashboard uses `SpaceDisplayData`, a flat view model from `nextapp/src/types/openbis.ts`, while the space page uses the entity model. New views should use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`.
+Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
 
 ## Space page
 
 | Component       | Role                                                               |
 | --------------- | ------------------------------------------------------------------ |
-| `Header`        | Name, description, actions (the buttons do nothing yet)            |
+| `Header`        | Name, description, actions                                         |
 | `MetadataPanel` | Registrator, dates, number of projects                             |
 | `ProjectsTable` | Client Component; searchable, sortable projects, built on `SortableTable` |
 
@@ -39,4 +39,4 @@ This is the pattern for project, collection and object pages: a header, a metada
 
 ## Object page
 
-`ObjectProperties` connects the [entity form](../architecture/property-fields-and-form.md#parts-of-the-form) to `saveObjectProperties`. Its `key` contains the permId and the modification date, so the form starts over for another object or a newer version. The page renders code and type itself; relationships, datasets and metadata are not built yet.
+`ObjectProperties` connects the [entity form](../architecture/property-fields-and-form.md#parts-of-the-form) to `saveObjectProperties`. Its `key` contains the permId and the modification date, so the form starts over for another object or a newer version. The page renders code and type itself.

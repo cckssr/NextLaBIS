@@ -5,6 +5,7 @@
  * - repository paths in backticks exist,
  * - every module folder is covered by a page (`covers` in the front matter),
  * - pages are written impersonally (no "you", "we", "our"),
+ * - time-dependent statements are only on the status page,
  * - Mermaid diagrams parse and use only the roles of diagrams.css,
  * - decision records are complete, uniquely numbered and listed,
  * - every feature in the feature list links to an issue or says there is none,
@@ -36,10 +37,12 @@ const ENTRY_POINTS = [
 const MODULE_ROOTS = ["nextapp/src/components", "nextapp/src/lib"];
 /** Folders that need a page as a whole. */
 const MODULES = ["nextapp/src/app", "nextapp/src/types"];
+/** Pages about status and plans, and dated records; see checkTimeless. */
+const TIME_DEPENDENT = /^docs\/(status|epics|ui-feature-list|decisions\/.+)\.md$/;
 const ADR_SECTIONS = ["Context", "Decision", "Consequences"];
 const ADR_STATUS = ["proposed", "accepted", "superseded", "deprecated"];
 
-const DIAGRAM_ROLES = ["ui", "logic", "state", "external", "problem", "planned"];
+const DIAGRAM_ROLES = ["ui", "logic", "state", "external", "problem", "outside"];
 
 // Mermaid needs a DOM to parse flowcharts, and looks for it when it loads.
 globalThis.window = new JSDOM("").window;
@@ -144,11 +147,39 @@ async function checkDiagrams(page) {
   return count;
 }
 
-/** Direct address outside code and quotations. */
-function checkStyle(page) {
-  const text = page.text.replace(/`[^`\n]*`|"[^"\n]*"/g, (quoted) =>
+/** The text of a page without inline code and quotations. */
+function proseOf(page) {
+  return page.text.replace(/`[^`\n]*`|"[^"\n]*"/g, (quoted) =>
     " ".repeat(quoted.length),
   );
+}
+
+/** What works or is missing changes with progress: one page for all of it. */
+function checkTimeless(page) {
+  if (TIME_DEPENDENT.test(page.file)) return;
+  const pattern =
+    /\b(yet|currently|so far|for now|at the moment|planned|in progress|in review|not (built|implemented|decided)|TODO)\b/gi;
+  for (const match of proseOf(page).matchAll(pattern))
+    report(
+      page,
+      match.index,
+      `time-dependent: "${match[0]}" (belongs in docs/status.md or an issue)`,
+    );
+}
+
+function checkKnownGaps() {
+  const page = pageByFile.get("docs/status.md");
+  const start = page.text.indexOf("## Known gaps");
+  const end = page.text.indexOf("\n## ", start + 1);
+  const rows = page.text.slice(start, end).matchAll(/^\| (?!Gap |---).+$/gm);
+  for (const match of rows)
+    if (!/\[#\d+\]\(|\| no issue yet \|/.test(match[0]))
+      report(page, start + match.index, `gap without issue: ${match[0]}`);
+}
+
+/** Direct address outside code and quotations. */
+function checkStyle(page) {
+  const text = proseOf(page);
   for (const match of text.matchAll(/\b(you|your|yours|we|our|ours)\b/gi))
     report(page, match.index, `direct address: "${match[0]}"`);
 }
@@ -276,6 +307,8 @@ for (const page of pages) {
   checkPaths(page);
 }
 docs.forEach(checkStyle);
+docs.forEach(checkTimeless);
+checkKnownGaps();
 let diagramCount = 0;
 for (const page of docs) diagramCount += await checkDiagrams(page);
 const moduleCount = checkCoverage();

@@ -41,6 +41,7 @@ On every push to `develop`, `.github/workflows/docs.yml` builds this site, build
 - `title` is `<Folder>/<Component>`, e.g. `Dashboard/SpaceCard`.
 - One story per meaningful state: default, each variant, empty, long text, overflow, error.
 - A story that reproduces a bug is named after it and mentions the issue.
+- Values are imported with relative paths, not with the alias `@/`.
 - Data comes from `nextapp/src/lib/mocks/`.
 - When props or states change, the stories change in the same PR.
 
@@ -78,7 +79,6 @@ export const ErrorState: Story = {
 
 - Async Server Components cannot be rendered. Pass the data as props.
 - Accessibility violations are reported but do not fail the tests.
-- The `@/` import alias does not work for values in story files. Use relative paths.
 
 ## Introductions
 

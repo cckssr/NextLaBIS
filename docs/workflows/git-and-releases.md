@@ -55,9 +55,9 @@ After merging the lower PR of a stack, set the base of the next one to `develop`
 
 ## Releases
 
-There is no release yet. When a phase is finished:
+A release is made when a phase is finished:
 
 1. Open a PR from `develop` to `main` and merge it with a merge commit.
 2. Tag the result with a version, e.g. `v0.1.0`, and write a GitHub release.
 
-Between releases nothing is merged into `main`. PRs to `main` during a phase would have no effect, because that branch has no consumers yet. Reasons are in [decision 9](../decisions/0009-integrate-on-develop-and-squash-merge.md).
+Between releases nothing is merged into `main`. Reasons are in [decision 9](../decisions/0009-integrate-on-develop-and-squash-merge.md).

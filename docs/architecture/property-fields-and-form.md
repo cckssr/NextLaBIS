@@ -128,7 +128,7 @@ flowchart TB
 
 | Representation | Owner | Content | Lifetime |
 | --- | --- | --- | --- |
-| **Draft** | Field | Input text, including text that is not a value yet (`1.`, `2026-02-`) | Until the value is changed from outside or the field is remounted |
+| **Draft** | Field | Input text, including text that is not a value (`1.`, `2026-02-`) | Until the value is changed from outside or the field is remounted |
 | **Typed value** | Form | Last valid value, `null` when unset | Until save or discard |
 | **Raw value** | openBIS | Stored value | Persistent |
 
@@ -143,7 +143,7 @@ Two rules apply on the way back:
 | --- | --- |
 | `EntityPropertyForm` | Sections, grid, switch between view and edit mode, save and discard |
 | `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
-| `PropertyField` | The only mapping from property type to field component. Widgets will be selected here [29] |
+| `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
 
 `EntityPropertyForm` receives assignments, raw values and the callback `onSave`. It does not depend on an entity kind, so objects, collections and datasets can use it. A wrapper per entity kind connects it to the domain function, e.g. `ObjectProperties`.
 
@@ -169,7 +169,7 @@ sequenceDiagram
 
 ### Save sequence
 
-`usePropertyForm` runs the sequence; the rules are in `nextapp/src/lib/properties/formValues.ts`. In Phase 1 `saveObjectProperties` accepts every patch and stores nothing.
+`usePropertyForm` runs the sequence; the rules are in `nextapp/src/lib/properties/formValues.ts`.
 
 ```mermaid
 flowchart TB
@@ -194,7 +194,7 @@ The update contains only changed properties [25]. Consequences:
 
 - Invalid stored values remain unchanged unless edited, and do not block saving.
 - Locked properties are never written [33].
-- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving, planned for Phase 2 [32].
+- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32].
 
 ### Form library
 
