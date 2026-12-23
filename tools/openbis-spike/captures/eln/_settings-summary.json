@@ -1,0 +1,170 @@
+{
+  "settingsTypes": [
+    "GENERAL_ELN_SETTINGS"
+  ],
+  "settings /ELN_SETTINGS/GENERAL_ELN_SETTINGS": {},
+  "settingsObjects": [
+    {
+      "identifier": "/ELN_SETTINGS/GENERAL_ELN_SETTINGS",
+      "propertyCodes": [],
+      "elnSettingsKeys": []
+    }
+  ],
+  "personWebAppSettings": {
+    "ELN-LIMS": [
+      "eln-main-browser (32991 chars, JSON)",
+      "eln-layout (24 chars, JSON)"
+    ]
+  },
+  "propertyTypes": {
+    "total": 127,
+    "withMetaData": 19
+  },
+  "propertyTypeMetaData": [
+    "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "DOCUMENT [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "EXPERIMENTAL_STEP.EXPERIMENTAL_DESCRIPTION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "EXPERIMENTAL_STEP.EXPERIMENTAL_GOALS [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "EXPERIMENTAL_STEP.EXPERIMENTAL_RESULTS [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "EXPERIMENTAL_STEP.SPREADSHEET [XML]: {\"custom_widget\":\"Spreadsheet\"}",
+    "FOR_WHAT [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "GENERAL_PROTOCOL.MATERIALS [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "GENERAL_PROTOCOL.PROTOCOL_EVALUATION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "GENERAL_PROTOCOL.PROTOCOL_TYPE [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "GENERAL_PROTOCOL.SPREADSHEET [XML]: {\"custom_widget\":\"Spreadsheet\"}",
+    "GENERAL_PROTOCOL.TIME_REQUIREMENT [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "NOTES [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "PROCEDURE [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "PRODUCT.DESCRIPTION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "PUBLICATION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "REFERENCE [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}"
+  ],
+  "assignmentMetaData": {
+    "total": 185,
+    "withMetaData": 0,
+    "examples": []
+  },
+  "customWidgets": {
+    "custom_widget=Word Processor": [
+      "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION",
+      "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+      "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS",
+      "DOCUMENT",
+      "EXPERIMENTAL_STEP.EXPERIMENTAL_DESCRIPTION",
+      "EXPERIMENTAL_STEP.EXPERIMENTAL_GOALS",
+      "EXPERIMENTAL_STEP.EXPERIMENTAL_RESULTS",
+      "FOR_WHAT",
+      "GENERAL_PROTOCOL.MATERIALS",
+      "GENERAL_PROTOCOL.PROTOCOL_EVALUATION",
+      "GENERAL_PROTOCOL.PROTOCOL_TYPE",
+      "GENERAL_PROTOCOL.TIME_REQUIREMENT",
+      "NOTES",
+      "PROCEDURE",
+      "PRODUCT.DESCRIPTION",
+      "PUBLICATION",
+      "REFERENCE"
+    ],
+    "custom_widget=Spreadsheet": [
+      "EXPERIMENTAL_STEP.SPREADSHEET",
+      "GENERAL_PROTOCOL.SPREADSHEET"
+    ]
+  },
+  "fileService": {
+    "GET /openbis/openbis/file-service/eln-lims": {
+      "status": 404
+    },
+    "GET /openbis/file-service/eln-lims": {
+      "status": 404
+    },
+    "POST upload 1x1 png": {
+      "status": 200,
+      "body": "{ \"url\": \"/openbis/openbis/file-service/eln-lims/b3/a4/7f/b3a47f3d-4b6d-4a0e-af0c-33e6d7bd0e4e/1bb40928-8957-4395-a4bc-7b684f4ce2c1.png\" }"
+    },
+    "GET uploaded file": {
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 70,
+      "urlPattern": "/openbis/openbis/file-service/eln-lims/b3/a4/7f/<id>-4b6d-4a0e-af0c-<id>/<id>-8957-4395-a4bc-<id>.png"
+    },
+    "GET uploaded file without session": {
+      "status": 500
+    }
+  },
+  "masterData": {
+    "objectTypes": {
+      "count": 16,
+      "codes": [
+        "UNKNOWN",
+        "GENERAL_ELN_SETTINGS",
+        "STORAGE",
+        "STORAGE_POSITION",
+        "PERSON",
+        "ORGANIZATION",
+        "PUBLICATION",
+        "SUPPLIER",
+        "PRODUCT",
+        "REQUEST",
+        "ORDER",
+        "ENTRY",
+        "FOLDER",
+        "SEARCH_QUERY",
+        "EXPERIMENTAL_STEP",
+        "GENERAL_PROTOCOL"
+      ]
+    },
+    "collectionTypes": {
+      "count": 3,
+      "codes": [
+        "UNKNOWN",
+        "COLLECTION",
+        "DEFAULT_EXPERIMENT"
+      ]
+    },
+    "datasetTypes": {
+      "count": 11,
+      "codes": [
+        "UNKNOWN",
+        "ELN_PREVIEW",
+        "RAW_DATA",
+        "PROCESSED_DATA",
+        "ANALYZED_DATA",
+        "ATTACHMENT",
+        "OTHER_DATA",
+        "SOURCE_CODE",
+        "ANALYSIS_NOTEBOOK",
+        "PUBLICATION_DATA",
+        "FILES"
+      ]
+    },
+    "vocabularies": {
+      "count": 11,
+      "codes": [
+        "DEFAULT_COLLECTION_VIEWS",
+        "DEFAULT_DATASET_VIEWS",
+        "DEFAULT_OBJECT_VIEWS",
+        "ORDER.ORDER_STATUS",
+        "PRODUCT.CURRENCY",
+        "STORAGE.STORAGE_VALIDATION_LEVEL",
+        "STORAGE_FORMAT",
+        "STORAGE_POSITION.STORAGE_BOX_SIZE",
+        "SUPPLIER.LANGUAGE",
+        "SUPPLIER.PREFERRED_ORDER_METHOD",
+        "WELL.COLOR_ENCODED_ANNOTATIONS"
+      ]
+    },
+    "propertyTypes": 102,
+    "spaces": [
+      "DEFAULT",
+      "ELN_SETTINGS",
+      "STORAGE",
+      "DEFAULT_LAB_NOTEBOOK",
+      "MATERIALS",
+      "METHODS",
+      "STOCK_CATALOG",
+      "STOCK_ORDERS",
+      "PUBLICATIONS"
+    ]
+  }
+}

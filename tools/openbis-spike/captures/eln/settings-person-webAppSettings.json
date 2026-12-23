@@ -1,0 +1,118 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 48,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "method": "getPersons",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.person.id.PersonPermId",
+          "permId": "admin"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+        "webAppSettings": {
+          "ELN-LIMS": {
+            "@id": 2,
+            "@type": "as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions",
+            "allSettings": true
+          },
+          "eln-lims": {
+            "@id": 3,
+            "@type": "as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions",
+            "allSettings": true
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "result": {
+      "admin": {
+        "@type": "as.dto.person.Person",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": {
+            "ELN-LIMS": {
+              "@type": "as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "settings": null,
+              "allSettings": true,
+              "sort": null
+            },
+            "eln-lims": {
+              "@type": "as.dto.webapp.fetchoptions.WebAppSettingsFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "settings": null,
+              "allSettings": true,
+              "sort": null
+            }
+          },
+          "allWebAppSettings": false,
+          "sort": null
+        },
+        "permId": {
+          "@type": "as.dto.person.id.PersonPermId",
+          "@id": 5,
+          "permId": "admin"
+        },
+        "userId": "admin",
+        "firstName": "",
+        "lastName": "",
+        "email": null,
+        "registrationDate": 1798055734241,
+        "active": true,
+        "space": null,
+        "registrator": null,
+        "roleAssignments": null,
+        "webAppSettings": {
+          "ELN-LIMS": {
+            "@type": "as.dto.webapp.WebAppSettings",
+            "@id": 6,
+            "fetchOptions": 3,
+            "webAppId": "ELN-LIMS",
+            "settings": {
+              "eln-main-browser": {
+                "@type": "as.dto.webapp.WebAppSetting",
+                "@id": 7,
+                "name": "eln-main-browser",
+                "value": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32991 chars>"
+              },
+              "eln-layout": {
+                "@type": "as.dto.webapp.WebAppSetting",
+                "@id": 8,
+                "name": "eln-layout",
+                "value": "{\"firstColumnWidth\":400}"
+              }
+            }
+          }
+        },
+        "expiryDate": null,
+        "metaData": {}
+      }
+    }
+  }
+}

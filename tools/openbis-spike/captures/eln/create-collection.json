@@ -1,0 +1,5188 @@
+[
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchSamples",
+    "body": {
+      "method": "searchSamples",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "criteria": [
+                {
+                  "@id": 2,
+                  "fieldName": "perm id",
+                  "fieldType": "ATTRIBUTE",
+                  "fieldValue": {
+                    "@id": 3,
+                    "value": "20261223214004474-104",
+                    "@type": "as.dto.common.search.StringEqualToValue"
+                  },
+                  "useWildcards": false,
+                  "@type": "as.dto.common.search.PermIdSearchCriteria"
+                }
+              ],
+              "@type": "as.dto.project.search.ProjectSearchCriteria",
+              "operator": "AND"
+            },
+            {
+              "@id": 4,
+              "fieldName": "SHOW_IN_PROJECT_OVERVIEW",
+              "fieldType": "PROPERTY",
+              "fieldValue": {
+                "@id": 5,
+                "value": "true",
+                "@type": "as.dto.common.search.StringEqualToValue"
+              },
+              "useWildcards": false,
+              "@type": "as.dto.common.search.StringPropertySearchCriteria"
+            }
+          ],
+          "relation": "SAMPLE",
+          "operator": "AND",
+          "negated": false,
+          "@type": "as.dto.sample.search.SampleSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "count": 10,
+          "from": 0,
+          "cacheMode": "CACHE",
+          "type": {
+            "@id": 1,
+            "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+            "sort": null,
+            "propertyAssignments": null,
+            "validationPlugin": null,
+            "semanticAnnotations": null,
+            "typeGroupAssignments": null
+          },
+          "space": {
+            "@id": 2,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null
+          },
+          "registrator": {
+            "@id": 3,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "modifier": {
+            "@id": 4,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "properties": {
+            "@id": 5,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          },
+          "experiment": {
+            "@id": 6,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "parents": {
+            "@id": 7,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 8,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 9,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "children": {
+            "@id": 10,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 11,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 12,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "project": null,
+          "sampleProperties": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [],
+        "totalCount": 0
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperimentTypes",
+    "body": {
+      "method": "getExperimentTypes",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "permId": "DEFAULT_EXPERIMENT",
+          "entityKind": "EXPERIMENT",
+          "@type": "as.dto.entitytype.id.EntityTypePermId"
+        },
+        {
+          "@id": 0,
+          "propertyAssignments": {
+            "@id": 1,
+            "propertyType": {
+              "@id": 2,
+              "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+              "vocabulary": null,
+              "sampleType": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null
+            },
+            "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+            "entityType": null,
+            "semanticAnnotations": null,
+            "registrator": null,
+            "plugin": null,
+            "sort": null
+          },
+          "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+          "sort": null,
+          "validationPlugin": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "DEFAULT_EXPERIMENT (EXPERIMENT)": {
+          "@type": "as.dto.experiment.ExperimentType",
+          "@id": 1,
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "propertyAssignments": {
+              "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+                "@id": 4,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "vocabulary": null,
+                "sampleType": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null,
+              "plugin": null,
+              "sortBy": null
+            },
+            "validationPlugin": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.entitytype.id.EntityTypePermId",
+            "@id": 5,
+            "permId": "DEFAULT_EXPERIMENT",
+            "entityKind": "EXPERIMENT"
+          },
+          "code": "DEFAULT_EXPERIMENT",
+          "description": null,
+          "modificationDate": 1798048360917,
+          "propertyAssignments": [
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 6,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 7,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 8,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 9,
+                  "permId": "NAME"
+                }
+              },
+              "section": "General info",
+              "ordinal": 1,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 10,
+                "fetchOptions": 4,
+                "code": "NAME",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 11,
+                  "permId": "NAME"
+                },
+                "label": "Name",
+                "description": "Name",
+                "managedInternally": true,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048321755,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361484,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 12,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 13,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 14,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 15,
+                  "permId": "DEFAULT_OBJECT_TYPE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 2,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 16,
+                "fetchOptions": 4,
+                "code": "DEFAULT_OBJECT_TYPE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 17,
+                  "permId": "DEFAULT_OBJECT_TYPE"
+                },
+                "label": "Default object type",
+                "description": "Enter the code of the object type for which the collection is used",
+                "managedInternally": true,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048325668,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361571,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 18,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 19,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 20,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 21,
+                  "permId": "SHOW_IN_PROJECT_OVERVIEW"
+                }
+              },
+              "section": "General info",
+              "ordinal": 3,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 22,
+                "fetchOptions": 4,
+                "code": "SHOW_IN_PROJECT_OVERVIEW",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 23,
+                  "permId": "SHOW_IN_PROJECT_OVERVIEW"
+                },
+                "label": "Show in project overview",
+                "description": "Show in project overview page",
+                "managedInternally": true,
+                "dataType": "BOOLEAN",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048328232,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361650,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 24,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 25,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 26,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 27,
+                  "permId": "DEFAULT_COLLECTION_VIEW"
+                }
+              },
+              "section": "General info",
+              "ordinal": 4,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 28,
+                "fetchOptions": 4,
+                "code": "DEFAULT_COLLECTION_VIEW",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 29,
+                  "permId": "DEFAULT_COLLECTION_VIEW"
+                },
+                "label": "Default collection view",
+                "description": "Default view for experiments of the type collection",
+                "managedInternally": true,
+                "dataType": "CONTROLLEDVOCABULARY",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048325693,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361738,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 30,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 31,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 32,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 33,
+                  "permId": "FINISHED_FLAG"
+                }
+              },
+              "section": "General info",
+              "ordinal": 5,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 34,
+                "fetchOptions": 4,
+                "code": "FINISHED_FLAG",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 35,
+                  "permId": "FINISHED_FLAG"
+                },
+                "label": "Experiment completed",
+                "description": "Marks the experiment as finished",
+                "managedInternally": false,
+                "dataType": "BOOLEAN",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356042,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361812,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 36,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 37,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 38,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 39,
+                  "permId": "DEFAULT_EXPERIMENT.GRANT"
+                }
+              },
+              "section": "General info",
+              "ordinal": 6,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 40,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.GRANT",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 41,
+                  "permId": "DEFAULT_EXPERIMENT.GRANT"
+                },
+                "label": "Grant",
+                "description": "Grant",
+                "managedInternally": false,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361140,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361924,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 42,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 43,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 44,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 45,
+                  "permId": "START_DATE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 7,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 46,
+                "fetchOptions": 4,
+                "code": "START_DATE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 47,
+                  "permId": "START_DATE"
+                },
+                "label": "Start date",
+                "description": "Start date",
+                "managedInternally": false,
+                "dataType": "TIMESTAMP",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356057,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362005,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 48,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 49,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 50,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 51,
+                  "permId": "END_DATE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 8,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 52,
+                "fetchOptions": 4,
+                "code": "END_DATE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 53,
+                  "permId": "END_DATE"
+                },
+                "label": "End date",
+                "description": "End date",
+                "managedInternally": false,
+                "dataType": "TIMESTAMP",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356073,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362086,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 54,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 55,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 56,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 57,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 9,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 58,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 59,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+                },
+                "label": "Goals",
+                "description": "Goals of the experiment",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361209,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362202,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 60,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 61,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 62,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 63,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 10,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 64,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 65,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+                },
+                "label": "Description",
+                "description": "Description of the experiment",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361224,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362331,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 66,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 67,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 68,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 69,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 11,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 70,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 71,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+                },
+                "label": "Results",
+                "description": "Summary of  experimental results",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361241,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362448,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 72,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 73,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 74,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 75,
+                  "permId": "REFERENCE"
+                }
+              },
+              "section": "References",
+              "ordinal": 12,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 76,
+                "fetchOptions": 4,
+                "code": "REFERENCE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 77,
+                  "permId": "REFERENCE"
+                },
+                "label": "References",
+                "description": "Useful refences",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356150,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362526,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 78,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 79,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 80,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 81,
+                  "permId": "PUBLICATION"
+                }
+              },
+              "section": "References",
+              "ordinal": 13,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 82,
+                "fetchOptions": 4,
+                "code": "PUBLICATION",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 83,
+                  "permId": "PUBLICATION"
+                },
+                "label": "Publication",
+                "description": "Own publication where this entity is referenced",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356167,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362608,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 84,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 85,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 86,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 87,
+                  "permId": "NOTES"
+                }
+              },
+              "section": null,
+              "ordinal": 14,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 88,
+                "fetchOptions": 4,
+                "code": "NOTES",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 89,
+                  "permId": "NOTES"
+                },
+                "label": "Notes",
+                "description": "Notes",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048326032,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362680,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 90,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 91,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 92,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 93,
+                  "permId": "XMLCOMMENTS"
+                }
+              },
+              "section": null,
+              "ordinal": 15,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 94,
+                "fetchOptions": 4,
+                "code": "XMLCOMMENTS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 95,
+                  "permId": "XMLCOMMENTS"
+                },
+                "label": "Comments",
+                "description": "Comments log",
+                "managedInternally": true,
+                "dataType": "XML",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048328258,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": false,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362771,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            }
+          ],
+          "validationPlugin": null,
+          "metaData": {},
+          "managedInternally": false
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-changing-v1.json",
+    "method": "setWebAppSettings",
+    "body": {
+      "method": "setWebAppSettings",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@type": "WebAppSettings",
+          "webAppId": "ELN-LIMS",
+          "settings": {
+            "eln-main-browser": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32944 chars>",
+            "eln-layout": "{\"firstColumnWidth\":400}"
+          }
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": null
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-changing-v1.json",
+    "method": "setWebAppSettings",
+    "body": {
+      "method": "setWebAppSettings",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@type": "WebAppSettings",
+          "webAppId": "ELN-LIMS",
+          "settings": {
+            "eln-main-browser": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32944 chars>",
+            "eln-layout": "{\"firstColumnWidth\":400}"
+          }
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": null
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-v1.json",
+    "method": "listProjects",
+    "body": {
+      "method": "listProjects",
+      "params": [
+        "<SESSION_TOKEN>"
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": [
+        {
+          "@type": "Project",
+          "@id": 1,
+          "permId": "20261223175146227-1",
+          "spaceCode": "DEFAULT",
+          "code": "DEFAULT",
+          "description": null,
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 2,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": null,
+            "modifierLastName": null,
+            "modifierEmail": null,
+            "modifierUserId": null,
+            "registrationDate": 1798048306227,
+            "modificationDate": 1798048306227,
+            "accessTimestamp": null
+          },
+          "id": "1"
+        },
+        {
+          "@type": "Project",
+          "@id": 3,
+          "permId": "20261223175158379-89",
+          "spaceCode": "DEFAULT_LAB_NOTEBOOK",
+          "code": "DEFAULT_PROJECT",
+          "description": "Default Project",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 4,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048350152,
+            "accessTimestamp": null
+          },
+          "id": "5"
+        },
+        {
+          "@type": "Project",
+          "@id": 5,
+          "permId": "20261223175158379-93",
+          "spaceCode": "STOCK_ORDERS",
+          "code": "ORDERS",
+          "description": "Orders",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 6,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "9"
+        },
+        {
+          "@type": "Project",
+          "@id": 7,
+          "permId": "20261223175158379-90",
+          "spaceCode": "STOCK_CATALOG",
+          "code": "PRODUCTS",
+          "description": "Products",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 8,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "6"
+        },
+        {
+          "@type": "Project",
+          "@id": 9,
+          "permId": "20261223175230152-101",
+          "spaceCode": "METHODS",
+          "code": "PROTOCOLS",
+          "description": "Protocols",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 10,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048350152,
+            "modificationDate": 1798048350152,
+            "accessTimestamp": null
+          },
+          "id": "11"
+        },
+        {
+          "@type": "Project",
+          "@id": 11,
+          "permId": "20261223175158379-94",
+          "spaceCode": "PUBLICATIONS",
+          "code": "PUBLIC_REPOSITORIES",
+          "description": "Public Repositories",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 12,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "10"
+        },
+        {
+          "@type": "Project",
+          "@id": 13,
+          "permId": "20261223175158379-92",
+          "spaceCode": "STOCK_CATALOG",
+          "code": "REQUESTS",
+          "description": "Requests",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 14,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "8"
+        },
+        {
+          "@type": "Project",
+          "@id": 15,
+          "permId": "20261223214004474-104",
+          "spaceCode": "SPIKE_A",
+          "code": "SPIKE_PROJ_A",
+          "description": "API spike seed",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 16,
+            "userFirstName": "",
+            "userLastName": "",
+            "userEmail": null,
+            "userId": "admin",
+            "modifierFirstName": "",
+            "modifierLastName": "",
+            "modifierEmail": null,
+            "modifierUserId": "admin",
+            "registrationDate": 1798062004474,
+            "modificationDate": 1798065841696,
+            "accessTimestamp": null
+          },
+          "id": "12"
+        },
+        {
+          "@type": "Project",
+          "@id": 17,
+          "permId": "20261223214004900-105",
+          "spaceCode": "SPIKE_B",
+          "code": "SPIKE_PROJ_B",
+          "description": "API spike seed",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 18,
+            "userFirstName": "",
+            "userLastName": "",
+            "userEmail": null,
+            "userId": "admin",
+            "modifierFirstName": "",
+            "modifierLastName": "",
+            "modifierEmail": null,
+            "modifierUserId": "admin",
+            "registrationDate": 1798062004900,
+            "modificationDate": 1798064626812,
+            "accessTimestamp": null
+          },
+          "id": "13"
+        },
+        {
+          "@type": "Project",
+          "@id": 19,
+          "permId": "20261223175158379-6",
+          "spaceCode": "ELN_SETTINGS",
+          "code": "STORAGES",
+          "description": "Storages",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 20,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "2"
+        },
+        {
+          "@type": "Project",
+          "@id": 21,
+          "permId": "20261223175158379-8",
+          "spaceCode": "STORAGE",
+          "code": "STORAGE_POSITIONS",
+          "description": "Storages Positions",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 22,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "4"
+        },
+        {
+          "@type": "Project",
+          "@id": 23,
+          "permId": "20261223175158379-91",
+          "spaceCode": "STOCK_CATALOG",
+          "code": "SUPPLIERS",
+          "description": "Suppliers",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 24,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "7"
+        },
+        {
+          "@type": "Project",
+          "@id": 25,
+          "permId": "20261223175158379-7",
+          "spaceCode": "ELN_SETTINGS",
+          "code": "TEMPLATES",
+          "description": "Templates",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 26,
+            "userFirstName": "",
+            "userLastName": "System User",
+            "userEmail": "",
+            "userId": "system",
+            "modifierFirstName": "",
+            "modifierLastName": "System User",
+            "modifierEmail": "",
+            "modifierUserId": "system",
+            "registrationDate": 1798048318379,
+            "modificationDate": 1798048318379,
+            "accessTimestamp": null
+          },
+          "id": "3"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "executeCustomASService",
+    "body": {
+      "method": "executeCustomASService",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "permId": "as-eln-lims-api",
+          "@type": "as.dto.service.id.CustomASServiceCode"
+        },
+        {
+          "@id": 0,
+          "parameters": {
+            "method": "getNextExperimentCode",
+            "projectId": "12"
+          },
+          "@type": "as.dto.service.CustomASServiceExecutionOptions"
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": "SPIKE_PROJ_A_EXP_2"
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-changing-v1.json",
+    "method": "setWebAppSettings",
+    "body": {
+      "method": "setWebAppSettings",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@type": "WebAppSettings",
+          "webAppId": "ELN-LIMS",
+          "settings": {
+            "eln-main-browser": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32944 chars>",
+            "eln-layout": "{\"firstColumnWidth\":400}"
+          }
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": null
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-query-v1.json",
+    "method": "createReportFromAggregationService",
+    "body": {
+      "method": "createReportFromAggregationService",
+      "params": [
+        "<SESSION_TOKEN>",
+        "DSS1",
+        "eln-lims-api",
+        {
+          "method": "insertExperiment",
+          "experimentType": "DEFAULT_EXPERIMENT",
+          "experimentIdentifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2",
+          "experimentProperties": {
+            "NAME": "Spike ELN collection"
+          },
+          "sessionToken": "<SESSION_TOKEN>"
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "QueryTableModel",
+        "@id": 1,
+        "columns": [
+          {
+            "@type": "QueryTableColumn",
+            "@id": 2,
+            "title": "STATUS",
+            "dataType": "STRING"
+          },
+          {
+            "@type": "QueryTableColumn",
+            "@id": 3,
+            "title": "MESSAGE",
+            "dataType": "STRING"
+          },
+          {
+            "@type": "QueryTableColumn",
+            "@id": 4,
+            "title": "RESULT",
+            "dataType": "STRING"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "@id": 5,
+              "type": "STRING",
+              "value": "OK"
+            },
+            {
+              "@id": 6,
+              "type": "STRING",
+              "value": "Operation Successful"
+            },
+            {
+              "@id": 7,
+              "type": "STRING",
+              "value": ""
+            }
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchSamples",
+    "body": {
+      "method": "searchSamples",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "criteria": [
+                {
+                  "@id": 2,
+                  "fieldName": "perm id",
+                  "fieldType": "ATTRIBUTE",
+                  "fieldValue": {
+                    "@id": 3,
+                    "value": "20261223214004474-104",
+                    "@type": "as.dto.common.search.StringEqualToValue"
+                  },
+                  "useWildcards": false,
+                  "@type": "as.dto.common.search.PermIdSearchCriteria"
+                }
+              ],
+              "@type": "as.dto.project.search.ProjectSearchCriteria",
+              "operator": "AND"
+            },
+            {
+              "@id": 4,
+              "fieldName": "SHOW_IN_PROJECT_OVERVIEW",
+              "fieldType": "PROPERTY",
+              "fieldValue": {
+                "@id": 5,
+                "value": "true",
+                "@type": "as.dto.common.search.StringEqualToValue"
+              },
+              "useWildcards": false,
+              "@type": "as.dto.common.search.StringPropertySearchCriteria"
+            }
+          ],
+          "relation": "SAMPLE",
+          "operator": "AND",
+          "negated": false,
+          "@type": "as.dto.sample.search.SampleSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "count": 10,
+          "from": 0,
+          "cacheMode": "CACHE",
+          "type": {
+            "@id": 1,
+            "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+            "sort": null,
+            "propertyAssignments": null,
+            "validationPlugin": null,
+            "semanticAnnotations": null,
+            "typeGroupAssignments": null
+          },
+          "space": {
+            "@id": 2,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null
+          },
+          "registrator": {
+            "@id": 3,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "modifier": {
+            "@id": 4,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "properties": {
+            "@id": 5,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          },
+          "experiment": {
+            "@id": 6,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "parents": {
+            "@id": 7,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 8,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 9,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "children": {
+            "@id": 10,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 11,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 12,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "project": null,
+          "sampleProperties": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [],
+        "totalCount": 0
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperiments",
+    "body": {
+      "method": "getExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2",
+            "@type": "as.dto.experiment.id.ExperimentIdentifier"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": null,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2": {
+          "@type": "as.dto.experiment.Experiment",
+          "@id": 1,
+          "properties": {},
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.experiment.id.ExperimentPermId",
+            "@id": 3,
+            "permId": "20261223224416249-1188"
+          },
+          "identifier": {
+            "@type": "as.dto.experiment.id.ExperimentIdentifier",
+            "@id": 4,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+          },
+          "code": "SPIKE_PROJ_A_EXP_2",
+          "frozen": false,
+          "frozenForDataSets": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798065856272,
+          "modificationDate": 1798065856272,
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-changing-v1.json",
+    "method": "setWebAppSettings",
+    "body": {
+      "method": "setWebAppSettings",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@type": "WebAppSettings",
+          "webAppId": "ELN-LIMS",
+          "settings": {
+            "eln-main-browser": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32944 chars>",
+            "eln-layout": "{\"firstColumnWidth\":400}"
+          }
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": null
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchExperiments",
+    "body": {
+      "method": "searchExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "fieldName": "perm id",
+              "fieldType": "ATTRIBUTE",
+              "fieldValue": {
+                "@id": 2,
+                "value": "20261223224416249-1188",
+                "@type": "as.dto.common.search.StringEqualToValue"
+              },
+              "useWildcards": false,
+              "@type": "as.dto.common.search.PermIdSearchCriteria"
+            }
+          ],
+          "operator": "AND",
+          "negated": false,
+          "@type": "as.dto.experiment.search.ExperimentSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "dataSets": {
+            "@id": 1,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "sample": {
+              "@id": 2,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "properties": null,
+              "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+              "type": null,
+              "project": null,
+              "space": null,
+              "experiment": null,
+              "sampleProperties": null,
+              "parents": null,
+              "children": null,
+              "container": null,
+              "components": null,
+              "dataSets": null,
+              "history": null,
+              "propertiesHistory": null,
+              "spaceHistory": null,
+              "projectHistory": null,
+              "experimentHistory": null,
+              "parentsHistory": null,
+              "childrenHistory": null,
+              "containerHistory": null,
+              "componentsHistory": null,
+              "dataSetsHistory": null,
+              "unknownHistory": null,
+              "tags": null,
+              "registrator": null,
+              "modifier": null,
+              "attachments": null,
+              "sort": null
+            },
+            "properties": null,
+            "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+            "parents": null,
+            "children": null,
+            "containers": null,
+            "components": null,
+            "physicalData": null,
+            "linkedData": null,
+            "tags": null,
+            "type": null,
+            "dataStore": null,
+            "history": null,
+            "propertiesHistory": null,
+            "experimentHistory": null,
+            "sampleHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containersHistory": null,
+            "componentsHistory": null,
+            "contentCopiesHistory": null,
+            "unknownHistory": null,
+            "modifier": null,
+            "registrator": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "sort": null
+          },
+          "properties": {
+            "@id": 3,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          },
+          "type": {
+            "@id": 4,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+            "sort": null,
+            "propertyAssignments": null,
+            "validationPlugin": null
+          },
+          "project": {
+            "@id": 5,
+            "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+            "experiments": null,
+            "samples": null,
+            "space": null,
+            "registrator": null,
+            "modifier": null,
+            "leader": null,
+            "attachments": null,
+            "history": null,
+            "spaceHistory": null,
+            "experimentsHistory": null,
+            "samplesHistory": null,
+            "unknownHistory": null,
+            "sort": null
+          },
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [
+          {
+            "@type": "as.dto.experiment.Experiment",
+            "@id": 2,
+            "properties": {
+              "NAME": "Spike ELN collection"
+            },
+            "fetchOptions": {
+              "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "properties": {
+                "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+                "@id": 4,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "sortBy": null
+              },
+              "type": {
+                "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+                "@id": 5,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "propertyAssignments": null,
+                "validationPlugin": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "project": {
+                "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+                "@id": 6,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "experiments": null,
+                "samples": null,
+                "history": null,
+                "spaceHistory": null,
+                "experimentsHistory": null,
+                "samplesHistory": null,
+                "unknownHistory": null,
+                "space": null,
+                "registrator": null,
+                "modifier": null,
+                "leader": null,
+                "attachments": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "dataSets": {
+                "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+                "@id": 7,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "properties": null,
+                "type": null,
+                "dataStore": null,
+                "physicalData": null,
+                "linkedData": null,
+                "experiment": null,
+                "sample": {
+                  "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+                  "@id": 8,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "properties": null,
+                  "type": null,
+                  "project": null,
+                  "space": null,
+                  "experiment": null,
+                  "sampleProperties": null,
+                  "parents": null,
+                  "children": null,
+                  "container": null,
+                  "components": null,
+                  "dataSets": null,
+                  "history": null,
+                  "propertiesHistory": null,
+                  "spaceHistory": null,
+                  "projectHistory": null,
+                  "experimentHistory": null,
+                  "parentsHistory": null,
+                  "childrenHistory": null,
+                  "containerHistory": null,
+                  "componentsHistory": null,
+                  "dataSetsHistory": null,
+                  "unknownHistory": null,
+                  "tags": null,
+                  "registrator": null,
+                  "modifier": null,
+                  "attachments": null,
+                  "sort": null,
+                  "sortBy": null
+                },
+                "sampleProperties": null,
+                "parents": null,
+                "children": null,
+                "containers": null,
+                "components": null,
+                "tags": null,
+                "history": null,
+                "propertiesHistory": null,
+                "experimentHistory": null,
+                "sampleHistory": null,
+                "parentsHistory": null,
+                "childrenHistory": null,
+                "containersHistory": null,
+                "componentsHistory": null,
+                "contentCopiesHistory": null,
+                "unknownHistory": null,
+                "modifier": null,
+                "registrator": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "samples": null,
+              "history": null,
+              "propertiesHistory": null,
+              "projectHistory": null,
+              "samplesHistory": null,
+              "dataSetsHistory": null,
+              "unknownHistory": null,
+              "sampleProperties": null,
+              "tags": null,
+              "registrator": null,
+              "modifier": null,
+              "attachments": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "permId": {
+              "@type": "as.dto.experiment.id.ExperimentPermId",
+              "@id": 9,
+              "permId": "20261223224416249-1188"
+            },
+            "identifier": {
+              "@type": "as.dto.experiment.id.ExperimentIdentifier",
+              "@id": 10,
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+            },
+            "code": "SPIKE_PROJ_A_EXP_2",
+            "frozen": false,
+            "frozenForDataSets": false,
+            "frozenForSamples": false,
+            "registrationDate": 1798065856272,
+            "modificationDate": 1798065856272,
+            "type": {
+              "@type": "as.dto.experiment.ExperimentType",
+              "@id": 11,
+              "fetchOptions": 5,
+              "permId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 12,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "code": "DEFAULT_EXPERIMENT",
+              "description": null,
+              "modificationDate": 1798048360917,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "metaData": {},
+              "managedInternally": false
+            },
+            "project": {
+              "@type": "as.dto.project.Project",
+              "@id": 13,
+              "fetchOptions": {
+                "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+                "@id": 14,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "experiments": null,
+                "samples": null,
+                "history": null,
+                "spaceHistory": null,
+                "experimentsHistory": null,
+                "samplesHistory": null,
+                "unknownHistory": null,
+                "space": null,
+                "registrator": null,
+                "modifier": null,
+                "leader": null,
+                "attachments": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "permId": {
+                "@type": "as.dto.project.id.ProjectPermId",
+                "@id": 15,
+                "permId": "20261223214004474-104"
+              },
+              "identifier": {
+                "@type": "as.dto.project.id.ProjectIdentifier",
+                "@id": 16,
+                "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+              },
+              "code": "SPIKE_PROJ_A",
+              "description": "API spike seed",
+              "frozen": false,
+              "frozenForExperiments": false,
+              "frozenForSamples": false,
+              "registrationDate": 1798062004474,
+              "modificationDate": 1798065856272,
+              "experiments": null,
+              "samples": null,
+              "history": null,
+              "spaceHistory": null,
+              "experimentsHistory": null,
+              "samplesHistory": null,
+              "unknownHistory": null,
+              "space": null,
+              "registrator": null,
+              "modifier": null,
+              "leader": null,
+              "attachments": null
+            },
+            "dataSets": [],
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "metaData": {},
+            "immutableDataDate": null
+          }
+        ],
+        "totalCount": 1
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchProjects",
+    "body": {
+      "method": "searchProjects",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "fieldName": "perm id",
+              "fieldType": "ATTRIBUTE",
+              "fieldValue": {
+                "@id": 2,
+                "value": "20261223214004474-104",
+                "@type": "as.dto.common.search.StringEqualToValue"
+              },
+              "useWildcards": false,
+              "@type": "as.dto.common.search.PermIdSearchCriteria"
+            }
+          ],
+          "operator": "AND",
+          "@type": "as.dto.project.search.ProjectSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "space": {
+            "@id": 1,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null
+          },
+          "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+          "experiments": null,
+          "samples": null,
+          "registrator": null,
+          "modifier": null,
+          "leader": null,
+          "attachments": null,
+          "history": null,
+          "spaceHistory": null,
+          "experimentsHistory": null,
+          "samplesHistory": null,
+          "unknownHistory": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [
+          {
+            "@type": "as.dto.project.Project",
+            "@id": 2,
+            "fetchOptions": {
+              "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "experiments": null,
+              "samples": null,
+              "history": null,
+              "spaceHistory": null,
+              "experimentsHistory": null,
+              "samplesHistory": null,
+              "unknownHistory": null,
+              "space": {
+                "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+                "@id": 4,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "samples": null,
+                "projects": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "registrator": null,
+              "modifier": null,
+              "leader": null,
+              "attachments": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "permId": {
+              "@type": "as.dto.project.id.ProjectPermId",
+              "@id": 5,
+              "permId": "20261223214004474-104"
+            },
+            "identifier": {
+              "@type": "as.dto.project.id.ProjectIdentifier",
+              "@id": 6,
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+            },
+            "code": "SPIKE_PROJ_A",
+            "description": "API spike seed",
+            "frozen": false,
+            "frozenForExperiments": false,
+            "frozenForSamples": false,
+            "registrationDate": 1798062004474,
+            "modificationDate": 1798065856272,
+            "experiments": null,
+            "samples": null,
+            "history": null,
+            "spaceHistory": null,
+            "experimentsHistory": null,
+            "samplesHistory": null,
+            "unknownHistory": null,
+            "space": {
+              "@type": "as.dto.space.Space",
+              "@id": 7,
+              "fetchOptions": {
+                "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+                "@id": 8,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "samples": null,
+                "projects": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "id": {
+                "@type": "as.dto.space.id.SpaceTechId",
+                "@id": 9,
+                "techId": 10,
+                "id": "10"
+              },
+              "permId": {
+                "@type": "as.dto.space.id.SpacePermId",
+                "@id": 10,
+                "permId": "SPIKE_A"
+              },
+              "code": "SPIKE_A",
+              "description": "API spike seed",
+              "frozen": false,
+              "frozenForProjects": false,
+              "frozenForSamples": false,
+              "registrationDate": 1798062004168,
+              "modificationDate": 1798062004168,
+              "registrator": null,
+              "samples": null,
+              "projects": null
+            },
+            "registrator": null,
+            "modifier": null,
+            "leader": null,
+            "attachments": null
+          }
+        ],
+        "totalCount": 1
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchSpaces",
+    "body": {
+      "method": "searchSpaces",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "fieldName": "code",
+              "fieldType": "ATTRIBUTE",
+              "fieldValue": {
+                "@id": 2,
+                "value": "SPIKE_A",
+                "@type": "as.dto.common.search.StringEqualToValue"
+              },
+              "useWildcards": false,
+              "@type": "as.dto.common.search.CodeSearchCriteria"
+            }
+          ],
+          "operator": "AND",
+          "@type": "as.dto.space.search.SpaceSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+          "registrator": null,
+          "samples": null,
+          "projects": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [
+          {
+            "@type": "as.dto.space.Space",
+            "@id": 2,
+            "fetchOptions": {
+              "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "registrator": null,
+              "samples": null,
+              "projects": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "id": {
+              "@type": "as.dto.space.id.SpaceTechId",
+              "@id": 4,
+              "techId": 10,
+              "id": "10"
+            },
+            "permId": {
+              "@type": "as.dto.space.id.SpacePermId",
+              "@id": 5,
+              "permId": "SPIKE_A"
+            },
+            "code": "SPIKE_A",
+            "description": "API spike seed",
+            "frozen": false,
+            "frozenForProjects": false,
+            "frozenForSamples": false,
+            "registrationDate": 1798062004168,
+            "modificationDate": 1798062004168,
+            "registrator": null,
+            "samples": null,
+            "projects": null
+          }
+        ],
+        "totalCount": 1
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getPersons",
+    "body": {
+      "method": "getPersons",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "admin",
+            "@type": "as.dto.person.id.PersonPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "space": {
+            "@id": 1,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null
+          },
+          "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "allWebAppSettings": false,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "admin": {
+          "@type": "as.dto.person.Person",
+          "@id": 1,
+          "fetchOptions": {
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "space": {
+              "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "registrator": null,
+              "samples": null,
+              "projects": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "permId": {
+            "@type": "as.dto.person.id.PersonPermId",
+            "@id": 4,
+            "permId": "admin"
+          },
+          "userId": "admin",
+          "firstName": "",
+          "lastName": "",
+          "email": null,
+          "registrationDate": 1798055734241,
+          "active": true,
+          "space": null,
+          "registrator": null,
+          "roleAssignments": null,
+          "webAppSettings": null,
+          "expiryDate": null,
+          "metaData": {}
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getSpaces",
+    "body": {
+      "method": "getSpaces",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "ADMIN",
+            "@type": "as.dto.space.id.SpacePermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+          "registrator": null,
+          "samples": null,
+          "projects": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {}
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-changing-v1.json",
+    "method": "setWebAppSettings",
+    "body": {
+      "method": "setWebAppSettings",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@type": "WebAppSettings",
+          "webAppId": "ELN-LIMS",
+          "settings": {
+            "eln-main-browser": "{\"lab_notebook\":{\"common\":{\"autoShowSele…<32991 chars>",
+            "eln-layout": "{\"firstColumnWidth\":400}"
+          }
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": null
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-general-information-v1.json",
+    "method": "listExperiments",
+    "body": {
+      "method": "listExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+        ]
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": [
+        {
+          "@type": "Experiment",
+          "@id": 1,
+          "permId": "20261223224416249-1188",
+          "code": "SPIKE_PROJ_A_EXP_2",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2",
+          "experimentTypeCode": "DEFAULT_EXPERIMENT",
+          "registrationDetails": {
+            "@type": "EntityRegistrationDetails",
+            "@id": 2,
+            "userFirstName": "",
+            "userLastName": "",
+            "userEmail": null,
+            "userId": "admin",
+            "modifierFirstName": "",
+            "modifierLastName": "",
+            "modifierEmail": null,
+            "modifierUserId": "admin",
+            "registrationDate": 1798065856272,
+            "modificationDate": 1798065856272,
+            "accessTimestamp": null
+          },
+          "properties": {
+            "NAME": "Spike ELN collection"
+          },
+          "metaprojects": [],
+          "stub": false,
+          "id": "17"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperimentTypes",
+    "body": {
+      "method": "getExperimentTypes",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "permId": "DEFAULT_EXPERIMENT",
+          "entityKind": "EXPERIMENT",
+          "@type": "as.dto.entitytype.id.EntityTypePermId"
+        },
+        {
+          "@id": 0,
+          "propertyAssignments": {
+            "@id": 1,
+            "propertyType": {
+              "@id": 2,
+              "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+              "vocabulary": null,
+              "sampleType": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null
+            },
+            "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+            "entityType": null,
+            "semanticAnnotations": null,
+            "registrator": null,
+            "plugin": null,
+            "sort": null
+          },
+          "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+          "sort": null,
+          "validationPlugin": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "DEFAULT_EXPERIMENT (EXPERIMENT)": {
+          "@type": "as.dto.experiment.ExperimentType",
+          "@id": 1,
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "propertyAssignments": {
+              "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+                "@id": 4,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "vocabulary": null,
+                "sampleType": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null,
+              "plugin": null,
+              "sortBy": null
+            },
+            "validationPlugin": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.entitytype.id.EntityTypePermId",
+            "@id": 5,
+            "permId": "DEFAULT_EXPERIMENT",
+            "entityKind": "EXPERIMENT"
+          },
+          "code": "DEFAULT_EXPERIMENT",
+          "description": null,
+          "modificationDate": 1798048360917,
+          "propertyAssignments": [
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 6,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 7,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 8,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 9,
+                  "permId": "NAME"
+                }
+              },
+              "section": "General info",
+              "ordinal": 1,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 10,
+                "fetchOptions": 4,
+                "code": "NAME",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 11,
+                  "permId": "NAME"
+                },
+                "label": "Name",
+                "description": "Name",
+                "managedInternally": true,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048321755,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361484,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 12,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 13,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 14,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 15,
+                  "permId": "DEFAULT_OBJECT_TYPE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 2,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 16,
+                "fetchOptions": 4,
+                "code": "DEFAULT_OBJECT_TYPE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 17,
+                  "permId": "DEFAULT_OBJECT_TYPE"
+                },
+                "label": "Default object type",
+                "description": "Enter the code of the object type for which the collection is used",
+                "managedInternally": true,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048325668,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361571,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 18,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 19,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 20,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 21,
+                  "permId": "SHOW_IN_PROJECT_OVERVIEW"
+                }
+              },
+              "section": "General info",
+              "ordinal": 3,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 22,
+                "fetchOptions": 4,
+                "code": "SHOW_IN_PROJECT_OVERVIEW",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 23,
+                  "permId": "SHOW_IN_PROJECT_OVERVIEW"
+                },
+                "label": "Show in project overview",
+                "description": "Show in project overview page",
+                "managedInternally": true,
+                "dataType": "BOOLEAN",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048328232,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361650,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 24,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 25,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 26,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 27,
+                  "permId": "DEFAULT_COLLECTION_VIEW"
+                }
+              },
+              "section": "General info",
+              "ordinal": 4,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 28,
+                "fetchOptions": 4,
+                "code": "DEFAULT_COLLECTION_VIEW",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 29,
+                  "permId": "DEFAULT_COLLECTION_VIEW"
+                },
+                "label": "Default collection view",
+                "description": "Default view for experiments of the type collection",
+                "managedInternally": true,
+                "dataType": "CONTROLLEDVOCABULARY",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048325693,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361738,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 30,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 31,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 32,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 33,
+                  "permId": "FINISHED_FLAG"
+                }
+              },
+              "section": "General info",
+              "ordinal": 5,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 34,
+                "fetchOptions": 4,
+                "code": "FINISHED_FLAG",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 35,
+                  "permId": "FINISHED_FLAG"
+                },
+                "label": "Experiment completed",
+                "description": "Marks the experiment as finished",
+                "managedInternally": false,
+                "dataType": "BOOLEAN",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356042,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361812,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 36,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 37,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 38,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 39,
+                  "permId": "DEFAULT_EXPERIMENT.GRANT"
+                }
+              },
+              "section": "General info",
+              "ordinal": 6,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 40,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.GRANT",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 41,
+                  "permId": "DEFAULT_EXPERIMENT.GRANT"
+                },
+                "label": "Grant",
+                "description": "Grant",
+                "managedInternally": false,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361140,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048361924,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 42,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 43,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 44,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 45,
+                  "permId": "START_DATE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 7,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 46,
+                "fetchOptions": 4,
+                "code": "START_DATE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 47,
+                  "permId": "START_DATE"
+                },
+                "label": "Start date",
+                "description": "Start date",
+                "managedInternally": false,
+                "dataType": "TIMESTAMP",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356057,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362005,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 48,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 49,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 50,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 51,
+                  "permId": "END_DATE"
+                }
+              },
+              "section": "General info",
+              "ordinal": 8,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 52,
+                "fetchOptions": 4,
+                "code": "END_DATE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 53,
+                  "permId": "END_DATE"
+                },
+                "label": "End date",
+                "description": "End date",
+                "managedInternally": false,
+                "dataType": "TIMESTAMP",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356073,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362086,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 54,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 55,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 56,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 57,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 9,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 58,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 59,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+                },
+                "label": "Goals",
+                "description": "Goals of the experiment",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361209,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362202,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 60,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 61,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 62,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 63,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 10,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 64,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 65,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+                },
+                "label": "Description",
+                "description": "Description of the experiment",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361224,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362331,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 66,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 67,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 68,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 69,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+                }
+              },
+              "section": "Experimental details",
+              "ordinal": 11,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 70,
+                "fetchOptions": 4,
+                "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 71,
+                  "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+                },
+                "label": "Results",
+                "description": "Summary of  experimental results",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048361241,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362448,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 72,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 73,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 74,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 75,
+                  "permId": "REFERENCE"
+                }
+              },
+              "section": "References",
+              "ordinal": 12,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 76,
+                "fetchOptions": 4,
+                "code": "REFERENCE",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 77,
+                  "permId": "REFERENCE"
+                },
+                "label": "References",
+                "description": "Useful refences",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356150,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362526,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 78,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 79,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 80,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 81,
+                  "permId": "PUBLICATION"
+                }
+              },
+              "section": "References",
+              "ordinal": 13,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 82,
+                "fetchOptions": 4,
+                "code": "PUBLICATION",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 83,
+                  "permId": "PUBLICATION"
+                },
+                "label": "Publication",
+                "description": "Own publication where this entity is referenced",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048356167,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362608,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 84,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 85,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 86,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 87,
+                  "permId": "NOTES"
+                }
+              },
+              "section": null,
+              "ordinal": 14,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 88,
+                "fetchOptions": 4,
+                "code": "NOTES",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 89,
+                  "permId": "NOTES"
+                },
+                "label": "Notes",
+                "description": "Notes",
+                "managedInternally": false,
+                "dataType": "MULTILINE_VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048326032,
+                "metaData": {
+                  "custom_widget": "Word Processor"
+                },
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": true,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362680,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 90,
+              "fetchOptions": 3,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 91,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 92,
+                  "permId": "DEFAULT_EXPERIMENT",
+                  "entityKind": "EXPERIMENT"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 93,
+                  "permId": "XMLCOMMENTS"
+                }
+              },
+              "section": null,
+              "ordinal": 15,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 94,
+                "fetchOptions": 4,
+                "code": "XMLCOMMENTS",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 95,
+                  "permId": "XMLCOMMENTS"
+                },
+                "label": "Comments",
+                "description": "Comments log",
+                "managedInternally": true,
+                "dataType": "XML",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798048328258,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": false,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798048362771,
+              "plugin": null,
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
+            }
+          ],
+          "validationPlugin": null,
+          "metaData": {},
+          "managedInternally": false
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperiments",
+    "body": {
+      "method": "getExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.experiment.id.ExperimentPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "project": {
+            "@id": 1,
+            "space": {
+              "@id": 2,
+              "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+              "registrator": null,
+              "samples": null,
+              "projects": null,
+              "sort": null
+            },
+            "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+            "experiments": null,
+            "samples": null,
+            "registrator": null,
+            "modifier": null,
+            "leader": null,
+            "attachments": null,
+            "history": null,
+            "spaceHistory": null,
+            "experimentsHistory": null,
+            "samplesHistory": null,
+            "unknownHistory": null,
+            "sort": null
+          },
+          "type": {
+            "@id": 3,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+            "sort": null,
+            "propertyAssignments": null,
+            "validationPlugin": null
+          },
+          "properties": {
+            "@id": 4,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          },
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "20261223224416249-1188": {
+          "@type": "as.dto.experiment.Experiment",
+          "@id": 1,
+          "properties": {
+            "NAME": "Spike ELN collection"
+          },
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": {
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "sortBy": null
+            },
+            "type": {
+              "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "project": {
+              "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+              "@id": 5,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "experiments": null,
+              "samples": null,
+              "history": null,
+              "spaceHistory": null,
+              "experimentsHistory": null,
+              "samplesHistory": null,
+              "unknownHistory": null,
+              "space": {
+                "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+                "@id": 6,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "samples": null,
+                "projects": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "registrator": null,
+              "modifier": null,
+              "leader": null,
+              "attachments": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.experiment.id.ExperimentPermId",
+            "@id": 7,
+            "permId": "20261223224416249-1188"
+          },
+          "identifier": {
+            "@type": "as.dto.experiment.id.ExperimentIdentifier",
+            "@id": 8,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+          },
+          "code": "SPIKE_PROJ_A_EXP_2",
+          "frozen": false,
+          "frozenForDataSets": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798065856272,
+          "modificationDate": 1798065856272,
+          "type": {
+            "@type": "as.dto.experiment.ExperimentType",
+            "@id": 9,
+            "fetchOptions": 4,
+            "permId": {
+              "@type": "as.dto.entitytype.id.EntityTypePermId",
+              "@id": 10,
+              "permId": "DEFAULT_EXPERIMENT",
+              "entityKind": "EXPERIMENT"
+            },
+            "code": "DEFAULT_EXPERIMENT",
+            "description": null,
+            "modificationDate": 1798048360917,
+            "propertyAssignments": null,
+            "validationPlugin": null,
+            "metaData": {},
+            "managedInternally": false
+          },
+          "project": {
+            "@type": "as.dto.project.Project",
+            "@id": 11,
+            "fetchOptions": {
+              "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
+              "@id": 12,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "experiments": null,
+              "samples": null,
+              "history": null,
+              "spaceHistory": null,
+              "experimentsHistory": null,
+              "samplesHistory": null,
+              "unknownHistory": null,
+              "space": 6,
+              "registrator": null,
+              "modifier": null,
+              "leader": null,
+              "attachments": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "permId": {
+              "@type": "as.dto.project.id.ProjectPermId",
+              "@id": 13,
+              "permId": "20261223214004474-104"
+            },
+            "identifier": {
+              "@type": "as.dto.project.id.ProjectIdentifier",
+              "@id": 14,
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+            },
+            "code": "SPIKE_PROJ_A",
+            "description": "API spike seed",
+            "frozen": false,
+            "frozenForExperiments": false,
+            "frozenForSamples": false,
+            "registrationDate": 1798062004474,
+            "modificationDate": 1798065856272,
+            "experiments": null,
+            "samples": null,
+            "history": null,
+            "spaceHistory": null,
+            "experimentsHistory": null,
+            "samplesHistory": null,
+            "unknownHistory": null,
+            "space": {
+              "@type": "as.dto.space.Space",
+              "@id": 15,
+              "fetchOptions": {
+                "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+                "@id": 16,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "samples": null,
+                "projects": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "id": {
+                "@type": "as.dto.space.id.SpaceTechId",
+                "@id": 17,
+                "techId": 10,
+                "id": "10"
+              },
+              "permId": {
+                "@type": "as.dto.space.id.SpacePermId",
+                "@id": 18,
+                "permId": "SPIKE_A"
+              },
+              "code": "SPIKE_A",
+              "description": "API spike seed",
+              "frozen": false,
+              "frozenForProjects": false,
+              "frozenForSamples": false,
+              "registrationDate": 1798062004168,
+              "modificationDate": 1798062004168,
+              "registrator": null,
+              "samples": null,
+              "projects": null
+            },
+            "registrator": null,
+            "modifier": null,
+            "leader": null,
+            "attachments": null
+          },
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getRights",
+    "body": {
+      "method": "getRights",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.experiment.id.ExperimentPermId"
+          },
+          {
+            "@id": 1,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_SAMPLE_FOR_RIGHTS_CALCULATION__",
+            "@type": "as.dto.sample.id.SampleIdentifier"
+          },
+          {
+            "@id": 2,
+            "permId": "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_DATA_SET_FOR_RIGHTS_CALCULATION__",
+            "@type": "as.dto.dataset.id.DataSetPermId"
+          }
+        ],
+        null
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_SAMPLE_FOR_RIGHTS_CALCULATION__": {
+          "@type": "as.dto.rights.Rights",
+          "@id": 1,
+          "rights": [
+            "CREATE"
+          ]
+        },
+        "20261223224416249-1188": {
+          "@type": "as.dto.rights.Rights",
+          "@id": 2,
+          "rights": [
+            "UPDATE",
+            "DELETE"
+          ]
+        },
+        "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_DATA_SET_FOR_RIGHTS_CALCULATION__": {
+          "@type": "as.dto.rights.Rights",
+          "@id": 3,
+          "rights": [
+            "CREATE"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchDataSets",
+    "body": {
+      "method": "searchDataSets",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "criteria": [
+                {
+                  "@id": 2,
+                  "fieldName": "perm id",
+                  "fieldType": "ATTRIBUTE",
+                  "fieldValue": {
+                    "@id": 3,
+                    "value": "20261223224416249-1188",
+                    "@type": "as.dto.common.search.StringEqualToValue"
+                  },
+                  "useWildcards": false,
+                  "@type": "as.dto.common.search.PermIdSearchCriteria"
+                }
+              ],
+              "negated": false,
+              "@type": "as.dto.experiment.search.ExperimentSearchCriteria",
+              "operator": "AND"
+            },
+            {
+              "@id": 4,
+              "@type": "as.dto.sample.search.NoSampleSearchCriteria"
+            }
+          ],
+          "relation": "PARENTS",
+          "negated": false,
+          "@type": "as.dto.dataset.search.DataSetSearchCriteria",
+          "operator": "AND"
+        },
+        {
+          "@id": 0,
+          "count": 0,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": null,
+          "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+          "parents": null,
+          "children": null,
+          "containers": null,
+          "components": null,
+          "physicalData": null,
+          "linkedData": null,
+          "tags": null,
+          "type": null,
+          "dataStore": null,
+          "history": null,
+          "propertiesHistory": null,
+          "experimentHistory": null,
+          "sampleHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containersHistory": null,
+          "componentsHistory": null,
+          "contentCopiesHistory": null,
+          "unknownHistory": null,
+          "modifier": null,
+          "registrator": null,
+          "experiment": null,
+          "sample": null,
+          "sampleProperties": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [],
+        "totalCount": 0
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getRights",
+    "body": {
+      "method": "getRights",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_SAMPLE_FOR_RIGHTS_CALCULATION__",
+            "@type": "as.dto.sample.id.SampleIdentifier"
+          }
+        ],
+        null
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "/SPIKE_A/SPIKE_PROJ_A/__DUMMY_SAMPLE_FOR_RIGHTS_CALCULATION__": {
+          "@type": "as.dto.rights.Rights",
+          "@id": 1,
+          "rights": [
+            "CREATE"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getDataSets",
+    "body": {
+      "method": "getDataSets",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.dataset.id.DataSetPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "dataStore": {
+            "@id": 1,
+            "@type": "as.dto.datastore.fetchoptions.DataStoreFetchOptions",
+            "sort": null
+          },
+          "physicalData": {
+            "@id": 2,
+            "@type": "as.dto.dataset.fetchoptions.PhysicalDataFetchOptions",
+            "storageFormat": null,
+            "locatorType": null,
+            "sort": null
+          },
+          "experiment": {
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "sample": {
+            "@id": 4,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "type": null,
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "properties": null,
+          "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+          "parents": null,
+          "children": null,
+          "containers": null,
+          "components": null,
+          "linkedData": null,
+          "tags": null,
+          "type": null,
+          "history": null,
+          "propertiesHistory": null,
+          "experimentHistory": null,
+          "sampleHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containersHistory": null,
+          "componentsHistory": null,
+          "contentCopiesHistory": null,
+          "unknownHistory": null,
+          "modifier": null,
+          "registrator": null,
+          "sampleProperties": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {}
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getDataSets",
+    "body": {
+      "method": "getDataSets",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.dataset.id.DataSetPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "dataStore": {
+            "@id": 1,
+            "@type": "as.dto.datastore.fetchoptions.DataStoreFetchOptions",
+            "sort": null
+          },
+          "physicalData": {
+            "@id": 2,
+            "@type": "as.dto.dataset.fetchoptions.PhysicalDataFetchOptions",
+            "storageFormat": null,
+            "locatorType": null,
+            "sort": null
+          },
+          "experiment": {
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "sample": {
+            "@id": 4,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "type": null,
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "properties": null,
+          "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions",
+          "parents": null,
+          "children": null,
+          "containers": null,
+          "components": null,
+          "linkedData": null,
+          "tags": null,
+          "type": null,
+          "history": null,
+          "propertiesHistory": null,
+          "experimentHistory": null,
+          "sampleHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containersHistory": null,
+          "componentsHistory": null,
+          "contentCopiesHistory": null,
+          "unknownHistory": null,
+          "modifier": null,
+          "registrator": null,
+          "sampleProperties": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {}
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "searchSamples",
+    "body": {
+      "method": "searchSamples",
+      "params": [
+        "<SESSION_TOKEN>",
+        {
+          "@id": 0,
+          "criteria": [
+            {
+              "@id": 1,
+              "criteria": [
+                {
+                  "@id": 2,
+                  "fieldName": "perm id",
+                  "fieldType": "ATTRIBUTE",
+                  "fieldValue": {
+                    "@id": 3,
+                    "value": "20261223224416249-1188",
+                    "@type": "as.dto.common.search.StringEqualToValue"
+                  },
+                  "useWildcards": false,
+                  "@type": "as.dto.common.search.PermIdSearchCriteria"
+                }
+              ],
+              "operator": "AND",
+              "negated": false,
+              "@type": "as.dto.experiment.search.ExperimentSearchCriteria"
+            }
+          ],
+          "relation": "SAMPLE",
+          "operator": "AND",
+          "negated": false,
+          "@type": "as.dto.sample.search.SampleSearchCriteria"
+        },
+        {
+          "@id": 0,
+          "count": 10,
+          "from": 0,
+          "cacheMode": "RELOAD_AND_CACHE",
+          "type": {
+            "@id": 1,
+            "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+            "sort": null,
+            "propertyAssignments": null,
+            "validationPlugin": null,
+            "semanticAnnotations": null,
+            "typeGroupAssignments": null
+          },
+          "space": {
+            "@id": 2,
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null
+          },
+          "registrator": {
+            "@id": 3,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "modifier": {
+            "@id": 4,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "allWebAppSettings": false,
+            "sort": null
+          },
+          "properties": {
+            "@id": 5,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          },
+          "parents": {
+            "@id": 6,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 7,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 8,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "children": {
+            "@id": 9,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "type": {
+              "@id": 10,
+              "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+              "sort": null,
+              "propertyAssignments": null,
+              "validationPlugin": null,
+              "semanticAnnotations": null,
+              "typeGroupAssignments": null
+            },
+            "properties": {
+              "@id": 11,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            },
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null
+          },
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "project": null,
+          "experiment": null,
+          "sampleProperties": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "@type": "as.dto.common.search.SearchResult",
+        "@id": 1,
+        "objects": [],
+        "totalCount": 0
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperiments",
+    "body": {
+      "method": "getExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.experiment.id.ExperimentPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": null,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "20261223224416249-1188": {
+          "@type": "as.dto.experiment.Experiment",
+          "@id": 1,
+          "properties": {},
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.experiment.id.ExperimentPermId",
+            "@id": 3,
+            "permId": "20261223224416249-1188"
+          },
+          "identifier": {
+            "@type": "as.dto.experiment.id.ExperimentIdentifier",
+            "@id": 4,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+          },
+          "code": "SPIKE_PROJ_A_EXP_2",
+          "frozen": false,
+          "frozenForDataSets": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798065856272,
+          "modificationDate": 1798065856272,
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    }
+  },
+  {
+    "url": "/openbis/openbis/rmi-application-server-v3.json",
+    "method": "getExperiments",
+    "body": {
+      "method": "getExperiments",
+      "params": [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "permId": "20261223224416249-1188",
+            "@type": "as.dto.experiment.id.ExperimentPermId"
+          }
+        ],
+        {
+          "@id": 0,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": null,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null
+        }
+      ],
+      "id": "1",
+      "jsonrpc": "2.0"
+    },
+    "status": 200,
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "result": {
+        "20261223224416249-1188": {
+          "@type": "as.dto.experiment.Experiment",
+          "@id": 1,
+          "properties": {},
+          "fetchOptions": {
+            "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": null,
+            "type": null,
+            "project": null,
+            "dataSets": null,
+            "samples": null,
+            "history": null,
+            "propertiesHistory": null,
+            "projectHistory": null,
+            "samplesHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "sampleProperties": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.experiment.id.ExperimentPermId",
+            "@id": 3,
+            "permId": "20261223224416249-1188"
+          },
+          "identifier": {
+            "@type": "as.dto.experiment.id.ExperimentIdentifier",
+            "@id": 4,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROJ_A_EXP_2"
+          },
+          "code": "SPIKE_PROJ_A_EXP_2",
+          "frozen": false,
+          "frozenForDataSets": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798065856272,
+          "modificationDate": 1798065856272,
+          "type": null,
+          "project": null,
+          "dataSets": null,
+          "samples": null,
+          "history": null,
+          "propertiesHistory": null,
+          "projectHistory": null,
+          "samplesHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "sampleProperties": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    }
+  }
+]
