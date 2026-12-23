@@ -1,0 +1,21 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 37,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "method": "getServerPublicInformation",
+    "params": []
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "result": {
+      "authentication-service": "file-authentication-service",
+      "authentication-service.switch-aai.label": null,
+      "authentication-service.switch-aai.link": null,
+      "openbis.support.email": "openbis-support@id.ethz.ch"
+    }
+  }
+}

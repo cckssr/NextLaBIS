@@ -13,6 +13,23 @@ import { fileURLToPath } from "node:url";
 export const SPIKE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const AS_PATH = "/openbis/openbis/rmi-application-server-v3.json";
 
+/**
+ * Server under test, from the process environment: OPENBIS_TARGET=7.1 (default) or 20.10.
+ * 7.1 reads OPENBIS_URL/USER/PASS from .env and writes to captures/; 20.10 reads
+ * OPENBIS_2010_URL/USER/PASS and writes to captures-2010/, so the 7.1 captures are never overwritten.
+ */
+export type Target = "7.1" | "20.10";
+export const TARGET: Target = (() => {
+  const v = process.env.OPENBIS_TARGET ?? "7.1";
+  if (v !== "7.1" && v !== "20.10") throw new Error(`OPENBIS_TARGET must be 7.1 or 20.10, got ${v}`);
+  return v;
+})();
+export const CAPTURES_DIR = TARGET === "20.10" ? "captures-2010" : "captures";
+/** DSS base URL through the tunnel (7.1: container port 8081 forwarded to 8081; 20.10: 18081). */
+export const DSS_URL = process.env.OPENBIS_DSS_URL ?? (TARGET === "20.10" ? "http://localhost:18081" : "http://localhost:8081");
+export const DSS_PATH = "/datastore_server/rmi-data-store-server-v3.json";
+const ENV_PREFIX = TARGET === "20.10" ? "OPENBIS_2010_" : "OPENBIS_";
+
 export interface Env {
   url: string;
   user: string;
@@ -26,7 +43,7 @@ export function loadEnv(): Env {
   const raw = readFileSync(join(SPIKE_ROOT, ".env"), "utf8");
   const vars = new Map<string, string>();
   for (const line of raw.split("\n")) {
-    const m = /^([A-Z_]+)=(.*)$/.exec(line.trim());
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
     if (m) vars.set(m[1], m[2].replace(/^["']|["']$/g, ""));
   }
   const get = (k: string): string => {
@@ -35,7 +52,7 @@ export function loadEnv(): Env {
     return v;
   };
   const secrets = [...vars.entries()].filter(([k, v]) => k.endsWith("_PASS") && v).map(([, v]) => v);
-  return { url: get("OPENBIS_URL"), user: get("OPENBIS_USER"), pass: get("OPENBIS_PASS"), secrets };
+  return { url: get(`${ENV_PREFIX}URL`), user: get(`${ENV_PREFIX}USER`), pass: get(`${ENV_PREFIX}PASS`), secrets };
 }
 
 export function readEnvVar(key: string): string | undefined {
@@ -143,7 +160,7 @@ export class RpcClient {
   }
 
   writeCapture(target: CaptureTarget, payload: unknown): void {
-    const file = join(SPIKE_ROOT, "captures", target.pkg, `${target.name}.json`);
+    const file = join(SPIKE_ROOT, CAPTURES_DIR, target.pkg, `${target.name}.json`);
     mkdirSync(dirname(file), { recursive: true });
     // Long strings (length tests) are shortened so captures stay reviewable.
     const shorten = (_key: string, v: unknown) => (typeof v === "string" && v.length > 5000 ? `${v.slice(0, 40)}…<${v.length} chars>` : v);

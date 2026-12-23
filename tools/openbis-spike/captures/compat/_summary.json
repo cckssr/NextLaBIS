@@ -1,0 +1,268 @@
+{
+  "target": "7.1",
+  "prelogin-getServerPublicInformation": {
+    "ok": true,
+    "value": {
+      "authentication-service": "file-authentication-service",
+      "authentication-service.switch-aai.label": null,
+      "authentication-service.switch-aai.link": null,
+      "openbis.support.email": "openbis-support@id.ethz.ch"
+    }
+  },
+  "prelogin-getMajorMinorVersion": {
+    "ok": true,
+    "value": {
+      "major": 7,
+      "minor": 1
+    }
+  },
+  "prelogin-eln-version.txt": {
+    "ok": true,
+    "value": "7.1.0"
+  },
+  "prelogin-afs-store-visible": {
+    "ok": true,
+    "value": 404
+  },
+  "serverInformation-version-keys": {
+    "ok": true,
+    "value": {
+      "openbis-version": "7.1.0",
+      "api-version": "7.1",
+      "project-samples-enabled": "true",
+      "enabled-technologies": "monitoring-support, dataset-file-search, xls-import, openbis-sync, admin, eln-lims, eln-lims-types-templates",
+      "personal-access-tokens-enabled": "true",
+      "authentication-service": "file-authentication-service",
+      "archiving-configured": "false"
+    }
+  },
+  "session-fields": {
+    "ok": true,
+    "value": [
+      "@id",
+      "@type",
+      "creatorPerson",
+      "fetchOptions",
+      "homeGroupCode",
+      "person",
+      "personalAccessTokenSession",
+      "personalAccessTokenSessionName",
+      "sessionToken",
+      "userName"
+    ]
+  },
+  "raw-property-values": {
+    "ok": true,
+    "value": {
+      "SPIKE_UNIQUE": "unique-1",
+      "SPIKE_VARCHAR": "plain text",
+      "SPIKE_ARRAY_TIMESTAMP": [
+        "2026-12-23 11:00:00 +0000",
+        "2026-12-24 07:00:00 +0000"
+      ],
+      "SPIKE_PATTERN": "SP-123",
+      "SPIKE_SAMPLE_MULTI": [
+        "20261223214009443-108",
+        "20261223214010545-109"
+      ],
+      "SPIKE_VARCHAR_MULTI": [
+        "first",
+        "second"
+      ],
+      "SPIKE_SAMPLE": "20261223214009443-108",
+      "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
+      "SPIKE_MANDATORY": "required value",
+      "SPIKE_REAL": "3.14",
+      "SPIKE_BOOLEAN": "true",
+      "SPIKE_MULTILINE_VARCHAR": "line 1\nline 2",
+      "SPIKE_CONTROLLEDVOCABULARY": "OFFICIAL_1",
+      "SPIKE_HYPERLINK": "https://openbis.ch",
+      "SPIKE_DATE": "2026-12-23",
+      "SPIKE_CONTROLLEDVOCABULARY_MULTI": [
+        "OFFICIAL_1",
+        "OFFICIAL_2"
+      ],
+      "SPIKE_JSON": "{\"a\": 1, \"b\": [true, null]}",
+      "SPIKE_XML": "<root><a>1</a></root>",
+      "SPIKE_INTEGER": "42",
+      "SPIKE_ARRAY_REAL": [
+        1.5,
+        2.5
+      ],
+      "SPIKE_TIMESTAMP": "2026-12-23 11:34:56 +0000",
+      "SPIKE_ARRAY_STRING": [
+        "a",
+        "b"
+      ],
+      "SPIKE_ARRAY_INTEGER": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "timestamp-roundtrip": {
+    "ok": true,
+    "value": {
+      "2026-12-23 12:34:56 +0100": "2026-12-23 11:34:56 +0000",
+      "2026-07-01 08:00:00 +0530": "2026-07-01 02:30:00 +0000",
+      "2026-12-23 12:34:56": "2026-12-23 12:34:56 +0000"
+    }
+  },
+  "date-roundtrip": {
+    "ok": true,
+    "value": "2026-12-23"
+  },
+  "write-null-empty-unset": {
+    "ok": true,
+    "value": {
+      "afterEmpty": "<absent>",
+      "afterNull": "<absent>",
+      "afterEmptyMap": "x"
+    }
+  },
+  "single-property-update-keeps-others": {
+    "ok": true,
+    "value": {
+      "integerKept": true,
+      "keys": 23,
+      "keysBefore": 23
+    }
+  },
+  "integer-as-number-and-string": {
+    "ok": true,
+    "value": {
+      "sentNumber7": "7",
+      "sentString8": "8"
+    }
+  },
+  "boolean-forms": {
+    "ok": true,
+    "value": "false"
+  },
+  "multivalue-propertytype": {
+    "ok": true,
+    "value": {
+      "multiValue": true
+    }
+  },
+  "multivalue-write-array": {
+    "ok": true,
+    "value": [
+      "first",
+      "second"
+    ]
+  },
+  "multivalue-write-comma-string": {
+    "ok": true,
+    "value": [
+      "first, second"
+    ]
+  },
+  "pattern-assignment-fields": {
+    "ok": true,
+    "value": {
+      "pattern": "SP-[0-9]+",
+      "patternType": "PATTERN",
+      "unique": true
+    }
+  },
+  "pattern-violation": {
+    "ok": false,
+    "error": "Insert/Update failed - Value: 'does-not-match' is not matching defined pattern!"
+  },
+  "unique-violation": {
+    "ok": false,
+    "error": "Insert/Update of object failed because property contains value that is not unique! (value:  unique-1)"
+  },
+  "internal-property-codes": {
+    "ok": true,
+    "value": {
+      "NAME": "NAME",
+      "DOCUMENT": "DOCUMENT"
+    }
+  },
+  "search-by-$NAME-and-NAME": {
+    "ok": true,
+    "value": {
+      "$NAME": 2,
+      "NAME": 2
+    }
+  },
+  "eln-getNextSequenceForType": {
+    "ok": true,
+    "value": 1
+  },
+  "move-start": {
+    "ok": true,
+    "value": "20261223214013619-111"
+  },
+  "move-collection-only": {
+    "ok": true,
+    "value": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_B"
+  },
+  "move-space-project-collection": {
+    "ok": true,
+    "value": "already moved: /SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_B"
+  },
+  "move-back": {
+    "ok": true,
+    "value": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B"
+  },
+  "sort-by-property": {
+    "ok": true,
+    "value": {
+      "totalCount": 4,
+      "codes": [
+        "SPIKE_FROZEN_PROPS",
+        "SPIKE_OBJ_ALL",
+        "SPIKE_PROPS_MATRIX",
+        "SPIKE_OBJ_B"
+      ]
+    }
+  },
+  "count-0": {
+    "ok": true,
+    "value": {
+      "totalCount": 0,
+      "objects": 0
+    }
+  },
+  "error-format": {
+    "ok": true,
+    "value": {
+      "getMissing": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {}
+      },
+      "updateMissing": {
+        "code": 0,
+        "message": "Object with SampleIdentifier = [/NO/SUCH/OBJECT] has not been found.",
+        "dataKeys": [
+          "@id",
+          "exceptionTypeName",
+          "message",
+          "stackTrace"
+        ]
+      }
+    }
+  },
+  "getRights": {
+    "ok": true,
+    "value": {
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": [
+        "UPDATE",
+        "DELETE"
+      ],
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": [
+        "UPDATE",
+        "DELETE"
+      ]
+    }
+  },
+  "restore": {
+    "ok": true,
+    "value": null
+  }
+}

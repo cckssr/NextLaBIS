@@ -1,0 +1,32 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 89,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "11",
+    "method": "createDataSetTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.dataset.create.DataSetTypeCreation",
+          "code": "SPIKE_B6_DATA"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "11",
+    "result": [
+      {
+        "@type": "as.dto.entitytype.id.EntityTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_B6_DATA",
+        "entityKind": "DATA_SET"
+      }
+    ]
+  }
+}

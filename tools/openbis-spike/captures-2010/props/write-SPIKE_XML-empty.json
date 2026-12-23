@@ -1,0 +1,32 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 102,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "166",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+          },
+          "properties": {
+            "SPIKE_XML": ""
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "166",
+    "result": null
+  }
+}

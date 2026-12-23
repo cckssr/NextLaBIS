@@ -1,0 +1,1328 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 53,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "33",
+    "method": "getSampleTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "permId": "SPIKE_ALL_TYPES",
+          "entityKind": "SAMPLE"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+        "propertyAssignments": {
+          "@id": 2,
+          "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+          "propertyType": {
+            "@id": 3,
+            "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+            "vocabulary": {
+              "@id": 4,
+              "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+              "terms": {
+                "@id": 5,
+                "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions"
+              }
+            }
+          },
+          "plugin": {
+            "@id": 6,
+            "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+          },
+          "registrator": {
+            "@id": 7,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+          }
+        },
+        "validationPlugin": {
+          "@id": 8,
+          "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "33",
+    "result": {
+      "SPIKE_ALL_TYPES (SAMPLE)": {
+        "@type": "as.dto.sample.SampleType",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "propertyAssignments": {
+            "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "vocabulary": {
+                "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+                "@id": 5,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "terms": {
+                  "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                  "@id": 6,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "vocabulary": null,
+                  "registrator": null,
+                  "sort": null,
+                  "sortBy": null
+                },
+                "sort": null,
+                "sortBy": null
+              },
+              "materialType": null,
+              "sampleType": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "semanticAnnotations": null,
+            "registrator": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 7,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "plugin": {
+              "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+              "@id": 8,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "registrator": null,
+              "sort": null,
+              "script": null,
+              "sortBy": null
+            },
+            "sortBy": null
+          },
+          "semanticAnnotations": null,
+          "validationPlugin": {
+            "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+            "@id": 9,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "sort": null,
+            "script": null,
+            "sortBy": null
+          },
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "@id": 10,
+          "permId": "SPIKE_ALL_TYPES",
+          "entityKind": "SAMPLE"
+        },
+        "code": "SPIKE_ALL_TYPES",
+        "description": "API spike: one property per data type",
+        "listable": true,
+        "subcodeUnique": false,
+        "autoGeneratedCode": false,
+        "showContainer": true,
+        "showParents": true,
+        "showParentMetadata": false,
+        "generatedCodePrefix": "SPIKE",
+        "modificationDate": 1798069186664,
+        "propertyAssignments": [
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 11,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 12,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 13,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 14,
+                "permId": "SPIKE_INTEGER"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 1,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 15,
+              "fetchOptions": 4,
+              "code": "SPIKE_INTEGER",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 16,
+                "permId": "SPIKE_INTEGER"
+              },
+              "label": "integer",
+              "description": "API spike: INTEGER",
+              "managedInternally": false,
+              "dataType": "INTEGER",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184193,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": {
+              "@type": "as.dto.person.Person",
+              "@id": 17,
+              "fetchOptions": {
+                "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+                "@id": 18,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "space": null,
+                "registrator": null,
+                "roleAssignments": null,
+                "webAppSettings": null,
+                "allWebAppSettings": false,
+                "sort": null
+              },
+              "permId": {
+                "@type": "as.dto.person.id.PersonPermId",
+                "@id": 19,
+                "permId": "admin"
+              },
+              "userId": "admin",
+              "firstName": "",
+              "lastName": "",
+              "email": "",
+              "registrationDate": 1798069060218,
+              "active": true,
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null
+            },
+            "registrationDate": 1798069186683,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 20,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 21,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 22,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 23,
+                "permId": "SPIKE_REAL"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 2,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 24,
+              "fetchOptions": 4,
+              "code": "SPIKE_REAL",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 25,
+                "permId": "SPIKE_REAL"
+              },
+              "label": "real",
+              "description": "API spike: REAL",
+              "managedInternally": false,
+              "dataType": "REAL",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184314,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186700,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 26,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 27,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 28,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 29,
+                "permId": "SPIKE_BOOLEAN"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 3,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 30,
+              "fetchOptions": 4,
+              "code": "SPIKE_BOOLEAN",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 31,
+                "permId": "SPIKE_BOOLEAN"
+              },
+              "label": "boolean",
+              "description": "API spike: BOOLEAN",
+              "managedInternally": false,
+              "dataType": "BOOLEAN",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184460,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186716,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 32,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 33,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 34,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 35,
+                "permId": "SPIKE_VARCHAR"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 4,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 36,
+              "fetchOptions": 4,
+              "code": "SPIKE_VARCHAR",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 37,
+                "permId": "SPIKE_VARCHAR"
+              },
+              "label": "varchar",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184585,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186734,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 38,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 39,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 40,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 41,
+                "permId": "SPIKE_MULTILINE_VARCHAR"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 5,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 42,
+              "fetchOptions": 4,
+              "code": "SPIKE_MULTILINE_VARCHAR",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 43,
+                "permId": "SPIKE_MULTILINE_VARCHAR"
+              },
+              "label": "multiline varchar",
+              "description": "API spike: MULTILINE_VARCHAR",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184715,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186751,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 44,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 45,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 46,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 47,
+                "permId": "SPIKE_HYPERLINK"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 6,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 48,
+              "fetchOptions": 4,
+              "code": "SPIKE_HYPERLINK",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 49,
+                "permId": "SPIKE_HYPERLINK"
+              },
+              "label": "hyperlink",
+              "description": "API spike: HYPERLINK",
+              "managedInternally": false,
+              "dataType": "HYPERLINK",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184822,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186768,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 50,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 51,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 52,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 53,
+                "permId": "SPIKE_DATE"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 7,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 54,
+              "fetchOptions": 4,
+              "code": "SPIKE_DATE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 55,
+                "permId": "SPIKE_DATE"
+              },
+              "label": "date",
+              "description": "API spike: DATE",
+              "managedInternally": false,
+              "dataType": "DATE",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069184926,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186783,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 56,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 57,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 58,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 59,
+                "permId": "SPIKE_TIMESTAMP"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 8,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 60,
+              "fetchOptions": 4,
+              "code": "SPIKE_TIMESTAMP",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 61,
+                "permId": "SPIKE_TIMESTAMP"
+              },
+              "label": "timestamp",
+              "description": "API spike: TIMESTAMP",
+              "managedInternally": false,
+              "dataType": "TIMESTAMP",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069185042,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186795,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 62,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 63,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 64,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 65,
+                "permId": "SPIKE_CONTROLLEDVOCABULARY"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 9,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 66,
+              "fetchOptions": 4,
+              "code": "SPIKE_CONTROLLEDVOCABULARY",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 67,
+                "permId": "SPIKE_CONTROLLEDVOCABULARY"
+              },
+              "label": "controlledvocabulary",
+              "description": "API spike: CONTROLLEDVOCABULARY",
+              "managedInternally": false,
+              "dataType": "CONTROLLEDVOCABULARY",
+              "vocabulary": {
+                "@type": "as.dto.vocabulary.Vocabulary",
+                "@id": 68,
+                "fetchOptions": {
+                  "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+                  "@id": 69,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "registrator": null,
+                  "terms": 6,
+                  "sort": null,
+                  "sortBy": null
+                },
+                "code": "SPIKE_VOCAB",
+                "description": "API spike vocabulary",
+                "registrationDate": 1798069183496,
+                "registrator": null,
+                "modificationDate": 1798069183497,
+                "managedInternally": false,
+                "chosenFromList": true,
+                "urlTemplate": null,
+                "terms": [
+                  {
+                    "@type": "as.dto.vocabulary.VocabularyTerm",
+                    "@id": 70,
+                    "fetchOptions": {
+                      "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                      "@id": 71,
+                      "count": null,
+                      "from": null,
+                      "cacheMode": "NO_CACHE",
+                      "vocabulary": null,
+                      "registrator": null,
+                      "sort": null,
+                      "sortBy": null
+                    },
+                    "permId": {
+                      "@type": "as.dto.vocabulary.id.VocabularyTermPermId",
+                      "@id": 72,
+                      "code": "OFFICIAL_1",
+                      "vocabularyCode": "SPIKE_VOCAB"
+                    },
+                    "code": "OFFICIAL_1",
+                    "label": "Official 1",
+                    "description": null,
+                    "ordinal": 1,
+                    "official": true,
+                    "vocabulary": null,
+                    "registrationDate": 1798069183505,
+                    "registrator": null,
+                    "modificationDate": 1798069183505
+                  },
+                  {
+                    "@type": "as.dto.vocabulary.VocabularyTerm",
+                    "@id": 73,
+                    "fetchOptions": {
+                      "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                      "@id": 74,
+                      "count": null,
+                      "from": null,
+                      "cacheMode": "NO_CACHE",
+                      "vocabulary": null,
+                      "registrator": null,
+                      "sort": null,
+                      "sortBy": null
+                    },
+                    "permId": {
+                      "@type": "as.dto.vocabulary.id.VocabularyTermPermId",
+                      "@id": 75,
+                      "code": "OFFICIAL_2",
+                      "vocabularyCode": "SPIKE_VOCAB"
+                    },
+                    "code": "OFFICIAL_2",
+                    "label": "Official 2",
+                    "description": null,
+                    "ordinal": 1,
+                    "official": true,
+                    "vocabulary": null,
+                    "registrationDate": 1798069183507,
+                    "registrator": null,
+                    "modificationDate": 1798069183507
+                  },
+                  {
+                    "@type": "as.dto.vocabulary.VocabularyTerm",
+                    "@id": 76,
+                    "fetchOptions": {
+                      "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                      "@id": 77,
+                      "count": null,
+                      "from": null,
+                      "cacheMode": "NO_CACHE",
+                      "vocabulary": null,
+                      "registrator": null,
+                      "sort": null,
+                      "sortBy": null
+                    },
+                    "permId": {
+                      "@type": "as.dto.vocabulary.id.VocabularyTermPermId",
+                      "@id": 78,
+                      "code": "UNOFFICIAL_1",
+                      "vocabularyCode": "SPIKE_VOCAB"
+                    },
+                    "code": "UNOFFICIAL_1",
+                    "label": "Unofficial 1",
+                    "description": null,
+                    "ordinal": 2,
+                    "official": false,
+                    "vocabulary": null,
+                    "registrationDate": 1798069183629,
+                    "registrator": null,
+                    "modificationDate": 1798069183629
+                  }
+                ]
+              },
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069185151,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186811,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 79,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 80,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 81,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 82,
+                "permId": "SPIKE_SAMPLE"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 10,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 83,
+              "fetchOptions": 4,
+              "code": "SPIKE_SAMPLE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 84,
+                "permId": "SPIKE_SAMPLE"
+              },
+              "label": "sample",
+              "description": "API spike: SAMPLE",
+              "managedInternally": false,
+              "dataType": "SAMPLE",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069185259,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186828,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 85,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 86,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 87,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 88,
+                "permId": "SPIKE_XML"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 11,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 89,
+              "fetchOptions": 4,
+              "code": "SPIKE_XML",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 90,
+                "permId": "SPIKE_XML"
+              },
+              "label": "xml",
+              "description": "API spike: XML",
+              "managedInternally": false,
+              "dataType": "XML",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069185362,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186835,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 91,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 92,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 93,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 94,
+                "permId": "SPIKE_VARCHAR_MULTI"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 12,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 95,
+              "fetchOptions": 4,
+              "code": "SPIKE_VARCHAR_MULTI",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 96,
+                "permId": "SPIKE_VARCHAR_MULTI"
+              },
+              "label": "varchar multi",
+              "description": "API spike: VARCHAR (multi-value)",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069185911,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186842,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 97,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 98,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 99,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 100,
+                "permId": "SPIKE_CONTROLLEDVOCABULARY_MULTI"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 13,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 101,
+              "fetchOptions": 4,
+              "code": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 102,
+                "permId": "SPIKE_CONTROLLEDVOCABULARY_MULTI"
+              },
+              "label": "controlledvocabulary multi",
+              "description": "API spike: CONTROLLEDVOCABULARY (multi-value)",
+              "managedInternally": false,
+              "dataType": "CONTROLLEDVOCABULARY",
+              "vocabulary": 68,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186012,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186849,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 103,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 104,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 105,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 106,
+                "permId": "SPIKE_SAMPLE_MULTI"
+              }
+            },
+            "section": "Data types",
+            "ordinal": 14,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 107,
+              "fetchOptions": 4,
+              "code": "SPIKE_SAMPLE_MULTI",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 108,
+                "permId": "SPIKE_SAMPLE_MULTI"
+              },
+              "label": "sample multi",
+              "description": "API spike: SAMPLE (multi-value)",
+              "managedInternally": false,
+              "dataType": "SAMPLE",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186109,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186856,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 109,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 110,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 111,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 112,
+                "permId": "SPIKE_PATTERN"
+              }
+            },
+            "section": "Constraints",
+            "ordinal": 15,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 113,
+              "fetchOptions": 4,
+              "code": "SPIKE_PATTERN",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 114,
+                "permId": "SPIKE_PATTERN"
+              },
+              "label": "pattern",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186214,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186863,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 115,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 116,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 117,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 118,
+                "permId": "SPIKE_UNIQUE"
+              }
+            },
+            "section": "Constraints",
+            "ordinal": 16,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 119,
+              "fetchOptions": 4,
+              "code": "SPIKE_UNIQUE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 120,
+                "permId": "SPIKE_UNIQUE"
+              },
+              "label": "unique",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186316,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186870,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 121,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 122,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 123,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 124,
+                "permId": "SPIKE_MANDATORY"
+              }
+            },
+            "section": "Constraints",
+            "ordinal": 17,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 125,
+              "fetchOptions": 4,
+              "code": "SPIKE_MANDATORY",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 126,
+                "permId": "SPIKE_MANDATORY"
+              },
+              "label": "mandatory",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186427,
+              "metaData": {}
+            },
+            "mandatory": true,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186879,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 127,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 128,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 129,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 130,
+                "permId": "SPIKE_DYNAMIC"
+              }
+            },
+            "section": "Constraints",
+            "ordinal": 18,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 131,
+              "fetchOptions": 4,
+              "code": "SPIKE_DYNAMIC",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 132,
+                "permId": "SPIKE_DYNAMIC"
+              },
+              "label": "dynamic",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798069186525,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": false,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798069186891,
+            "plugin": {
+              "@type": "as.dto.plugin.Plugin",
+              "@id": 133,
+              "fetchOptions": 8,
+              "name": "SPIKE_DYNAMIC_PLUGIN",
+              "permId": {
+                "@type": "as.dto.plugin.id.PluginPermId",
+                "@id": 134,
+                "permId": "SPIKE_DYNAMIC_PLUGIN"
+              },
+              "description": "API spike: dynamic property returning a fixed string",
+              "registrator": null,
+              "registrationDate": 1798069184095,
+              "pluginKind": "JYTHON",
+              "entityKinds": [
+                "SAMPLE"
+              ],
+              "pluginType": "DYNAMIC_PROPERTY",
+              "script": null,
+              "available": true
+            }
+          }
+        ],
+        "semanticAnnotations": null,
+        "validationPlugin": null
+      }
+    }
+  }
+}

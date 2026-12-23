@@ -1,0 +1,66 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 71,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "45",
+    "method": "searchGlobally",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.global.search.GlobalSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.global.search.GlobalSearchTextCriteria",
+            "fieldName": "anything",
+            "fieldType": "ANY_FIELD",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringContainsValue",
+              "value": "20261223214011437-110"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.global.fetchoptions.GlobalSearchObjectFetchOptions",
+        "match": {
+          "@id": 4,
+          "@type": "as.dto.global.fetchoptions.MatchFetchOptions"
+        },
+        "sample": {
+          "@id": 5,
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "type": {
+            "@id": 6,
+            "@type": "as.dto.sample.fetchoptions.SampleTypeFetchOptions"
+          }
+        },
+        "experiment": {
+          "@id": 7,
+          "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions"
+        },
+        "dataSet": {
+          "@id": 8,
+          "@type": "as.dto.dataset.fetchoptions.DataSetFetchOptions"
+        },
+        "count": 20
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "45",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [],
+      "totalCount": 0
+    }
+  }
+}

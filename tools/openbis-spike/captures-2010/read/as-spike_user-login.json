@@ -1,0 +1,19 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 52,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "method": "login",
+    "params": [
+      "spike_user",
+      "<PASSWORD>"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "result": "<SESSION_TOKEN>"
+  }
+}

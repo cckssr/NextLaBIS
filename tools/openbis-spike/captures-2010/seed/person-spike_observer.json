@@ -1,0 +1,31 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 51,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "method": "createPersons",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.person.create.PersonCreation",
+          "userId": "spike_observer"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "result": [
+      {
+        "@type": "as.dto.person.id.PersonPermId",
+        "@id": 1,
+        "permId": "spike_observer"
+      }
+    ]
+  }
+}

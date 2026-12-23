@@ -25,7 +25,11 @@
     "bulk-cost": "tsx src/bulkCost.ts",
     "eln-create": "tsx src/elnCreate.ts",
     "eln-settings": "tsx src/elnSettings.ts",
-    "afs-files": "tsx src/afsFiles.ts"
+    "afs-files": "tsx src/afsFiles.ts",
+    "dataset-ownership": "tsx src/datasetOwnership.ts",
+    "inventory-diff": "tsx src/inventoryDiff.ts",
+    "compat": "tsx src/compat2010.ts",
+    "compare-captures": "tsx src/compareCaptures.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",

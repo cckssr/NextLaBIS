@@ -1,0 +1,46 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 38,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "40",
+    "method": "searchSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.sample.search.SampleSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.CodeSearchCriteria",
+            "fieldName": "code",
+            "fieldType": "ATTRIBUTE",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringStartsWithValue",
+              "value": "SPIKE_"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "count": 0
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "40",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [],
+      "totalCount": 17
+    }
+  }
+}

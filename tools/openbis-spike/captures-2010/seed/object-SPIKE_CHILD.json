@@ -1,0 +1,66 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 967,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "83",
+    "method": "createSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.create.SampleCreation",
+          "typeId": {
+            "@id": 1,
+            "@type": "as.dto.entitytype.id.EntityTypePermId",
+            "permId": "SPIKE_SIMPLE",
+            "entityKind": "SAMPLE"
+          },
+          "code": "SPIKE_CHILD",
+          "spaceId": {
+            "@id": 2,
+            "@type": "as.dto.space.id.SpacePermId",
+            "permId": "SPIKE_A"
+          },
+          "projectId": {
+            "@id": 3,
+            "@type": "as.dto.project.id.ProjectIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+          },
+          "experimentId": {
+            "@id": 4,
+            "@type": "as.dto.experiment.id.ExperimentIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A"
+          },
+          "parentIds": [
+            {
+              "@id": 5,
+              "@type": "as.dto.sample.id.SampleIdentifier",
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1"
+            },
+            {
+              "@id": 6,
+              "@type": "as.dto.sample.id.SampleIdentifier",
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_2"
+            }
+          ],
+          "containerId": null,
+          "properties": {}
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "83",
+    "result": [
+      {
+        "@type": "as.dto.sample.id.SamplePermId",
+        "@id": 1,
+        "permId": "20261223233949436-36"
+      }
+    ]
+  }
+}

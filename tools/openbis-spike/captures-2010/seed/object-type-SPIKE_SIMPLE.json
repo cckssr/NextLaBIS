@@ -1,0 +1,37 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 99,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "71",
+    "method": "createSampleTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.create.SampleTypeCreation",
+          "code": "SPIKE_SIMPLE",
+          "description": "API spike: no properties",
+          "generatedCodePrefix": "SPS",
+          "showParents": true,
+          "showContainer": true,
+          "propertyAssignments": []
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "71",
+    "result": [
+      {
+        "@type": "as.dto.entitytype.id.EntityTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_SIMPLE",
+        "entityKind": "SAMPLE"
+      }
+    ]
+  }
+}

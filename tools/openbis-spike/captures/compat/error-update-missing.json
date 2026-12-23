@@ -1,0 +1,39 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 93,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "53",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/NO/SUCH/OBJECT"
+          },
+          "properties": {}
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "53",
+    "error": {
+      "code": 0,
+      "message": "Object with SampleIdentifier = [/NO/SUCH/OBJECT] has not been found.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Object with SampleIdentifier = [/NO/SUCH/OBJECT] has not been found. (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<14083 chars>"
+      }
+    }
+  }
+}

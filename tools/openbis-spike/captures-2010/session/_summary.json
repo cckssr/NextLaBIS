@@ -1,0 +1,406 @@
+[
+  {
+    "step": "getSessionInformation-admin",
+    "ok": true,
+    "result": {
+      "fields": [
+        "@type",
+        "@id",
+        "fetchOptions",
+        "sessionToken",
+        "userName",
+        "homeGroupCode",
+        "personalAccessTokenSession",
+        "personalAccessTokenSessionName",
+        "person",
+        "creatorPerson"
+      ],
+      "userName": "admin",
+      "homeGroupCode": null,
+      "personalAccessTokenSession": false
+    }
+  },
+  {
+    "step": "isSessionActive-admin",
+    "ok": true,
+    "result": true
+  },
+  {
+    "step": "getServerPublicInformation",
+    "ok": true,
+    "result": {
+      "authentication-service": "file-authentication-service",
+      "authentication-service.switch-aai.label": null,
+      "authentication-service.switch-aai.link": null,
+      "openbis.support.email": "openbis-support@id.ethz.ch"
+    }
+  },
+  {
+    "step": "getServerInformation-keys",
+    "ok": true,
+    "result": [
+      "api-version",
+      "archiving-configured",
+      "as-service-properties",
+      "authentication-service",
+      "authentication-service.switch-aai.label",
+      "authentication-service.switch-aai.link",
+      "create-continuous-sample-codes",
+      "enabled-technologies",
+      "openbis-version",
+      "openbis.support.email",
+      "personal-access-tokens-enabled",
+      "personal-access-tokens-max-validity-period",
+      "personal-access-tokens-validity-warning-period",
+      "project-samples-enabled"
+    ]
+  },
+  {
+    "step": "isSessionActive-after-logout",
+    "ok": true,
+    "result": false
+  },
+  {
+    "step": "getSamples-after-logout",
+    "ok": false,
+    "error": "Session token '<SESSION_TOKEN>' is invalid: user is not logged in."
+  },
+  {
+    "step": "logout-twice",
+    "ok": true
+  },
+  {
+    "step": "getSamples-invalid-token",
+    "ok": false,
+    "error": "Session token '<SESSION_TOKEN>' is invalid: user is not logged in."
+  },
+  {
+    "step": "isSessionActive-invalid-token",
+    "ok": true,
+    "result": false
+  },
+  {
+    "step": "getSamples-garbage-token",
+    "ok": false,
+    "error": "Session token 'garbage' is invalid: user is not logged in."
+  },
+  {
+    "step": "login-wrong-password",
+    "ok": true,
+    "result": {
+      "result": null
+    }
+  },
+  {
+    "step": "login-unknown-user",
+    "ok": true,
+    "result": {
+      "result": null
+    }
+  },
+  {
+    "step": "pat-create-admin",
+    "ok": true,
+    "result": {
+      "count": 1
+    }
+  },
+  {
+    "step": "pat-create-too-long",
+    "ok": true,
+    "result": {
+      "count": 1
+    }
+  },
+  {
+    "step": "pat-create-admin-for-spike_user",
+    "ok": true,
+    "result": {
+      "count": 1
+    }
+  },
+  {
+    "step": "pat-create-spike_user-own",
+    "ok": true,
+    "result": {
+      "count": 1
+    }
+  },
+  {
+    "step": "pat-create-spike_user-for-admin",
+    "ok": false,
+    "error": "User 'spike_user' is not allowed to create a personal access token for user 'admin' (Context: [])"
+  },
+  {
+    "step": "pat-list",
+    "ok": true,
+    "result": [
+      {
+        "owner": "admin",
+        "sessionName": "spike-pat",
+        "validHours": 1,
+        "hashPrefix": "<PAT>"
+      },
+      {
+        "sessionName": "spike-pat-long",
+        "validHours": 720,
+        "hashPrefix": "<PAT>"
+      },
+      {
+        "owner": "spike_user",
+        "sessionName": "spike-pat-for-user",
+        "validHours": 1,
+        "hashPrefix": "<PAT>"
+      },
+      {
+        "sessionName": "spike-pat-user-own",
+        "validHours": 1,
+        "hashPrefix": "<PAT>"
+      }
+    ]
+  },
+  {
+    "step": "pat-search-as-spike_user",
+    "ok": true,
+    "result": {
+      "visible": 2
+    }
+  },
+  {
+    "step": "pat-getSessionInformation",
+    "ok": true,
+    "result": {
+      "userName": "admin",
+      "personalAccessTokenSession": true,
+      "personalAccessTokenSessionName": "spike-pat",
+      "sessionTokenIsPat": false
+    }
+  },
+  {
+    "step": "pat-getSamples",
+    "ok": true,
+    "result": {
+      "found": 1
+    }
+  },
+  {
+    "step": "pat-searchSamples",
+    "ok": true,
+    "result": {
+      "totalCount": 22
+    }
+  },
+  {
+    "step": "pat-updateSamples",
+    "ok": true
+  },
+  {
+    "step": "pat-update-modifier",
+    "ok": true,
+    "result": {
+      "modifier": "admin",
+      "value": "written with PAT"
+    }
+  },
+  {
+    "step": "pat-logout",
+    "ok": true
+  },
+  {
+    "step": "pat-after-logout-getSamples",
+    "ok": true,
+    "result": {
+      "found": 1
+    }
+  },
+  {
+    "step": "pat-isSessionActive",
+    "ok": true,
+    "result": true
+  },
+  {
+    "step": "rights-admin-searchSpaces",
+    "ok": true,
+    "result": "SPIKE_B6,SPIKE_A,SPIKE_B"
+  },
+  {
+    "step": "rights-admin-searchSamples-total",
+    "ok": true,
+    "result": 22
+  },
+  {
+    "step": "rights-admin-get-object-SPIKE_A",
+    "ok": true,
+    "result": "found"
+  },
+  {
+    "step": "rights-admin-get-object-SPIKE_B",
+    "ok": true,
+    "result": "found"
+  },
+  {
+    "step": "rights-admin-update-object-SPIKE_A",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-update-object-SPIKE_B",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-create-object-SPIKE_A",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-delete-own-object-SPIKE_A",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-create-object-SPIKE_B",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-delete-own-object-SPIKE_B",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-admin-getRights",
+    "ok": true,
+    "result": {
+      "/SPIKE_B/SPIKE_PROJ_B": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "UPDATE+DELETE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "UPDATE+DELETE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "UPDATE+DELETE",
+      "/SPIKE_A/SPIKE_PROJ_A": "UPDATE+DELETE"
+    }
+  },
+  {
+    "step": "rights-spike_user-searchSpaces",
+    "ok": true,
+    "result": "SPIKE_A"
+  },
+  {
+    "step": "rights-spike_user-searchSamples-total",
+    "ok": true,
+    "result": 13
+  },
+  {
+    "step": "rights-spike_user-get-object-SPIKE_A",
+    "ok": true,
+    "result": "found"
+  },
+  {
+    "step": "rights-spike_user-get-object-SPIKE_B",
+    "ok": true,
+    "result": "absent"
+  },
+  {
+    "step": "rights-spike_user-update-object-SPIKE_A",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-spike_user-update-object-SPIKE_B",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B]. (Context: [checking access (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 10, \"permId\" : \"20261223233948849-35\", \"identifier\" : \"/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B\" }, \"update\" : { \"@type\" : \"as.dto.sample.update.SampleUpdate\", \"@id\" : 1, \"sampleId\" : { \"@type\" : \"as.dto.sample.id.SampleIdentifier\", \"@id\" : 2, \""
+  },
+  {
+    "step": "rights-spike_user-create-object-SPIKE_A",
+    "ok": true,
+    "result": "ok"
+  },
+  {
+    "step": "rights-spike_user-delete-own-object-SPIKE_A",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_RIGHTS_SPIKE_USER]. (Context: [])"
+  },
+  {
+    "step": "rights-spike_user-create-object-SPIKE_B",
+    "ok": false,
+    "error": "Access denied to object with ExperimentIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B]. (Context: [setting relation sample-experiment (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"permId\" : \"20261223234225379-61\", \"identifier\" : \"/SPIKE_B/SPIKE_RIGHTS_SPIKE_USER\" }, \"creation\" : { \"@type\" : \"as.dto.sample.create.SampleCreation\", \"@id\" : 1, \"typeId\" : { \"@type\" : \"as.dto.entitytype.id.EntityTypePer"
+  },
+  {
+    "step": "rights-spike_user-getRights",
+    "ok": true,
+    "result": {
+      "/SPIKE_B/SPIKE_PROJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "UPDATE",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "UPDATE",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A": "-"
+    }
+  },
+  {
+    "step": "rights-spike_observer-searchSpaces",
+    "ok": true,
+    "result": "SPIKE_A"
+  },
+  {
+    "step": "rights-spike_observer-searchSamples-total",
+    "ok": true,
+    "result": 13
+  },
+  {
+    "step": "rights-spike_observer-get-object-SPIKE_A",
+    "ok": true,
+    "result": "found"
+  },
+  {
+    "step": "rights-spike_observer-get-object-SPIKE_B",
+    "ok": true,
+    "result": "absent"
+  },
+  {
+    "step": "rights-spike_observer-update-object-SPIKE_A",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL]. (Context: [checking access (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 20, \"permId\" : \"20261223234045897-45\", \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL\" }, \"update\" : { \"@type\" : \"as.dto.sample.update.SampleUpdate\", \"@id\" : 1, \"sampleId\" : { \"@type\" : \"as.dto.sample.id.SampleIdentifier\", \"@id\" : "
+  },
+  {
+    "step": "rights-spike_observer-update-object-SPIKE_B",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B]. (Context: [checking access (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 10, \"permId\" : \"20261223233948849-35\", \"identifier\" : \"/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B\" }, \"update\" : { \"@type\" : \"as.dto.sample.update.SampleUpdate\", \"@id\" : 1, \"sampleId\" : { \"@type\" : \"as.dto.sample.id.SampleIdentifier\", \"@id\" : 2, \""
+  },
+  {
+    "step": "rights-spike_observer-create-object-SPIKE_A",
+    "ok": false,
+    "error": "Authorization failure: ERROR: \"None of method roles '[SPACE_ETL_SERVER, INSTANCE_ETL_SERVER, INSTANCE_ADMIN, PROJECT_USER, PROJECT_POWER_USER, PROJECT_ADMIN, SPACE_ADMIN, SPACE_POWER_USER, SPACE_USER]' could be found in roles of user 'spike_observer'.\". (Context: [setting relation sample-experiment (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"permId\" : \"20261223234225857-62\", \"identifier\" : \"/SPIKE"
+  },
+  {
+    "step": "rights-spike_observer-create-object-SPIKE_B",
+    "ok": false,
+    "error": "Access denied to object with ExperimentIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B]. (Context: [setting relation sample-experiment (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"permId\" : \"20261223234225905-63\", \"identifier\" : \"/SPIKE_B/SPIKE_RIGHTS_SPIKE_OBSERVER\" }, \"creation\" : { \"@type\" : \"as.dto.sample.create.SampleCreation\", \"@id\" : 1, \"typeId\" : { \"@type\" : \"as.dto.entitytype.id.EntityTyp"
+  },
+  {
+    "step": "rights-spike_observer-getRights",
+    "ok": true,
+    "result": {
+      "/SPIKE_B/SPIKE_PROJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": "-",
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B": "-",
+      "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B": "-",
+      "/SPIKE_A/SPIKE_PROJ_A": "-"
+    }
+  },
+  {
+    "step": "pat-delete",
+    "ok": true
+  },
+  {
+    "step": "pat-left-after-delete",
+    "ok": true,
+    "result": 0
+  },
+  {
+    "step": "pat-after-delete-getSamples",
+    "ok": false,
+    "error": "Session token '<PAT>' is invalid: user is not logged in."
+  }
+]

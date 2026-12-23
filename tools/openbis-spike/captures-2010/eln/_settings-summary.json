@@ -1,0 +1,122 @@
+{
+  "settingsTypes": [
+    "GENERAL_ELN_SETTINGS"
+  ],
+  "settings /ELN_SETTINGS/GENERAL_ELN_SETTINGS": {},
+  "settingsObjects": [
+    {
+      "identifier": "/ELN_SETTINGS/GENERAL_ELN_SETTINGS",
+      "propertyCodes": [],
+      "elnSettingsKeys": []
+    }
+  ],
+  "personWebAppSettings": {},
+  "propertyTypes": {
+    "total": 88,
+    "withMetaData": 3
+  },
+  "propertyTypeMetaData": [
+    "$DOCUMENT [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "NOTES [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}",
+    "PRODUCT.DESCRIPTION [MULTILINE_VARCHAR]: {\"custom_widget\":\"Word Processor\"}"
+  ],
+  "assignmentMetaData": {
+    "total": 123,
+    "withMetaData": 0,
+    "examples": []
+  },
+  "customWidgets": {
+    "custom_widget=Word Processor": [
+      "$DOCUMENT",
+      "NOTES",
+      "PRODUCT.DESCRIPTION"
+    ]
+  },
+  "fileService": {
+    "GET /openbis/openbis/file-service/eln-lims": {
+      "status": 404
+    },
+    "GET /openbis/file-service/eln-lims": {
+      "status": 404
+    },
+    "POST upload 1x1 png": {
+      "status": 200,
+      "body": "{ \"url\": \"/openbis/openbis/file-service/eln-lims/1b/20/e7/1b20e7f6-ff67-4ecb-8206-b74265ffa37f/0b711f95-9492-4013-850a-25a72c24c915.png\" }"
+    },
+    "GET uploaded file": {
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 70,
+      "urlPattern": "/openbis/openbis/file-service/eln-lims/1b/20/e7/<id>-ff67-4ecb-8206-<id>/<id>-9492-4013-850a-<id>.png"
+    },
+    "GET uploaded file without session": {
+      "status": 500
+    }
+  },
+  "masterData": {
+    "objectTypes": {
+      "count": 12,
+      "codes": [
+        "UNKNOWN",
+        "SEARCH_QUERY",
+        "GENERAL_ELN_SETTINGS",
+        "STORAGE",
+        "STORAGE_POSITION",
+        "SUPPLIER",
+        "PRODUCT",
+        "REQUEST",
+        "ORDER",
+        "PUBLICATION",
+        "ENTRY",
+        "FOLDER"
+      ]
+    },
+    "collectionTypes": {
+      "count": 2,
+      "codes": [
+        "UNKNOWN",
+        "COLLECTION"
+      ]
+    },
+    "datasetTypes": {
+      "count": 10,
+      "codes": [
+        "UNKNOWN",
+        "ELN_PREVIEW",
+        "RAW_DATA",
+        "PROCESSED_DATA",
+        "ANALYZED_DATA",
+        "ATTACHMENT",
+        "OTHER_DATA",
+        "SOURCE_CODE",
+        "ANALYSIS_NOTEBOOK",
+        "PUBLICATION_DATA"
+      ]
+    },
+    "vocabularies": {
+      "count": 9,
+      "codes": [
+        "$DEFAULT_COLLECTION_VIEWS",
+        "$ORDER.ORDER_STATUS",
+        "$PRODUCT.CURRENCY",
+        "$STORAGE.STORAGE_VALIDATION_LEVEL",
+        "$STORAGE_FORMAT",
+        "$STORAGE_POSITION.STORAGE_BOX_SIZE",
+        "$SUPPLIER.LANGUAGE",
+        "$SUPPLIER.PREFERRED_ORDER_METHOD",
+        "$WELL.COLOR_ENCODED_ANNOTATIONS"
+      ]
+    },
+    "propertyTypes": 69,
+    "spaces": [
+      "DEFAULT",
+      "ELN_SETTINGS",
+      "STORAGE",
+      "DEFAULT_LAB_NOTEBOOK",
+      "MATERIALS",
+      "STOCK_CATALOG",
+      "STOCK_ORDERS",
+      "PUBLICATIONS"
+    ]
+  }
+}

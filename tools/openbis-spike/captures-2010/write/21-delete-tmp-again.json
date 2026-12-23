@@ -1,0 +1,35 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 188,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "34",
+    "method": "deleteSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_DEL_TMP"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.sample.delete.SampleDeletionOptions",
+        "reason": "API spike AP5 deletion test"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "34",
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 3,
+      "id": "3"
+    }
+  }
+}

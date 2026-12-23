@@ -8,7 +8,7 @@
  *   npm run seed -- run1
  */
 import { request } from "node:https";
-import { CaptureTarget, OpenBisRpcError, RpcClient, errorText, loadEnv, readEnvVar } from "./rpc.js";
+import { CaptureTarget, OpenBisRpcError, RpcClient, TARGET, errorText, loadEnv, readEnvVar } from "./rpc.js";
 
 const RUN_LABEL = process.argv[2] ?? "latest";
 const env = loadEnv();
@@ -269,7 +269,10 @@ const OBJECTS: ObjectDef[] = [
     space: SPACE_A,
     project: PROJ_A,
     collection: COLL_A,
-    properties: ALL_VALUES,
+    // 20.10 has no JSON/ARRAY_* data types and no multi-value properties (multiValue is ignored there,
+    // see analysis/compatibility-2010.md); those values are left out so the object can be created.
+    properties:
+      TARGET === "20.10" ? Object.fromEntries(Object.entries(ALL_VALUES).filter(([k]) => !/^SPIKE_(JSON|ARRAY_|.*_MULTI$)/.test(k))) : ALL_VALUES,
   },
   {
     code: "SPIKE_OBJ_B",
@@ -661,11 +664,11 @@ try {
       ],
       cap(`data-stores-${kind}`),
     );
-  const dss = await searchStores("DSS");
-  const afsStores = await searchStores("AFS");
-  const afs = afsStores.objects[0];
+  // 20.10 has no DataStoreKindSearchCriteria (and no AFS): the kind search fails there.
+  const afs = TARGET === "20.10" ? undefined : (await searchStores("AFS")).objects[0];
   if (!afs) {
-    skip("datasets", `no AFS data store; DSS stores: ${dss.objects.map((s) => s.code).join(", ")}`);
+    const dss = TARGET === "20.10" ? { objects: [] as Store[] } : await searchStores("DSS");
+    skip("datasets", TARGET === "20.10" ? "no AFS before openBIS 7 (datasets of 20.10: npm run dataset-ownership)" : `no AFS data store; DSS stores: ${dss.objects.map((s) => s.code).join(", ")}`);
   } else {
     const datasets = [
       { code: "SPIKE_DS_OBJECT", owner: { sampleId: objectId(`${PROJ_A}/SPIKE_OBJ_ALL`) } },
@@ -700,7 +703,8 @@ try {
   // AFS files on an object (openBIS 7: files belong to the object, no dataset is registered) -----
   const ownerMap = await getMap("getSamples", [objectId(`${PROJ_A}/SPIKE_OBJ_ALL`)], OBJECT_FO);
   const owner = (Object.values(ownerMap)[0]?.permId as { permId: string } | undefined)?.permId;
-  if (!owner) skip("afs", "SPIKE_OBJ_ALL missing");
+  if (TARGET === "20.10") skip("afs", "no AFS before openBIS 7");
+  else if (!owner) skip("afs", "SPIKE_OBJ_ALL missing");
   else {
     const listing = () => afsCall("GET", { method: "list", owner, source: "/", recursively: "true" });
     await step(

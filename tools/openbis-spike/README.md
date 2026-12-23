@@ -41,6 +41,13 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `analysis/search-and-cost.md` | AP7: criteria, sorting, paging, global search, cost and rules of thumb |
 | `analysis/eln-conventions.md` | AP8: what the ELN writes; "NextLaBIS must write like the ELN" |
 | `analysis/files-afs.md` | AP9: files of an object in AFS |
+| `src/datasetOwnership.ts` | B6: datasets of kind CONTAINER, LINK and PHYSICAL (DSS upload) on a collection, an object or both, read back → `captures/b6/` |
+| `src/inventoryDiff.ts` | API diff 20.10 vs 7.1 from the two facade source maps → `inventory-2010-diff.md`, `inventory-2010.json` |
+| `src/compat2010.ts` | Same probes on both versions (version detection, values, write forms, multiValue/pattern/unique, `$NAME`, move, errors) → `captures/compat/` |
+| `src/compareCaptures.ts` | Diff of all captures both versions wrote → `analysis/compare-2010-captures.md` |
+| `analysis/compatibility-2010.md` | 20.10 vs 7.1: feature table and consequences for model, adapter and UI |
+| `api/v3-2010/` | JS facades served by the 20.10.13.1 instance |
+| `captures-2010/` | Captures of the 20.10.13.1 instance (`OPENBIS_TARGET=20.10`) |
 | `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
 | `FINDINGS.md` | Day 1 results |
 
@@ -52,7 +59,18 @@ Needs an SSH/IAP tunnel to the test VM (AS on `localhost:8080`) and a `.env` (gi
 OPENBIS_URL=http://localhost:8080
 OPENBIS_USER=admin
 OPENBIS_PASS=...
+OPENBIS_2010_URL=http://localhost:18080
+OPENBIS_2010_USER=admin
+OPENBIS_2010_PASS=...
 ```
+
+`OPENBIS_TARGET=20.10` (process environment) switches every script to the 20.10 stack (`~/openbis-2010` on the VM, AS on 18080, DSS on 18081) and writes to `captures-2010/`; the default `7.1` writes to `captures/`. The DSS is reached on `localhost:8081` (7.1) or `localhost:18081` (20.10), so forward those ports too:
+
+```bash
+gcloud compute ssh openbis-test --tunnel-through-iap --ssh-key-file=~/.ssh/id_gcp_openbis_vm -- -N -L 8443:127.0.0.1:443 -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 -L 18080:127.0.0.1:18080 -L 18081:127.0.0.1:18081
+```
+
+Scripts that write into `analysis/` (`field-table`, `property-report`, `error-catalog`) read only `captures/`; do not run them with `OPENBIS_TARGET=20.10`.
 
 Fill the password without printing it:
 
@@ -82,6 +100,11 @@ npm run bulk-cost
 npm run eln-create
 npm run eln-settings
 npm run afs-files
+npm run dataset-ownership
+npm run inventory-diff
+npm run compat
+npm run compare-captures
+OPENBIS_TARGET=20.10 npm run seed -- run1   # and the other capture scripts, then compare-captures
 npm test
 ```
 

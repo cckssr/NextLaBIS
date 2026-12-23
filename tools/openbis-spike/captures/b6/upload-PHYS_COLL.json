@@ -1,0 +1,14 @@
+{
+  "dir": {
+    "url": "/datastore_server/session_workspace_file_upload?sessionID=<SESSION_TOKEN>&filename=68f22cf4-a84a-4fa4-8c84-feefe1d5d915&id=1&startByte=0&endByte=0&size=0&emptyFolder=true",
+    "method": "POST",
+    "status": 200,
+    "body": "{\"filename\":\"68f22cf4-a84a-4fa4-8c84-feefe1d5d915\",\"size\":-1,\"startByte\":0,\"emptyFolder\":true,\"endByte\":0,\"id\":1,\"status\":\"ok\"}"
+  },
+  "file": {
+    "url": "/datastore_server/session_workspace_file_upload?sessionID=<SESSION_TOKEN>&filename=68f22cf4-a84a-4fa4-8c84-feefe1d5d915%2Fspike-b6-coll.txt&id=1&startByte=0&endByte=28&size=28&emptyFolder=false",
+    "method": "POST",
+    "status": 200,
+    "body": "{\"filename\":\"68f22cf4-a84a-4fa4-8c84-feefe1d5d915/spike-b6-coll.txt\",\"size\":28,\"startByte\":0,\"emptyFolder\":false,\"endByte\":28,\"id\":1,\"status\":\"ok\"}"
+  }
+}

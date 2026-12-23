@@ -1,0 +1,51 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 67,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "16",
+    "method": "createVocabularies",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.vocabulary.create.VocabularyCreation",
+          "code": "SPIKE_VOCAB",
+          "description": "API spike vocabulary",
+          "chosenFromList": true,
+          "terms": [
+            {
+              "@id": 1,
+              "@type": "as.dto.vocabulary.create.VocabularyTermCreation",
+              "code": "OFFICIAL_1",
+              "label": "Official 1",
+              "description": null,
+              "official": true
+            },
+            {
+              "@id": 2,
+              "@type": "as.dto.vocabulary.create.VocabularyTermCreation",
+              "code": "OFFICIAL_2",
+              "label": "Official 2",
+              "description": null,
+              "official": true
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "16",
+    "result": [
+      {
+        "@type": "as.dto.vocabulary.id.VocabularyPermId",
+        "@id": 1,
+        "permId": "SPIKE_VOCAB"
+      }
+    ]
+  }
+}

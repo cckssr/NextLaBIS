@@ -11,7 +11,7 @@ AP3 of the API spike, against openBIS 7.1.0 (Docker, `openbis/openbis-app@sha256
 | B3 | Typo `componets` in `OpenbisDataset` | confirmed from the DTO source: the field is `components` (no dataset instance, see B6) | `api/v3/openbis.esm.js.map` (`as/dto/dataset/DataSet.js`) |
 | B4 | Relations as identifier strings; identifiers change on move | confirmed: `project`, `experiment`, `parents`, `children`, `container`, `components` are DTOs (with `permId` and `identifier`) or null; `SAMPLE` property values are permIds. Moving `SPIKE_OBJ_B` to another collection changed its identifier from `/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B` to `/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_B`; space and project followed the collection; the permId stayed. A `getSamples` with the old identifier returns `{}` without error | `captures/move/1-before.json` … `6-after-move-back.json` |
 | B5 | `projectIdentifier` and `collectionIdentifier` required, but objects without collection, project or space exist | confirmed: of 12 objects, 3 have `experiment: null`, 2 `project: null`, 1 `space: null` (`/SPIKE_OBJ_SHARED`) | `object-search-full.json` |
-| B6 | `objectIdentifier` required, datasets can hang only on a collection | open: no dataset could be created (`createDataSets` needs `physicalData`; AFS registers an internal row instead, see `FINDINGS.md`). The DTO has both `experiment` and `sample` | `captures/seed/dataset-*.json` |
+| B6 | `objectIdentifier` required, datasets can hang only on a collection | confirmed on 7.1.0 and 20.10.13.1: a dataset belongs to a collection only (`sample` null), to an object only (`experiment` null if the object has no collection) or to both; for an object in a collection the server fills `experiment` itself. Without any owner the server refuses ("Experiment id and sample id cannot be both null"), and an `experimentId` other than the object's collection is refused. Same for CONTAINER, LINK and PHYSICAL (DSS upload). On 7.1 AFS also accepts a collection permId as file owner | `captures/b6/_summary.json`, `captures/b6/getDataSets-full.json`, `captures-2010/b6/_summary.json`, `captures/b6/afs-collection-owner.json` |
 | B7 | `logicalKind` only Physical/Link; API has PHYSICAL, CONTAINER, LINK | confirmed from the DTO source: `DataSetKind` = `PHYSICAL`, `CONTAINER`, `LINK` (upper case) | `as/dto/dataset/DataSetKind.js` in the source map |
 | B8 | `OpenBISRole` lower case and without level | confirmed: `RoleAssignment` has `role` (`DISABLED`, `ADMIN`, `USER`, `POWER_USER`, `OBSERVER`, `ETL_SERVER`), `roleLevel` (`INSTANCE`, `SPACE`, `PROJECT`) and `space`/`project`. `getRights` returns a different enum per id (`["UPDATE"]` for USER, `[]` for OBSERVER on an object) and leaves out a `SpacePermId` it was asked for | `roleAssignment-search-full.json`, `as-spike_user-getRights.json`, `as-spike_observer-getRights.json` |
 | B9 | Dates as `Date`; JSON probably epoch ms | confirmed: `registrationDate`, `modificationDate`, `immutableDataDate`, history `validFrom` are numbers (epoch ms). Property values of type DATE/TIMESTAMP are strings (`"2026-12-23"`, `"2026-12-23 11:34:56 +0000"`) | `object-search-full.json` |
@@ -164,46 +164,45 @@ Evidence: `captures/read/object-search-empty.json` (12 objects), `captures/read/
 
 ### Dataset (DataSet)
 
-Evidence: `captures/read/dataset-search-empty.json` (0 objects), `captures/read/dataset-search-full.json`.
+Evidence: `captures/b6/getDataSets-full.json` and `getDataSets-empty.json` (8 datasets of `npm run dataset-ownership`: 4 CONTAINER, 2 LINK, 2 PHYSICAL uploaded through the DSS); the same calls on 20.10.13.1 in `captures-2010/b6/`. `captures/read/dataset-search-*.json` still show 0 datasets (they predate B6).
 
-The instance has no objects of this kind, so the fields come from the DTO source (`api/v3/openbis.esm.js.map`); types and presence are open.
+"Always present?" counts non-null, non-empty values over the 8 datasets. A number instead of a DTO is an `@id` back-reference to a DTO earlier in the response.
 
 | API field | JSON type | Always present? | Needs fetch option | OpenBISModel.ts | Deviation |
 | --- | --- | --- | --- | --- | --- |
-| `permId` | open | open | open | `permId` | API: object `{permId}`; model: branded string |
-| `code` | open | open | open | `code` |  |
-| `frozen` | open | open | open | `frozen` |  |
-| `frozenForChildren` | open | open | open | `frozenForChildren` |  |
-| `frozenForParents` | open | open | open | `frozenForParents` |  |
-| `frozenForComponents` | open | open | open | `frozenForComponents` |  |
-| `frozenForContainers` | open | open | open | `frozenForContainers` |  |
-| `accessDate` | open | open | open | `accessDate` | API: epoch ms; model: `Date` |
-| `measured` | open | open | open | `measured` |  |
-| `postRegistered` | open | open | open | `postRegistrationProcessingDone` | name differs |
-| `parents` | open | open | open | `parentsIdentifiers` | API: DataSet DTO[] |
-| `children` | open | open | open | `childrenIdentifiers` | API: DataSet DTO[] |
-| `containers` | open | open | open | `containers` | API: DataSet DTO[]; model: string[] |
-| `components` | open | open | open | `componets` | typo in model (B3) |
-| `physicalData` | open | open | open | — | not in model |
-| `linkedData` | open | open | open | — | not in model |
-| `tags` | open | open | open | `tags` | API: Tag DTO[]; model: string[] |
-| `type` | open | open | open | `datasetType` | API: DataSetType DTO; model: code string |
-| `kind` | open | open | open | `logicalKind` | API: PHYSICAL | CONTAINER | LINK; model: Physical | Link (B7) |
-| `dataStore` | open | open | open | `datastoreCode` | API: DataStore DTO; model: code string |
-| `history` | open | open | open | — | not in model |
-| `modificationDate` | open | open | open | `modificationDate` | API: epoch ms (number); model: `Date` |
-| `modifier` | open | open | open | `modifiedBy` | name differs; API: Person DTO |
-| `registrationDate` | open | open | open | `registrationDate` | API: epoch ms (number); model: `Date` |
-| `registrator` | open | open | open | `registratedBy` | name differs; API: Person DTO (needs fetch option) |
-| `experiment` | open | open | open | `collectionIdentifier` | API: Experiment DTO |
-| `sample` | open | open | open | `objectIdentifier` | API: Sample DTO or null; model: required string (B6) |
-| `sampleProperties` | open | open | open | — | not in model |
-| `dataProducer` | open | open | open | `dataProducedBy` | name differs |
-| `dataProductionDate` | open | open | open | `dataProductionDate` | API: epoch ms; model: `Date` |
-| `metaData` | open | open | open | — | not in model |
-| `properties` | open | open | open | `properties (WithProperties)` |  |
+| `permId` | DataSetPermId DTO | yes | no | `permId` | API: object `{permId}`; model: branded string |
+| `code` | string | yes | no | `code` |  |
+| `frozen` | boolean | yes | no | `frozen` |  |
+| `frozenForChildren` | boolean | yes | no | `frozenForChildren` |  |
+| `frozenForParents` | boolean | yes | no | `frozenForParents` |  |
+| `frozenForComponents` | boolean | yes | no | `frozenForComponents` |  |
+| `frozenForContainers` | boolean | yes | no | `frozenForContainers` |  |
+| `accessDate` | number (epoch ms) | yes | no | `accessDate` | API: epoch ms; model: `Date` |
+| `measured` | boolean | yes | no | `measured` |  |
+| `postRegistered` | boolean | yes | no | `postRegistrationProcessingDone` | name differs |
+| `parents` | [] | never filled here | yes | `parentsIdentifiers` | API: DataSet DTO[] |
+| `children` | [] | never filled here | yes | `childrenIdentifiers` | API: DataSet DTO[] |
+| `containers` | [] | never filled here | yes | `containers` | API: DataSet DTO[]; model: string[] |
+| `components` | [] | never filled here | yes | `componets` | typo in model (B3) |
+| `physicalData` | PhysicalData DTO | no (2/8) | yes | — | not in model |
+| `linkedData` | LinkedData DTO | no (2/8) | yes | — | not in model |
+| `tags` | [] | never filled here | yes | `tags` | API: Tag DTO[]; model: string[] |
+| `type` | DataSetType DTO, or @id ref | yes | yes | `datasetType` | API: DataSetType DTO; model: code string |
+| `kind` | string | yes | no | `logicalKind` | API: PHYSICAL | CONTAINER | LINK; model: Physical | Link (B7) |
+| `dataStore` | DataStore DTO, or @id ref | yes | yes | `datastoreCode` | API: DataStore DTO; model: code string |
+| `history` | null | never filled here | yes | — | not in model |
+| `modificationDate` | number (epoch ms) | yes | no | `modificationDate` | API: epoch ms (number); model: `Date` |
+| `modifier` | Person DTO, or @id ref | yes | yes | `modifiedBy` | name differs; API: Person DTO |
+| `registrationDate` | number (epoch ms) | yes | no | `registrationDate` | API: epoch ms (number); model: `Date` |
+| `registrator` | Person DTO, or @id ref | yes | yes | `registratedBy` | name differs; API: Person DTO (needs fetch option) |
+| `experiment` | Experiment DTO, or @id ref | no (5/8) | yes | `collectionIdentifier` | API: Experiment DTO or null; filled by the server when the object is in a collection, null for a dataset of an object without collection |
+| `sample` | Sample DTO, or @id ref | no (5/8) | yes | `objectIdentifier` | API: Sample DTO or null; model: required string. B6: null for a dataset of a collection only |
+| `sampleProperties` | null | never filled here | yes | — | not in model |
+| `dataProducer` | null | never filled here | no | `dataProducedBy` | name differs |
+| `dataProductionDate` | null | never filled here | no | `dataProductionDate` | API: epoch ms; model: `Date` |
+| `metaData` | object | yes | no (`{}`) | — | not in model; not in 20.10 |
+| `properties` | object | yes | yes (7.1: `{}` without it, 20.10: null) | `properties (WithProperties)` |  |
 | (`description`) | — | — | — | `description` | not returned by the API |
-
 ### Person
 
 Evidence: `captures/read/person-search-empty.json` (6 objects), `captures/read/person-search-full.json`.

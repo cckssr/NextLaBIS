@@ -1,0 +1,235 @@
+[
+  {
+    "step": "space-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "space-SPIKE_B",
+    "status": "exists"
+  },
+  {
+    "step": "project-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "project-SPIKE_B",
+    "status": "exists"
+  },
+  {
+    "step": "collection-SPIKE_COLL_A",
+    "status": "exists"
+  },
+  {
+    "step": "collection-SPIKE_COLL_B",
+    "status": "exists"
+  },
+  {
+    "step": "vocabulary",
+    "status": "exists"
+  },
+  {
+    "step": "vocabulary-term-unofficial",
+    "status": "exists"
+  },
+  {
+    "step": "plugin-dynamic-property",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_INTEGER",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_REAL",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_BOOLEAN",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_MULTILINE_VARCHAR",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_HYPERLINK",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_DATE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_TIMESTAMP",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_XML",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_JSON",
+    "status": "failed",
+    "detail": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"JSON\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_INTEGER",
+    "status": "failed",
+    "detail": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"ARRAY_INTEGER\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_REAL",
+    "status": "failed",
+    "detail": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"ARRAY_REAL\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_STRING",
+    "status": "failed",
+    "detail": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"ARRAY_STRING\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_TIMESTAMP",
+    "status": "failed",
+    "detail": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"ARRAY_TIMESTAMP\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_PATTERN",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_UNIQUE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_MANDATORY",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_DYNAMIC",
+    "status": "exists"
+  },
+  {
+    "step": "object-type-SPIKE_ALL_TYPES",
+    "status": "exists"
+  },
+  {
+    "step": "assign-SPIKE_DYNAMIC",
+    "status": "exists"
+  },
+  {
+    "step": "object-type-SPIKE_SIMPLE",
+    "status": "exists"
+  },
+  {
+    "step": "dataset-type-SPIKE_DATA",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_PARENT_1",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_PARENT_2",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_ALL",
+    "status": "created"
+  },
+  {
+    "step": "object-SPIKE_OBJ_B",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_CHILD",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_GRANDCHILD_B",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_CONTAINER",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_COMPONENT_1",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_COLLECTION",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_PROJECT",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_SHARED",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_FROZEN",
+    "status": "exists"
+  },
+  {
+    "step": "freeze-SPIKE_FROZEN",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_TRASHED",
+    "status": "exists"
+  },
+  {
+    "step": "trash-SPIKE_TRASHED",
+    "status": "exists"
+  },
+  {
+    "step": "tag-SPIKE_TAG",
+    "status": "created"
+  },
+  {
+    "step": "person-spike_user",
+    "status": "failed",
+    "detail": "Following persons unknown by the authentication service: [spike_user] (Context: [])"
+  },
+  {
+    "step": "person-spike_observer",
+    "status": "failed",
+    "detail": "Following persons unknown by the authentication service: [spike_observer] (Context: [])"
+  },
+  {
+    "step": "datasets",
+    "status": "skipped",
+    "detail": "no AFS before openBIS 7 (datasets of 20.10: npm run dataset-ownership)"
+  },
+  {
+    "step": "afs",
+    "status": "skipped",
+    "detail": "no AFS before openBIS 7"
+  }
+]

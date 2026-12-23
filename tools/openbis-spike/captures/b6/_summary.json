@@ -1,0 +1,137 @@
+{
+  "target": "7.1",
+  "dataStore": "DSS1",
+  "results": [
+    {
+      "case": "SPIKE_B6_CONT_COLL",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_CONT_OBJ",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_CONT_OBJINCOLL",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_CONT_BOTH",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_CONT_NONE",
+      "ok": false,
+      "detail": "Experiment id and sample id cannot be both null."
+    },
+    {
+      "case": "SPIKE_B6_CONT_MISMATCH",
+      "ok": false,
+      "detail": "Data set can not be registered because it connected to a different experiment than its sample."
+    },
+    {
+      "case": "SPIKE_B6_LINK_COLL",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_LINK_OBJ",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "case": "SPIKE_B6_LINK_NONE",
+      "ok": false,
+      "detail": "Experiment id and sample id cannot be both null."
+    },
+    {
+      "case": "PHYS_COLL",
+      "ok": true,
+      "detail": "exists: 20261223233627160-1193"
+    },
+    {
+      "case": "PHYS_OBJ",
+      "ok": true,
+      "detail": "exists: 20261223233628675-1194"
+    }
+  ],
+  "dataSets": [
+    {
+      "code": "SPIKE_B6_CONT_COLL",
+      "kind": "CONTAINER",
+      "experiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL",
+      "sample": null,
+      "sampleExperiment": null
+    },
+    {
+      "code": "SPIKE_B6_CONT_OBJ",
+      "kind": "CONTAINER",
+      "experiment": null,
+      "sample": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_NOCOLL",
+      "sampleExperiment": null
+    },
+    {
+      "code": "SPIKE_B6_CONT_OBJINCOLL",
+      "kind": "CONTAINER",
+      "experiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL",
+      "sample": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_INCOLL",
+      "sampleExperiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL"
+    },
+    {
+      "code": "SPIKE_B6_CONT_BOTH",
+      "kind": "CONTAINER",
+      "experiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL",
+      "sample": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_INCOLL",
+      "sampleExperiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL"
+    },
+    {
+      "code": "SPIKE_B6_LINK_COLL",
+      "kind": "LINK",
+      "experiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL",
+      "sample": null,
+      "sampleExperiment": null
+    },
+    {
+      "code": "SPIKE_B6_LINK_OBJ",
+      "kind": "LINK",
+      "experiment": null,
+      "sample": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_NOCOLL",
+      "sampleExperiment": null
+    },
+    {
+      "code": "20261223233627160-1193",
+      "kind": "PHYSICAL",
+      "experiment": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_COLL",
+      "sample": null,
+      "sampleExperiment": null
+    },
+    {
+      "code": "20261223233628675-1194",
+      "kind": "PHYSICAL",
+      "experiment": null,
+      "sample": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_NOCOLL",
+      "sampleExperiment": null
+    }
+  ],
+  "collectionDataSets": [
+    "20261223233627160-1193",
+    "SPIKE_B6_CONT_BOTH",
+    "SPIKE_B6_CONT_COLL",
+    "SPIKE_B6_CONT_OBJINCOLL",
+    "SPIKE_B6_LINK_COLL"
+  ],
+  "objectDataSets": {
+    "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_NOCOLL": [
+      "20261223233628675-1194",
+      "SPIKE_B6_CONT_OBJ",
+      "SPIKE_B6_LINK_OBJ"
+    ],
+    "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_INCOLL": [
+      "SPIKE_B6_CONT_BOTH",
+      "SPIKE_B6_CONT_OBJINCOLL"
+    ]
+  }
+}

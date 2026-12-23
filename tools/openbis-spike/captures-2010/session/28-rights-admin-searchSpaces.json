@@ -1,0 +1,439 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 41,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "13",
+    "method": "searchSpaces",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.space.search.SpaceSearchCriteria"
+      },
+      {
+        "@id": 1,
+        "@type": "as.dto.space.fetchoptions.SpaceFetchOptions"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "13",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 2,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 4,
+            "techId": 1,
+            "id": "1"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 5,
+            "permId": "DEFAULT"
+          },
+          "code": "DEFAULT",
+          "description": null,
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068827651,
+          "modificationDate": 1798068827651,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 6,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 7,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 8,
+            "techId": 2,
+            "id": "2"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 9,
+            "permId": "ELN_SETTINGS"
+          },
+          "code": "ELN_SETTINGS",
+          "description": "ELN Settings",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068852004,
+          "modificationDate": 1798068852004,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 10,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 11,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 12,
+            "techId": 3,
+            "id": "3"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 13,
+            "permId": "STORAGE"
+          },
+          "code": "STORAGE",
+          "description": "Folder for the storage positions",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068852013,
+          "modificationDate": 1798068852013,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 14,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 15,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 16,
+            "techId": 4,
+            "id": "4"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 17,
+            "permId": "DEFAULT_LAB_NOTEBOOK"
+          },
+          "code": "DEFAULT_LAB_NOTEBOOK",
+          "description": "Default Lab Notebook",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068857883,
+          "modificationDate": 1798068857883,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 18,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 19,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 20,
+            "techId": 5,
+            "id": "5"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 21,
+            "permId": "MATERIALS"
+          },
+          "code": "MATERIALS",
+          "description": "Folder for th materials",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068857890,
+          "modificationDate": 1798068857890,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 22,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 23,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 24,
+            "techId": 6,
+            "id": "6"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 25,
+            "permId": "STOCK_CATALOG"
+          },
+          "code": "STOCK_CATALOG",
+          "description": "Folder for the catalog",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068857896,
+          "modificationDate": 1798068857896,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 26,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 27,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 28,
+            "techId": 7,
+            "id": "7"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 29,
+            "permId": "STOCK_ORDERS"
+          },
+          "code": "STOCK_ORDERS",
+          "description": "Folder for orders",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068857902,
+          "modificationDate": 1798068857902,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 30,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 31,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 32,
+            "techId": 8,
+            "id": "8"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 33,
+            "permId": "PUBLICATIONS"
+          },
+          "code": "PUBLICATIONS",
+          "description": "Folder for publications",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798068857907,
+          "modificationDate": 1798068857907,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 34,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 35,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 36,
+            "techId": 9,
+            "id": "9"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 37,
+            "permId": "SPIKE_B6"
+          },
+          "code": "SPIKE_B6",
+          "description": null,
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798069061161,
+          "modificationDate": 1798069061161,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 38,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 39,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 40,
+            "techId": 10,
+            "id": "10"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 41,
+            "permId": "SPIKE_A"
+          },
+          "code": "SPIKE_A",
+          "description": "API spike seed",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798069182445,
+          "modificationDate": 1798069182445,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        },
+        {
+          "@type": "as.dto.space.Space",
+          "@id": 42,
+          "fetchOptions": {
+            "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
+            "@id": 43,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "samples": null,
+            "projects": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "id": {
+            "@type": "as.dto.space.id.SpaceTechId",
+            "@id": 44,
+            "techId": 11,
+            "id": "11"
+          },
+          "permId": {
+            "@type": "as.dto.space.id.SpacePermId",
+            "@id": 45,
+            "permId": "SPIKE_B"
+          },
+          "code": "SPIKE_B",
+          "description": "API spike seed",
+          "frozen": false,
+          "frozenForProjects": false,
+          "frozenForSamples": false,
+          "registrationDate": 1798069182554,
+          "modificationDate": 1798069182554,
+          "registrator": null,
+          "samples": null,
+          "projects": null
+        }
+      ],
+      "totalCount": 11
+    }
+  }
+}

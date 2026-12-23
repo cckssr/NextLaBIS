@@ -1,0 +1,39 @@
+{
+  "endpoint": "/datastore_server/rmi-data-store-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 1600,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "method": "createUploadedDataSet",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "dss.dto.dataset.create.UploadedDataSetCreation",
+        "typeId": {
+          "@id": 1,
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "permId": "SPIKE_B6_DATA",
+          "entityKind": "DATA_SET"
+        },
+        "uploadId": "2855cea0-ff1d-4b69-86fc-d4b4570b6343",
+        "properties": {},
+        "sampleId": {
+          "@id": 2,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_B6/SPIKE_B6_PROJ/SPIKE_B6_OBJ_NOCOLL"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "result": {
+      "@type": "as.dto.dataset.id.DataSetPermId",
+      "@id": 1,
+      "permId": "20261223233751110-28"
+    }
+  }
+}

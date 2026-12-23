@@ -1,0 +1,307 @@
+[
+  {
+    "step": "conflict-load",
+    "ok": true,
+    "result": {
+      "adminSees": 1798069245897,
+      "userSees": 1798069245897
+    }
+  },
+  {
+    "step": "conflict-same-admin-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-same-user-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-same-result",
+    "ok": true,
+    "result": {
+      "SPIKE_VARCHAR": "written by spike_user",
+      "modifier": "spike_user",
+      "modificationDate": 1798069327199
+    }
+  },
+  {
+    "step": "conflict-diff-admin-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-diff-user-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-diff-result",
+    "ok": true,
+    "result": {
+      "SPIKE_INTEGER": "1001",
+      "SPIKE_REAL": "9.5",
+      "modifier": "spike_user"
+    }
+  },
+  {
+    "step": "modificationDate-per-update",
+    "ok": true,
+    "result": {
+      "dates": [
+        1798069327630,
+        1798069327795,
+        1798069327985,
+        1798069328118
+      ],
+      "allDifferent": true,
+      "msResolution": true
+    }
+  },
+  {
+    "step": "update-with-unknown-version-field",
+    "ok": true
+  },
+  {
+    "step": "detect-stale-by-modificationDate",
+    "ok": true,
+    "result": {
+      "loaded": 1798069245897,
+      "current": 1798069328273,
+      "conflictDetected": true
+    }
+  },
+  {
+    "step": "executeOperations-3rd-fails",
+    "ok": false,
+    "error": "Integer value 'not a number' has improper format. (Context: [updating properties (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 20, \"permId\" : \"20261223234045897-45\", \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL\" }, \"properties\" : { \"SPIKE_INTEGER\" : \"not a number\" } }])"
+  },
+  {
+    "step": "executeOperations-rolled-back",
+    "ok": true,
+    "result": {
+      "varcharBefore": "plain text",
+      "varcharAfter": "plain text",
+      "integerAfter": "42",
+      "rolledBack": true
+    }
+  },
+  {
+    "step": "updateSamples-2nd-of-2-fails",
+    "ok": false,
+    "error": "Integer value 'x' has improper format. (Context: [updating properties (2/2) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 21, \"permId\" : \"20261223234138564-46\", \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX\" }, \"properties\" : { \"SPIKE_INTEGER\" : \"x\" } }])"
+  },
+  {
+    "step": "updateSamples-rolled-back",
+    "ok": true,
+    "result": {
+      "varcharAfter": "plain text",
+      "rolledBack": true
+    }
+  },
+  {
+    "step": "executeOperations-async",
+    "ok": true,
+    "result": {
+      "executionId": "078c3ed6-da0a-4e9f-a0f5-16957062022d"
+    }
+  },
+  {
+    "step": "executeOperations-async-final",
+    "ok": true,
+    "result": {
+      "state": "FINISHED",
+      "polls": 1
+    }
+  },
+  {
+    "step": "delete-create-tmp",
+    "ok": true
+  },
+  {
+    "step": "delete-tmp-to-trash",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 2,
+      "id": "2"
+    }
+  },
+  {
+    "step": "delete-get-trashed-object",
+    "ok": true,
+    "result": {
+      "found": 0
+    }
+  },
+  {
+    "step": "delete-searchDeletions",
+    "ok": true,
+    "result": {
+      "deletions": 2
+    }
+  },
+  {
+    "step": "delete-revertDeletions",
+    "ok": true
+  },
+  {
+    "step": "delete-after-revert-exists",
+    "ok": true,
+    "result": {
+      "exists": true
+    }
+  },
+  {
+    "step": "delete-tmp-again",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 3,
+      "id": "3"
+    }
+  },
+  {
+    "step": "delete-confirmDeletions",
+    "ok": true
+  },
+  {
+    "step": "delete-after-confirm-exists",
+    "ok": true,
+    "result": {
+      "exists": false
+    }
+  },
+  {
+    "step": "delete-confirm-twice",
+    "ok": false,
+    "error": "Object with DeletionTechId = [3] has not been found. (Context: [])"
+  },
+  {
+    "step": "delete-unknown-object",
+    "ok": true,
+    "result": null
+  },
+  {
+    "step": "delete-parent-with-child",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 4,
+      "id": "4"
+    }
+  },
+  {
+    "step": "delete-child-parents-after",
+    "ok": true,
+    "result": {
+      "childExists": true,
+      "parents": 0
+    }
+  },
+  {
+    "step": "delete-revert-parent",
+    "ok": true
+  },
+  {
+    "step": "delete-child-parents-after-revert",
+    "ok": true,
+    "result": {
+      "parents": 1
+    }
+  },
+  {
+    "step": "freeze-collection",
+    "ok": true
+  },
+  {
+    "step": "delete-object-in-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation DELETE SAMPLE is not allowed because experiment SPIKE_FROZEN_COLL is frozen. Where: PL/pgSQL function raise_delete_from_experiment_exception() line 3 at RAISE (Context: [])"
+  },
+  {
+    "step": "create-object-in-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation SET EXPERIMENT is not allowed because experiment SPIKE_FROZEN_COLL is frozen for sample SPIKE_DEL_NEW_IN_FROZEN. Where: PL/pgSQL function raise_exception_frozen_experiment_relationship() line 14 at RAISE (Context: [])"
+  },
+  {
+    "step": "delete-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation DELETE SAMPLE is not allowed because experiment SPIKE_FROZEN_COLL is frozen. Where: PL/pgSQL function raise_delete_from_experiment_exception() line 3 at RAISE (Context: [])"
+  },
+  {
+    "step": "delete-project-with-content",
+    "ok": false,
+    "error": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data first. (Context: [])"
+  },
+  {
+    "step": "delete-space-with-content",
+    "ok": false,
+    "error": "Space 'SPIKE_DEL_SPACE' is being used. Delete all connected data first. (Context: [])"
+  },
+  {
+    "step": "delete-project-object-in-trash",
+    "ok": false,
+    "error": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data first. (Context: [])"
+  },
+  {
+    "step": "delete-project-after-confirm",
+    "ok": true
+  },
+  {
+    "step": "delete-empty-space",
+    "ok": true
+  },
+  {
+    "step": "delete-as-spike_user",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_DEL_BY_USER]. (Context: [])"
+  },
+  {
+    "step": "frozen-update-property",
+    "ok": false,
+    "error": "ERROR: Operation UPDATE PROPERTY is not allowed because sample SPIKE_FROZEN_PROPS is frozen. Where: PL/pgSQL function raise_exception_frozen_sample() line 11 at RAISE (Context: [])"
+  },
+  {
+    "step": "frozen-update-empty-properties",
+    "ok": true
+  },
+  {
+    "step": "frozen-add-parent",
+    "ok": true
+  },
+  {
+    "step": "frozen-add-as-child-of-other",
+    "ok": true
+  },
+  {
+    "step": "frozen-move",
+    "ok": false,
+    "error": "Sample space must be the same as experiment space. Sample: /SPIKE_A/SPIKE_FROZEN (perm id: 20261223233954286-43), Experiment: /SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B (perm id: 20261223233943251-32) (Context: [verifying (1/1) { \"entity\" : { \"class\" : \"SamplePE\", \"id\" : 18, \"permId\" : \"20261223233954286-43\", \"identifier\" : \"/SPIKE_A/SPIKE_FROZEN\" } }])"
+  },
+  {
+    "step": "frozen-unfreeze",
+    "ok": true
+  },
+  {
+    "step": "frozen-after-unfreeze",
+    "ok": true,
+    "result": {
+      "frozen": true
+    }
+  },
+  {
+    "step": "frozen-delete",
+    "ok": false,
+    "error": "ERROR: Operation TRASH is not allowed because sample SPIKE_FROZEN is frozen. Where: PL/pgSQL function raise_exception_frozen_entity_by_code() line 3 at RAISE (Context: [])"
+  },
+  {
+    "step": "frozen-after",
+    "ok": true,
+    "result": {
+      "exists": true,
+      "parents": 0,
+      "properties": {}
+    }
+  }
+]

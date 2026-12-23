@@ -1,0 +1,43 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 60,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "52",
+    "method": "searchSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.sample.search.SampleSearchCriteria",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.CodeSearchCriteria",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringEqualToValue",
+              "value": "NO_SUCH_CODE_XYZ"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "count": 0
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "52",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [],
+      "totalCount": 0
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 64,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_MANDATORY",
+          "label": "mandatory",
+          "description": "API spike: VARCHAR",
+          "dataType": "VARCHAR",
+          "multiValue": false,
+          "vocabularyId": null
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "result": [
+      {
+        "@type": "as.dto.property.id.PropertyTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_MANDATORY"
+      }
+    ]
+  }
+}

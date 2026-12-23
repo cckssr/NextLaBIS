@@ -1,0 +1,40 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 55,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "56",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+          "label": "controlledvocabulary multi",
+          "description": "API spike: CONTROLLEDVOCABULARY (multi-value)",
+          "dataType": "CONTROLLEDVOCABULARY",
+          "multiValue": true,
+          "vocabularyId": {
+            "@id": 1,
+            "@type": "as.dto.vocabulary.id.VocabularyPermId",
+            "permId": "SPIKE_VOCAB"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "56",
+    "result": [
+      {
+        "@type": "as.dto.property.id.PropertyTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_CONTROLLEDVOCABULARY_MULTI"
+      }
+    ]
+  }
+}

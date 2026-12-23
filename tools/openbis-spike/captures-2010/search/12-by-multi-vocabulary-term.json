@@ -1,0 +1,49 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 39,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "13",
+    "method": "searchSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      {
+        "@id": 0,
+        "@type": "as.dto.sample.search.SampleSearchCriteria",
+        "operator": "AND",
+        "criteria": [
+          {
+            "@id": 1,
+            "@type": "as.dto.common.search.StringPropertySearchCriteria",
+            "fieldName": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+            "fieldType": "PROPERTY",
+            "fieldValue": {
+              "@id": 2,
+              "@type": "as.dto.common.search.StringEqualToValue",
+              "value": "OFFICIAL_2"
+            }
+          }
+        ]
+      },
+      {
+        "@id": 3,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "properties": {
+          "@id": 4,
+          "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "13",
+    "result": {
+      "@type": "as.dto.common.search.SearchResult",
+      "@id": 1,
+      "objects": [],
+      "totalCount": 0
+    }
+  }
+}

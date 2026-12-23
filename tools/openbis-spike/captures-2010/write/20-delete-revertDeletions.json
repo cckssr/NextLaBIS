@@ -1,0 +1,25 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 255,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "32",
+    "method": "revertDeletions",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.deletion.id.DeletionTechId",
+          "techId": 2
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "32",
+    "result": null
+  }
+}

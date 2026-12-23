@@ -1,0 +1,41 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 58,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "232",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+          },
+          "properties": {
+            "SPIKE_ARRAY_TIMESTAMP": null
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "232",
+    "error": {
+      "code": 0,
+      "message": "Property type with code 'SPIKE_ARRAY_TIMESTAMP' does not exist! (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX\"\n  }\n}])",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Property type with code 'SPIKE_ARRAY_TIMESTAMP' does not exist! (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX\"\n  }\n}])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<17612 chars>"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "admin": {
+    "serverInformation": {
+      "openbis-version": "20.10.13.1",
+      "api-version": "3.7",
+      "hasServiceProperties": true
+    },
+    "systemPersonRegistrationDate": 1798068827651,
+    "dataStores": [
+      {
+        "code": "DSS1",
+        "downloadUrl": "https://localhost",
+        "registrationDate": 1798068876037
+      }
+    ]
+  },
+  "spike_observer": {
+    "serverInformation": {
+      "openbis-version": "20.10.13.1",
+      "api-version": "3.7",
+      "hasServiceProperties": false
+    },
+    "systemPersonRegistrationDate": 1798068827651,
+    "dataStores": [
+      {
+        "code": "DSS1",
+        "downloadUrl": "https://localhost",
+        "registrationDate": 1798068876037
+      }
+    ]
+  }
+}

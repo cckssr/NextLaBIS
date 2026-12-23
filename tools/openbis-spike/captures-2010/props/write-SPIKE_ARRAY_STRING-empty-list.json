@@ -1,0 +1,41 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 41,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "220",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+          },
+          "properties": {
+            "SPIKE_ARRAY_STRING": []
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "220",
+    "error": {
+      "code": 0,
+      "message": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize instance of `java.lang.String` out of START_ARRAY token\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.sample.update.SampleUpdate[\"properties\"]->java.util.LinkedHashMap[\"SPIKE_ARRAY_STRING\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "com.fasterxml.jackson.databind.JsonMappingException",
+        "message": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize instance of `java.lang.String` out of START_ARRAY token\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.sample.update.SampleUpdate[\"properties\"]->java.util.LinkedHashMap[\"SPIKE_ARRAY_STRING\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])",
+        "stackTrace": "com.fasterxml.jackson.databind.JsonMappi…<9546 chars>"
+      }
+    }
+  }
+}

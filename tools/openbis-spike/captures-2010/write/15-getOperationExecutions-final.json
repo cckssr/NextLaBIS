@@ -1,0 +1,116 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 47,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "25",
+    "method": "getOperationExecutions",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.operation.id.OperationExecutionPermId",
+          "permId": "078c3ed6-da0a-4e9f-a0f5-16957062022d"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.operation.fetchoptions.OperationExecutionFetchOptions",
+        "summary": {
+          "@id": 2,
+          "@type": "as.dto.operation.fetchoptions.OperationExecutionSummaryFetchOptions"
+        },
+        "details": {
+          "@id": 3,
+          "@type": "as.dto.operation.fetchoptions.OperationExecutionDetailsFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "25",
+    "result": {
+      "078c3ed6-da0a-4e9f-a0f5-16957062022d": {
+        "@type": "as.dto.operation.OperationExecution",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.operation.fetchoptions.OperationExecutionFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "owner": null,
+          "notification": null,
+          "summary": {
+            "@type": "as.dto.operation.fetchoptions.OperationExecutionSummaryFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "operations": null,
+            "progress": null,
+            "error": null,
+            "results": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "details": {
+            "@type": "as.dto.operation.fetchoptions.OperationExecutionDetailsFetchOptions",
+            "@id": 4,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "operations": null,
+            "progress": null,
+            "error": null,
+            "results": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.operation.id.OperationExecutionPermId",
+          "@id": 5,
+          "permId": "078c3ed6-da0a-4e9f-a0f5-16957062022d"
+        },
+        "code": "078c3ed6-da0a-4e9f-a0f5-16957062022d",
+        "state": "FINISHED",
+        "owner": null,
+        "description": "API spike AP5 async",
+        "notification": null,
+        "availability": "AVAILABLE",
+        "availabilityTime": 31536000,
+        "summary": {
+          "@type": "as.dto.operation.OperationExecutionSummary",
+          "@id": 6,
+          "fetchOptions": 3,
+          "operations": null,
+          "progress": null,
+          "error": null,
+          "results": null
+        },
+        "summaryAvailability": "AVAILABLE",
+        "summaryAvailabilityTime": 2592000,
+        "details": {
+          "@type": "as.dto.operation.OperationExecutionDetails",
+          "@id": 7,
+          "fetchOptions": 4,
+          "operations": null,
+          "progress": null,
+          "error": null,
+          "results": null
+        },
+        "detailsAvailability": "AVAILABLE",
+        "detailsAvailabilityTime": 86400,
+        "creationDate": 1798069329265,
+        "startDate": 1798069329305,
+        "finishDate": 1798069329392
+      }
+    }
+  }
+}

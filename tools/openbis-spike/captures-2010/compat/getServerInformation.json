@@ -1,0 +1,33 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 52,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "method": "getServerInformation",
+    "params": [
+      "<SESSION_TOKEN>"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "result": {
+      "api-version": "3.7",
+      "archiving-configured": "false",
+      "as-service-properties": "#\n#Wed Dec 23 23:42:21 GMT 2026\napi.v3.o…<5905 chars>",
+      "authentication-service": "file-authentication-service",
+      "authentication-service.switch-aai.label": null,
+      "authentication-service.switch-aai.link": null,
+      "create-continuous-sample-codes": null,
+      "enabled-technologies": "monitoring-support, dropbox-monitor, dataset-uploader, dataset-file-search, xls-import, search-store, openbis-sync, openbis-ng-ui, eln-lims",
+      "openbis-version": "20.10.13.1",
+      "openbis.support.email": "openbis-support@id.ethz.ch",
+      "personal-access-tokens-enabled": "true",
+      "personal-access-tokens-max-validity-period": "2592000",
+      "personal-access-tokens-validity-warning-period": "432000",
+      "project-samples-enabled": "true"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "collectionPermId": "20261223233618544-1190",
+  "createDir": {
+    "url": "/afs-server/api",
+    "method": "POST",
+    "status": 400,
+    "body": "{\n  \"id\" : \"1\",\n  \"result\" : null,\n  \"error\" : [ \"ch.ethz.sis.afs.api.dto.ExceptionReason\", {\n    \"componentCode\" : 1,\n    \"exceptionCode\" : 10016,\n    \"javaClassName\" : \"java.lang.RuntimeException\",\n    \"types\" : [ \"java.util.ImmutableCollections$List12\", [ \"ClientDeveloperCodingError\" ] ],\n    \"message\" : \"Path given to: Create - In store: 1/85B68EC7-68AA-4C68-B247-B11C8F2A9083/c4/f4/40/20261223233618544-1190/spike-b6-dir\"\n  } ]\n}"
+  },
+  "list": {
+    "url": "/afs-server/api?method=list&owner=20261223233618544-1190&source=%2F&recursively=true&sessionToken=<SESSION_TOKEN>",
+    "method": "GET",
+    "status": 200,
+    "body": "20261223233618544-1190\t/spike-b6-dir\tspike-b6-dir\ttrue\t\t1798069011007"
+  },
+  "listSpaceAsOwner": {
+    "url": "/afs-server/api?method=list&owner=SPIKE_B6&source=%2F&recursively=true&sessionToken=<SESSION_TOKEN>",
+    "method": "GET",
+    "status": 400,
+    "body": "{\n  \"id\" : \"1\",\n  \"result\" : null,\n  \"error\" : [ \"ch.ethz.sis.afs.api.dto.ExceptionReason\", {\n    \"componentCode\" : 4,\n    \"exceptionCode\" : 40001,\n    \"javaClassName\" : \"java.lang.RuntimeException\",\n    \"types\" : [ \"java.util.ImmutableCollections$List12\", [ \"ClientDeveloperCodingError\" ] ],\n    \"message\" : \"Session <SESSION_TOKEN> don't have rights [Read] over SPIKE_B6 / to perform the operation List\"\n  } ]\n}"
+  }
+}

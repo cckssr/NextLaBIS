@@ -1,0 +1,444 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 57,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "37",
+    "method": "getExperimentTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "permId": "COLLECTION",
+          "entityKind": "EXPERIMENT"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+        "propertyAssignments": {
+          "@id": 2,
+          "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+          "propertyType": {
+            "@id": 3,
+            "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+            "vocabulary": {
+              "@id": 4,
+              "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+              "terms": {
+                "@id": 5,
+                "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions"
+              }
+            }
+          },
+          "plugin": {
+            "@id": 6,
+            "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+          },
+          "registrator": {
+            "@id": 7,
+            "@type": "as.dto.person.fetchoptions.PersonFetchOptions"
+          }
+        },
+        "validationPlugin": {
+          "@id": 8,
+          "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "37",
+    "result": {
+      "COLLECTION (EXPERIMENT)": {
+        "@type": "as.dto.experiment.ExperimentType",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "propertyAssignments": {
+            "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "vocabulary": {
+                "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+                "@id": 5,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "registrator": null,
+                "terms": {
+                  "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                  "@id": 6,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "vocabulary": null,
+                  "registrator": null,
+                  "sort": null,
+                  "sortBy": null
+                },
+                "sort": null,
+                "sortBy": null
+              },
+              "materialType": null,
+              "sampleType": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "semanticAnnotations": null,
+            "registrator": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 7,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "plugin": {
+              "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+              "@id": 8,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "registrator": null,
+              "sort": null,
+              "script": null,
+              "sortBy": null
+            },
+            "sortBy": null
+          },
+          "validationPlugin": {
+            "@type": "as.dto.plugin.fetchoptions.PluginFetchOptions",
+            "@id": 9,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "registrator": null,
+            "sort": null,
+            "script": null,
+            "sortBy": null
+          },
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "@id": 10,
+          "permId": "COLLECTION",
+          "entityKind": "EXPERIMENT"
+        },
+        "code": "COLLECTION",
+        "description": null,
+        "modificationDate": 1798068850001,
+        "propertyAssignments": [
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 11,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 12,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 13,
+                "permId": "COLLECTION",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 14,
+                "permId": "$NAME"
+              }
+            },
+            "section": "General info",
+            "ordinal": 1,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 15,
+              "fetchOptions": 4,
+              "code": "$NAME",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 16,
+                "permId": "$NAME"
+              },
+              "label": "Name",
+              "description": "Name",
+              "managedInternally": true,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798068843070,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": {
+              "@type": "as.dto.person.Person",
+              "@id": 17,
+              "fetchOptions": {
+                "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+                "@id": 18,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "space": null,
+                "registrator": null,
+                "roleAssignments": null,
+                "webAppSettings": null,
+                "allWebAppSettings": false,
+                "sort": null
+              },
+              "permId": {
+                "@type": "as.dto.person.id.PersonPermId",
+                "@id": 19,
+                "permId": "system"
+              },
+              "userId": "system",
+              "firstName": "",
+              "lastName": "System User",
+              "email": "",
+              "registrationDate": 1798068827651,
+              "active": true,
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null
+            },
+            "registrationDate": 1798068850170,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 20,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 21,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 22,
+                "permId": "COLLECTION",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 23,
+                "permId": "$DEFAULT_OBJECT_TYPE"
+              }
+            },
+            "section": "General info",
+            "ordinal": 2,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 24,
+              "fetchOptions": 4,
+              "code": "$DEFAULT_OBJECT_TYPE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 25,
+                "permId": "$DEFAULT_OBJECT_TYPE"
+              },
+              "label": "Default object type",
+              "description": "Enter the code of the object type for which the collection is used",
+              "managedInternally": true,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798068850057,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798068850237,
+            "plugin": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 26,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 27,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 28,
+                "permId": "COLLECTION",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 29,
+                "permId": "$DEFAULT_COLLECTION_VIEW"
+              }
+            },
+            "section": "General info",
+            "ordinal": 3,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 30,
+              "fetchOptions": 4,
+              "code": "$DEFAULT_COLLECTION_VIEW",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 31,
+                "permId": "$DEFAULT_COLLECTION_VIEW"
+              },
+              "label": "Default collection view",
+              "description": "Default view for experiments of the type collection",
+              "managedInternally": true,
+              "dataType": "CONTROLLEDVOCABULARY",
+              "vocabulary": {
+                "@type": "as.dto.vocabulary.Vocabulary",
+                "@id": 32,
+                "fetchOptions": {
+                  "@type": "as.dto.vocabulary.fetchoptions.VocabularyFetchOptions",
+                  "@id": 33,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "registrator": null,
+                  "terms": 6,
+                  "sort": null,
+                  "sortBy": null
+                },
+                "code": "$DEFAULT_COLLECTION_VIEWS",
+                "description": "Default collection views",
+                "registrationDate": 1798068843611,
+                "registrator": null,
+                "modificationDate": 1798068844701,
+                "managedInternally": true,
+                "chosenFromList": false,
+                "urlTemplate": null,
+                "terms": [
+                  {
+                    "@type": "as.dto.vocabulary.VocabularyTerm",
+                    "@id": 34,
+                    "fetchOptions": {
+                      "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                      "@id": 35,
+                      "count": null,
+                      "from": null,
+                      "cacheMode": "NO_CACHE",
+                      "vocabulary": null,
+                      "registrator": null,
+                      "sort": null,
+                      "sortBy": null
+                    },
+                    "permId": {
+                      "@type": "as.dto.vocabulary.id.VocabularyTermPermId",
+                      "@id": 36,
+                      "code": "FORM_VIEW",
+                      "vocabularyCode": "$DEFAULT_COLLECTION_VIEWS"
+                    },
+                    "code": "FORM_VIEW",
+                    "label": "Form view",
+                    "description": null,
+                    "ordinal": 1,
+                    "official": true,
+                    "vocabulary": null,
+                    "registrationDate": 1798068844723,
+                    "registrator": null,
+                    "modificationDate": 1798068844723
+                  },
+                  {
+                    "@type": "as.dto.vocabulary.VocabularyTerm",
+                    "@id": 37,
+                    "fetchOptions": {
+                      "@type": "as.dto.vocabulary.fetchoptions.VocabularyTermFetchOptions",
+                      "@id": 38,
+                      "count": null,
+                      "from": null,
+                      "cacheMode": "NO_CACHE",
+                      "vocabulary": null,
+                      "registrator": null,
+                      "sort": null,
+                      "sortBy": null
+                    },
+                    "permId": {
+                      "@type": "as.dto.vocabulary.id.VocabularyTermPermId",
+                      "@id": 39,
+                      "code": "LIST_VIEW",
+                      "vocabularyCode": "$DEFAULT_COLLECTION_VIEWS"
+                    },
+                    "code": "LIST_VIEW",
+                    "label": "List view",
+                    "description": null,
+                    "ordinal": 2,
+                    "official": true,
+                    "vocabulary": null,
+                    "registrationDate": 1798068844736,
+                    "registrator": null,
+                    "modificationDate": 1798068844736
+                  }
+                ]
+              },
+              "materialType": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798068850081,
+              "metaData": {}
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": 17,
+            "registrationDate": 1798068850280,
+            "plugin": null
+          }
+        ],
+        "validationPlugin": null
+      }
+    }
+  }
+}

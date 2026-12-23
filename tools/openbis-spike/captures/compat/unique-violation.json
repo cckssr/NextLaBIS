@@ -1,0 +1,41 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 112,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "39",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_OBJ_B"
+          },
+          "properties": {
+            "SPIKE_UNIQUE": "unique-1"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "39",
+    "error": {
+      "code": 0,
+      "message": "Insert/Update of object failed because property contains value that is not unique! (value:  unique-1)",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Insert/Update of object failed because property contains value that is not unique! (value:  unique-1) (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<15163 chars>"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 117,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "9",
+    "method": "createExperimentTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.experiment.create.ExperimentTypeCreation",
+          "code": "SPIKE_B6_COLLECTION"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "9",
+    "result": [
+      {
+        "@type": "as.dto.entitytype.id.EntityTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_B6_COLLECTION",
+        "entityKind": "EXPERIMENT"
+      }
+    ]
+  }
+}

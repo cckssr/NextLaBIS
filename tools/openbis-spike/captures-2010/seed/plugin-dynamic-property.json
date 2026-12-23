@@ -1,0 +1,36 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 421,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "20",
+    "method": "createPlugins",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.plugin.create.PluginCreation",
+          "name": "SPIKE_DYNAMIC_PLUGIN",
+          "description": "API spike: dynamic property returning a fixed string",
+          "pluginType": "DYNAMIC_PROPERTY",
+          "entityKind": "SAMPLE",
+          "available": true,
+          "script": "def calculate():\n    return 'computed by ' + entity.code()\n"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "20",
+    "result": [
+      {
+        "@type": "as.dto.plugin.id.PluginPermId",
+        "@id": 1,
+        "permId": "SPIKE_DYNAMIC_PLUGIN"
+      }
+    ]
+  }
+}

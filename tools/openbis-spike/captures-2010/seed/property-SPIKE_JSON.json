@@ -1,0 +1,39 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 51,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "24",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_JSON",
+          "label": "json",
+          "description": "API spike: JSON",
+          "dataType": "JSON",
+          "multiValue": false,
+          "vocabularyId": null
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "24",
+    "error": {
+      "code": 0,
+      "message": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"JSON\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "com.fasterxml.jackson.databind.JsonMappingException",
+        "message": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `ch.ethz.sis.openbis.generic.asapi.v3.dto.property.DataType` from String \"JSON\": value not one of declared Enum instance names: [CONTROLLEDVOCABULARY, TIMESTAMP, XML, BOOLEAN, SAMPLE, MULTILINE_VARCHAR, VARCHAR, DATE, HYPERLINK, REAL, MATERIAL, INTEGER]\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.property.create.PropertyTypeCreation[\"dataType\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])",
+        "stackTrace": "com.fasterxml.jackson.databind.JsonMappi…<9908 chars>"
+      }
+    }
+  }
+}

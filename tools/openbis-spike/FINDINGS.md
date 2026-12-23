@@ -56,6 +56,15 @@ Roles as seen by the users (`captures/read/as-spike_*`): both see only `SPIKE_A`
 - AFS files of an object can be written, listed, read and deleted with the instance's JS facade; they are not datasets in the AS API.
 - Created by AP7–AP9 and left on the instance: two 70-byte PNGs in the ELN file service (no delete API). `SPIKE_BULK`, the ELN test entities and the AFS test file were deleted again. `SPIKE_PROPS_MATRIX` keeps `SPIKE_INTEGER = 9007199254740992` from AP4, which reproduces the sort error.
 
+## B6 and openBIS 20.10 (details in `analysis/entities.md`, `analysis/compatibility-2010.md`)
+
+- B6 confirmed on 7.1.0 and 20.10.13.1 (`npm run dataset-ownership`, `captures/b6/`, `captures-2010/b6/`): a dataset can belong to a collection only (`sample: null`), to an object only (`experiment: null` when the object has no collection) or to both. For an object in a collection the server fills `experiment` itself. Without owner: "Experiment id and sample id cannot be both null". An `experimentId` other than the object's collection is refused. Same for CONTAINER and LINK (AS `createDataSets`) and PHYSICAL (DSS session workspace upload + `createUploadedDataSet`). On 7.1 AFS also takes a collection permId as file owner. The Dataset table in `entities.md` is now filled from these captures (`npm run field-table` would overwrite it from `captures/read/`, which has no datasets).
+- Stable line = 20.10 (newest image `openbis/openbis-app:20.10.13` = 20.10.13.1). The `6.x` tags are the early-access line before 7.0, not tested.
+- One model can serve both versions: same wire format, entity shapes, value strings (scalars as strings, TIMESTAMP in UTC), errors (plus a ` (Context: …)` suffix on 20.10), sessions, rights, search, conflicts. 20.10 lacks JSON/ARRAY_* types, multi-value properties, assignment `pattern`/`unique`, `metaData`, type groups and AFS, and still has MATERIAL.
+- 20.10 silently ignores unknown fields: `multiValue`, `pattern`, `unique` are accepted and dropped, pattern and unique violations are saved. The adapter must build write payloads per version.
+- Adapter must map: `$NAME`-style internal codes on 20.10 vs `NAME` on 7.1; moving an object to a collection in another space needs `spaceId` + `projectId` + `experimentId` on 20.10; files via DSS datasets on 20.10; not-fetched `properties` are `null` on 20.10 and `{}` on 7.1.
+- Version detection before login: `getMajorVersion`/`getMinorVersion` (20.10: 3/7, 7.1: 7/1).
+
 ## Server configuration changes
 
 All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/as/`, which is what `jetty/etc` resolves to). The start script only patches database/URL lines with `sed`, so the changes survive a restart.
@@ -65,6 +74,9 @@ All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/
 | `/etc/openbis/as/service.properties` | appended `code-plugins.allowed-editing-users = system, admin` (with a comment) | `/etc/openbis/as/service.properties.bak-20261223-spike` | copy the backup back, `docker compose restart openbis-app` |
 | `/etc/openbis/as/passwd` | added `spike_user`, `spike_observer` with `bin/passwd.sh add` (random passwords, only in `tools/openbis-spike/.env`) | `/etc/openbis/as/passwd.bak-20261223-spike` | copy the backup back (file auth reads it at login) |
 | `~/openbis/compose.yaml` on the VM | `openbis-app` image pinned to `openbis/openbis-app@sha256:8a6dd07c…` | `~/openbis/compose.yaml.bak-20261223` | copy the backup back |
+| VM: `~/openbis-2010/` | separate compose project `openbis-2010` (openBIS 20.10.13.1 pinned by digest, `postgres:15` pinned by digest, own network and volumes `openbis-2010_*`, ports `127.0.0.1:18080/18081`, `.env` with generated passwords, `chmod 600`). Stopped after the spike | — | `cd ~/openbis-2010 && docker compose down -v && rm -rf ~/openbis-2010` (removes the volumes); restart with `docker compose up -d` |
+| 20.10 container `/etc/openbis/as/passwd` (volume `openbis-2010_app-etc`) | added `spike_user`, `spike_observer` (same passwords as on 7.1, only in `.env`) | `/etc/openbis/as/passwd.bak-20261224-spike` | removed together with the stack |
+| 7.1 data | `npm run dataset-ownership` created space `SPIKE_B6` (project, 2 collections, 2 objects, types `SPIKE_B6_OBJECT`, `SPIKE_B6_COLLECTION`, `SPIKE_B6_DATA`), external DMS `SPIKE_B6_DMS`, 6 CONTAINER/LINK datasets `SPIKE_B6_*`, 2 PHYSICAL datasets in `DSS1` (one text file each) and the AFS directory `/spike-b6-dir` owned by `SPIKE_B6_COLL` | — | delete the datasets, objects, collections, project and space with `deleteDataSets`/`deleteSamples`/`deleteExperiments`/`deleteProjects`/`deleteSpaces` (permanent deletion via `confirmDeletions`), then `deleteExternalDataManagementSystems`; types with `delete*Types`; AFS directory via the AFS facade `delete` |
 
 `openbis-app` was restarted once (`docker compose restart openbis-app`, API back after about 30 s).
 
