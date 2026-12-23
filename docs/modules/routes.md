@@ -25,7 +25,7 @@ Folders in parentheses group routes without appearing in the URL.
 
 - **Entities are addressed by permId**, because identifiers change when an entity is moved. Spaces are the exception: their code is their permId.
 - **Build links with `entityHref(kind, id)`** from `nextapp/src/lib/utils/entityHref.ts`, so the route structure is defined in one place.
-- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles and the theme and wraps every page in the [app shell](shell.md). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
+- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles, wraps every page in `ThemeProvider` (theme and text colours, see [Styling and theme](../architecture/styling-and-theme.md)) and in the [app shell](shell.md). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
 
 ## Adding an entity page
 

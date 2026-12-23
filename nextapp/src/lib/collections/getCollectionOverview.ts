@@ -3,26 +3,15 @@ import { CollectionOverview } from "./model";
 import { OpenbisPermId } from "../model/OpenBISModel";
 
 /**
- * Fetch complete space overview data
- * In Phase 2, this will call the openBIS API instead of mock data
+ * Fetch the collection page data: the collection and its project.
+ * In Phase 2, this will call the openBIS API instead of mock data.
  *
  * @param collectionPermId The permId of the collection to fetch
- * @returns Collection overview data
- * @throws Error if collection not found
+ * @returns Collection overview data, or `null` if the collection does not exist
  */
 export async function getCollectionOverview(
   collectionPermId: OpenbisPermId,
-): Promise<CollectionOverview> {
-  // TODO: In Phase 2, replace with real openBIS API call
-  // const response = await fetch(`/api/collections/${collectionPermId}`);
-  // if (!response.ok) throw new Error(`Collection not found: ${collectionPermId}`);
-  // return response.json();
-
+): Promise<CollectionOverview | null> {
   // Phase 1: Use mock data
-  const collectionOverview = getCollectionOverviewMock(collectionPermId);
-  if (!collectionOverview) {
-    throw new Error(`Collection not found: ${collectionPermId}`);
-  }
-
-  return collectionOverview;
+  return getCollectionOverviewMock(collectionPermId);
 }

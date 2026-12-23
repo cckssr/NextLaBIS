@@ -3,6 +3,7 @@
 
 import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
 import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
+import { datasetsMock } from "@/lib/mocks/mockDatasets";
 import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { entityHref } from "@/lib/utils/entityHref";
@@ -56,6 +57,19 @@ function objectTrail(permId: string): Crumb[] {
   ];
 }
 
+function datasetTrail(permId: string): Crumb[] {
+  const dataset = datasetsMock.find((d) => d.permId === permId);
+  if (!dataset) return [];
+  // The dataset mocks reference their object by code.
+  const object = allObjectsFlat.find(
+    (o) => o.code === dataset.objectIdentifier,
+  );
+  return [
+    ...(object ? objectTrail(object.permId) : []),
+    crumb("DATASET", dataset.permId, dataset.code),
+  ];
+}
+
 /**
  * Resolve the breadcrumb trail of an entity from the mock hierarchy.
  * Phase 1: Walks the mock data in src/lib/mocks/
@@ -64,7 +78,7 @@ function objectTrail(permId: string): Crumb[] {
  * @param kind - Entity kind of the current page
  * @param id - Space code for a space, permId for every other kind
  * @returns Trail from the space down to the entity, or an empty array when
- *   the entity is unknown (there are no dataset mocks yet)
+ *   the entity is unknown
  */
 export function getBreadcrumbsMock(
   kind: OpenbisEntityKind,
@@ -80,6 +94,6 @@ export function getBreadcrumbsMock(
     case "OBJECT":
       return objectTrail(id);
     case "DATASET":
-      return [];
+      return datasetTrail(id);
   }
 }

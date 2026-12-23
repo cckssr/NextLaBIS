@@ -123,6 +123,15 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
 }
 
 /**
+ * Text of a cell value. React renders nothing for booleans, so they are
+ * spelled out. Used for both rendering and searching.
+ */
+function formatCell(value: string | number | boolean) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return value;
+}
+
+/**
  * Filters table data based on a search query.
  * Searches across all specified columns and returns only rows where any column
  * contains the search query (case-insensitive).
@@ -144,7 +153,7 @@ function filterData<T extends Record<string, string | number | boolean>>(
   return data.filter((item) =>
     columns.some((col) => {
       const value = item[col.key];
-      return String(value).toLowerCase().includes(query);
+      return String(formatCell(value)).toLowerCase().includes(query);
     }),
   );
 }
@@ -308,7 +317,7 @@ export function SortableTable<
             minWidth: col.minWidth || "120px",
           }}
         >
-          {row[col.key]}
+          {formatCell(row[col.key])}
         </Table.Td>
       ))}
     </Table.Tr>

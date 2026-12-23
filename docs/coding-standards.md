@@ -10,7 +10,7 @@ These rules apply to all code in `nextapp/`. Rules marked with **CI** are checke
 - Strict mode stays on. Fix type errors instead of suppressing them (**CI**).
 - No `any`; use `unknown` or generics.
 - Add TSDoc to exported functions, hooks, components and their props. Storybook shows it.
-- Import from `src/` with the alias `@/`. Story files are an exception, see [Storybook](workflows/storybook.md#conventions).
+- Import from `src/` with the alias `@/`.
 
 ## File names
 

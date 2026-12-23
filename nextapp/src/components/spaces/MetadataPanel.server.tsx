@@ -1,6 +1,7 @@
 import { Grid, GridCol, Group, Text, Tooltip } from "@mantine/core";
 import { IconClock, IconFolder, IconUser } from "@tabler/icons-react";
 import { formatLocaleDateTime } from "@/lib/utils/datetimeFunctions";
+import { formatCount } from "@/lib/utils/pluralize";
 
 /**
  * Props for MetadataPanel component.
@@ -24,7 +25,7 @@ interface MetadataPanelProps {
  * - Show registrated by user
  * - Show registration date
  * - Show last modification date
- * - Show number of collections
+ * - Show number of projects
  *
  * Server/Client:
  * - Server Component (static data)
@@ -73,7 +74,7 @@ export function MetadataPanel({
         <Group gap={0} align="left">
           <IconFolder size={16} stroke="dimmed" />
           <Text size="xs" ml="xs" mr="lg" c="dimmed">
-            {numberOfProjects} projects
+            {formatCount(numberOfProjects, "project")}
           </Text>
         </Group>
       </GridCol>

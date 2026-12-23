@@ -33,7 +33,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Dashboard is the active view (as currently wired in the app shell). */
+/** Dashboard is the active view. */
 export const Default: Story = {};
 
 export const InventoryActive: Story = {
@@ -60,11 +60,32 @@ export const NoActiveView: Story = {
 /** Sidebar open: the burger shows its close state. */
 export const NavigationOpen: Story = {
   args: { isNavigationOpen: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Toggle navigation" }),
+    ).toHaveAttribute("aria-expanded", "true");
+  },
 };
 
 /** Below the `md` breakpoint the nav buttons collapse to icon-only buttons. */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Toggle navigation" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    for (const name of [
+      "Dashboard",
+      "Inventory",
+      "Search",
+      "Create",
+      "Settings",
+    ]) {
+      // The icon-only button: it has no text, so the name is its aria-label.
+      const button = canvas.getByRole("button", { name });
+      await expect(button).toHaveAttribute("aria-label", name);
+    }
+  },
 };
 
 /** Burger and nav buttons call their handlers. */
@@ -72,11 +93,9 @@ export const Interactions: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const burger = canvasElement.querySelector<HTMLButtonElement>(
-      ".mantine-Burger-root",
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Toggle navigation" }),
     );
-    await expect(burger).not.toBeNull();
-    await userEvent.click(burger!);
     await expect(args.toggleNavigation).toHaveBeenCalledOnce();
 
     await userEvent.click(canvas.getByRole("button", { name: "Inventory" }));

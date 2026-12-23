@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
+import { expect } from "storybook/test";
 import { SortableTable, type ColumnDef } from "./Table.client";
 import { TextInput, Stack } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
@@ -30,7 +31,7 @@ import { IconSearch } from "@tabler/icons-react";
  * ```
  */
 const meta: Meta<typeof SortableTable> = {
-  title: "Components/SortableTable",
+  title: "Shared/SortableTable",
   component: SortableTable,
   tags: ["autodocs"],
   parameters: {
@@ -176,6 +177,32 @@ export const CustomSearchComponent: Story = {
         rowKey="id"
       />
     );
+  },
+};
+
+/**
+ * Reproduces issue #602: boolean cells rendered empty. They read "Yes"/"No",
+ * and the search matches that text.
+ */
+export const BooleanColumn: Story = {
+  args: {
+    data: users.slice(0, 3).map((user, i) => ({
+      id: user.id,
+      name: user.name,
+      active: i !== 1,
+    })),
+    columns: [
+      { key: "name", label: "Name" },
+      { key: "active", label: "Active" },
+    ],
+    rowKey: "id",
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole("cell", { name: "Yes" })).toHaveLength(2);
+    await expect(canvas.getByRole("cell", { name: "No" })).toBeVisible();
+
+    await userEvent.type(canvas.getByRole("textbox"), "yes");
+    await expect(canvas.getAllByRole("row")).toHaveLength(3); // header + 2
   },
 };
 

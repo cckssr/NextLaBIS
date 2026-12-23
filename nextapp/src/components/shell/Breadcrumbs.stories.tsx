@@ -2,11 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
-import type { Crumb } from "../../lib/breadcrumbs/model";
 import { collectionOverviewMock } from "../../lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
+import { datasetsMock } from "../../lib/mocks/mockDatasets";
 import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
-import { entityHref } from "../../lib/utils/entityHref";
 
 import { Breadcrumbs } from "./Breadcrumbs.client";
 
@@ -18,17 +17,8 @@ const object = qd_batch_001_objects[0];
 
 const objectTrail = getBreadcrumbsMock("OBJECT", object.permId);
 
-// There are no dataset mocks yet; this crumb only exercises the fifth level.
-const DATASET_PERM_ID = "20241210142000000-9001";
-const datasetTrail: Crumb[] = [
-  ...objectTrail,
-  {
-    kind: "DATASET",
-    id: DATASET_PERM_ID,
-    label: DATASET_PERM_ID,
-    href: entityHref("DATASET", DATASET_PERM_ID),
-  },
-];
+const dataset = datasetsMock[0];
+const datasetTrail = getBreadcrumbsMock("DATASET", dataset.permId);
 
 const meta = {
   title: "Shell/Breadcrumbs",
@@ -102,7 +92,7 @@ export const DatasetLevel: Story = {
   args: { crumbs: datasetTrail },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")).toHaveLength(4);
-    await expect(canvas.getByText(DATASET_PERM_ID)).toHaveAttribute(
+    await expect(canvas.getByText(dataset.code)).toHaveAttribute(
       "aria-current",
       "page",
     );

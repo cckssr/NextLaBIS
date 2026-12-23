@@ -41,7 +41,6 @@ On every push to `develop`, `.github/workflows/docs.yml` builds this site, build
 - `title` is `<Folder>/<Component>`, e.g. `Dashboard/SpaceCard`.
 - One story per meaningful state: default, each variant, empty, long text, overflow, error.
 - A story that reproduces a bug is named after it and mentions the issue.
-- Values are imported with relative paths, not with the alias `@/`.
 - Data comes from `nextapp/src/lib/mocks/`.
 - When props or states change, the stories change in the same PR.
 
@@ -73,7 +72,7 @@ export const ErrorState: Story = {
 
 ## Shared preview
 
-`nextapp/.storybook/preview.ts` gives every story the app theme, a light/dark switch and a locale switch, and pins "now" to 2026-03-01 12:00 UTC so relative dates are stable. It imports the same global styles as the root layout; keep the two in sync. The story `Shared/RightsPill` → `CssCheck` fails if those styles stop loading.
+`nextapp/.storybook/preview.ts` gives every story the app theme through the same `ThemeProvider` as the root layout, a light/dark switch and a locale switch, and pins "now" to 2026-03-01 12:00 UTC so relative dates are stable. It imports the same global styles as the root layout; keep the two in sync. The story `Shared/RightsPill` → `CssCheck` fails if those styles stop loading.
 
 ## Limits
 

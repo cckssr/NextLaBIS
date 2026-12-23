@@ -5,21 +5,19 @@ import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
 import { CollectionOverview } from "./model";
 
 /**
- * Get complete collection overview for a project
- * Phase 1: Returns mock data from mockCollection.ts
+ * Get the collection page data by collection permId.
+ * Phase 1: Looks the collection up in mockCollection.ts
  * Phase 2: Will fetch from openBIS API
  *
- * @param projectCode The code of the project
- * @returns Complete collection overview or null if not found
+ * @param collectionPermId The permId of the collection
+ * @returns The collection with its project, or null if not found
  */
 export function getCollectionOverviewMock(
-  projectCode: string,
+  collectionPermId: string,
 ): CollectionOverview | null {
-  // For now, return the single mock collection overview
-  // In Phase 2, this will filter by projectCode from API
-  if (projectCode === collectionOverviewMock.project.code) {
-    return collectionOverviewMock;
-  }
-
-  return null;
+  const collection = collectionOverviewMock.collections.find(
+    (c) => c.permId === collectionPermId,
+  );
+  if (!collection) return null;
+  return { project: collectionOverviewMock.project, collection };
 }

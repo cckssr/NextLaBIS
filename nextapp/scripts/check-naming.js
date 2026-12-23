@@ -17,7 +17,7 @@ const RULES = {
     description: "Library files must use camelCase or PascalCase",
   },
   utils: {
-    pattern: /^[a-z][a-zA-Z0-9_]*\.tsx?$/,
+    pattern: /^[a-z][a-zA-Z0-9_]*(\.test)?\.tsx?$/,
     description: "Utility files must use snake_case or camelCase",
   },
   default: {

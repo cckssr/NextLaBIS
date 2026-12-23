@@ -8,6 +8,7 @@ covers:
   - nextapp/src/lib/projects
   - nextapp/src/lib/collections
   - nextapp/src/lib/objects
+  - nextapp/src/lib/dashboard
   - nextapp/src/lib/model
   - nextapp/src/lib/mocks
   - nextapp/src/lib/utils
@@ -32,6 +33,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
 | `objects`     | `getObjectOverview`, `saveObjectProperties` | Object page              |
 | `collections` | `getCollectionOverview` | Collection page                      |
+| `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
 
