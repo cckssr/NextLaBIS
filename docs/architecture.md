@@ -97,6 +97,7 @@ NextLaBIS is a **schema-driven web frontend for openBIS ELN/LIMS**, built with N
 | `src/app/api/`               | API endpoints (Phase 2+)      | Currently empty. Will interface with openBIS.                               | `/api/spaces/[id]` (future)                             |
 | `src/components/dashboard/`  | Dashboard-specific UI         | Server Components with `.server.tsx` suffix. Cards, summaries, overviews.   | `Header.server.tsx`, `SearchCard.server.tsx`            |
 | `src/components/properties/` | Property fields               | Schema-driven. One field component per openBIS data type, sharing one contract and shell. No openBIS API imports. | `PropertyFieldShell.tsx` |
+| `src/components/objects/`    | Object page UI                | Connects the entity form to `src/lib/objects/`.                             | `ObjectProperties.client.tsx`                           |
 | `src/components/shared/`     | Reusable UI primitives        | Used across multiple features (dashboard, object views, etc.).              | `RightsPill/`, `TagPill/`                               |
 | `src/components/shell/`      | App shell & navigation        | Client Components (`.client.tsx`). Layout wrapper, sidebar, topnav.         | `AppShellContent.client.tsx`, `TopNav.client.tsx`       |
 | `src/lib/model/`             | Domain models & types         | Entity definitions, type schemas. No openBIS API yet.                       | `OpenBISModel.ts`                                       |
@@ -129,7 +130,7 @@ Entity forms are driven by configuration, not hand-written per entity type: an e
 
 1. **Domain model** (`src/lib/properties/`): data types, property types, assignments and raw values, independent of React. Each data type has a **codec** (raw openBIS value ⇄ typed value) and a **field-level validator**, both pure functions.
 2. **Field components** (`src/components/properties/`): one per data type. All implement the same controlled contract (`PropertyFieldProps<T>`: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, …) and render inside one shared shell, so every field looks and behaves alike in view, edit, read-only and empty state. Fields only see typed values; they never parse openBIS strings themselves.
-3. **Form assembly**: maps each assignment to its field and codec, groups by section, orders by ordinal, lays fields out by their preferred span, and owns form-level validation (mandatory fields).
+3. **Form assembly** (`src/components/properties/form/`): maps each assignment to its field and codec, groups by section, orders by ordinal, lays fields out by their preferred span, and owns form-level validation (mandatory fields).
 
 ```
 raw properties ──codec.parse──▶ typed value ──▶ <Field value onChange />

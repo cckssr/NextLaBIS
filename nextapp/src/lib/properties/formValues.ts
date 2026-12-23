@@ -104,6 +104,22 @@ export function toPropertyPatch(
 }
 
 /**
+ * Field keys of mandatory properties the user still has to fill in. Locked
+ * properties are left out, because the user could not fix them, and so are
+ * invalid stored values: the property is set.
+ */
+export function findMissingMandatory(
+  assignments: readonly PropertyAssignment[],
+  state: PropertyFormState,
+): string[] {
+  return assignments
+    .filter((a) => a.mandatory && getPropertyLock(a) === null)
+    .map((a) => propertyFieldKey(a.propertyType.code))
+    .filter((key) => (state.values[key] ?? null) === null)
+    .filter((key) => !(key in state.invalid));
+}
+
+/**
  * True when two raw values of a property mean the same, e.g. `"42"` and `42`,
  * or one instant written with two offsets. Tells whether a property changed
  * on the server since it was loaded. When unsure it returns false, so the
@@ -147,7 +163,9 @@ export function isSamePropertyValue(
 function toComparableText(raw: RawPropertyValue): string {
   if (Array.isArray(raw)) {
     return JSON.stringify(
-      raw.map((item) => (Array.isArray(item) ? item.map(String) : String(item))),
+      raw.map((item) =>
+        Array.isArray(item) ? item.map(String) : String(item),
+      ),
     );
   }
   return raw === null ? "null" : JSON.stringify(String(raw));

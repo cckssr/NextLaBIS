@@ -88,3 +88,29 @@ export const objectDetailFrozenMock: OpenbisObjectDetail = {
   ...objectDetailMock,
   frozen: true,
 };
+
+/** A type with 104 properties (4 copies of the type above) and its values. */
+export const manyPropertiesMock = {
+  assignments: [1, 2, 3, 4].flatMap((copy) =>
+    objectDetailAssignments.map(
+      (assignment): PropertyAssignment => ({
+        ...assignment,
+        propertyType: {
+          ...assignment.propertyType,
+          code: `${assignment.propertyType.code}_${copy}`,
+          label: `${assignment.propertyType.label} ${copy}`,
+        },
+        section: `${assignment.section} ${copy}`,
+        ordinal: copy * 100 + assignment.ordinal,
+      }),
+    ),
+  ),
+  properties: Object.fromEntries(
+    [1, 2, 3, 4].flatMap((copy) =>
+      Object.entries(objectDetailMock.properties).map(([code, value]) => [
+        `${code}_${copy}`,
+        value,
+      ]),
+    ),
+  ) as RawPropertyValues,
+};
