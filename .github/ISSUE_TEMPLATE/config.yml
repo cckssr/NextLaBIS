@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Feature Checklist (full scope)
-    url: https://github.com/cedric-kessler/NextLaBIS/blob/main/docs/NEW_UI_FEATURE_CHECKLIST.md
+  - name: Feature list (full scope)
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/ui-feature-list.md
     about: See all ~600 planned features before opening a new issue.
   - name: Project Management Guide
-    url: https://github.com/cedric-kessler/NextLaBIS/blob/main/docs/project-management.md
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/workflows/issues-and-planning.md
     about: Understand the epic → feature → task hierarchy and label system.
   - name: Architecture Docs
-    url: https://github.com/cedric-kessler/NextLaBIS/blob/main/docs/architecture.md
-    about: Review folder structure, naming conventions, and component patterns.
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/architecture/overview.md
+    about: Layers, data flow, and what each folder does.

@@ -1,0 +1,54 @@
+---
+title: Property fields
+description: Folder structure of the property fields and codecs, and how to add a data type.
+sidebar:
+  order: 4
+covers:
+  - nextapp/src/components/properties
+  - nextapp/src/lib/properties
+---
+
+Code: `nextapp/src/components/properties/` (fields), `nextapp/src/lib/properties/` (codecs, validators, formats)
+
+Read [Property system](../architecture/property-system.md) first for the concept. Decisions and behaviour of every field are in Storybook under [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
+
+## Fields
+
+| Folder        | Data types                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
+| `structured/` | JSON, XML                                                                                   |
+| `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
+| `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
+| `form/`       | `EntityPropertyForm`, its state hook and the mapping from property type to field            |
+
+Two hooks carry the shared behaviour. Use them instead of writing the logic again:
+
+- `useDraftPropertyField`: text inputs whose text is not always a valid value while typing.
+- `usePropertySelect`: pickers that choose from a list.
+
+## Codecs
+
+`<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown; stored values are never localized.
+
+## Form logic
+
+`EntityPropertyForm` in `form/` renders all properties of an entity; its structure is described in [Property fields and the form](../architecture/property-fields-and-form.md#parts-of-the-form). The rules are functions that do not depend on React or a form library:
+
+| Function            | Role                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `getPropertyCodec`  | Finds the codec of a property type; `null` if there is no editor for the type  |
+| `getPropertyLock`   | Says why a property cannot be edited, or `null`. The only place for this rule          |
+| `toFormState`       | Turns the stored values of an entity into the state of its form                        |
+| `toPropertyPatch`   | Returns what to write: only what the user changed                                      |
+| `findMissingMandatory` | Returns the editable mandatory properties without a value; an invalid stored value counts as a value |
+| `groupBySection`    | Groups assignments by section and orders them by ordinal                                |
+| `isSamePropertyValue` | Compares two raw values, to detect concurrent changes                                |
+
+## Adding a data type
+
+1. Write codec and validator in `nextapp/src/lib/properties/`. The codec accepts the string and the native JSON form.
+2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
+3. Write the stories from the checklist in *Properties/Introduction*.
+4. Register the codec in `nextapp/src/lib/properties/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
+5. Add a section with the type's decisions and a row in the status table there.

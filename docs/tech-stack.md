@@ -1,4 +1,7 @@
-# Tech Stack
+---
+title: Tech stack
+description: Frameworks, libraries and tools in use, and why.
+---
 
 The technology choices reflect the goal of building a responsive, component-driven interface for openBIS while keeping the development experience approachable.
 
@@ -12,12 +15,13 @@ The technology choices reflect the goal of building a responsive, component-driv
 
 - **Mantine 9** – Component library with accessible defaults, theming support, and rapid prototyping capabilities.
 - **@tabler/icons-react** – Icon set used across layout and masterdata components.
-- **CSS Modules & Global CSS** – Scoped styles for components and shared global tokens defined in `src/app/globals.css`.
+- **CSS Modules** – Scoped styles for components where Mantine is not enough, see [Styling and theme](architecture/styling-and-theme.md).
+- **@mantine/notifications** – Toasts for user feedback.
 
-## State & Data (Planned)
+## State & Data
 
-- **React Query or TanStack Query (planned)** – For server state synchronisation once openBIS APIs are integrated.
-- **Zustand or Context modules (planned)** – For lightweight client state such as form drafts and UI preferences.
+- **@mantine/form** – Stores values and errors of entity forms, see [Property fields and the form](architecture/property-fields-and-form.md#form-library).
+- **Global state and client-side queries** – No library. Adding one requires a [decision record](decisions/index.md).
 
 ## Tooling
 
@@ -30,11 +34,10 @@ The technology choices reflect the goal of building a responsive, component-driv
 - **Storybook 11** – Component workbench and living documentation; every component has stories (enforced by `check-stories`).
 - **Vitest 5 browser mode + Playwright** – Renders every story in headless Chromium (`npm run test-storybook`).
 - **Vitest 5 (Node)** – Unit tests of pure functions in `src/lib/`, next to the code as `<name>.test.ts` (`npm run test-unit`).
-- **React Testing Library** – Planned for logic-heavy components that stories do not cover.
 
-## Infrastructure (Roadmap)
+## Infrastructure
 
-- **Vercel or Static Hosting** – For previews and production deployments.
-- **GitHub Actions** – CI on Node 26 LTS (naming, stories, lint, typecheck, build, story tests) and a weekly milestone progress report.
+- **GitHub Actions** – CI on Node 26 LTS (naming, stories, lint, typecheck, build, story tests), the documentation, and a weekly milestone progress report.
+- **Astro Starlight + GitHub Pages** – Builds and publishes this documentation together with Storybook.
 
-Refer back to this document as the stack evolves. Major changes should be proposed in an issue before implementation.
+Changes to the stack are proposed in an issue before implementation.

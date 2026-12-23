@@ -14,7 +14,8 @@ NextLaBIS/
 │       ├── components/
 │       ├── lib/      # Data fetching, mock providers, models
 │       └── types/
-├── docs/             # Architecture & coding-standards docs
+├── docs/             # Architecture, modules, workflows, decisions (Markdown)
+├── docs-site/        # Builds docs/ into the published site (Astro Starlight)
 └── .github/          # CI workflows, issue and PR templates
 ```
 
@@ -102,6 +103,15 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 ### Definition of Done (Phase 1 feature)
 
 A Phase 1 feature issue is closed when its PR is merged with: the component(s) plus stories covering all states, mock data in `src/lib/mocks/` or `mockProvider.ts`, the page wired via `get<Entity>Overview`, all checks green (`check-naming`, `check-stories`, `lint`, `typecheck`, `test-unit`, `test-storybook`, `build`), and `Closes #<issue>` in the PR body. Use `Closes` only for issues the PR finishes; for issues it only advances, write `Refs #<issue>`. API work for the same feature is tracked as a separate Phase 2 issue.
+
+## Documentation (checked by CI)
+
+- `docs/` explains architecture, modules, workflows and decisions; Storybook documents components. Where information belongs: `docs/workflows/documentation.md`.
+- Before working in a module, read its page in `docs/modules/`. When a change makes a page wrong or incomplete, update the page in the same PR.
+- Separate structure, status and plan: `docs/status.md` is the only page for the current state, gaps and temporary limitations (each with its issue); concepts and plans go into the epic or issue; every other page describes only what holds independently of progress. A PR that closes a gap removes it from `docs/status.md`.
+- A new folder in `src/components/` or `src/lib/` needs a page that lists it under `covers`.
+- Record decisions that affect several modules or are expensive to reverse in `docs/decisions/` (format in its `index.md`). Property field decisions go into `PropertySystem.mdx`.
+- Run `npm run check-docs` in `docs-site/` after changing docs or moving files.
 
 ## Terminology
 

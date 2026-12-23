@@ -11,8 +11,7 @@ export type PropertyFieldMode = "view" | "edit";
 
 /**
  * The contract every property field component implements, e.g.
- * `IntegerPropertyField`. It extends the former `FormProps` of
- * docs/architecture.md:
+ * `IntegerPropertyField`. It extends the former `FormProps`:
  *
  * | FormProps   | PropertyFieldProps                    |
  * | ----------- | ------------------------------------- |

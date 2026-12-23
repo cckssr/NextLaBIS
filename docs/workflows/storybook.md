@@ -1,0 +1,85 @@
+---
+title: Storybook
+description: Commands, conventions and limits of the component stories.
+sidebar:
+  order: 3
+covers:
+  - nextapp/.storybook
+---
+
+Storybook is where components are built, reviewed and tested. The published version is at [cckssr.github.io/NextLaBIS/storybook](https://cckssr.github.io/NextLaBIS/storybook/).
+
+## Commands
+
+Run in `nextapp/`:
+
+```bash
+npm run storybook        # http://localhost:6006
+npm run test-storybook   # renders every story in headless Chromium
+npm run build-storybook  # static build
+
+npx storybook tools test run --changed  # affected stories, with accessibility report
+```
+
+The first test run needs `npx playwright install chromium-headless-shell`. If that is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome.
+
+## How it relates to this documentation
+
+Storybook and this site are two separate builds that are published together:
+
+| | Storybook | This site |
+| --- | --- | --- |
+| Source | Stories and `.mdx` pages in `nextapp/src/` | Markdown in `docs/` |
+| Built by | `npm run build-storybook` in `nextapp/` | `npm run build` in `docs-site/` |
+| Published at | `/NextLaBIS/storybook/` | `/NextLaBIS/` |
+
+On every push to `develop`, `.github/workflows/docs.yml` builds this site, builds Storybook into its `storybook/` folder and publishes both. In a PR, CI builds and tests Storybook but publishes nothing. The search of this site does not find Storybook content, and `npm run dev` in `docs-site/` does not include Storybook: its link leads to the published version.
+
+## Conventions
+
+- One file `<Name>.stories.tsx` next to each component. `npm run check-stories` enforces it.
+- `title` is `<Folder>/<Component>`, e.g. `Dashboard/SpaceCard`.
+- One story per meaningful state: default, each variant, empty, long text, overflow, error.
+- A story that reproduces a bug is named after it and mentions the issue.
+- Values are imported with relative paths, not with the alias `@/`.
+- Data comes from `nextapp/src/lib/mocks/`.
+- When props or states change, the stories change in the same PR.
+
+```tsx
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
+import { MyComponent } from "./MyComponent";
+
+const meta = {
+  title: "Shared/MyComponent",
+  component: MyComponent,
+  args: { label: "Wavelength (nm)" },
+} satisfies Meta<typeof MyComponent>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const ErrorState: Story = {
+  args: { error: "Enter a number" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Enter a number")).toBeVisible();
+  },
+};
+```
+
+`nextapp/src/components/properties/shared/PropertyFieldShell.stories.tsx` is a complete example.
+
+## Shared preview
+
+`nextapp/.storybook/preview.ts` gives every story the app theme, a light/dark switch and a locale switch, and pins "now" to 2026-03-01 12:00 UTC so relative dates are stable. It imports the same global styles as the root layout; keep the two in sync. The story `Shared/RightsPill` → `CssCheck` fails if those styles stop loading.
+
+## Limits
+
+- Async Server Components cannot be rendered. Pass the data as props.
+- Accessibility violations are reported but do not fail the tests.
+
+## Introductions
+
+A complex area gets an `.mdx` page next to its components, as the property fields have. Simple components need only their stories.

@@ -8,7 +8,7 @@ Every openBIS property data type gets its own field component in `src/components
 
 Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606](https://github.com/cckssr/NextLaBIS/issues/606) · Widget layer: [#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247) · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
 
-**Contents**: [Field status](#field-status) · [Building blocks](#building-blocks) · [General decisions](#general-decisions) · [Story checklist](#story-checklist-for-every-field) · [INTEGER and REAL](#integer-and-real) · [BOOLEAN](#boolean) · [VARCHAR](#varchar) · [MULTILINE_VARCHAR](#multiline_varchar) · [HYPERLINK](#hyperlink) · [DATE and TIMESTAMP](#date-and-timestamp) · [CONTROLLEDVOCABULARY](#controlledvocabulary) · [OBJECT](#object) · [MATERIAL](#material-legacy) · [XML](#xml) · [JSON](#json) · [Known issues](#known-issues)
+**Contents**: [Field status](#field-status) · [Building blocks](#building-blocks) · [General decisions](#general-decisions) · [Story checklist](#story-checklist-for-every-field) · [INTEGER and REAL](#integer-and-real) · [BOOLEAN](#boolean) · [VARCHAR](#varchar) · [MULTILINE_VARCHAR](#multiline_varchar) · [HYPERLINK](#hyperlink) · [DATE and TIMESTAMP](#date-and-timestamp) · [CONTROLLEDVOCABULARY](#controlledvocabulary) · [OBJECT](#object) · [MATERIAL](#material-legacy) · [XML](#xml) · [JSON](#json)
 
 ## Field status
 
@@ -372,8 +372,3 @@ Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](
 - **Stored values**: a string must be valid JSON, otherwise it is an invalid stored value, shown as stored with its error (decision 23). A native number, boolean or list is a valid document itself and is read as its JSON text. Which form an openBIS 7 server sends is confirmed in Phase 2.
 - **View mode shows the document formatted** in a code block (display only; the stored text stays as is). Long lines wrap; documents taller than about 18 lines collapse behind "Show more" on every screen size, unlike MULTILINE_VARCHAR: JSON from instruments can be thousands of lines. The same applies to read-only edit mode.
 - **No syntax highlighting and no schema validation.** Highlighting would need a new dependency (`@mantine/code-highlight` or an editor such as CodeMirror); openBIS has no JSON schema on the property type.
-
-## Known issues
-
-- **The `@/` path alias does not resolve at runtime in Storybook and its Vitest run** (only type-only imports work). Story files import values with relative paths until the alias is configured for Vite.
-- **Mantine's default hint and error colours fail WCAG AA contrast** at 12 px (3.3 : 1). This is theme-wide and reported by the a11y checks as warnings; changing it is a design decision for the theme, not for single fields.
