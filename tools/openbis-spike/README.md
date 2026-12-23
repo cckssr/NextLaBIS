@@ -33,6 +33,14 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `analysis/write-and-conflicts.md` | AP5: conflicts (#485), atomicity, deletion, freeze |
 | `analysis/errors.md` | AP5: error format and catalogue with UI categories |
 | `analysis/session-and-rights.md` | AP6: sessions, PATs, rights, ELN session sharing, draft keys |
+| `src/searchCriteria.ts` | AP7: search criteria, sorting, paging, global search, object kind modifications → `captures/search/` |
+| `src/bulkCost.ts` | AP7: creates 1000 objects in `SPIKE_BULK`, measures search cost, deletes them → `captures/search/_bulk-cost.json` |
+| `src/elnCreate.ts` | AP8: creates an Entry, an Experimental Step and a collection in the ELN, records the requests, deletes the entities → `captures/eln/create-*` |
+| `src/elnSettings.ts` | AP8: ELN settings, custom widgets, file service, installed master data → `captures/eln/_settings-summary.json` |
+| `src/afsFiles.ts` | AP9: write/list/read/delete a file of an object via the AFS facade in Chromium → `captures/afs/_files.json` |
+| `analysis/search-and-cost.md` | AP7: criteria, sorting, paging, global search, cost and rules of thumb |
+| `analysis/eln-conventions.md` | AP8: what the ELN writes; "NextLaBIS must write like the ELN" |
+| `analysis/files-afs.md` | AP9: files of an object in AFS |
 | `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
 | `FINDINGS.md` | Day 1 results |
 
@@ -69,6 +77,11 @@ npm run session-rights
 npm run eln-token-check
 npm run server-identity
 npm run error-catalog
+npm run search-criteria
+npm run bulk-cost
+npm run eln-create
+npm run eln-settings
+npm run afs-files
 npm test
 ```
 

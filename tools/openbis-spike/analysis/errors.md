@@ -43,6 +43,7 @@ Every error arrives with **HTTP 200** and a JSON-RPC error object:
 | validation | com.fasterxml.jackson.core.JsonParseException: Unexpected character ('…' (code N)): Expected space separating root-level values | RuntimeException | 0 / 200 | updateSamples | `props/write-SPIKE_ARRAY_INTEGER-comma-string.json` (1) |
 | validation | com.fasterxml.jackson.core.JsonParseException: Unrecognized token '…': was expecting (JSON String, Number, Array, Object or token '…', '…' o | RuntimeException | 0 / 200 | updateSamples | `props/write-SPIKE_ARRAY_STRING-scalar-string.json` (1) |
 | validation | com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `java.lang.String[…]` from Integer value (toke | RuntimeException | 0 / 200 | updateSamples | `props/write-SPIKE_ARRAY_INTEGER-scalar-native.json` (2) |
+| validation | Criterion of type NumberPropertySearchCriteria cannot be applied to the data type VARCHAR. […] | UserFailureException | 0 / 200 | searchSamples | `search/07-by-number-on-string-property.json` (1) |
 | validation | Date value '…' has improper format. It must be one of '…'T'HH:mm:ssXXX | UserFailureException | 0 / 200 | updateSamples | `props/write-SPIKE_TIMESTAMP-epoch-native.json` (2) |
 | validation | Date value '…' has improper format. It must be one of '[yyyy-MM-dd | UserFailureException | 0 / 200 | updateSamples | `props/write-SPIKE_DATE-epoch-native.json` (4) |
 | validation | Double value '…' has improper format. | UserFailureException | 0 / 200 | updateSamples | `props/write-SPIKE_REAL-comma-decimal.json` (2) |
@@ -71,5 +72,7 @@ Every error arrives with **HTTP 200** and a JSON-RPC error object:
 | conflict | Project '…' is being used. Delete all connected data first. | UserFailureException | 0 / 200 | deleteProjects | `write/31-delete-project-with-content.json` (2) |
 | conflict | Space '…' is being used. Delete all connected data first. | UserFailureException | 0 / 200 | deleteSpaces | `write/32-delete-space-with-content.json` (1) |
 | session | Session token '…' is invalid: user is not logged in. | InvalidSessionException | 0 / 200 | getSamples | `session/07-getSamples-after-logout.json` (4) |
+| server | org.postgresql.util.PSQLException: ERROR: value "…" is out of range for type integer | RuntimeException | 0 / 200 | searchSamples | `search/32-sort-property-integer-desc.json` (1) |
+| server | Unknown column for sorting criteria field name: NOPE | UserFailureException | 0 / 200 | searchSamples | `search/35-sort-unknown-field.json` (1) |
 
 <!-- errors:end -->

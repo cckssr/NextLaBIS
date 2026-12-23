@@ -47,6 +47,15 @@ Roles as seen by the users (`captures/read/as-spike_*`): both see only `SPIKE_A`
 - Sessions: 12 h inactivity timeout, default 5 sessions per user; PATs (max 30 days, longer requests silently cut) work for the API but not in the ELN cookie; API and ELN session tokens are interchangeable.
 - Created by AP5 and left on the instance: frozen collection `SPIKE_FROZEN_COLL` with `SPIKE_DEL_IN_FROZEN_COLL`, frozen object `SPIKE_FROZEN_PROPS`. All other test objects, the space `SPIKE_DEL_SPACE` and all PATs were deleted again.
 
+## AP7 to AP9 (details in `analysis/`)
+
+- All table criteria exist in V3 (type, typed property criteria, dates, space/project/collection, parents/children, OR, negation); string search is case-insensitive. Sorting by property exists (`PROPERTY<code>`), but sorting by an INTEGER property fails if any value exceeds 2^31. `count: 0` gives a cheap `totalCount`; there is no per-collection count aggregation.
+- 1000 objects with properties: about 0.24 s and 1.9 MiB per call; 100 rows about 85 ms and 190 KiB (through the tunnel). Most of the size is response overhead (null fields, echoed fetch options).
+- `searchGlobally` matches codes, permIds, property values and vocabulary labels; `score` is 0 without a sort.
+- The ELN creates objects with V3 (`executeOperations`, codes from `as-eln-lims-api` `getNextSequenceForType`, no collection, no properties for an untouched form) but collections and web app settings with V1 (aggregation service `insertExperiment`, `setWebAppSettings` with webAppId `ELN-LIMS`). `custom_widget` sits on property types. The CKEditor file service exists and needs `sessionID` for downloads.
+- AFS files of an object can be written, listed, read and deleted with the instance's JS facade; they are not datasets in the AS API.
+- Created by AP7–AP9 and left on the instance: two 70-byte PNGs in the ELN file service (no delete API). `SPIKE_BULK`, the ELN test entities and the AFS test file were deleted again. `SPIKE_PROPS_MATRIX` keeps `SPIKE_INTEGER = 9007199254740992` from AP4, which reproduces the sort error.
+
 ## Server configuration changes
 
 All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/as/`, which is what `jetty/etc` resolves to). The start script only patches database/URL lines with `sed`, so the changes survive a restart.

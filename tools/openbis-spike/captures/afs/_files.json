@@ -1,0 +1,65 @@
+{
+  "afs": {
+    "list-before": {
+      "ok": true,
+      "result": [
+        {
+          "owner": "20261223214011437-110",
+          "path": "/spike-dir",
+          "name": "spike-dir",
+          "directory": true,
+          "size": null,
+          "lastModifiedTime": 1798062077168
+        }
+      ]
+    },
+    "write": {
+      "ok": true,
+      "result": "true"
+    },
+    "list-after-write": {
+      "ok": true,
+      "result": [
+        {
+          "owner": "20261223214011437-110",
+          "path": "/spike-dir/hello-afs.txt",
+          "name": "hello-afs.txt",
+          "directory": false,
+          "size": 25,
+          "lastModifiedTime": 1798066031845
+        }
+      ]
+    },
+    "read": {
+      "ok": true,
+      "result": "hello from the API spike\n"
+    },
+    "write-append-offset": {
+      "ok": true,
+      "result": "true"
+    },
+    "read-all": {
+      "ok": false,
+      "error": "Unknown error of type IOException, please contact support, this error comes with message: Expected to read 1000 bytes but was only 37."
+    },
+    "free-space": {
+      "ok": true,
+      "result": {
+        "free": 40198205440,
+        "total": 50884108288
+      }
+    },
+    "delete-file": {
+      "ok": true,
+      "result": "true"
+    },
+    "list-after-delete": {
+      "ok": true,
+      "result": []
+    }
+  },
+  "asDataSetsOfObject": {
+    "totalCount": 0,
+    "codes": []
+  }
+}

@@ -20,7 +20,12 @@
     "session-rights": "tsx src/sessionRights.ts",
     "eln-token-check": "tsx src/elnTokenCheck.ts",
     "server-identity": "tsx src/serverIdentity.ts",
-    "error-catalog": "tsx src/errorCatalog.ts"
+    "error-catalog": "tsx src/errorCatalog.ts",
+    "search-criteria": "tsx src/searchCriteria.ts",
+    "bulk-cost": "tsx src/bulkCost.ts",
+    "eln-create": "tsx src/elnCreate.ts",
+    "eln-settings": "tsx src/elnSettings.ts",
+    "afs-files": "tsx src/afsFiles.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",
