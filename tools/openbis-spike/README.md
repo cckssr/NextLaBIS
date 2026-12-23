@@ -1,0 +1,47 @@
+# openBIS API spike
+
+Time-boxed spike against a test openBIS 7.1.0 instance. It answers which API the Phase 2 adapter
+(`nextapp/src/lib/openbis/`) has to speak, and records real requests and responses as fixtures.
+Plan (German): https://claude.ai/artifact/XU2aJbJv6948naZa1c49kJ
+
+Nothing here is imported by `nextapp/`. This folder has its own `package.json`.
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `api/v3/` | JS facades served by the instance under `/openbis/resources/api/v3/` (`openbis.esm.js` + source map, AMD `openbis.js`, `config.js`, `afs/server-data-store-facade.js`) |
+| `src/rpc.ts` | Minimal JSON-RPC 2.0 client with masked captures |
+| `src/versionInfo.ts` | Server version → `captures/setup/` |
+| `src/inventory.ts` | AP1: method inventory and diff against `@openbis/openbis.esm@6.6.0` → `inventory.md`, `inventory.json` |
+| `src/seed.ts` | AP2: idempotent seed (codes prefixed `SPIKE_`) → `captures/seed/` |
+| `captures/` | Request/response pairs, one JSON file per call |
+
+## Run
+
+Needs an SSH/IAP tunnel to the test VM (AS on `localhost:8080`) and a `.env` (gitignored):
+
+```
+OPENBIS_URL=http://localhost:8080
+OPENBIS_USER=admin
+OPENBIS_PASS=...
+```
+
+Fill the password without printing it:
+
+```bash
+gcloud compute ssh openbis-test --tunnel-through-iap --ssh-key-file=~/.ssh/id_gcp_openbis_vm --command 'grep ^OPENBIS_ADMIN_PASS= ~/openbis/.env' | sed 's/^OPENBIS_ADMIN_PASS=/OPENBIS_PASS=/'
+```
+
+```bash
+npm install
+npm run version-info
+npm run inventory
+npm run seed
+```
+
+## Captures
+
+Every file is `{ endpoint, httpStatus, durationMs, request, response }`. The session token, the
+password and `*key*` / `*password*` / `*secret*` server properties are replaced by placeholders
+(`<SESSION_TOKEN>`, `<PASSWORD>`, `<MASKED>`). Failed calls are captured too: they are findings.

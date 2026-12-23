@@ -1,0 +1,22 @@
+{
+  "source": "docker compose images / docker image inspect on VM openbis-test, ~/openbis, 2026-12-23",
+  "compose": {
+    "openbis-app": "openbis/openbis-app:7.1",
+    "openbis-db": "postgres:15",
+    "openbis-ingress": "openbis/openbis-local:latest"
+  },
+  "running": {
+    "openbis/openbis-app:7.1": {
+      "repoDigest": "openbis/openbis-app@sha256:8a6dd07cc8b1ce738a7b12aba792f769aa2946b1488388b6d6fba445d77d4eb1",
+      "created": "2026-12-22T12:24:09Z"
+    },
+    "postgres:15": { "imageId": "sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd" },
+    "openbis/openbis-local:latest": { "repoDigest": "sha256:cb89d48a13533d07cde0a91be933e7113c7ab6bb2c935807daffca32df377b1b" }
+  },
+  "dockerHub": {
+    "queried": "2026-12-23T21:45Z",
+    "openbis/openbis-app:7.1.0": "sha256:19ef1ba1ae579fa3af460aafca67813be911ed6bc62e9c815df2155c06201027 (pushed 2026-12-23T18:16Z, same digest as :7.1)",
+    "openbis/openbis-app:7.1": "sha256:19ef1ba1ae579fa3af460aafca67813be911ed6bc62e9c815df2155c06201027"
+  },
+  "finding": "The running image is an earlier push of the 7.1 tag. Neither :7.1 nor :7.1.0 on Docker Hub has the running digest any more; both were re-pushed on 2026-12-23. Pin either by digest (openbis/openbis-app@sha256:8a6dd07c…, if the registry still serves it) or move to :7.1.0 (sha256:19ef1ba1…) and re-run the spike captures."
+}
