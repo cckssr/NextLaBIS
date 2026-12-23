@@ -16,6 +16,8 @@ sidebar:
 
 Use GitHub's sub-issues for the hierarchy, not checklists in the text. Progress is calculated from them.
 
+The [epic overview](../epics.md) lists all epics by phase. When the milestone of an epic changes, its row moves to the other phase.
+
 The [feature list](../ui-feature-list.md) links every section to its epic and every feature to its issue. The link is added there when the issue of a feature is created.
 
 ## Labels

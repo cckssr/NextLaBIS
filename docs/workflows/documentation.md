@@ -72,7 +72,8 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 - a Mermaid diagram has a syntax error, an unknown role or its own colours,
 - a page contains "you", "we" or "our",
 - a decision record lacks its number, status, date or sections, or is missing from the list,
-- a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet".
+- a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet",
+- an epic of the feature list is missing in the [epic overview](../epics.md).
 
 In a PR it also **warns** when covered code changed but its page did not. That is a reminder, not an error, because many changes do not affect what the page says.
 

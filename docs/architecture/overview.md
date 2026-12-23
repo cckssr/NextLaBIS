@@ -49,7 +49,7 @@ Client Components also run in the browser; everything else stays on the server. 
 | 2               | openBIS API, authentication, real data      | Skipping the adapter from components         |
 | 3               | Advanced ELN and LIMS features              |                                              |
 
-Phases are GitHub milestones. [Decision 2](../decisions/0002-build-the-ui-first-with-mock-data.md) explains why the UI comes first.
+Phases are GitHub milestones; the [epic overview](../epics.md) lists what belongs to each. [Decision 2](../decisions/0002-build-the-ui-first-with-mock-data.md) explains why the UI comes first.
 
 ## What exists today
 

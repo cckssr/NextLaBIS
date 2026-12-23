@@ -43,13 +43,14 @@ export default defineConfig({
       editLink: { baseUrl: `${REPO}/edit/${BRANCH}/docs-site/` },
       sidebar: [
         { label: "Start", link: "/" },
+        { label: "Planning", items: ["epics", "ui-feature-list"] },
         sidebarSection("Architecture", "architecture"),
         sidebarSection("Modules", "modules"),
         sidebarSection("Workflows", "workflows"),
         sidebarSection("Decisions", "decisions"),
         {
           label: "Reference",
-          items: ["glossary", "coding-standards", "tech-stack", "ui-feature-list"],
+          items: ["glossary", "coding-standards", "tech-stack"],
         },
         {
           label: "Storybook",

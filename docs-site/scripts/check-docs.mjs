@@ -7,7 +7,8 @@
  * - pages are written impersonally (no "you", "we", "our"),
  * - Mermaid diagrams parse and use only the roles of diagrams.css,
  * - decision records are complete, uniquely numbered and listed,
- * - every feature in the feature list links to an issue or says there is none.
+ * - every feature in the feature list links to an issue or says there is none,
+ *   and every epic is listed in the epic overview.
  *
  * With `--changed <base>`, it also warns about pages whose covered code
  * changed since <base> while the page did not. Warnings never fail.
@@ -225,6 +226,11 @@ function checkFeatureList() {
     if (!/\(\[#\d+\]\(|\(no issue yet\)/.test(match[0]))
       report(page, match.index, `feature without issue link: ${match[0]}`);
   }
+
+  const overview = pageByFile.get("docs/epics.md").text;
+  for (const match of page.text.matchAll(/^Epic: \[#(\d+)\]/gm))
+    if (!overview.includes(`[#${match[1]}](`))
+      report(page, match.index, `epic #${match[1]} is missing in docs/epics.md`);
 }
 
 function warnAboutChanges(base) {
