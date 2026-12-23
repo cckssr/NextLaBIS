@@ -1,0 +1,39 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 64,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "method": "deleteProjects",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.project.id.ProjectIdentifier",
+          "identifier": "/SPIKE_DEL_SPACE/SPIKE_DEL_PROJ"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.project.delete.ProjectDeletionOptions",
+        "reason": "API spike AP5 deletion test"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "64",
+    "error": {
+      "code": 0,
+      "message": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data  first.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data  first. (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<19452 chars>"
+      }
+    }
+  }
+}

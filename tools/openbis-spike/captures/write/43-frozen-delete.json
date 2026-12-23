@@ -1,0 +1,39 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 76,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "86",
+    "method": "deleteSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.id.SamplePermId",
+          "permId": "20261223214022450-119"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.sample.delete.SampleDeletionOptions",
+        "reason": "API spike AP5 deletion test"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "86",
+    "error": {
+      "code": 0,
+      "message": "ERROR: Operation TRASH is not allowed because sample SPIKE_FROZEN is frozen.\n  Where: PL/pgSQL function raise_exception_frozen_entity_by_code() line 3 at RAISE",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "ERROR: Operation TRASH is not allowed because sample SPIKE_FROZEN is frozen.\n  Where: PL/pgSQL function raise_exception_frozen_entity_by_code() line 3 at RAISE (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<19629 chars>"
+      }
+    }
+  }
+}

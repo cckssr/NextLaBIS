@@ -1,0 +1,52 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 38,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "23",
+    "method": "executeOperations",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.UpdateSamplesOperation",
+          "updates": [
+            {
+              "@id": 1,
+              "@type": "as.dto.sample.update.SampleUpdate",
+              "sampleId": {
+                "@id": 2,
+                "@type": "as.dto.sample.id.SampleIdentifier",
+                "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL"
+              },
+              "properties": {
+                "SPIKE_VARCHAR": "async"
+              }
+            }
+          ]
+        }
+      ],
+      {
+        "@id": 3,
+        "@type": "as.dto.operation.AsynchronousOperationExecutionOptions",
+        "description": "API spike AP5 async",
+        "executeInOrder": true
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "23",
+    "result": {
+      "@type": "as.dto.operation.AsynchronousOperationExecutionResults",
+      "@id": 1,
+      "executionId": {
+        "@type": "as.dto.operation.id.OperationExecutionPermId",
+        "@id": 2,
+        "permId": "9ce088cb-0367-4fb9-bc8c-1c579a69d439"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 79,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "68",
+    "method": "deleteSpaces",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.space.id.SpacePermId",
+          "permId": "SPIKE_DEL_SPACE"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.space.delete.SpaceDeletionOptions",
+        "reason": "API spike AP5 deletion test"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "68",
+    "result": null
+  }
+}

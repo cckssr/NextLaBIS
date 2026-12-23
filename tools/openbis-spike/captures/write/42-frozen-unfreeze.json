@@ -1,0 +1,30 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 87,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "84",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SamplePermId",
+            "permId": "20261223214022450-119"
+          },
+          "freeze": false
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "84",
+    "result": null
+  }
+}

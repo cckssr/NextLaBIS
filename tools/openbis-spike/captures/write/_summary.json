@@ -1,0 +1,302 @@
+[
+  {
+    "step": "conflict-load",
+    "ok": true,
+    "result": {
+      "adminSees": 1798064345959,
+      "userSees": 1798064345959
+    }
+  },
+  {
+    "step": "conflict-same-admin-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-same-user-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-same-result",
+    "ok": true,
+    "result": {
+      "SPIKE_VARCHAR": "written by spike_user",
+      "modifier": "spike_user",
+      "modificationDate": 1798064612130
+    }
+  },
+  {
+    "step": "conflict-diff-admin-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-diff-user-writes",
+    "ok": true
+  },
+  {
+    "step": "conflict-diff-result",
+    "ok": true,
+    "result": {
+      "SPIKE_INTEGER": "1001",
+      "SPIKE_REAL": "9.5",
+      "modifier": "spike_user"
+    }
+  },
+  {
+    "step": "modificationDate-per-update",
+    "ok": true,
+    "result": {
+      "dates": [
+        1798064612743,
+        1798064612983,
+        1798064613140,
+        1798064613311
+      ],
+      "allDifferent": true,
+      "msResolution": true
+    }
+  },
+  {
+    "step": "update-with-unknown-version-field",
+    "ok": true
+  },
+  {
+    "step": "detect-stale-by-modificationDate",
+    "ok": true,
+    "result": {
+      "loaded": 1798064345959,
+      "current": 1798064614640,
+      "conflictDetected": true
+    }
+  },
+  {
+    "step": "executeOperations-3rd-fails",
+    "ok": false,
+    "error": "Integer value 'not a number' has improper format."
+  },
+  {
+    "step": "executeOperations-rolled-back",
+    "ok": true,
+    "result": {
+      "varcharBefore": "plain text",
+      "varcharAfter": "plain text",
+      "integerAfter": "42",
+      "rolledBack": true
+    }
+  },
+  {
+    "step": "updateSamples-2nd-of-2-fails",
+    "ok": false,
+    "error": "Integer value 'x' has improper format."
+  },
+  {
+    "step": "updateSamples-rolled-back",
+    "ok": true,
+    "result": {
+      "varcharAfter": "plain text",
+      "rolledBack": true
+    }
+  },
+  {
+    "step": "executeOperations-async",
+    "ok": true,
+    "result": {
+      "executionId": "9ce088cb-0367-4fb9-bc8c-1c579a69d439"
+    }
+  },
+  {
+    "step": "executeOperations-async-final",
+    "ok": true,
+    "result": {
+      "state": "FINISHED",
+      "polls": 1
+    }
+  },
+  {
+    "step": "delete-create-tmp",
+    "ok": true
+  },
+  {
+    "step": "delete-tmp-to-trash",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 37,
+      "id": "37"
+    }
+  },
+  {
+    "step": "delete-get-trashed-object",
+    "ok": true,
+    "result": {
+      "found": 0
+    }
+  },
+  {
+    "step": "delete-searchDeletions",
+    "ok": true,
+    "result": {
+      "deletions": 2
+    }
+  },
+  {
+    "step": "delete-revertDeletions",
+    "ok": true
+  },
+  {
+    "step": "delete-after-revert-exists",
+    "ok": true,
+    "result": {
+      "exists": true
+    }
+  },
+  {
+    "step": "delete-tmp-again",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 38,
+      "id": "38"
+    }
+  },
+  {
+    "step": "delete-confirmDeletions",
+    "ok": true
+  },
+  {
+    "step": "delete-after-confirm-exists",
+    "ok": true,
+    "result": {
+      "exists": false
+    }
+  },
+  {
+    "step": "delete-confirm-twice",
+    "ok": false,
+    "error": "Object with DeletionTechId = [38] has not been found."
+  },
+  {
+    "step": "delete-unknown-object",
+    "ok": true,
+    "result": null
+  },
+  {
+    "step": "delete-parent-with-child",
+    "ok": true,
+    "result": {
+      "@type": "as.dto.deletion.id.DeletionTechId",
+      "@id": 1,
+      "techId": 39,
+      "id": "39"
+    }
+  },
+  {
+    "step": "delete-child-parents-after",
+    "ok": true,
+    "result": {
+      "childExists": true,
+      "parents": 0
+    }
+  },
+  {
+    "step": "delete-revert-parent",
+    "ok": true
+  },
+  {
+    "step": "delete-child-parents-after-revert",
+    "ok": true,
+    "result": {
+      "parents": 1
+    }
+  },
+  {
+    "step": "delete-object-in-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation DELETE SAMPLE is not allowed because experiment SPIKE_FROZEN_COLL is frozen. Where: PL/pgSQL function raise_delete_from_experiment_exception() line 3 at RAISE"
+  },
+  {
+    "step": "create-object-in-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation SET EXPERIMENT is not allowed because experiment SPIKE_FROZEN_COLL is frozen for sample SPIKE_DEL_NEW_IN_FROZEN. Where: PL/pgSQL function raise_exception_frozen_experiment_relationship() line 14 at RAISE"
+  },
+  {
+    "step": "delete-frozen-collection",
+    "ok": false,
+    "error": "ERROR: Operation DELETE SAMPLE is not allowed because experiment SPIKE_FROZEN_COLL is frozen. Where: PL/pgSQL function raise_delete_from_experiment_exception() line 3 at RAISE"
+  },
+  {
+    "step": "delete-project-with-content",
+    "ok": false,
+    "error": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data first."
+  },
+  {
+    "step": "delete-space-with-content",
+    "ok": false,
+    "error": "Space 'SPIKE_DEL_SPACE' is being used. Delete all connected data first."
+  },
+  {
+    "step": "delete-project-object-in-trash",
+    "ok": false,
+    "error": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data first."
+  },
+  {
+    "step": "delete-project-after-confirm",
+    "ok": true
+  },
+  {
+    "step": "delete-empty-space",
+    "ok": true
+  },
+  {
+    "step": "delete-as-spike_user",
+    "ok": false,
+    "error": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_DEL_BY_USER]. Authorization failure: ERROR: \"None of method roles '[PROJECT_POWER_USER, PROJECT_ADMIN, SPACE_ADMIN, INSTANCE_ADMIN, SPACE_POWER_USER, SPACE_ETL_SERVER, INSTANCE_ETL_SERVER]' could be found in roles of user 'spike_user'.\"."
+  },
+  {
+    "step": "frozen-update-property",
+    "ok": false,
+    "error": "ERROR: Operation UPDATE PROPERTY is not allowed because sample SPIKE_FROZEN_PROPS is frozen. Where: PL/pgSQL function raise_exception_frozen_sample() line 11 at RAISE"
+  },
+  {
+    "step": "frozen-update-empty-properties",
+    "ok": true
+  },
+  {
+    "step": "frozen-add-parent",
+    "ok": true
+  },
+  {
+    "step": "frozen-add-as-child-of-other",
+    "ok": true
+  },
+  {
+    "step": "frozen-move",
+    "ok": true
+  },
+  {
+    "step": "frozen-unfreeze",
+    "ok": true
+  },
+  {
+    "step": "frozen-after-unfreeze",
+    "ok": true,
+    "result": {
+      "frozen": true
+    }
+  },
+  {
+    "step": "frozen-delete",
+    "ok": false,
+    "error": "ERROR: Operation TRASH is not allowed because sample SPIKE_FROZEN is frozen. Where: PL/pgSQL function raise_exception_frozen_entity_by_code() line 3 at RAISE"
+  },
+  {
+    "step": "frozen-after",
+    "ok": true,
+    "result": {
+      "exists": true,
+      "parents": 0,
+      "properties": {}
+    }
+  }
+]

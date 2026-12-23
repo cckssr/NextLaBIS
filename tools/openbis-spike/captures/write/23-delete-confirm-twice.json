@@ -1,0 +1,34 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 46,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "37",
+    "method": "confirmDeletions",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.deletion.id.DeletionTechId",
+          "techId": 38
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "37",
+    "error": {
+      "code": 0,
+      "message": "Object with DeletionTechId = [38] has not been found.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Object with DeletionTechId = [38] has not been found. (Context: [])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<13713 chars>"
+      }
+    }
+  }
+}
