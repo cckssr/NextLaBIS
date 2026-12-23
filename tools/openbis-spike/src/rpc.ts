@@ -157,35 +157,6 @@ export function withObjectIds<T>(value: T): T {
   return walk(value) as T;
 }
 
-/**
- * openBIS serialises results with Jackson object identity: the first occurrence of an object
- * carries "@id": n, later occurrences are just the number n. This resolves those references.
- * Only use it on results whose shape you know (plain numbers elsewhere stay ambiguous).
- */
-export function resolveRefs<T>(value: T): T {
-  const byId = new Map<number, unknown>();
-  const collect = (v: unknown): void => {
-    if (Array.isArray(v)) v.forEach(collect);
-    else if (v && typeof v === "object") {
-      const o = v as Record<string, unknown>;
-      if (typeof o["@id"] === "number") byId.set(o["@id"], o);
-      Object.values(o).forEach(collect);
-    }
-  };
-  collect(value);
-  const objectKeys = new Set(["permId", "space", "project", "experiment", "sample", "type", "registrator", "modifier", "vocabulary"]);
-  const walk = (v: unknown, key?: string): unknown => {
-    if (typeof v === "number" && key && objectKeys.has(key) && byId.has(v)) return byId.get(v);
-    if (Array.isArray(v)) return v.map((x) => (typeof x === "number" && byId.has(x) && key !== "values" ? byId.get(x) : walk(x)));
-    if (v && typeof v === "object") {
-      const o = v as Record<string, unknown>;
-      for (const k of Object.keys(o)) o[k] = walk(o[k], k);
-    }
-    return v;
-  };
-  return walk(value) as T;
-}
-
 export function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }

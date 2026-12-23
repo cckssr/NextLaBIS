@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 50,
+  "durationMs": 79,
   "request": {
     "jsonrpc": "2.0",
-    "id": "68",
+    "id": "69",
     "method": "getPersons",
     "params": [
       "<SESSION_TOKEN>",
@@ -36,7 +36,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "68",
+    "id": "69",
     "result": {
       "spike_observer": {
         "@type": "as.dto.person.Person",

@@ -588,6 +588,18 @@ try {
     (k) => c.call("deleteSamples", [[objectId(TRASHED.identifier)], t("sample.delete.SampleDeletionOptions", { reason: TRASH_REASON })], k),
   );
 
+  // Tag on SPIKE_OBJ_ALL and SPIKE_COLL_A ------------------------------------------------------
+  await step(
+    "tag-SPIKE_TAG",
+    () => exists("getTags", t("tag.id.TagCode", { code: "SPIKE_TAG" }), fo("tag.fetchoptions.TagFetchOptions")),
+    (k) =>
+      c.call(
+        "createTags",
+        [[t("tag.create.TagCreation", { code: "SPIKE_TAG", description: "API spike tag", sampleIds: [objectId(`${PROJ_A}/SPIKE_OBJ_ALL`)], experimentIds: [collectionId(COLL_A)] })]],
+        k,
+      ),
+  );
+
   // Users and roles -------------------------------------------------------------------------------
   const users = [
     { userId: "spike_user", role: "USER", space: SPACE_A },

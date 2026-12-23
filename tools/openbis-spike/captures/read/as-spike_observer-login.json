@@ -1,7 +1,7 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 54,
+  "durationMs": 68,
   "request": {
     "jsonrpc": "2.0",
     "id": "1",
