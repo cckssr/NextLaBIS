@@ -8,8 +8,8 @@ An epic covers one section of the [feature list](ui-feature-list.md). The issue 
 | Phase | Epics | Progress |
 | --- | --- | --- |
 | [Phase 1: visual-first](#phase-1-visual-first) | 6 | [Milestone 1](https://github.com/cckssr/NextLaBIS/milestone/1) |
-| [Phase 2: API integration](#phase-2-api-integration) | 17 | [Milestone 2](https://github.com/cckssr/NextLaBIS/milestone/2) |
-| [Phase 3: advanced features](#phase-3-advanced-features) | 16 | [Milestone 3](https://github.com/cckssr/NextLaBIS/milestone/3) |
+| [Phase 2: API integration](#phase-2-api-integration) | 16 | [Milestone 2](https://github.com/cckssr/NextLaBIS/milestone/2) |
+| [Phase 3: advanced features](#phase-3-advanced-features) | 17 | [Milestone 3](https://github.com/cckssr/NextLaBIS/milestone/3) |
 
 ## Phase 1: visual-first
 
@@ -18,9 +18,9 @@ An epic covers one section of the [feature list](ui-feature-list.md). The issue 
 | [2. Navigation and layout](ui-feature-list.md#2-navigation--layout) | Main navigation, tree browser, responsive layout | [#62](https://github.com/cckssr/NextLaBIS/issues/62) |
 | [3. Entity management](ui-feature-list.md#3-entity-management---core-entities) | Spaces, projects, collections, objects and datasets: list, view, create, edit, delete | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | [5. Property system](ui-feature-list.md#5-property-system) | Property types, assignments, one field per data type | [#65](https://github.com/cckssr/NextLaBIS/issues/65) |
+| [26. Forms and input validation](ui-feature-list.md#26-forms--input-validation) | View, edit and create mode, validation, conflicts, dialogs | [#86](https://github.com/cckssr/NextLaBIS/issues/86) |
 | [35. Theming and accessibility](ui-feature-list.md#35-theming--accessibility) | Light and dark mode, keyboard, screen readers, contrast | [#95](https://github.com/cckssr/NextLaBIS/issues/95) |
 | [36. Identifiers and codes](ui-feature-list.md#36-identifier--code-management) | PermIds, generated codes, identifier display and navigation | [#96](https://github.com/cckssr/NextLaBIS/issues/96) |
-| [37. Attachments (legacy)](ui-feature-list.md#37-attachment-management-legacy) | Files attached directly to projects, collections and objects | [#97](https://github.com/cckssr/NextLaBIS/issues/97) |
 
 ## Phase 2: API integration
 
@@ -39,7 +39,6 @@ An epic covers one section of the [feature list](ui-feature-list.md). The issue 
 | [14. Query system](ui-feature-list.md#14-query-system) | Saved SQL queries with parameters, results as table | [#74](https://github.com/cckssr/NextLaBIS/issues/74) |
 | [15. Storage management (LIMS)](ui-feature-list.md#15-storage-management-lims) | Storage units, grid layout, positions of objects, labels | [#75](https://github.com/cckssr/NextLaBIS/issues/75) |
 | [16. ELN-specific features](ui-feature-list.md#16-eln-specific-features) | Lab notebook, templates, sketches, free-form tables, barcodes | [#76](https://github.com/cckssr/NextLaBIS/issues/76) |
-| [26. Forms and input validation](ui-feature-list.md#26-forms--input-validation) | View, edit and create mode, validation, conflicts, dialogs | [#86](https://github.com/cckssr/NextLaBIS/issues/86) |
 | [28. Settings and preferences](ui-feature-list.md#28-settings--preferences) | User preferences, instance settings, web app settings | [#88](https://github.com/cckssr/NextLaBIS/issues/88) |
 | [32. Move operations](ui-feature-list.md#32-move-operations) | Moving objects, collections and projects, bulk moves | [#92](https://github.com/cckssr/NextLaBIS/issues/92) |
 | [38. Object kind modification tracking](ui-feature-list.md#38-object-kind-modification-tracking) | Last modification per entity kind, for cache invalidation | [#98](https://github.com/cckssr/NextLaBIS/issues/98) |
@@ -63,4 +62,5 @@ An epic covers one section of the [feature list](ui-feature-list.md). The issue 
 | [31. Chat and AI assistant](ui-feature-list.md#31-chat--ai-assistant) | Contextual help and guidance in the UI | [#91](https://github.com/cckssr/NextLaBIS/issues/91) |
 | [33. Hierarchy visualization](ui-feature-list.md#33-hierarchy-visualization) | Parent-child tree with filter and depth control | [#93](https://github.com/cckssr/NextLaBIS/issues/93) |
 | [34. Print functionality](ui-feature-list.md#34-print-functionality) | Entity details, lists, labels, barcodes | [#94](https://github.com/cckssr/NextLaBIS/issues/94) |
+| [37. Attachments (legacy)](ui-feature-list.md#37-attachment-management-legacy) | Files attached directly to projects, collections and objects | [#97](https://github.com/cckssr/NextLaBIS/issues/97) |
 | [39. Advanced features](ui-feature-list.md#39-advanced-features) | Collaborative rich text editor, quick visualizations | [#99](https://github.com/cckssr/NextLaBIS/issues/99) |
