@@ -83,7 +83,7 @@ export class RpcClient {
 
   /** Raw call: returns result or throws OpenBisRpcError. Optionally writes a capture. */
   async raw<T = unknown>(method: string, params: unknown[], capture?: CaptureTarget): Promise<T> {
-    const body = { jsonrpc: "2.0", id: String(++this.seq), method, params };
+    const body = { jsonrpc: "2.0", id: String(++this.seq), method, params: withObjectIds(params) };
     const started = Date.now();
     const res = await fetch(this.env.url + this.path, {
       method: "POST",
@@ -125,6 +125,27 @@ export class RpcClient {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, this.mask(JSON.stringify(payload, null, 2)) + "\n");
   }
+}
+
+/**
+ * The server reads requests with Jackson object identity and rejects typed DTOs without "@id"
+ * ("Failed to read method parameter"). Like util/Json.js in the JS facade, give every object that
+ * has "@type" a request-unique "@id".
+ */
+export function withObjectIds<T>(value: T): T {
+  let next = 0;
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      const out: Record<string, unknown> = {};
+      if ("@type" in o) out["@id"] = next++;
+      for (const [k, x] of Object.entries(o)) if (k !== "@id") out[k] = walk(x);
+      return out;
+    }
+    return v;
+  };
+  return walk(value) as T;
 }
 
 /**
