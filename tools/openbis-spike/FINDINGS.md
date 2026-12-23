@@ -5,7 +5,7 @@ image `openbis/openbis-app@sha256:8a6dd07c…` (details in `captures/setup/docke
 
 ## Version and image
 
-- The running image is an earlier push of the `7.1` tag (created 2026-12-22). On Docker Hub, `:7.1` and `:7.1.0` now both point to `sha256:19ef1ba1…` (re-pushed 2026-12-23). No tag matches the running digest; pin by digest or move to `:7.1.0` and re-run the captures.
+- The running image is an earlier push of the `7.1` tag (created 2026-12-22). On Docker Hub, `:7.1` and `:7.1.0` now both point to `sha256:19ef1ba1…` (re-pushed 2026-12-23). No tag matches the running digest. `compose.yaml` on the VM now pins the running digest (backup `compose.yaml.bak-20261223`).
 
 ## AP1: API inventory (details in `inventory.md`)
 
