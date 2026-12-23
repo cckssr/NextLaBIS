@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 46,
+  "durationMs": 49,
   "request": {
     "jsonrpc": "2.0",
-    "id": "61",
+    "id": "62",
     "method": "createDataSets",
     "params": [
       "<SESSION_TOKEN>",
@@ -38,7 +38,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "61",
+    "id": "62",
     "error": {
       "code": 0,
       "message": "Physical data cannot be null for a physical data set.",

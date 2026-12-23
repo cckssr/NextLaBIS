@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 55,
+  "durationMs": 48,
   "request": {
     "jsonrpc": "2.0",
-    "id": "57",
+    "id": "58",
     "method": "searchDataStores",
     "params": [
       "<SESSION_TOKEN>",
@@ -29,7 +29,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "57",
+    "id": "58",
     "result": {
       "@type": "as.dto.common.search.SearchResult",
       "@id": 1,

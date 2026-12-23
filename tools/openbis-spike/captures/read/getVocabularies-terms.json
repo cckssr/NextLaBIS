@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 46,
+  "durationMs": 70,
   "request": {
     "jsonrpc": "2.0",
-    "id": "65",
+    "id": "66",
     "method": "getVocabularies",
     "params": [
       "<SESSION_TOKEN>",
@@ -27,7 +27,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "65",
+    "id": "66",
     "result": {
       "SPIKE_VOCAB": {
         "@type": "as.dto.vocabulary.Vocabulary",

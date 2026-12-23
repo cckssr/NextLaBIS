@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 52,
+  "durationMs": 61,
   "request": {
     "jsonrpc": "2.0",
-    "id": "64",
+    "id": "65",
     "method": "getSampleTypes",
     "params": [
       "<SESSION_TOKEN>",
@@ -52,7 +52,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "64",
+    "id": "65",
     "result": {
       "SPIKE_ALL_TYPES (SAMPLE)": {
         "@type": "as.dto.sample.SampleType",
@@ -1595,6 +1595,86 @@
             "registrator": null,
             "registrationDate": 1798062008867,
             "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 154,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 155,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 156,
+                "permId": "SPIKE_ALL_TYPES",
+                "entityKind": "SAMPLE"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 157,
+                "permId": "SPIKE_DYNAMIC"
+              }
+            },
+            "section": "Constraints",
+            "ordinal": 23,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 158,
+              "fetchOptions": 4,
+              "code": "SPIKE_DYNAMIC",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 159,
+                "permId": "SPIKE_DYNAMIC"
+              },
+              "label": "dynamic",
+              "description": "API spike: VARCHAR",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798062707317,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": false,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798062725575,
+            "plugin": {
+              "@type": "as.dto.plugin.Plugin",
+              "@id": 160,
+              "fetchOptions": 8,
+              "name": "SPIKE_DYNAMIC_PLUGIN",
+              "permId": {
+                "@type": "as.dto.plugin.id.PluginPermId",
+                "@id": 161,
+                "permId": "SPIKE_DYNAMIC_PLUGIN"
+              },
+              "description": "API spike: dynamic property returning a fixed string",
+              "registrator": null,
+              "registrationDate": 1798062705899,
+              "pluginKind": "JYTHON",
+              "entityKinds": [
+                "SAMPLE"
+              ],
+              "pluginType": "DYNAMIC_PROPERTY",
+              "script": null,
+              "available": true
+            },
             "unique": false,
             "managedInternally": false,
             "pattern": null,

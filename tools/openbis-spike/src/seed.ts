@@ -8,7 +8,7 @@
  *   npm run seed -- run1
  */
 import { request } from "node:https";
-import { CaptureTarget, OpenBisRpcError, RpcClient, errorText, loadEnv } from "./rpc.js";
+import { CaptureTarget, OpenBisRpcError, RpcClient, errorText, loadEnv, readEnvVar } from "./rpc.js";
 
 const RUN_LABEL = process.argv[2] ?? "latest";
 const env = loadEnv();
@@ -112,6 +112,11 @@ function afsCall(httpMethod: "GET" | "POST", params: Record<string, string>): Pr
     if (httpMethod === "POST") req.write(query);
     req.end();
   });
+}
+
+function loadUserPass(userId: string): string | undefined {
+  const key = userId === "spike_user" ? "SPIKE_USER_PASS" : "SPIKE_OBSERVER_PASS";
+  return readEnvVar(key);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -488,6 +493,47 @@ try {
         k,
       ),
   );
+  // The dynamic property is assigned separately: SPIKE_ALL_TYPES may predate the plugin (day 1 run).
+  if (pluginOk && createdProps.includes("SPIKE_DYNAMIC")) {
+    await step(
+      "assign-SPIKE_DYNAMIC",
+      async () => {
+        const m = await getMap("getSampleTypes", [typeId(OBJECT_TYPE, "SAMPLE")], fo("sample.fetchoptions.SampleTypeFetchOptions", {
+          propertyAssignments: fo("property.fetchoptions.PropertyAssignmentFetchOptions", { propertyType: PROPERTY_TYPE_FO }),
+        }));
+        const assignments = (Object.values(m)[0]?.propertyAssignments ?? []) as { propertyType?: { code?: string } }[];
+        return assignments.some((a) => typeof a === "object" && a.propertyType?.code === "SPIKE_DYNAMIC");
+      },
+      (k) =>
+        c.call(
+          "updateSampleTypes",
+          [
+            [
+              t("sample.update.SampleTypeUpdate", {
+                typeId: typeId(OBJECT_TYPE, "SAMPLE"),
+                propertyAssignments: t("entitytype.update.PropertyAssignmentListUpdateValue", {
+                  actions: [
+                    t("common.update.ListUpdateActionAdd", {
+                      items: [
+                        t("property.create.PropertyAssignmentCreation", {
+                          propertyTypeId: propertyTypeId("SPIKE_DYNAMIC"),
+                          section: "Constraints",
+                          ordinal: PROPERTIES.length,
+                          mandatory: false,
+                          pluginId: pluginId(DYNAMIC_PLUGIN),
+                          showInEditView: false,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              }),
+            ],
+          ],
+          k,
+        ),
+    );
+  }
   await step(
     "object-type-SPIKE_SIMPLE",
     () => exists("getSampleTypes", typeId(SIMPLE_TYPE, "SAMPLE"), OBJECT_TYPE_FO),
@@ -545,7 +591,7 @@ try {
   // Users and roles -------------------------------------------------------------------------------
   const users = [
     { userId: "spike_user", role: "USER", space: SPACE_A },
-    { userId: "spike_observer", role: "OBSERVER", space: SPACE_B },
+    { userId: "spike_observer", role: "OBSERVER", space: SPACE_A },
   ];
   for (const u of users) {
     const personOk = await step(
@@ -564,6 +610,31 @@ try {
       (k) =>
         c.call("createRoleAssignments", [[t("roleassignment.create.RoleAssignmentCreation", { userId: personId(u.userId), role: u.role, spaceId: spaceId(u.space) })]], k),
     );
+  }
+
+  // Log in as each spike user: shows what the role allows (captures/read/as-<user>-*.json).
+  for (const u of users) {
+    const pass = loadUserPass(u.userId);
+    if (!pass) {
+      skip(`login-${u.userId}`, "no password in .env");
+      continue;
+    }
+    const uc = new RpcClient(env);
+    try {
+      await uc.login({ pkg: "read", name: `as-${u.userId}-login` }, u.userId, pass);
+      await uc.call("searchSpaces", [t("space.search.SpaceSearchCriteria"), SPACE_FO], { pkg: "read", name: `as-${u.userId}-searchSpaces` });
+      await uc.call("getRights", [[objectId(`${PROJ_A}/SPIKE_OBJ_ALL`), spaceId(SPACE_A)], fo("rights.fetchoptions.RightsFetchOptions")], {
+        pkg: "read",
+        name: `as-${u.userId}-getRights`,
+      });
+      await uc.call("updateSamples", [[t("sample.update.SampleUpdate", { sampleId: objectId(`${PROJ_A}/SPIKE_PARENT_1`), properties: {} })]], {
+        pkg: "read",
+        name: `as-${u.userId}-updateSamples`,
+      }).catch(() => undefined);
+      await uc.logout();
+    } catch (e) {
+      console.log(`login ${u.userId} failed: ${errorText(e)}`);
+    }
   }
 
   // Datasets ----------------------------------------------------------------------------------------

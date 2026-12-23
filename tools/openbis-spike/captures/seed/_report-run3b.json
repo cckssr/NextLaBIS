@@ -1,0 +1,241 @@
+[
+  {
+    "step": "space-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "space-SPIKE_B",
+    "status": "exists"
+  },
+  {
+    "step": "project-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "project-SPIKE_B",
+    "status": "exists"
+  },
+  {
+    "step": "collection-SPIKE_COLL_A",
+    "status": "exists"
+  },
+  {
+    "step": "collection-SPIKE_COLL_B",
+    "status": "exists"
+  },
+  {
+    "step": "vocabulary",
+    "status": "exists"
+  },
+  {
+    "step": "vocabulary-term-unofficial",
+    "status": "exists"
+  },
+  {
+    "step": "plugin-dynamic-property",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_INTEGER",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_REAL",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_BOOLEAN",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_MULTILINE_VARCHAR",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_HYPERLINK",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_DATE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_TIMESTAMP",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_XML",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_JSON",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_INTEGER",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_REAL",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_STRING",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_ARRAY_TIMESTAMP",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_VARCHAR_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_SAMPLE_MULTI",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_PATTERN",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_UNIQUE",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_MANDATORY",
+    "status": "exists"
+  },
+  {
+    "step": "property-SPIKE_DYNAMIC",
+    "status": "exists"
+  },
+  {
+    "step": "object-type-SPIKE_ALL_TYPES",
+    "status": "exists"
+  },
+  {
+    "step": "assign-SPIKE_DYNAMIC",
+    "status": "created"
+  },
+  {
+    "step": "object-type-SPIKE_SIMPLE",
+    "status": "exists"
+  },
+  {
+    "step": "dataset-type-SPIKE_DATA",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_PARENT_1",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_PARENT_2",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_ALL",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_B",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_CHILD",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_GRANDCHILD_B",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_CONTAINER",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_COMPONENT_1",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_COLLECTION",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_NO_PROJECT",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_OBJ_SHARED",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_FROZEN",
+    "status": "exists"
+  },
+  {
+    "step": "freeze-SPIKE_FROZEN",
+    "status": "exists"
+  },
+  {
+    "step": "object-SPIKE_TRASHED",
+    "status": "exists"
+  },
+  {
+    "step": "trash-SPIKE_TRASHED",
+    "status": "exists"
+  },
+  {
+    "step": "person-spike_user",
+    "status": "exists"
+  },
+  {
+    "step": "role-spike_user-USER-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "person-spike_observer",
+    "status": "exists"
+  },
+  {
+    "step": "role-spike_observer-OBSERVER-SPIKE_A",
+    "status": "exists"
+  },
+  {
+    "step": "dataset-SPIKE_DS_OBJECT",
+    "status": "failed",
+    "detail": "Physical data cannot be null for a physical data set."
+  },
+  {
+    "step": "dataset-SPIKE_DS_COLLECTION",
+    "status": "failed",
+    "detail": "Physical data cannot be null for a physical data set."
+  },
+  {
+    "step": "afs-create-directory",
+    "status": "exists"
+  },
+  {
+    "step": "afs-write-file",
+    "status": "skipped",
+    "detail": "AFS write uses the binary chunk protocol of afs/server-data-store-facade.js (ChunkEncoderDecoder); out of scope for day 1 (AP9)"
+  }
+]

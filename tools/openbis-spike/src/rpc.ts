@@ -17,6 +17,8 @@ export interface Env {
   url: string;
   user: string;
   pass: string;
+  /** Every *_PASS value of .env, masked in captures. */
+  secrets: string[];
 }
 
 /** Reads `.env` of the spike folder without exporting anything to the process environment. */
@@ -32,7 +34,14 @@ export function loadEnv(): Env {
     if (!v) throw new Error(`Missing ${k} in .env`);
     return v;
   };
-  return { url: get("OPENBIS_URL"), user: get("OPENBIS_USER"), pass: get("OPENBIS_PASS") };
+  const secrets = [...vars.entries()].filter(([k, v]) => k.endsWith("_PASS") && v).map(([, v]) => v);
+  return { url: get("OPENBIS_URL"), user: get("OPENBIS_USER"), pass: get("OPENBIS_PASS"), secrets };
+}
+
+export function readEnvVar(key: string): string | undefined {
+  const raw = readFileSync(join(SPIKE_ROOT, ".env"), "utf8");
+  const m = new RegExp(`^${key}=(.*)$`, "m").exec(raw);
+  return m?.[1].trim() || undefined;
 }
 
 export interface RpcError {
@@ -75,7 +84,7 @@ export class RpcClient {
   mask(text: string): string {
     let out = text;
     if (this.token) out = out.split(this.token).join("<SESSION_TOKEN>");
-    if (this.env.pass) out = out.split(this.env.pass).join("<PASSWORD>");
+    for (const secret of [this.env.pass, ...this.env.secrets]) if (secret) out = out.split(secret).join("<PASSWORD>");
     out = out.replace(TOKEN_PATTERN, "<SESSION_TOKEN>");
     out = out.replace(SECRET_PROPERTY_PATTERN, "$1<MASKED>");
     return out;
@@ -108,8 +117,8 @@ export class RpcClient {
     return this.raw<T>(method, [this.sessionToken, ...params], capture);
   }
 
-  async login(capture?: CaptureTarget): Promise<void> {
-    const token = await this.raw<string | null>("login", [this.env.user, this.env.pass], capture);
+  async login(capture?: CaptureTarget, user: string = this.env.user, pass: string = this.env.pass): Promise<void> {
+    const token = await this.raw<string | null>("login", [user, pass], capture);
     if (!token) throw new Error("login returned null (wrong user or password)");
     this.token = token;
   }

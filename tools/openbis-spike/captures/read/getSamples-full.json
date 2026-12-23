@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 127,
+  "durationMs": 152,
   "request": {
     "jsonrpc": "2.0",
-    "id": "63",
+    "id": "64",
     "method": "getSamples",
     "params": [
       "<SESSION_TOKEN>",
@@ -114,7 +114,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "63",
+    "id": "64",
     "result": {
       "/SPIKE_A/SPIKE_PROJ_A/SPIKE_OBJ_ALL": {
         "@type": "as.dto.sample.Sample",
@@ -136,6 +136,7 @@
             "second"
           ],
           "SPIKE_SAMPLE": "20261223214009443-108",
+          "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
           "SPIKE_MANDATORY": "required value",
           "SPIKE_REAL": "3.14",
           "SPIKE_BOOLEAN": "true",
@@ -584,7 +585,7 @@
         "frozenForParents": false,
         "frozenForDataSets": false,
         "registrationDate": 1798062011437,
-        "modificationDate": 1798062075937,
+        "modificationDate": 1798062725291,
         "type": {
           "@type": "as.dto.sample.SampleType",
           "@id": 24,
@@ -1948,6 +1949,86 @@
               "pattern": null,
               "patternType": null,
               "computedField": null
+            },
+            {
+              "@type": "as.dto.property.PropertyAssignment",
+              "@id": 160,
+              "fetchOptions": 5,
+              "permId": {
+                "@type": "as.dto.property.id.PropertyAssignmentPermId",
+                "@id": 161,
+                "entityTypeId": {
+                  "@type": "as.dto.entitytype.id.EntityTypePermId",
+                  "@id": 162,
+                  "permId": "SPIKE_ALL_TYPES",
+                  "entityKind": "SAMPLE"
+                },
+                "propertyTypeId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 163,
+                  "permId": "SPIKE_DYNAMIC"
+                }
+              },
+              "section": "Constraints",
+              "ordinal": 23,
+              "entityType": null,
+              "propertyType": {
+                "@type": "as.dto.property.PropertyType",
+                "@id": 164,
+                "fetchOptions": 6,
+                "code": "SPIKE_DYNAMIC",
+                "permId": {
+                  "@type": "as.dto.property.id.PropertyTypePermId",
+                  "@id": 165,
+                  "permId": "SPIKE_DYNAMIC"
+                },
+                "label": "dynamic",
+                "description": "API spike: VARCHAR",
+                "managedInternally": false,
+                "dataType": "VARCHAR",
+                "vocabulary": null,
+                "sampleType": null,
+                "schema": null,
+                "transformation": null,
+                "semanticAnnotations": null,
+                "registrator": null,
+                "registrationDate": 1798062707317,
+                "metaData": {},
+                "multiValue": false
+              },
+              "mandatory": false,
+              "showInEditView": false,
+              "showRawValueInForms": false,
+              "semanticAnnotations": null,
+              "semanticAnnotationsInherited": false,
+              "registrator": null,
+              "registrationDate": 1798062725575,
+              "plugin": {
+                "@type": "as.dto.plugin.Plugin",
+                "@id": 166,
+                "fetchOptions": 8,
+                "name": "SPIKE_DYNAMIC_PLUGIN",
+                "permId": {
+                  "@type": "as.dto.plugin.id.PluginPermId",
+                  "@id": 167,
+                  "permId": "SPIKE_DYNAMIC_PLUGIN"
+                },
+                "description": "API spike: dynamic property returning a fixed string",
+                "registrator": null,
+                "registrationDate": 1798062705899,
+                "pluginKind": "JYTHON",
+                "entityKinds": [
+                  "SAMPLE"
+                ],
+                "pluginType": "DYNAMIC_PROPERTY",
+                "script": null,
+                "available": true
+              },
+              "unique": false,
+              "managedInternally": false,
+              "pattern": null,
+              "patternType": null,
+              "computedField": null
             }
           ],
           "semanticAnnotations": null,
@@ -1958,10 +2039,10 @@
         },
         "project": {
           "@type": "as.dto.project.Project",
-          "@id": 160,
+          "@id": 168,
           "fetchOptions": {
             "@type": "as.dto.project.fetchoptions.ProjectFetchOptions",
-            "@id": 161,
+            "@id": 169,
             "count": null,
             "from": null,
             "cacheMode": "NO_CACHE",
@@ -1982,12 +2063,12 @@
           },
           "permId": {
             "@type": "as.dto.project.id.ProjectPermId",
-            "@id": 162,
+            "@id": 170,
             "permId": "20261223214004474-104"
           },
           "identifier": {
             "@type": "as.dto.project.id.ProjectIdentifier",
-            "@id": 163,
+            "@id": 171,
             "identifier": "/SPIKE_A/SPIKE_PROJ_A"
           },
           "code": "SPIKE_PROJ_A",
@@ -2012,10 +2093,10 @@
         },
         "space": {
           "@type": "as.dto.space.Space",
-          "@id": 164,
+          "@id": 172,
           "fetchOptions": {
             "@type": "as.dto.space.fetchoptions.SpaceFetchOptions",
-            "@id": 165,
+            "@id": 173,
             "count": null,
             "from": null,
             "cacheMode": "NO_CACHE",
@@ -2027,13 +2108,13 @@
           },
           "id": {
             "@type": "as.dto.space.id.SpaceTechId",
-            "@id": 166,
+            "@id": 174,
             "techId": 10,
             "id": "10"
           },
           "permId": {
             "@type": "as.dto.space.id.SpacePermId",
-            "@id": 167,
+            "@id": 175,
             "permId": "SPIKE_A"
           },
           "code": "SPIKE_A",
@@ -2049,11 +2130,11 @@
         },
         "experiment": {
           "@type": "as.dto.experiment.Experiment",
-          "@id": 168,
+          "@id": 176,
           "properties": {},
           "fetchOptions": {
             "@type": "as.dto.experiment.fetchoptions.ExperimentFetchOptions",
-            "@id": 169,
+            "@id": 177,
             "count": null,
             "from": null,
             "cacheMode": "NO_CACHE",
@@ -2078,12 +2159,12 @@
           },
           "permId": {
             "@type": "as.dto.experiment.id.ExperimentPermId",
-            "@id": 170,
+            "@id": 178,
             "permId": "20261223214005096-106"
           },
           "identifier": {
             "@type": "as.dto.experiment.id.ExperimentIdentifier",
-            "@id": 171,
+            "@id": 179,
             "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A"
           },
           "code": "SPIKE_COLL_A",
@@ -2114,11 +2195,11 @@
           "SPIKE_SAMPLE_MULTI": [
             {
               "@type": "as.dto.sample.Sample",
-              "@id": 172,
+              "@id": 180,
               "properties": {},
               "fetchOptions": {
                 "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-                "@id": 173,
+                "@id": 181,
                 "count": null,
                 "from": null,
                 "cacheMode": "NO_CACHE",
@@ -2153,12 +2234,12 @@
               },
               "permId": {
                 "@type": "as.dto.sample.id.SamplePermId",
-                "@id": 174,
+                "@id": 182,
                 "permId": "20261223214009443-108"
               },
               "identifier": {
                 "@type": "as.dto.sample.id.SampleIdentifier",
-                "@id": 175,
+                "@id": 183,
                 "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1"
               },
               "code": "SPIKE_PARENT_1",
@@ -2168,7 +2249,7 @@
               "frozenForParents": false,
               "frozenForDataSets": false,
               "registrationDate": 1798062009443,
-              "modificationDate": 1798062015052,
+              "modificationDate": 1798062741371,
               "type": null,
               "project": null,
               "space": null,
@@ -2201,11 +2282,11 @@
             },
             {
               "@type": "as.dto.sample.Sample",
-              "@id": 176,
+              "@id": 184,
               "properties": {},
               "fetchOptions": {
                 "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-                "@id": 177,
+                "@id": 185,
                 "count": null,
                 "from": null,
                 "cacheMode": "NO_CACHE",
@@ -2240,12 +2321,12 @@
               },
               "permId": {
                 "@type": "as.dto.sample.id.SamplePermId",
-                "@id": 178,
+                "@id": 186,
                 "permId": "20261223214010545-109"
               },
               "identifier": {
                 "@type": "as.dto.sample.id.SampleIdentifier",
-                "@id": 179,
+                "@id": 187,
                 "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_2"
               },
               "code": "SPIKE_PARENT_2",
@@ -2288,7 +2369,7 @@
             }
           ],
           "SPIKE_SAMPLE": [
-            172
+            180
           ]
         },
         "parents": [],
@@ -2299,82 +2380,6 @@
         "components": [],
         "dataSets": [],
         "history": [
-          {
-            "@type": "as.dto.history.PropertyHistoryEntry",
-            "@id": 180,
-            "fetchOptions": {
-              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 181,
-              "count": null,
-              "from": null,
-              "cacheMode": "NO_CACHE",
-              "author": null,
-              "sort": null,
-              "sortBy": null
-            },
-            "validFrom": 1798062011437,
-            "validTo": null,
-            "author": null,
-            "propertyName": "SPIKE_ARRAY_INTEGER",
-            "propertyValue": "[1,2,3]"
-          },
-          {
-            "@type": "as.dto.history.PropertyHistoryEntry",
-            "@id": 182,
-            "fetchOptions": {
-              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 183,
-              "count": null,
-              "from": null,
-              "cacheMode": "NO_CACHE",
-              "author": null,
-              "sort": null,
-              "sortBy": null
-            },
-            "validFrom": 1798062011437,
-            "validTo": null,
-            "author": null,
-            "propertyName": "SPIKE_ARRAY_REAL",
-            "propertyValue": "[1.5,2.5]"
-          },
-          {
-            "@type": "as.dto.history.PropertyHistoryEntry",
-            "@id": 184,
-            "fetchOptions": {
-              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 185,
-              "count": null,
-              "from": null,
-              "cacheMode": "NO_CACHE",
-              "author": null,
-              "sort": null,
-              "sortBy": null
-            },
-            "validFrom": 1798062011437,
-            "validTo": null,
-            "author": null,
-            "propertyName": "SPIKE_ARRAY_STRING",
-            "propertyValue": "[\"a\",\"b\"]"
-          },
-          {
-            "@type": "as.dto.history.PropertyHistoryEntry",
-            "@id": 186,
-            "fetchOptions": {
-              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 187,
-              "count": null,
-              "from": null,
-              "cacheMode": "NO_CACHE",
-              "author": null,
-              "sort": null,
-              "sortBy": null
-            },
-            "validFrom": 1798062011437,
-            "validTo": null,
-            "author": null,
-            "propertyName": "SPIKE_ARRAY_TIMESTAMP",
-            "propertyValue": "[\"2026-12-23 11:00:00 +0000\",\"2026-12-24 07:00:00 +0000\"]"
-          },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
             "@id": 188,
@@ -2391,8 +2396,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_BOOLEAN",
-            "propertyValue": "true"
+            "propertyName": "SPIKE_ARRAY_INTEGER",
+            "propertyValue": "[1,2,3]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2410,8 +2415,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_CONTROLLEDVOCABULARY",
-            "propertyValue": "OFFICIAL_1 [SPIKE_VOCAB]"
+            "propertyName": "SPIKE_ARRAY_REAL",
+            "propertyValue": "[1.5,2.5]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2429,8 +2434,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
-            "propertyValue": "OFFICIAL_1 [SPIKE_VOCAB]"
+            "propertyName": "SPIKE_ARRAY_STRING",
+            "propertyValue": "[\"a\",\"b\"]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2448,8 +2453,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
-            "propertyValue": "OFFICIAL_2 [SPIKE_VOCAB]"
+            "propertyName": "SPIKE_ARRAY_TIMESTAMP",
+            "propertyValue": "[\"2026-12-23 11:00:00 +0000\",\"2026-12-24 07:00:00 +0000\"]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2467,8 +2472,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_DATE",
-            "propertyValue": "2026-12-23"
+            "propertyName": "SPIKE_BOOLEAN",
+            "propertyValue": "true"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2486,8 +2491,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_HYPERLINK",
-            "propertyValue": "https://openbis.ch"
+            "propertyName": "SPIKE_CONTROLLEDVOCABULARY",
+            "propertyValue": "OFFICIAL_1 [SPIKE_VOCAB]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2505,8 +2510,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_INTEGER",
-            "propertyValue": "42"
+            "propertyName": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+            "propertyValue": "OFFICIAL_1 [SPIKE_VOCAB]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2524,8 +2529,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_JSON",
-            "propertyValue": "{\"a\": 1, \"b\": [true, null]}"
+            "propertyName": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+            "propertyValue": "OFFICIAL_2 [SPIKE_VOCAB]"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2543,8 +2548,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_MANDATORY",
-            "propertyValue": "required value"
+            "propertyName": "SPIKE_DATE",
+            "propertyValue": "2026-12-23"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2562,8 +2567,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_MULTILINE_VARCHAR",
-            "propertyValue": "line 1\nline 2"
+            "propertyName": "SPIKE_HYPERLINK",
+            "propertyValue": "https://openbis.ch"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2581,8 +2586,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_PATTERN",
-            "propertyValue": "SP-123"
+            "propertyName": "SPIKE_INTEGER",
+            "propertyValue": "42"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2600,8 +2605,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_REAL",
-            "propertyValue": "3.14"
+            "propertyName": "SPIKE_JSON",
+            "propertyValue": "{\"a\": 1, \"b\": [true, null]}"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2619,8 +2624,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_SAMPLE",
-            "propertyValue": "20261223214009443-108"
+            "propertyName": "SPIKE_MANDATORY",
+            "propertyValue": "required value"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2638,8 +2643,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_SAMPLE_MULTI",
-            "propertyValue": "20261223214009443-108"
+            "propertyName": "SPIKE_MULTILINE_VARCHAR",
+            "propertyValue": "line 1\nline 2"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2657,8 +2662,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_SAMPLE_MULTI",
-            "propertyValue": "20261223214010545-109"
+            "propertyName": "SPIKE_PATTERN",
+            "propertyValue": "SP-123"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2676,8 +2681,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_TIMESTAMP",
-            "propertyValue": "2026-12-23 11:34:56 +0000"
+            "propertyName": "SPIKE_REAL",
+            "propertyValue": "3.14"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2695,8 +2700,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_UNIQUE",
-            "propertyValue": "unique-1"
+            "propertyName": "SPIKE_SAMPLE",
+            "propertyValue": "20261223214009443-108"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2714,8 +2719,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_VARCHAR",
-            "propertyValue": "plain text"
+            "propertyName": "SPIKE_SAMPLE_MULTI",
+            "propertyValue": "20261223214009443-108"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2733,8 +2738,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_VARCHAR_MULTI",
-            "propertyValue": "first"
+            "propertyName": "SPIKE_SAMPLE_MULTI",
+            "propertyValue": "20261223214010545-109"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2752,8 +2757,8 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_VARCHAR_MULTI",
-            "propertyValue": "second"
+            "propertyName": "SPIKE_TIMESTAMP",
+            "propertyValue": "2026-12-23 11:34:56 +0000"
           },
           {
             "@type": "as.dto.history.PropertyHistoryEntry",
@@ -2771,11 +2776,11 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
-            "propertyName": "SPIKE_XML",
-            "propertyValue": "<root><a>1</a></root>"
+            "propertyName": "SPIKE_UNIQUE",
+            "propertyValue": "unique-1"
           },
           {
-            "@type": "as.dto.history.RelationHistoryEntry",
+            "@type": "as.dto.history.PropertyHistoryEntry",
             "@id": 230,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
@@ -2790,19 +2795,114 @@
             "validFrom": 1798062011437,
             "validTo": null,
             "author": null,
+            "propertyName": "SPIKE_VARCHAR",
+            "propertyValue": "plain text"
+          },
+          {
+            "@type": "as.dto.history.PropertyHistoryEntry",
+            "@id": 232,
+            "fetchOptions": {
+              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+              "@id": 233,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "author": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "validFrom": 1798062011437,
+            "validTo": null,
+            "author": null,
+            "propertyName": "SPIKE_VARCHAR_MULTI",
+            "propertyValue": "first"
+          },
+          {
+            "@type": "as.dto.history.PropertyHistoryEntry",
+            "@id": 234,
+            "fetchOptions": {
+              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+              "@id": 235,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "author": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "validFrom": 1798062011437,
+            "validTo": null,
+            "author": null,
+            "propertyName": "SPIKE_VARCHAR_MULTI",
+            "propertyValue": "second"
+          },
+          {
+            "@type": "as.dto.history.PropertyHistoryEntry",
+            "@id": 236,
+            "fetchOptions": {
+              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+              "@id": 237,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "author": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "validFrom": 1798062011437,
+            "validTo": null,
+            "author": null,
+            "propertyName": "SPIKE_XML",
+            "propertyValue": "<root><a>1</a></root>"
+          },
+          {
+            "@type": "as.dto.history.PropertyHistoryEntry",
+            "@id": 238,
+            "fetchOptions": {
+              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+              "@id": 239,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "author": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "validFrom": 1798062725832,
+            "validTo": null,
+            "author": null,
+            "propertyName": "SPIKE_DYNAMIC",
+            "propertyValue": "computed by SPIKE_OBJ_ALL"
+          },
+          {
+            "@type": "as.dto.history.RelationHistoryEntry",
+            "@id": 240,
+            "fetchOptions": {
+              "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+              "@id": 241,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "author": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "validFrom": 1798062011437,
+            "validTo": null,
+            "author": null,
             "relationType": "EXPERIMENT",
             "relatedObjectId": {
               "@type": "as.dto.experiment.id.ExperimentPermId",
-              "@id": 232,
+              "@id": 242,
               "permId": "20261223214005096-106"
             }
           },
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 233,
+            "@id": 243,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 234,
+              "@id": 244,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -2816,7 +2916,7 @@
             "relationType": "DATA_SET",
             "relatedObjectId": {
               "@type": "as.dto.dataset.id.DataSetPermId",
-              "@id": 235,
+              "@id": 245,
               "permId": "20261223214011437-110"
             }
           }
@@ -2834,10 +2934,10 @@
         "tags": [],
         "registrator": {
           "@type": "as.dto.person.Person",
-          "@id": 236,
+          "@id": 246,
           "fetchOptions": {
             "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
-            "@id": 237,
+            "@id": 247,
             "count": null,
             "from": null,
             "cacheMode": "NO_CACHE",
@@ -2850,7 +2950,7 @@
           },
           "permId": {
             "@type": "as.dto.person.id.PersonPermId",
-            "@id": 238,
+            "@id": 248,
             "permId": "admin"
           },
           "userId": "admin",
@@ -2866,18 +2966,18 @@
           "expiryDate": null,
           "metaData": {}
         },
-        "modifier": 236,
+        "modifier": 246,
         "attachments": null,
         "metaData": {},
         "immutableDataDate": null
       },
       "/SPIKE_A/SPIKE_PROJ_A/SPIKE_CHILD": {
         "@type": "as.dto.sample.Sample",
-        "@id": 239,
+        "@id": 249,
         "properties": {},
         "fetchOptions": {
           "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-          "@id": 240,
+          "@id": 250,
           "count": null,
           "from": null,
           "cacheMode": "NO_CACHE",
@@ -2912,12 +3012,12 @@
         },
         "permId": {
           "@type": "as.dto.sample.id.SamplePermId",
-          "@id": 241,
+          "@id": 251,
           "permId": "20261223214015052-112"
         },
         "identifier": {
           "@type": "as.dto.sample.id.SampleIdentifier",
-          "@id": 242,
+          "@id": 252,
           "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_CHILD"
         },
         "code": "SPIKE_CHILD",
@@ -2930,11 +3030,11 @@
         "modificationDate": 1798062016351,
         "type": {
           "@type": "as.dto.sample.SampleType",
-          "@id": 243,
+          "@id": 253,
           "fetchOptions": 4,
           "permId": {
             "@type": "as.dto.entitytype.id.EntityTypePermId",
-            "@id": 244,
+            "@id": 254,
             "permId": "SPIKE_SIMPLE",
             "entityKind": "SAMPLE"
           },
@@ -2955,24 +3055,24 @@
           "metaData": {},
           "managedInternally": false
         },
-        "project": 160,
-        "space": 164,
-        "experiment": 168,
+        "project": 168,
+        "space": 172,
+        "experiment": 176,
         "sampleProperties": {},
         "parents": [
-          172,
-          176
+          180,
+          184
         ],
         "parentsRelationships": {
           "20261223214009443-108": {
             "@type": "as.dto.common.Relationship",
-            "@id": 245,
+            "@id": 255,
             "childAnnotations": {},
             "parentAnnotations": {}
           },
           "20261223214010545-109": {
             "@type": "as.dto.common.Relationship",
-            "@id": 246,
+            "@id": 256,
             "childAnnotations": {},
             "parentAnnotations": {}
           }
@@ -2980,11 +3080,11 @@
         "children": [
           {
             "@type": "as.dto.sample.Sample",
-            "@id": 247,
+            "@id": 257,
             "properties": {},
             "fetchOptions": {
               "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-              "@id": 248,
+              "@id": 258,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3019,12 +3119,12 @@
             },
             "permId": {
               "@type": "as.dto.sample.id.SamplePermId",
-              "@id": 249,
+              "@id": 259,
               "permId": "20261223214016351-113"
             },
             "identifier": {
               "@type": "as.dto.sample.id.SampleIdentifier",
-              "@id": 250,
+              "@id": 260,
               "identifier": "/SPIKE_B/SPIKE_PROJ_B/SPIKE_GRANDCHILD_B"
             },
             "code": "SPIKE_GRANDCHILD_B",
@@ -3069,7 +3169,7 @@
         "childrenRelationships": {
           "20261223214016351-113": {
             "@type": "as.dto.common.Relationship",
-            "@id": 251,
+            "@id": 261,
             "childAnnotations": {},
             "parentAnnotations": {}
           }
@@ -3080,10 +3180,10 @@
         "history": [
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 252,
+            "@id": 262,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 253,
+              "@id": 263,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3097,16 +3197,16 @@
             "relationType": "EXPERIMENT",
             "relatedObjectId": {
               "@type": "as.dto.experiment.id.ExperimentPermId",
-              "@id": 254,
+              "@id": 264,
               "permId": "20261223214005096-106"
             }
           },
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 255,
+            "@id": 265,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 256,
+              "@id": 266,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3120,16 +3220,16 @@
             "relationType": "PARENT",
             "relatedObjectId": {
               "@type": "as.dto.sample.id.SamplePermId",
-              "@id": 257,
+              "@id": 267,
               "permId": "20261223214009443-108"
             }
           },
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 258,
+            "@id": 268,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 259,
+              "@id": 269,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3143,16 +3243,16 @@
             "relationType": "PARENT",
             "relatedObjectId": {
               "@type": "as.dto.sample.id.SamplePermId",
-              "@id": 260,
+              "@id": 270,
               "permId": "20261223214010545-109"
             }
           },
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 261,
+            "@id": 271,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 262,
+              "@id": 272,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3166,7 +3266,7 @@
             "relationType": "CHILD",
             "relatedObjectId": {
               "@type": "as.dto.sample.id.SamplePermId",
-              "@id": 263,
+              "@id": 273,
               "permId": "20261223214016351-113"
             }
           }
@@ -3182,19 +3282,19 @@
         "dataSetsHistory": null,
         "unknownHistory": null,
         "tags": [],
-        "registrator": 236,
-        "modifier": 236,
+        "registrator": 246,
+        "modifier": 246,
         "attachments": null,
         "metaData": {},
         "immutableDataDate": null
       },
       "/SPIKE_A/SPIKE_PROJ_A/SPIKE_CONTAINER:SPIKE_COMPONENT_1": {
         "@type": "as.dto.sample.Sample",
-        "@id": 264,
+        "@id": 274,
         "properties": {},
         "fetchOptions": {
           "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-          "@id": 265,
+          "@id": 275,
           "count": null,
           "from": null,
           "cacheMode": "NO_CACHE",
@@ -3229,12 +3329,12 @@
         },
         "permId": {
           "@type": "as.dto.sample.id.SamplePermId",
-          "@id": 266,
+          "@id": 276,
           "permId": "20261223214018819-115"
         },
         "identifier": {
           "@type": "as.dto.sample.id.SampleIdentifier",
-          "@id": 267,
+          "@id": 277,
           "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_CONTAINER:SPIKE_COMPONENT_1"
         },
         "code": "SPIKE_COMPONENT_1",
@@ -3245,10 +3345,10 @@
         "frozenForDataSets": false,
         "registrationDate": 1798062018819,
         "modificationDate": 1798062018819,
-        "type": 243,
-        "project": 160,
-        "space": 164,
-        "experiment": 168,
+        "type": 253,
+        "project": 168,
+        "space": 172,
+        "experiment": 176,
         "sampleProperties": {},
         "parents": [],
         "parentsRelationships": {},
@@ -3256,11 +3356,11 @@
         "childrenRelationships": {},
         "container": {
           "@type": "as.dto.sample.Sample",
-          "@id": 268,
+          "@id": 278,
           "properties": {},
           "fetchOptions": {
             "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-            "@id": 269,
+            "@id": 279,
             "count": null,
             "from": null,
             "cacheMode": "NO_CACHE",
@@ -3295,12 +3395,12 @@
           },
           "permId": {
             "@type": "as.dto.sample.id.SamplePermId",
-            "@id": 270,
+            "@id": 280,
             "permId": "20261223214017724-114"
           },
           "identifier": {
             "@type": "as.dto.sample.id.SampleIdentifier",
-            "@id": 271,
+            "@id": 281,
             "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_CONTAINER"
           },
           "code": "SPIKE_CONTAINER",
@@ -3346,10 +3446,10 @@
         "history": [
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 272,
+            "@id": 282,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 273,
+              "@id": 283,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3363,16 +3463,16 @@
             "relationType": "EXPERIMENT",
             "relatedObjectId": {
               "@type": "as.dto.experiment.id.ExperimentPermId",
-              "@id": 274,
+              "@id": 284,
               "permId": "20261223214005096-106"
             }
           },
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 275,
+            "@id": 285,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 276,
+              "@id": 286,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3386,7 +3486,7 @@
             "relationType": "CONTAINER",
             "relatedObjectId": {
               "@type": "as.dto.sample.id.SamplePermId",
-              "@id": 277,
+              "@id": 287,
               "permId": "20261223214017724-114"
             }
           }
@@ -3402,19 +3502,19 @@
         "dataSetsHistory": null,
         "unknownHistory": null,
         "tags": [],
-        "registrator": 236,
-        "modifier": 236,
+        "registrator": 246,
+        "modifier": 246,
         "attachments": null,
         "metaData": {},
         "immutableDataDate": null
       },
       "/SPIKE_A/SPIKE_PROJ_A/SPIKE_FROZEN": {
         "@type": "as.dto.sample.Sample",
-        "@id": 278,
+        "@id": 288,
         "properties": {},
         "fetchOptions": {
           "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
-          "@id": 279,
+          "@id": 289,
           "count": null,
           "from": null,
           "cacheMode": "NO_CACHE",
@@ -3449,12 +3549,12 @@
         },
         "permId": {
           "@type": "as.dto.sample.id.SamplePermId",
-          "@id": 280,
+          "@id": 290,
           "permId": "20261223214022450-119"
         },
         "identifier": {
           "@type": "as.dto.sample.id.SampleIdentifier",
-          "@id": 281,
+          "@id": 291,
           "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_FROZEN"
         },
         "code": "SPIKE_FROZEN",
@@ -3465,10 +3565,10 @@
         "frozenForDataSets": false,
         "registrationDate": 1798062022450,
         "modificationDate": 1798062023383,
-        "type": 243,
-        "project": 160,
-        "space": 164,
-        "experiment": 168,
+        "type": 253,
+        "project": 168,
+        "space": 172,
+        "experiment": 176,
         "sampleProperties": {},
         "parents": [],
         "parentsRelationships": {},
@@ -3480,10 +3580,10 @@
         "history": [
           {
             "@type": "as.dto.history.RelationHistoryEntry",
-            "@id": 282,
+            "@id": 292,
             "fetchOptions": {
               "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
-              "@id": 283,
+              "@id": 293,
               "count": null,
               "from": null,
               "cacheMode": "NO_CACHE",
@@ -3497,7 +3597,7 @@
             "relationType": "EXPERIMENT",
             "relatedObjectId": {
               "@type": "as.dto.experiment.id.ExperimentPermId",
-              "@id": 284,
+              "@id": 294,
               "permId": "20261223214005096-106"
             }
           }
@@ -3513,8 +3613,8 @@
         "dataSetsHistory": null,
         "unknownHistory": null,
         "tags": [],
-        "registrator": 236,
-        "modifier": 236,
+        "registrator": 246,
+        "modifier": 246,
         "attachments": null,
         "metaData": {},
         "immutableDataDate": 1798062023504

@@ -22,13 +22,32 @@ Run 1 created 48 entities; run 2 created none (all 49 found, the AFS directory i
 
 Created: 2 spaces, 2 projects, 2 collections (type `COLLECTION`), vocabulary with 2 official and 1 unofficial term, 22 property types (16 data types, multi-value VARCHAR/CONTROLLEDVOCABULARY/SAMPLE, pattern, unique, mandatory), object types `SPIKE_ALL_TYPES` and `SPIKE_SIMPLE`, dataset type `SPIKE_DATA`, 12 objects (parents, child, cross-space grandchild, container + component, without collection, without project, shared without space), one frozen object, one object in the trash (deletion not confirmed). The AFS directory `/spike-dir` on `SPIKE_OBJ_ALL` was created while probing AFS; the seed step only finds it, so there is no create capture for it.
 
-Failed or skipped (captured, they are findings):
+After the server configuration changes below (run 3/3b), the seed also created the dynamic property plugin `SPIKE_DYNAMIC_PLUGIN`, property `SPIKE_DYNAMIC` (assigned to `SPIKE_ALL_TYPES` via `updateSampleTypes`; value on `SPIKE_OBJ_ALL`: "computed by SPIKE_OBJ_ALL"), persons `spike_user` (USER on `SPIKE_A`) and `spike_observer` (OBSERVER on `SPIKE_A`). Run 4 created nothing (`_report-run4.json`: 56 found, 2 dataset steps failing, see below).
 
-- Dynamic property: `createPlugins` is refused for `admin` ("not allowed to change code plugins configuration", needs `code-plugins.allowed-editing-users` in AS `service.properties`). `SPIKE_DYNAMIC` was not created.
-- Users: `createPersons` fails with "persons unknown by the authentication service". The instance uses `file-authentication-service`; a user must first exist in the AS password file on the server. Role assignments were therefore not created.
-- Datasets via AS `createDataSets` (`afsData: true`, no `physicalData`): "Physical data cannot be null for a physical data set". With a `PhysicalDataCreation` the call hits the unique constraint `data_afs_data_expe_id_samp_id_uk`: the earlier AFS `create` on the object had already registered an internal AFS data row for (collection, object). That row is not returned by `searchDataSets` or `Sample.dataSets`.
+Before the configuration changes (day 1, captured):
+
+- Dynamic property: `createPlugins` was refused for `admin` ("not allowed to change code plugins configuration", needs `code-plugins.allowed-editing-users`).
+- Users: `createPersons` failed with "persons unknown by the authentication service". The instance uses `file-authentication-service`; a user must exist in the AS password file first.
+
+Still open:
+
+- Datasets via AS `createDataSets` (`afsData: true`, no `physicalData`): "Physical data cannot be null for a physical data set". With a `PhysicalDataCreation` the call hits the unique constraint `data_afs_data_expe_id_samp_id_uk`: the earlier AFS `create` on the object had already registered an internal AFS data row for (collection, object). That row is not returned by `searchDataSets` or `Sample.dataSets`. Datasets stay in AP9 (optional).
 - AFS file write: skipped. AFS is not JSON-RPC: url-encoded parameters, plain-text/JSON responses, and file contents use the binary chunk protocol of `afs/server-data-store-facade.js`. `list` (GET) and `create` (POST) work with the AS session token and the object permId as `owner`; `delete` via POST answers "Invalid HTTP method".
 - A shared object without space was accepted (`/SPIKE_OBJ_SHARED`).
+
+Roles as seen by the users (`captures/read/as-spike_*`): both see only `SPIKE_A` in `searchSpaces`. `getRights` returns `["UPDATE"]` on `SPIKE_OBJ_ALL` for the USER and `[]` for the OBSERVER, and no entry at all for the `SpacePermId` that was also asked for. `updateSamples` as OBSERVER is refused with "Access denied … None of method roles '[PROJECT_USER, …]'".
+
+## Server configuration changes
+
+All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/as/`, which is what `jetty/etc` resolves to). The start script only patches database/URL lines with `sed`, so the changes survive a restart.
+
+| File | Change | Backup | Revert |
+| --- | --- | --- | --- |
+| `/etc/openbis/as/service.properties` | appended `code-plugins.allowed-editing-users = system, admin` (with a comment) | `/etc/openbis/as/service.properties.bak-20261223-spike` | copy the backup back, `docker compose restart openbis-app` |
+| `/etc/openbis/as/passwd` | added `spike_user`, `spike_observer` with `bin/passwd.sh add` (random passwords, only in `tools/openbis-spike/.env`) | `/etc/openbis/as/passwd.bak-20261223-spike` | copy the backup back (file auth reads it at login) |
+| `~/openbis/compose.yaml` on the VM | `openbis-app` image pinned to `openbis/openbis-app@sha256:8a6dd07c…` | `~/openbis/compose.yaml.bak-20261223` | copy the backup back |
+
+`openbis-app` was restarted once (`docker compose restart openbis-app`, API back after about 30 s).
 
 ## Surprises for OpenBISModel.ts
 

@@ -1,10 +1,10 @@
 {
   "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
   "httpStatus": 200,
-  "durationMs": 43,
+  "durationMs": 50,
   "request": {
     "jsonrpc": "2.0",
-    "id": "56",
+    "id": "57",
     "method": "searchDataStores",
     "params": [
       "<SESSION_TOKEN>",
@@ -29,7 +29,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": "56",
+    "id": "57",
     "result": {
       "@type": "as.dto.common.search.SearchResult",
       "@id": 1,
@@ -51,7 +51,7 @@
           "remoteUrl": "http://172.18.0.3:8081",
           "storageUuid": "85B68EC7-68AA-4C68-B247-B11C8F2A9083",
           "registrationDate": 1798048375763,
-          "modificationDate": 1798061156488
+          "modificationDate": 1798062678300
         }
       ],
       "totalCount": 1
