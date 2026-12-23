@@ -7,24 +7,16 @@ import {
   HYPERLINK_ERRORS,
   hyperlinkCodec,
 } from "../../../lib/properties/hyperlinkCodecs";
-import {
-  hyperlinkEdgeCaseValues,
-  hyperlinkInvalidValues,
-  hyperlinkNativeValues,
-  hyperlinkUnsafeValues,
-} from "../../../lib/mocks/mockHyperlinkValues";
-import {
-  mockPropertyTypes,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { hyperlinkCases } from "../../../lib/mocks/fieldCases/hyperlinkCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   HyperlinkPropertyField,
   type HyperlinkPropertyFieldProps,
 } from "./HyperlinkPropertyField.client";
 
-const protocol = mockPropertyTypes.PROTOCOL_URL;
+const args = (name: keyof typeof hyperlinkCases) =>
+  fieldCaseArgs(hyperlinkCases[name], hyperlinkCodec);
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: HyperlinkPropertyFieldProps) {
@@ -45,13 +37,7 @@ const meta = {
   title: "Properties/HyperlinkPropertyField",
   component: HyperlinkPropertyField,
   args: {
-    code: protocol.code,
-    label: protocol.label,
-    description: "Link to the written synthesis protocol.",
-    ...rawToFieldState(
-      hyperlinkCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
+    ...args("typical"),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -84,7 +70,7 @@ export const View: Story = {
     const link = canvas.getByRole("link");
     await expect(link).toHaveAttribute(
       "href",
-      "https://protocols.example.org/qd/cdse-zns-v3",
+      "https://example.org/protocols/scintillation-v3",
     );
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -92,14 +78,14 @@ export const View: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...args("empty"), mode: "view" },
 };
 
 /** Creating an object: empty input with an example as placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: protocol.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute(
       "placeholder",
       "e.g. https://example.org/protocol",
@@ -114,7 +100,7 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const Mandatory: Story = {
-  args: { mandatory: true, value: null },
+  args: args("mandatoryEmpty"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -124,13 +110,13 @@ export const Mandatory: Story = {
 };
 
 export const WithHint: Story = {
-  args: { hint: "Link to the protocol in the group wiki", value: null },
+  args: { ...args("empty"), hint: "Link to the protocol in the group wiki" },
 };
 
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { mandatory: true, value: null, error: "Required" },
+  args: { ...args("mandatoryEmpty"), error: "Required" },
 };
 
 /**
@@ -139,7 +125,7 @@ export const ErrorState: Story = {
  * `onValidationChange`.
  */
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "see wiki");
@@ -167,7 +153,7 @@ export const InvalidInput: Story = {
  * `https://` is added, and the input shows it after blur.
  */
 export const AddsScheme: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "www.example.org/a");
@@ -186,7 +172,7 @@ export const AddsScheme: Story = {
 
 /** Other schemes (`javascript:`, `ftp:`, `file:`) are rejected on input. */
 export const RejectsOtherSchemes: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "javascript:alert(1)");
@@ -206,7 +192,7 @@ export const Clearing: Story = {
 
 /** Pasted text with surrounding spaces is trimmed on blur. */
 export const TrimsWhitespace: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.click(input);
@@ -221,13 +207,7 @@ export const TrimsWhitespace: Story = {
 
 /** A stored value without scheme: shown as text with the error, no link. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      hyperlinkCodec,
-      hyperlinkInvalidValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
-  },
+  args: { ...args("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
     await expect(canvas.getByText(HYPERLINK_ERRORS.invalid)).toBeVisible();
@@ -236,13 +216,7 @@ export const ErrorInView: Story = {
 
 /** A stored `javascript:` URL must never become a link. */
 export const UnsafeSchemeInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      hyperlinkCodec,
-      hyperlinkUnsafeValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
-  },
+  args: { ...args("unsafe"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
     await expect(canvas.getByText(/javascript:/)).toBeVisible();
@@ -251,10 +225,7 @@ export const UnsafeSchemeInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(
-    hyperlinkCodec,
-    hyperlinkInvalidValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-  ),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("see wiki page");
@@ -267,7 +238,7 @@ export const EditInvalidStored: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: args("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.getByRole("link")).toBeVisible();
@@ -275,26 +246,16 @@ export const ReadOnly: Story = {
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: args("lockedEmpty"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Link to the full written synthesis protocol including safety data sheets (URL)",
-    mandatory: true,
-  },
+  args: args("longLabel"),
 };
 
 /** A very long URL is cut off with an ellipsis; the tooltip shows all of it. */
 export const LongUrl: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      hyperlinkCodec,
-      hyperlinkEdgeCaseValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
-  },
+  args: { ...args("longUrl"), mode: "view" },
   play: async ({ canvas, userEvent }) => {
     const link = canvas.getByRole("link");
     await expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
@@ -308,13 +269,7 @@ export const LongUrl: Story = {
 
 /** The smallest width a HYPERLINK field ("wide") must support. */
 export const NarrowContainer: Story = {
-  args: {
-    ...rawToFieldState(
-      hyperlinkCodec,
-      hyperlinkEdgeCaseValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
-    mode: "view",
-  },
+  args: { ...args("longUrl"), mode: "view" },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link");
     await expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
@@ -338,19 +293,13 @@ export const NarrowContainer: Story = {
 
 /** The edit input at the minimum width, with an error. */
 export const NarrowContainerEdit: Story = {
-  args: { value: null, error: "Required", mandatory: true },
+  args: { ...args("mandatoryEmpty"), error: "Required" },
   decorators: NarrowContainer.decorators,
 };
 
 /** A stored value that is not text (JSON number): invalid, shown as text. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      hyperlinkCodec,
-      hyperlinkNativeValues["QUANTUM_DOT_SAMPLE.PROTOCOL_URL"],
-    ),
-  },
+  args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
     await expect(canvas.getByText(HYPERLINK_ERRORS.notText)).toBeVisible();

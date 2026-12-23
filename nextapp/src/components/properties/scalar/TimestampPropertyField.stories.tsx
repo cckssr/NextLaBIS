@@ -10,23 +10,16 @@ import {
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
 import { timestampCodec } from "../../../lib/properties/dateTimeCodecs";
-import {
-  dateTimeEdgeCaseValues,
-  dateTimeInvalidValues,
-  dateTimeNativeValues,
-} from "../../../lib/mocks/mockDateTimeValues";
-import {
-  mockPropertyTypes,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { timestampCases } from "../../../lib/mocks/fieldCases/timestampCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   TimestampPropertyField,
   type TimestampPropertyFieldProps,
 } from "./TimestampPropertyField.client";
 
-const expires = mockPropertyTypes.EXPIRATION_DATE;
+const args = (name: keyof typeof timestampCases) =>
+  fieldCaseArgs(timestampCases[name], timestampCodec);
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: TimestampPropertyFieldProps) {
@@ -47,13 +40,7 @@ const meta = {
   title: "Properties/TimestampPropertyField",
   component: TimestampPropertyField,
   args: {
-    code: expires.code,
-    label: expires.label,
-    description: "Moment the sample must be discarded.",
-    ...rawToFieldState(
-      timestampCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
-    ),
+    ...args("typical"),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -92,13 +79,7 @@ export const View: Story = {
 
 /** Seconds show only when they are not zero; negative offsets work. */
 export const ViewWithSecondsAndNegativeOffset: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      timestampCodec,
-      dateTimeEdgeCaseValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
-    ),
-  },
+  args: { ...args("secondsAndNegativeOffset"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/^Dec 31, 2026, 11:59:59\sPM -05:00$/),
@@ -116,12 +97,12 @@ export const ViewGermanLocale: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...args("empty"), mode: "view" },
 };
 
 /** Creating an object: empty input with an example as placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "placeholder",
@@ -139,7 +120,7 @@ export const EditFilled: Story = {
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: args("mandatory"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -157,7 +138,7 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...args("mandatoryMissing"), error: "Required" },
 };
 
 /**
@@ -218,7 +199,7 @@ export const DateOnlyIsMidnight: Story = {
  * last valid value and learns the error through `onValidationChange`.
  */
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "2026-09-30 25:00 +02:00");
@@ -253,28 +234,22 @@ export const Clearing: Story = {
 
 /** The calendar changes only the date; time and offset stay. */
 export const PickFromCalendar: Story = {
-  args: rawToFieldState(timestampCodec, "2026-09-30 14:30:00 +0200"),
+  args: args("mandatory"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Pick a date" }));
     const day = await within(document.body).findByRole("button", {
-      name: /15 September 2026/,
+      name: /15 January 2026/,
     });
     await userEvent.click(day);
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-09-15T14:30:00+02:00",
+      "2026-01-15T14:05:00+01:00",
     );
   },
 };
 
 /** A stored value that is not a timestamp: shown as is, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      timestampCodec,
-      dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
-    ),
-  },
+  args: { ...args("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("next Friday")).toBeVisible();
     await expect(canvas.getByText(/is not a timestamp/)).toBeVisible();
@@ -285,10 +260,7 @@ export const ErrorInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(
-    timestampCodec,
-    dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
-  ),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("next Friday");
@@ -300,31 +272,28 @@ export const EditInvalidStored: Story = {
   },
 };
 
+/** A managed property is locked: only its script writes it. */
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: args("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(
-      canvas.getByText(/^Sep 30, 2026, 12:00\sAM \+02:00$/),
+      canvas.getByText(/^Jan 21, 2026, 9:45\sAM \+00:00$/),
     ).toBeVisible();
   },
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: args("lockedEmpty"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Moment after which the sample must be discarded according to the storage policy",
-    mandatory: true,
-  },
+  args: args("longLabel"),
 };
 
 /** The smallest width a TIMESTAMP field ("medium") must support. */
 export const NarrowContainer: Story = {
-  args: { error: "Required", mandatory: true },
+  args: { ...args("mandatory"), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.medium}>
@@ -336,13 +305,7 @@ export const NarrowContainer: Story = {
 
 /** An epoch-ms raw value carries no zone, so it is shown in UTC. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      timestampCodec,
-      dateTimeNativeValues["QUANTUM_DOT_SAMPLE.EXPIRATION_DATE"],
-    ),
-  },
+  args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/^Sep 29, 2026, 10:00\sPM \+00:00$/),

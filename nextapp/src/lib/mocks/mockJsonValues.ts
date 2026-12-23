@@ -38,6 +38,13 @@ export const jsonLongValue: string = JSON.stringify({
     "Sample diluted 1:10 in toluene before the measurement; cuvette rinsed twice.",
 });
 
+/** `jsonLongValue` indented, for the growing input. */
+export const jsonLongFormattedValue: string = JSON.stringify(
+  JSON.parse(jsonLongValue),
+  null,
+  2,
+);
+
 /** Not JSON: single quotes and a trailing comma, as hand-written configs often have. */
 export const jsonInvalidValue: string =
   "{'integrationTimeMs': 200, 'filters': ['LP450'],}";

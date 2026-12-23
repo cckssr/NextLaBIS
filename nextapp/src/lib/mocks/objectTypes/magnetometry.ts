@@ -160,6 +160,32 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
+        code: "MAGNETOMETRY.COOLING_FIELD_MT",
+        label:
+          "Cooling field applied from room temperature down to the measurement temperature (mT)",
+        description: "Zero for a zero-field cooled run.",
+        dataType: "REAL",
+      },
+      mandatory: true,
+      section: "Measurement conditions",
+      ordinal: 11,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "MAGNETOMETRY.TRAINING_CYCLES",
+        label:
+          "Number of training field cycles until the hysteresis loop stopped drifting (cycles)",
+        description: "Full field sweeps run before the recorded one.",
+        dataType: "INTEGER",
+      },
+      mandatory: true,
+      section: "Measurement conditions",
+      ordinal: 12,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
         code: "MAGNETOMETRY.COERCIVE_FIELD_MT",
         label: "Coercive field (mT)",
         description: "Half width of the hysteresis loop at zero magnetization.",
@@ -167,7 +193,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 11,
+      ordinal: 13,
       showInEditView: true,
     },
     {
@@ -180,7 +206,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 12,
+      ordinal: 14,
       showInEditView: true,
     },
     {
@@ -191,7 +217,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 13,
+      ordinal: 15,
       showInEditView: true,
     },
     {
@@ -203,7 +229,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 14,
+      ordinal: 16,
       showInEditView: true,
     },
     {
@@ -215,7 +241,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 15,
+      ordinal: 17,
       showInEditView: true,
     },
     {
@@ -226,7 +252,7 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 16,
+      ordinal: 18,
       showInEditView: true,
     },
     {
@@ -238,8 +264,21 @@ export const magnetometryType: MockObjectType = {
       },
       mandatory: false,
       section: "Raw data",
-      ordinal: 17,
+      ordinal: 19,
       showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "MAGNETOMETRY.DATA_POINTS",
+        label: "Recorded data points",
+        description: "Counted by openBIS from the raw data file.",
+        dataType: "INTEGER",
+      },
+      mandatory: false,
+      section: "Raw data",
+      ordinal: 20,
+      showInEditView: true,
+      plugin: { name: "COUNT_RAW_DATA_POINTS", type: "DYNAMIC_PROPERTY" },
     },
   ],
   values: {
@@ -264,6 +303,9 @@ export const magnetometryType: MockObjectType = {
       "MAGNETOMETRY.BACKGROUND_CORRECTED": "true",
       "MAGNETOMETRY.SEQUENCE_SUMMARY":
         '{"sequence":"MnCdSe_loop_5K.seq","steps":[{"set":"temperature","value_K":5.0},{"sweep":"field","from_T":7.0,"to_T":-7.0,"rate_mT_s":10}],"points":180}',
+      "MAGNETOMETRY.COOLING_FIELD_MT": "1000.0",
+      "MAGNETOMETRY.TRAINING_CYCLES": "3",
+      "MAGNETOMETRY.DATA_POINTS": "180",
     },
     QD_EC_SQUID_002: {
       NAME: "Mn:CdSe ZFC/FC at 10 mT",
@@ -276,6 +318,8 @@ export const magnetometryType: MockObjectType = {
       "MAGNETOMETRY.FIELD_MAX_T": "0.01",
       "MAGNETOMETRY.BLOCKING_TEMPERATURE_K": "7.9",
       "MAGNETOMETRY.BACKGROUND_CORRECTED": "false",
+      "MAGNETOMETRY.COOLING_FIELD_MT": "0.0",
+      "MAGNETOMETRY.TRAINING_CYCLES": "0",
     },
   },
   invalidValues: {

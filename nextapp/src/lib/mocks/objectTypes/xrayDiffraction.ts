@@ -4,6 +4,7 @@
  * mocks is an XRD measurement, so there is no partly filled record.
  */
 import type { VocabularyTerm } from "@/lib/properties/model";
+import { xmlScanProgram } from "../mockXmlValues";
 import type { MockObjectType } from "./MockObjectType";
 
 export const xrdRadiationSourceTerms: VocabularyTerm[] = [
@@ -41,6 +42,16 @@ export const crystalSystemTerms: VocabularyTerm[] = [
   { code: "TRIGONAL", label: "Trigonal", official: true },
   { code: "HEXAGONAL", label: "Hexagonal", official: true },
   { code: "CUBIC", label: "Cubic", official: true },
+];
+
+export const xrdSampleHolderTerms: VocabularyTerm[] = [
+  {
+    code: "ZERO_BACKGROUND",
+    label: "Zero-background Si plate",
+    official: true,
+  },
+  { code: "CAVITY", label: "Cavity holder", official: true },
+  { code: "CAPILLARY", label: "Glass capillary", official: true },
 ];
 
 /** Schema of the peak list: one `peak` per reflection. */
@@ -273,9 +284,55 @@ export const xrayDiffractionType: MockObjectType = {
       ordinal: 17,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "XRD.SAMPLE_HOLDER",
+        label:
+          "Sample holder used for the measurement (zero-background silicon, cavity or capillary)",
+        description:
+          "Determines the background and the amount of powder needed.",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: xrdSampleHolderTerms,
+      },
+      mandatory: true,
+      section: "Instrument and radiation",
+      ordinal: 18,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "XRD.REFINEMENT_PARAMETERS",
+        label:
+          "Starting parameters of the Rietveld refinement as passed to the fitting software (JSON)",
+        description:
+          "Kept as written by the software; numbers must not be reformatted.",
+        dataType: "JSON",
+      },
+      mandatory: true,
+      section: "Evaluation",
+      ordinal: 19,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "XRD.SCAN_PROGRAM",
+        label:
+          "Scan program of the diffractometer as exported by the control software (XML)",
+        description: "Includes the binary detector mask as one Base64 word.",
+        dataType: "XML",
+      },
+      mandatory: true,
+      section: "Scan",
+      ordinal: 20,
+      showInEditView: true,
+    },
   ],
   values: {
     QD_MO_XRD_001: {
+      "XRD.SAMPLE_HOLDER": "ZERO_BACKGROUND",
+      "XRD.REFINEMENT_PARAMETERS":
+        '{"spaceGroup":"F-43m","latticeA":6.0770,"scale":1.0,"uisoCd":5e-3,"countsTotal":9007199254740993,"background":"chebyshev, 6 terms {fixed: none}"}',
+      "XRD.SCAN_PROGRAM": xmlScanProgram,
       "XRD.RADIATION_SOURCE": "CU_KA",
       "XRD.WAVELENGTH": "1.5406",
       "XRD.MEASUREMENT_DATE": "2025-12-11",
@@ -303,5 +360,6 @@ export const xrayDiffractionType: MockObjectType = {
     "XRD.MEASUREMENT_DATE": "11.12.2025",
     "XRD.MAIN_REFLECTION_HKL": "(111)",
     "XRD.PEAK_LIST": '<peakList><peak twoTheta="25.36"></peakList>',
+    "XRD.SCAN_PROGRAM": "<scanProgram><step></scanProgram>",
   },
 };

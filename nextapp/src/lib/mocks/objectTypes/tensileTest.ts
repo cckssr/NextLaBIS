@@ -248,6 +248,48 @@ export const tensileTestType: MockObjectType = {
       ordinal: 17,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "TENSILE_TEST.CONDITIONING_START",
+        label:
+          "Date on which conditioning of the test piece in the standard climate started (calendar day)",
+        description:
+          "Test pieces are stored at 23 °C and 50 % relative humidity before the test // Proben lagern vor der Prüfung im Normalklima 23/50",
+        dataType: "DATE",
+      },
+      mandatory: true,
+      section: "Test parameters",
+      ordinal: 18,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "TENSILE_TEST.REPORT_DUE_DATE",
+        label: "Report due",
+        description:
+          "Computed from the test date: 14 days later // Aus dem Prüfdatum berechnet: 14 Tage später",
+        dataType: "DATE",
+      },
+      mandatory: false,
+      section: "Test job details",
+      ordinal: 19,
+      showInEditView: true,
+      plugin: { name: "REPORT_DUE_FROM_TEST_DATE", type: "DYNAMIC_PROPERTY" },
+    },
+    {
+      propertyType: {
+        code: "TENSILE_TEST.CROSS_SECTION_MM2",
+        label: "Initial cross-section (mm²)",
+        description:
+          "Computed from width and thickness of the test piece // Aus Breite und Dicke der Probe berechnet",
+        dataType: "REAL",
+      },
+      mandatory: true,
+      section: "Test parameters",
+      ordinal: 20,
+      showInEditView: true,
+      plugin: { name: "CROSS_SECTION_FROM_GEOMETRY", type: "DYNAMIC_PROPERTY" },
+    },
   ],
   values: {
     QD_ST_TT_001: {
@@ -269,6 +311,9 @@ export const tensileTestType: MockObjectType = {
       "TENSILE_TEST.ELONGATION_AT_BREAK": "4.3",
       "TENSILE_TEST.INTERRUPTION_COURSE":
         "Run to failure without interruption.\nFracture inside the gauge length.",
+      "TENSILE_TEST.CONDITIONING_START": "2026-01-19",
+      "TENSILE_TEST.REPORT_DUE_DATE": "2026-02-05",
+      "TENSILE_TEST.CROSS_SECTION_MM2": "0.5",
     },
     QD_ST_TT_002: {
       "TENSILE_TEST.ID": "TT-0002",
@@ -278,6 +323,7 @@ export const tensileTestType: MockObjectType = {
       "TENSILE_TEST.GAUGE_LENGTH_MM": "50.0",
       "TENSILE_TEST.SPECIFIED_TEMPERATURE": "23.0",
       "TENSILE_TEST.LINK_TESTPIECE": "20250101000000099-9999",
+      "TENSILE_TEST.CONDITIONING_START": "2026-02-02",
     },
   },
   invalidValues: {

@@ -1,7 +1,7 @@
 /**
- * An XML property without a widget and raw XML values for the XML field's
- * stories. `SPECTRUM_TABLE` in `mockPropertyTypes` uses the `Spreadsheet`
- * widget, so the plain field gets a property of its own here.
+ * An XML property without a widget and raw XML values, used by the object
+ * types and the XML field's stories. `SPECTRUM_TABLE` uses the
+ * `Spreadsheet` widget, so the plain field has a property of its own.
  */
 import type {
   PropertyTypeDefinition,
@@ -9,7 +9,7 @@ import type {
 } from "@/lib/properties/model";
 
 export const instrumentConfigPropertyType: PropertyTypeDefinition = {
-  code: "INSTRUMENT_CONFIG",
+  code: "OPTICAL_SPECTROSCOPY.INSTRUMENT_CONFIG",
   label: "Instrument configuration",
   dataType: "XML",
   description:
@@ -65,3 +65,25 @@ export const xmlNotWellFormed: RawPropertyValue = [
 
 /** A list in a single-value property: an invalid stored value. */
 export const xmlInvalidList: RawPropertyValue = ["<a/>", "<b/>"];
+
+/** XML has no native JSON form: a number is an invalid stored value. */
+export const xmlInvalidNativeValue: RawPropertyValue = 42;
+
+/** One line with a trailing line break, which must survive editing. */
+export const xmlTrailingNewline: RawPropertyValue = `${xmlSingleLine as string}\n`;
+
+/** Detector response factors, as a calibration script writes them. */
+export const xmlResponseCorrection: RawPropertyValue = [
+  '<responseCorrection detector="CCD_SI">',
+  '  <factor nm="450">1.082</factor>',
+  '  <factor nm="600">1.000</factor>',
+  '  <factor nm="750">1.317</factor>',
+  "</responseCorrection>",
+].join("\n");
+
+/** A scan program with a Base64 detector mask: one long unbroken word. */
+export const xmlScanProgram: RawPropertyValue = [
+  '<scanProgram axis="2theta" start="10.0" end="80.0" step="0.02">',
+  `  <detectorMask encoding="base64">${"AAAB//8AAAD/".repeat(24)}</detectorMask>`,
+  "</scanProgram>",
+].join("\n");

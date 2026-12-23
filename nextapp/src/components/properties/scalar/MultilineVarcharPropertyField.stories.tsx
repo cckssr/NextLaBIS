@@ -3,17 +3,8 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import {
-  multilineCrlfText,
-  multilineHtmlText,
-  multilineInvalidText,
-  multilineLongText,
-} from "../../../lib/mocks/mockMultilineText";
-import {
-  mockPropertyTypes,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { multilineVarcharCases } from "../../../lib/mocks/fieldCases/multilineVarcharCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import { multilineVarcharCodec } from "../../../lib/properties/textCodecs";
 import {
@@ -21,7 +12,8 @@ import {
   type MultilineVarcharPropertyFieldProps,
 } from "./MultilineVarcharPropertyField.client";
 
-const notes = mockPropertyTypes.PREPARATION_NOTES;
+const args = (name: keyof typeof multilineVarcharCases) =>
+  fieldCaseArgs(multilineVarcharCases[name], multilineVarcharCodec);
 const mobile = { viewport: { value: "mobile1", isRotated: false } };
 
 /** Holds the value like a form would, and forwards to the spies. */
@@ -43,12 +35,7 @@ const meta = {
   title: "Properties/MultilineVarcharPropertyField",
   component: MultilineVarcharPropertyField,
   args: {
-    code: notes.code,
-    label: notes.label,
-    ...rawToFieldState(
-      multilineVarcharCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.PREPARATION_NOTES"],
-    ),
+    ...args("typical"),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -85,15 +72,12 @@ export const View: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...args("empty"), mode: "view" },
 };
 
 /** On large screens the whole text is shown, without "Show more". */
 export const ViewLongText: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(multilineVarcharCodec, multilineLongText),
-  },
+  args: { ...args("longText"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.queryByRole("button", { name: "Show more" }),
@@ -130,10 +114,7 @@ export const ViewShortTextMobile: Story = {
  * as text with its tags, never interpreted.
  */
 export const ViewHtmlAsText: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(multilineVarcharCodec, multilineHtmlText),
-  },
+  args: { ...args("html"), mode: "view" },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText(/<strong>300 °C<\/strong>/)).toBeVisible();
     await expect(canvasElement.querySelector("strong")).toBeNull();
@@ -142,9 +123,9 @@ export const ViewHtmlAsText: Story = {
 
 /** Creating an object: an empty input of three rows, no placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null, mandatory: true },
+  args: args("mandatoryEmpty"),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: notes.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("rows", "3");
     await expect(input).not.toHaveAttribute("placeholder");
     await userEvent.type(input, "Line one{Enter}Line two");
@@ -156,7 +137,7 @@ export const EditFilled: Story = {};
 
 /** The input grows with its content instead of scrolling inside. */
 export const EditLongText: Story = {
-  args: rawToFieldState(multilineVarcharCodec, multilineLongText),
+  args: args("longText"),
   play: async ({ canvas }) => {
     const input = canvas.getByRole<HTMLTextAreaElement>("textbox");
     await expect(input.scrollHeight).toBeLessThanOrEqual(
@@ -176,13 +157,13 @@ export const SpellCheck: Story = {
 
 export const WithPlaceholder: Story = {
   args: {
-    value: null,
+    ...args("empty"),
     placeholder: "Steps, observations, deviations from the protocol",
   },
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: args("mandatory"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -198,7 +179,7 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...args("mandatoryEmpty"), error: "Required" },
 };
 
 /**
@@ -206,7 +187,7 @@ export const ErrorState: Story = {
  * inside it are kept.
  */
 export const Trimming: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(
@@ -241,7 +222,7 @@ export const Clearing: Story = {
 
 /** Pasted line breaks are kept (unlike VARCHAR, which joins the lines). */
 export const PasteMultiline: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("textbox"));
     await userEvent.paste("CdSe core\nZnS shell");
@@ -256,7 +237,7 @@ export const PasteMultiline: Story = {
  * they are until the user edits the text; an edit commits LF only.
  */
 export const EditCrlfStored: Story = {
-  args: rawToFieldState(multilineVarcharCodec, multilineCrlfText),
+  args: args("crlf"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.click(input);
@@ -271,10 +252,7 @@ export const EditCrlfStored: Story = {
 
 /** A list stored in a single-value property: shown as text, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(multilineVarcharCodec, multilineInvalidText),
-  },
+  args: { ...args("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Step one,Step two")).toBeVisible();
     await expect(canvas.getByText(/is a list/)).toBeVisible();
@@ -283,7 +261,7 @@ export const ErrorInView: Story = {
 
 /** Leaving the field without typing commits nothing, as with VARCHAR. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(multilineVarcharCodec, multilineInvalidText),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("Step one,Step two");
@@ -295,37 +273,29 @@ export const EditInvalidStored: Story = {
 
 /** The lock icon stays next to the first line. */
 export const ReadOnly: Story = {
-  args: { readOnly: true, mandatory: true },
+  args: args("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText(/Hot injection/)).toBeVisible();
+    await expect(canvas.getByText(/high voltage on/)).toBeVisible();
   },
 };
 
 /** A one-line value lines up with the inputs of neighboring fields. */
 export const ReadOnlySingleLine: Story = {
-  args: { readOnly: true, value: "Hot injection at 300 °C." },
+  args: args("lockedSingleLine"),
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: args("lockedEmpty"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Preparation notes including deviations from the standard operating procedure",
-    mandatory: true,
-  },
+  args: args("longLabel"),
 };
 
 /** The smallest width a MULTILINE_VARCHAR field ("full") must support. */
 export const NarrowContainer: Story = {
-  args: {
-    mandatory: true,
-    error: "Required",
-    ...rawToFieldState(multilineVarcharCodec, multilineLongText),
-  },
+  args: { ...args("longText"), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
@@ -343,10 +313,7 @@ export const NarrowContainerView: Story = {
 
 /** A value sent as a JSON number is read as its text. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(multilineVarcharCodec, 42),
-  },
+  args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("42")).toBeVisible();
   },

@@ -42,6 +42,7 @@ On every push to `develop`, `.github/workflows/docs.yml` builds this site, build
 - One story per meaningful state: default, each variant, empty, long text, overflow, error.
 - A story that reproduces a bug is named after it and mentions the issue.
 - Data comes from `nextapp/src/lib/mocks/`.
+- Property field stories take a field case (`nextapp/src/lib/mocks/fieldCases/`): a real property of a mock object type with a stored value. A story does not override label, description, `mandatory`, `readOnly` or the value; when it needs a long label or a locked field, a mock property with exactly that exists. Only UI state (mode, width, form errors, typing) is set in the story.
 - When props or states change, the stories change in the same PR.
 
 ```tsx

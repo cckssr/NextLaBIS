@@ -5,6 +5,11 @@
  * correlative run with AFM on the same substrate.
  */
 import type { VocabularyTerm } from "@/lib/properties/model";
+import {
+  elementTerms,
+  instrumentTerms,
+  longLabelTerms,
+} from "../mockVocabularies";
 import type { MockObjectType } from "./MockObjectType";
 
 export const microscopyModeTerms: VocabularyTerm[] = [
@@ -306,9 +311,63 @@ export const microscopyType: MockObjectType = {
       ordinal: 16,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "MICROSCOPY.CORRELATED_METHOD",
+        label: "Measured with",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: instrumentTerms,
+      },
+      mandatory: false,
+      section: "Correlation",
+      ordinal: 17,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "MICROSCOPY.SPECIMEN",
+        label: "Specimen",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: longLabelTerms,
+      },
+      mandatory: false,
+      section: "Correlation",
+      ordinal: 18,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "MICROSCOPY.EDX_ELEMENT",
+        label: "Element mapped by EDX",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: elementTerms,
+      },
+      mandatory: false,
+      section: "Correlation",
+      ordinal: 19,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "MICROSCOPY.MAIN_ELEMENT",
+        label: "Dominant element",
+        description: "Computed by openBIS from the EDX quantification.",
+        dataType: "CONTROLLEDVOCABULARY",
+        vocabularyTerms: elementTerms,
+      },
+      mandatory: false,
+      section: "Correlation",
+      ordinal: 20,
+      showInEditView: true,
+      plugin: { name: "DOMINANT_ELEMENT_EDX", type: "DYNAMIC_PROPERTY" },
+    },
   ],
   values: {
     QD_MO_TEM_001: {
+      "MICROSCOPY.MAIN_ELEMENT": "CD",
+      "MICROSCOPY.CORRELATED_METHOD": "UV_VIS",
+      "MICROSCOPY.SPECIMEN": "LONG",
+      "MICROSCOPY.EDX_ELEMENT": "CD",
       "MICROSCOPY.MODE": "HRTEM",
       "MICROSCOPY.ACQUIRED_AT": "2025-10-14 08:40:00 +0000",
       "MICROSCOPY.PIXEL_SIZE": "0.012",

@@ -252,6 +252,45 @@ export const thermographyType: MockObjectType = {
       ordinal: 18,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "THERMOGRAPHY.RECORDING_START",
+        label: "Recording start",
+        description: "Moment the first frame of the sequence was acquired.",
+        dataType: "TIMESTAMP",
+      },
+      mandatory: true,
+      section: "Image acquisition",
+      ordinal: 19,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "THERMOGRAPHY.STEADY_STATE_AT",
+        label:
+          "Moment at which the device reached thermal steady state after the forward current was switched on",
+        description:
+          "First frame from which the hottest pixel changed by less than 0.1 K per minute.",
+        dataType: "TIMESTAMP",
+      },
+      mandatory: true,
+      section: "Results",
+      ordinal: 20,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "THERMOGRAPHY.IMPORTED_AT",
+        label: "Imported into the ELN",
+        description: "Written by the script that imports the camera files.",
+        dataType: "TIMESTAMP",
+      },
+      mandatory: false,
+      section: "Results",
+      ordinal: 21,
+      showInEditView: true,
+      plugin: { name: "THERMOGRAPHY_IMPORT", type: "MANAGED_PROPERTY" },
+    },
   ],
   values: {
     QD_ST_IRT_001: {
@@ -280,6 +319,9 @@ export const thermographyType: MockObjectType = {
         "ftp://ftp.example.org/irt/QD_ST_IRT_001.zip",
       "THERMOGRAPHY.SPECIMEN_SURFACE_CONDITION":
         "Thin black paint on the emitting face.\nContacts left uncoated.",
+      "THERMOGRAPHY.RECORDING_START": "2026-01-20 14:05:00 +0100",
+      "THERMOGRAPHY.STEADY_STATE_AT": "2026-01-20 13:09:30 +0000",
+      "THERMOGRAPHY.IMPORTED_AT": "2026-01-21 09:45:00 +0000",
     },
     QD_ST_IRT_002: {
       "THERMOGRAPHY.TITLE": "Reference recording without coating",
@@ -290,6 +332,8 @@ export const thermographyType: MockObjectType = {
       "THERMOGRAPHY.EMISSIVITY": "0.6",
       "THERMOGRAPHY.NUC_APPLIED": "false",
       "THERMOGRAPHY.FORWARD_CURRENT_MA": "5.0",
+      "THERMOGRAPHY.RECORDING_START": "2026-02-18 16:00:00 +0100",
+      "THERMOGRAPHY.STEADY_STATE_AT": "2026-02-18 15:06:00 +0000",
     },
   },
   invalidValues: {

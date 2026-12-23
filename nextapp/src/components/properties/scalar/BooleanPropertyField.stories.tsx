@@ -3,22 +3,14 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import {
-  mockPropertyTypes,
-  propertyEdgeCaseValuesNative,
-  propertyInvalidValues,
-  quantumDotValues,
-  quantumDotValuesPartial,
-} from "../../../lib/mocks/mockPropertyTypes";
+import { booleanCases } from "../../../lib/mocks/fieldCases/booleanCases";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { booleanCodec } from "../../../lib/properties/booleanCodecs";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   BooleanPropertyField,
   type BooleanPropertyFieldProps,
 } from "./BooleanPropertyField.client";
-
-const validated = mockPropertyTypes.IS_VALIDATED;
 
 /**
  * Holds the value like a form would, and forwards to the spies. A change
@@ -45,13 +37,7 @@ const meta = {
   title: "Properties/BooleanPropertyField",
   component: BooleanPropertyField,
   args: {
-    code: validated.code,
-    label: validated.label,
-    description: validated.description,
-    ...rawToFieldState(
-      booleanCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-    ),
+    ...fieldCaseArgs(booleanCases.yes, booleanCodec),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -78,6 +64,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const caseArgs = (name: keyof typeof booleanCases) =>
+  fieldCaseArgs(booleanCases[name], booleanCodec);
+
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
@@ -88,20 +77,14 @@ export const View: Story = {
 
 /** `false` is a value, shown as "No", not as unset. */
 export const ViewNo: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      booleanCodec,
-      quantumDotValuesPartial["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-    ),
-  },
+  args: { ...caseArgs("no"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No")).toBeVisible();
   },
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...caseArgs("unset"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Not set")).toBeInTheDocument();
   },
@@ -112,7 +95,7 @@ export const ViewEmpty: Story = {
  * next one No; clicks never return to unset.
  */
 export const EditEmpty: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent, args }) => {
     const box = canvas.getByRole("checkbox");
     await expect(box).toHaveProperty("indeterminate", true);
@@ -130,10 +113,7 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const EditNo: Story = {
-  args: rawToFieldState(
-    booleanCodec,
-    quantumDotValuesPartial["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-  ),
+  args: caseArgs("no"),
 };
 
 /** The clear button and Delete / Backspace return to unset. */
@@ -141,7 +121,7 @@ export const Clearing: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const box = canvas.getByRole("checkbox");
     await userEvent.click(
-      canvas.getByRole("button", { name: `Clear ${validated.label}` }),
+      canvas.getByRole("button", { name: `Clear ${args.label}` }),
     );
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
     await expect(box).toHaveProperty("indeterminate", true);
@@ -155,7 +135,7 @@ export const Clearing: Story = {
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: caseArgs("mandatory"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("checkbox")).toHaveAttribute(
       "aria-required",
@@ -176,7 +156,7 @@ export const WithHint: Story = {
 /** A form-level error: mandatory and still unset on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...caseArgs("mandatoryUnset"), error: "Required" },
   play: async ({ canvas }) => {
     const box = canvas.getByRole("checkbox");
     await expect(box).toHaveAttribute("aria-invalid", "true");
@@ -186,13 +166,7 @@ export const ErrorState: Story = {
 
 /** A stored value that is not a boolean: shown as is, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      booleanCodec,
-      propertyInvalidValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-    ),
-  },
+  args: { ...caseArgs("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("yes")).toBeVisible();
     await expect(canvas.getByText(/is not Yes or No/)).toBeVisible();
@@ -204,14 +178,11 @@ export const ErrorInView: Story = {
  * Yes or No, or clears it. Clearing is a change, so the form writes it.
  */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(
-    booleanCodec,
-    propertyInvalidValues["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-  ),
+  args: caseArgs("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByText(/is not Yes or No/)).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("button", { name: `Clear ${validated.label}` }),
+      canvas.getByRole("button", { name: `Clear ${args.label}` }),
     );
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
     await expect(canvas.queryByText(/is not Yes or No/)).toBeNull();
@@ -219,7 +190,7 @@ export const EditInvalidStored: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: caseArgs("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("checkbox")).toBeNull();
     await expect(canvas.getByText("Yes")).toBeVisible();
@@ -227,22 +198,17 @@ export const ReadOnly: Story = {
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: caseArgs("lockedUnset"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Sample passed the full photoluminescence and stability check after storage",
-    mandatory: true,
-  },
+  args: caseArgs("longLabel"),
 };
 
 /** The smallest width a BOOLEAN field ("narrow") must support. */
 export const NarrowContainer: Story = {
   args: {
-    mandatory: true,
-    value: null,
+    ...caseArgs("mandatoryUnset"),
     error: "Required",
     hint: "Set after the quality check",
   },
@@ -257,13 +223,7 @@ export const NarrowContainer: Story = {
 
 /** A value sent as a JSON boolean instead of a string parses the same. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      booleanCodec,
-      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.IS_VALIDATED"],
-    ),
-  },
+  args: { ...caseArgs("nativeBoolean"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No")).toBeVisible();
   },
@@ -271,7 +231,7 @@ export const NativeRawValue: Story = {
 
 /** Yes, No and Not set chips are equally wide, so toggling never moves the layout. */
 export const EqualWidth: Story = {
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     const box = canvas.getByRole("checkbox");
     const chip = () => box.parentElement?.querySelector("label") as HTMLElement;
     const yesWidth = chip().getBoundingClientRect().width;
@@ -279,7 +239,7 @@ export const EqualWidth: Story = {
     await expect(box).not.toBeChecked();
     await expect(chip().getBoundingClientRect().width).toBeCloseTo(yesWidth, 0);
     await userEvent.click(
-      canvas.getByRole("button", { name: `Clear ${validated.label}` }),
+      canvas.getByRole("button", { name: `Clear ${args.label}` }),
     );
     await expect(box).toHaveProperty("indeterminate", true);
     await expect(chip().getBoundingClientRect().width).toBeCloseTo(yesWidth, 0);

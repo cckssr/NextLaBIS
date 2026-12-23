@@ -138,6 +138,20 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
+        code: "ELECTRICAL_CHARACTERIZATION.CONTACTS_OHMIC",
+        label:
+          "Source and drain contacts confirmed as ohmic in a two-terminal check before the sweep",
+        description:
+          "A linear I-V curve between source and drain without a Schottky kink.",
+        dataType: "BOOLEAN",
+      },
+      mandatory: true,
+      section: "Device",
+      ordinal: 9,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
         code: "ELECTRICAL_CHARACTERIZATION.SMU",
         label: "Source measure unit",
         description: "Instrument that sourced and measured the signals.",
@@ -146,7 +160,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: true,
       section: "Sweep and instrument",
-      ordinal: 9,
+      ordinal: 10,
       showInEditView: true,
     },
     {
@@ -159,7 +173,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Sweep and instrument",
-      ordinal: 10,
+      ordinal: 11,
       showInEditView: true,
       pattern: "-100-100",
       patternType: "RANGES",
@@ -174,7 +188,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Sweep and instrument",
-      ordinal: 11,
+      ordinal: 12,
       showInEditView: true,
     },
     {
@@ -186,7 +200,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Sweep and instrument",
-      ordinal: 12,
+      ordinal: 13,
       showInEditView: true,
     },
     {
@@ -198,7 +212,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Sweep and instrument",
-      ordinal: 13,
+      ordinal: 14,
       showInEditView: true,
     },
     {
@@ -211,7 +225,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 14,
+      ordinal: 15,
       showInEditView: true,
       plugin: {
         name: "MOBILITY_FROM_TRANSFER_CURVE",
@@ -227,8 +241,34 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 15,
+      ordinal: 16,
       showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "ELECTRICAL_CHARACTERIZATION.OFF_RESISTANCE",
+        label: "Off-state resistance (Ω)",
+        description: "Source–drain resistance with the channel switched off.",
+        dataType: "REAL",
+      },
+      mandatory: false,
+      section: "Results",
+      ordinal: 17,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_REACHED",
+        label: "Compliance limit reached",
+        description:
+          "Computed by openBIS from the current data and the compliance current.",
+        dataType: "BOOLEAN",
+      },
+      mandatory: false,
+      section: "Results",
+      ordinal: 18,
+      showInEditView: true,
+      plugin: { name: "COMPLIANCE_CHECK", type: "DYNAMIC_PROPERTY" },
     },
     {
       propertyType: {
@@ -239,7 +279,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 16,
+      ordinal: 19,
       showInEditView: true,
     },
     {
@@ -250,7 +290,7 @@ export const electricalCharacterizationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 17,
+      ordinal: 20,
       showInEditView: true,
     },
   ],
@@ -266,6 +306,8 @@ export const electricalCharacterizationType: MockObjectType = {
       "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_CURRENT": "1.0E-9",
       "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS":
         '{"channels":[{"id":"SMU1","mode":"voltage","nplc":10}]}',
+      "ELECTRICAL_CHARACTERIZATION.CONTACTS_OHMIC": "true",
+      "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_REACHED": "false",
     },
     QD_EC_TRANSISTOR_001: {
       "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "FET_TRANSFER",
@@ -289,6 +331,9 @@ export const electricalCharacterizationType: MockObjectType = {
       "ELECTRICAL_CHARACTERIZATION.NOISE_DENSITY": "3.2E-13",
       "ELECTRICAL_CHARACTERIZATION.REMARKS":
         "Annealed at 150 °C in N₂ before the measurement.\nSmall clockwise hysteresis.",
+      "ELECTRICAL_CHARACTERIZATION.CONTACTS_OHMIC": "true",
+      "ELECTRICAL_CHARACTERIZATION.OFF_RESISTANCE": "1588000.5",
+      "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_REACHED": "true",
     },
     QD_EC_CAPACITANCE: {
       "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "CV",
@@ -300,6 +345,7 @@ export const electricalCharacterizationType: MockObjectType = {
       "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS": [-10.0, -5.0, 0.0, 5.0, 10.0],
       "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS":
         '{"acAmplitudeMv":30,"frequenciesHz":[1000,1000000]}',
+      "ELECTRICAL_CHARACTERIZATION.CONTACTS_OHMIC": "false",
     },
     QD_EC_NOISE: {
       "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "NOISE",
@@ -309,6 +355,7 @@ export const electricalCharacterizationType: MockObjectType = {
       "ELECTRICAL_CHARACTERIZATION.SMU": "20251106141500102-9102",
       "ELECTRICAL_CHARACTERIZATION.NOISE_DENSITY": "3.2E-17",
       "ELECTRICAL_CHARACTERIZATION.REMARKS": "Battery-biased, shielded box.",
+      "ELECTRICAL_CHARACTERIZATION.CONTACTS_OHMIC": "true",
     },
   },
   invalidValues: {

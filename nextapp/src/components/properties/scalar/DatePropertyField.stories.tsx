@@ -5,24 +5,17 @@ import { expect, fn, within } from "storybook/test";
 
 import { DATE_ERRORS } from "../../../lib/properties/dateTime";
 import { runDateCases } from "../../../lib/mocks/dateTimeCases";
+import { dateCases } from "../../../lib/mocks/fieldCases/dateCases";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { dateCodec } from "../../../lib/properties/dateTimeCodecs";
-import {
-  dateTimeEdgeCaseValues,
-  dateTimeInvalidValues,
-  dateTimeNativeValues,
-} from "../../../lib/mocks/mockDateTimeValues";
-import {
-  mockPropertyTypes,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   DatePropertyField,
   type DatePropertyFieldProps,
 } from "./DatePropertyField.client";
 
-const synthesis = mockPropertyTypes.SYNTHESIS_DATE;
+const args = (name: keyof typeof dateCases) =>
+  fieldCaseArgs(dateCases[name], dateCodec);
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: DatePropertyFieldProps) {
@@ -43,13 +36,7 @@ const meta = {
   title: "Properties/DatePropertyField",
   component: DatePropertyField,
   args: {
-    code: synthesis.code,
-    label: synthesis.label,
-    description: "Day the batch was synthesized.",
-    ...rawToFieldState(
-      dateCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
-    ),
+    ...args("typical"),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -93,12 +80,12 @@ export const ViewGermanLocale: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...args("empty"), mode: "view" },
 };
 
 /** Creating an object: empty input with an example as placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "placeholder",
@@ -110,7 +97,7 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: args("mandatory"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -126,12 +113,12 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...args("mandatoryMissing"), error: "Required" },
 };
 
 /** Typing works: ISO and the dotted German form, both stored as ISO. */
 export const TypingHelpers: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "2026-02-12");
@@ -150,7 +137,7 @@ export const TypingHelpers: Story = {
  * one-digit day and month, two-digit years, and digits only.
  */
 export const InputFormats: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     const cases: [string, string][] = [
@@ -176,7 +163,7 @@ export const InputFormats: Story = {
  * last valid value and learns the error through `onValidationChange`.
  */
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "2026-02-30");
@@ -207,7 +194,7 @@ export const Clearing: Story = {
 
 /** The calendar button picks a date and closes. */
 export const PickFromCalendar: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Pick a date" }));
     const day = await within(document.body).findByRole("button", {
@@ -221,13 +208,7 @@ export const PickFromCalendar: Story = {
 
 /** A stored value that is not a calendar day: shown as is, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      dateCodec,
-      dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
-    ),
-  },
+  args: { ...args("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2026-02-30")).toBeVisible();
     await expect(canvas.getByText(/is not a date/)).toBeVisible();
@@ -236,10 +217,7 @@ export const ErrorInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(
-    dateCodec,
-    dateTimeInvalidValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
-  ),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("2026-02-30");
@@ -249,29 +227,26 @@ export const EditInvalidStored: Story = {
   },
 };
 
+/** A computed (dynamic) property is locked: text instead of an input. */
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: args("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
+    await expect(canvas.getByText("Feb 5, 2026")).toBeVisible();
   },
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: args("lockedEmpty"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Date of the last successful synthesis before the batch was split (calendar day)",
-    mandatory: true,
-  },
+  args: args("longLabel"),
 };
 
 /** The smallest width a DATE field ("narrow") must support. */
 export const NarrowContainer: Story = {
-  args: { value: null, error: "Required" },
+  args: { ...args("mandatoryMissing"), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
@@ -283,13 +258,7 @@ export const NarrowContainer: Story = {
 
 /** An epoch-ms raw value (typed getter) is read in UTC and parses the same. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      dateCodec,
-      dateTimeNativeValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
-    ),
-  },
+  args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
   },
@@ -297,13 +266,7 @@ export const NativeRawValue: Story = {
 
 /** 29 February of a leap year is valid. */
 export const LeapDay: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      dateCodec,
-      dateTimeEdgeCaseValues["QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE"],
-    ),
-  },
+  args: { ...args("leapDay"), mode: "view" },
 };
 
 /**

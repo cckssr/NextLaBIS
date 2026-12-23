@@ -12,7 +12,11 @@ import {
   propertyFieldKey,
   toFormState,
 } from "../../../lib/properties/formValues";
-import type { RawPropertyValues } from "../../../lib/properties/model";
+import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "../../../lib/properties/model";
 import {
   PropertyField,
   type PropertyFieldComponentProps,
@@ -22,12 +26,11 @@ import {
 function propsOf(
   code: string,
   properties: RawPropertyValues = objectDetailMock.properties,
+  assignments: PropertyAssignment[] = objectDetailAssignments,
 ) {
-  const assignment = objectDetailAssignments.find(
-    (a) => a.propertyType.code === code,
-  );
+  const assignment = assignments.find((a) => a.propertyType.code === code);
   if (!assignment) throw new Error(`No mock assignment ${code}`);
-  const state = toFormState(objectDetailAssignments, properties);
+  const state = toFormState(assignments, properties);
   const fieldKey = propertyFieldKey(code);
   return {
     assignment,
@@ -88,15 +91,16 @@ export const ReportsItsKey: Story = {
   },
 };
 
-/** A value openBIS computes is read-only and never marked as required. */
+/**
+ * A value openBIS computes is read-only and never marked as required, even
+ * when the assignment is mandatory.
+ */
 export const Computed: Story = {
-  args: {
-    ...propsOf("QUANTUM_DOT_SAMPLE.BAND_GAP_EV"),
-    assignment: {
-      ...propsOf("QUANTUM_DOT_SAMPLE.BAND_GAP_EV").assignment,
-      mandatory: true,
-    },
-  },
+  args: propsOf(
+    "TENSILE_TEST.CROSS_SECTION_MM2",
+    tensileTestType.values.QD_ST_TT_001,
+    tensileTestType.assignments,
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.queryByText("*")).toBeNull();

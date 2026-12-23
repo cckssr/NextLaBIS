@@ -4,6 +4,14 @@
  * ARRAY_REAL, ARRAY_TIMESTAMP, Spreadsheet XML and a very long section name.
  */
 import type { VocabularyTerm } from "@/lib/properties/model";
+import {
+  instrumentConfigPropertyType,
+  xmlInstrumentConfig,
+  xmlLongConfig,
+  xmlNotWellFormed,
+  xmlResponseCorrection,
+  xmlSingleLine,
+} from "../mockXmlValues";
 import type { MockObjectType } from "./MockObjectType";
 
 export const opticalTechniqueTerms: VocabularyTerm[] = [
@@ -316,9 +324,77 @@ export const opticalSpectroscopyType: MockObjectType = {
       ordinal: 20,
       showInEditView: true,
     },
+    {
+      propertyType: instrumentConfigPropertyType,
+      mandatory: false,
+      section: "Instrument export",
+      ordinal: 21,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS",
+        label: "Control software settings",
+        description: "Written by the instrument's managed property script.",
+        dataType: "JSON",
+      },
+      mandatory: true,
+      section: "Instrument export",
+      ordinal: 22,
+      showInEditView: true,
+      plugin: { name: "SPECTROMETER_SETTINGS", type: "MANAGED_PROPERTY" },
+    },
+    {
+      propertyType: {
+        code: "OPTICAL_SPECTROSCOPY.RESPONSE_CORRECTION",
+        label: "Detector response correction",
+        description: "Correction factors written by the calibration script.",
+        dataType: "XML",
+      },
+      mandatory: true,
+      section: "Instrument export",
+      ordinal: 23,
+      showInEditView: true,
+      plugin: { name: "RESPONSE_CORRECTION", type: "MANAGED_PROPERTY" },
+    },
+    {
+      propertyType: {
+        code: "OPTICAL_SPECTROSCOPY.BLANK_SOLUTION",
+        label:
+          "Precursor solution used as blank for the baseline of the absorption and emission spectra",
+        description:
+          "Solution without quantum dots, measured in the same cuvette.",
+        dataType: "OBJECT",
+        objectTypeCode: "PRECURSOR_SOLUTION",
+      },
+      mandatory: true,
+      section: "Measured sample",
+      ordinal: 24,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "OPTICAL_SPECTROSCOPY.PRECURSOR",
+        label: "Precursor of the measured batch",
+        description:
+          "Computed by openBIS from the parent of the measured sample.",
+        dataType: "OBJECT",
+        objectTypeCode: "PRECURSOR_SOLUTION",
+      },
+      mandatory: false,
+      section: "Measured sample",
+      ordinal: 25,
+      showInEditView: true,
+      plugin: { name: "PRECURSOR_FROM_PARENT", type: "DYNAMIC_PROPERTY" },
+    },
   ],
   values: {
     QD_OP_ABS_001: {
+      "OPTICAL_SPECTROSCOPY.INSTRUMENT_CONFIG": xmlLongConfig,
+      "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS":
+        '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
+      "OPTICAL_SPECTROSCOPY.RESPONSE_CORRECTION": xmlResponseCorrection,
+      "OPTICAL_SPECTROSCOPY.BLANK_SOLUTION": "20260112140000020-7020",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_START": "300.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_END": "800.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_UNIT": "NM",
@@ -343,6 +419,11 @@ export const opticalSpectroscopyType: MockObjectType = {
       ]),
     },
     QD_OP_FL_001: {
+      "OPTICAL_SPECTROSCOPY.INSTRUMENT_CONFIG": xmlInstrumentConfig,
+      "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS":
+        '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
+      "OPTICAL_SPECTROSCOPY.RESPONSE_CORRECTION": xmlResponseCorrection,
+      "OPTICAL_SPECTROSCOPY.BLANK_SOLUTION": "20260112140000020-7020",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_START": "420.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_END": "750.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_UNIT": "NM",
@@ -360,6 +441,12 @@ export const opticalSpectroscopyType: MockObjectType = {
       "OPTICAL_SPECTROSCOPY.FWHM": "29.5",
     },
     QD_OP_PL_TEMP: {
+      "OPTICAL_SPECTROSCOPY.INSTRUMENT_CONFIG": xmlSingleLine,
+      "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS":
+        '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
+      "OPTICAL_SPECTROSCOPY.RESPONSE_CORRECTION": xmlResponseCorrection,
+      "OPTICAL_SPECTROSCOPY.BLANK_SOLUTION": "20260112140000020-7020",
+      "OPTICAL_SPECTROSCOPY.PRECURSOR": "20260110101500018-7018",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_START": "1.9",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_END": "2.3",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_UNIT": "EV",
@@ -393,6 +480,9 @@ export const opticalSpectroscopyType: MockObjectType = {
         "Voigt fit after linear baseline subtraction.\nRange 800-820 nm excluded (second order of the laser).\nDetector response correction applied.",
     },
     QD_OP_RAMAN: {
+      "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS":
+        '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
+      "OPTICAL_SPECTROSCOPY.RESPONSE_CORRECTION": xmlResponseCorrection,
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_START": "100.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_END": "3200.0",
       "OPTICAL_SPECTROSCOPY.SPECTRAL_RANGE_UNIT": "WAVENUMBER",
@@ -407,6 +497,7 @@ export const opticalSpectroscopyType: MockObjectType = {
     },
   },
   invalidValues: {
+    "OPTICAL_SPECTROSCOPY.INSTRUMENT_CONFIG": xmlNotWellFormed,
     "OPTICAL_SPECTROSCOPY.EXCITATION_WAVELENGTH": "532,0",
     "OPTICAL_SPECTROSCOPY.GRATING": "600 lines/mm",
     "OPTICAL_SPECTROSCOPY.TECHNIQUE": "FTIR",

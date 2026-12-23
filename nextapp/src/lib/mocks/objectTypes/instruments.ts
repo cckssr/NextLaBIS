@@ -265,9 +265,23 @@ export const instrumentsType: MockObjectType = {
       ordinal: 15,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "INSTRUMENT.REFERENCE_MATERIAL",
+        label:
+          "Reference material used for the calibration of the absorption spectrometer",
+        description: "Legacy openBIS material; read-only in NextLaBIS.",
+        dataType: "MATERIAL",
+      },
+      mandatory: true,
+      section: "Calibration",
+      ordinal: 16,
+      showInEditView: true,
+    },
   ],
   values: {
     SPECTROMETER_02: {
+      "INSTRUMENT.REFERENCE_MATERIAL": "HOLMIUM_OXIDE_GLASS (CHEMICAL)",
       NAME: "UV-Vis-NIR spectrophotometer",
       "INSTRUMENT.MANUFACTURER": "Example Optics GmbH",
       "INSTRUMENT.MODEL": "Spectra 3000",

@@ -89,6 +89,32 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
+        code: "SCINTILLATION.SUBSTRATE",
+        label:
+          "Substrate material and surface treatment of the film carrier before coating",
+        description:
+          "As stated by the supplier, followed by the cleaning or plasma step.",
+        dataType: "VARCHAR",
+      },
+      mandatory: true,
+      section: "Scintillator film",
+      ordinal: 5,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "SCINTILLATION.FILM_PREPARATION",
+        label: "Film preparation",
+        description: "Coating method, solvent and drying conditions.",
+        dataType: "MULTILINE_VARCHAR",
+      },
+      mandatory: true,
+      section: "Scintillator film",
+      ordinal: 6,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
         code: "SCINTILLATION.RADIATION_SOURCE",
         label: "Radiation source",
         dataType: "CONTROLLEDVOCABULARY",
@@ -96,7 +122,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: true,
       section: "Irradiation and detection",
-      ordinal: 5,
+      ordinal: 7,
       showInEditView: true,
     },
     {
@@ -108,7 +134,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Irradiation and detection",
-      ordinal: 6,
+      ordinal: 8,
       showInEditView: true,
     },
     {
@@ -120,7 +146,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: true,
       section: "Irradiation and detection",
-      ordinal: 7,
+      ordinal: 9,
       showInEditView: true,
     },
     {
@@ -133,7 +159,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 8,
+      ordinal: 10,
       showInEditView: true,
     },
     {
@@ -145,7 +171,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 9,
+      ordinal: 11,
       showInEditView: true,
     },
     {
@@ -156,7 +182,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 10,
+      ordinal: 12,
       showInEditView: true,
     },
     {
@@ -168,7 +194,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 11,
+      ordinal: 13,
       showInEditView: true,
     },
     {
@@ -180,7 +206,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Results",
-      ordinal: 12,
+      ordinal: 14,
       showInEditView: true,
     },
     {
@@ -192,7 +218,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: true,
       section: "Acquisition",
-      ordinal: 13,
+      ordinal: 15,
       showInEditView: true,
     },
     {
@@ -203,7 +229,7 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Acquisition",
-      ordinal: 14,
+      ordinal: 16,
       showInEditView: true,
     },
     {
@@ -215,19 +241,59 @@ export const scintillationType: MockObjectType = {
       },
       mandatory: false,
       section: "Acquisition",
-      ordinal: 15,
+      ordinal: 17,
       showInEditView: true,
     },
     {
       propertyType: {
         code: "SCINTILLATION.PROTOCOL_URL",
         label: "Measurement protocol",
+        description: "Link to the written measurement protocol.",
         dataType: "HYPERLINK",
       },
       mandatory: false,
       section: "Acquisition",
-      ordinal: 16,
+      ordinal: 18,
       showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "SCINTILLATION.SAFETY_PROTOCOL_URL",
+        label:
+          "Radiation protection instruction for the source and the irradiation room used (URL)",
+        description: "Instruction the operators were briefed on.",
+        dataType: "HYPERLINK",
+      },
+      mandatory: true,
+      section: "Acquisition",
+      ordinal: 19,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
+        code: "SCINTILLATION.ACQUISITION_LOG",
+        label: "Acquisition log",
+        description: "Written by the script of the data acquisition.",
+        dataType: "MULTILINE_VARCHAR",
+      },
+      mandatory: true,
+      section: "Acquisition",
+      ordinal: 20,
+      showInEditView: true,
+      plugin: { name: "DAQ_LOG", type: "MANAGED_PROPERTY" },
+    },
+    {
+      propertyType: {
+        code: "SCINTILLATION.DATA_RECORD_URL",
+        label: "Data record",
+        description: "Computed by openBIS from the barcode.",
+        dataType: "HYPERLINK",
+      },
+      mandatory: false,
+      section: "Acquisition",
+      ordinal: 21,
+      showInEditView: true,
+      plugin: { name: "DATA_RECORD_FROM_BARCODE", type: "DYNAMIC_PROPERTY" },
     },
   ],
   values: {
@@ -236,6 +302,9 @@ export const scintillationType: MockObjectType = {
       "SCINTILLATION.BARCODE": "SC-2026-000147",
       "SCINTILLATION.FILM_THICKNESS_UM": "150.0",
       "SCINTILLATION.ENCAPSULATED": "true",
+      "SCINTILLATION.SUBSTRATE": "Fused silica, O₂ plasma",
+      "SCINTILLATION.FILM_PREPARATION":
+        "Drop cast from toluene (50 mg/mL).\nDried under N₂ for 12 h.",
       "SCINTILLATION.RADIATION_SOURCE": "CS137",
       "SCINTILLATION.DOSE_RATE_UGY_S": "0.012",
       "SCINTILLATION.DETECTOR": "PMT_SUPER_BIALKALI",
@@ -253,17 +322,26 @@ export const scintillationType: MockObjectType = {
       "SCINTILLATION.OPERATORS": ["Dr. Wilson", "Prof. Davis"],
       "SCINTILLATION.PROTOCOL_URL":
         "https://example.org/protocols/scintillation-v3",
+      "SCINTILLATION.SAFETY_PROTOCOL_URL":
+        "https://example.org/radiation-protection/cs137-room-b12",
+      "SCINTILLATION.ACQUISITION_LOG":
+        "08:30 high voltage on (-850 V).\n08:45 background recorded.\n10:00 source in position.",
+      "SCINTILLATION.DATA_RECORD_URL":
+        "https://example.org/records/SC-2026-000147",
     },
     QD_PL_SCINT_002: {
       NAME: "CsPbBr₃ NC film without encapsulation",
       "SCINTILLATION.FILM_THICKNESS_UM": "85.0",
       "SCINTILLATION.ENCAPSULATED": "false",
+      "SCINTILLATION.SUBSTRATE": "Soda-lime glass, ethanol rinse",
+      "SCINTILLATION.FILM_PREPARATION": "Spin coated at 1500 rpm for 60 s.",
       "SCINTILLATION.RADIATION_SOURCE": "XRAY_50KV",
       "SCINTILLATION.DOSE_RATE_UGY_S": "2.5",
       "SCINTILLATION.DETECTOR": "SIPM",
       "SCINTILLATION.DECAY_TIME_NS": "12.1",
       "SCINTILLATION.MEASURED_AT": "2026-02-19 14:05:00 +0000",
       "SCINTILLATION.OPERATORS": ["Dr. Wilson"],
+      "SCINTILLATION.ACQUISITION_LOG": "14:05 acquisition started.",
     },
   },
   invalidValues: {

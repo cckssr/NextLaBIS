@@ -3,14 +3,8 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import {
-  mockPropertyTypes,
-  propertyEdgeCaseValues,
-  propertyEdgeCaseValuesNative,
-  propertyInvalidValues,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { varcharCases } from "../../../lib/mocks/fieldCases/varcharCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
@@ -18,8 +12,8 @@ import {
   type VarcharPropertyFieldProps,
 } from "./VarcharPropertyField.client";
 
-const sampleName = mockPropertyTypes.SAMPLE_NAME;
-const batchNumber = mockPropertyTypes.BATCH_NUMBER;
+const args = (name: keyof typeof varcharCases) =>
+  fieldCaseArgs(varcharCases[name], varcharCodec);
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: VarcharPropertyFieldProps) {
@@ -40,13 +34,7 @@ const meta = {
   title: "Properties/VarcharPropertyField",
   component: VarcharPropertyField,
   args: {
-    code: sampleName.code,
-    label: sampleName.label,
-    description: sampleName.description,
-    ...rawToFieldState(
-      varcharCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-    ),
+    ...args("typical"),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -75,42 +63,28 @@ type Story = StoryObj<typeof meta>;
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("QD_B1_001")).toBeVisible();
+    await expect(canvas.getByText("SC-2026-000147")).toBeVisible();
   },
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...args("empty"), mode: "view" },
 };
 
 /** A long value without spaces wraps instead of overflowing. */
 export const ViewLongValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      varcharCodec,
-      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-    ),
-  },
+  args: { ...args("longValue"), mode: "view" },
 };
 
 export const ViewUnicode: Story = {
-  args: {
-    code: batchNumber.code,
-    label: batchNumber.label,
-    mode: "view",
-    ...rawToFieldState(
-      varcharCodec,
-      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
-    ),
-  },
+  args: { ...args("unicode"), mode: "view" },
 };
 
 /** Creating an object: empty input, no default placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null, mandatory: true },
+  args: args("mandatoryEmpty"),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: sampleName.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).not.toHaveAttribute("placeholder");
     await userEvent.type(input, "QD_B4_001");
     await expect(args.onChange).toHaveBeenLastCalledWith("QD_B4_001");
@@ -121,11 +95,11 @@ export const EditFilled: Story = {};
 
 /** A placeholder only helps when it fits the property, so it comes per property. */
 export const WithPlaceholder: Story = {
-  args: { value: null, placeholder: "e.g. QD_B4_001" },
+  args: { ...args("empty"), placeholder: "e.g. SC-2026-000148" },
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: args("mandatory"),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -135,13 +109,13 @@ export const Mandatory: Story = {
 };
 
 export const WithHint: Story = {
-  args: { hint: "QD_B<batch>_<number>" },
+  args: { hint: "SC-<year>-<number>" },
 };
 
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...args("mandatoryEmpty"), error: "Required" },
 };
 
 /**
@@ -149,7 +123,7 @@ export const ErrorState: Story = {
  * shows the trimmed text.
  */
 export const Trimming: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "  QD_B4_001  ");
@@ -183,7 +157,7 @@ export const Clearing: Story = {
  * "Line one" and "Line two" together.
  */
 export const PasteMultiline: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.click(input);
@@ -199,7 +173,7 @@ export const PasteMultiline: Story = {
  * but compares and searches correctly.
  */
 export const UnicodeNormalization: Story = {
-  args: { value: null },
+  args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox"), "Cafe\u0301");
     await expect(args.onChange).toHaveBeenLastCalledWith("Caf\u00e9");
@@ -208,13 +182,7 @@ export const UnicodeNormalization: Story = {
 
 /** A list stored in a single-value property: shown as text, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      varcharCodec,
-      propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-    ),
-  },
+  args: { ...args("invalid"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("QD_B1_001,QD_B1_002")).toBeVisible();
     await expect(canvas.getByText(/is a list/)).toBeVisible();
@@ -227,10 +195,7 @@ export const ErrorInView: Story = {
  * data, so only an edit commits.
  */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(
-    varcharCodec,
-    propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-  ),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("QD_B1_001,QD_B1_002");
@@ -242,57 +207,33 @@ export const EditInvalidStored: Story = {
 
 /** Emptying the input unsets an invalid stored value. */
 export const ClearInvalidStored: Story = {
-  args: rawToFieldState(
-    varcharCodec,
-    propertyInvalidValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-  ),
+  args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.clear(canvas.getByRole("textbox"));
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
   },
 };
 
-/** A property openBIS manages itself (`managedInternally`). */
+/** A property openBIS computes itself (dynamic property). */
 export const ReadOnly: Story = {
-  args: {
-    code: batchNumber.code,
-    label: batchNumber.label,
-    description: batchNumber.description,
-    mandatory: true,
-    readOnly: true,
-    ...rawToFieldState(
-      varcharCodec,
-      quantumDotValues["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
-    ),
-  },
+  args: args("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("BATCH_001")).toBeVisible();
+    await expect(canvas.getByText("SIG-LOT-X-48213")).toBeVisible();
   },
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { ...ReadOnly.args, value: null },
+  args: args("lockedEmpty"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Name of the sample as written on the vial label and in the lab journal",
-    mandatory: true,
-  },
+  args: args("longLabel"),
 };
 
 /** The smallest width a VARCHAR field ("medium") must support. */
 export const NarrowContainer: Story = {
-  args: {
-    mandatory: true,
-    error: "Required",
-    ...rawToFieldState(
-      varcharCodec,
-      propertyEdgeCaseValues["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"],
-    ),
-  },
+  args: { ...args("longValue"), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.medium}>
@@ -304,15 +245,7 @@ export const NarrowContainer: Story = {
 
 /** A value sent as a JSON number is read as its text. */
 export const NativeRawValue: Story = {
-  args: {
-    code: batchNumber.code,
-    label: batchNumber.label,
-    mode: "view",
-    ...rawToFieldState(
-      varcharCodec,
-      propertyEdgeCaseValuesNative["QUANTUM_DOT_SAMPLE.BATCH_NUMBER"],
-    ),
-  },
+  args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1001")).toBeVisible();
   },
