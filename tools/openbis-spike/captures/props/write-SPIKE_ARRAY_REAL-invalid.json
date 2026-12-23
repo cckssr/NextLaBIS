@@ -1,0 +1,43 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 105,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "208",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+          },
+          "properties": {
+            "SPIKE_ARRAY_REAL": [
+              "x"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "208",
+    "error": {
+      "code": 0,
+      "message": "Array value '[Ljava.lang.String;@37d97fb2' is not valid. At least one element is not a valid real value.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Array value '[Ljava.lang.String;@37d97fb2' is not valid. At least one element is not a valid real value. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 19,\n    \"permId\" : \"20261223220043822-121\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX\"\n  },\n  \"properties\" : {\n    \"SPIKE_ARRAY_REAL\" : [ \"x\" ]\n  }\n}])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<18722 chars>"
+      }
+    }
+  }
+}

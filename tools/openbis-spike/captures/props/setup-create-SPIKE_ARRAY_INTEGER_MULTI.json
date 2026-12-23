@@ -1,0 +1,36 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 70,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_ARRAY_INTEGER_MULTI",
+          "label": "spike_array_integer_multi",
+          "description": "API spike AP4",
+          "dataType": "ARRAY_INTEGER",
+          "multiValue": true,
+          "schema": null
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "result": [
+      {
+        "@type": "as.dto.property.id.PropertyTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_ARRAY_INTEGER_MULTI"
+      }
+    ]
+  }
+}

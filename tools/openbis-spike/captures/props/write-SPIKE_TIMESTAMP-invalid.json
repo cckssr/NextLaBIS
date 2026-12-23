@@ -1,0 +1,41 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 100,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "132",
+    "method": "updateSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.update.SampleUpdate",
+          "sampleId": {
+            "@id": 1,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+          },
+          "properties": {
+            "SPIKE_TIMESTAMP": "tomorrow"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "132",
+    "error": {
+      "code": 0,
+      "message": "Date value 'tomorrow' has improper format. It must be one of '[yyyy-MM-dd'T'HH:mm:ssXXX\nyyyy-MM-dd'T'HH:mm:ssX\nyyyy-MM-dd'T'HH:mm:ss\nyyyy-MM-dd'T'HH:mm\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss\nyyyy-MM-dd HH:mm\nyyyy-MM-dd\nM/d/yy h:mm a\nM/d/yy HH:mm\nM/d/yy]'.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Date value 'tomorrow' has improper format. It must be one of '[yyyy-MM-dd'T'HH:mm:ssXXX\nyyyy-MM-dd'T'HH:mm:ssX\nyyyy-MM-dd'T'HH:mm:ss\nyyyy-MM-dd'T'HH:mm\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss\nyyyy-MM-dd HH:mm\nyyyy-MM-dd\nM/d/yy h:mm a\nM/d/yy HH:mm\nM/d/yy]'. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 19,\n    \"permId\" : \"20261223220043822-121\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX\"\n  },\n  \"properties\" : {\n    \"SPIKE_TIMESTAMP\" : \"tomorrow\"\n  }\n}])",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<18061 chars>"
+      }
+    }
+  }
+}

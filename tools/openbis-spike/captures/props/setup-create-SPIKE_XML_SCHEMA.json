@@ -1,0 +1,36 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 155,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "9",
+    "method": "createPropertyTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.property.create.PropertyTypeCreation",
+          "code": "SPIKE_XML_SCHEMA",
+          "label": "spike_xml_schema",
+          "description": "API spike AP4",
+          "dataType": "XML",
+          "multiValue": false,
+          "schema": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n  <xs:element name=\"root\">\n    <xs:complexType><xs:sequence><xs:element name=\"a\" type=\"xs:integer\"/></xs:sequence></xs:complexType>\n  </xs:element>\n</xs:schema>"
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "9",
+    "result": [
+      {
+        "@type": "as.dto.property.id.PropertyTypePermId",
+        "@id": 1,
+        "permId": "SPIKE_XML_SCHEMA"
+      }
+    ]
+  }
+}

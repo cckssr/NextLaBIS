@@ -4,7 +4,7 @@ Time-boxed spike against a test openBIS 7.1.0 instance. It answers which API the
 (`nextapp/src/lib/openbis/`) has to speak, and records real requests and responses as fixtures.
 Plan (German): https://claude.ai/artifact/XU2aJbJv6948naZa1c49kJ
 
-Nothing here is imported by `nextapp/`. This folder has its own `package.json`.
+Nothing here is imported by `nextapp/`. This folder has its own `package.json`; `codecCheck.ts` and the ELN scripts import from `nextapp/` read-only (codecs, Playwright).
 
 ## Layout
 
@@ -20,6 +20,11 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`.
 | `src/decodeRefs.ts` | Resolves `@id` back-references in responses (test: `npm test`) |
 | `src/fieldTable.ts` | AP3: field tables in `analysis/entities.md` |
 | `analysis/entities.md` | AP3: API fields vs `OpenBISModel.ts`, findings B1–B10 |
+| `src/propertyMatrix.ts` | AP4: property read/write matrix → `captures/props/` |
+| `src/codecCheck.ts` | AP4: runs the nextapp property codecs (read-only import) against server values |
+| `src/elnSession.ts`, `src/elnCapture.ts` | AP4: ELN in headless Chromium with an API session cookie; records the save requests → `captures/eln/` |
+| `src/propertyReport.ts` | AP4: case table in `analysis/properties.md` |
+| `analysis/properties.md` | AP4: per data type read/write forms, errors, codec status, ELN save behaviour |
 | `captures/` | Request/response pairs, one JSON file per call (`setup/`, `seed/`, `read/`) |
 | `FINDINGS.md` | Day 1 results |
 
@@ -47,6 +52,10 @@ npm run seed
 npm run read-entities
 npm run move-test
 npm run field-table
+npm run property-matrix
+npm run codec-check
+npm run eln-capture
+npm run property-report
 npm test
 ```
 

@@ -1,0 +1,613 @@
+[
+  {
+    "property": "SPIKE_VARCHAR",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "plain text",
+    "codec": "ok",
+    "parsed": "plain text",
+    "serialized": "plain text",
+    "serverAccepted": true,
+    "readBack": "plain text",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_ARRAY_TIMESTAMP",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      "2026-12-23 11:00:00 +0000",
+      "2026-12-24 07:00:00 +0000"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_SAMPLE_MULTI",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      "20261223214009443-108",
+      "20261223214010545-109"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_VARCHAR_MULTI",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      "first",
+      "second"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_SAMPLE",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "20261223214009443-108",
+    "codec": "ok",
+    "parsed": "20261223214009443-108",
+    "serialized": "20261223214009443-108",
+    "serverAccepted": true,
+    "readBack": "20261223214009443-108",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_REAL",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "3.14",
+    "codec": "ok",
+    "parsed": 3.14,
+    "serialized": "3.14",
+    "serverAccepted": true,
+    "readBack": "3.14",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_BOOLEAN",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "true",
+    "codec": "ok",
+    "parsed": true,
+    "serialized": "true",
+    "serverAccepted": true,
+    "readBack": "true",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_MULTILINE_VARCHAR",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "line 1\nline 2",
+    "codec": "ok",
+    "parsed": "line 1\nline 2",
+    "serialized": "line 1\nline 2",
+    "serverAccepted": true,
+    "readBack": "line 1\nline 2",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "OFFICIAL_1",
+    "codec": "ok",
+    "parsed": "OFFICIAL_1",
+    "serialized": "OFFICIAL_1",
+    "serverAccepted": true,
+    "readBack": "OFFICIAL_1",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_HYPERLINK",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "https://openbis.ch",
+    "codec": "ok",
+    "parsed": "https://openbis.ch",
+    "serialized": "https://openbis.ch",
+    "serverAccepted": true,
+    "readBack": "https://openbis.ch",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_DATE",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "2026-12-23",
+    "codec": "ok",
+    "parsed": "2026-12-23",
+    "serialized": "2026-12-23",
+    "serverAccepted": true,
+    "readBack": "2026-12-23",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      "OFFICIAL_1",
+      "OFFICIAL_2"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_JSON",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "{\"a\": 1, \"b\": [true, null]}",
+    "codec": "ok",
+    "parsed": "{\"a\": 1, \"b\": [true, null]}",
+    "serialized": "{\"a\": 1, \"b\": [true, null]}",
+    "serverAccepted": true,
+    "readBack": "{\"a\": 1, \"b\": [true, null]}",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_XML",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "<root><a>1</a></root>",
+    "codec": "ok",
+    "parsed": "<root><a>1</a></root>",
+    "serialized": "<root><a>1</a></root>",
+    "serverAccepted": true,
+    "readBack": "<root><a>1</a></root>",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_INTEGER",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "42",
+    "codec": "ok",
+    "parsed": 42,
+    "serialized": "42",
+    "serverAccepted": true,
+    "readBack": "42",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_ARRAY_REAL",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      1.5,
+      2.5
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_TIMESTAMP",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": "2026-12-23 11:34:56 +0000",
+    "codec": "ok",
+    "parsed": "2026-12-23T11:34:56+00:00",
+    "serialized": "2026-12-23 11:34:56 +0000",
+    "serverAccepted": true,
+    "readBack": "2026-12-23 11:34:56 +0000",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_ARRAY_STRING",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      "a",
+      "b"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_INTEGER",
+    "source": "SPIKE_OBJ_ALL",
+    "raw": [
+      1,
+      2,
+      3
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_INTEGER",
+    "source": "matrix:string",
+    "raw": "7",
+    "codec": "ok",
+    "parsed": 7,
+    "serialized": "7",
+    "serverAccepted": true,
+    "readBack": "7",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_INTEGER",
+    "source": "matrix:over-2^31",
+    "raw": "2147483648",
+    "codec": "ok",
+    "parsed": 2147483648,
+    "serialized": "2147483648",
+    "serverAccepted": true,
+    "readBack": "2147483648",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_INTEGER",
+    "source": "matrix:over-2^53-string",
+    "raw": "9007199254740993",
+    "codec": "ok",
+    "parsed": 9007199254740992,
+    "serialized": "9007199254740992",
+    "serverAccepted": true,
+    "readBack": "9007199254740992",
+    "roundTrip": "normalised"
+  },
+  {
+    "property": "SPIKE_REAL",
+    "source": "matrix:string",
+    "raw": "2.5",
+    "codec": "ok",
+    "parsed": 2.5,
+    "serialized": "2.5",
+    "serverAccepted": true,
+    "readBack": "2.5",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_REAL",
+    "source": "matrix:exponent",
+    "raw": "1000.0",
+    "codec": "ok",
+    "parsed": 1000,
+    "serialized": "1000",
+    "serverAccepted": true,
+    "readBack": "1000.0",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_REAL",
+    "source": "matrix:integer",
+    "raw": "4.0",
+    "codec": "ok",
+    "parsed": 4,
+    "serialized": "4",
+    "serverAccepted": true,
+    "readBack": "4.0",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_BOOLEAN",
+    "source": "matrix:string",
+    "raw": "false",
+    "codec": "ok",
+    "parsed": false,
+    "serialized": "false",
+    "serverAccepted": true,
+    "readBack": "false",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_VARCHAR",
+    "source": "matrix:string",
+    "raw": "text",
+    "codec": "ok",
+    "parsed": "text",
+    "serialized": "text",
+    "serverAccepted": true,
+    "readBack": "text",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_VARCHAR",
+    "source": "matrix:native",
+    "raw": "5",
+    "codec": "ok",
+    "parsed": "5",
+    "serialized": "5",
+    "serverAccepted": true,
+    "readBack": "5",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_VARCHAR",
+    "source": "matrix:whitespace",
+    "raw": "  spaced  ",
+    "codec": "ok",
+    "parsed": "  spaced  ",
+    "serialized": "  spaced  ",
+    "serverAccepted": true,
+    "readBack": "  spaced  ",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_MULTILINE_VARCHAR",
+    "source": "matrix:crlf",
+    "raw": "line 1\r\nline 2",
+    "codec": "ok",
+    "parsed": "line 1\r\nline 2",
+    "serialized": "line 1\r\nline 2",
+    "serverAccepted": true,
+    "readBack": "line 1\r\nline 2",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_MULTILINE_VARCHAR",
+    "source": "matrix:lf",
+    "raw": "a\nb",
+    "codec": "ok",
+    "parsed": "a\nb",
+    "serialized": "a\nb",
+    "serverAccepted": true,
+    "readBack": "a\nb",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_HYPERLINK",
+    "source": "matrix:https",
+    "raw": "https://example.org/x?y=1",
+    "codec": "ok",
+    "parsed": "https://example.org/x?y=1",
+    "serialized": "https://example.org/x?y=1",
+    "serverAccepted": true,
+    "readBack": "https://example.org/x?y=1",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_HYPERLINK",
+    "source": "matrix:ftp",
+    "raw": "ftp://example.org",
+    "codec": "ok",
+    "parseError": "Enter a web address, e.g. https://example.org or www.example.org"
+  },
+  {
+    "property": "SPIKE_DATE",
+    "source": "matrix:iso",
+    "raw": "2026-12-24",
+    "codec": "ok",
+    "parsed": "2026-12-24",
+    "serialized": "2026-12-24",
+    "serverAccepted": true,
+    "readBack": "2026-12-24",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_TIMESTAMP",
+    "source": "matrix:no-offset",
+    "raw": "2026-12-24 10:00:00 +0000",
+    "codec": "ok",
+    "parsed": "2026-12-24T10:00:00+00:00",
+    "serialized": "2026-12-24 10:00:00 +0000",
+    "serverAccepted": true,
+    "readBack": "2026-12-24 10:00:00 +0000",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_TIMESTAMP",
+    "source": "matrix:offset-+0100",
+    "raw": "2026-12-24 09:00:00 +0000",
+    "codec": "ok",
+    "parsed": "2026-12-24T09:00:00+00:00",
+    "serialized": "2026-12-24 09:00:00 +0000",
+    "serverAccepted": true,
+    "readBack": "2026-12-24 09:00:00 +0000",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_TIMESTAMP",
+    "source": "matrix:date-only",
+    "raw": "2026-12-24 00:00:00 +0000",
+    "codec": "ok",
+    "parsed": "2026-12-24T00:00:00+00:00",
+    "serialized": "2026-12-24 00:00:00 +0000",
+    "serverAccepted": true,
+    "readBack": "2026-12-24 00:00:00 +0000",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY",
+    "source": "matrix:official",
+    "raw": "OFFICIAL_2",
+    "codec": "ok",
+    "parsed": "OFFICIAL_2",
+    "serialized": "OFFICIAL_2",
+    "serverAccepted": true,
+    "readBack": "OFFICIAL_2",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY",
+    "source": "matrix:unofficial",
+    "raw": "UNOFFICIAL_1",
+    "codec": "ok",
+    "parsed": "UNOFFICIAL_1",
+    "serialized": "UNOFFICIAL_1",
+    "serverAccepted": true,
+    "readBack": "UNOFFICIAL_1",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_SAMPLE",
+    "source": "matrix:permId",
+    "raw": "20261223214010545-109",
+    "codec": "ok",
+    "parsed": "20261223214010545-109",
+    "serialized": "20261223214010545-109",
+    "serverAccepted": true,
+    "readBack": "20261223214010545-109",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_JSON",
+    "source": "matrix:string-object",
+    "raw": "{\"a\": 1}",
+    "codec": "ok",
+    "parsed": "{\"a\": 1}",
+    "serialized": "{\"a\": 1}",
+    "serverAccepted": true,
+    "readBack": "{\"a\": 1}",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_JSON",
+    "source": "matrix:string-array",
+    "raw": "[1, 2]",
+    "codec": "ok",
+    "parsed": "[1, 2]",
+    "serialized": "[1, 2]",
+    "serverAccepted": true,
+    "readBack": "[1, 2]",
+    "roundTrip": "equal"
+  },
+  {
+    "property": "SPIKE_ARRAY_INTEGER",
+    "source": "matrix:native",
+    "raw": [
+      3,
+      1,
+      2
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_INTEGER",
+    "source": "matrix:strings",
+    "raw": [
+      1,
+      2
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_INTEGER",
+    "source": "matrix:duplicates",
+    "raw": [
+      1,
+      1
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_REAL",
+    "source": "matrix:native",
+    "raw": [
+      1.5,
+      0.25
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_REAL",
+    "source": "matrix:strings",
+    "raw": [
+      2.5
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_STRING",
+    "source": "matrix:native",
+    "raw": [
+      "b",
+      "a",
+      "a"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_STRING",
+    "source": "matrix:numbers",
+    "raw": [
+      "1",
+      "2"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_STRING",
+    "source": "matrix:with-comma",
+    "raw": [
+      "a,b",
+      "c"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_TIMESTAMP",
+    "source": "matrix:offset-+0100",
+    "raw": [
+      "2026-12-24 09:00:00 +0000"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_ARRAY_TIMESTAMP",
+    "source": "matrix:iso-Z",
+    "raw": [
+      "2026-12-24 10:00:00 +0000"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_VARCHAR_MULTI",
+    "source": "matrix:order",
+    "raw": [
+      "b",
+      "a"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_VARCHAR_MULTI",
+    "source": "matrix:duplicates",
+    "raw": [
+      "a",
+      "a"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_VARCHAR_MULTI",
+    "source": "matrix:scalar-string",
+    "raw": [
+      "single"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "source": "matrix:order",
+    "raw": [
+      "OFFICIAL_2",
+      "OFFICIAL_1"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "source": "matrix:duplicates",
+    "raw": [
+      "OFFICIAL_1",
+      "OFFICIAL_1"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+    "source": "matrix:unofficial",
+    "raw": [
+      "UNOFFICIAL_1"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_SAMPLE_MULTI",
+    "source": "matrix:order",
+    "raw": [
+      "20261223214010545-109",
+      "20261223214009443-108"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_SAMPLE_MULTI",
+    "source": "matrix:duplicates",
+    "raw": [
+      "20261223214009443-108"
+    ],
+    "codec": "none"
+  },
+  {
+    "property": "SPIKE_SAMPLE_MULTI",
+    "source": "matrix:identifiers",
+    "raw": [
+      "20261223214010545-109"
+    ],
+    "codec": "none"
+  }
+]

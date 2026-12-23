@@ -1,0 +1,1238 @@
+{
+  "notes": [],
+  "rows": [
+    {
+      "property": "SPIKE_MANDATORY",
+      "case": "missing-on-create",
+      "sent": {},
+      "ok": false,
+      "error": "Value of mandatory property 'SPIKE_MANDATORY' not specified."
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "string",
+      "sent": "7",
+      "ok": true,
+      "readBack": "7"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "native",
+      "sent": 7,
+      "ok": true,
+      "readBack": "7"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "invalid",
+      "sent": "abc",
+      "ok": false,
+      "error": "Integer value 'abc' has improper format.",
+      "readBack": "7"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "decimal",
+      "sent": "3.5",
+      "ok": false,
+      "error": "Integer value '3.5' has improper format.",
+      "readBack": "7"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "whitespace",
+      "sent": " 8 ",
+      "ok": false,
+      "error": "Integer value ' 8 ' has improper format.",
+      "readBack": "7"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "over-2^31",
+      "sent": 2147483648,
+      "ok": true,
+      "readBack": "2147483648"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "over-2^53-string",
+      "sent": "9007199254740993",
+      "ok": true,
+      "readBack": "9007199254740993"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "over-2^63-string",
+      "sent": "92233720368547758070",
+      "ok": false,
+      "error": "Integer value '92233720368547758070' has improper format.",
+      "readBack": "9007199254740993"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_INTEGER",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "string",
+      "sent": "2.5",
+      "ok": true,
+      "readBack": "2.5"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "native",
+      "sent": 2.5,
+      "ok": true,
+      "readBack": "2.5"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "invalid",
+      "sent": "abc",
+      "ok": false,
+      "error": "Double value 'abc' has improper format.",
+      "readBack": "2.5"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "comma-decimal",
+      "sent": "2,5",
+      "ok": false,
+      "error": "Double value '2,5' has improper format.",
+      "readBack": "2.5"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "exponent",
+      "sent": "1e3",
+      "ok": true,
+      "readBack": "1000.0"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "integer",
+      "sent": 4,
+      "ok": true,
+      "readBack": "4.0"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_REAL",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "string",
+      "sent": "false",
+      "ok": true,
+      "readBack": "false"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "native",
+      "sent": true,
+      "ok": true,
+      "readBack": "true"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "invalid",
+      "sent": "yes",
+      "ok": true,
+      "readBack": "true"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "upper",
+      "sent": "TRUE",
+      "ok": true,
+      "readBack": "true"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "number",
+      "sent": 1,
+      "ok": true,
+      "readBack": "true"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_BOOLEAN",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "string",
+      "sent": "text",
+      "ok": true,
+      "readBack": "text"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "native",
+      "sent": 5,
+      "ok": true,
+      "readBack": "5"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "whitespace",
+      "sent": "  spaced  ",
+      "ok": true,
+      "readBack": "  spaced  "
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "len-10k",
+      "sent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (10000 chars)",
+      "ok": true,
+      "readBack": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (10000 chars)"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "len-1M",
+      "sent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (1000000 chars)",
+      "ok": true,
+      "readBack": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (1000000 chars)"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_VARCHAR",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_MULTILINE_VARCHAR",
+      "case": "crlf",
+      "sent": "line 1\r\nline 2",
+      "ok": true,
+      "readBack": "line 1\r\nline 2"
+    },
+    {
+      "property": "SPIKE_MULTILINE_VARCHAR",
+      "case": "lf",
+      "sent": "a\nb",
+      "ok": true,
+      "readBack": "a\nb"
+    },
+    {
+      "property": "SPIKE_MULTILINE_VARCHAR",
+      "case": "len-1M",
+      "sent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (1000000 chars)",
+      "ok": true,
+      "readBack": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (1000000 chars)"
+    },
+    {
+      "property": "SPIKE_MULTILINE_VARCHAR",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_MULTILINE_VARCHAR",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "https",
+      "sent": "https://example.org/x?y=1",
+      "ok": true,
+      "readBack": "https://example.org/x?y=1"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "no-scheme",
+      "sent": "example.org",
+      "ok": false,
+      "error": "Hyperlink 'example.org' should start with one of the following protocols: '[http://, https://, ftp://]'",
+      "readBack": "https://example.org/x?y=1"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "ftp",
+      "sent": "ftp://example.org",
+      "ok": true,
+      "readBack": "ftp://example.org"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "invalid",
+      "sent": "not a url",
+      "ok": false,
+      "error": "Hyperlink 'not a url' should start with one of the following protocols: '[http://, https://, ftp://]'",
+      "readBack": "ftp://example.org"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_HYPERLINK",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "iso",
+      "sent": "2026-12-24",
+      "ok": true,
+      "readBack": "2026-12-24"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "with-time",
+      "sent": "2026-12-24 10:00:00",
+      "ok": false,
+      "error": "Date value '2026-12-24 10:00:00' has improper format. It must be one of '[yyyy-MM-dd\nM/d/yy]'.",
+      "readBack": "2026-12-24"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "german",
+      "sent": "24.12.2026",
+      "ok": false,
+      "error": "Date value '24.12.2026' has improper format. It must be one of '[yyyy-MM-dd\nM/d/yy]'.",
+      "readBack": "2026-12-24"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "epoch-native",
+      "sent": 1798000000000,
+      "ok": false,
+      "error": "Date value '1798000000000' has improper format. It must be one of '[yyyy-MM-dd\nM/d/yy]'.",
+      "readBack": "2026-12-24"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "invalid",
+      "sent": "2026-02-30",
+      "ok": false,
+      "error": "Date value '2026-02-30' has improper format. It must be one of '[yyyy-MM-dd\nM/d/yy]'.",
+      "readBack": "2026-12-24"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_DATE",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "no-offset",
+      "sent": "2026-12-24 10:00:00",
+      "ok": true,
+      "readBack": "2026-12-24 10:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "offset-+0100",
+      "sent": "2026-12-24 10:00:00 +0100",
+      "ok": true,
+      "readBack": "2026-12-24 09:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "iso-T-offset",
+      "sent": "2026-12-24T10:00:00+01:00",
+      "ok": true,
+      "readBack": "2026-12-24 09:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "iso-Z",
+      "sent": "2026-12-24T10:00:00Z",
+      "ok": true,
+      "readBack": "2026-12-24 10:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "no-seconds",
+      "sent": "2026-12-24 10:00",
+      "ok": true,
+      "readBack": "2026-12-24 10:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "date-only",
+      "sent": "2026-12-24",
+      "ok": true,
+      "readBack": "2026-12-24 00:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "epoch-native",
+      "sent": 1798000000000,
+      "ok": false,
+      "error": "Date value '1798000000000' has improper format. It must be one of '[yyyy-MM-dd'T'HH:mm:ssXXX\nyyyy-MM-dd'T'HH:mm:ssX\nyyyy-MM-dd'T'HH:mm:ss\nyyyy-MM-dd'T'HH:mm\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss\nyyyy-MM-dd HH:mm\nyyyy-MM-dd\nM/d/yy h:mm a\nM/d/yy HH:mm\nM/d/yy]'.",
+      "readBack": "2026-12-24 00:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "invalid",
+      "sent": "tomorrow",
+      "ok": false,
+      "error": "Date value 'tomorrow' has improper format. It must be one of '[yyyy-MM-dd'T'HH:mm:ssXXX\nyyyy-MM-dd'T'HH:mm:ssX\nyyyy-MM-dd'T'HH:mm:ss\nyyyy-MM-dd'T'HH:mm\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss\nyyyy-MM-dd HH:mm\nyyyy-MM-dd\nM/d/yy h:mm a\nM/d/yy HH:mm\nM/d/yy]'.",
+      "readBack": "2026-12-24 00:00:00 +0000"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_TIMESTAMP",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "official",
+      "sent": "OFFICIAL_2",
+      "ok": true,
+      "readBack": "OFFICIAL_2"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "unofficial",
+      "sent": "UNOFFICIAL_1",
+      "ok": true,
+      "readBack": "UNOFFICIAL_1"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "lowercase",
+      "sent": "official_1",
+      "ok": true,
+      "readBack": "OFFICIAL_1"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "unknown",
+      "sent": "NOT_A_TERM",
+      "ok": false,
+      "error": "Vocabulary value 'NOT_A_TERM' of property 'SPIKE_CONTROLLEDVOCABULARY' is not valid. It must exist in 'SPIKE_VOCAB' controlled vocabulary [OFFICIAL_2, UNOFFICIAL_1, OFFICIAL_1]",
+      "readBack": "OFFICIAL_1"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "permId",
+      "sent": "20261223214010545-109",
+      "ok": true,
+      "readBack": "20261223214010545-109"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "identifier",
+      "sent": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1",
+      "ok": true,
+      "readBack": "20261223214009443-108"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "unknown-identifier",
+      "sent": "/NOPE/NOPE/NOPE",
+      "ok": false,
+      "error": "Unknown sample: /NOPE/NOPE/NOPE",
+      "readBack": "20261223214009443-108"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "id-dto",
+      "sent": {
+        "@type": "as.dto.sample.id.SamplePermId",
+        "permId": "20261223214010545-109"
+      },
+      "ok": false,
+      "error": "class java.util.HashMap cannot be cast to class java.lang.String (java.util.HashMap and java.lang.String are in module java.base of loader 'bootstrap')",
+      "readBack": "20261223214009443-108"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_SAMPLE",
+      "case": "empty",
+      "sent": "",
+      "ok": false,
+      "error": "Unknown sample: ",
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_XML",
+      "case": "valid",
+      "sent": "<root><a>1</a></root>",
+      "ok": true,
+      "readBack": "<root><a>1</a></root>"
+    },
+    {
+      "property": "SPIKE_XML",
+      "case": "not-well-formed",
+      "sent": "<root><a>",
+      "ok": false,
+      "error": "Provided value:\n\n<root><a>\n\nisn't a well formed XML document. XML document structures must start and end within the same entity.",
+      "readBack": "<root><a>1</a></root>"
+    },
+    {
+      "property": "SPIKE_XML",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_XML",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_XML_SCHEMA",
+      "case": "schema-valid",
+      "sent": "<root><a>1</a></root>",
+      "ok": true,
+      "readBack": "<root><a>1</a></root>"
+    },
+    {
+      "property": "SPIKE_XML_SCHEMA",
+      "case": "schema-invalid",
+      "sent": "<root><b>x</b></root>",
+      "ok": false,
+      "error": "Provided value doesn't validate against schema of property type 'spike_xml_schema'. cvc-complex-type.2.4.a: Invalid content was found starting with element 'b'. One of '{a}' is expected.",
+      "readBack": "<root><a>1</a></root>"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "string-object",
+      "sent": "{\"a\": 1}",
+      "ok": true,
+      "readBack": "{\"a\": 1}"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "native-object",
+      "sent": {
+        "a": 1
+      },
+      "ok": false,
+      "error": "class java.util.HashMap cannot be cast to class java.lang.String (java.util.HashMap and java.lang.String are in module java.base of loader 'bootstrap')",
+      "readBack": "{\"a\": 1}"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "string-array",
+      "sent": "[1, 2]",
+      "ok": true,
+      "readBack": "[1, 2]"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "invalid",
+      "sent": "{bad",
+      "ok": false,
+      "error": "ERROR: invalid input syntax for type json\n  Detail: Token \"bad\" is invalid.\n  Where: JSON data, line 1: {bad\nunnamed portal parameter $6 = '...'",
+      "readBack": "[1, 2]"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_JSON",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "native",
+      "sent": [
+        3,
+        1,
+        2
+      ],
+      "ok": true,
+      "readBack": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "strings",
+      "sent": [
+        "1",
+        "2"
+      ],
+      "ok": true,
+      "readBack": [
+        1,
+        2
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "duplicates",
+      "sent": [
+        1,
+        1
+      ],
+      "ok": true,
+      "readBack": [
+        1,
+        1
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "decimal",
+      "sent": [
+        1.5
+      ],
+      "ok": false,
+      "error": "Array value '[Ljava.lang.String;@6e55a0ac' is not valid. At least one element is not a valid integer value.",
+      "readBack": [
+        1,
+        1
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "comma-string",
+      "sent": "1,2",
+      "ok": false,
+      "error": "com.fasterxml.jackson.core.JsonParseException: Unexpected character (',' (code 44)): Expected space separating root-level values\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]",
+      "readBack": [
+        1,
+        1
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "scalar-native",
+      "sent": 5,
+      "ok": false,
+      "error": "com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `java.lang.String[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+      "readBack": [
+        1,
+        1
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "nested",
+      "sent": [
+        [
+          1,
+          2
+        ]
+      ],
+      "ok": false,
+      "error": "Array value '[Ljava.lang.String;@47251019' is not valid. At least one element is not a valid integer value.",
+      "readBack": [
+        1,
+        1
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_REAL",
+      "case": "native",
+      "sent": [
+        1.5,
+        0.25
+      ],
+      "ok": true,
+      "readBack": [
+        1.5,
+        0.25
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_REAL",
+      "case": "strings",
+      "sent": [
+        "2.5"
+      ],
+      "ok": true,
+      "readBack": [
+        2.5
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_REAL",
+      "case": "invalid",
+      "sent": [
+        "x"
+      ],
+      "ok": false,
+      "error": "Array value '[Ljava.lang.String;@37d97fb2' is not valid. At least one element is not a valid real value.",
+      "readBack": [
+        2.5
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_REAL",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_REAL",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "native",
+      "sent": [
+        "b",
+        "a",
+        "a"
+      ],
+      "ok": true,
+      "readBack": [
+        "b",
+        "a",
+        "a"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "numbers",
+      "sent": [
+        1,
+        2
+      ],
+      "ok": true,
+      "readBack": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "with-comma",
+      "sent": [
+        "a,b",
+        "c"
+      ],
+      "ok": true,
+      "readBack": [
+        "a,b",
+        "c"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "scalar-string",
+      "sent": "a",
+      "ok": false,
+      "error": "com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'a': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+      "readBack": [
+        "a,b",
+        "c"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_STRING",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_TIMESTAMP",
+      "case": "offset-+0100",
+      "sent": [
+        "2026-12-24 10:00:00 +0100"
+      ],
+      "ok": true,
+      "readBack": [
+        "2026-12-24 09:00:00 +0000"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_TIMESTAMP",
+      "case": "iso-Z",
+      "sent": [
+        "2026-12-24T10:00:00Z"
+      ],
+      "ok": true,
+      "readBack": [
+        "2026-12-24 10:00:00 +0000"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_TIMESTAMP",
+      "case": "invalid",
+      "sent": [
+        "bad"
+      ],
+      "ok": false,
+      "error": "Wrong date format: bad",
+      "readBack": [
+        "2026-12-24 10:00:00 +0000"
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_TIMESTAMP",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_TIMESTAMP",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_VARCHAR_MULTI",
+      "case": "order",
+      "sent": [
+        "b",
+        "a"
+      ],
+      "ok": true,
+      "readBack": [
+        "b",
+        "a"
+      ]
+    },
+    {
+      "property": "SPIKE_VARCHAR_MULTI",
+      "case": "duplicates",
+      "sent": [
+        "a",
+        "a"
+      ],
+      "ok": true,
+      "readBack": [
+        "a",
+        "a"
+      ]
+    },
+    {
+      "property": "SPIKE_VARCHAR_MULTI",
+      "case": "scalar-string",
+      "sent": "single",
+      "ok": true,
+      "readBack": [
+        "single"
+      ]
+    },
+    {
+      "property": "SPIKE_VARCHAR_MULTI",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_VARCHAR_MULTI",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "order",
+      "sent": [
+        "OFFICIAL_2",
+        "OFFICIAL_1"
+      ],
+      "ok": true,
+      "readBack": [
+        "OFFICIAL_2",
+        "OFFICIAL_1"
+      ]
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "duplicates",
+      "sent": [
+        "OFFICIAL_1",
+        "OFFICIAL_1"
+      ],
+      "ok": true,
+      "readBack": [
+        "OFFICIAL_1",
+        "OFFICIAL_1"
+      ]
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "unofficial",
+      "sent": [
+        "UNOFFICIAL_1"
+      ],
+      "ok": true,
+      "readBack": [
+        "UNOFFICIAL_1"
+      ]
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "unknown",
+      "sent": [
+        "NOT_A_TERM"
+      ],
+      "ok": false,
+      "error": "Vocabulary value 'NOT_A_TERM' of property 'SPIKE_CONTROLLEDVOCABULARY_MULTI' is not valid. It must exist in 'SPIKE_VOCAB' controlled vocabulary [OFFICIAL_2, UNOFFICIAL_1, OFFICIAL_1]",
+      "readBack": [
+        "UNOFFICIAL_1"
+      ]
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_CONTROLLEDVOCABULARY_MULTI",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_SAMPLE_MULTI",
+      "case": "order",
+      "sent": [
+        "20261223214010545-109",
+        "20261223214009443-108"
+      ],
+      "ok": true,
+      "readBack": [
+        "20261223214010545-109",
+        "20261223214009443-108"
+      ]
+    },
+    {
+      "property": "SPIKE_SAMPLE_MULTI",
+      "case": "duplicates",
+      "sent": [
+        "20261223214009443-108",
+        "20261223214009443-108"
+      ],
+      "ok": true,
+      "readBack": [
+        "20261223214009443-108"
+      ]
+    },
+    {
+      "property": "SPIKE_SAMPLE_MULTI",
+      "case": "identifiers",
+      "sent": [
+        "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_2"
+      ],
+      "ok": true,
+      "readBack": [
+        "20261223214010545-109"
+      ]
+    },
+    {
+      "property": "SPIKE_SAMPLE_MULTI",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": [
+        "20261223214010545-109"
+      ]
+    },
+    {
+      "property": "SPIKE_SAMPLE_MULTI",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER_MULTI",
+      "case": "list-of-lists",
+      "sent": [
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "ok": true,
+      "readBack": [
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER_MULTI",
+      "case": "flat-list",
+      "sent": [
+        1,
+        2
+      ],
+      "ok": false,
+      "error": "com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `java.lang.String[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+      "readBack": [
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER_MULTI",
+      "case": "empty-list",
+      "sent": [],
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_ARRAY_INTEGER_MULTI",
+      "case": "null",
+      "sent": null,
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_PATTERN",
+      "case": "match",
+      "sent": "SP-7",
+      "ok": true,
+      "readBack": "SP-7"
+    },
+    {
+      "property": "SPIKE_PATTERN",
+      "case": "violation",
+      "sent": "XX-7",
+      "ok": false,
+      "error": "Insert/Update failed - Value: 'XX-7' is not matching defined pattern!\n",
+      "readBack": "SP-7"
+    },
+    {
+      "property": "SPIKE_PATTERN",
+      "case": "empty",
+      "sent": "",
+      "ok": true,
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_UNIQUE",
+      "case": "same-as-SPIKE_OBJ_ALL",
+      "sent": "unique-1",
+      "ok": false,
+      "error": "Insert/Update of object failed because property contains value that is not unique! (value:  unique-1)",
+      "readBack": "<absent>"
+    },
+    {
+      "property": "SPIKE_UNIQUE",
+      "case": "different",
+      "sent": "unique-matrix",
+      "ok": true,
+      "readBack": "unique-matrix"
+    },
+    {
+      "property": "SPIKE_DYNAMIC",
+      "case": "write",
+      "sent": "manual value",
+      "ok": true,
+      "readBack": "manual value"
+    },
+    {
+      "property": "SPIKE_MANDATORY",
+      "case": "null",
+      "sent": null,
+      "ok": false,
+      "error": "Value of mandatory property 'SPIKE_MANDATORY' not specified.",
+      "readBack": "required value"
+    },
+    {
+      "property": "SPIKE_MANDATORY",
+      "case": "empty",
+      "sent": "",
+      "ok": false,
+      "error": "Value of mandatory property 'SPIKE_MANDATORY' not specified.",
+      "readBack": "required value"
+    },
+    {
+      "property": "SPIKE_MANDATORY",
+      "case": "restore",
+      "sent": "required value",
+      "ok": true,
+      "readBack": "required value"
+    },
+    {
+      "property": "(semantics)",
+      "case": "update-one-property",
+      "sent": {
+        "SPIKE_INTEGER": 2
+      },
+      "ok": true,
+      "readBack": {
+        "SPIKE_VARCHAR": "keep me",
+        "SPIKE_INTEGER": "2",
+        "propertyCount": "6 → 6"
+      }
+    },
+    {
+      "property": "(semantics)",
+      "case": "empty-properties-map",
+      "sent": {},
+      "ok": true,
+      "readBack": {
+        "sameValues": true,
+        "modificationDateChanged": true
+      }
+    },
+    {
+      "property": "(semantics)",
+      "case": "no-properties-field",
+      "sent": "(field omitted)",
+      "ok": true,
+      "readBack": {
+        "sameValues": true,
+        "modificationDateChanged": true
+      }
+    },
+    {
+      "property": "(internal codes)",
+      "case": "managedInternally",
+      "sent": null,
+      "ok": true,
+      "readBack": {
+        "total": 127,
+        "managedInternally": 79,
+        "withDollar": [],
+        "internalSample": [
+          "BARCODE",
+          "DEFAULT_COLLECTION_VIEW",
+          "DEFAULT_OBJECT_TYPE",
+          "DEFAULT_OBJECT_VIEW",
+          "DOCUMENT",
+          "ELN_SETTINGS",
+          "HISTORY_ID",
+          "NAME"
+        ]
+      }
+    }
+  ]
+}

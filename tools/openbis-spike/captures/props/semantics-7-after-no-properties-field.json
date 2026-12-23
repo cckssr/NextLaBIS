@@ -1,0 +1,135 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 41,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "301",
+    "method": "getSamples",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+        "properties": {
+          "@id": 2,
+          "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "301",
+    "result": {
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX": {
+        "@type": "as.dto.sample.Sample",
+        "@id": 1,
+        "properties": {
+          "SPIKE_UNIQUE": "unique-matrix",
+          "SPIKE_VARCHAR": "keep me",
+          "SPIKE_INTEGER": "2",
+          "SPIKE_DYNAMIC": "computed by SPIKE_PROPS_MATRIX",
+          "SPIKE_MANDATORY": "required value",
+          "SPIKE_XML_SCHEMA": "<root><a>1</a></root>"
+        },
+        "fetchOptions": {
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": {
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "sortBy": null
+          },
+          "type": null,
+          "project": null,
+          "space": null,
+          "experiment": null,
+          "sampleProperties": null,
+          "parents": null,
+          "children": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.sample.id.SamplePermId",
+          "@id": 4,
+          "permId": "20261223220043822-121"
+        },
+        "identifier": {
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "@id": 5,
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_PROPS_MATRIX"
+        },
+        "code": "SPIKE_PROPS_MATRIX",
+        "frozen": false,
+        "frozenForComponents": false,
+        "frozenForChildren": false,
+        "frozenForParents": false,
+        "frozenForDataSets": false,
+        "registrationDate": 1798063243822,
+        "modificationDate": 1798063304656,
+        "type": null,
+        "project": null,
+        "space": null,
+        "experiment": null,
+        "sampleProperties": null,
+        "parents": null,
+        "parentsRelationships": null,
+        "children": null,
+        "childrenRelationships": null,
+        "container": null,
+        "components": null,
+        "dataSets": null,
+        "history": null,
+        "propertiesHistory": null,
+        "spaceHistory": null,
+        "projectHistory": null,
+        "experimentHistory": null,
+        "parentsHistory": null,
+        "childrenHistory": null,
+        "containerHistory": null,
+        "componentsHistory": null,
+        "dataSetsHistory": null,
+        "unknownHistory": null,
+        "tags": null,
+        "registrator": null,
+        "modifier": null,
+        "attachments": null,
+        "metaData": {},
+        "immutableDataDate": null
+      }
+    }
+  }
+}

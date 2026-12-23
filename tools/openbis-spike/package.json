@@ -11,7 +11,11 @@
     "read-entities": "tsx src/readEntities.ts",
     "move-test": "tsx src/moveTest.ts",
     "test": "node --test --import tsx src/*.test.ts",
-    "field-table": "tsx src/fieldTable.ts"
+    "field-table": "tsx src/fieldTable.ts",
+    "property-matrix": "tsx src/propertyMatrix.ts",
+    "codec-check": "tsx src/codecCheck.ts",
+    "eln-capture": "tsx src/elnCapture.ts",
+    "property-report": "tsx src/propertyReport.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",

@@ -132,7 +132,9 @@ export class RpcClient {
   writeCapture(target: CaptureTarget, payload: unknown): void {
     const file = join(SPIKE_ROOT, "captures", target.pkg, `${target.name}.json`);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, this.mask(JSON.stringify(payload, null, 2)) + "\n");
+    // Long strings (length tests) are shortened so captures stay reviewable.
+    const shorten = (_key: string, v: unknown) => (typeof v === "string" && v.length > 5000 ? `${v.slice(0, 40)}…<${v.length} chars>` : v);
+    writeFileSync(file, this.mask(JSON.stringify(payload, shorten, 2)) + "\n");
   }
 }
 
