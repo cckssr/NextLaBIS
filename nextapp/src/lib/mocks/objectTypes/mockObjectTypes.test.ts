@@ -21,7 +21,7 @@ const allAssignments = mockObjectTypes.flatMap((type) => type.assignments);
  * Stored values today's codecs reject although openBIS accepts them; see
  * `deviation` in `propertyValueCases.ts`.
  */
-const KNOWN_DEVIATIONS = new Set(["RAW_DATA_URL"]);
+const KNOWN_DEVIATIONS = new Set(["THERMOGRAPHY.RAW_DATA_URL"]);
 
 /** Error of one stored single value, or null when it parses and resolves. */
 function valueError(

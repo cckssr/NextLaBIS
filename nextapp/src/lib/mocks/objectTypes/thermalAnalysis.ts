@@ -20,13 +20,13 @@ export const thermalCrucibleTerms = [
 ];
 
 export const thermalAnalysisType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.THERMAL_ANALYSIS",
+  code: "THERMAL_ANALYSIS",
   description: "Thermal analysis run (DSC, TGA or DTA) on a material.",
   field: "Thermodynamics / thermal analysis",
   assignments: [
     {
       propertyType: {
-        code: "TA_RUN_TITLE",
+        code: "THERMAL_ANALYSIS.RUN_TITLE",
         label: "Run title",
         dataType: "VARCHAR",
       },
@@ -37,7 +37,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_MEASUREMENT_DATE",
+        code: "THERMAL_ANALYSIS.MEASUREMENT_DATE",
         label: "Measurement date",
         description: "Day on which the run was recorded.",
         dataType: "DATE",
@@ -49,11 +49,11 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_INSTRUMENT",
+        code: "THERMAL_ANALYSIS.INSTRUMENT",
         label: "Thermal analyzer",
         description: "Instrument the run was recorded with.",
         dataType: "OBJECT",
-        objectTypeCode: "INSTRUMENT.THERMAL_ANALYZER",
+        objectTypeCode: "THERMAL_ANALYZER",
       },
       mandatory: false,
       section: "General",
@@ -62,7 +62,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_SAMPLE_MASS_MG",
+        code: "THERMAL_ANALYSIS.SAMPLE_MASS_MG",
         label: "Sample mass (mg)",
         description: "Initial mass of the material in the crucible.",
         dataType: "REAL",
@@ -74,7 +74,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_CRUCIBLE_MATERIAL",
+        code: "THERMAL_ANALYSIS.CRUCIBLE_MATERIAL",
         label: "Crucible material",
         dataType: "CONTROLLEDVOCABULARY",
         vocabularyTerms: thermalCrucibleTerms,
@@ -86,7 +86,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_ATMOSPHERE",
+        code: "THERMAL_ANALYSIS.ATMOSPHERE",
         label: "Atmosphere",
         description: "Purge gas in the furnace.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -99,7 +99,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_GAS_FLOW_ML_MIN",
+        code: "THERMAL_ANALYSIS.GAS_FLOW_ML_MIN",
         label: "Purge gas flow (mL/min)",
         dataType: "REAL",
       },
@@ -110,7 +110,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_HEATING_RATE_K_MIN",
+        code: "THERMAL_ANALYSIS.HEATING_RATE_K_MIN",
         label: "Heating rate (K/min)",
         description: "Standard heating rate of the main dynamic segment.",
         dataType: "INTEGER",
@@ -124,7 +124,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_START_TEMPERATURE_C",
+        code: "THERMAL_ANALYSIS.START_TEMPERATURE_C",
         label: "Start temperature (°C)",
         dataType: "REAL",
       },
@@ -135,7 +135,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_END_TEMPERATURE_C",
+        code: "THERMAL_ANALYSIS.END_TEMPERATURE_C",
         label: "End temperature (°C)",
         dataType: "REAL",
       },
@@ -146,7 +146,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_TEMPERATURE_PROGRAM",
+        code: "THERMAL_ANALYSIS.TEMPERATURE_PROGRAM",
         label: "Temperature program",
         description:
           "Segments of the furnace program with rate (K/min), target temperature (°C) and hold time (min). The segments run in the listed order. A negative rate cools the furnace, and a rate of zero together with a hold time describes an isothermal step.",
@@ -159,7 +159,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_ONSET_TEMPERATURE_C",
+        code: "THERMAL_ANALYSIS.ONSET_TEMPERATURE_C",
         label: "Onset temperature (°C)",
         description: "Extrapolated onset of the main thermal event.",
         dataType: "REAL",
@@ -171,7 +171,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_ENTHALPY_J_G",
+        code: "THERMAL_ANALYSIS.ENTHALPY_J_G",
         label: "Enthalpy (J/g)",
         description: "Integrated peak area; positive for endothermic events.",
         dataType: "REAL",
@@ -183,7 +183,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_MASS_LOSS_PERCENT",
+        code: "THERMAL_ANALYSIS.MASS_LOSS_PERCENT",
         label: "Mass loss (%)",
         dataType: "REAL",
       },
@@ -194,7 +194,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_BASELINE_CORRECTED",
+        code: "THERMAL_ANALYSIS.BASELINE_CORRECTED",
         label: "Baseline corrected",
         description: "An empty-crucible baseline was subtracted.",
         dataType: "BOOLEAN",
@@ -206,7 +206,7 @@ export const thermalAnalysisType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "TA_EVALUATION",
+        code: "THERMAL_ANALYSIS.EVALUATION",
         label: "Evaluation",
         description: "Formatted interpretation of the curves.",
         dataType: "MULTILINE_VARCHAR",
@@ -220,63 +220,63 @@ export const thermalAnalysisType: MockObjectType = {
   ],
   values: {
     QD_TA_DSC_001: {
-      TA_RUN_TITLE: "DSC of oleate-capped CdSe quantum dots",
-      TA_MEASUREMENT_DATE: "2025-11-04",
-      TA_INSTRUMENT: "20230301090000000-7101",
-      TA_SAMPLE_MASS_MG: "5.24",
-      TA_CRUCIBLE_MATERIAL: "ALUMINIUM",
-      TA_ATMOSPHERE: "N2",
-      TA_GAS_FLOW_ML_MIN: "50.0",
-      TA_HEATING_RATE_K_MIN: "10",
-      TA_START_TEMPERATURE_C: "-80.0",
-      TA_END_TEMPERATURE_C: "300.0",
-      TA_TEMPERATURE_PROGRAM:
+      "THERMAL_ANALYSIS.RUN_TITLE": "DSC of oleate-capped CdSe quantum dots",
+      "THERMAL_ANALYSIS.MEASUREMENT_DATE": "2025-11-04",
+      "THERMAL_ANALYSIS.INSTRUMENT": "20230301090000000-7101",
+      "THERMAL_ANALYSIS.SAMPLE_MASS_MG": "5.24",
+      "THERMAL_ANALYSIS.CRUCIBLE_MATERIAL": "ALUMINIUM",
+      "THERMAL_ANALYSIS.ATMOSPHERE": "N2",
+      "THERMAL_ANALYSIS.GAS_FLOW_ML_MIN": "50.0",
+      "THERMAL_ANALYSIS.HEATING_RATE_K_MIN": "10",
+      "THERMAL_ANALYSIS.START_TEMPERATURE_C": "-80.0",
+      "THERMAL_ANALYSIS.END_TEMPERATURE_C": "300.0",
+      "THERMAL_ANALYSIS.TEMPERATURE_PROGRAM":
         '{"segments":[{"rate":0,"target":-80.0,"hold":5},{"rate":10,"target":300.0,"hold":2},{"rate":-20,"target":25.0,"hold":0}]}',
-      TA_ONSET_TEMPERATURE_C: "8.7",
-      TA_ENTHALPY_J_G: "21.4",
-      TA_MASS_LOSS_PERCENT: "0.4",
-      TA_BASELINE_CORRECTED: "true",
-      TA_EVALUATION:
+      "THERMAL_ANALYSIS.ONSET_TEMPERATURE_C": "8.7",
+      "THERMAL_ANALYSIS.ENTHALPY_J_G": "21.4",
+      "THERMAL_ANALYSIS.MASS_LOSS_PERCENT": "0.4",
+      "THERMAL_ANALYSIS.BASELINE_CORRECTED": "true",
+      "THERMAL_ANALYSIS.EVALUATION":
         "<p>Melting of the <b>oleate ligand shell</b> near 10 °C.</p><ul><li>No glass transition above −80 °C</li><li>Mass loss below 0.5 % after the run</li></ul>",
     },
     QD_TA_TGA_001: {
-      TA_RUN_TITLE: "TGA of ligand decomposition",
-      TA_MEASUREMENT_DATE: "2025-12-02",
-      TA_SAMPLE_MASS_MG: "10.87",
-      TA_CRUCIBLE_MATERIAL: "ALUMINA",
-      TA_ATMOSPHERE: "SYNTHETIC_AIR",
-      TA_HEATING_RATE_K_MIN: "5",
-      TA_START_TEMPERATURE_C: "25.0",
-      TA_END_TEMPERATURE_C: "800.0",
-      TA_MASS_LOSS_PERCENT: "18.6",
-      TA_BASELINE_CORRECTED: "false",
+      "THERMAL_ANALYSIS.RUN_TITLE": "TGA of ligand decomposition",
+      "THERMAL_ANALYSIS.MEASUREMENT_DATE": "2025-12-02",
+      "THERMAL_ANALYSIS.SAMPLE_MASS_MG": "10.87",
+      "THERMAL_ANALYSIS.CRUCIBLE_MATERIAL": "ALUMINA",
+      "THERMAL_ANALYSIS.ATMOSPHERE": "SYNTHETIC_AIR",
+      "THERMAL_ANALYSIS.HEATING_RATE_K_MIN": "5",
+      "THERMAL_ANALYSIS.START_TEMPERATURE_C": "25.0",
+      "THERMAL_ANALYSIS.END_TEMPERATURE_C": "800.0",
+      "THERMAL_ANALYSIS.MASS_LOSS_PERCENT": "18.6",
+      "THERMAL_ANALYSIS.BASELINE_CORRECTED": "false",
     },
     QD_TA_DTA_001: {
-      TA_RUN_TITLE: "DTA screening run",
-      TA_MEASUREMENT_DATE: "2026-01-15",
-      TA_SAMPLE_MASS_MG: "12.0",
-      TA_CRUCIBLE_MATERIAL: "PLATINUM",
-      TA_ATMOSPHERE: "AR",
-      TA_HEATING_RATE_K_MIN: "20",
-      TA_START_TEMPERATURE_C: "25.0",
-      TA_END_TEMPERATURE_C: "1000.0",
-      TA_TEMPERATURE_PROGRAM:
+      "THERMAL_ANALYSIS.RUN_TITLE": "DTA screening run",
+      "THERMAL_ANALYSIS.MEASUREMENT_DATE": "2026-01-15",
+      "THERMAL_ANALYSIS.SAMPLE_MASS_MG": "12.0",
+      "THERMAL_ANALYSIS.CRUCIBLE_MATERIAL": "PLATINUM",
+      "THERMAL_ANALYSIS.ATMOSPHERE": "AR",
+      "THERMAL_ANALYSIS.HEATING_RATE_K_MIN": "20",
+      "THERMAL_ANALYSIS.START_TEMPERATURE_C": "25.0",
+      "THERMAL_ANALYSIS.END_TEMPERATURE_C": "1000.0",
+      "THERMAL_ANALYSIS.TEMPERATURE_PROGRAM":
         '{"segments":[{"rate":20,"target":1000.0,"hold":0}]}',
     },
   },
   invalidValues: {
-    TA_SAMPLE_MASS_MG: "5,24",
-    TA_HEATING_RATE_K_MIN: "10 K/min",
-    TA_ATMOSPHERE: "HELIUM",
-    TA_TEMPERATURE_PROGRAM: '{"segments":[',
-    TA_INSTRUMENT: "the DSC in room 2.14",
+    "THERMAL_ANALYSIS.SAMPLE_MASS_MG": "5,24",
+    "THERMAL_ANALYSIS.HEATING_RATE_K_MIN": "10 K/min",
+    "THERMAL_ANALYSIS.ATMOSPHERE": "HELIUM",
+    "THERMAL_ANALYSIS.TEMPERATURE_PROGRAM": '{"segments":[',
+    "THERMAL_ANALYSIS.INSTRUMENT": "the DSC in room 2.14",
   },
   referenceObjects: [
     {
       permId: "20230301090000000-7101",
       identifier: "/LAB/INSTRUMENTS/DSC_01",
       code: "DSC_01",
-      objectTypeCode: "INSTRUMENT.THERMAL_ANALYZER",
+      objectTypeCode: "THERMAL_ANALYZER",
       name: "Heat-flux DSC",
     },
   ],

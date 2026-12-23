@@ -64,13 +64,13 @@ export const xrdPeakListSchema = [
 ].join("\n");
 
 export const xrayDiffractionType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.XRD",
+  code: "XRD",
   description: "Powder X-ray diffraction measurement with peak evaluation.",
   field: "Crystallography",
   assignments: [
     {
       propertyType: {
-        code: "XRD_RADIATION_SOURCE",
+        code: "XRD.RADIATION_SOURCE",
         label: "Radiation source",
         description: "Anode material or synchrotron beamline.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -83,7 +83,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_WAVELENGTH",
+        code: "XRD.WAVELENGTH",
         label: "Wavelength (Å)",
         description: "Wavelength used for all d-spacing calculations.",
         dataType: "REAL",
@@ -95,7 +95,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_MEASUREMENT_DATE",
+        code: "XRD.MEASUREMENT_DATE",
         label: "Measurement date",
         dataType: "DATE",
       },
@@ -106,7 +106,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_SAMPLE_SPINNING",
+        code: "XRD.SAMPLE_SPINNING",
         label: "Sample spinning",
         description:
           "The holder rotated during the scan to improve particle statistics.",
@@ -119,7 +119,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_TWO_THETA_START",
+        code: "XRD.TWO_THETA_START",
         label: "2θ start (°)",
         description: "First angle of the scan.",
         dataType: "REAL",
@@ -131,7 +131,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_TWO_THETA_END",
+        code: "XRD.TWO_THETA_END",
         label: "2θ end (°)",
         description: "Last angle of the scan.",
         dataType: "REAL",
@@ -143,7 +143,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_TWO_THETA_STEP",
+        code: "XRD.TWO_THETA_STEP",
         label: "2θ step (°)",
         dataType: "REAL",
       },
@@ -154,7 +154,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_COUNTING_TIME",
+        code: "XRD.COUNTING_TIME",
         label: "Counting time per step (s)",
         description: "Integration time at each angle.",
         dataType: "REAL",
@@ -166,7 +166,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_CRYSTAL_SYSTEM",
+        code: "XRD.CRYSTAL_SYSTEM",
         label: "Crystal system",
         description: "One of the seven crystal systems.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -179,7 +179,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_LATTICE_A",
+        code: "XRD.LATTICE_A",
         label: "Lattice constant a (Å)",
         description: "Length of the unit cell edge a.",
         dataType: "REAL",
@@ -191,7 +191,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_LATTICE_B",
+        code: "XRD.LATTICE_B",
         label: "Lattice constant b (Å)",
         dataType: "REAL",
       },
@@ -202,7 +202,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_LATTICE_C",
+        code: "XRD.LATTICE_C",
         label: "Lattice constant c (Å)",
         dataType: "REAL",
       },
@@ -213,7 +213,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_MAIN_REFLECTION_HKL",
+        code: "XRD.MAIN_REFLECTION_HKL",
         label: "Miller indices (hkl) of the main reflection",
         description: "Indices h, k and l of the strongest reflection.",
         dataType: "ARRAY_INTEGER",
@@ -225,7 +225,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_PEAK_LIST",
+        code: "XRD.PEAK_LIST",
         label: "Peak list",
         description:
           "Fitted reflections with position, relative intensity and indices.",
@@ -239,7 +239,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_CRYSTALLITE_SIZE",
+        code: "XRD.CRYSTALLITE_SIZE",
         label: "Crystallite size (nm)",
         description:
           "Estimated with the Scherrer equation from the width of the main reflection. The shape factor is 0.9 and instrumental broadening is subtracted first. Microstrain also broadens peaks and is not separated here, so compare the value with the particle size from TEM.",
@@ -253,7 +253,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_KA2_STRIPPED",
+        code: "XRD.KA2_STRIPPED",
         label: "Kα2 contribution removed",
         dataType: "BOOLEAN",
       },
@@ -264,7 +264,7 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "XRD_REFINEMENT_NOTES",
+        code: "XRD.REFINEMENT_NOTES",
         label: "Refinement notes",
         dataType: "MULTILINE_VARCHAR",
       },
@@ -276,32 +276,32 @@ export const xrayDiffractionType: MockObjectType = {
   ],
   values: {
     QD_MO_XRD_001: {
-      XRD_RADIATION_SOURCE: "CU_KA",
-      XRD_WAVELENGTH: "1.5406",
-      XRD_MEASUREMENT_DATE: "2025-12-11",
-      XRD_SAMPLE_SPINNING: "true",
-      XRD_TWO_THETA_START: "10.0",
-      XRD_TWO_THETA_END: "80.0",
-      XRD_TWO_THETA_STEP: "0.02",
-      XRD_COUNTING_TIME: "2.0",
-      XRD_CRYSTAL_SYSTEM: "CUBIC",
-      XRD_LATTICE_A: "6.077",
-      XRD_LATTICE_B: "6.077",
-      XRD_LATTICE_C: "6.077",
-      XRD_MAIN_REFLECTION_HKL: [1, 1, 1],
-      XRD_PEAK_LIST:
+      "XRD.RADIATION_SOURCE": "CU_KA",
+      "XRD.WAVELENGTH": "1.5406",
+      "XRD.MEASUREMENT_DATE": "2025-12-11",
+      "XRD.SAMPLE_SPINNING": "true",
+      "XRD.TWO_THETA_START": "10.0",
+      "XRD.TWO_THETA_END": "80.0",
+      "XRD.TWO_THETA_STEP": "0.02",
+      "XRD.COUNTING_TIME": "2.0",
+      "XRD.CRYSTAL_SYSTEM": "CUBIC",
+      "XRD.LATTICE_A": "6.077",
+      "XRD.LATTICE_B": "6.077",
+      "XRD.LATTICE_C": "6.077",
+      "XRD.MAIN_REFLECTION_HKL": [1, 1, 1],
+      "XRD.PEAK_LIST":
         '<peakList>\n  <peak twoTheta="25.36" intensity="100" hkl="111"/>\n  <peak twoTheta="42.02" intensity="62" hkl="220"/>\n  <peak twoTheta="49.72" intensity="35" hkl="311"/>\n</peakList>',
-      XRD_CRYSTALLITE_SIZE: "4.1",
-      XRD_KA2_STRIPPED: "false",
-      XRD_REFINEMENT_NOTES:
+      "XRD.CRYSTALLITE_SIZE": "4.1",
+      "XRD.KA2_STRIPPED": "false",
+      "XRD.REFINEMENT_NOTES":
         "Zinc blende CdSe, space group F-43m.\nBroad reflections as expected for nanocrystals.",
     },
   },
   invalidValues: {
-    XRD_WAVELENGTH: "1,5406",
-    XRD_RADIATION_SOURCE: "AG_KA",
-    XRD_MEASUREMENT_DATE: "11.12.2025",
-    XRD_MAIN_REFLECTION_HKL: "(111)",
-    XRD_PEAK_LIST: '<peakList><peak twoTheta="25.36"></peakList>',
+    "XRD.WAVELENGTH": "1,5406",
+    "XRD.RADIATION_SOURCE": "AG_KA",
+    "XRD.MEASUREMENT_DATE": "11.12.2025",
+    "XRD.MAIN_REFLECTION_HKL": "(111)",
+    "XRD.PEAK_LIST": '<peakList><peak twoTheta="25.36"></peakList>',
   },
 };

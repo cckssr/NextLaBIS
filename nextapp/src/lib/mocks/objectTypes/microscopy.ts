@@ -106,13 +106,13 @@ export const microscopyModeTerms: VocabularyTerm[] = [
 ];
 
 export const microscopyType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.MICROSCOPY",
+  code: "MICROSCOPY",
   description: "Imaging session on an electron or scanning probe microscope.",
   field: "Electron and scanning probe microscopy",
   assignments: [
     {
       propertyType: {
-        code: "MIC_MODE",
+        code: "MICROSCOPY.MODE",
         label: "Imaging mode",
         description: "Contrast mechanism or detector of the main image series.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -125,7 +125,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_ACQUIRED_AT",
+        code: "MICROSCOPY.ACQUIRED_AT",
         label: "Acquired at",
         dataType: "TIMESTAMP",
       },
@@ -136,7 +136,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_PIXEL_SIZE",
+        code: "MICROSCOPY.PIXEL_SIZE",
         label: "Pixel size (nm)",
         description: "Edge length of one image pixel on the specimen.",
         dataType: "REAL",
@@ -148,7 +148,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_IMAGE_COUNT",
+        code: "MICROSCOPY.IMAGE_COUNT",
         label: "Number of images",
         dataType: "INTEGER",
       },
@@ -159,7 +159,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC.OPERATOR",
+        code: "MICROSCOPY.OPERATOR",
         label: "Operator",
         description: "Person who operated the microscope.",
         dataType: "VARCHAR",
@@ -171,7 +171,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_ACCELERATION_VOLTAGE",
+        code: "MICROSCOPY.ACCELERATION_VOLTAGE",
         label: "Acceleration voltage (kV)",
         description: "High tension of the electron gun.",
         dataType: "REAL",
@@ -183,7 +183,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_MAGNIFICATION",
+        code: "MICROSCOPY.MAGNIFICATION",
         label: "Magnification (×)",
         description: "Nominal magnification of the highest-resolution image.",
         dataType: "INTEGER",
@@ -195,7 +195,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_WORKING_DISTANCE",
+        code: "MICROSCOPY.WORKING_DISTANCE",
         label: "Working distance (mm)",
         description: "Distance between pole piece and specimen surface.",
         dataType: "REAL",
@@ -207,7 +207,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_ALIGNED",
+        code: "MICROSCOPY.ALIGNED",
         label: "Column aligned",
         description:
           "Astigmatism and beam tilt were corrected before acquisition.",
@@ -220,7 +220,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_SCAN_RATE",
+        code: "MICROSCOPY.SCAN_RATE",
         label: "Scan rate (Hz)",
         description: "Scan lines per second.",
         dataType: "REAL",
@@ -232,7 +232,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_SPRING_CONSTANT",
+        code: "MICROSCOPY.SPRING_CONSTANT",
         label: "Cantilever spring constant (N/m)",
         description: "Calibrated by the thermal noise method.",
         dataType: "REAL",
@@ -244,7 +244,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_ROUGHNESS_RMS",
+        code: "MICROSCOPY.ROUGHNESS_RMS",
         label: "RMS roughness (nm)",
         dataType: "REAL",
       },
@@ -255,7 +255,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_KEYWORDS",
+        code: "MICROSCOPY.KEYWORDS",
         label: "Keywords",
         description: "Free tags for searching.",
         dataType: "VARCHAR",
@@ -268,7 +268,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_IMAGE_SERVER",
+        code: "MICROSCOPY.IMAGE_SERVER",
         label: "Image folder on instrument PC",
         description:
           "Web view of the run on the instrument computer; reachable inside the lab network only.",
@@ -281,7 +281,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_INSTRUMENT_METADATA",
+        code: "MICROSCOPY.INSTRUMENT_METADATA",
         label: "Instrument metadata",
         description:
           "Metadata block written by the acquisition software, shown as source.",
@@ -295,7 +295,7 @@ export const microscopyType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MIC_OBSERVATIONS",
+        code: "MICROSCOPY.OBSERVATIONS",
         label: "Observations",
         description:
           "Qualitative description of what the images show. Record particle shape and aggregation, visible lattice fringes and defects, and any beam damage or tip artefacts. Say which images support each statement, so that others can check it against the raw data.",
@@ -309,57 +309,57 @@ export const microscopyType: MockObjectType = {
   ],
   values: {
     QD_MO_TEM_001: {
-      MIC_MODE: "HRTEM",
-      MIC_ACQUIRED_AT: "2025-10-14 08:40:00 +0000",
-      MIC_PIXEL_SIZE: "0.012",
-      MIC_IMAGE_COUNT: "48",
-      "MIC.OPERATOR": "Dr. Smith",
-      MIC_ACCELERATION_VOLTAGE: "200.0",
-      MIC_MAGNIFICATION: "1200000",
-      MIC_WORKING_DISTANCE: "2.0",
-      MIC_ALIGNED: "true",
-      MIC_SCAN_RATE: "1.0",
-      MIC_SPRING_CONSTANT: "42.0",
-      MIC_ROUGHNESS_RMS: "0.82",
-      MIC_KEYWORDS: [
+      "MICROSCOPY.MODE": "HRTEM",
+      "MICROSCOPY.ACQUIRED_AT": "2025-10-14 08:40:00 +0000",
+      "MICROSCOPY.PIXEL_SIZE": "0.012",
+      "MICROSCOPY.IMAGE_COUNT": "48",
+      "MICROSCOPY.OPERATOR": "Dr. Smith",
+      "MICROSCOPY.ACCELERATION_VOLTAGE": "200.0",
+      "MICROSCOPY.MAGNIFICATION": "1200000",
+      "MICROSCOPY.WORKING_DISTANCE": "2.0",
+      "MICROSCOPY.ALIGNED": "true",
+      "MICROSCOPY.SCAN_RATE": "1.0",
+      "MICROSCOPY.SPRING_CONSTANT": "42.0",
+      "MICROSCOPY.ROUGHNESS_RMS": "0.82",
+      "MICROSCOPY.KEYWORDS": [
         "quantum dots",
         "lattice fringes",
         "CdSe/ZnS",
         "size distribution",
       ],
-      MIC_IMAGE_SERVER: "http://192.168.10.21:8080/images/run_0042",
-      MIC_INSTRUMENT_METADATA:
+      "MICROSCOPY.IMAGE_SERVER": "http://192.168.10.21:8080/images/run_0042",
+      "MICROSCOPY.INSTRUMENT_METADATA":
         '<?xml version="1.0" encoding="UTF-8"?>\n<acquisition>\n  <highTension unit="kV">200</highTension>\n  <camera binning="1" exposureMs="500"/>\n</acquisition>',
-      MIC_OBSERVATIONS:
+      "MICROSCOPY.OBSERVATIONS":
         "Nearly spherical particles, mean diameter 4.2 nm.\nLattice fringes of the (111) planes visible (images 12-19).\nAFM on the same substrate shows a sub-monolayer.",
     },
     QD_MO_SEM_001: {
-      MIC_MODE: "SEM_INLENS",
-      MIC_ACQUIRED_AT: "2025-11-25 14:10:00 +0000",
-      MIC_PIXEL_SIZE: "0.74",
-      MIC_IMAGE_COUNT: "16",
-      MIC_ACCELERATION_VOLTAGE: "5.0",
-      MIC_MAGNIFICATION: "150000",
-      MIC_WORKING_DISTANCE: "4.1",
-      MIC_ALIGNED: "false",
-      MIC_KEYWORDS: ["aggregation"],
+      "MICROSCOPY.MODE": "SEM_INLENS",
+      "MICROSCOPY.ACQUIRED_AT": "2025-11-25 14:10:00 +0000",
+      "MICROSCOPY.PIXEL_SIZE": "0.74",
+      "MICROSCOPY.IMAGE_COUNT": "16",
+      "MICROSCOPY.ACCELERATION_VOLTAGE": "5.0",
+      "MICROSCOPY.MAGNIFICATION": "150000",
+      "MICROSCOPY.WORKING_DISTANCE": "4.1",
+      "MICROSCOPY.ALIGNED": "false",
+      "MICROSCOPY.KEYWORDS": ["aggregation"],
     },
     QD_MO_AFM_001: {
-      MIC_MODE: "AFM_TAPPING",
-      MIC_ACQUIRED_AT: "2026-01-16 10:25:00 +0000",
-      MIC_PIXEL_SIZE: "19.53",
-      MIC_IMAGE_COUNT: "6",
-      MIC_SCAN_RATE: "0.8",
-      MIC_SPRING_CONSTANT: "40.0",
-      MIC_ROUGHNESS_RMS: "1.35",
-      MIC_KEYWORDS: ["height map", "10 µm × 10 µm"],
+      "MICROSCOPY.MODE": "AFM_TAPPING",
+      "MICROSCOPY.ACQUIRED_AT": "2026-01-16 10:25:00 +0000",
+      "MICROSCOPY.PIXEL_SIZE": "19.53",
+      "MICROSCOPY.IMAGE_COUNT": "6",
+      "MICROSCOPY.SCAN_RATE": "0.8",
+      "MICROSCOPY.SPRING_CONSTANT": "40.0",
+      "MICROSCOPY.ROUGHNESS_RMS": "1.35",
+      "MICROSCOPY.KEYWORDS": ["height map", "10 µm × 10 µm"],
     },
   },
   invalidValues: {
-    MIC_MAGNIFICATION: "1.2M",
-    MIC_ACCELERATION_VOLTAGE: "200 kV",
-    MIC_MODE: "STM",
-    MIC_IMAGE_SERVER: "on the instrument PC, folder run_0042",
-    MIC_INSTRUMENT_METADATA: "<acquisition><camera></acquisition>",
+    "MICROSCOPY.MAGNIFICATION": "1.2M",
+    "MICROSCOPY.ACCELERATION_VOLTAGE": "200 kV",
+    "MICROSCOPY.MODE": "STM",
+    "MICROSCOPY.IMAGE_SERVER": "on the instrument PC, folder run_0042",
+    "MICROSCOPY.INSTRUMENT_METADATA": "<acquisition><camera></acquisition>",
   },
 };

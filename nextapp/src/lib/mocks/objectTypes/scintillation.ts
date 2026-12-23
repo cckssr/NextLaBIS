@@ -40,7 +40,7 @@ export const photodetectorTerms: VocabularyTerm[] = [
 ];
 
 export const scintillationType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.SCINTILLATION",
+  code: "SCINTILLATION",
   description: "Scintillation performance of one nanocrystal film.",
   field: "Radiation and particle detection",
   assignments: [
@@ -53,7 +53,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_BARCODE",
+        code: "SCINTILLATION.BARCODE",
         label: "Barcode",
         description: "Label on the film holder.",
         dataType: "VARCHAR",
@@ -66,7 +66,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_FILM_THICKNESS_UM",
+        code: "SCINTILLATION.FILM_THICKNESS_UM",
         label: "Film thickness (µm)",
         dataType: "REAL",
       },
@@ -77,7 +77,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_ENCAPSULATED",
+        code: "SCINTILLATION.ENCAPSULATED",
         label: "Encapsulated",
         description: "The film is sealed against moisture.",
         dataType: "BOOLEAN",
@@ -89,7 +89,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_RADIATION_SOURCE",
+        code: "SCINTILLATION.RADIATION_SOURCE",
         label: "Radiation source",
         dataType: "CONTROLLEDVOCABULARY",
         vocabularyTerms: radiationSourceTerms,
@@ -101,7 +101,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_DOSE_RATE_UGY_S",
+        code: "SCINTILLATION.DOSE_RATE_UGY_S",
         label: "Dose rate (µGy/s)",
         description: "Air kerma rate at the film position.",
         dataType: "REAL",
@@ -113,7 +113,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_DETECTOR",
+        code: "SCINTILLATION.DETECTOR",
         label: "Photodetector",
         dataType: "CONTROLLEDVOCABULARY",
         vocabularyTerms: photodetectorTerms,
@@ -125,7 +125,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_LIGHT_YIELD",
+        code: "SCINTILLATION.LIGHT_YIELD",
         label: "Light yield (photons/MeV)",
         description:
           "Number of scintillation photons per MeV of deposited energy. It is determined relative to a reference crystal measured in the same geometry and corrected for the spectral response of the photodetector. Thin films do not stop high-energy γ radiation completely, so the deposited energy has to be simulated. Expect an uncertainty of about 15 %.",
@@ -138,7 +138,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_DECAY_TIME_NS",
+        code: "SCINTILLATION.DECAY_TIME_NS",
         label: "Decay time (ns)",
         description: "Effective (intensity-averaged) decay time.",
         dataType: "REAL",
@@ -150,7 +150,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_RISE_TIME_PS",
+        code: "SCINTILLATION.RISE_TIME_PS",
         label: "Rise time (ps)",
         dataType: "REAL",
       },
@@ -161,7 +161,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_ENERGY_RESOLUTION",
+        code: "SCINTILLATION.ENERGY_RESOLUTION",
         label: "Energy resolution at 662 keV (%)",
         description: "FWHM of the photopeak divided by its position.",
         dataType: "REAL",
@@ -173,7 +173,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_EMISSION_MAXIMUM",
+        code: "SCINTILLATION.EMISSION_MAXIMUM",
         label: "Emission maximum",
         description: "Wavelength of the radioluminescence maximum in nm.",
         dataType: "REAL",
@@ -185,7 +185,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_MEASURED_AT",
+        code: "SCINTILLATION.MEASURED_AT",
         label: "Measured at",
         description: "Start of the acquisition.",
         dataType: "TIMESTAMP",
@@ -197,7 +197,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_IRRADIATION_STARTS",
+        code: "SCINTILLATION.IRRADIATION_STARTS",
         label: "Irradiation start times",
         dataType: "ARRAY_TIMESTAMP",
       },
@@ -208,7 +208,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_OPERATORS",
+        code: "SCINTILLATION.OPERATORS",
         label: "Operators",
         description: "Everyone present during the irradiation.",
         dataType: "ARRAY_STRING",
@@ -220,7 +220,7 @@ export const scintillationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "SCINT_PROTOCOL_URL",
+        code: "SCINTILLATION.PROTOCOL_URL",
         label: "Measurement protocol",
         dataType: "HYPERLINK",
       },
@@ -233,44 +233,45 @@ export const scintillationType: MockObjectType = {
   values: {
     QD_PL_SCINT_001: {
       NAME: "CsPbBr₃ NC film, 150 µm",
-      SCINT_BARCODE: "SC-2026-000147",
-      SCINT_FILM_THICKNESS_UM: "150.0",
-      SCINT_ENCAPSULATED: "true",
-      SCINT_RADIATION_SOURCE: "CS137",
-      SCINT_DOSE_RATE_UGY_S: "0.012",
-      SCINT_DETECTOR: "PMT_SUPER_BIALKALI",
-      SCINT_LIGHT_YIELD: "21000.0",
-      SCINT_DECAY_TIME_NS: "8.4",
-      SCINT_RISE_TIME_PS: "160.0",
-      SCINT_ENERGY_RESOLUTION: "18.5",
-      SCINT_EMISSION_MAXIMUM: "524.0",
-      SCINT_MEASURED_AT: "2026-02-04 08:30:00 +0000",
-      SCINT_IRRADIATION_STARTS: [
+      "SCINTILLATION.BARCODE": "SC-2026-000147",
+      "SCINTILLATION.FILM_THICKNESS_UM": "150.0",
+      "SCINTILLATION.ENCAPSULATED": "true",
+      "SCINTILLATION.RADIATION_SOURCE": "CS137",
+      "SCINTILLATION.DOSE_RATE_UGY_S": "0.012",
+      "SCINTILLATION.DETECTOR": "PMT_SUPER_BIALKALI",
+      "SCINTILLATION.LIGHT_YIELD": "21000.0",
+      "SCINTILLATION.DECAY_TIME_NS": "8.4",
+      "SCINTILLATION.RISE_TIME_PS": "160.0",
+      "SCINTILLATION.ENERGY_RESOLUTION": "18.5",
+      "SCINTILLATION.EMISSION_MAXIMUM": "524.0",
+      "SCINTILLATION.MEASURED_AT": "2026-02-04 08:30:00 +0000",
+      "SCINTILLATION.IRRADIATION_STARTS": [
         "2026-02-04 08:30:00 +0000",
         "2026-02-04 10:00:00 +0000",
         "2026-02-04 13:45:00 +0000",
       ],
-      SCINT_OPERATORS: ["Dr. Wilson", "Prof. Davis"],
-      SCINT_PROTOCOL_URL: "https://example.org/protocols/scintillation-v3",
+      "SCINTILLATION.OPERATORS": ["Dr. Wilson", "Prof. Davis"],
+      "SCINTILLATION.PROTOCOL_URL":
+        "https://example.org/protocols/scintillation-v3",
     },
     QD_PL_SCINT_002: {
       NAME: "CsPbBr₃ NC film without encapsulation",
-      SCINT_FILM_THICKNESS_UM: "85.0",
-      SCINT_ENCAPSULATED: "false",
-      SCINT_RADIATION_SOURCE: "XRAY_50KV",
-      SCINT_DOSE_RATE_UGY_S: "2.5",
-      SCINT_DETECTOR: "SIPM",
-      SCINT_DECAY_TIME_NS: "12.1",
-      SCINT_MEASURED_AT: "2026-02-19 14:05:00 +0000",
-      SCINT_OPERATORS: ["Dr. Wilson"],
+      "SCINTILLATION.FILM_THICKNESS_UM": "85.0",
+      "SCINTILLATION.ENCAPSULATED": "false",
+      "SCINTILLATION.RADIATION_SOURCE": "XRAY_50KV",
+      "SCINTILLATION.DOSE_RATE_UGY_S": "2.5",
+      "SCINTILLATION.DETECTOR": "SIPM",
+      "SCINTILLATION.DECAY_TIME_NS": "12.1",
+      "SCINTILLATION.MEASURED_AT": "2026-02-19 14:05:00 +0000",
+      "SCINTILLATION.OPERATORS": ["Dr. Wilson"],
     },
   },
   invalidValues: {
-    SCINT_LIGHT_YIELD: "21,000",
-    SCINT_DECAY_TIME_NS: "8.4 ns",
-    SCINT_RADIATION_SOURCE: "NA22",
-    SCINT_PROTOCOL_URL: "see lab notebook",
-    SCINT_MEASURED_AT: "yesterday afternoon",
+    "SCINTILLATION.LIGHT_YIELD": "21,000",
+    "SCINTILLATION.DECAY_TIME_NS": "8.4 ns",
+    "SCINTILLATION.RADIATION_SOURCE": "NA22",
+    "SCINTILLATION.PROTOCOL_URL": "see lab notebook",
+    "SCINTILLATION.MEASURED_AT": "yesterday afternoon",
   },
   objects: (
     [
@@ -299,7 +300,7 @@ export const scintillationType: MockObjectType = {
       modificationDate: new Date(date),
       projectIdentifier: "QD_CHAR_2024",
       collectionIdentifier: "QD_PHOTOLUMINESCENCE",
-      objectType: "EXPERIMENTAL_STEP.SCINTILLATION",
+      objectType: "SCINTILLATION",
       tags: ["scintillator", "CsPbBr3"],
       frozenForDatasets: false,
       frozenForParents: false,

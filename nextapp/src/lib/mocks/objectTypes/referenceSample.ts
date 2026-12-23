@@ -36,7 +36,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_SUPPLIER",
+        code: "REFERENCE_SAMPLE.SUPPLIER",
         label: "Supplier",
         dataType: "CONTROLLEDVOCABULARY",
         vocabularyTerms: referenceSupplierTerms,
@@ -48,7 +48,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_LOT_NUMBER",
+        code: "REFERENCE_SAMPLE.LOT_NUMBER",
         label: "Lot number",
         description: "Lot number printed on the container.",
         dataType: "VARCHAR",
@@ -61,7 +61,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_CERTIFIED",
+        code: "REFERENCE_SAMPLE.CERTIFIED",
         label: "Certified reference material",
         description: "A certificate of analysis states the property values.",
         dataType: "BOOLEAN",
@@ -73,7 +73,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_CAS_NUMBER",
+        code: "REFERENCE_SAMPLE.CAS_NUMBER",
         label: "CAS number",
         description: "Chemical Abstracts Service registry number.",
         dataType: "VARCHAR",
@@ -87,7 +87,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_CONCENTRATION_MG_ML",
+        code: "REFERENCE_SAMPLE.CONCENTRATION_MG_ML",
         label: "Concentration (mg/mL)",
         dataType: "REAL",
       },
@@ -98,7 +98,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_HAZARDOUS",
+        code: "REFERENCE_SAMPLE.HAZARDOUS",
         label: "Hazardous",
         description: "Classified as a hazardous substance.",
         dataType: "BOOLEAN",
@@ -110,7 +110,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_SAFETY_DATA_SHEET",
+        code: "REFERENCE_SAMPLE.SAFETY_DATA_SHEET",
         label: "Safety data sheet",
         dataType: "HYPERLINK",
       },
@@ -121,7 +121,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_EXPIRES",
+        code: "REFERENCE_SAMPLE.EXPIRES",
         label: "Expires",
         description:
           "After this time the material must no longer be used as a reference. An expired material may still serve for qualitative tests if it is labelled accordingly. Opening the container can shorten the shelf life, in which case the earlier date applies.",
@@ -134,7 +134,7 @@ export const referenceSampleType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "REF_STORAGE_INSTRUCTIONS",
+        code: "REFERENCE_SAMPLE.STORAGE_INSTRUCTIONS",
         label: "Storage instructions",
         dataType: "MULTILINE_VARCHAR",
       },
@@ -172,15 +172,16 @@ export const referenceSampleType: MockObjectType = {
   values: {
     QD_REF_CdSe: {
       NAME: "CdSe quantum dot reference",
-      REF_SUPPLIER: "SIGMA_ALDRICH",
-      REF_LOT_NUMBER: "LOT-X-48213",
-      REF_CERTIFIED: "true",
-      REF_CAS_NUMBER: "1306-24-7",
-      REF_CONCENTRATION_MG_ML: "5.0",
-      REF_HAZARDOUS: "true",
-      REF_SAFETY_DATA_SHEET: "https://example.com/sds/cdse-toluene.pdf",
-      REF_EXPIRES: "2027-05-31 00:00:00 +0000",
-      REF_STORAGE_INSTRUCTIONS:
+      "REFERENCE_SAMPLE.SUPPLIER": "SIGMA_ALDRICH",
+      "REFERENCE_SAMPLE.LOT_NUMBER": "LOT-X-48213",
+      "REFERENCE_SAMPLE.CERTIFIED": "true",
+      "REFERENCE_SAMPLE.CAS_NUMBER": "1306-24-7",
+      "REFERENCE_SAMPLE.CONCENTRATION_MG_ML": "5.0",
+      "REFERENCE_SAMPLE.HAZARDOUS": "true",
+      "REFERENCE_SAMPLE.SAFETY_DATA_SHEET":
+        "https://example.com/sds/cdse-toluene.pdf",
+      "REFERENCE_SAMPLE.EXPIRES": "2027-05-31 00:00:00 +0000",
+      "REFERENCE_SAMPLE.STORAGE_INSTRUCTIONS":
         "Store at 4 °C in the dark.\nKeep under argon.\nDo not freeze.",
       XMLCOMMENTS:
         '<root><commentEntry date="1764579600000" user="david.brown">Aliquot taken for the absorption calibration.</commentEntry></root>',
@@ -188,19 +189,19 @@ export const referenceSampleType: MockObjectType = {
     },
     QD_REF_Blank: {
       NAME: "Toluene blank",
-      REF_SUPPLIER: "CARL_ROTH",
-      REF_LOT_NUMBER: "LOT-T-90177",
-      REF_CERTIFIED: "false",
-      REF_CAS_NUMBER: "108-88-3",
-      REF_HAZARDOUS: "true",
-      REF_EXPIRES: "2025-11-30 00:00:00 +0000",
+      "REFERENCE_SAMPLE.SUPPLIER": "CARL_ROTH",
+      "REFERENCE_SAMPLE.LOT_NUMBER": "LOT-T-90177",
+      "REFERENCE_SAMPLE.CERTIFIED": "false",
+      "REFERENCE_SAMPLE.CAS_NUMBER": "108-88-3",
+      "REFERENCE_SAMPLE.HAZARDOUS": "true",
+      "REFERENCE_SAMPLE.EXPIRES": "2025-11-30 00:00:00 +0000",
     },
   },
   invalidValues: {
-    REF_CONCENTRATION_MG_ML: "5,0",
-    REF_SUPPLIER: "ACME",
-    REF_SAFETY_DATA_SHEET: "in the blue folder",
-    REF_EXPIRES: "end of May",
+    "REFERENCE_SAMPLE.CONCENTRATION_MG_ML": "5,0",
+    "REFERENCE_SAMPLE.SUPPLIER": "ACME",
+    "REFERENCE_SAMPLE.SAFETY_DATA_SHEET": "in the blue folder",
+    "REFERENCE_SAMPLE.EXPIRES": "end of May",
     XMLCOMMENTS: "<root><commentEntry>",
   },
 };

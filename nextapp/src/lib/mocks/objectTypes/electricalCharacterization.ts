@@ -23,26 +23,26 @@ export const sourceMeasureUnitObjects: ObjectReferenceOption[] = [
     permId: "20250911083000101-9101",
     identifier: "/LAB/EQUIPMENT/SMU_01",
     code: "SMU_01",
-    objectTypeCode: "INSTRUMENT.SOURCE_MEASURE_UNIT",
+    objectTypeCode: "SOURCE_MEASURE_UNIT",
     name: "Dual-channel source measure unit, probe station",
   },
   {
     permId: "20251106141500102-9102",
     identifier: "/LAB/EQUIPMENT/SMU_02",
     code: "SMU_02",
-    objectTypeCode: "INSTRUMENT.SOURCE_MEASURE_UNIT",
+    objectTypeCode: "SOURCE_MEASURE_UNIT",
     name: "Low-noise source measure unit",
   },
 ];
 
 export const electricalCharacterizationType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.ELECTRICAL_CHARACTERIZATION",
+  code: "ELECTRICAL_CHARACTERIZATION",
   description: "Electrical measurement of one device on a probe station.",
   field: "Solid-state physics / electronics",
   assignments: [
     {
       propertyType: {
-        code: "EC_MEASUREMENT_TYPE",
+        code: "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE",
         label: "Measurement type",
         dataType: "CONTROLLEDVOCABULARY",
         vocabularyTerms: electricalMeasurementTerms,
@@ -54,7 +54,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_START_TIME",
+        code: "ELECTRICAL_CHARACTERIZATION.START_TIME",
         label: "Start of measurement",
         description: "Time the first sweep started (UTC).",
         dataType: "TIMESTAMP",
@@ -66,7 +66,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_ILLUMINATED",
+        code: "ELECTRICAL_CHARACTERIZATION.ILLUMINATED",
         label: "Illuminated",
         description:
           "The device was measured under illumination instead of in the dark.",
@@ -79,7 +79,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_TEMPERATURE",
+        code: "ELECTRICAL_CHARACTERIZATION.TEMPERATURE",
         label: "Temperature (K)",
         description: "Stage temperature of the probe station.",
         dataType: "REAL",
@@ -91,7 +91,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_DEVICE_ID",
+        code: "ELECTRICAL_CHARACTERIZATION.DEVICE_ID",
         label: "Device ID",
         description: "Position of the device on the chip, e.g. C3-D07.",
         dataType: "VARCHAR",
@@ -103,7 +103,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_CHANNEL_LENGTH",
+        code: "ELECTRICAL_CHARACTERIZATION.CHANNEL_LENGTH",
         label: "Channel length (µm)",
         description: "Distance between source and drain electrodes.",
         dataType: "REAL",
@@ -115,7 +115,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_CHANNEL_WIDTH",
+        code: "ELECTRICAL_CHARACTERIZATION.CHANNEL_WIDTH",
         label: "Channel width (µm)",
         dataType: "REAL",
       },
@@ -126,7 +126,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_OXIDE_CAPACITANCE",
+        code: "ELECTRICAL_CHARACTERIZATION.OXIDE_CAPACITANCE",
         label: "Gate oxide capacitance (F/cm²)",
         description: "Areal capacitance of the gate dielectric.",
         dataType: "REAL",
@@ -138,11 +138,11 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_SMU",
+        code: "ELECTRICAL_CHARACTERIZATION.SMU",
         label: "Source measure unit",
         description: "Instrument that sourced and measured the signals.",
         dataType: "OBJECT",
-        objectTypeCode: "INSTRUMENT.SOURCE_MEASURE_UNIT",
+        objectTypeCode: "SOURCE_MEASURE_UNIT",
       },
       mandatory: true,
       section: "Sweep and instrument",
@@ -151,7 +151,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_GATE_VOLTAGE",
+        code: "ELECTRICAL_CHARACTERIZATION.GATE_VOLTAGE",
         label: "Gate voltage (V)",
         description:
           "Largest gate bias of the run; the server accepts -100 V to 100 V.",
@@ -166,7 +166,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_SWEEP_POINTS",
+        code: "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS",
         label: "Voltage sweep points (V)",
         description:
           "Set points of the voltage sweep in the order they were applied.",
@@ -179,7 +179,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_COMPLIANCE_CURRENT",
+        code: "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_CURRENT",
         label: "Compliance current (A)",
         description: "Current limit of the source that protects the device.",
         dataType: "REAL",
@@ -191,7 +191,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_SMU_SETTINGS",
+        code: "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS",
         label: "Instrument settings",
         description: "SMU channel configuration as sent to the instrument.",
         dataType: "JSON",
@@ -203,7 +203,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_MOBILITY",
+        code: "ELECTRICAL_CHARACTERIZATION.MOBILITY",
         label: "Field-effect mobility (cm²/(V·s))",
         description:
           "Computed from the slope of the linear region of the transfer curve. The server script uses the channel length, the channel width, the drain voltage and the gate oxide capacitance. Contact resistance is not corrected, so the value is a lower bound for short channels.",
@@ -220,7 +220,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_ON_OFF_RATIO",
+        code: "ELECTRICAL_CHARACTERIZATION.ON_OFF_RATIO",
         label: "On/off ratio",
         description: "Ratio of the maximum to the minimum drain current.",
         dataType: "REAL",
@@ -232,7 +232,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_NOISE_DENSITY",
+        code: "ELECTRICAL_CHARACTERIZATION.NOISE_DENSITY",
         label: "Noise spectral density at 1 Hz (V²/Hz)",
         description: "Voltage noise power density referred to the input.",
         dataType: "REAL",
@@ -244,7 +244,7 @@ export const electricalCharacterizationType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "EC_REMARKS",
+        code: "ELECTRICAL_CHARACTERIZATION.REMARKS",
         label: "Remarks",
         dataType: "MULTILINE_VARCHAR",
       },
@@ -256,64 +256,67 @@ export const electricalCharacterizationType: MockObjectType = {
   ],
   values: {
     QD_EC_IVD_001: {
-      EC_MEASUREMENT_TYPE: "IV",
-      EC_START_TIME: "2025-11-12 09:30:00 +0000",
-      EC_ILLUMINATED: "true",
-      EC_TEMPERATURE: "300.0",
-      EC_DEVICE_ID: "A1-D02",
-      EC_SMU: "20250911083000101-9101",
-      EC_SWEEP_POINTS: [-2.0, -1.0, 0.0, 1.0, 2.0],
-      EC_COMPLIANCE_CURRENT: "1.0E-9",
-      EC_SMU_SETTINGS:
+      "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "IV",
+      "ELECTRICAL_CHARACTERIZATION.START_TIME": "2025-11-12 09:30:00 +0000",
+      "ELECTRICAL_CHARACTERIZATION.ILLUMINATED": "true",
+      "ELECTRICAL_CHARACTERIZATION.TEMPERATURE": "300.0",
+      "ELECTRICAL_CHARACTERIZATION.DEVICE_ID": "A1-D02",
+      "ELECTRICAL_CHARACTERIZATION.SMU": "20250911083000101-9101",
+      "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS": [-2.0, -1.0, 0.0, 1.0, 2.0],
+      "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_CURRENT": "1.0E-9",
+      "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS":
         '{"channels":[{"id":"SMU1","mode":"voltage","nplc":10}]}',
     },
     QD_EC_TRANSISTOR_001: {
-      EC_MEASUREMENT_TYPE: "FET_TRANSFER",
-      EC_START_TIME: "2025-12-03 13:15:00 +0000",
-      EC_ILLUMINATED: "false",
-      EC_TEMPERATURE: "295.0",
-      EC_DEVICE_ID: "C3-D07",
-      EC_CHANNEL_LENGTH: "5.0",
-      EC_CHANNEL_WIDTH: "1000.0",
-      EC_OXIDE_CAPACITANCE: "1.15E-8",
-      EC_SMU: "20250911083000101-9101",
-      EC_GATE_VOLTAGE: "60.0",
-      EC_SWEEP_POINTS: [-60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0],
-      EC_COMPLIANCE_CURRENT: "1.0E-4",
-      EC_SMU_SETTINGS:
+      "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "FET_TRANSFER",
+      "ELECTRICAL_CHARACTERIZATION.START_TIME": "2025-12-03 13:15:00 +0000",
+      "ELECTRICAL_CHARACTERIZATION.ILLUMINATED": "false",
+      "ELECTRICAL_CHARACTERIZATION.TEMPERATURE": "295.0",
+      "ELECTRICAL_CHARACTERIZATION.DEVICE_ID": "C3-D07",
+      "ELECTRICAL_CHARACTERIZATION.CHANNEL_LENGTH": "5.0",
+      "ELECTRICAL_CHARACTERIZATION.CHANNEL_WIDTH": "1000.0",
+      "ELECTRICAL_CHARACTERIZATION.OXIDE_CAPACITANCE": "1.15E-8",
+      "ELECTRICAL_CHARACTERIZATION.SMU": "20250911083000101-9101",
+      "ELECTRICAL_CHARACTERIZATION.GATE_VOLTAGE": "60.0",
+      "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS": [
+        -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0,
+      ],
+      "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_CURRENT": "1.0E-4",
+      "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS":
         '{"channels":[{"id":"SMU1","terminal":"gate","mode":"voltage","nplc":1},{"id":"SMU2","terminal":"drain","mode":"voltage","levelV":5.0,"nplc":1}],"sweepDelayMs":100}',
-      EC_MOBILITY: "0.35",
-      EC_ON_OFF_RATIO: "1.0E7",
-      EC_NOISE_DENSITY: "3.2E-13",
-      EC_REMARKS:
+      "ELECTRICAL_CHARACTERIZATION.MOBILITY": "0.35",
+      "ELECTRICAL_CHARACTERIZATION.ON_OFF_RATIO": "1.0E7",
+      "ELECTRICAL_CHARACTERIZATION.NOISE_DENSITY": "3.2E-13",
+      "ELECTRICAL_CHARACTERIZATION.REMARKS":
         "Annealed at 150 °C in N₂ before the measurement.\nSmall clockwise hysteresis.",
     },
     QD_EC_CAPACITANCE: {
-      EC_MEASUREMENT_TYPE: "CV",
-      EC_START_TIME: "2026-01-08 10:00:00 +0000",
-      EC_DEVICE_ID: "B2-MOS1",
-      EC_OXIDE_CAPACITANCE: "3.45E-8",
-      EC_SMU: "20251106141500102-9102",
-      EC_GATE_VOLTAGE: "-10.0",
-      EC_SWEEP_POINTS: [-10.0, -5.0, 0.0, 5.0, 10.0],
-      EC_SMU_SETTINGS: '{"acAmplitudeMv":30,"frequenciesHz":[1000,1000000]}',
+      "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "CV",
+      "ELECTRICAL_CHARACTERIZATION.START_TIME": "2026-01-08 10:00:00 +0000",
+      "ELECTRICAL_CHARACTERIZATION.DEVICE_ID": "B2-MOS1",
+      "ELECTRICAL_CHARACTERIZATION.OXIDE_CAPACITANCE": "3.45E-8",
+      "ELECTRICAL_CHARACTERIZATION.SMU": "20251106141500102-9102",
+      "ELECTRICAL_CHARACTERIZATION.GATE_VOLTAGE": "-10.0",
+      "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS": [-10.0, -5.0, 0.0, 5.0, 10.0],
+      "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS":
+        '{"acAmplitudeMv":30,"frequenciesHz":[1000,1000000]}',
     },
     QD_EC_NOISE: {
-      EC_MEASUREMENT_TYPE: "NOISE",
-      EC_START_TIME: "2026-02-17 15:45:00 +0000",
-      EC_ILLUMINATED: "false",
-      EC_DEVICE_ID: "C3-D07",
-      EC_SMU: "20251106141500102-9102",
-      EC_NOISE_DENSITY: "3.2E-17",
-      EC_REMARKS: "Battery-biased, shielded box.",
+      "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "NOISE",
+      "ELECTRICAL_CHARACTERIZATION.START_TIME": "2026-02-17 15:45:00 +0000",
+      "ELECTRICAL_CHARACTERIZATION.ILLUMINATED": "false",
+      "ELECTRICAL_CHARACTERIZATION.DEVICE_ID": "C3-D07",
+      "ELECTRICAL_CHARACTERIZATION.SMU": "20251106141500102-9102",
+      "ELECTRICAL_CHARACTERIZATION.NOISE_DENSITY": "3.2E-17",
+      "ELECTRICAL_CHARACTERIZATION.REMARKS": "Battery-biased, shielded box.",
     },
   },
   invalidValues: {
-    EC_GATE_VOLTAGE: "2,5",
-    EC_COMPLIANCE_CURRENT: "1 nA",
-    EC_SMU: "Keithley on bench 2",
-    EC_MEASUREMENT_TYPE: "HALL",
-    EC_SMU_SETTINGS: '{"channels":[',
+    "ELECTRICAL_CHARACTERIZATION.GATE_VOLTAGE": "2,5",
+    "ELECTRICAL_CHARACTERIZATION.COMPLIANCE_CURRENT": "1 nA",
+    "ELECTRICAL_CHARACTERIZATION.SMU": "Keithley on bench 2",
+    "ELECTRICAL_CHARACTERIZATION.MEASUREMENT_TYPE": "HALL",
+    "ELECTRICAL_CHARACTERIZATION.SMU_SETTINGS": '{"channels":[',
   },
   referenceObjects: sourceMeasureUnitObjects,
 };

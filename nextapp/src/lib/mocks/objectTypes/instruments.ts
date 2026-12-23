@@ -26,55 +26,55 @@ export const instrumentObjects: ObjectReferenceOption[] = [
     permId: "20250902090000101-9101",
     identifier: "/LAB/EQUIPMENT/SPECTROMETER_02",
     code: "SPECTROMETER_02",
-    objectTypeCode: "INSTRUMENT.SPECTROMETER",
+    objectTypeCode: "SPECTROMETER",
     name: "UV-Vis-NIR spectrophotometer",
   },
   {
     permId: "20250902090500102-9102",
     identifier: "/LAB/EQUIPMENT/SQUID_01",
     code: "SQUID_01",
-    objectTypeCode: "INSTRUMENT.SQUID_MAGNETOMETER",
+    objectTypeCode: "SQUID_MAGNETOMETER",
     name: "7 T SQUID magnetometer",
   },
   {
     permId: "20250902091000103-9103",
     identifier: "/LAB/EQUIPMENT/DIFFRACTOMETER_01",
     code: "DIFFRACTOMETER_01",
-    objectTypeCode: "INSTRUMENT.DIFFRACTOMETER",
+    objectTypeCode: "DIFFRACTOMETER",
     name: "Powder X-ray diffractometer (Cu Kα)",
   },
   {
     permId: "20250902091500104-9104",
     identifier: "/LAB/EQUIPMENT/TENSILE_01",
     code: "TENSILE_01",
-    objectTypeCode: "INSTRUMENT.TENSILE_TEST_MACHINE",
+    objectTypeCode: "TENSILE_TEST_MACHINE",
     name: "Universal testing machine, 100 kN",
   },
   {
     permId: "20250902092000105-9105",
     identifier: "/LAB/EQUIPMENT/LOAD_CELL_01",
     code: "LOAD_CELL_01",
-    objectTypeCode: "INSTRUMENT.LOAD_SENSOR",
+    objectTypeCode: "LOAD_SENSOR",
   },
   {
     permId: "20250902092500106-9106",
     identifier: "/LAB/EQUIPMENT/SMU_01",
     code: "SMU_01",
-    objectTypeCode: "INSTRUMENT.SOURCE_MEASURE_UNIT",
+    objectTypeCode: "SOURCE_MEASURE_UNIT",
     name: "Source measure unit",
   },
   {
     permId: "20250902093000107-9107",
     identifier: "/LAB/EQUIPMENT/IR_CAMERA_01",
     code: "IR_CAMERA_01",
-    objectTypeCode: "INSTRUMENT.IR_CAMERA",
+    objectTypeCode: "IR_CAMERA",
     name: "Cooled mid-wave infrared camera",
   },
   {
     permId: "20250902093500108-9108",
     identifier: "/LAB/EQUIPMENT/SEM_01",
     code: "SEM_01",
-    objectTypeCode: "INSTRUMENT.ELECTRON_MICROSCOPE",
+    objectTypeCode: "ELECTRON_MICROSCOPE",
     name: "Field-emission scanning electron microscope with energy-dispersive X-ray spectroscopy, electron backscatter diffraction and in-situ heating stage",
   },
 ];
@@ -98,7 +98,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_MANUFACTURER",
+        code: "INSTRUMENT.MANUFACTURER",
         label: "Manufacturer",
         description: "Company that built the instrument.",
         dataType: "VARCHAR",
@@ -110,7 +110,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_MODEL",
+        code: "INSTRUMENT.MODEL",
         label: "Model",
         dataType: "VARCHAR",
       },
@@ -121,7 +121,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_SUPPLIER",
+        code: "INSTRUMENT.SUPPLIER",
         label: "Supplier",
         description: "Vendor the instrument was bought from.",
         dataType: "VARCHAR",
@@ -133,7 +133,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_SERIAL_NUMBER",
+        code: "INSTRUMENT.SERIAL_NUMBER",
         label: "Serial number",
         description: "Serial number on the type plate.",
         dataType: "VARCHAR",
@@ -146,7 +146,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_INVENTORY_NUMBER",
+        code: "INSTRUMENT.INVENTORY_NUMBER",
         label: "Inventory number",
         description: "Institute inventory number, INV- followed by six digits.",
         dataType: "VARCHAR",
@@ -160,7 +160,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_ACQUISITION_DATE",
+        code: "INSTRUMENT.ACQUISITION_DATE",
         label: "Acquisition date",
         dataType: "DATE",
       },
@@ -171,7 +171,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_CALIBRATION_DATE",
+        code: "INSTRUMENT.CALIBRATION_DATE",
         label: "Last calibration",
         description: "Date of the last successful calibration.",
         dataType: "DATE",
@@ -183,7 +183,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_NEXT_CALIBRATION",
+        code: "INSTRUMENT.NEXT_CALIBRATION",
         label: "Next calibration due",
         description:
           "After this date the instrument must be recalibrated before use.",
@@ -196,7 +196,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_MANUAL_URL",
+        code: "INSTRUMENT.MANUAL_URL",
         label: "Manual",
         dataType: "HYPERLINK",
       },
@@ -207,7 +207,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_LOCATION",
+        code: "INSTRUMENT.LOCATION",
         label: "Location",
         description: "Room the instrument is installed in.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -220,7 +220,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_RESPONSIBLE_PERSON",
+        code: "INSTRUMENT.RESPONSIBLE_PERSON",
         label: "Responsible person",
         description: "Contact for bookings, training and faults.",
         dataType: "VARCHAR",
@@ -232,7 +232,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_OPERATING_HOURS",
+        code: "INSTRUMENT.OPERATING_HOURS",
         label: "Operating hours (h)",
         dataType: "INTEGER",
       },
@@ -243,7 +243,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_IN_SERVICE",
+        code: "INSTRUMENT.IN_SERVICE",
         label: "In service",
         description:
           "Whether the instrument can currently be used. Set this to false while it is being repaired or recalibrated, or after it has been decommissioned. Measurements recorded on an instrument that is out of service should be checked by the responsible person. The value does not change booking entries automatically.",
@@ -256,7 +256,7 @@ export const instrumentsType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "INST_NOTES",
+        code: "INSTRUMENT.NOTES",
         label: "Notes",
         dataType: "MULTILINE_VARCHAR",
       },
@@ -269,49 +269,50 @@ export const instrumentsType: MockObjectType = {
   values: {
     SPECTROMETER_02: {
       NAME: "UV-Vis-NIR spectrophotometer",
-      INST_MANUFACTURER: "Example Optics GmbH",
-      INST_MODEL: "Spectra 3000",
-      INST_SUPPLIER: "Example Lab Supply",
-      INST_SERIAL_NUMBER: "EO3000-04127",
-      INST_INVENTORY_NUMBER: "INV-004127",
-      INST_ACQUISITION_DATE: "2021-04-15",
-      INST_CALIBRATION_DATE: "2025-10-06",
-      INST_NEXT_CALIBRATION: "2026-10-06",
-      INST_MANUAL_URL: "https://example.com/manuals/spectra-3000.pdf",
-      INST_LOCATION: "OPTICS_LAB",
-      INST_RESPONSIBLE_PERSON: "Dr. Garcia",
-      INST_OPERATING_HOURS: "3812",
-      INST_IN_SERVICE: "true",
-      INST_NOTES:
+      "INSTRUMENT.MANUFACTURER": "Example Optics GmbH",
+      "INSTRUMENT.MODEL": "Spectra 3000",
+      "INSTRUMENT.SUPPLIER": "Example Lab Supply",
+      "INSTRUMENT.SERIAL_NUMBER": "EO3000-04127",
+      "INSTRUMENT.INVENTORY_NUMBER": "INV-004127",
+      "INSTRUMENT.ACQUISITION_DATE": "2021-04-15",
+      "INSTRUMENT.CALIBRATION_DATE": "2025-10-06",
+      "INSTRUMENT.NEXT_CALIBRATION": "2026-10-06",
+      "INSTRUMENT.MANUAL_URL": "https://example.com/manuals/spectra-3000.pdf",
+      "INSTRUMENT.LOCATION": "OPTICS_LAB",
+      "INSTRUMENT.RESPONSIBLE_PERSON": "Dr. Garcia",
+      "INSTRUMENT.OPERATING_HOURS": "3812",
+      "INSTRUMENT.IN_SERVICE": "true",
+      "INSTRUMENT.NOTES":
         "Deuterium lamp replaced in 2025-10.\nRun a baseline correction after 30 min warm-up.",
     },
     SQUID_01: {
       NAME: "7 T SQUID magnetometer",
-      INST_MANUFACTURER: "Example Cryogenics Ltd.",
-      INST_MODEL: "MagSys 7",
-      INST_SERIAL_NUMBER: "MS7-0093",
-      INST_INVENTORY_NUMBER: "INV-002218",
-      INST_CALIBRATION_DATE: "2024-11-12",
-      INST_NEXT_CALIBRATION: "2025-11-12",
-      INST_LOCATION: "CRYO_LAB",
-      INST_OPERATING_HOURS: "21460",
-      INST_IN_SERVICE: "false",
-      INST_NOTES: "Calibration overdue.\nHelium recondenser under repair.",
+      "INSTRUMENT.MANUFACTURER": "Example Cryogenics Ltd.",
+      "INSTRUMENT.MODEL": "MagSys 7",
+      "INSTRUMENT.SERIAL_NUMBER": "MS7-0093",
+      "INSTRUMENT.INVENTORY_NUMBER": "INV-002218",
+      "INSTRUMENT.CALIBRATION_DATE": "2024-11-12",
+      "INSTRUMENT.NEXT_CALIBRATION": "2025-11-12",
+      "INSTRUMENT.LOCATION": "CRYO_LAB",
+      "INSTRUMENT.OPERATING_HOURS": "21460",
+      "INSTRUMENT.IN_SERVICE": "false",
+      "INSTRUMENT.NOTES":
+        "Calibration overdue.\nHelium recondenser under repair.",
     },
     LOAD_CELL_01: {
-      INST_MANUFACTURER: "Example Sensors AG",
-      INST_MODEL: "LC-100K",
-      INST_SERIAL_NUMBER: "LC100-55810",
-      INST_LOCATION: "TESTING_HALL",
-      INST_IN_SERVICE: "true",
+      "INSTRUMENT.MANUFACTURER": "Example Sensors AG",
+      "INSTRUMENT.MODEL": "LC-100K",
+      "INSTRUMENT.SERIAL_NUMBER": "LC100-55810",
+      "INSTRUMENT.LOCATION": "TESTING_HALL",
+      "INSTRUMENT.IN_SERVICE": "true",
     },
   },
   invalidValues: {
-    INST_INVENTORY_NUMBER: "4127",
-    INST_CALIBRATION_DATE: "06.10.2025",
-    INST_OPERATING_HOURS: "ca. 3800",
-    INST_LOCATION: "BASEMENT",
-    INST_MANUAL_URL: "in the drawer next to the instrument",
+    "INSTRUMENT.INVENTORY_NUMBER": "4127",
+    "INSTRUMENT.CALIBRATION_DATE": "06.10.2025",
+    "INSTRUMENT.OPERATING_HOURS": "ca. 3800",
+    "INSTRUMENT.LOCATION": "BASEMENT",
+    "INSTRUMENT.MANUAL_URL": "in the drawer next to the instrument",
   },
   referenceObjects: instrumentObjects,
 };

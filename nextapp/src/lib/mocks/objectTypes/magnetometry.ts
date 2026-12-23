@@ -39,7 +39,7 @@ const MN_DOPED_DOTS = "20240115094015004-5004";
 const BARE_CORE_DOTS = "20240115094000003-5003";
 
 export const magnetometryType: MockObjectType = {
-  code: "EXPERIMENTAL_STEP.MAGNETOMETRY",
+  code: "MAGNETOMETRY",
   description: "SQUID magnetometry run on one or more quantum dot objects.",
   field: "Magnetism",
   assignments: [
@@ -52,7 +52,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_MEASUREMENT_DATE",
+        code: "MAGNETOMETRY.MEASUREMENT_DATE",
         label: "Measurement date",
         dataType: "DATE",
       },
@@ -63,7 +63,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_MEASUREMENT_MODE",
+        code: "MAGNETOMETRY.MEASUREMENT_MODE",
         label: "Measurement mode",
         description: "Measurement protocol of the magnetometer.",
         dataType: "CONTROLLEDVOCABULARY",
@@ -76,7 +76,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_MEASURED_OBJECTS",
+        code: "MAGNETOMETRY.MEASURED_OBJECTS",
         label: "Measured quantum dots",
         description: "Quantum dot objects that were in the capsule.",
         dataType: "OBJECT",
@@ -90,7 +90,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_SPECIMEN_MASS_MG",
+        code: "MAGNETOMETRY.SPECIMEN_MASS_MG",
         label: "Specimen mass (mg)",
         description: "Mass of dried powder in the gelatin capsule.",
         dataType: "REAL",
@@ -102,7 +102,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_TEMPERATURE_K",
+        code: "MAGNETOMETRY.TEMPERATURE_K",
         label: "Temperature (K)",
         description:
           "Temperature of the field sweep, or the lowest temperature of a ZFC/FC curve.",
@@ -115,7 +115,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_FIELD_MIN_T",
+        code: "MAGNETOMETRY.FIELD_MIN_T",
         label: "Minimum magnetic field (T)",
         dataType: "REAL",
       },
@@ -126,7 +126,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_FIELD_MAX_T",
+        code: "MAGNETOMETRY.FIELD_MAX_T",
         label: "Maximum magnetic field (T)",
         dataType: "REAL",
       },
@@ -137,7 +137,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_FIELD_POINTS_T",
+        code: "MAGNETOMETRY.FIELD_POINTS_T",
         label: "Field points (T)",
         description: "Set points of the field sweep, in sweep order.",
         dataType: "ARRAY_REAL",
@@ -149,7 +149,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_SCANS_PER_POINT",
+        code: "MAGNETOMETRY.SCANS_PER_POINT",
         label: "Scans per point",
         dataType: "ARRAY_INTEGER",
       },
@@ -160,7 +160,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_COERCIVE_FIELD_MT",
+        code: "MAGNETOMETRY.COERCIVE_FIELD_MT",
         label: "Coercive field (mT)",
         description: "Half width of the hysteresis loop at zero magnetization.",
         dataType: "REAL",
@@ -172,7 +172,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_SATURATION_EMU_G",
+        code: "MAGNETOMETRY.SATURATION_EMU_G",
         label: "Saturation magnetization (emu/g)",
         description:
           "Magnetization at the maximum field after background correction. The diamagnetic contribution of the CdSe host and of the capsule is linear in the field and is subtracted by fitting the high-field slope. A remaining paramagnetic contribution of isolated Mn²⁺ ions means the value can still rise slightly with the field. Compare values only between runs with the same temperature and field range.",
@@ -185,7 +185,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_REMANENCE_EMU_G",
+        code: "MAGNETOMETRY.REMANENCE_EMU_G",
         label: "Remanent magnetization (emu/g)",
         dataType: "REAL",
       },
@@ -196,7 +196,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_BLOCKING_TEMPERATURE_K",
+        code: "MAGNETOMETRY.BLOCKING_TEMPERATURE_K",
         label: "Blocking temperature (K)",
         description: "Maximum of the ZFC curve.",
         dataType: "REAL",
@@ -208,7 +208,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_BACKGROUND_MOMENT_EMU",
+        code: "MAGNETOMETRY.BACKGROUND_MOMENT_EMU",
         label: "Holder background moment (emu)",
         description: "Moment of the empty capsule and straw at 1 T.",
         dataType: "REAL",
@@ -220,7 +220,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_BACKGROUND_CORRECTED",
+        code: "MAGNETOMETRY.BACKGROUND_CORRECTED",
         label: "Background corrected",
         dataType: "BOOLEAN",
       },
@@ -231,7 +231,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       propertyType: {
-        code: "MAG_SEQUENCE_SUMMARY",
+        code: "MAGNETOMETRY.SEQUENCE_SUMMARY",
         label: "Sequence file summary",
         description: "Steps of the magnetometer sequence file.",
         dataType: "JSON",
@@ -245,43 +245,45 @@ export const magnetometryType: MockObjectType = {
   values: {
     QD_EC_SQUID_001: {
       NAME: "Mn:CdSe hysteresis at 5 K",
-      MAG_MEASUREMENT_DATE: "2025-11-18",
-      MAG_MEASUREMENT_MODE: "VSM",
-      MAG_MEASURED_OBJECTS: [MN_DOPED_DOTS, BARE_CORE_DOTS],
-      MAG_SPECIMEN_MASS_MG: "0.0125",
-      MAG_TEMPERATURE_K: "5.0",
-      MAG_FIELD_MIN_T: "-7.0",
-      MAG_FIELD_MAX_T: "7.0",
-      MAG_FIELD_POINTS_T: [7.0, 3.0, 1.0, 0.1, 0.0, -0.1, -1.0, -3.0, -7.0],
-      MAG_SCANS_PER_POINT: [2, 2, 3, 5, 5, 5, 3, 2, 2],
-      MAG_COERCIVE_FIELD_MT: "12.5",
-      MAG_SATURATION_EMU_G: "2.4",
-      MAG_REMANENCE_EMU_G: "0.18",
-      MAG_BLOCKING_TEMPERATURE_K: "8.5",
-      MAG_BACKGROUND_MOMENT_EMU: "-2.5E-7",
-      MAG_BACKGROUND_CORRECTED: "true",
-      MAG_SEQUENCE_SUMMARY:
+      "MAGNETOMETRY.MEASUREMENT_DATE": "2025-11-18",
+      "MAGNETOMETRY.MEASUREMENT_MODE": "VSM",
+      "MAGNETOMETRY.MEASURED_OBJECTS": [MN_DOPED_DOTS, BARE_CORE_DOTS],
+      "MAGNETOMETRY.SPECIMEN_MASS_MG": "0.0125",
+      "MAGNETOMETRY.TEMPERATURE_K": "5.0",
+      "MAGNETOMETRY.FIELD_MIN_T": "-7.0",
+      "MAGNETOMETRY.FIELD_MAX_T": "7.0",
+      "MAGNETOMETRY.FIELD_POINTS_T": [
+        7.0, 3.0, 1.0, 0.1, 0.0, -0.1, -1.0, -3.0, -7.0,
+      ],
+      "MAGNETOMETRY.SCANS_PER_POINT": [2, 2, 3, 5, 5, 5, 3, 2, 2],
+      "MAGNETOMETRY.COERCIVE_FIELD_MT": "12.5",
+      "MAGNETOMETRY.SATURATION_EMU_G": "2.4",
+      "MAGNETOMETRY.REMANENCE_EMU_G": "0.18",
+      "MAGNETOMETRY.BLOCKING_TEMPERATURE_K": "8.5",
+      "MAGNETOMETRY.BACKGROUND_MOMENT_EMU": "-2.5E-7",
+      "MAGNETOMETRY.BACKGROUND_CORRECTED": "true",
+      "MAGNETOMETRY.SEQUENCE_SUMMARY":
         '{"sequence":"MnCdSe_loop_5K.seq","steps":[{"set":"temperature","value_K":5.0},{"sweep":"field","from_T":7.0,"to_T":-7.0,"rate_mT_s":10}],"points":180}',
     },
     QD_EC_SQUID_002: {
       NAME: "Mn:CdSe ZFC/FC at 10 mT",
-      MAG_MEASUREMENT_DATE: "2026-01-22",
-      MAG_MEASUREMENT_MODE: "ZFC",
-      MAG_MEASURED_OBJECTS: [MN_DOPED_DOTS],
-      MAG_SPECIMEN_MASS_MG: "0.0098",
-      MAG_TEMPERATURE_K: "1.8",
-      MAG_FIELD_MIN_T: "0.0",
-      MAG_FIELD_MAX_T: "0.01",
-      MAG_BLOCKING_TEMPERATURE_K: "7.9",
-      MAG_BACKGROUND_CORRECTED: "false",
+      "MAGNETOMETRY.MEASUREMENT_DATE": "2026-01-22",
+      "MAGNETOMETRY.MEASUREMENT_MODE": "ZFC",
+      "MAGNETOMETRY.MEASURED_OBJECTS": [MN_DOPED_DOTS],
+      "MAGNETOMETRY.SPECIMEN_MASS_MG": "0.0098",
+      "MAGNETOMETRY.TEMPERATURE_K": "1.8",
+      "MAGNETOMETRY.FIELD_MIN_T": "0.0",
+      "MAGNETOMETRY.FIELD_MAX_T": "0.01",
+      "MAGNETOMETRY.BLOCKING_TEMPERATURE_K": "7.9",
+      "MAGNETOMETRY.BACKGROUND_CORRECTED": "false",
     },
   },
   invalidValues: {
-    MAG_TEMPERATURE_K: "5 K",
-    MAG_COERCIVE_FIELD_MT: "12,5",
-    MAG_MEASUREMENT_MODE: "TORQUE",
-    MAG_MEASURED_OBJECTS: ["the Mn-doped batch"],
-    MAG_SEQUENCE_SUMMARY: '{"sequence": "loop.seq",',
+    "MAGNETOMETRY.TEMPERATURE_K": "5 K",
+    "MAGNETOMETRY.COERCIVE_FIELD_MT": "12,5",
+    "MAGNETOMETRY.MEASUREMENT_MODE": "TORQUE",
+    "MAGNETOMETRY.MEASURED_OBJECTS": ["the Mn-doped batch"],
+    "MAGNETOMETRY.SEQUENCE_SUMMARY": '{"sequence": "loop.seq",',
   },
   objects: (
     [
@@ -310,7 +312,7 @@ export const magnetometryType: MockObjectType = {
       modificationDate: new Date(date),
       projectIdentifier: "QD_CHAR_2024",
       collectionIdentifier: "QD_ELECTRONIC_CHAR",
-      objectType: "EXPERIMENTAL_STEP.MAGNETOMETRY",
+      objectType: "MAGNETOMETRY",
       tags: ["SQUID", "magnetometry", "Mn-doped"],
       frozenForDatasets: false,
       frozenForParents: false,

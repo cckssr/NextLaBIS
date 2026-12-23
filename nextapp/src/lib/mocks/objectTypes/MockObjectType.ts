@@ -11,7 +11,7 @@ import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
  * returns them (see `propertyValueCases.ts`).
  */
 export interface MockObjectType {
-  /** Object type code, e.g. `EXPERIMENTAL_STEP.XRD`. */
+  /** Object type code, e.g. `XRD`; property codes carry it as namespace, e.g. `XRD.WAVELENGTH`. */
   code: string;
   description: string;
   /** Field of physics the type stands for, for docs and stories. */
