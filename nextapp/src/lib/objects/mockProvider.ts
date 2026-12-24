@@ -1,11 +1,10 @@
 // Mock data provider for objects
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { afsFiles } from "@/lib/mocks/entityShapes/entityShapeCases";
 import {
   allMockDatasets,
   allMockObjects,
-  mockServer,
+  getMockFiles,
 } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
@@ -46,8 +45,6 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     datasets: allMockDatasets
       .filter((d) => d.object?.permId === permId)
       .map(withMockName),
-    files: mockServer.afs
-      ? afsFiles.filter((f) => f.ownerPermId === permId && !f.directory)
-      : null,
+    files: getMockFiles(permId),
   };
 }

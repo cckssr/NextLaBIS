@@ -5,8 +5,8 @@ import { CollectionOverview } from "./model";
 import { OpenbisPermId } from "../model/OpenBISModel";
 
 /**
- * Fetch the collection page data: the collection with its properties, objects
- * and datasets.
+ * Fetch the collection page data: the collection with its properties, objects,
+ * datasets and files.
  * Cached per request: the page and its title load it once.
  * In Phase 2, this will call the openBIS API instead of mock data.
  *
