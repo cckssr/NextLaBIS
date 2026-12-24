@@ -405,6 +405,35 @@ export const NarrowContainerInView: Story = {
   args: { ...NarrowContainer.args, initialMode: "view" },
 };
 
+/** Inputs line up below the label with the most lines. */
+export const LabelWithTwoLines: Story = {
+  args: { initialMode: "edit" },
+  decorators: [
+    (Story) => (
+      <Box w={760}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const label = canvas.getByText(/^Photoluminescence quantum yield/);
+    const single = canvas.getByText(/^Carrier mobility/);
+    await expect(label.offsetHeight).toBeGreaterThan(single.offsetHeight);
+    const top = (code: string) =>
+      canvasElement
+        .querySelector(`[data-property="QUANTUM_DOT_SAMPLE.${code}"] input`)
+        ?.getBoundingClientRect().top;
+    const inputs = ["PARTICLE_SIZE_NM", "EMISSION_WAVELENGTH_NM"];
+    for (const code of inputs) {
+      await expect(top(code)).toBe(
+        (
+          canvas.getByLabelText(/^Photoluminescence/) as HTMLElement
+        ).getBoundingClientRect().top,
+      );
+    }
+  },
+};
+
 /** 104 properties: typing only renders the edited field. */
 export const ManyProperties: Story = {
   args: { ...manyPropertiesMock, initialMode: "edit" },

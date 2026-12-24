@@ -123,7 +123,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Layout
 
 15. **Field span is decided by grid.** `PROPERTY_LAYOUT_SPAN` maps each data type to `narrow`, `medium`, `wide` or `full`; `PROPERTY_LAYOUT_MIN_WIDTH` gives the width each span must still render at without overflow (narrow 160 px, medium 240 px, wide and full 360 px). Every field has a `NarrowContainer` story at its minimum.
-16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. The grid of `EntityPropertyFields` has 1, 2, 4 or 6 columns, depending on its own width (container queries); each step starts where every span reaches its minimum width. Fields are never reordered to fill gaps, so reading and tab order stay the configured one.
+16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. The grid of `EntityPropertyFields` has 1, 2, 4 or 6 columns, depending on its own width (container queries); each step starts where every span reaches its minimum width. Fields are never reordered to fill gaps, so reading and tab order stay the configured one. Fields next to each other share their rows (`subgrid`), so their values line up even if one label needs several lines.
 
 ### Accessibility
 

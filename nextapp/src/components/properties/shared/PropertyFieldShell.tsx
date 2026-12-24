@@ -90,16 +90,14 @@ export function PropertyFieldShell({
   const isEditing = mode === "edit" && !readOnly;
 
   return (
-    <Stack
-      gap={4}
-      miw={0}
+    <Box
       className={classes.root}
       data-mode={mode}
       data-readonly={readOnly || undefined}
       role={isEditing ? undefined : "group"}
       aria-labelledby={isEditing ? undefined : ids.label}
     >
-      <Group gap={4} wrap="nowrap" align="flex-start">
+      <Group gap={4} wrap="nowrap" align="flex-start" className={classes.label}>
         <Input.Label
           id={ids.label}
           htmlFor={isEditing ? inputId : undefined}
@@ -131,74 +129,78 @@ export function PropertyFieldShell({
         )}
       </Group>
 
-      {isEditing ? (
-        children
-      ) : (
-        <Group
-          gap="xs"
-          wrap="nowrap"
-          align={multiline ? "flex-start" : "center"}
-          mih={mode === "edit" ? INPUT_HEIGHT : undefined}
-          py={
-            multiline && mode === "edit"
-              ? `calc((${INPUT_HEIGHT}px - ${TEXT_LINE_HEIGHT}) / 2)`
-              : undefined
-          }
-        >
-          {isEmpty ? (
-            <>
-              <Text size="sm" c="dimmed" aria-hidden>
-                —
+      <Stack gap={4} miw={0}>
+        {isEditing ? (
+          children
+        ) : (
+          <Group
+            gap="xs"
+            wrap="nowrap"
+            align={multiline ? "flex-start" : "center"}
+            mih={mode === "edit" ? INPUT_HEIGHT : undefined}
+            py={
+              multiline && mode === "edit"
+                ? `calc((${INPUT_HEIGHT}px - ${TEXT_LINE_HEIGHT}) / 2)`
+                : undefined
+            }
+          >
+            {isEmpty ? (
+              <>
+                <Text size="sm" c="dimmed" aria-hidden>
+                  —
+                </Text>
+                <VisuallyHidden>Not set</VisuallyHidden>
+              </>
+            ) : (
+              <Text
+                component="div"
+                size="sm"
+                miw={0}
+                style={{ overflowWrap: "anywhere" }}
+              >
+                {viewValue}
               </Text>
-              <VisuallyHidden>Not set</VisuallyHidden>
-            </>
-          ) : (
-            <Text
-              component="div"
-              size="sm"
-              miw={0}
-              style={{ overflowWrap: "anywhere" }}
-            >
-              {viewValue}
-            </Text>
-          )}
-          {!isEmpty && copyText && (
-            // Next to the first line, also for values that wrap (OBJECT).
-            // Read-only single-line values stay centered in the input height.
-            <Box
-              className={classes.copy}
-              lh={0}
-              h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
-              style={
-                multiline || mode === "view"
-                  ? { alignSelf: "flex-start" }
-                  : undefined
-              }
-            >
-              <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
-            </Box>
-          )}
-          {mode === "edit" && readOnly && (
-            <>
-              <Tooltip label="Not editable" withArrow>
-                <Box
-                  component="span"
-                  c="dimmed"
-                  lh={0}
-                  display="flex"
-                  style={{ alignItems: "center", flexShrink: 0 }}
-                  h={multiline ? TEXT_LINE_HEIGHT : undefined}
-                >
-                  <IconLock size={14} aria-hidden />
-                </Box>
-              </Tooltip>
-              <VisuallyHidden>Not editable</VisuallyHidden>
-            </>
-          )}
-        </Group>
-      )}
+            )}
+            {!isEmpty && copyText && (
+              // Next to the first line, also for values that wrap (OBJECT).
+              // Read-only single-line values stay centered in the input height.
+              <Box
+                className={classes.copy}
+                lh={0}
+                h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
+                style={
+                  multiline || mode === "view"
+                    ? { alignSelf: "flex-start" }
+                    : undefined
+                }
+              >
+                <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
+              </Box>
+            )}
+            {mode === "edit" && readOnly && (
+              <>
+                <Tooltip label="Not editable" withArrow>
+                  <Box
+                    component="span"
+                    c="dimmed"
+                    lh={0}
+                    display="flex"
+                    style={{ alignItems: "center", flexShrink: 0 }}
+                    h={multiline ? TEXT_LINE_HEIGHT : undefined}
+                  >
+                    <IconLock size={14} aria-hidden />
+                  </Box>
+                </Tooltip>
+                <VisuallyHidden>Not editable</VisuallyHidden>
+              </>
+            )}
+          </Group>
+        )}
 
-      {!isEditing && error && <Input.Error id={ids.error}>{error}</Input.Error>}
-    </Stack>
+        {!isEditing && error && (
+          <Input.Error id={ids.error}>{error}</Input.Error>
+        )}
+      </Stack>
+    </Box>
   );
 }

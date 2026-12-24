@@ -1,4 +1,24 @@
 /*
+ * Two rows: label, then value. In a grid (the property form) they take part in
+ * its rows, so the values of neighbouring fields line up below the label with
+ * the most lines. Without a grid around it, `subgrid` has no effect and the
+ * rows only fit the field itself.
+ */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: 0;
+  min-width: 0;
+}
+
+.label {
+  align-self: end;
+  padding-bottom: 4px;
+}
+
+/*
  * Copy button in view and read-only mode: hidden until the field is hovered
  * or holds keyboard focus, so a page of values stays calm. It only fades
  * (opacity), so its space stays reserved and nothing shifts. Devices without
