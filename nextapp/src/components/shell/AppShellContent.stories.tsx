@@ -106,7 +106,7 @@ export const EntityPage: Story = {
         <Breadcrumbs crumbs={getBreadcrumbsMock("OBJECT", object.permId)} />
         <Title order={2}>{object.code}</Title>
         <Paper withBorder p="md">
-          <Text>{object.description}</Text>
+          <Text>{object.identifier}</Text>
         </Paper>
       </Stack>
     ),

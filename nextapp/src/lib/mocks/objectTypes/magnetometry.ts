@@ -3,8 +3,9 @@
  * ZFC/FC curves. Covers many mandatory properties, negative and E-notation
  * REALs, array types, JSON and a multi-value OBJECT reference.
  */
-import type { OpenbisObject, OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { VocabularyTerm } from "@/lib/properties/model";
+import { mockObject, permId } from "../entityBuilders";
+import { findMockCollection } from "../mockCollection";
 import { commonUsers } from "../commonUsers";
 import type { MockObjectType } from "./MockObjectType";
 
@@ -37,6 +38,8 @@ export const magnetometryModeTerms: VocabularyTerm[] = [
 
 const MN_DOPED_DOTS = "20240115094015004-5004";
 const BARE_CORE_DOTS = "20240115094000003-5003";
+
+const collection = findMockCollection("QD_ELECTRONIC_CHAR");
 
 export const magnetometryType: MockObjectType = {
   code: "MAGNETOMETRY",
@@ -331,43 +334,28 @@ export const magnetometryType: MockObjectType = {
   },
   objects: (
     [
-      [
-        "QD_EC_SQUID_001",
-        "20251118093000001-9201",
-        "SQUID hysteresis loop of Mn-doped CdSe quantum dots at 5 K",
-        "2025-11-18T09:30:00Z",
-      ],
-      [
-        "QD_EC_SQUID_002",
-        "20260122101500002-9202",
-        "ZFC/FC magnetization of Mn-doped CdSe quantum dots",
-        "2026-01-22T10:15:00Z",
-      ],
+      ["QD_EC_SQUID_001", "20251118093000001-9201", "2025-11-18T09:30:00Z"],
+      ["QD_EC_SQUID_002", "20260122101500002-9202", "2026-01-22T10:15:00Z"],
     ] as const
-  ).map(
-    ([code, permId, description, date]): OpenbisObject => ({
-      kind: "OBJECT",
-      code,
-      permId: permId as OpenbisPermId,
-      description,
-      registratedBy: commonUsers.sophiaDavis,
-      modifiedBy: commonUsers.charlesLi,
-      registrationDate: new Date(date),
-      modificationDate: new Date(date),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_ELECTRONIC_CHAR",
-      objectType: "MAGNETOMETRY",
-      tags: ["SQUID", "magnetometry", "Mn-doped"],
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    }),
+  ).map(([code, id, date]) =>
+    mockObject(
+      { collection },
+      {
+        code,
+        permId: permId(id),
+        registrator: commonUsers.sophiaDavis,
+        modifier: commonUsers.charlesLi,
+        registrationDate: new Date(date),
+        modificationDate: new Date(date),
+        type: { code: "MAGNETOMETRY" },
+        tags: ["SQUID", "magnetometry", "Mn-doped"],
+      },
+    ),
   ),
   referenceObjects: [
     {
       permId: MN_DOPED_DOTS,
-      identifier: "/LAB/QUANTUM_DOTS/QD_B1_004",
+      identifier: "/SPACE_ONE/QD_CHAR_2024/QD_B1_004",
       code: "QD_B1_004",
       objectTypeCode: "QUANTUM_DOT_SAMPLE",
       name: "Mn-doped CdSe quantum dots",

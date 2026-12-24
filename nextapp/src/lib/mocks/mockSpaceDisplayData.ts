@@ -6,26 +6,21 @@
  */
 
 import { SpaceDisplayData } from "@/types/openbis";
-import { OpenbisUser } from "../model/OpenBISModel";
+import { formatUserName } from "../utils/userFunctions";
 import { spaceOverviewMock } from "./mockSpace";
 
 const displayExtras: Record<
   string,
   Pick<SpaceDisplayData, "tags" | "spaceRights">
 > = {
-  SPACE_ONE: { tags: ["Quantum", "Optics", "Active"], spaceRights: "admin" },
+  SPACE_ONE: { tags: ["Quantum", "Optics", "Active"], spaceRights: "ADMIN" },
   NANO_LAB: {
     tags: ["Nanofabrication", "Thin Films"],
-    spaceRights: "power_user",
+    spaceRights: "POWER_USER",
   },
-  ASTRO_DET: { tags: ["Astroparticle", "Detectors"], spaceRights: "user" },
-  TEACH_LABS: { tags: [], spaceRights: "observer" },
+  ASTRO_DET: { tags: ["Astroparticle", "Detectors"], spaceRights: "USER" },
+  TEACH_LABS: { tags: [], spaceRights: "OBSERVER" },
 };
-
-function displayName(user: OpenbisUser): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
-  return name || user.userId;
-}
 
 /** One entry per space in `spaceOverviewMock`, in the same order. */
 export const spaceDisplayDataMock: SpaceDisplayData[] = spaceOverviewMock.map(
@@ -36,15 +31,15 @@ export const spaceDisplayDataMock: SpaceDisplayData[] = spaceOverviewMock.map(
     return {
       code: space.code,
       modificationDate: space.modificationDate,
-      modifiedBy: displayName(
-        lastModifiedProject?.modifiedBy ?? space.registratedBy,
+      modifiedBy: formatUserName(
+        lastModifiedProject?.modifier ?? space.registrator,
       ),
       numberOfProjects: projects.length,
       numberOfCollections: projects.reduce(
         (sum, project) => sum + project.numberOfCollections,
         0,
       ),
-      description: space.description ?? undefined,
+      description: space.description,
       ...displayExtras[space.code],
     };
   },

@@ -34,7 +34,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
           {overview.object.code}
         </Title>
         <Text size="sm" c="dimmed">
-          {overview.object.objectType}
+          {overview.object.type.code}
         </Text>
       </div>
       <ObjectProperties overview={overview} />

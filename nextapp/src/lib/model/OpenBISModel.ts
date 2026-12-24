@@ -1,8 +1,15 @@
 import type { RawPropertyValues } from "../properties/model";
 
 /**
- * Defines the base entity types used in OpenBIS.
- * These types represent the core entities managed within the OpenBIS system.
+ * Entities of openBIS, as pages and components see them. One model for
+ * openBIS 7 and 20.10; the API adapter translates both into it.
+ *
+ * - Relations are references by permId. The identifier is a path that changes
+ *   when an entity moves, so it is only shown, never used as a key.
+ * - `undefined` means not loaded, `null` means does not exist. The API sends
+ *   `null` for both; the adapter decides from its fetch options.
+ * - Only fields the API has: objects, collections and datasets have no
+ *   description (it is a property, if their type has one).
  */
 export type OpenbisEntityKind =
   | "SPACE"
@@ -11,97 +18,130 @@ export type OpenbisEntityKind =
   | "OBJECT" // old: sample
   | "DATASET";
 
-export type OpenbisDatasetKind = "Physical" | "Link";
-
 /**
- * openBIS timestamp-based permId
+ * openBIS timestamp-based permId, used by all entities except spaces.
  * Format: YYYYMMDDHHMMSSmmm-#
  * Example: 20241119170647917-13437
  */
 export const OPENBIS_TIMESTAMP_PERMID_REGEX = /^\d{17}-\d+$/;
-// TODO:: validate regex correctness with zod (strict)
 
-export type OpenbisPermId = string & {
-  readonly __brand: "OpenbisTimestampPermId";
-};
+/** Stable key of an entity: a timestamp permId, for spaces the space code. */
+export type OpenbisPermId = string & { readonly __brand: "OpenbisPermId" };
 
-// TODO: fully implement OpenBIS types and extensions for each type
-// FEAT: add zod schemas for validation of json-rpc output
+/** A related entity: link by permId, show code or identifier. */
+export interface EntityRef<K extends OpenbisEntityKind = OpenbisEntityKind> {
+  kind: K;
+  permId: OpenbisPermId;
+  code: string;
+  /** e.g. /SPACE/PROJECT/CODE; changes on move. Spaces and datasets: none. */
+  identifier?: string;
+}
+
+/** `undefined`: not loaded. `null`: does not exist. A value: exists. */
+export type Rel<T> = T | null | undefined;
+
+/** Type of a collection, object or dataset. */
+export interface EntityTypeRef {
+  code: string;
+  description?: string;
+}
+
+/** A user, as far as entities show one. */
+export interface PersonRef {
+  /** Login name. */
+  userId: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+}
+
 export interface OpenbisEntityBase {
   kind: OpenbisEntityKind;
   permId: OpenbisPermId;
   code: string;
   registrationDate: Date;
   modificationDate: Date;
-  registratedBy: OpenbisUser;
-  frozen?: boolean;
-  description?: string | null;
+  registrator?: PersonRef;
+  modifier?: PersonRef;
+  frozen: boolean;
 }
 
-// FIXME: The Space does NOT use the normal timestamp-based permId, but a simple string code as id.
-export interface OpenbisSpace extends OpenbisEntityBase {
+/** The permId of a space is its code; the API has no modifier for spaces. */
+export interface OpenbisSpace extends Omit<OpenbisEntityBase, "modifier"> {
   kind: "SPACE";
-  frozenForProjects?: boolean;
-  frozenForObjects?: boolean;
+  description?: string;
+  frozenForProjects: boolean;
+  frozenForObjects: boolean;
 }
 
 export interface OpenbisProject extends OpenbisEntityBase {
   kind: "PROJECT";
-  modifiedBy: OpenbisUser;
-  leader?: string | null;
-  frozenForCollections?: boolean;
-  frozenForObjects?: boolean;
+  identifier: string;
+  description?: string;
+  space: Rel<EntityRef<"SPACE">>;
+  leader?: PersonRef | null;
+  frozenForCollections: boolean;
+  frozenForObjects: boolean;
 }
 
 export interface OpenbisCollection extends OpenbisEntityBase {
   kind: "COLLECTION";
-  modifiedBy: OpenbisUser;
-  projectIdentifier: string;
-  collectionType: string;
+  identifier: string;
+  type: EntityTypeRef;
+  project: Rel<EntityRef<"PROJECT">>;
   tags?: string[];
-  frozenForObjects?: boolean;
-  frozenForDatasets?: boolean;
+  frozenForObjects: boolean;
+  frozenForDatasets: boolean;
 }
 
 export interface OpenbisObject extends OpenbisEntityBase {
   kind: "OBJECT";
-  modifiedBy: OpenbisUser;
-  projectIdentifier: string;
-  collectionIdentifier: string;
-  objectType: string;
-  container?: string | null;
-  components?: string[] | null;
-  parentsIdentifiers?: string[] | null;
-  childrenIdentifiers?: string[] | null;
+  identifier: string;
+  type: EntityTypeRef;
+  /** `null`: a shared object, visible in all spaces. */
+  space: Rel<EntityRef<"SPACE">>;
+  project: Rel<EntityRef<"PROJECT">>;
+  collection: Rel<EntityRef<"COLLECTION">>;
+  parents?: EntityRef<"OBJECT">[];
+  children?: EntityRef<"OBJECT">[];
+  container?: Rel<EntityRef<"OBJECT">>;
+  components?: EntityRef<"OBJECT">[];
   tags?: string[];
-  frozenForDatasets?: boolean;
-  frozenForParents?: boolean;
-  frozenForChildren?: boolean;
-  frozenForComponents?: boolean;
+  frozenForParents: boolean;
+  frozenForChildren: boolean;
+  frozenForComponents: boolean;
+  frozenForDatasets: boolean;
 }
+
+/**
+ * `PHYSICAL`: files in a data store. `CONTAINER`: groups other datasets.
+ * `LINK`: data outside openBIS.
+ */
+export type OpenbisDatasetKind = "PHYSICAL" | "CONTAINER" | "LINK";
 
 export interface OpenbisDataset extends OpenbisEntityBase {
   kind: "DATASET";
-  logicalKind: OpenbisDatasetKind;
-  modifiedBy: OpenbisUser;
-  accessDate: Date;
-  dataProducedBy: string;
-  dataProductionDate: Date;
-  datastoreCode: string;
+  datasetKind: OpenbisDatasetKind;
+  type: EntityTypeRef;
+  /** A dataset belongs to a collection, an object or both, never to none. */
+  collection: Rel<EntityRef<"COLLECTION">>;
+  object: Rel<EntityRef<"OBJECT">>;
+  parents?: EntityRef<"DATASET">[];
+  children?: EntityRef<"DATASET">[];
+  containers?: EntityRef<"DATASET">[];
+  components?: EntityRef<"DATASET">[];
+  dataStoreCode?: string;
+  dataProducer?: string;
+  dataProductionDate?: Date;
+  accessDate?: Date;
+  /** false: derived from other data. */
   measured: boolean;
-  postRegistrationProcessingDone: boolean;
-  collectionIdentifier?: string | null;
-  objectIdentifier: string;
-  datasetType: string;
-  parentsIdentifiers?: string[] | null;
-  childrenIdentifiers?: string[] | null;
-  componets?: string[] | null;
-  containers?: string[] | null;
+  postRegistered: boolean;
   tags?: string[];
-  frozenForParents?: boolean;
-  frozenForChildren?: boolean;
-  frozenForComponents?: boolean;
-  frozenForContainers?: boolean;
+  frozenForParents: boolean;
+  frozenForChildren: boolean;
+  frozenForComponents: boolean;
+  frozenForContainers: boolean;
 }
 
 /**
@@ -118,12 +158,33 @@ export type OpenbisCollectionDetail = OpenbisCollection & WithProperties;
 export type OpenbisObjectDetail = OpenbisObject & WithProperties;
 export type OpenbisDatasetDetail = OpenbisDataset & WithProperties;
 
-export interface OpenbisUser {
-  userPermId: string; // NOT like OpenbisPermId, different format
-  userId: string; // login name
-  registrationDate: Date;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  homeSpace?: OpenbisSpace;
+/** `ETL_SERVER` and `DISABLED` are technical roles. */
+export type OpenbisRole =
+  | "ADMIN"
+  | "POWER_USER"
+  | "USER"
+  | "OBSERVER"
+  | "ETL_SERVER"
+  | "DISABLED";
+
+export type OpenbisRoleLevel = "INSTANCE" | "SPACE" | "PROJECT";
+
+/** A role of a user and what it applies to. */
+export interface OpenbisRoleAssignment {
+  role: OpenbisRole;
+  level: OpenbisRoleLevel;
+  /** Set for level `SPACE`. */
+  space?: EntityRef<"SPACE">;
+  /** Set for level `PROJECT`. */
+  project?: EntityRef<"PROJECT">;
+}
+
+/** A file of an object or collection in AFS (openBIS 7); not in a dataset. */
+export interface OpenbisFile {
+  ownerPermId: OpenbisPermId;
+  path: string;
+  name: string;
+  directory: boolean;
+  size?: number;
+  lastModified?: Date;
 }

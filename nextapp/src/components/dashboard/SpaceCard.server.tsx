@@ -16,7 +16,7 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import TagPill from "../shared/TagPill/TagPill";
-import { OpenBISRole } from "@/types/openbis";
+import type { OpenbisRole } from "@/lib/model/OpenBISModel";
 import RightsPill from "../shared/RightsPill/RightsPill";
 import Link from "next/link";
 
@@ -38,7 +38,7 @@ interface SpaceCardProps {
   numberOfCollections?: number;
   description?: string;
   tags?: string[]; // TODO: Replace with proper Tag type
-  spaceRights?: OpenBISRole; // TODO: Define proper type for roles / rights
+  spaceRights?: OpenbisRole;
 }
 /**
  * SpaceCard component shows information about a single space.
@@ -51,7 +51,7 @@ export function SpaceCard({
   numberOfCollections = 0,
   description = "",
   tags = [],
-  spaceRights = "observer",
+  spaceRights = "OBSERVER",
 }: SpaceCardProps) {
   const formattedCode =
     code.charAt(0).toUpperCase() + code.slice(1).toLowerCase(); // TODO:: Replace with proper formatting logic

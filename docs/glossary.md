@@ -29,6 +29,8 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 
 - **Application Server (AS)**: the openBIS server that holds all metadata (spaces, projects, collections, objects, dataset metadata, types, properties, users). Serves the V3 API for metadata.
 - **Data Store Server (DSS)**: the openBIS server that holds dataset files. A dataset's metadata lives on the AS, its files on one DSS (`dataStore` of the dataset). Has its own V3 API for file listing, upload and download.
+- **AFS**: file store of openBIS 7 for files directly on objects and collections, without a dataset. In code: `OpenbisFile`.
+- **Server capabilities** (`ServerCapabilities`): what the connected server can do, e.g. array data types or AFS. The UI checks a capability, not a version.
 - **Data store**: a DSS as registered in the AS, identified by a code.
 - **V3 API**: the current openBIS API, exposed over JSON-RPC by the AS and the DSS. All NextLaBIS access to openBIS goes through it.
 - **JSON-RPC**: transport of the V3 API: `POST` with `{ method, params, id, jsonrpc: "2.0" }`. DTOs are JSON objects carrying an `@type` field with the Java class name (e.g. `as.dto.sample.Sample`).
@@ -45,13 +47,14 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Space**: top level of the hierarchy. Groups projects and objects; permissions are typically granted per space. Its permId is its code, not a timestamp permId.
 - **Project**: belongs to one space; groups collections (and objects, if the server allows project-level objects).
 - **Collection** (API: `Experiment`): belongs to one project; groups objects and datasets. Has a collection type and properties.
-- **Object** (API: `Sample`): the main record type: a sample, protocol, instrument, experimental step, …, whatever its object type defines. Belongs to a space, optionally to a project and a collection. Has properties, parents, children, components and datasets.
-- **Dataset** (API: `DataSet`): metadata about data. Attached to a collection or an object; the files themselves live on a DSS.
-- **Dataset kind** (API: `DataSetKind`): `PHYSICAL` (files stored on a DSS), `CONTAINER` (groups other datasets as components, no own files), `LINK` (points to data in an external data management system). The NextLaBIS model contains `Physical` and `Link`.
+- **Object** (API: `Sample`): the main record type: a sample, protocol, instrument, experimental step, …, whatever its object type defines. Belongs to a space, optionally to a project and a collection; a *shared object* belongs to none. Has properties, parents, children, components and datasets.
+- **Dataset** (API: `DataSet`): metadata about data. Attached to a collection, an object or both; the files themselves live on a DSS.
+- **Dataset kind** (API: `DataSetKind`): `PHYSICAL` (files stored on a DSS), `CONTAINER` (groups other datasets as components, no own files), `LINK` (points to data in an external data management system). In code: `OpenbisDatasetKind`.
 - **Material** (legacy): global, typed records outside the space hierarchy (e.g. chemicals). Replaced by objects; still readable through the API and referenced by the `MATERIAL` data type. Not created or edited in NextLaBIS.
 - **Code**: user-visible key of an entity, unique within its parent (e.g. object code within its space). Uppercase letters, digits, `_`, `-`, `.`. Can be generated from the type's code prefix.
 - **Identifier**: path built from codes: `/SPACE`, `/SPACE/PROJECT`, `/SPACE/PROJECT/COLLECTION`, `/SPACE/OBJECT` or `/SPACE/PROJECT/OBJECT`. Changes when an entity is moved; never use it as a stable key.
 - **PermId**: permanent, immutable id. For projects, collections, objects and datasets a timestamp plus counter (`YYYYMMDDHHMMSSmmm-N`, see `OPENBIS_TIMESTAMP_PERMID_REGEX`); for spaces the code. The stable key for routes and references (`OpenbisPermId`).
+- **Entity reference** (`EntityRef`): a related entity as kind, permId and code, plus the identifier for display. `undefined` instead of a reference means not loaded, `null` means there is none.
 - **TechId**: internal numeric database id some DTOs expose. Not used by NextLaBIS.
 - **Registrator / registration date**: person who created the entity and when. Dates arrive as epoch milliseconds.
 - **Modifier / modification date**: person who last changed the entity and when.
@@ -117,11 +120,11 @@ The data type of a property type. Spelled as in the API (`as.dto.property.DataTy
 
 ## Users and permissions
 
-- **Person** (API: `Person`): a user account: `userId` (login name), `permId`, names, email, home space, active flag. In code: `OpenbisUser`.
+- **Person** (API: `Person`): a user account: `userId` (login name), `permId`, names, email, home space, active flag. In code: `PersonRef`, the part entities show.
 - **Home space**: a person's default space.
-- **Role** (API: `Role`): `ADMIN`, `POWER_USER`, `USER`, `OBSERVER`, plus the technical roles `ETL_SERVER` and `DISABLED`. In the UI (`OpenBISRole`): `admin`, `power_user`, `user`, `observer`.
+- **Role** (API: `Role`): `ADMIN`, `POWER_USER`, `USER`, `OBSERVER`, plus the technical roles `ETL_SERVER` and `DISABLED`. In code: `OpenbisRole`.
 - **Role level** (API: `RoleLevel`): scope of a role assignment: `INSTANCE` (whole server), `SPACE` or `PROJECT`.
-- **Role assignment**: a role at a level, granted to a person or an authorization group.
+- **Role assignment** (`OpenbisRoleAssignment`): a role at a level, granted to a person or an authorization group.
 - **Authorization group**: a named group of persons that roles can be assigned to.
 
 ## Lifecycle
