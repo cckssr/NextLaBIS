@@ -13,10 +13,11 @@ By default openBIS allows five sessions per user and ends a session after twelve
 
 ## Decision
 
-- The NextLaBIS server keeps one openBIS session per user and reuses it for all requests. The session token never reaches the browser.
+- The NextLaBIS server keeps one openBIS session per user and reuses it for all requests. The openBIS session token never reaches the browser, not even in a cookie. This differs from the ELN-LIMS UI, which keeps the token itself in a cookie.
 - Whether a user may create something is derived from their role assignments, with the levels instance, space and project.
 
 ## Consequences
 
+- How the browser is linked to the session on the NextLaBIS server, and how the token is stored there, is not part of this decision. It is an open question in [#53](https://github.com/cckssr/NextLaBIS/issues/53).
 - An expired session is a normal case: the user logs in again, unsaved changes stay as a local draft.
 - The rights shown in the UI are a hint. The server decides, and its refusal is handled as a permission error.

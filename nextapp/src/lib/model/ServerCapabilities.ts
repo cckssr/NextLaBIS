@@ -3,7 +3,11 @@
  * the newest 20.10 release; the UI offers a feature only if the server has it.
  */
 export interface ServerCapabilities {
-  /** Major version of the API, known before login: 3 is openBIS 20.10. */
+  /**
+   * Major version of the API (`getMajorVersion`), known before login. This is
+   * not the release number: 20.10 returns 3, openBIS 7 returns 7. The releases
+   * 6.x were early access versions of openBIS 7 and are not supported.
+   */
   majorVersion: 3 | 7;
   /** e.g. "7.1.0" or "20.10.13.1". */
   release: string;

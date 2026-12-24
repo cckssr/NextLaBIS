@@ -11,7 +11,7 @@ Replaces [decision 8](0008-support-openbis-7-only.md).
 
 ## Context
 
-Many labs run the stable line 20.10. The API spike compared 20.10.13.1 and 7.1.0 ([findings](https://github.com/cckssr/NextLaBIS/blob/feature/api-spike/tools/openbis-spike/FINDINGS.md)): entities, relations and property values have the same shape. Missing on 20.10 are the data types `JSON` and `ARRAY_*`, multi-value properties, `pattern` and `unique` on assignments, and files directly on objects (AFS). Internal property codes start with `$` there (`$NAME`), on 7 they do not (`NAME`). A 20.10 server ignores unknown fields of a write request without an error.
+Many labs run the stable line 20.10. The releases 6.x were early access versions of openBIS 7, not another name for 20.10. The API spike compared 20.10.13.1 and 7.1.0 ([findings](https://github.com/cckssr/NextLaBIS/blob/feature/api-spike/tools/openbis-spike/FINDINGS.md)): entities, relations and property values have the same shape. Missing on 20.10 are the data types `JSON` and `ARRAY_*`, multi-value properties, `pattern` and `unique` on assignments, and files directly on objects (AFS). Internal property codes start with `$` there (`$NAME`), on 7 they do not (`NAME`). A 20.10 server ignores unknown fields of a write request without an error.
 
 ## Decision
 
