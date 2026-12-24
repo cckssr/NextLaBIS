@@ -18,7 +18,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Space page | Built, mock data |
 | Object page | Properties, mock data; saving stores nothing |
 | Collection page | Properties, objects and datasets, mock data; saving stores nothing |
-| Project page | Collections, mock data; most projects have none |
+| Project page | Built, mock data |
 | Dataset page | Header and identification, mock data |
 | Dashboard | Spaces, mock data |
 | Inventory, search, create, settings, user pages | Placeholder |

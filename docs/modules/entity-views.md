@@ -23,7 +23,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
-| `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7 |
+| `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
@@ -43,10 +43,11 @@ To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it i
 
 `EntityTable` shows entities of any kind; its rows are the entities themselves. The code links to the page of the entity.
 
-- **Columns appear only if a row has a value for them**: name, type, description, and the object a dataset belongs to.
+- **Columns appear only if a row has a value for them**: name, type, description, and the object a dataset belongs to. The collection also needs `showCollection`, because it would be the same in every row of most lists.
 - **The name comes with the row** (`WithName`), because it is a property and openBIS returns properties only on request.
 - **The search appears only for longer lists.** Short ones are read faster than searched.
 - **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
+- **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 
 ## Edit mode of entity pages
 
