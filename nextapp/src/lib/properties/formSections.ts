@@ -30,3 +30,8 @@ export function groupBySection(
     .map(([title, group]) => ({ title, assignments: group }))
     .sort((a, b) => Number(a.title !== null) - Number(b.title !== null));
 }
+
+/** Id of a section's heading, for links to it. Ids cannot contain spaces. */
+export function propertySectionId(prefix: string, title: string): string {
+  return `${prefix}-${title.replace(/\s+/g, "-")}`;
+}

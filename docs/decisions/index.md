@@ -23,6 +23,7 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [9](0009-integrate-on-develop-and-squash-merge.md)            | Integrate on develop and squash-merge          | accepted |
 | [10](0010-write-the-documentation-with-starlight.md)          | Write the documentation with Starlight         | accepted |
 | [11](0011-aim-for-a-complete-openbis-frontend.md)            | Aim for a complete openBIS frontend            | accepted |
+| [12](0012-one-structure-for-all-entity-pages.md)              | One structure for all entity pages             | accepted |
 
 Decisions about single property fields are not listed here. They are numbered separately in the Storybook page [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 

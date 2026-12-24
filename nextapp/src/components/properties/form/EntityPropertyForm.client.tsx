@@ -5,7 +5,10 @@ import { IconAlertCircle, IconLock, IconPencil } from "@tabler/icons-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { formatRawList } from "../../../lib/properties/formatRawList";
-import { groupBySection } from "../../../lib/properties/formSections";
+import {
+  groupBySection,
+  propertySectionId,
+} from "../../../lib/properties/formSections";
 import { propertyFieldKey } from "../../../lib/properties/formValues";
 import {
   PROPERTY_LAYOUT_SPAN,
@@ -51,6 +54,11 @@ export interface EntityPropertyFormProps {
    * offers them again after a crash or a closed tab.
    */
   draftKey?: string;
+  /**
+   * Gives the section headings ids that links can use (`propertySectionId`).
+   * Unique per page; without it the ids are generated.
+   */
+  anchorPrefix?: string;
 }
 
 /** First control of a field, skipping hidden inputs. */
@@ -92,6 +100,7 @@ export function EntityPropertyForm({
   initialMode = "view",
   frozen = false,
   draftKey,
+  anchorPrefix,
 }: EntityPropertyFormProps) {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -234,7 +243,10 @@ export function EntityPropertyForm({
         >
           <Stack gap="xl">
             {sections.map(({ title, assignments: group }, index) => {
-              const headingId = `${formId}-section-${index}`;
+              const headingId =
+                anchorPrefix !== undefined && title !== null
+                  ? propertySectionId(anchorPrefix, title)
+                  : `${formId}-section-${index}`;
               return (
                 <Stack
                   key={title ?? ""}

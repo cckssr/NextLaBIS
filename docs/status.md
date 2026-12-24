@@ -37,8 +37,9 @@ A gap is removed from this list in the PR that closes it.
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
+| Only the object page uses the shared frame of entity pages | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Buttons in the header of the space page have no function | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| No `error.tsx`, `loading.tsx` and `not-found.tsx` | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
+| No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | The entity model gives spaces a timestamp permId | [#45](https://github.com/cckssr/NextLaBIS/issues/45) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 | `@mantine/notifications` is installed but unused | [#494](https://github.com/cckssr/NextLaBIS/issues/494) |

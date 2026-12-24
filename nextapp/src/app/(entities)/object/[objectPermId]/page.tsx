@@ -1,11 +1,16 @@
-import { Stack, Text, Title } from "@mantine/core";
+import { Text, Title } from "@mantine/core";
 import { notFound } from "next/navigation";
 
+import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
 import { ObjectProperties } from "@/components/objects/ObjectProperties.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
+import {
+  groupBySection,
+  propertySectionId,
+} from "@/lib/properties/formSections";
 
 /**
  * Props for the ObjectPage component.
@@ -26,18 +31,34 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   ]);
   if (!overview) notFound();
 
+  const { object, assignments } = overview;
+
   return (
-    <Stack>
-      <Breadcrumbs crumbs={crumbs} />
-      <div>
-        <Title order={2} style={{ overflowWrap: "anywhere" }}>
-          {overview.object.code}
-        </Title>
-        <Text size="sm" c="dimmed">
-          {overview.object.objectType}
-        </Text>
-      </div>
-      <ObjectProperties overview={overview} />
-    </Stack>
+    <EntityPageLayout
+      kind="OBJECT"
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      header={
+        <div>
+          <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+            {object.code}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {object.objectType}
+          </Text>
+        </div>
+      }
+      sections={{
+        properties: {
+          content: (
+            <ObjectProperties overview={overview} anchorPrefix="properties" />
+          ),
+          headings: groupBySection(assignments).flatMap(({ title }) =>
+            title === null
+              ? []
+              : [{ id: propertySectionId("properties", title), title }],
+          ),
+        },
+      }}
+    />
   );
 }

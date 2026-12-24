@@ -1,0 +1,138 @@
+import { Box, Text, Title } from "@mantine/core";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
+
+import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
+import { deleteDraft } from "../../lib/drafts/draftStore";
+import {
+  objectDetailAssignments,
+  objectDetailMock,
+} from "../../lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "../../lib/mocks/mockObjectReferences";
+import {
+  groupBySection,
+  propertySectionId,
+} from "../../lib/properties/formSections";
+import { ObjectProperties } from "../objects/ObjectProperties.client";
+import { Breadcrumbs } from "../shell/Breadcrumbs.client";
+import { EntityPageLayout } from "./EntityPageLayout.server";
+
+const DRAFT_KEY = "story:entity-page-layout";
+
+const properties = {
+  content: (
+    <ObjectProperties
+      overview={{
+        object: objectDetailMock,
+        assignments: objectDetailAssignments,
+        referenceObjects: mockReferenceObjects,
+        draftKey: DRAFT_KEY,
+      }}
+      anchorPrefix="properties"
+    />
+  ),
+  headings: groupBySection(objectDetailAssignments).flatMap(({ title }) =>
+    title === null
+      ? []
+      : [{ id: propertySectionId("properties", title), title }],
+  ),
+};
+
+const list = (...codes: string[]) => ({
+  content: <Text>{codes.join(", ")}</Text>,
+  count: codes.length,
+});
+
+const meta = {
+  title: "Entities/EntityPageLayout",
+  component: EntityPageLayout<"OBJECT">,
+  // The stories use the real section anchors, which are unique per page.
+  parameters: { docs: { story: { inline: false, height: "600px" } } },
+  args: {
+    kind: "OBJECT",
+    breadcrumbs: (
+      <Breadcrumbs
+        crumbs={getBreadcrumbsMock("OBJECT", objectDetailMock.permId)}
+      />
+    ),
+    header: (
+      <Title order={1} size="h2">
+        {objectDetailMock.code}
+      </Title>
+    ),
+    sections: {},
+  },
+  beforeEach: () => deleteDraft(DRAFT_KEY),
+} satisfies Meta<typeof EntityPageLayout<"OBJECT">>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Sections follow the order of the entity kind, not of the page's code. */
+export const Default: Story = {
+  args: {
+    sections: {
+      datasets: list("20240116101500001-6001", "20240117143000002-6002"),
+      children: { content: null, count: 0, emptyText: "No children" },
+      parents: list("PRECURSOR_017"),
+      properties,
+    },
+  },
+  play: async ({ canvas }) => {
+    const headings = canvas
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    await expect(headings).toEqual([
+      "Properties",
+      "Parents (1)",
+      "Children (0)",
+      "Datasets (2)",
+    ]);
+    // Every link leads to a heading that exists.
+    const links = canvas
+      .getByRole("navigation", { name: "On this page" })
+      .querySelectorAll("a");
+    await expect(links.length).toBeGreaterThan(4);
+    for (const link of links) {
+      const id = decodeURIComponent(link.hash.slice(1));
+      await expect(document.getElementById(id), id).not.toBeNull();
+    }
+  },
+};
+
+/** A single section needs no links. */
+export const SingleSection: Story = {
+  args: { sections: { parents: list("PRECURSOR_017") } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("navigation", { name: "On this page" }),
+    ).toBeNull();
+  },
+};
+
+/** One failed section does not take the others with it. */
+export const SectionFailed: Story = {
+  args: {
+    sections: {
+      parents: { content: null, error: "openBIS did not answer in time." },
+      children: list("QD_B1_002"),
+    },
+  },
+};
+
+/** Little space, e.g. on a phone: one column without the links. */
+export const NarrowContainer: Story = {
+  args: Default.args,
+  decorators: [
+    (Story) => (
+      <Box maw={360}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("navigation", { name: "On this page" }),
+    ).toBeNull();
+  },
+};

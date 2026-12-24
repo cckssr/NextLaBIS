@@ -1,0 +1,94 @@
+import { Stack } from "@mantine/core";
+import type { ReactNode } from "react";
+
+import {
+  ENTITY_SECTION_TITLES,
+  ENTITY_SECTIONS,
+  type EntitySectionId,
+  type EntitySectionIdOf,
+} from "../../lib/entities/entitySections";
+import type { OpenbisEntityKind } from "../../lib/model/OpenBISModel";
+import classes from "./EntityPageLayout.module.css";
+import { EntityPageNav, type EntityPageNavItem } from "./EntityPageNav.client";
+import { EntitySection } from "./EntitySection.server";
+
+export interface EntityPageSection {
+  content: ReactNode;
+  /** Number of entries, for sections that are a list. */
+  count?: number;
+  /** Shown instead of the content when `count` is 0. */
+  emptyText?: string;
+  /** Shown instead of the content when it could not be loaded. */
+  error?: string;
+  /** Headings within the content that the page navigation lists too. */
+  headings?: EntityPageNavItem["children"];
+}
+
+export interface EntityPageLayoutProps<K extends OpenbisEntityKind> {
+  kind: K;
+  breadcrumbs: ReactNode;
+  header: ReactNode;
+  /**
+   * Sections by id, in any order; `ENTITY_SECTIONS` decides where they
+   * appear. A section that does not apply to this entity is left out.
+   */
+  sections: Partial<Record<EntitySectionIdOf<K>, EntityPageSection>>;
+}
+
+/**
+ * Frame of every entity page: breadcrumbs, header, sections in the order of
+ * the entity kind, and links to them. The links stand next to the sections
+ * where the page is wide enough, and are left out if there is only one.
+ */
+export function EntityPageLayout<K extends OpenbisEntityKind>({
+  kind,
+  breadcrumbs,
+  header,
+  sections,
+}: EntityPageLayoutProps<K>) {
+  const byId: Partial<Record<EntitySectionId, EntityPageSection>> = sections;
+  const present = ENTITY_SECTIONS[kind].flatMap((id: EntitySectionId) => {
+    const section = byId[id];
+    return section ? [{ id, title: ENTITY_SECTION_TITLES[id], section }] : [];
+  });
+  const navItems = present.map(({ id, title, section }) => ({
+    id,
+    title,
+    count: section.error ? undefined : section.count,
+    children: section.headings,
+  }));
+  const linkCount = navItems.reduce(
+    (sum, item) => sum + 1 + (item.children?.length ?? 0),
+    0,
+  );
+
+  return (
+    <Stack>
+      {breadcrumbs}
+      {header}
+      <div className={classes.root}>
+        <div className={classes.columns}>
+          <Stack gap="xl" className={classes.sections}>
+            {present.map(({ id, title, section }) => (
+              <EntitySection
+                key={id}
+                id={id}
+                title={title}
+                count={section.count}
+                emptyText={section.emptyText}
+                error={section.error}
+              >
+                {section.content}
+              </EntitySection>
+            ))}
+          </Stack>
+          {linkCount > 1 && (
+            <div className={classes.nav}>
+              <EntityPageNav items={navItems} />
+            </div>
+          )}
+        </div>
+      </div>
+    </Stack>
+  );
+}

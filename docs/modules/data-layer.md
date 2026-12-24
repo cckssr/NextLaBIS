@@ -9,6 +9,7 @@ covers:
   - nextapp/src/lib/collections
   - nextapp/src/lib/objects
   - nextapp/src/lib/dashboard
+  - nextapp/src/lib/entities
   - nextapp/src/lib/model
   - nextapp/src/lib/mocks
   - nextapp/src/lib/utils
@@ -42,6 +43,8 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 Lists and tables use the base types. For detail pages there are `OpenbisObjectDetail`, `OpenbisCollectionDetail` and `OpenbisDatasetDetail`, which also contain the property values, because the API returns those only on request.
 
 For spaces, the code is the permId.
+
+`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)).
 
 ## Mocks
 
