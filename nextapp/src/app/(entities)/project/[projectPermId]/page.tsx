@@ -1,7 +1,11 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Stack, Title, Text } from "@mantine/core";
+import { Text, Title } from "@mantine/core";
+import { notFound } from "next/navigation";
+import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getProjectOverview } from "@/lib/projects/getProjectOverview";
 
 /**
  * Props for the ProjectOverviewPage component.
@@ -18,13 +22,39 @@ export default async function ProjectOverviewPage({
   params,
 }: ProjectOverviewPageProps) {
   const { projectPermId } = await params;
-  const crumbs = await getBreadcrumbs("PROJECT", projectPermId);
+  const [overview, crumbs] = await Promise.all([
+    getProjectOverview(projectPermId),
+    getBreadcrumbs("PROJECT", projectPermId),
+  ]);
+  if (!overview) notFound();
+  const { project, collections } = overview;
 
   return (
-    <Stack>
-      <Breadcrumbs crumbs={crumbs} />
-      <Title order={2}>Project: {projectPermId}</Title>
-      <Text c="dimmed">Project details will be displayed here.</Text>
-    </Stack>
+    <EntityPageLayout
+      kind="PROJECT"
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      header={
+        <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+          {project.code}
+        </Title>
+      }
+      sections={{
+        description: project.description
+          ? { content: <Text>{project.description}</Text> }
+          : undefined,
+        collections: {
+          count: collections.length,
+          emptyText: "No collections",
+          content: (
+            <EntityTable
+              rows={collections.map((collection) => ({
+                ...collection,
+                type: collection.collectionType,
+              }))}
+            />
+          ),
+        },
+      }}
+    />
   );
 }

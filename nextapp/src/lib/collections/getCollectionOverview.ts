@@ -3,7 +3,7 @@ import { CollectionOverview } from "./model";
 import { OpenbisPermId } from "../model/OpenBISModel";
 
 /**
- * Fetch the collection page data: the collection and its project.
+ * Fetch the collection page data: the collection, its project and its objects.
  * In Phase 2, this will call the openBIS API instead of mock data.
  *
  * @param collectionPermId The permId of the collection to fetch

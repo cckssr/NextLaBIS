@@ -2,6 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
+import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
 import { CollectionOverview } from "./model";
 
 /**
@@ -10,7 +11,7 @@ import { CollectionOverview } from "./model";
  * Phase 2: Will fetch from openBIS API
  *
  * @param collectionPermId The permId of the collection
- * @returns The collection with its project, or null if not found
+ * @returns The collection with its project and objects, or null if not found
  */
 export function getCollectionOverviewMock(
   collectionPermId: string,
@@ -19,5 +20,12 @@ export function getCollectionOverviewMock(
     (c) => c.permId === collectionPermId,
   );
   if (!collection) return null;
-  return { project: collectionOverviewMock.project, collection };
+  return {
+    project: collectionOverviewMock.project,
+    collection,
+    // The object mocks reference their collection by code.
+    objects: allObjectsFlat.filter(
+      (o) => o.collectionIdentifier === collection.code,
+    ),
+  };
 }

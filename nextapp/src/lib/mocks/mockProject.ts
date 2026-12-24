@@ -8,7 +8,7 @@
  */
 
 import { OpenbisPermId } from "../model/OpenBISModel";
-import { ProjectOverview } from "../projects/model";
+import { SpaceProjects } from "../projects/model";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
 
@@ -24,7 +24,7 @@ if (!spaceOne || spaceOne.code !== "SPACE_ONE") {
  * Project Overview for SPACE_ONE - Quantum mechanics and optics facility
  * Contains multiple research projects with diverse collections
  */
-export const projectOverviewMock: ProjectOverview = {
+export const projectOverviewMock: SpaceProjects = {
   space: spaceOne,
   projects: [
     {

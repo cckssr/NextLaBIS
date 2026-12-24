@@ -26,6 +26,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
+| `EntityTable` | Entities listed in a section; the code links to their page |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
