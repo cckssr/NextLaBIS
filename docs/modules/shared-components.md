@@ -23,4 +23,4 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 Move a component to `shared` when a second area needs it, not in advance. A shared component knows nothing about a specific page, takes all data as props and lives in its own folder with styles and stories.
 
-`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `ProjectsTable` does. A column with `linkKey` links its cells to the URL in that field.
+`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. A column with `linkKey` links its cells to the URL in that field.

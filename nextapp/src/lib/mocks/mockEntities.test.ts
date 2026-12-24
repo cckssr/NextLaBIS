@@ -1,21 +1,32 @@
 import { describe, expect, it } from "vitest";
 
 import { refTo } from "./entityBuilders";
-import { collectionOverviewMock } from "./mockCollection";
-import { allMockDatasets, allMockObjects } from "./mockEntities";
+import {
+  allMockCollections,
+  allMockDatasets,
+  allMockObjects,
+  allMockProjects,
+  allMockSpaces,
+} from "./mockEntities";
 import { projectOverviewMock } from "./mockProject";
 import { spaceOverviewMock } from "./mockSpace";
+import { allMockReferenceObjects } from "./objectTypes/mockObjectTypes";
 
 const byPermId = new Map(allMockObjects.map((o) => [o.permId, o]));
 
 describe("mock entities", () => {
   it("uses unique permIds", () => {
-    const ids = [...allMockObjects, ...allMockDatasets].map((e) => e.permId);
-    expect(new Set(ids).size).toBe(ids.length);
+    const ids = [
+      ...allMockProjects,
+      ...allMockCollections,
+      ...allMockObjects,
+      ...allMockDatasets,
+    ].map((e) => e.permId);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
   it("uses the code as permId of a space", () => {
-    for (const { space } of spaceOverviewMock)
+    for (const { space } of allMockSpaces)
       expect(space.permId).toBe(space.code);
   });
 
@@ -27,20 +38,30 @@ describe("mock entities", () => {
   });
 
   it("refers to collections that exist", () => {
-    const collections = collectionOverviewMock.collections.map(refTo);
+    const collections = allMockCollections.map(refTo);
     for (const { code, collection } of allMockObjects)
       if (collection) expect(collections, code).toContainEqual(collection);
+  });
+
+  it("refers to projects that exist", () => {
+    const projects = allMockProjects.map(refTo);
+    for (const { code, project } of [...allMockCollections, ...allMockObjects])
+      if (project) expect(projects, code).toContainEqual(project);
+  });
+
+  it("has a page for every object a property can point to", () => {
+    for (const { permId, identifier, code } of allMockReferenceObjects) {
+      const object = allMockObjects.find((o) => o.permId === permId);
+      expect(object, code).toMatchObject({ code, identifier });
+    }
   });
 
   it("has every parent link in both directions", () => {
     for (const object of allMockObjects) {
       for (const parent of object.parents ?? []) {
         const other = byPermId.get(parent.permId);
-        // Precursors are only known as reference targets.
-        if (other) {
-          expect(parent, object.code).toEqual(refTo(other));
-          expect(other.children, object.code).toContainEqual(refTo(object));
-        }
+        expect(other && refTo(other), object.code).toEqual(parent);
+        expect(other?.children, object.code).toContainEqual(refTo(object));
       }
       for (const child of object.children ?? []) {
         const other = byPermId.get(child.permId);

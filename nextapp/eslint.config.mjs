@@ -14,12 +14,11 @@ const AREAS = [
   "objects",
   "properties",
   "shell",
-  "spaces",
 ];
 
 /**
  * Import pattern for a component folder as sibling path, e.g. `../objects/…`
- * from inside components/spaces.
+ * from inside components/entities.
  */
 function siblingFolder(names) {
   return `^(\\.\\.\\/)+(${names.join("|")})(\\/|$)`;
