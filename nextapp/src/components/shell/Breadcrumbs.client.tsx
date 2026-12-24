@@ -63,7 +63,7 @@ export function Breadcrumbs({
             component={Link}
             href={c.href}
             underline="hover"
-            c="primary.8"
+            c="dimmed"
           >
             {c.label}
           </Anchor>

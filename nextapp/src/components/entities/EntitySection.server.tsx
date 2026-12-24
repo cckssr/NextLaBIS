@@ -49,7 +49,7 @@ export function EntitySection({
       </Group>
       {error ? (
         <Alert
-          color="red"
+          color="danger"
           icon={<IconAlertCircle aria-hidden />}
           title="Could not be loaded"
           style={{ overflowWrap: "anywhere" }}

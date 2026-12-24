@@ -50,16 +50,7 @@ function ObjectSummary({
     <Stack gap={0} miw={0}>
       <Text component="div" size="sm" style={{ overflowWrap: "anywhere" }}>
         {link ? (
-          <Anchor
-            component={Link}
-            href={objectHref(object)}
-            size="sm"
-            fw={500}
-            // The theme's primary grey is too light for text, and its darkest
-            // shade is black in dark mode, too; the underline marks the link.
-            c="var(--mantine-color-text)"
-            underline="always"
-          >
+          <Anchor component={Link} href={objectHref(object)} size="sm" fw={500}>
             {object.code}
           </Anchor>
         ) : (

@@ -1,4 +1,4 @@
-import { createTheme } from "@mantine/core";
+import { createTheme, DEFAULT_THEME } from "@mantine/core";
 
 /**
  * Mantine fills the keyboard-highlighted combobox option with the primary
@@ -47,6 +47,11 @@ export const theme = createTheme({
       "#01000b",
       "#000007",
     ],
+
+    // Colours by meaning. Components use these names, not `red` or `yellow`,
+    // so a change here applies everywhere.
+    danger: DEFAULT_THEME.colors.red,
+    warning: DEFAULT_THEME.colors.yellow,
   },
 
   radius: {
@@ -73,6 +78,14 @@ export const theme = createTheme({
   defaultRadius: "lg",
 
   components: {
+    // The primary grey is too light for text, and its darkest shade is black
+    // in dark mode, too; the underline marks the link.
+    Anchor: {
+      defaultProps: {
+        c: "var(--mantine-color-text)",
+        underline: "always",
+      },
+    },
     Autocomplete: { styles: readableOptionHighlight },
     Combobox: { styles: readableOptionHighlight },
     MultiSelect: { styles: readableOptionHighlight },

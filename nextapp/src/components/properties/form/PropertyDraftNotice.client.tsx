@@ -66,7 +66,7 @@ export function PropertyDraftNotice({
   }).format(savedAt);
 
   return (
-    <Alert color="yellow" icon={<IconHistory aria-hidden />} p="sm">
+    <Alert color="warning" icon={<IconHistory aria-hidden />} p="sm">
       <Stack gap={4}>
         <Group justify="space-between" gap="sm">
           <Text size="sm" fw={600}>

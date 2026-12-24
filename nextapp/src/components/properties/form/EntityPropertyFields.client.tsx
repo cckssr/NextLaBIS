@@ -197,7 +197,7 @@ export function EntityPropertyFields({
           />
         )}
         {form.unrestorable.length > 0 && (
-          <Alert color="yellow" title="Not restored">
+          <Alert color="warning" title="Not restored">
             <UnrestorableChanges changes={form.unrestorable} />
           </Alert>
         )}

@@ -50,7 +50,7 @@ export function EntityEditBar({
       {error && (
         <Alert
           role="alert"
-          color="red"
+          color="danger"
           icon={<IconAlertCircle aria-hidden />}
           title="Not saved"
           style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}

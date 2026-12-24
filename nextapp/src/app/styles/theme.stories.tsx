@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Card, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Anchor, Card, Stack, Text, TextInput } from "@mantine/core";
 import { expect } from "storybook/test";
 
 /**
@@ -24,6 +24,15 @@ function ColourSamples() {
         error="Error text below the field"
         defaultValue="invalid"
       />
+      <Alert color="danger" title="danger">
+        Errors and failed actions
+      </Alert>
+      <Alert color="warning" title="warning">
+        Something the user has to decide or should know
+      </Alert>
+      <Text size="sm">
+        A <Anchor href="#link">link</Anchor> in a text
+      </Text>
       <Card withBorder bg="var(--mantine-color-default-hover)">
         <Text c="dimmed" size="xs">
           Dimmed text on a grey surface
@@ -48,7 +57,7 @@ export const TextColours: Story = {
     const hint = canvas.getByText("Hint text below the label");
     const error = canvas.getByText("Error text below the field");
     const dark = globals.theme === "dark";
-    // #666e76 / #a6a6a6 and red-9 / red-5, see theme-provider.client.tsx
+    // #666e76 / #a6a6a6 and danger-9 / danger-5, see theme-provider.client.tsx
     await expect(getComputedStyle(hint).color).toBe(
       dark ? "rgb(166, 166, 166)" : "rgb(102, 110, 118)",
     );
