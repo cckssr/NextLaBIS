@@ -33,6 +33,7 @@ import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
 import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnalysis";
 import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
 import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
@@ -383,7 +384,50 @@ async function expectNoOverflow(canvasElement: HTMLElement) {
   await expect(box?.scrollWidth).toBeLessThanOrEqual(box?.clientWidth ?? 0);
 }
 
-/** In a panel: one or two columns, whatever the window's width is. */
+/**
+ * All fields are equally wide, and their edges line up across sections. Only
+ * text blocks and code take the full width. The number of columns follows the
+ * width of the form, not of the window.
+ */
+export const Columns: Story = {
+  args: { initialMode: "edit" },
+  decorators: [
+    (Story) => (
+      <Box data-testid="container">
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const container = canvas.getByTestId("container");
+    const lefts = () =>
+      new Set(
+        [...canvasElement.querySelectorAll("[data-span]")].map((field) =>
+          Math.round(field.getBoundingClientRect().left),
+        ),
+      ).size;
+    const widths = () =>
+      new Set(
+        [...canvasElement.querySelectorAll('[data-span="column"]')].map(
+          (field) => Math.round(field.getBoundingClientRect().width),
+        ),
+      ).size;
+    for (const [width, columns] of [
+      [360, 1],
+      [600, 2],
+      [936, 3],
+      [1225, 4],
+      [1900, 4],
+    ]) {
+      container.style.width = `${width}px`;
+      await expect(lefts()).toBe(columns);
+      await expect(widths()).toBe(1);
+    }
+    container.style.width = "";
+  },
+};
+
+/** In a panel: one column, whatever the window's width is. */
 export const NarrowContainer: Story = {
   args: {
     initialMode: "edit",
@@ -405,32 +449,34 @@ export const NarrowContainerInView: Story = {
   args: { ...NarrowContainer.args, initialMode: "view" },
 };
 
-/** Inputs line up below the label with the most lines. */
+/**
+ * Inputs line up below the label with the most lines, and the info icon stays
+ * with the last word of its label.
+ */
 export const LabelWithTwoLines: Story = {
   args: { initialMode: "edit" },
   decorators: [
     (Story) => (
-      <Box w={760}>
+      <Box w={2 * PROPERTY_FIELD_MIN_WIDTH + 16}>
         <Story />
       </Box>
     ),
   ],
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     const label = canvas.getByText(/^Photoluminescence quantum yield/);
     const single = canvas.getByText(/^Carrier mobility/);
     await expect(label.offsetHeight).toBeGreaterThan(single.offsetHeight);
-    const top = (code: string) =>
-      canvasElement
-        .querySelector(`[data-property="QUANTUM_DOT_SAMPLE.${code}"] input`)
-        ?.getBoundingClientRect().top;
-    const inputs = ["PARTICLE_SIZE_NM", "EMISSION_WAVELENGTH_NM"];
-    for (const code of inputs) {
-      await expect(top(code)).toBe(
-        (
-          canvas.getByLabelText(/^Photoluminescence/) as HTMLElement
-        ).getBoundingClientRect().top,
-      );
-    }
+    await expect(
+      canvas.getByLabelText(/^Photoluminescence/).getBoundingClientRect().top,
+    ).toBe(
+      canvas.getByLabelText(/^Carrier mobility/).getBoundingClientRect().top,
+    );
+    const icon = canvas
+      .getByRole("button", { name: /^About Photoluminescence/ })
+      .getBoundingClientRect();
+    const lastLine = [...label.getClientRects()].at(-1);
+    await expect(icon.left - (lastLine?.right ?? 0)).toBeLessThan(8);
+    await expect(icon.top).toBeGreaterThanOrEqual((lastLine?.top ?? 0) - 4);
   },
 };
 

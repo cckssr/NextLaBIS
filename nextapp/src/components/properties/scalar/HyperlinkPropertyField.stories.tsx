@@ -9,7 +9,7 @@ import {
 } from "../../../lib/properties/hyperlinkCodecs";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { hyperlinkCases } from "../../../lib/mocks/fieldCases/hyperlinkCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   HyperlinkPropertyField,
   type HyperlinkPropertyFieldProps,
@@ -267,14 +267,14 @@ export const LongUrl: Story = {
   },
 };
 
-/** The smallest width a HYPERLINK field ("wide") must support. */
+/** The smallest width a HYPERLINK field must support. */
 export const NarrowContainer: Story = {
   args: { ...args("longUrl"), mode: "view" },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link");
     await expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
     await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
-      PROPERTY_LAYOUT_MIN_WIDTH.wide,
+      PROPERTY_FIELD_MIN_WIDTH,
     );
     // No horizontal scrollbar: nothing may stick out of the container
     // (the hidden "opens in a new tab" text once did).
@@ -284,7 +284,7 @@ export const NarrowContainer: Story = {
   },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.wide}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

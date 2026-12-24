@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { multilineVarcharCases } from "../../../lib/mocks/fieldCases/multilineVarcharCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { multilineVarcharCodec } from "../../../lib/properties/textCodecs";
 import {
   MultilineVarcharPropertyField,
@@ -293,12 +293,12 @@ export const LongLabel: Story = {
   args: args("longLabel"),
 };
 
-/** The smallest width a MULTILINE_VARCHAR field ("full") must support. */
+/** The smallest width a MULTILINE_VARCHAR field must support. */
 export const NarrowContainer: Story = {
   args: { ...args("longText"), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

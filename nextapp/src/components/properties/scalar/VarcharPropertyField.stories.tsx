@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { varcharCases } from "../../../lib/mocks/fieldCases/varcharCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
   VarcharPropertyField,
@@ -231,12 +231,12 @@ export const LongLabel: Story = {
   args: args("longLabel"),
 };
 
-/** The smallest width a VARCHAR field ("medium") must support. */
+/** The smallest width a VARCHAR field must support. */
 export const NarrowContainer: Story = {
   args: { ...args("longValue"), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.medium}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

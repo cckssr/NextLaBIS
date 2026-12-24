@@ -11,7 +11,7 @@ import {
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { jsonCases } from "../../../lib/mocks/fieldCases/jsonCases";
 import { jsonCodec } from "../../../lib/properties/jsonCodecs";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   JsonPropertyField,
   type JsonPropertyFieldProps,
@@ -349,12 +349,12 @@ export const LongLabel: Story = {
   args: fieldCaseArgs(jsonCases.mandatory, jsonCodec),
 };
 
-/** The smallest width a JSON field ("full") must support. */
+/** The smallest width a JSON field must support. */
 export const NarrowContainer: Story = {
   args: { ...fieldCaseArgs(jsonCases.mandatory, jsonCodec), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

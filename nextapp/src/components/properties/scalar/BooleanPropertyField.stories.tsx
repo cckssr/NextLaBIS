@@ -6,7 +6,7 @@ import { expect, fn } from "storybook/test";
 import { booleanCases } from "../../../lib/mocks/fieldCases/booleanCases";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { booleanCodec } from "../../../lib/properties/booleanCodecs";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   BooleanPropertyField,
   type BooleanPropertyFieldProps,
@@ -205,7 +205,7 @@ export const LongLabel: Story = {
   args: caseArgs("longLabel"),
 };
 
-/** The smallest width a BOOLEAN field ("narrow") must support. */
+/** The smallest width a BOOLEAN field must support. */
 export const NarrowContainer: Story = {
   args: {
     ...caseArgs("mandatoryUnset"),
@@ -214,7 +214,7 @@ export const NarrowContainer: Story = {
   },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

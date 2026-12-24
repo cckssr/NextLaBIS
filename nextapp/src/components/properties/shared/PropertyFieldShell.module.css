@@ -16,6 +16,22 @@
 .label {
   align-self: end;
   padding-bottom: 4px;
+  overflow-wrap: anywhere;
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
+}
+
+/*
+ * The info icon (18px, 4px gap) follows the last word of the label. It takes
+ * no width in the line, so it never wraps alone; the padding keeps its space.
+ */
+.label[data-with-info] {
+  padding-inline-end: 22px;
+}
+
+.info {
+  margin-inline: 4px -22px;
+  vertical-align: text-bottom;
 }
 
 /*

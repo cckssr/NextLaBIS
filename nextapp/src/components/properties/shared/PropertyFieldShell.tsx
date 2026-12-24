@@ -97,37 +97,39 @@ export function PropertyFieldShell({
       role={isEditing ? undefined : "group"}
       aria-labelledby={isEditing ? undefined : ids.label}
     >
-      <Group gap={4} wrap="nowrap" align="flex-start" className={classes.label}>
+      <div
+        className={classes.label}
+        data-with-info={Boolean(description) || undefined}
+      >
         <Input.Label
           id={ids.label}
           htmlFor={isEditing ? inputId : undefined}
           labelElement={isEditing ? "label" : "div"}
           required={mode === "edit" && mandatory}
-          style={{ overflowWrap: "anywhere" }}
+          display="inline"
         >
           {label}
         </Input.Label>
         {description && (
-          <>
-            <Tooltip
-              label={description}
-              multiline
-              w={280}
-              withArrow
-              events={{ hover: true, focus: true, touch: true }}
+          <Tooltip
+            label={description}
+            multiline
+            w={280}
+            withArrow
+            events={{ hover: true, focus: true, touch: true }}
+          >
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="xs"
+              aria-label={`About ${label}`}
+              className={classes.info}
             >
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="xs"
-                aria-label={`About ${label}`}
-              >
-                <IconInfoCircle size={14} aria-hidden />
-              </ActionIcon>
-            </Tooltip>
-          </>
+              <IconInfoCircle size={14} aria-hidden />
+            </ActionIcon>
+          </Tooltip>
         )}
-      </Group>
+      </div>
 
       <Stack gap={4} miw={0}>
         {isEditing ? (
@@ -161,22 +163,6 @@ export function PropertyFieldShell({
                 {viewValue}
               </Text>
             )}
-            {!isEmpty && copyText && (
-              // Next to the first line, also for values that wrap (OBJECT).
-              // Read-only single-line values stay centered in the input height.
-              <Box
-                className={classes.copy}
-                lh={0}
-                h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
-                style={
-                  multiline || mode === "view"
-                    ? { alignSelf: "flex-start" }
-                    : undefined
-                }
-              >
-                <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
-              </Box>
-            )}
             {mode === "edit" && readOnly && (
               <>
                 <Tooltip label="Not editable" withArrow>
@@ -193,6 +179,22 @@ export function PropertyFieldShell({
                 </Tooltip>
                 <VisuallyHidden>Not editable</VisuallyHidden>
               </>
+            )}
+            {!isEmpty && copyText && (
+              // Next to the first line, also for values that wrap (OBJECT).
+              // Read-only single-line values stay centered in the input height.
+              <Box
+                className={classes.copy}
+                lh={0}
+                h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
+                style={
+                  multiline || mode === "view"
+                    ? { alignSelf: "flex-start" }
+                    : undefined
+                }
+              >
+                <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
+              </Box>
             )}
           </Group>
         )}

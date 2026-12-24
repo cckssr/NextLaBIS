@@ -7,6 +7,7 @@ import {
   Divider,
   Fieldset,
   Group,
+  SimpleGrid,
   Stack,
   Text,
   Title,
@@ -20,6 +21,7 @@ import {
 } from "../../../lib/properties/formSections";
 import { propertyFieldKey } from "../../../lib/properties/formValues";
 import {
+  PROPERTY_FIELD_MIN_WIDTH,
   PROPERTY_LAYOUT_SPAN,
   type PropertyAssignment,
   type RawPropertyValues,
@@ -40,6 +42,12 @@ import {
 } from "./PropertyDraftNotice.client";
 import { PropertyField } from "./PropertyField.client";
 import { usePropertyForm } from "./usePropertyForm";
+
+/**
+ * As many equal columns as fit into the form, at most four: a fifth would need
+ * columns narrower than 20 %.
+ */
+const COLUMN_WIDTH = `max(${PROPERTY_FIELD_MIN_WIDTH}px, 20%)`;
 
 export interface EntityPropertyFieldsProps {
   /** Property assignments of the entity's type; keep the reference stable. */
@@ -228,7 +236,12 @@ export function EntityPropertyFields({
                         {title}
                       </Title>
                     )}
-                    <div className={classes.grid}>
+                    <SimpleGrid
+                      minColWidth={COLUMN_WIDTH}
+                      spacing="md"
+                      verticalSpacing={0}
+                      className={classes.grid}
+                    >
                       {group.map((assignment) => {
                         const { code, dataType } = assignment.propertyType;
                         const key = propertyFieldKey(code);
@@ -279,7 +292,7 @@ export function EntityPropertyFields({
                           </div>
                         );
                       })}
-                    </div>
+                    </SimpleGrid>
                   </Stack>
                 </Fragment>
               );

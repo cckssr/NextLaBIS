@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { xmlCases } from "../../../lib/mocks/fieldCases/xmlCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { xmlCodec } from "../../../lib/properties/xmlCodecs";
 import {
   XmlPropertyField,
@@ -298,12 +298,12 @@ export const Clearing: Story = {
   },
 };
 
-/** The smallest width an XML field ("full") must support. */
+/** The smallest width an XML field must support. */
 export const NarrowContainer: Story = {
   args: { ...fieldCaseArgs(xmlCases.mandatory, xmlCodec), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),
