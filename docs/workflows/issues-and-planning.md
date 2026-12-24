@@ -23,7 +23,7 @@ The [feature list](../ui-feature-list.md) links every section to its epic and ev
 
 ## Labels
 
-Every issue has one label each for type, phase and domain.
+Every issue has one label each for type, phase and domain. [Upstream issues](#upstream-issues) have no phase and no status.
 
 | Group    | Values                                                                                                                                             |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,6 +36,8 @@ Every issue has one label each for type, phase and domain.
 ## Upstream issues
 
 Problems that only the openBIS team can solve are tracked here with the template *openBIS (upstream)*, one issue per problem. An issue in this repository does not reach the openBIS team: it has to be sent to them separately, to the helpdesk (`openbis-support@id.ethz.ch`) for a bug or to the [community forum](https://community.openbis.ch/) for an idea.
+
+They carry `type:upstream`, a domain and the labels below, but no phase, status or milestone: when they are solved is up to the openBIS team.
 
 | Label               | Meaning                                              |
 | ------------------- | ---------------------------------------------------- |
