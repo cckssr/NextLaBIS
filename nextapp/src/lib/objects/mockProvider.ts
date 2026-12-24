@@ -3,7 +3,7 @@
 
 import { toDraftKey } from "@/lib/drafts/draftKey";
 import { commonUsers } from "@/lib/mocks/commonUsers";
-import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
+import { allMockObjects } from "@/lib/mocks/mockEntities";
 import {
   allMockReferenceObjects,
   findMockObjectType,
@@ -20,7 +20,7 @@ import type { ObjectOverview } from "./model";
  * @returns The object overview or null if not found
  */
 export function getObjectOverviewMock(permId: string): ObjectOverview | null {
-  const object = allObjectsFlat.find((o) => o.permId === permId);
+  const object = allMockObjects.find((o) => o.permId === permId);
   if (!object) return null;
   // Phase 2: server and user of the session
   const draftKey = toDraftKey({
@@ -29,7 +29,7 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     kind: "OBJECT",
     id: { permId },
   });
-  const type = findMockObjectType(object.objectType);
+  const type = findMockObjectType(object.type.code);
   return {
     object: { ...object, properties: type?.values[object.code] ?? {} },
     assignments: type?.assignments ?? [],

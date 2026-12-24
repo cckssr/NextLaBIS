@@ -12,7 +12,7 @@ const projectRows = spaceOverviewMock
     description: project.description ?? "",
     collections: project.numberOfCollections,
     objects: project.numberOfObjects,
-    registratedBy: formatUserName(project.registratedBy),
+    registratedBy: formatUserName(project.registrator),
   }));
 
 const projectColumns = [

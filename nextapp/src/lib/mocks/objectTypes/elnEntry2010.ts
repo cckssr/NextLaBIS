@@ -11,9 +11,12 @@
  * on `feature/api-spike`). The MATERIAL value form is read from the API code,
  * not checked against real data.
  */
-import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
+import { mockObject, permId } from "../entityBuilders";
+import { findMockCollection } from "../mockCollection";
 import { commonUsers } from "../commonUsers";
 import type { MockObjectType } from "./MockObjectType";
+
+const collection = findMockCollection("QD_ARCHIVED_DATA");
 
 export const elnEntry2010Type: MockObjectType = {
   code: "ENTRY",
@@ -177,37 +180,29 @@ export const elnEntry2010Type: MockObjectType = {
     REPETITION_RATE_KHZ: "1 kHz",
   },
   objects: [
-    {
-      kind: "OBJECT",
-      code: "ENTRY1",
-      permId: "20230711084500001-3301" as OpenbisPermId,
-      registratedBy: commonUsers.johnDoe,
-      modifiedBy: commonUsers.johnDoe,
-      registrationDate: new Date("2023-07-11T08:45:00Z"),
-      modificationDate: new Date("2023-07-12T10:02:00Z"),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_ARCHIVED_DATA",
-      objectType: "ENTRY",
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    },
-    {
-      kind: "OBJECT",
-      code: "ENTRY2",
-      permId: "20230802131000002-3302" as OpenbisPermId,
-      registratedBy: commonUsers.johnDoe,
-      modifiedBy: commonUsers.johnDoe,
-      registrationDate: new Date("2023-08-02T13:10:00Z"),
-      modificationDate: new Date("2023-08-02T13:10:00Z"),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_ARCHIVED_DATA",
-      objectType: "ENTRY",
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    },
+    mockObject(
+      { collection },
+      {
+        code: "ENTRY1",
+        permId: permId("20230711084500001-3301"),
+        registrator: commonUsers.johnDoe,
+        modifier: commonUsers.johnDoe,
+        registrationDate: new Date("2023-07-11T08:45:00Z"),
+        modificationDate: new Date("2023-07-12T10:02:00Z"),
+        type: { code: "ENTRY" },
+      },
+    ),
+    mockObject(
+      { collection },
+      {
+        code: "ENTRY2",
+        permId: permId("20230802131000002-3302"),
+        registrator: commonUsers.johnDoe,
+        modifier: commonUsers.johnDoe,
+        registrationDate: new Date("2023-08-02T13:10:00Z"),
+        modificationDate: new Date("2023-08-02T13:10:00Z"),
+        type: { code: "ENTRY" },
+      },
+    ),
   ],
 };

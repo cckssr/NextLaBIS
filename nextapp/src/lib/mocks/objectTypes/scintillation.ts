@@ -4,8 +4,9 @@
  * TIMESTAMP, HYPERLINK, a managedInternally property that users edit and a
  * REAL whose unit is only in the description.
  */
-import type { OpenbisObject, OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { VocabularyTerm } from "@/lib/properties/model";
+import { mockObject, permId } from "../entityBuilders";
+import { findMockCollection } from "../mockCollection";
 import { commonUsers } from "../commonUsers";
 import type { MockObjectType } from "./MockObjectType";
 
@@ -38,6 +39,8 @@ export const photodetectorTerms: VocabularyTerm[] = [
   { code: "SIPM", label: "Silicon photomultiplier (SiPM)", official: true },
   { code: "MCP_PMT", label: "Microchannel plate PMT", official: true },
 ];
+
+const collection = findMockCollection("QD_PHOTOLUMINESCENCE");
 
 export const scintillationType: MockObjectType = {
   code: "SCINTILLATION",
@@ -353,37 +356,22 @@ export const scintillationType: MockObjectType = {
   },
   objects: (
     [
-      [
-        "QD_PL_SCINT_001",
-        "20260204083000001-9211",
-        "Scintillation of an encapsulated CsPbBr₃ nanocrystal film",
-        "2026-02-04T08:30:00Z",
-      ],
-      [
-        "QD_PL_SCINT_002",
-        "20260219140500002-9212",
-        "X-ray excited luminescence of an unsealed CsPbBr₃ nanocrystal film",
-        "2026-02-19T14:05:00Z",
-      ],
+      ["QD_PL_SCINT_001", "20260204083000001-9211", "2026-02-04T08:30:00Z"],
+      ["QD_PL_SCINT_002", "20260219140500002-9212", "2026-02-19T14:05:00Z"],
     ] as const
-  ).map(
-    ([code, permId, description, date]): OpenbisObject => ({
-      kind: "OBJECT",
-      code,
-      permId: permId as OpenbisPermId,
-      description,
-      registratedBy: commonUsers.aliceWilson,
-      modifiedBy: commonUsers.sophiaDavis,
-      registrationDate: new Date(date),
-      modificationDate: new Date(date),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_PHOTOLUMINESCENCE",
-      objectType: "SCINTILLATION",
-      tags: ["scintillator", "CsPbBr3"],
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    }),
+  ).map(([code, id, date]) =>
+    mockObject(
+      { collection },
+      {
+        code,
+        permId: permId(id),
+        registrator: commonUsers.aliceWilson,
+        modifier: commonUsers.sophiaDavis,
+        registrationDate: new Date(date),
+        modificationDate: new Date(date),
+        type: { code: "SCINTILLATION" },
+        tags: ["scintillator", "CsPbBr3"],
+      },
+    ),
   ),
 };

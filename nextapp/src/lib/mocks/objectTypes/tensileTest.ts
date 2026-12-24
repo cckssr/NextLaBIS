@@ -5,7 +5,8 @@
  *
  * Property codes and labels adapted from bam-masterdata (BAMresearch/bam-masterdata), datamodel licensed CC BY 4.0, © Bundesanstalt für Materialforschung und -prüfung (BAM).
  */
-import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
+import { mockObject, permId } from "../entityBuilders";
+import { findMockCollection } from "../mockCollection";
 import { commonUsers } from "../commonUsers";
 import type { MockObjectType } from "./MockObjectType";
 
@@ -30,6 +31,8 @@ export const tensileTestStandardTerms = [
     official: true,
   },
 ];
+
+const collection = findMockCollection("QD_STABILITY_TEST");
 
 export const tensileTestType: MockObjectType = {
   code: "TENSILE_TEST",
@@ -334,42 +337,32 @@ export const tensileTestType: MockObjectType = {
     "TENSILE_TEST.LINK_TESTMACHINE": "machine in hall 3",
   },
   objects: [
-    {
-      kind: "OBJECT",
-      code: "QD_ST_TT_001",
-      permId: "20260122093000000-6101" as OpenbisPermId,
-      description: "Tensile test of a CdSe/PMMA composite film, unaged",
-      registratedBy: commonUsers.mariaGarcia,
-      modifiedBy: commonUsers.davidBrown,
-      registrationDate: new Date("2026-01-22T09:30:00Z"),
-      modificationDate: new Date("2026-01-23T14:10:00Z"),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_STABILITY_TEST",
-      objectType: "TENSILE_TEST",
-      tags: ["tensile", "composite-film"],
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    },
-    {
-      kind: "OBJECT",
-      code: "QD_ST_TT_002",
-      permId: "20260205101500000-6102" as OpenbisPermId,
-      description: "Tensile test of a composite film after UV ageing",
-      registratedBy: commonUsers.davidBrown,
-      modifiedBy: commonUsers.davidBrown,
-      registrationDate: new Date("2026-02-05T10:15:00Z"),
-      modificationDate: new Date("2026-02-05T10:15:00Z"),
-      projectIdentifier: "QD_CHAR_2024",
-      collectionIdentifier: "QD_STABILITY_TEST",
-      objectType: "TENSILE_TEST",
-      tags: ["tensile", "uv-aged"],
-      frozenForDatasets: false,
-      frozenForParents: false,
-      frozenForChildren: false,
-      frozenForComponents: false,
-    },
+    mockObject(
+      { collection },
+      {
+        code: "QD_ST_TT_001",
+        permId: permId("20260122093000000-6101"),
+        registrator: commonUsers.mariaGarcia,
+        modifier: commonUsers.davidBrown,
+        registrationDate: new Date("2026-01-22T09:30:00Z"),
+        modificationDate: new Date("2026-01-23T14:10:00Z"),
+        type: { code: "TENSILE_TEST" },
+        tags: ["tensile", "composite-film"],
+      },
+    ),
+    mockObject(
+      { collection },
+      {
+        code: "QD_ST_TT_002",
+        permId: permId("20260205101500000-6102"),
+        registrator: commonUsers.davidBrown,
+        modifier: commonUsers.davidBrown,
+        registrationDate: new Date("2026-02-05T10:15:00Z"),
+        modificationDate: new Date("2026-02-05T10:15:00Z"),
+        type: { code: "TENSILE_TEST" },
+        tags: ["tensile", "uv-aged"],
+      },
+    ),
   ],
   referenceObjects: [
     {
