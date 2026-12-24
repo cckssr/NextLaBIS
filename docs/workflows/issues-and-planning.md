@@ -7,12 +7,13 @@ sidebar:
 
 ## Hierarchy
 
-| Level   | Meaning                                                                     | Label          |
-| ------- | --------------------------------------------------------------------------- | -------------- |
-| Epic    | One section of the [feature list](../ui-feature-list.md)               | `type:epic`    |
-| Feature | One thing a user can do; sub-issue of an epic                               | `type:feature` |
-| Task    | One implementation step, usually one PR; sub-issue of a feature             | `type:task`    |
-| Bug     | A defect, with the domain and phase where it was found                      | `type:bug`     |
+| Level    | Meaning                                                                   | Label           |
+| -------- | ------------------------------------------------------------------------- | --------------- |
+| Epic     | One section of the [feature list](../ui-feature-list.md)                  | `type:epic`     |
+| Feature  | One thing a user can do; sub-issue of an epic                             | `type:feature`  |
+| Task     | One implementation step, usually one PR; sub-issue of a feature           | `type:task`     |
+| Bug      | A defect, with the domain and phase where it was found                    | `type:bug`      |
+| Upstream | A bug or missing feature in openBIS itself, see [below](#upstream-issues) | `type:upstream` |
 
 Use GitHub's sub-issues for the hierarchy, not checklists in the text. Progress is calculated from them.
 
@@ -24,13 +25,26 @@ The [feature list](../ui-feature-list.md) links every section to its epic and ev
 
 Every issue has one label each for type, phase and domain.
 
-| Group    | Values                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------- |
-| Type     | `type:epic`, `type:feature`, `type:task`, `type:bug`, `type:docs`, `type:refactor`, `type:todo`                        |
-| Phase    | `phase:1-visual-first`, `phase:2-api`, `phase:3-advanced`, `phase:backlog`                                            |
+| Group    | Values                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type     | `type:epic`, `type:feature`, `type:task`, `type:bug`, `type:docs`, `type:refactor`, `type:todo`, `type:upstream`                                   |
+| Phase    | `phase:1-visual-first`, `phase:2-api`, `phase:3-advanced`, `phase:backlog`                                                                         |
 | Domain   | `domain:auth`, `domain:nav`, `domain:entities`, `domain:datastore`, `domain:props`, `domain:search`, `domain:exim`, `domain:admin`, `domain:infra` |
-| Priority | `priority:critical`, `priority:high`, `priority:medium`, `priority:low`                                              |
-| Status   | `status:backlog`, `status:needs-scoping`, `status:ready`, `status:in-progress`, `status:needs-review`, `status:blocked` |
+| Priority | `priority:critical`, `priority:high`, `priority:medium`, `priority:low`                                                                            |
+| Status   | `status:backlog`, `status:needs-scoping`, `status:ready`, `status:in-progress`, `status:needs-review`, `status:blocked`                            |
+
+## Upstream issues
+
+Problems that only the openBIS team can solve are tracked here with the template *openBIS (upstream)*, one issue per problem. An issue in this repository does not reach the openBIS team: it has to be sent to them separately, to the helpdesk (`openbis-support@id.ethz.ch`) for a bug or to the [community forum](https://community.openbis.ch/) for an idea.
+
+| Label               | Meaning                                              |
+| ------------------- | ---------------------------------------------------- |
+| `upstream:bug`      | openBIS behaves wrongly                              |
+| `upstream:feature`  | openBIS lacks something NextLaBIS needs              |
+| `upstream:docs`     | The openBIS documentation is wrong or incomplete     |
+| `upstream:reported` | Sent to the openBIS team; the issue links the report |
+
+Work in NextLaBIS that depends on the problem, including a workaround, gets its own issue and links the upstream issue. Close the upstream issue when openBIS has fixed or declined it and the workaround is removed or documented as permanent.
 
 ## Milestones
 
@@ -50,3 +64,4 @@ node .github/scripts/progress-report.mjs --days 14
 - `[Epic] Authentication & Session Management`
 - `[Feature] Personal access tokens: create, list, revoke`
 - `[Bug] Token form crashes on empty validity`
+- `[openBIS] Project leader cannot be changed through the V3 API`
