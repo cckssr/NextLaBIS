@@ -84,7 +84,7 @@ export const EditEmpty: Story = {
     const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("placeholder", "e.g. 42");
     await userEvent.type(input, "-20");
-    await expect(args.onChange).toHaveBeenLastCalledWith(-20);
+    await expect(args.onChange).toHaveBeenLastCalledWith(-20n);
   },
 };
 
@@ -123,7 +123,7 @@ export const InvalidInput: Story = {
     await userEvent.tab();
     await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    await expect(args.onChange).not.toHaveBeenCalledWith(4.5);
+    await expect(args.onChange).toHaveBeenLastCalledWith(4n);
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(
       NUMBER_ERRORS.integer,
     );
@@ -131,7 +131,7 @@ export const InvalidInput: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "45");
     await expect(canvas.queryByText(NUMBER_ERRORS.integer)).toBeNull();
-    await expect(args.onChange).toHaveBeenLastCalledWith(45);
+    await expect(args.onChange).toHaveBeenLastCalledWith(45n);
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
   },
 };
@@ -154,18 +154,18 @@ export const TypingHelpers: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "1 000");
-    await expect(args.onChange).toHaveBeenLastCalledWith(1000);
+    await expect(args.onChange).toHaveBeenLastCalledWith(1000n);
     await userEvent.tab();
     await expect(input).toHaveValue("1000");
 
     await userEvent.clear(input);
     // typeset minus sign (U+2212), as copied from formatted text
     await userEvent.type(input, "\u221220");
-    await expect(args.onChange).toHaveBeenLastCalledWith(-20);
+    await expect(args.onChange).toHaveBeenLastCalledWith(-20n);
 
     await userEvent.clear(input);
     await userEvent.type(input, "1e3");
-    await expect(args.onChange).toHaveBeenLastCalledWith(1000);
+    await expect(args.onChange).toHaveBeenLastCalledWith(1000n);
   },
 };
 
@@ -202,7 +202,7 @@ export const EditInvalidStored: Story = {
     await expect(args.onValidationChange).not.toHaveBeenCalled();
     await userEvent.clear(input);
     await userEvent.type(input, "-20");
-    await expect(args.onChange).toHaveBeenLastCalledWith(-20);
+    await expect(args.onChange).toHaveBeenLastCalledWith(-20n);
   },
 };
 
@@ -239,10 +239,29 @@ export const NativeRawValue: Story = {
   args: { ...caseArgs("nativeNumber"), mode: "view" },
 };
 
-/**
- * Known limitation: openBIS INTEGER is a Java long; beyond 2^53 JavaScript
- * loses precision ("…993" is shown as "…992"). Documented, not handled.
- */
+/** openBIS stores a Java long; every digit beyond 2^53 is kept and shown. */
 export const BeyondSafeIntegerRange: Story = {
   args: { ...caseArgs("beyondSafeInteger"), mode: "view" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("9\u202F007\u202F199\u202F254\u202F740\u202F993", {
+        normalizer: (text) => text.trim(),
+      }),
+    ).toBeVisible();
+  },
+};
+
+/** The largest INTEGER is editable; one more is an error, not rounded. */
+export const RangeLimit: Story = {
+  args: caseArgs("unset"),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.type(input, "9223372036854775807");
+    await expect(args.onChange).toHaveBeenLastCalledWith(9223372036854775807n);
+    await userEvent.clear(input);
+    await userEvent.type(input, "9223372036854775808");
+    await userEvent.tab();
+    await expect(canvas.getByText(NUMBER_ERRORS.integerRange)).toBeVisible();
+    await expect(args.onChange).not.toHaveBeenCalledWith(9223372036854775808n);
+  },
 };
