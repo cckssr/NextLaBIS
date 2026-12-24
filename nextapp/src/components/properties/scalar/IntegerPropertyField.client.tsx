@@ -2,11 +2,16 @@
 
 import { TextInput } from "@mantine/core";
 
+import {
+  formatIntegerForDisplay,
+  parseIntegerInput,
+} from "../../../lib/properties/numberFormat";
+import { integerCodec } from "../../../lib/properties/numericCodecs";
 import { PropertyFieldShell } from "../shared/PropertyFieldShell";
 import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
 import { useNumericPropertyField } from "./useNumericPropertyField";
 
-export type IntegerPropertyFieldProps = PropertyFieldProps<number>;
+export type IntegerPropertyFieldProps = PropertyFieldProps<bigint>;
 
 /**
  * Field for `INTEGER` properties. Accepts digit groups with spaces
@@ -14,15 +19,17 @@ export type IntegerPropertyFieldProps = PropertyFieldProps<number>;
  * decimal or exponent ("4.0", "1e3"). View mode groups thousands with
  * narrow spaces from five digits on.
  *
- * Parse with `integerCodec`; values beyond 2^53 lose precision (documented,
- * not handled).
+ * Parse with `integerCodec`. The value is a `bigint`, so the whole range of
+ * openBIS (a Java long) is exact; numbers outside it are an error.
  *
  * Decisions: Storybook page "Properties/Introduction", section
  * INTEGER and REAL.
  */
 export function IntegerPropertyField(props: IntegerPropertyFieldProps) {
   const { shellProps, inputProps } = useNumericPropertyField(props, {
-    integer: true,
+    codec: integerCodec,
+    parse: parseIntegerInput,
+    display: formatIntegerForDisplay,
     placeholder: "e.g. 42",
   });
   return (

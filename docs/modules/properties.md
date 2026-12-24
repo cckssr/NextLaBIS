@@ -30,7 +30,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 ## Codecs
 
-`<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown; stored values are never localized.
+`<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown, `displayTimeZoneContext.ts` in which time zone timestamps are shown and read; stored values are never localized.
 
 ## Form logic
 

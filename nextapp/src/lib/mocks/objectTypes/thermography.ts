@@ -322,7 +322,7 @@ export const thermographyType: MockObjectType = {
         "ftp://ftp.example.org/irt/QD_ST_IRT_001.zip",
       "THERMOGRAPHY.SPECIMEN_SURFACE_CONDITION":
         "Thin black paint on the emitting face.\nContacts left uncoated.",
-      "THERMOGRAPHY.RECORDING_START": "2026-01-20 14:05:00 +0100",
+      "THERMOGRAPHY.RECORDING_START": "2026-01-20 13:05:00 +0000",
       "THERMOGRAPHY.STEADY_STATE_AT": "2026-01-20 13:09:30 +0000",
       "THERMOGRAPHY.IMPORTED_AT": "2026-01-21 09:45:00 +0000",
     },
@@ -335,7 +335,7 @@ export const thermographyType: MockObjectType = {
       "THERMOGRAPHY.EMISSIVITY": "0.6",
       "THERMOGRAPHY.NUC_APPLIED": "false",
       "THERMOGRAPHY.FORWARD_CURRENT_MA": "5.0",
-      "THERMOGRAPHY.RECORDING_START": "2026-02-18 16:00:00 +0100",
+      "THERMOGRAPHY.RECORDING_START": "2026-02-18 15:00:00 +0000",
       "THERMOGRAPHY.STEADY_STATE_AT": "2026-02-18 15:06:00 +0000",
     },
   },

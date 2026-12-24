@@ -17,7 +17,7 @@ export const timestampCases = {
   typical: fieldCase(quantumDotType, EXPIRATION, { object: "QD_B1_001" }),
   /** The same property on an object that has no value. */
   empty: fieldCase(quantumDotType, EXPIRATION, { object: "QD_B2_001" }),
-  /** A mandatory timestamp with a description and a +01:00 value. */
+  /** A mandatory timestamp with a description and a value in winter. */
   mandatory: fieldCase(thermographyType, RECORDING, {
     object: "QD_ST_IRT_001",
   }),
@@ -33,8 +33,8 @@ export const timestampCases = {
   lockedEmpty: fieldCase(thermographyType, IMPORTED, {
     object: "QD_ST_IRT_002",
   }),
-  /** Seconds that are not zero and a negative offset. */
-  secondsAndNegativeOffset: fieldCase(quantumDotType, EXPIRATION, {
+  /** Seconds that are not zero, close to a year change. */
+  seconds: fieldCase(quantumDotType, EXPIRATION, {
     raw: dateTimeEdgeCaseValues[EXPIRATION],
   }),
   /** A stored value that is free text. */

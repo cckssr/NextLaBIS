@@ -6,6 +6,7 @@ import MockDate from "mockdate";
 import { createElement } from "react";
 import { ThemeProvider } from "../src/app/styles/theme-provider.client";
 import { DisplayLocaleProvider } from "../src/lib/properties/displayLocaleContext";
+import { DisplayTimeZoneProvider } from "../src/lib/properties/displayTimeZoneContext";
 
 type ColorScheme = "light" | "dark";
 
@@ -39,8 +40,18 @@ const withDisplayLocale: Decorator = (Story, context) =>
     children: createElement(Story),
   });
 
+/**
+ * Time zone of TIMESTAMP values, from the toolbar global. The app follows the
+ * browser; stories pin it, so they render the same on every machine.
+ */
+const withDisplayTimeZone: Decorator = (Story, context) =>
+  createElement(DisplayTimeZoneProvider, {
+    timeZone: String(context.globals.timeZone ?? "Europe/Berlin"),
+    children: createElement(Story),
+  });
+
 const preview: Preview = {
-  decorators: [withDisplayLocale, withMantine],
+  decorators: [withDisplayTimeZone, withDisplayLocale, withMantine],
   beforeEach() {
     MockDate.set(STORYBOOK_NOW);
     return () => MockDate.reset();
@@ -70,10 +81,20 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    timeZone: {
+      description: "Time zone of TIMESTAMP values",
+      toolbar: {
+        title: "Time zone",
+        icon: "time",
+        items: ["Europe/Berlin", "America/New_York", "Asia/Kolkata", "UTC"],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: "light",
     locale: "en-US",
+    timeZone: "Europe/Berlin",
   },
   parameters: {
     layout: "padded",

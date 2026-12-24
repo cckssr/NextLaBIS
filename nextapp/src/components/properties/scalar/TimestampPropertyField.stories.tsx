@@ -67,7 +67,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The stored offset is shown, not converted to the viewer's zone. */
+/**
+ * openBIS stores UTC (here 2026-09-29 22:00); the field shows the time zone of
+ * the browser, which Storybook pins to Europe/Berlin (toolbar "Time zone").
+ */
 export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
@@ -77,9 +80,10 @@ export const View: Story = {
   },
 };
 
-/** Seconds show only when they are not zero; negative offsets work. */
-export const ViewWithSecondsAndNegativeOffset: Story = {
-  args: { ...args("secondsAndNegativeOffset"), mode: "view" },
+/** Another time zone; seconds show only when they are not zero. */
+export const ViewOtherTimeZone: Story = {
+  args: { ...args("seconds"), mode: "view" },
+  globals: { timeZone: "America/New_York" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/^Dec 31, 2026, 11:59:59\sPM -05:00$/),
@@ -87,7 +91,7 @@ export const ViewWithSecondsAndNegativeOffset: Story = {
   },
 };
 
-/** German display locale: 24-hour clock, stored offset kept. */
+/** German display locale: 24-hour clock, same time and offset. */
 export const ViewGermanLocale: Story = {
   args: { mode: "view" },
   globals: { locale: "de-DE" },
@@ -142,9 +146,9 @@ export const ErrorState: Story = {
 };
 
 /**
- * Typing works. An offset typed is kept; without one, the offset of the
- * current value stays (here +02:00), so editing the time does not shift
- * the instant.
+ * The offset is optional: without one, the time is meant in the browser's
+ * time zone. A typed offset is respected, and blur shows the same instant in
+ * the browser's time zone.
  */
 export const TypingHelpers: Story = {
   play: async ({ canvas, userEvent, args }) => {
@@ -152,7 +156,7 @@ export const TypingHelpers: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-01 14:30");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-10-01T14:30:00+02:00",
+      "2026-10-01T12:30:00+00:00",
     );
 
     await userEvent.clear(input);
@@ -161,7 +165,7 @@ export const TypingHelpers: Story = {
       "2026-09-30T08:05:07+00:00",
     );
     await userEvent.tab();
-    await expect(input).toHaveValue("2026-09-30 08:05:07 +00:00");
+    await expect(input).toHaveValue("2026-09-30 10:05:07 +02:00");
   },
 };
 
@@ -172,13 +176,30 @@ export const DateSpellings: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "20261230 14:30");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-12-30T14:30:00+02:00",
+      "2026-12-30T13:30:00+00:00",
     );
     await userEvent.clear(input);
     await userEvent.type(input, "15.3.26 8:00");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-03-15T08:00:00+02:00",
+      "2026-03-15T07:00:00+00:00",
     );
+  },
+};
+
+/** The offset follows daylight saving time at the typed date, not today's. */
+export const OffsetFollowsDate: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    for (const [typed, expected] of [
+      ["2026-01-15 14:30", "2026-01-15T13:30:00+00:00"],
+      ["2026-07-15 14:30", "2026-07-15T12:30:00+00:00"],
+    ]) {
+      await userEvent.clear(input);
+      await userEvent.type(input, typed);
+      await expect(args.onChange).toHaveBeenLastCalledWith(expected);
+    }
+    await userEvent.tab();
+    await expect(input).toHaveValue("2026-07-15 14:30 +02:00");
   },
 };
 
@@ -189,7 +210,7 @@ export const DateOnlyIsMidnight: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-01");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-10-01T00:00:00+02:00",
+      "2026-09-30T22:00:00+00:00",
     );
   },
 };
@@ -218,7 +239,7 @@ export const InvalidInput: Story = {
     await userEvent.type(input, "2026-09-30 23:00 +02:00");
     await expect(canvas.queryByText(TIMESTAMP_ERRORS.invalidTime)).toBeNull();
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-09-30T23:00:00+02:00",
+      "2026-09-30T21:00:00+00:00",
     );
     await expect(args.onValidationChange).toHaveBeenLastCalledWith(null);
   },
@@ -232,7 +253,7 @@ export const Clearing: Story = {
   },
 };
 
-/** The calendar changes only the date; time and offset stay. */
+/** The calendar changes only the date; the time of day stays. */
 export const PickFromCalendar: Story = {
   args: args("mandatory"),
   play: async ({ canvas, userEvent, args }) => {
@@ -242,7 +263,7 @@ export const PickFromCalendar: Story = {
     });
     await userEvent.click(day);
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-01-15T14:05:00+01:00",
+      "2026-01-15T13:05:00+00:00",
     );
   },
 };
@@ -267,7 +288,7 @@ export const EditInvalidStored: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "2026-10-02 09:00 +02:00");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "2026-10-02T09:00:00+02:00",
+      "2026-10-02T07:00:00+00:00",
     );
   },
 };
@@ -278,7 +299,7 @@ export const ReadOnly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(
-      canvas.getByText(/^Jan 21, 2026, 9:45\sAM \+00:00$/),
+      canvas.getByText(/^Jan 21, 2026, 10:45\sAM \+01:00$/),
     ).toBeVisible();
   },
 };
@@ -303,12 +324,12 @@ export const NarrowContainer: Story = {
   ],
 };
 
-/** An epoch-ms raw value carries no zone, so it is shown in UTC. */
+/** An epoch-ms raw value is shown like the string form. */
 export const NativeRawValue: Story = {
   args: { ...args("native"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByText(/^Sep 29, 2026, 10:00\sPM \+00:00$/),
+      canvas.getByText(/^Sep 30, 2026, 12:00\sAM \+02:00$/),
     ).toBeVisible();
   },
 };

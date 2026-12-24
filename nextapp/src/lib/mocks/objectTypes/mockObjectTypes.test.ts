@@ -17,12 +17,6 @@ const UNRESOLVED_PERM_ID = "20250101000000099-9999";
 
 const allAssignments = mockObjectTypes.flatMap((type) => type.assignments);
 
-/**
- * Stored values today's codecs reject although openBIS accepts them; see
- * `deviation` in `propertyValueCases.ts`.
- */
-const KNOWN_DEVIATIONS = new Set(["THERMOGRAPHY.RAW_DATA_URL"]);
-
 /** Error of one stored single value, or null when it parses and resolves. */
 function valueError(
   assignment: PropertyAssignment,
@@ -88,7 +82,6 @@ describe.each(mockObjectTypes.map((type) => [type.code, type] as const))(
           ).toBe(true);
         for (const assignment of type.assignments) {
           const raw = values[assignment.propertyType.code];
-          if (KNOWN_DEVIATIONS.has(assignment.propertyType.code)) continue;
           expect(
             valueError(assignment, raw),
             `${objectCode}.${assignment.propertyType.code} = ${JSON.stringify(raw)}`,

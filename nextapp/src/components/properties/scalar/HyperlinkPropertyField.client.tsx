@@ -17,7 +17,7 @@ import { useDraftPropertyField } from "../shared/useDraftPropertyField";
 export type HyperlinkPropertyFieldProps = PropertyFieldProps<string>;
 
 /**
- * Field for `HYPERLINK` properties. Accepts `http://` and `https://` links.
+ * Field for `HYPERLINK` properties. Accepts `http://`, `https://` and `ftp://` links.
  * View mode shows the URL as a link that opens in a new tab, on one line and cut off with an ellipsis where the width runs out; a tooltip shows the full URL; a stored
  * value that is not a valid link is shown as plain text with its error,
  * never as a link.

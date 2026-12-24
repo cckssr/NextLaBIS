@@ -102,14 +102,14 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 
 The data type of a property type. Spelled as in the API (`as.dto.property.DataType`), except `OBJECT`.
 
-- **`INTEGER`**: whole number; a Java `long` on the server, so values beyond 2^53 lose precision in JavaScript.
+- **`INTEGER`**: whole number; a Java `long` on the server (−2^63 to 2^63−1), a `bigint` as typed value.
 - **`REAL`**: floating point number; scientific notation allowed.
 - **`BOOLEAN`**: true / false. Unset (no value) is a third, distinct state.
 - **`VARCHAR`**: single-line text.
 - **`MULTILINE_VARCHAR`**: multi-line text; with the `Word Processor` custom widget it holds HTML.
-- **`HYPERLINK`**: URL.
+- **`HYPERLINK`**: URL with the scheme `http`, `https` or `ftp`.
 - **`DATE`**: calendar date without time.
-- **`TIMESTAMP`**: date and time with time zone.
+- **`TIMESTAMP`**: an instant. openBIS accepts any offset, but stores and returns UTC.
 - **`CONTROLLEDVOCABULARY`**: one term code of the property type's vocabulary.
 - **`OBJECT`** (API: `SAMPLE`): reference to an object, optionally restricted to one object type.
 - **`MATERIAL`**: reference to a legacy material.
@@ -154,7 +154,7 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 
 - **Raw property value** (`RawPropertyValue`): a value as the API transports it in `properties` (`Serializable`): a string, or a number / boolean (timestamps as epoch ms), lists for `ARRAY_*` and multi-value properties, `null` / absent when unset.
 - **Unset**: the property has no value: absent, `null`, `""` or `[]` in raw form, `null` as typed value. NextLaBIS never writes `""`.
-- **Typed value**: the parsed value a field edits, e.g. `number` for `INTEGER`; `null` when unset.
+- **Typed value**: the parsed value a field edits, e.g. `number` for `REAL`; `null` when unset.
 - **Machine format**: the strict text form of a value as openBIS stores it, e.g. numbers with "." as decimal separator and `e` for powers of ten (`1.5e-3`). Codecs write it; raw strings must be in it.
 - **Invalid stored value** (`invalidValue`): a raw value that does not parse for its data type (e.g. `"0,87"` in a REAL property). Passed to the field as text with `value = null` and the codec's error, so it is shown and can be corrected instead of being lost.
 - **Field state** (`rawToFieldState`): `value`, `invalidValue` and `error` derived from one raw value with a codec; what the form passes to a field.
