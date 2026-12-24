@@ -111,7 +111,7 @@ describe("toPropertyPatch", () => {
     const current = edit(
       edit(initial, "QUANTUM_DOT_SAMPLE.TEM_OPERATOR", "B. Example"),
       "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
-      95,
+      95n,
     );
     expect(toPropertyPatch(assignments, initial, current)).toEqual({
       "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": "B. Example",
@@ -121,9 +121,9 @@ describe("toPropertyPatch", () => {
 
   it("is empty again when a change is undone", () => {
     const current = edit(
-      edit(initial, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE", 95),
+      edit(initial, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE", 95n),
       "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
-      92,
+      92n,
     );
     expect(toPropertyPatch(assignments, initial, current)).toEqual({});
   });

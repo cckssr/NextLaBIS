@@ -8,6 +8,7 @@ import {
 import { quantumDotType } from "../objectTypes/quantumDot";
 import { referenceSampleType } from "../objectTypes/referenceSample";
 import { scintillationType } from "../objectTypes/scintillation";
+import { thermographyType } from "../objectTypes/thermography";
 import { fieldCase, type PropertyFieldCase } from "./fieldCase";
 
 const PROTOCOL_URL = "QUANTUM_DOT_SAMPLE.PROTOCOL_URL";
@@ -34,6 +35,10 @@ export const hyperlinkCases = {
   /** A very long address without natural break points. */
   longUrl: fieldCase(quantumDotType, PROTOCOL_URL, {
     raw: hyperlinkEdgeCaseValues[PROTOCOL_URL],
+  }),
+  /** A file on an FTP server. */
+  ftp: fieldCase(thermographyType, "THERMOGRAPHY.RAW_DATA_URL", {
+    object: "QD_ST_IRT_001",
   }),
   /** Free text instead of an address. */
   invalid: fieldCase(quantumDotType, PROTOCOL_URL, {

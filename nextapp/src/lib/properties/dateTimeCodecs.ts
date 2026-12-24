@@ -13,7 +13,7 @@ export const dateCodec: PropertyCodec<string> = {
 };
 
 /**
- * TIMESTAMP: raw string or epoch ms ⇄ `"YYYY-MM-DDTHH:mm:ss±HH:mm"`. Also the
+ * TIMESTAMP: raw string or epoch ms ⇄ `"YYYY-MM-DDTHH:mm:ss+00:00"` (UTC). Also the
  * item codec of `ARRAY_TIMESTAMP` (#607).
  */
 export const timestampCodec: PropertyCodec<string> = {

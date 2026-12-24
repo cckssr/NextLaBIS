@@ -42,6 +42,7 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `lib/properties/propertyAccess.ts`                           | `getPropertyLock`: why a property cannot be edited, or `null` (decision 33)                |
 | `lib/properties/formValues.ts`                               | Form state ⇄ raw values: keys, `toFormState`, `toPropertyPatch`, `isSamePropertyValue`     |
 | `lib/properties/displayLocale.ts`, `displayLocaleContext.ts` | Display locale (decision 27): `useDisplayLocale`, `DisplayLocaleProvider`                  |
+| `lib/properties/displayTimeZoneContext.ts`                   | Time zone of TIMESTAMP values: `useDisplayTimeZone`, `DisplayTimeZoneProvider`             |
 | `components/properties/shared/PropertyFieldProps.ts`         | The contract every field implements                                                        |
 | `components/properties/shared/PropertyFieldShell.tsx`        | Shared frame: label, description, required marker, view/read-only value                    |
 | `components/properties/shared/propertyFieldIds.ts`           | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
@@ -134,7 +135,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 19. **`multiValue` is a list.** The `multiValue` switch on property type level (openBIS 7) turns any data type into a list. It gets a separate variant per field later, not a prop of the single-value field.
 20. **History is per property.** The API returns `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`), so a per-field history (e.g. an indicator in the shell's label row with a popover) is possible. Not now, view-only, later in [#72](https://github.com/cckssr/NextLaBIS/issues/509).
 21. **Units only in label.** For now users write the unit in the label. Planned later: a unit-aware widget ([#509](https://github.com/cckssr/NextLaBIS/issues/509)). The server stores the value in one defined unit (kept in the property type's `metaData`, like openBIS' `custom_widget`), the user enters and reads it in any compatible unit, and the client converts.
-22. **INTEGER precision.** Integer is saved as Java long in openBIS, values beyond 2^53 lose precision in JavaScript. Documented, not handled.
+22. **INTEGER is a `bigint`.** openBIS stores a Java long (−2^63 to 2^63−1). A JavaScript `number` rounds beyond 2^53, so the typed value is a `bigint` and every value in the range is shown, edited and saved exactly.
 
 ### Added while building fields
 
@@ -180,11 +181,11 @@ Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Intege
 - **Accepted on input:** spaces between digit groups ("1 588 000", also narrow and no-break spaces), a typeset minus ("−20"), powers of ten as `1.5e-3`, `1.5E-3`, `1.5×10^-3`, `1.5 x 10^-3`, and `1.5 × 10⁻³` exactly as view mode shows it, so copying from view and pasting into edit works. INTEGER also accepts whole numbers written as "4.0" or "1e3". The story _RealPropertyField → InputFormats_ is the tested reference.
 - **Draft behaviour** as in decision 28. **On blur the input is rewritten in the display locale** (en-US: "1,5" → "1.5"; de-DE: "1.5" → "1,5"; "1 000" → "1000" in both), so the user sees how it was understood. The placeholder follows the locale too (`e.g. 1,5e-3` in de-DE).
 - **No hint by default.** A permanent format hint under every number would make rows uneven; the placeholder (`e.g. 1.5e-3`, `e.g. 42`) shows the exponent format, and the error message lists the accepted forms (`Enter a number, e.g. 1.5, 1,5 or 1.5e-3`).
-- **View mode never rounds.** Decimal separator of the display locale (decision 27: "1.5" in en-US, "1,5" in de-DE, also in powers of ten); thousands grouped with a narrow no-break space (U+202F) from five integer digits on, as SI / ISO 80000 do ("2026", "1 588 000"); decimals are not grouped. Values below 10⁻⁴ or from 10⁹ on are shown as powers of ten ("1.2 × 10⁻⁸", "6.02214076 × 10²³"). The minus stays ASCII "-" so values paste into spreadsheets.
+- **View mode never rounds.** Decimal separator of the display locale (decision 27: "1.5" in en-US, "1,5" in de-DE, also in powers of ten); thousands grouped with a narrow no-break space (U+202F) from five integer digits on, as SI / ISO 80000 do ("2026", "1 588 000"); decimals are not grouped. REAL values below 10⁻⁴ or from 10⁹ on are shown as powers of ten ("1.2 × 10⁻⁸", "6.02214076 × 10²³"); INTEGER always shows every digit. The minus stays ASCII "-" so values paste into spreadsheets.
 - **Stored values are strict machine format**: a raw "0,87" is an invalid stored value (shown with its error), even though "0,87" typed by a user is accepted. Both JSON forms (string, number) parse.
 - **Codecs write strings** in machine format; whether a server also takes JSON numbers is confirmed in Phase 2.
 - **No min / max**: openBIS property types have no numeric range; ranges may come from the assignment's `pattern` later (decision 13).
-- **INTEGER beyond 2^53** loses precision in JavaScript (story _BeyondSafeIntegerRange_). Documented, not handled.
+- **INTEGER is exact in the whole range of openBIS** (decision 22, stories _BeyondSafeIntegerRange_ and _RangeLimit_). A number outside it is an error, not rounded. A stored value that arrives as a JSON number beyond 2^53 is an invalid stored value: it was already rounded when the JSON was read, and saving it would write the rounded value. openBIS returns strings, so this is only a safeguard.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
 ### BOOLEAN
@@ -236,7 +237,7 @@ In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length
 
 Issue [#216](https://github.com/cckssr/NextLaBIS/issues/216) · Stories: [Hyperlink](?path=/docs/properties-hyperlinkpropertyfield--docs) · Span: wide.
 
-- **Only `http://` and `https://` links.** Everything else (`javascript:`, `data:`, `file:`, `ftp:`, `mailto:`) is rejected on input, and a stored value with another scheme is never rendered as a link, only as text with the error. Rendering `javascript:` URLs as `href` is an XSS risk.
+- **Only `http://`, `https://` and `ftp://` links**, the schemes openBIS accepts. Everything else (`javascript:`, `data:`, `file:`, `mailto:`) is rejected on input, and a stored value with another scheme is never rendered as a link, only as text with the error. Rendering `javascript:` URLs as `href` is an XSS risk. Browsers do not open `ftp://` themselves but hand the link to the operating system.
 - **The scheme is optional on input.** `www.example.org/x` and `example.org` are accepted and stored as `https://…`; the input shows the prefixed text after blur. `https` is assumed because most sites redirect to it; a site that only serves `http` needs the explicit `http://`. The host must contain a dot (or be `localhost`), so "see wiki" or "foo" are errors; `host:8080` is not mistaken for a scheme.
 - **Otherwise the value is stored as typed**, only trimmed and prefixed if needed. It is not normalized through `URL` (that would add a trailing slash, lowercase the host, encode characters). Whitespace inside is an error. The same rules apply to stored raw values, so a stored "example.org" parses to `https://example.org`.
 - **The value is a `string`.** The codec accepts the raw string; a native non-string raw value (number, boolean, list) is an invalid stored value, since openBIS stores HYPERLINK as text.
@@ -251,11 +252,11 @@ Issue [#212](https://github.com/cckssr/NextLaBIS/issues/212) · Stories: [Date](
 |               | `DATE`              | `TIMESTAMP`                    |
 | ------------- | ------------------- | ------------------------------ |
 | Component     | `DatePropertyField` | `TimestampPropertyField`       |
-| Typed value   | `"2026-02-12"`      | `"2026-09-30T00:00:00+02:00"`  |
+| Typed value   | `"2026-02-12"`      | `"2026-09-30T12:30:00+00:00"`  |
 | Edit input    | `2026-02-12`        | `2026-09-30 14:30 +02:00`      |
 | View (en-US)  | `Feb 12, 2026`      | `Sep 30, 2026, 2:30 PM +02:00` |
 | View (de-DE)  | `12.02.2026`        | `30.09.2026, 14:30 +02:00`     |
-| Raw (openBIS) | `2026-02-12`        | `2026-09-30 14:30:00 +0200`    |
+| Raw (openBIS) | `2026-02-12`        | `2026-09-30 12:30:00 +0000`    |
 | Layout span   | narrow (160 px)     | medium (240 px)                |
 
 #### What you can type
@@ -282,23 +283,27 @@ While typing, shorter valid prefixes reach `onChange` (`2026-02-3` is Feb 3); th
 
 #### Values and codecs
 
-- **Typed values are strings, not `Date`.** A `Date` lives in the browser's zone: a DATE would shift a day when the zone changes, and a TIMESTAMP would lose its stored offset. Strings also compare with `===`, so change detection works as for numbers.
-- **Raw forms.** Strings: DATE `YYYY-MM-DD`; TIMESTAMP `YYYY-MM-DD HH:mm:ss ±HHmm` (as in the mocks), also ISO with `T`, without seconds, or without offset (read as UTC). Native: epoch ms. It carries no zone, so it is read in UTC (DATE: the UTC day, TIMESTAMP: offset `+00:00`). Serialization always writes the string forms. To confirm against a server in Phase 2.
+- **Typed values are strings, not `Date`.** A `Date` lives in the browser's zone: a DATE would shift a day when the zone changes, and `Date` objects do not compare with `===`. The typed TIMESTAMP is always in UTC, as openBIS returns it, so equal instants are equal strings and an undone change is no change.
+- **Raw forms.** Strings: DATE `YYYY-MM-DD`; TIMESTAMP `YYYY-MM-DD HH:mm:ss ±HHmm` (as in the mocks), also ISO with `T`, without seconds, or without offset (read as UTC). Native: epoch ms. For a DATE it is read as the UTC day. Serialization always writes the string forms, a TIMESTAMP in UTC.
 - **`timestampCodec` is also the item codec of `ARRAY_TIMESTAMP`** ([#607](https://github.com/cckssr/NextLaBIS/issues/607)).
 
 #### Input
 
-- **Typing comes first, the calendar helps.** The issue requires typing. Both fields are a text input with draft behaviour as in decision 28, plus a calendar button (`PropertyDatePopover`). `DateTimePicker` of `@mantine/dates` has no free typing, so only `DatePicker` is used. A pick changes only the date and keeps time and offset.
+- **Typing comes first, the calendar helps.** The issue requires typing. Both fields are a text input with draft behaviour as in decision 28, plus a calendar button (`PropertyDatePopover`). `DateTimePicker` of `@mantine/dates` has no free typing, so only `DatePicker` is used. A pick changes only the date and keeps the time of day.
 - **The input stays ISO in every locale.** It is unambiguous, and every accepted pattern parses back to it. A text like "Feb 12, 2026" would not.
 
 #### Time zone
 
-- **Keep the stored offset, do not convert.** The issue leaves "show in the user's zone" open. We show the stored wall time with its offset (`2026-09-30 00:00 +02:00`): that is what the person who entered it saw, it matches the openBIS ELN, and it needs no zone database on server and client.
-- **A typed time without offset keeps the offset of the last value**, also after clearing, so correcting "14:30" does not move the instant. A field that never had a value takes the browser's zone at that time.
+- **A TIMESTAMP is shown in the time zone of the browser** ([#664](https://github.com/cckssr/NextLaBIS/issues/664)). openBIS stores the instant only and returns it in UTC, whatever offset was entered, so there is no original offset to show. Two people in different zones see different clock times for the same instant.
+- **The offset is always visible**, in view mode and in the input, so a time is never ambiguous. It is optional when typing: without one, the time is meant in the browser's zone **at the typed date**, including daylight saving time (Berlin: `+01:00` in January, `+02:00` in July). A typed offset is respected; blur then shows the same instant in the browser's zone.
+- **Clock changes:** a time that occurs twice is the first one, unless the offset is typed; a time that is skipped moves forward (`02:30` becomes `03:30`).
+- **The locale changes only the notation**, never the time zone.
+- **A DATE has no time zone** and is never converted.
+- Fields read the zone with `useDisplayTimeZone()`. The server and the first client render use UTC, right after hydration the client switches to the browser's zone, like the locale (decision 27). In Storybook the toolbar item _Time zone_ pins it through `DisplayTimeZoneProvider` (default `Europe/Berlin`); stories pin it with `globals: { timeZone: "America/New_York" }`.
 
 #### Display
 
-- **View mode follows the display locale** (decision 27), formatted in UTC from the stored wall time, so nothing shifts. Seconds show only when not zero; the stored offset is always appended. Server and first render use en-US; the browser locale applies right after hydration.
+- **View mode follows the display locale** (decision 27). A DATE is formatted without any zone, so the day never shifts. Seconds show only when not zero.
 - **A relative hint** ("in 7 months") is left out for now.
 - **Out of scope:** date ranges, min/max (openBIS has none on the property type; `pattern` is Phase 2), a time zone picker.
 

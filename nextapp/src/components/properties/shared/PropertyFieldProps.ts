@@ -24,7 +24,7 @@ export type PropertyFieldMode = "view" | "edit";
  * | error       | error                                 |
  *
  * Fields are controlled and typed: `value` is the parsed value (e.g. a
- * number for INTEGER), `null` when unset. Parsing the raw openBIS string is
+ * `bigint` for INTEGER), `null` when unset. Parsing the raw openBIS string is
  * the job of the data type's `PropertyCodec`, outside the component. The
  * shape matches what `@mantine/form`'s `getInputProps` returns (`value`,
  * `onChange`, `onFocus`, `onBlur`, `error`), so a form can spread it in.

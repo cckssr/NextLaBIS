@@ -144,19 +144,7 @@ export function isSamePropertyValue(
     return parsedA.value === parsedB.value;
   }
 
-  switch (propertyType.dataType) {
-    case "INTEGER":
-      // Beyond 2^53 different integers parse to the same number.
-      return (
-        Number.isSafeInteger(parsedA.value) && parsedA.value === parsedB.value
-      );
-    case "TIMESTAMP":
-      return (
-        Date.parse(String(parsedA.value)) === Date.parse(String(parsedB.value))
-      );
-    default:
-      return parsedA.value === parsedB.value;
-  }
+  return parsedA.value === parsedB.value;
 }
 
 /** Text of a raw value in which `42` and `"42"` are equal, also in lists. */

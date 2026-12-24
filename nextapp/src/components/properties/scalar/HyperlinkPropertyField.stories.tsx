@@ -170,7 +170,29 @@ export const AddsScheme: Story = {
   },
 };
 
-/** Other schemes (`javascript:`, `ftp:`, `file:`) are rejected on input. */
+/** openBIS also accepts `ftp://`; the operating system opens such links. */
+export const FtpLink: Story = {
+  args: { ...args("ftp"), mode: "view" },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("link")).toHaveAttribute("href", args.value);
+  },
+};
+
+/** An `ftp://` address is kept as typed. */
+export const TypingFtp: Story = {
+  args: args("empty"),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(
+      canvas.getByRole("textbox"),
+      "ftp://ftp.example.org/run.zip",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "ftp://ftp.example.org/run.zip",
+    );
+  },
+};
+
+/** Other schemes (`javascript:`, `file:`, `mailto:`) are rejected on input. */
 export const RejectsOtherSchemes: Story = {
   args: args("empty"),
   play: async ({ canvas, userEvent, args }) => {

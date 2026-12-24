@@ -269,6 +269,15 @@ export const LeapDay: Story = {
   args: { ...args("leapDay"), mode: "view" },
 };
 
+/** A date has no time zone: west of UTC it is still the stored day. */
+export const ViewOtherTimeZone: Story = {
+  args: { mode: "view" },
+  globals: { timeZone: "America/New_York" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Feb 12, 2026")).toBeVisible();
+  },
+};
+
 /**
  * Generated parsing matrix (`lib/properties/dateTimeCases.ts`): 13 boundary
  * dates (leap days, month ends, the two-digit-year pivot) in every spelling
