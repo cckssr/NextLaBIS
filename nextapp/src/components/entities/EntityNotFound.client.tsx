@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Stack, Text, Title } from "@mantine/core";
-import Link from "next/link";
+import { Button, EmptyState } from "@mantine/core";
+import { IconFileUnknown } from "@tabler/icons-react";
 
 /**
  * Shown when openBIS returns no entity for the id in the address. openBIS
@@ -10,17 +10,14 @@ import Link from "next/link";
  */
 export function EntityNotFound() {
   return (
-    <Stack align="flex-start">
-      <Title order={1} size="h2">
-        Not found or no access
-      </Title>
-      <Text maw={560}>
-        There is no entity at this address, or your account has no access to it.
-        If a colleague sent you the link, ask them for access to the space.
-      </Text>
-      <Button component={Link} href="/dashboard" variant="default">
-        Go to dashboard
-      </Button>
-    </Stack>
+    <EmptyState
+      icon={<IconFileUnknown stroke={1.5} />}
+      title="Not found or no access"
+      description="There is no entity at this address, or your account has no access to it. If a colleague sent you the link, ask them for access to the space."
+    >
+      <EmptyState.Actions>
+        <Button variant="default">Go to dashboard</Button>
+      </EmptyState.Actions>
+    </EmptyState>
   );
 }
