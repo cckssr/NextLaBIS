@@ -63,7 +63,7 @@ export default async function ProjectOverviewPage({
           count: objects.length,
           emptyText:
             "No objects marked “Show in project overview” or without a collection",
-          content: <EntityTable rows={objects} showCollection />,
+          content: <EntityTable rows={objects} ownerColumns={["collection"]} />,
         },
       }}
     />
