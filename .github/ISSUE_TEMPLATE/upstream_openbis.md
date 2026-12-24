@@ -2,7 +2,7 @@
 name: openBIS (upstream)
 about: Track a bug or feature request in openBIS itself that only the openBIS team can solve
 title: "[openBIS] "
-labels: ["type:upstream", "status:backlog"]
+labels: ["type:upstream"]
 ---
 
 <!-- For problems in openBIS, not in NextLaBIS. Add one label: upstream:bug, upstream:feature or upstream:docs.
