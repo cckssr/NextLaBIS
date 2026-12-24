@@ -1,0 +1,1005 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 70,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "method": "getExperimentTypes",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "permId": "DEFAULT_EXPERIMENT",
+          "entityKind": "EXPERIMENT"
+        }
+      ],
+      {
+        "@id": 1,
+        "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+        "propertyAssignments": {
+          "@id": 2,
+          "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+          "propertyType": {
+            "@id": 3,
+            "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions"
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "result": {
+      "DEFAULT_EXPERIMENT (EXPERIMENT)": {
+        "@type": "as.dto.experiment.ExperimentType",
+        "@id": 1,
+        "fetchOptions": {
+          "@type": "as.dto.experiment.fetchoptions.ExperimentTypeFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "propertyAssignments": {
+            "@type": "as.dto.property.fetchoptions.PropertyAssignmentFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.fetchoptions.PropertyTypeFetchOptions",
+              "@id": 4,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "vocabulary": null,
+              "sampleType": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "sort": null,
+              "sortBy": null
+            },
+            "semanticAnnotations": null,
+            "registrator": null,
+            "sort": null,
+            "plugin": null,
+            "sortBy": null
+          },
+          "validationPlugin": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.entitytype.id.EntityTypePermId",
+          "@id": 5,
+          "permId": "DEFAULT_EXPERIMENT",
+          "entityKind": "EXPERIMENT"
+        },
+        "code": "DEFAULT_EXPERIMENT",
+        "description": null,
+        "modificationDate": 1798048360917,
+        "propertyAssignments": [
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 6,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 7,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 8,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 9,
+                "permId": "NAME"
+              }
+            },
+            "section": "General info",
+            "ordinal": 1,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 10,
+              "fetchOptions": 4,
+              "code": "NAME",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 11,
+                "permId": "NAME"
+              },
+              "label": "Name",
+              "description": "Name",
+              "managedInternally": true,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048321755,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361484,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 12,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 13,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 14,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 15,
+                "permId": "DEFAULT_OBJECT_TYPE"
+              }
+            },
+            "section": "General info",
+            "ordinal": 2,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 16,
+              "fetchOptions": 4,
+              "code": "DEFAULT_OBJECT_TYPE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 17,
+                "permId": "DEFAULT_OBJECT_TYPE"
+              },
+              "label": "Default object type",
+              "description": "Enter the code of the object type for which the collection is used",
+              "managedInternally": true,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048325668,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361571,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 18,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 19,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 20,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 21,
+                "permId": "SHOW_IN_PROJECT_OVERVIEW"
+              }
+            },
+            "section": "General info",
+            "ordinal": 3,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 22,
+              "fetchOptions": 4,
+              "code": "SHOW_IN_PROJECT_OVERVIEW",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 23,
+                "permId": "SHOW_IN_PROJECT_OVERVIEW"
+              },
+              "label": "Show in project overview",
+              "description": "Show in project overview page",
+              "managedInternally": true,
+              "dataType": "BOOLEAN",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048328232,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361650,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 24,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 25,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 26,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 27,
+                "permId": "DEFAULT_COLLECTION_VIEW"
+              }
+            },
+            "section": "General info",
+            "ordinal": 4,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 28,
+              "fetchOptions": 4,
+              "code": "DEFAULT_COLLECTION_VIEW",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 29,
+                "permId": "DEFAULT_COLLECTION_VIEW"
+              },
+              "label": "Default collection view",
+              "description": "Default view for experiments of the type collection",
+              "managedInternally": true,
+              "dataType": "CONTROLLEDVOCABULARY",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048325693,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361738,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 30,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 31,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 32,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 33,
+                "permId": "FINISHED_FLAG"
+              }
+            },
+            "section": "General info",
+            "ordinal": 5,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 34,
+              "fetchOptions": 4,
+              "code": "FINISHED_FLAG",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 35,
+                "permId": "FINISHED_FLAG"
+              },
+              "label": "Experiment completed",
+              "description": "Marks the experiment as finished",
+              "managedInternally": false,
+              "dataType": "BOOLEAN",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048356042,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361812,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 36,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 37,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 38,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 39,
+                "permId": "DEFAULT_EXPERIMENT.GRANT"
+              }
+            },
+            "section": "General info",
+            "ordinal": 6,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 40,
+              "fetchOptions": 4,
+              "code": "DEFAULT_EXPERIMENT.GRANT",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 41,
+                "permId": "DEFAULT_EXPERIMENT.GRANT"
+              },
+              "label": "Grant",
+              "description": "Grant",
+              "managedInternally": false,
+              "dataType": "VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048361140,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048361924,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 42,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 43,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 44,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 45,
+                "permId": "START_DATE"
+              }
+            },
+            "section": "General info",
+            "ordinal": 7,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 46,
+              "fetchOptions": 4,
+              "code": "START_DATE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 47,
+                "permId": "START_DATE"
+              },
+              "label": "Start date",
+              "description": "Start date",
+              "managedInternally": false,
+              "dataType": "TIMESTAMP",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048356057,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362005,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 48,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 49,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 50,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 51,
+                "permId": "END_DATE"
+              }
+            },
+            "section": "General info",
+            "ordinal": 8,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 52,
+              "fetchOptions": 4,
+              "code": "END_DATE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 53,
+                "permId": "END_DATE"
+              },
+              "label": "End date",
+              "description": "End date",
+              "managedInternally": false,
+              "dataType": "TIMESTAMP",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048356073,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362086,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 54,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 55,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 56,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 57,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+              }
+            },
+            "section": "Experimental details",
+            "ordinal": 9,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 58,
+              "fetchOptions": 4,
+              "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 59,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS"
+              },
+              "label": "Goals",
+              "description": "Goals of the experiment",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048361209,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362202,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 60,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 61,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 62,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 63,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+              }
+            },
+            "section": "Experimental details",
+            "ordinal": 10,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 64,
+              "fetchOptions": 4,
+              "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 65,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_DESCRIPTION"
+              },
+              "label": "Description",
+              "description": "Description of the experiment",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048361224,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362331,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 66,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 67,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 68,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 69,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+              }
+            },
+            "section": "Experimental details",
+            "ordinal": 11,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 70,
+              "fetchOptions": 4,
+              "code": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 71,
+                "permId": "DEFAULT_EXPERIMENT.EXPERIMENTAL_RESULTS"
+              },
+              "label": "Results",
+              "description": "Summary of  experimental results",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048361241,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362448,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 72,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 73,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 74,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 75,
+                "permId": "REFERENCE"
+              }
+            },
+            "section": "References",
+            "ordinal": 12,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 76,
+              "fetchOptions": 4,
+              "code": "REFERENCE",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 77,
+                "permId": "REFERENCE"
+              },
+              "label": "References",
+              "description": "Useful refences",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048356150,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362526,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 78,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 79,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 80,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 81,
+                "permId": "PUBLICATION"
+              }
+            },
+            "section": "References",
+            "ordinal": 13,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 82,
+              "fetchOptions": 4,
+              "code": "PUBLICATION",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 83,
+                "permId": "PUBLICATION"
+              },
+              "label": "Publication",
+              "description": "Own publication where this entity is referenced",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048356167,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362608,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 84,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 85,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 86,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 87,
+                "permId": "NOTES"
+              }
+            },
+            "section": null,
+            "ordinal": 14,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 88,
+              "fetchOptions": 4,
+              "code": "NOTES",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 89,
+                "permId": "NOTES"
+              },
+              "label": "Notes",
+              "description": "Notes",
+              "managedInternally": false,
+              "dataType": "MULTILINE_VARCHAR",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048326032,
+              "metaData": {
+                "custom_widget": "Word Processor"
+              },
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": true,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362680,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          },
+          {
+            "@type": "as.dto.property.PropertyAssignment",
+            "@id": 90,
+            "fetchOptions": 3,
+            "permId": {
+              "@type": "as.dto.property.id.PropertyAssignmentPermId",
+              "@id": 91,
+              "entityTypeId": {
+                "@type": "as.dto.entitytype.id.EntityTypePermId",
+                "@id": 92,
+                "permId": "DEFAULT_EXPERIMENT",
+                "entityKind": "EXPERIMENT"
+              },
+              "propertyTypeId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 93,
+                "permId": "XMLCOMMENTS"
+              }
+            },
+            "section": null,
+            "ordinal": 15,
+            "entityType": null,
+            "propertyType": {
+              "@type": "as.dto.property.PropertyType",
+              "@id": 94,
+              "fetchOptions": 4,
+              "code": "XMLCOMMENTS",
+              "permId": {
+                "@type": "as.dto.property.id.PropertyTypePermId",
+                "@id": 95,
+                "permId": "XMLCOMMENTS"
+              },
+              "label": "Comments",
+              "description": "Comments log",
+              "managedInternally": true,
+              "dataType": "XML",
+              "vocabulary": null,
+              "sampleType": null,
+              "schema": null,
+              "transformation": null,
+              "semanticAnnotations": null,
+              "registrator": null,
+              "registrationDate": 1798048328258,
+              "metaData": {},
+              "multiValue": false
+            },
+            "mandatory": false,
+            "showInEditView": false,
+            "showRawValueInForms": false,
+            "semanticAnnotations": null,
+            "semanticAnnotationsInherited": false,
+            "registrator": null,
+            "registrationDate": 1798048362771,
+            "plugin": null,
+            "unique": false,
+            "managedInternally": false,
+            "pattern": null,
+            "patternType": null,
+            "computedField": null
+          }
+        ],
+        "validationPlugin": null,
+        "metaData": {},
+        "managedInternally": false
+      }
+    }
+  }
+}

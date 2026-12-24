@@ -1,0 +1,666 @@
+{
+  "target": "7.1",
+  "type": "DEFAULT_EXPERIMENT",
+  "sentProperties": {
+    "NAME": "Spike collection compare",
+    "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag"
+  },
+  "richTextProperty": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+  "elnServiceResult": {
+    "@type": "QueryTableModel",
+    "@id": 1,
+    "columns": [
+      {
+        "@type": "QueryTableColumn",
+        "@id": 2,
+        "title": "STATUS",
+        "dataType": "STRING"
+      },
+      {
+        "@type": "QueryTableColumn",
+        "@id": 3,
+        "title": "MESSAGE",
+        "dataType": "STRING"
+      },
+      {
+        "@type": "QueryTableColumn",
+        "@id": 4,
+        "title": "RESULT",
+        "dataType": "STRING"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "@id": 5,
+          "type": "STRING",
+          "value": "OK"
+        },
+        {
+          "@id": 6,
+          "type": "STRING",
+          "value": "Operation Successful"
+        },
+        {
+          "@id": 7,
+          "type": "STRING",
+          "value": ""
+        }
+      ]
+    ]
+  },
+  "storedProperties": {
+    "eln": {
+      "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html><head></head><body><p>Rich <b>text</b></p><p>unclosed <i>tag</i></p></body></html>",
+      "NAME": "Spike collection compare"
+    },
+    "v3": {
+      "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag",
+      "NAME": "Spike collection compare"
+    }
+  },
+  "history": {
+    "eln": [
+      {
+        "property": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": "NAME",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": null,
+        "relation": "PROJECT",
+        "author": "admin"
+      }
+    ],
+    "v3": [
+      {
+        "property": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": "NAME",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": null,
+        "relation": "PROJECT",
+        "author": "admin"
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "field": "@id",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "@type",
+      "same": true
+    },
+    {
+      "field": "attachments",
+      "same": true
+    },
+    {
+      "field": "code",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "dataSets",
+      "same": true
+    },
+    {
+      "field": "dataSetsHistory",
+      "same": true
+    },
+    {
+      "field": "fetchOptions",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "frozen",
+      "same": true
+    },
+    {
+      "field": "frozenForDataSets",
+      "same": true
+    },
+    {
+      "field": "frozenForSamples",
+      "same": true
+    },
+    {
+      "field": "history",
+      "same": false,
+      "eln": [
+        {
+          "@type": "as.dto.history.PropertyHistoryEntry",
+          "@id": 28,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 29,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018687,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "propertyName": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+          "propertyValue": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html><head></head><body><p>Rich <b>text</b></p><p>unclosed <i>tag</i></p></body></html>"
+        },
+        {
+          "@type": "as.dto.history.PropertyHistoryEntry",
+          "@id": 33,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 34,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018687,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "propertyName": "NAME",
+          "propertyValue": "Spike collection compare"
+        },
+        {
+          "@type": "as.dto.history.RelationHistoryEntry",
+          "@id": 35,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 36,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018687,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "relationType": "PROJECT",
+          "relatedObjectId": {
+            "@type": "as.dto.project.id.ProjectPermId",
+            "@id": 37,
+            "permId": "20261223214004474-104"
+          }
+        }
+      ],
+      "v3": [
+        {
+          "@type": "as.dto.history.PropertyHistoryEntry",
+          "@id": 42,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 43,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018860,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "propertyName": "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS",
+          "propertyValue": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag"
+        },
+        {
+          "@type": "as.dto.history.PropertyHistoryEntry",
+          "@id": 44,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 45,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018860,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "propertyName": "NAME",
+          "propertyValue": "Spike collection compare"
+        },
+        {
+          "@type": "as.dto.history.RelationHistoryEntry",
+          "@id": 46,
+          "fetchOptions": {
+            "@type": "as.dto.history.fetchoptions.HistoryEntryFetchOptions",
+            "@id": 47,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "author": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 10,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "sort": null,
+            "sortBy": null
+          },
+          "validFrom": 1798077018860,
+          "validTo": null,
+          "author": {
+            "@type": "as.dto.person.Person",
+            "@id": 30,
+            "fetchOptions": {
+              "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+              "@id": 31,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "space": null,
+              "registrator": null,
+              "roleAssignments": null,
+              "webAppSettings": null,
+              "allWebAppSettings": false,
+              "sort": null
+            },
+            "permId": {
+              "@type": "as.dto.person.id.PersonPermId",
+              "@id": 32,
+              "permId": "admin"
+            },
+            "userId": "admin",
+            "firstName": "",
+            "lastName": "",
+            "email": null,
+            "registrationDate": 1798055734241,
+            "active": true,
+            "space": null,
+            "registrator": null,
+            "roleAssignments": null,
+            "webAppSettings": null,
+            "expiryDate": null,
+            "metaData": {}
+          },
+          "relationType": "PROJECT",
+          "relatedObjectId": {
+            "@type": "as.dto.project.id.ProjectPermId",
+            "@id": 48,
+            "permId": "20261223214004474-104"
+          }
+        }
+      ]
+    },
+    {
+      "field": "identifier",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "immutableDataDate",
+      "same": true
+    },
+    {
+      "field": "metaData",
+      "same": true
+    },
+    {
+      "field": "modificationDate",
+      "same": "n/a (unique per entity)",
+      "eln": "number",
+      "v3": "number"
+    },
+    {
+      "field": "modifier",
+      "same": true
+    },
+    {
+      "field": "permId",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "project",
+      "same": true
+    },
+    {
+      "field": "projectHistory",
+      "same": true
+    },
+    {
+      "field": "properties",
+      "same": false,
+      "eln": {
+        "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html><head></head><body><p>Rich <b>text</b></p><p>unclosed <i>tag</i></p></body></html>",
+        "NAME": "Spike collection compare"
+      },
+      "v3": {
+        "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag",
+        "NAME": "Spike collection compare"
+      }
+    },
+    {
+      "field": "propertiesHistory",
+      "same": true
+    },
+    {
+      "field": "registrationDate",
+      "same": "n/a (unique per entity)",
+      "eln": "number",
+      "v3": "number"
+    },
+    {
+      "field": "registrator",
+      "same": true
+    },
+    {
+      "field": "sampleProperties",
+      "same": true
+    },
+    {
+      "field": "samples",
+      "same": true
+    },
+    {
+      "field": "samplesHistory",
+      "same": true
+    },
+    {
+      "field": "tags",
+      "same": true
+    },
+    {
+      "field": "type",
+      "same": true
+    },
+    {
+      "field": "unknownHistory",
+      "same": true
+    }
+  ],
+  "differences": [
+    "history",
+    "properties"
+  ],
+  "elnViewDiff": {
+    "onlyEln": [],
+    "onlyV3": []
+  },
+  "sessionPerson": {
+    "@type": "as.dto.person.Person",
+    "@id": 1,
+    "fetchOptions": {
+      "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+      "@id": 2,
+      "count": null,
+      "from": null,
+      "cacheMode": "NO_CACHE",
+      "space": null,
+      "registrator": null,
+      "roleAssignments": null,
+      "webAppSettings": null,
+      "allWebAppSettings": false,
+      "sort": null
+    },
+    "permId": {
+      "@type": "as.dto.person.id.PersonPermId",
+      "@id": 3,
+      "permId": "admin"
+    },
+    "userId": "admin",
+    "firstName": "",
+    "lastName": "",
+    "email": null,
+    "registrationDate": 1798055734241,
+    "active": true,
+    "space": null,
+    "registrator": null,
+    "roleAssignments": null,
+    "webAppSettings": null,
+    "expiryDate": null,
+    "metaData": {}
+  }
+}

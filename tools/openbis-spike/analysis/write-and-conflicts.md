@@ -26,7 +26,28 @@ Cheapest reliable check, client-side, without server changes:
 3. If `modificationDate` is unchanged: save only the changed properties.
 4. If it changed: compare per property. Properties the user did not touch are irrelevant (a partial update keeps the newer server value). For each property the user changed, conflict = server value ≠ loaded value. No conflict → save; conflict → show "changed by `<modifier>` at `<modificationDate>`" with both values.
 
-The window between step 2 and the write remains (no compare-and-set on the server). It can be closed only with a server-side check (custom AS service or the v3 transaction API, `beginTransaction`/`commitTransaction`, enabled on this instance but not tested here). Note: `modificationDate` alone causes false alarms, because the ELN, `properties: {}` updates and the dynamic-property recalculation all bump it; the per-property comparison in step 4 filters those out.
+The window between step 2 and the write remains (no compare-and-set on the server). The V3 transaction API does not close it on this instance (see "Atomic check and save"); a custom AS service would. Note: `modificationDate` alone causes false alarms, because the ELN, `properties: {}` updates and the dynamic-property recalculation all bump it; the per-property comparison in step 4 filters those out.
+
+### Atomic check and save
+
+Script: `npm run transaction-test` (`src/transactionTest.ts`), captures `captures/transaction/`, `captures-2010/transaction/`. Object X is `SPIKE_TX_OBJ`, created and deleted by the script. Sessions A = `admin`, B = `spike_user`.
+
+Transaction API (7.1 only). Configuration (read only, `captures/transaction/_server-config.json`): `api.v3.transaction.enabled = true`, the interactive session key and the coordinator key are set in the AS `service.properties`; timeout, finisher interval and count limit are commented out (defaults 3600 s inactivity, 600 s, 10). The key was used only inside the test process and is masked as `<TX_KEY>`; `beginTransaction` with a wrong key fails with "Invalid interactive session key". Calls go to `/openbis/openbis/rmi-transaction-coordinator.json` (`beginTransaction(txId, token, key)`, `executeOperation(txId, token, key, "application-server", method, params)`, `commitTransaction`, `rollbackTransaction`), as the JS facade does.
+
+| Case | Result (run) | Capture |
+| --- | --- | --- |
+| Commit at all | **every commit fails**: "Commit transaction '…' failed." The AS log shows the cause: `prepared transactions are disabled. Hint: Set max_prepared_transactions to a nonzero value.` The coordinator uses two-phase commit (PostgreSQL `PREPARE TRANSACTION`); this database has `max_prepared_transactions = 0`. The coordinator then rolls back | `case1-commit.json`, `_server-config.json` |
+| 1. A begins, reads X; B updates X outside; A updates X in the transaction; A commits | read takes no lock: B's update returns after 0.7 s; A's update in the transaction succeeds (no check against B's change); commit fails (above), B's value stays. With working commits A would have overwritten B silently (inferred: READ COMMITTED, no version check, A's update did not fail) | `case1-*.json` |
+| 2. A begins, updates X in the transaction (row lock); B updates X outside | B **waits** (still pending after 20 s, no error) until A's transaction ends (here: the failed commit's rollback), then B's update succeeds (20.4 s in total); B's read during A's transaction returns the old value; A's read inside the transaction sees its own change | `case2-*.json` |
+| 3. A begins, updates X and does not commit | B reads the old value; B's update waits (pending after 20 s) and goes through right after A's `rollbackTransaction`; a second rollback of the same id returns without error | `case3-*.json` |
+| Abandoned transaction timeout | not waited for (default 3600 s inactivity, then rollback by the finisher every 600 s). An abandoned transaction keeps its row locks until then, so other writers (ELN, API) hang on that object | `_server-config.json` (read, not run) |
+| Left open at the end | none: every transaction id the script began was rolled back again, `pg_prepared_xacts` = 0 | `_summary.json` (`finalRollbacks`), `_server-config.json` |
+
+Enabling commits needs `max_prepared_transactions > 0` in PostgreSQL (database configuration and restart); that was not changed. Even then, the transaction gives a lock, not a compare-and-set: the check must be done inside the transaction after the lock is taken (e.g. write first, then read and compare, roll back on conflict), and a lock held by a crashed client blocks every writer of that object for up to an hour.
+
+Without the transaction API (both versions, run): one `executeOperations` call can hold a `GetSamplesOperation` and an `UpdateSamplesOperation` (`executeInOrder: true`); both run and the update is applied unconditionally, there is no operation or option that makes the update depend on the read or on `modificationDate` (`execute-operations-read-and-write.json`; `SampleUpdate` has no version field, see above). On 20.10 the coordinator endpoint does not exist (HTTP 404, `captures-2010/transaction/coordinator-probe.json`).
+
+Conclusion: NextLaBIS cannot close the gap with built-in means. The transaction API works only on 7.x, needs the secret interactive session key on the NextLaBIS server, needs a database setting that standard installations (this one included) do not have, and would introduce long lock waits. Recommendation: accept the remaining window (milliseconds between the re-read and the write) and keep the client-side check of #485; if a hard guarantee is needed later, a small custom AS service that compares and writes in one server transaction is the remaining option (not tested), and it needs a plugin deployment on each instance.
 
 ## Atomicity
 

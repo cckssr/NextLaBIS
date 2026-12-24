@@ -1,0 +1,19 @@
+{
+  "target": "20.10",
+  "executeOperationsReadAndWrite": {
+    "ok": true,
+    "after": {
+      "value": "mixed op",
+      "modificationDate": 1798077783345,
+      "modifier": "admin"
+    }
+  },
+  "transactions": "not available on 20.10 (no rmi-transaction-coordinator)",
+  "coordinatorProbe": {
+    "ok": false,
+    "ms": 123,
+    "error": "beginTransaction: HTTP 404: non-JSON response"
+  },
+  "finalRollbacks": [],
+  "deletedX": true
+}

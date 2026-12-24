@@ -65,6 +65,14 @@ Roles as seen by the users (`captures/read/as-spike_*`): both see only `SPIKE_A`
 - Adapter must map: `$NAME`-style internal codes on 20.10 vs `NAME` on 7.1; moving an object to a collection in another space needs `spaceId` + `projectId` + `experimentId` on 20.10; files via DSS datasets on 20.10; not-fetched `properties` are `null` on 20.10 and `{}` on 7.1.
 - Version detection before login: `getMajorVersion`/`getMinorVersion` (20.10: 3/7, 7.1: 7/1).
 
+## ELN on 20.10, collections, atomic check and save (details in `analysis/eln-conventions.md`, `analysis/write-and-conflicts.md`)
+
+- ELN 20.10.13.1 run in the browser (`OPENBIS_TARGET=20.10 npm run eln-create`, `npm run eln-capture`): objects are created like on 7.1 (V3 `executeOperations`, `experimentId: null`, `properties: {}`, no `$XMLCOMMENTS`/`$ANNOTATIONS_STATE`), but the code comes from V3 `createCodes`; collections through the V1 aggregation service with only `$NAME`. No Experimental Step type on 20.10. Save sends all properties on both versions; nothing else changes silently.
+- TIMESTAMP in the 20.10 ELN: the view page shows the raw UTC string, the edit form shows the UTC wall time with the browser offset (`11:34:56 +0100` for `11:34:56 +0000`); confirming that value stores a time shifted by the offset. An unrelated edit writes the original string back. 7.1 converts correctly.
+- Collections (`npm run collection-compare`, both versions): the aggregation service creates the same entity as V3 `createExperiments`; the only difference is that it HTML-cleans Word Processor values (drops `script`/`meta`/`link`, closes tags, refuses base64 images). NextLaBIS can create collections with V3 only.
+- Transactions (`npm run transaction-test`, 7.1): enabled, but every commit fails on the test VM because PostgreSQL has `max_prepared_transactions = 0` (two-phase commit); a write in an open transaction locks the row and other writers wait until it ends (timeout default 3600 s). No built-in compare-and-set in `executeOperations` on either version. Recommendation: accept the remaining window, keep the client-side check (#485).
+- Created and deleted again: ELN Entry and collection on 20.10, `SPIKE_COLL_ELNSVC`/`SPIKE_COLL_V3` on both, `SPIKE_TX_OBJ` on both; `SPIKE_OBJ_ALL` restored on both.
+
 ## Server configuration changes
 
 All inside the `openbis-app` container, volume `openbis-app-etc` (`/etc/openbis/as/`, which is what `jetty/etc` resolves to). The start script only patches database/URL lines with `sed`, so the changes survive a restart.

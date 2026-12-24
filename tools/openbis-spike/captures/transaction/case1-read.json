@@ -1,0 +1,139 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 200,
+  "durationMs": 154,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "method": "executeOperation",
+    "params": [
+      "5eeed857-bf80-4e18-9200-2ce6b6e2d40e",
+      "<SESSION_TOKEN>",
+      "<TX_KEY>",
+      "application-server",
+      "getSamples",
+      [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+          }
+        ],
+        {
+          "@id": 1,
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "properties": {
+            "@id": 2,
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "result": {
+      "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ": {
+        "@type": "as.dto.sample.Sample",
+        "@id": 1,
+        "properties": {
+          "SPIKE_VARCHAR": "initial",
+          "SPIKE_DYNAMIC": "computed by SPIKE_TX_OBJ",
+          "SPIKE_MANDATORY": "required value"
+        },
+        "fetchOptions": {
+          "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+          "@id": 2,
+          "count": null,
+          "from": null,
+          "cacheMode": "NO_CACHE",
+          "properties": {
+            "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+            "@id": 3,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "sortBy": null
+          },
+          "type": null,
+          "project": null,
+          "space": null,
+          "experiment": null,
+          "sampleProperties": null,
+          "parents": null,
+          "children": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "sort": null,
+          "sortBy": null
+        },
+        "permId": {
+          "@type": "as.dto.sample.id.SamplePermId",
+          "@id": 4,
+          "permId": "20261224020323237-1202"
+        },
+        "identifier": {
+          "@type": "as.dto.sample.id.SampleIdentifier",
+          "@id": 5,
+          "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+        },
+        "code": "SPIKE_TX_OBJ",
+        "frozen": false,
+        "frozenForComponents": false,
+        "frozenForChildren": false,
+        "frozenForParents": false,
+        "frozenForDataSets": false,
+        "registrationDate": 1798077803237,
+        "modificationDate": 1798077807152,
+        "type": null,
+        "project": null,
+        "space": null,
+        "experiment": null,
+        "sampleProperties": null,
+        "parents": null,
+        "parentsRelationships": null,
+        "children": null,
+        "childrenRelationships": null,
+        "container": null,
+        "components": null,
+        "dataSets": null,
+        "history": null,
+        "propertiesHistory": null,
+        "spaceHistory": null,
+        "projectHistory": null,
+        "experimentHistory": null,
+        "parentsHistory": null,
+        "childrenHistory": null,
+        "containerHistory": null,
+        "componentsHistory": null,
+        "dataSetsHistory": null,
+        "unknownHistory": null,
+        "tags": null,
+        "registrator": null,
+        "modifier": null,
+        "attachments": null,
+        "metaData": {},
+        "immutableDataDate": null
+      }
+    }
+  }
+}

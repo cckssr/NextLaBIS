@@ -1,0 +1,21 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 404,
+  "durationMs": 121,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "method": "beginTransaction",
+    "params": [
+      "1a046f67-368c-4d36-8ff3-97b644e6d978",
+      "<SESSION_TOKEN>",
+      "x"
+    ]
+  },
+  "response": {
+    "error": {
+      "message": "HTTP 404: non-JSON response",
+      "data": "<html>\n<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html;charset=ISO-8859-1\"/>\n<title>Error 404 Not Found</title>\n</head>\n<body><h2>HTTP ERROR 404 Not Found</h2>\n<table>\n<tr><th>URI:</th><td>/openbis/openbis/rmi-transaction-coordinator.json</td></tr>\n<tr><th>STATUS:</th><td>404</td></tr>\n<tr><th>MESSAGE:</th><td>Not Found</td></tr>\n<tr><th>SERVLET:</th><td>spring</td></tr>\n</table>\n<hr/><a href=\"https://eclipse.org/jetty\">Powered by Jetty:// 9.4.44.v20210927</a><hr/>\n\n</body>\n</html>\n"
+    }
+  }
+}

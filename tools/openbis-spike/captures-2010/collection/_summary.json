@@ -1,0 +1,220 @@
+{
+  "target": "20.10",
+  "type": "COLLECTION",
+  "sentProperties": {
+    "$NAME": "Spike collection compare"
+  },
+  "richTextProperty": null,
+  "elnServiceResult": {
+    "@type": "QueryTableModel",
+    "@id": 1,
+    "columns": [
+      {
+        "@type": "QueryTableColumn",
+        "@id": 2,
+        "title": "STATUS",
+        "dataType": "STRING"
+      },
+      {
+        "@type": "QueryTableColumn",
+        "@id": 3,
+        "title": "MESSAGE",
+        "dataType": "STRING"
+      },
+      {
+        "@type": "QueryTableColumn",
+        "@id": 4,
+        "title": "RESULT",
+        "dataType": "STRING"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "@id": 5,
+          "type": "STRING",
+          "value": "OK"
+        },
+        {
+          "@id": 6,
+          "type": "STRING",
+          "value": "Operation Successful"
+        },
+        {
+          "@id": 7,
+          "type": "STRING",
+          "value": ""
+        }
+      ]
+    ]
+  },
+  "storedProperties": {
+    "eln": {
+      "$NAME": "Spike collection compare"
+    },
+    "v3": {
+      "$NAME": "Spike collection compare"
+    }
+  },
+  "history": {
+    "eln": [
+      {
+        "property": "$NAME",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": null,
+        "relation": "PROJECT",
+        "author": "admin"
+      }
+    ],
+    "v3": [
+      {
+        "property": "$NAME",
+        "relation": null,
+        "author": "admin"
+      },
+      {
+        "property": null,
+        "relation": "PROJECT",
+        "author": "admin"
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "field": "@id",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "@type",
+      "same": true
+    },
+    {
+      "field": "attachments",
+      "same": true
+    },
+    {
+      "field": "code",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "dataSets",
+      "same": true
+    },
+    {
+      "field": "fetchOptions",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "frozen",
+      "same": true
+    },
+    {
+      "field": "frozenForDataSets",
+      "same": true
+    },
+    {
+      "field": "frozenForSamples",
+      "same": true
+    },
+    {
+      "field": "history",
+      "same": true
+    },
+    {
+      "field": "identifier",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "materialProperties",
+      "same": true
+    },
+    {
+      "field": "modificationDate",
+      "same": "n/a (unique per entity)",
+      "eln": "number",
+      "v3": "number"
+    },
+    {
+      "field": "modifier",
+      "same": true
+    },
+    {
+      "field": "permId",
+      "same": "n/a (unique per entity)"
+    },
+    {
+      "field": "project",
+      "same": true
+    },
+    {
+      "field": "properties",
+      "same": true
+    },
+    {
+      "field": "registrationDate",
+      "same": "n/a (unique per entity)",
+      "eln": "number",
+      "v3": "number"
+    },
+    {
+      "field": "registrator",
+      "same": true
+    },
+    {
+      "field": "sampleProperties",
+      "same": true
+    },
+    {
+      "field": "samples",
+      "same": true
+    },
+    {
+      "field": "tags",
+      "same": true
+    },
+    {
+      "field": "type",
+      "same": true
+    }
+  ],
+  "differences": [],
+  "elnViewDiff": {
+    "onlyEln": [],
+    "onlyV3": []
+  },
+  "sessionPerson": {
+    "@type": "as.dto.person.Person",
+    "@id": 1,
+    "fetchOptions": {
+      "@type": "as.dto.person.fetchoptions.PersonFetchOptions",
+      "@id": 2,
+      "count": null,
+      "from": null,
+      "cacheMode": "NO_CACHE",
+      "space": null,
+      "registrator": null,
+      "roleAssignments": null,
+      "webAppSettings": null,
+      "allWebAppSettings": false,
+      "sort": null
+    },
+    "permId": {
+      "@type": "as.dto.person.id.PersonPermId",
+      "@id": 3,
+      "permId": "admin"
+    },
+    "userId": "admin",
+    "firstName": "",
+    "lastName": "",
+    "email": "",
+    "registrationDate": 1798069060218,
+    "active": true,
+    "space": null,
+    "registrator": null,
+    "roleAssignments": null,
+    "webAppSettings": null
+  }
+}

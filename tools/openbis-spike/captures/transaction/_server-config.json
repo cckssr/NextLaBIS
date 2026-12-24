@@ -1,0 +1,15 @@
+{
+  "source": "read-only: service.properties of the 7.1 AS container, PostgreSQL SHOW, AS log /var/log/openbis/openbis.log (2026-12-24)",
+  "api.v3.transaction.enabled": "true",
+  "api.v3.transaction.interactive-session-key": "set in service.properties (value not recorded)",
+  "api.v3.transaction.coordinator-key": "set in service.properties (value not recorded)",
+  "api.v3.transaction.transaction-timeout": "commented out → default 3600 s of inactivity, then automatic rollback",
+  "api.v3.transaction.finish-transactions-interval": "commented out → default 600 s",
+  "api.v3.transaction.transaction-count-limit": "commented out → default 10",
+  "api.v3.transaction.participant.afs-server.url": "set (AFS is the second participant)",
+  "postgres max_prepared_transactions": "0",
+  "postgres default_transaction_isolation": "read committed",
+  "postgres version": "15.20",
+  "pg_prepared_xacts after the test": 0,
+  "commit failure cause (AS log)": "Prepare transaction failed: org.postgresql.util.PSQLException: ERROR: prepared transactions are disabled. Hint: Set max_prepared_transactions to a nonzero value."
+}

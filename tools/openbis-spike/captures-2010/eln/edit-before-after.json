@@ -1,0 +1,74 @@
+{
+  "edited": {
+    "SPIKE_VARCHAR": "edited in ELN"
+  },
+  "changed": [
+    {
+      "property": "SPIKE_VARCHAR",
+      "before": "plain text",
+      "after": "edited in ELN"
+    }
+  ],
+  "parentsChanged": false,
+  "childrenChanged": false,
+  "modificationDate": {
+    "before": 1798069565498,
+    "after": 1798076414764
+  },
+  "timestampDisplay": {
+    "timezoneId": "Europe/Berlin",
+    "serverValue": "2026-12-23 11:34:56 +0000",
+    "viewPage": [
+      "2026-12-23",
+      "2026-12-23 11:34:56 +0000"
+    ],
+    "editForm": [
+      "SPIKE_DATE33=2026-12-23",
+      "SPIKE_TIMESTAMP34=2026-12-23 11:34:56 +0100"
+    ]
+  },
+  "before": {
+    "modificationDate": 1798069565498,
+    "properties": {
+      "SPIKE_UNIQUE": "unique-1",
+      "SPIKE_VARCHAR": "plain text",
+      "SPIKE_PATTERN": "SP-123",
+      "SPIKE_SAMPLE": "20261223233947411-33",
+      "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
+      "SPIKE_MANDATORY": "required value",
+      "SPIKE_REAL": "3.14",
+      "SPIKE_BOOLEAN": "true",
+      "SPIKE_MULTILINE_VARCHAR": "line 1\nline 2",
+      "SPIKE_CONTROLLEDVOCABULARY": "OFFICIAL_1",
+      "SPIKE_HYPERLINK": "https://openbis.ch",
+      "SPIKE_DATE": "2026-12-23",
+      "SPIKE_XML": "<root><a>1</a></root>",
+      "SPIKE_INTEGER": "42",
+      "SPIKE_TIMESTAMP": "2026-12-23 11:34:56 +0000"
+    },
+    "parents": [],
+    "children": []
+  },
+  "after": {
+    "modificationDate": 1798076414764,
+    "properties": {
+      "SPIKE_UNIQUE": "unique-1",
+      "SPIKE_VARCHAR": "edited in ELN",
+      "SPIKE_PATTERN": "SP-123",
+      "SPIKE_SAMPLE": "20261223233947411-33",
+      "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
+      "SPIKE_MANDATORY": "required value",
+      "SPIKE_REAL": "3.14",
+      "SPIKE_BOOLEAN": "true",
+      "SPIKE_MULTILINE_VARCHAR": "line 1\nline 2",
+      "SPIKE_CONTROLLEDVOCABULARY": "OFFICIAL_1",
+      "SPIKE_HYPERLINK": "https://openbis.ch",
+      "SPIKE_DATE": "2026-12-23",
+      "SPIKE_XML": "<root><a>1</a></root>",
+      "SPIKE_INTEGER": "42",
+      "SPIKE_TIMESTAMP": "2026-12-23 11:34:56 +0000"
+    },
+    "parents": [],
+    "children": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 200,
+  "durationMs": 31,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "method": "beginTransaction",
+    "params": [
+      "4ac61fe1-2001-4def-aaae-1649f5df090b",
+      "<SESSION_TOKEN>",
+      "wrong-key"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "error": {
+      "code": 0,
+      "message": "Invalid interactive session key",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+        "message": "Invalid interactive session key",
+        "stackTrace": "ch.systemsx.cisd.common.exceptions.UserF…<9377 chars>"
+      }
+    }
+  }
+}

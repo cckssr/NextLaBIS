@@ -1,0 +1,72 @@
+{
+  "endpoint": "/openbis/openbis/rmi-query-v1.json",
+  "httpStatus": 200,
+  "durationMs": 604,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "method": "createReportFromAggregationService",
+    "params": [
+      "<SESSION_TOKEN>",
+      "DSS1",
+      "eln-lims-api",
+      {
+        "method": "insertExperiment",
+        "experimentType": "DEFAULT_EXPERIMENT",
+        "experimentIdentifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_ELNSVC",
+        "experimentProperties": {
+          "NAME": "Spike collection compare",
+          "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag"
+        },
+        "sessionToken": "<SESSION_TOKEN>"
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "result": {
+      "@type": "QueryTableModel",
+      "@id": 1,
+      "columns": [
+        {
+          "@type": "QueryTableColumn",
+          "@id": 2,
+          "title": "STATUS",
+          "dataType": "STRING"
+        },
+        {
+          "@type": "QueryTableColumn",
+          "@id": 3,
+          "title": "MESSAGE",
+          "dataType": "STRING"
+        },
+        {
+          "@type": "QueryTableColumn",
+          "@id": 4,
+          "title": "RESULT",
+          "dataType": "STRING"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "@id": 5,
+            "type": "STRING",
+            "value": "OK"
+          },
+          {
+            "@id": 6,
+            "type": "STRING",
+            "value": "Operation Successful"
+          },
+          {
+            "@id": 7,
+            "type": "STRING",
+            "value": ""
+          }
+        ]
+      ]
+    }
+  }
+}

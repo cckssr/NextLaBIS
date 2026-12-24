@@ -1,0 +1,170 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 1246,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "method": "executeOperations",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.sample.get.GetSamplesOperation",
+          "objectIds": [
+            {
+              "@id": 1,
+              "@type": "as.dto.sample.id.SampleIdentifier",
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+            }
+          ],
+          "fetchOptions": {
+            "@id": 2,
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "properties": {
+              "@id": 3,
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions"
+            }
+          }
+        },
+        {
+          "@id": 4,
+          "@type": "as.dto.sample.update.UpdateSamplesOperation",
+          "updates": [
+            {
+              "@id": 5,
+              "@type": "as.dto.sample.update.SampleUpdate",
+              "sampleId": {
+                "@id": 6,
+                "@type": "as.dto.sample.id.SampleIdentifier",
+                "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+              },
+              "properties": {
+                "SPIKE_VARCHAR": "mixed op"
+              }
+            }
+          ]
+        }
+      ],
+      {
+        "@id": 7,
+        "@type": "as.dto.operation.SynchronousOperationExecutionOptions",
+        "executeInOrder": true
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "result": {
+      "@type": "as.dto.operation.SynchronousOperationExecutionResults",
+      "@id": 1,
+      "results": [
+        {
+          "@type": "as.dto.sample.get.GetSamplesOperationResult",
+          "@id": 2,
+          "ids": [
+            {
+              "@type": "as.dto.sample.id.SampleIdentifier",
+              "@id": 3,
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+            }
+          ],
+          "objects": [
+            {
+              "@type": "as.dto.sample.Sample",
+              "@id": 4,
+              "fetchOptions": {
+                "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+                "@id": 5,
+                "count": null,
+                "from": null,
+                "cacheMode": "NO_CACHE",
+                "type": null,
+                "project": null,
+                "space": null,
+                "experiment": null,
+                "properties": {
+                  "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+                  "@id": 6,
+                  "count": null,
+                  "from": null,
+                  "cacheMode": "NO_CACHE",
+                  "sortBy": null
+                },
+                "materialProperties": null,
+                "sampleProperties": null,
+                "parents": null,
+                "children": null,
+                "container": null,
+                "components": null,
+                "dataSets": null,
+                "history": null,
+                "tags": null,
+                "registrator": null,
+                "modifier": null,
+                "attachments": null,
+                "sort": null,
+                "sortBy": null
+              },
+              "permId": {
+                "@type": "as.dto.sample.id.SamplePermId",
+                "@id": 7,
+                "permId": "20261224020302085-70"
+              },
+              "identifier": {
+                "@type": "as.dto.sample.id.SampleIdentifier",
+                "@id": 8,
+                "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+              },
+              "code": "SPIKE_TX_OBJ",
+              "frozen": false,
+              "frozenForComponents": false,
+              "frozenForChildren": false,
+              "frozenForParents": false,
+              "frozenForDataSets": false,
+              "registrationDate": 1798077782085,
+              "modificationDate": 1798077782085,
+              "type": null,
+              "project": null,
+              "space": null,
+              "experiment": null,
+              "properties": {
+                "SPIKE_VARCHAR": "initial",
+                "SPIKE_MANDATORY": "required value"
+              },
+              "materialProperties": null,
+              "sampleProperties": null,
+              "parents": null,
+              "parentsRelationships": null,
+              "children": null,
+              "childrenRelationships": null,
+              "container": null,
+              "components": null,
+              "dataSets": null,
+              "history": null,
+              "tags": null,
+              "registrator": null,
+              "modifier": null,
+              "attachments": null
+            }
+          ],
+          "message": "GetSamplesOperationResult 1 object(s)"
+        },
+        {
+          "@type": "as.dto.sample.update.UpdateSamplesOperationResult",
+          "@id": 9,
+          "objectIds": [
+            {
+              "@type": "as.dto.sample.id.SamplePermId",
+              "@id": 10,
+              "permId": "20261224020302085-70"
+            }
+          ],
+          "message": "UpdateSamplesOperationResult[20261224020302085-70]"
+        }
+      ]
+    }
+  }
+}

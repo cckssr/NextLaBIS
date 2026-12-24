@@ -66,10 +66,15 @@ Recommendation: detect before login with `getMajorVersion` (3 → 20.10 line, �
 | ELN settings object | `/ELN_SETTINGS/GENERAL_ELN_SETTINGS`, empty | same | same | `eln/settings-general-eln-settings.json` |
 | ELN file service (rich text images) | same URL scheme | same | same | `eln/_settings-summary.json` |
 | `getNextSequenceForType` (`as-eln-lims-api`) | returns `1` | returns `1` | same | `compat/eln-getNextSequenceForType.json` |
+| ELN creates objects | V3 `executeOperations`, code from V3 `createCodes`, `properties: {}`, `experimentId: null` | same, code from `getNextSequenceForType` | same model | `eln/create-entry.json` |
+| ELN creates collections | V1 aggregation service `insertExperiment`, only `$NAME`; V3 `createExperiments` gives the same entity | same (`NAME`; rich text is HTML-cleaned by the service) | same: V3 create on both | `eln/create-collection.json`, `collection/_summary.json` |
+| ELN save | all properties, nothing changed silently | same | same | `eln/save-requests.json`, `eln/edit-before-after.json` |
+| ELN shows `TIMESTAMP` | view: raw UTC string; edit form: UTC wall time with the browser offset (wrong by the offset); confirming the shown value stores a shifted instant | converted to the browser zone, round trip correct | NextLaBIS converts itself; values written by the 20.10 ELN after a timestamp edit may be shifted | `eln/edit-before-after*.json` |
+| Transaction coordinator | not available (HTTP 404) | available, but commits need PostgreSQL `max_prepared_transactions > 0` (0 on the test VM) | not used | `transaction/_summary.json` |
 | AS transactions (`beginTransaction` …) | not available | available | not needed (use `executeOperations`, both) | `inventory-2010-diff.md` |
 | `executeCustomDSSService` | not available | available | not used | `inventory-2010-diff.md` |
 
-Not run on 20.10 (only read from source or not compared): ELN browser captures (`eln-capture`, `eln-create`, `eln-token-check`), the codec check against nextapp codecs (`codec-check`; values have the same form as on 7.1 for the shared types), bulk cost, AFS. The person web app settings were empty on 20.10 because nobody had opened the ELN there.
+Not run on 20.10 (only read from source or not compared): `eln-token-check`, the codec check against nextapp codecs (`codec-check`; values have the same form as on 7.1 for the shared types), bulk cost, AFS. The person web app settings were empty on 20.10 because nobody had opened the ELN there.
 
 ## What this means for OpenBISModel and the codecs
 

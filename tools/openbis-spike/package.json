@@ -29,7 +29,9 @@
     "dataset-ownership": "tsx src/datasetOwnership.ts",
     "inventory-diff": "tsx src/inventoryDiff.ts",
     "compat": "tsx src/compat2010.ts",
-    "compare-captures": "tsx src/compareCaptures.ts"
+    "compare-captures": "tsx src/compareCaptures.ts",
+    "collection-compare": "tsx src/collectionCompare.ts",
+    "transaction-test": "tsx src/transactionTest.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",

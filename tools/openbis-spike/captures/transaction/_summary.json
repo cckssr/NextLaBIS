@@ -1,0 +1,360 @@
+{
+  "target": "7.1",
+  "executeOperationsReadAndWrite": {
+    "ok": true,
+    "after": {
+      "value": "mixed op",
+      "modificationDate": 1798077804635,
+      "modifier": "admin"
+    }
+  },
+  "beginWithWrongKey": {
+    "ok": false,
+    "ms": 32,
+    "error": "beginTransaction: Invalid interactive session key"
+  },
+  "case1ReadThenWrite": {
+    "begin": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "aReadInTx": {
+      "ok": true,
+      "ms": 0,
+      "result": {
+        "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ": {
+          "@type": "as.dto.sample.Sample",
+          "@id": 1,
+          "properties": {
+            "SPIKE_VARCHAR": "initial",
+            "SPIKE_DYNAMIC": "computed by SPIKE_TX_OBJ",
+            "SPIKE_MANDATORY": "required value"
+          },
+          "fetchOptions": {
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": {
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "sortBy": null
+            },
+            "type": null,
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.sample.id.SamplePermId",
+            "@id": 4,
+            "permId": "20261224020323237-1202"
+          },
+          "identifier": {
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "@id": 5,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+          },
+          "code": "SPIKE_TX_OBJ",
+          "frozen": false,
+          "frozenForComponents": false,
+          "frozenForChildren": false,
+          "frozenForParents": false,
+          "frozenForDataSets": false,
+          "registrationDate": 1798077803237,
+          "modificationDate": 1798077807152,
+          "type": null,
+          "project": null,
+          "space": null,
+          "experiment": null,
+          "sampleProperties": null,
+          "parents": null,
+          "parentsRelationships": null,
+          "children": null,
+          "childrenRelationships": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    },
+    "bUpdateOutside": {
+      "pending": false,
+      "ok": true,
+      "ms": 741,
+      "result": null
+    },
+    "aUpdateInTx": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "commit": {
+      "ok": false,
+      "ms": 86,
+      "error": "commitTransaction: Commit transaction '5eeed857-bf80-4e18-9200-2ce6b6e2d40e' failed."
+    },
+    "final": {
+      "value": "written by B",
+      "modificationDate": 1798077808149,
+      "modifier": "spike_user"
+    }
+  },
+  "case2WriteThenRead": {
+    "begin": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "aUpdateInTx": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "bUpdateOutsideWithin20s": {
+      "pending": true,
+      "waitedMs": 20000
+    },
+    "bReadOutside": {
+      "ok": true,
+      "ms": 0,
+      "result": {
+        "value": "initial",
+        "modificationDate": 1798077809200,
+        "modifier": "admin"
+      }
+    },
+    "aReadInTx": {
+      "ok": true,
+      "ms": 0,
+      "result": {
+        "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ": {
+          "@type": "as.dto.sample.Sample",
+          "@id": 1,
+          "properties": {
+            "SPIKE_VARCHAR": "written by A in tx",
+            "SPIKE_DYNAMIC": "computed by SPIKE_TX_OBJ",
+            "SPIKE_MANDATORY": "required value"
+          },
+          "fetchOptions": {
+            "@type": "as.dto.sample.fetchoptions.SampleFetchOptions",
+            "@id": 2,
+            "count": null,
+            "from": null,
+            "cacheMode": "NO_CACHE",
+            "properties": {
+              "@type": "as.dto.property.fetchoptions.PropertyFetchOptions",
+              "@id": 3,
+              "count": null,
+              "from": null,
+              "cacheMode": "NO_CACHE",
+              "sortBy": null
+            },
+            "type": null,
+            "project": null,
+            "space": null,
+            "experiment": null,
+            "sampleProperties": null,
+            "parents": null,
+            "children": null,
+            "container": null,
+            "components": null,
+            "dataSets": null,
+            "history": null,
+            "propertiesHistory": null,
+            "spaceHistory": null,
+            "projectHistory": null,
+            "experimentHistory": null,
+            "parentsHistory": null,
+            "childrenHistory": null,
+            "containerHistory": null,
+            "componentsHistory": null,
+            "dataSetsHistory": null,
+            "unknownHistory": null,
+            "tags": null,
+            "registrator": null,
+            "modifier": null,
+            "attachments": null,
+            "sort": null,
+            "sortBy": null
+          },
+          "permId": {
+            "@type": "as.dto.sample.id.SamplePermId",
+            "@id": 4,
+            "permId": "20261224020323237-1202"
+          },
+          "identifier": {
+            "@type": "as.dto.sample.id.SampleIdentifier",
+            "@id": 5,
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+          },
+          "code": "SPIKE_TX_OBJ",
+          "frozen": false,
+          "frozenForComponents": false,
+          "frozenForChildren": false,
+          "frozenForParents": false,
+          "frozenForDataSets": false,
+          "registrationDate": 1798077803237,
+          "modificationDate": 1798077809420,
+          "type": null,
+          "project": null,
+          "space": null,
+          "experiment": null,
+          "sampleProperties": null,
+          "parents": null,
+          "parentsRelationships": null,
+          "children": null,
+          "childrenRelationships": null,
+          "container": null,
+          "components": null,
+          "dataSets": null,
+          "history": null,
+          "propertiesHistory": null,
+          "spaceHistory": null,
+          "projectHistory": null,
+          "experimentHistory": null,
+          "parentsHistory": null,
+          "childrenHistory": null,
+          "containerHistory": null,
+          "componentsHistory": null,
+          "dataSetsHistory": null,
+          "unknownHistory": null,
+          "tags": null,
+          "registrator": null,
+          "modifier": null,
+          "attachments": null,
+          "metaData": {},
+          "immutableDataDate": null
+        }
+      }
+    },
+    "commit": {
+      "ok": false,
+      "ms": 97,
+      "error": "commitTransaction: Commit transaction '919dc6dc-ea4e-4ac2-b886-9305b57e9862' failed."
+    },
+    "bUpdateOutsideFinal": {
+      "ok": true,
+      "ms": 0,
+      "result": null,
+      "msSinceStart": 20391
+    },
+    "final": {
+      "value": "written by B",
+      "modificationDate": 1798077809567,
+      "modifier": "spike_user"
+    }
+  },
+  "case3Abandoned": {
+    "begin": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "aUpdateInTx": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "bRead": {
+      "ok": true,
+      "ms": 0,
+      "result": {
+        "value": "initial",
+        "modificationDate": 1798077829992,
+        "modifier": "admin"
+      }
+    },
+    "bUpdateWithin20s": {
+      "pending": true,
+      "waitedMs": 20000
+    },
+    "aLogoutWithOpenTx": "not tested (would leave the transaction to the server timeout)",
+    "rollback": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "bUpdateFinal": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    "final": {
+      "value": "written by B while A open",
+      "modificationDate": 1798077830490,
+      "modifier": "spike_user"
+    },
+    "rollbackAgain": {
+      "ok": true,
+      "ms": 0,
+      "result": null
+    }
+  },
+  "finalRollbacks": [
+    {
+      "id": "5eeed857-bf80-4e18-9200-2ce6b6e2d40e",
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    {
+      "id": "919dc6dc-ea4e-4ac2-b886-9305b57e9862",
+      "ok": true,
+      "ms": 0,
+      "result": null
+    },
+    {
+      "id": "7de3a4e3-7c9b-495d-bc32-33904513a699",
+      "ok": true,
+      "ms": 0,
+      "result": null
+    }
+  ],
+  "deletedX": true
+}

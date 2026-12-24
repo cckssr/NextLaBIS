@@ -1,0 +1,39 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 200,
+  "durationMs": 171,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "method": "executeOperation",
+    "params": [
+      "919dc6dc-ea4e-4ac2-b886-9305b57e9862",
+      "<SESSION_TOKEN>",
+      "<TX_KEY>",
+      "application-server",
+      "updateSamples",
+      [
+        "<SESSION_TOKEN>",
+        [
+          {
+            "@id": 0,
+            "@type": "as.dto.sample.update.SampleUpdate",
+            "sampleId": {
+              "@id": 1,
+              "@type": "as.dto.sample.id.SampleIdentifier",
+              "identifier": "/SPIKE_A/SPIKE_PROJ_A/SPIKE_TX_OBJ"
+            },
+            "properties": {
+              "SPIKE_VARCHAR": "written by A in tx"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "2",
+    "result": null
+  }
+}

@@ -88,6 +88,8 @@ const SECRET_PROPERTY_PATTERN = /([\w.-]*(?:key|password|secret)[\w.-]*=)(?!\*\*
 export class RpcClient {
   /** Further values to mask in every capture of every client (e.g. personal access token hashes). */
   static readonly extraSecrets = new Set<string>();
+  /** Further values to mask, each with its own placeholder (e.g. the transaction interactive session key). */
+  static readonly namedSecrets = new Map<string, string>();
   private token: string | null = null;
   private seq = 0;
   /** Size in characters and duration of the last response (for cost measurements). */
@@ -108,6 +110,7 @@ export class RpcClient {
     if (this.token) out = out.split(this.token).join("<SESSION_TOKEN>");
     for (const secret of [this.env.pass, ...this.env.secrets]) if (secret) out = out.split(secret).join("<PASSWORD>");
     for (const secret of RpcClient.extraSecrets) out = out.split(secret).join("<PAT>");
+    for (const [secret, placeholder] of RpcClient.namedSecrets) if (secret) out = out.split(secret).join(placeholder);
     out = out.replace(PAT_PATTERN, "<PAT>");
     out = out.replace(TOKEN_PATTERN, "<SESSION_TOKEN>");
     out = out.replace(SECRET_PROPERTY_PATTERN, "$1<MASKED>");

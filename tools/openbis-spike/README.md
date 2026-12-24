@@ -22,7 +22,7 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `analysis/entities.md` | AP3: API fields vs `OpenBISModel.ts`, findings B1–B10 |
 | `src/propertyMatrix.ts` | AP4: property read/write matrix → `captures/props/` |
 | `src/codecCheck.ts` | AP4: runs the nextapp property codecs (read-only import) against server values |
-| `src/elnSession.ts`, `src/elnCapture.ts` | AP4: ELN in headless Chromium with an API session cookie; records the save requests → `captures/eln/` |
+| `src/elnSession.ts`, `src/elnCapture.ts` | AP4: ELN in headless Chromium with an API session cookie (browser zone Europe/Berlin); records the save requests, the object before/after and how TIMESTAMP is shown (`ELN_TOUCH_TIMESTAMP=1`: also retype it) → `captures/eln/` |
 | `src/propertyReport.ts` | AP4: case table in `analysis/properties.md` |
 | `analysis/properties.md` | AP4: per data type read/write forms, errors, codec status, ELN save behaviour |
 | `src/writeConflicts.ts` | AP5: concurrent updates, rollback, deletion lifecycle, freeze → `captures/write/` |
@@ -42,6 +42,8 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `analysis/eln-conventions.md` | AP8: what the ELN writes; "NextLaBIS must write like the ELN" |
 | `analysis/files-afs.md` | AP9: files of an object in AFS |
 | `src/datasetOwnership.ts` | B6: datasets of kind CONTAINER, LINK and PHYSICAL (DSS upload) on a collection, an object or both, read back → `captures/b6/` |
+| `src/collectionCompare.ts` | Open point A: collection through the ELN aggregation service vs V3 `createExperiments`, compared and deleted → `captures*/collection/` |
+| `src/transactionTest.ts` | Open point B: V3 transaction API (7.1, key via `OPENBIS_TX_KEY`, masked) and read+write in one `executeOperations` → `captures*/transaction/` |
 | `src/inventoryDiff.ts` | API diff 20.10 vs 7.1 from the two facade source maps → `inventory-2010-diff.md`, `inventory-2010.json` |
 | `src/compat2010.ts` | Same probes on both versions (version detection, values, write forms, multiValue/pattern/unique, `$NAME`, move, errors) → `captures/compat/` |
 | `src/compareCaptures.ts` | Diff of all captures both versions wrote → `analysis/compare-2010-captures.md` |
@@ -101,6 +103,8 @@ npm run eln-create
 npm run eln-settings
 npm run afs-files
 npm run dataset-ownership
+npm run collection-compare
+OPENBIS_TX_KEY=… npm run transaction-test   # key from the AS service.properties, never in .env or captures
 npm run inventory-diff
 npm run compat
 npm run compare-captures

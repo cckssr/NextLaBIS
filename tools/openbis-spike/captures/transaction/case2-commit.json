@@ -1,0 +1,29 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 200,
+  "durationMs": 96,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "method": "commitTransaction",
+    "params": [
+      "919dc6dc-ea4e-4ac2-b886-9305b57e9862",
+      "<SESSION_TOKEN>",
+      "<TX_KEY>"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "4",
+    "error": {
+      "code": 0,
+      "message": "Commit transaction '919dc6dc-ea4e-4ac2-b886-9305b57e9862' failed.",
+      "data": {
+        "@id": 1,
+        "exceptionTypeName": "java.lang.RuntimeException",
+        "message": "Commit transaction '919dc6dc-ea4e-4ac2-b886-9305b57e9862' failed.",
+        "stackTrace": "java.lang.RuntimeException: Commit trans…<22836 chars>"
+      }
+    }
+  }
+}

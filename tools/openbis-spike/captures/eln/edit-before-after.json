@@ -1,0 +1,135 @@
+{
+  "edited": {
+    "SPIKE_VARCHAR": "edited in ELN"
+  },
+  "changed": [
+    {
+      "property": "SPIKE_VARCHAR",
+      "before": "plain text",
+      "after": "edited in ELN"
+    }
+  ],
+  "parentsChanged": false,
+  "childrenChanged": false,
+  "modificationDate": {
+    "before": 1798076487385,
+    "after": 1798076539355
+  },
+  "timestampDisplay": {
+    "timezoneId": "Europe/Berlin",
+    "serverValue": "2026-12-23 11:34:56 +0000",
+    "viewPage": [
+      "2026-12-23",
+      "2026-12-23 12:34:56 +0100",
+      "[\"2026-12-23 12:00:00 +0100\", \"2026-12-24 08:00:00 +0100\"]"
+    ],
+    "editForm": [
+      "SPIKE_DATE41=2026-12-23",
+      "SPIKE_TIMESTAMP42=2026-12-23 12:34:56 +0100"
+    ]
+  },
+  "before": {
+    "modificationDate": 1798076487385,
+    "properties": {
+      "SPIKE_UNIQUE": "unique-1",
+      "SPIKE_VARCHAR": "plain text",
+      "SPIKE_ARRAY_TIMESTAMP": [
+        "2026-12-23 11:00:00 +0000",
+        "2026-12-24 07:00:00 +0000"
+      ],
+      "SPIKE_PATTERN": "SP-123",
+      "SPIKE_SAMPLE_MULTI": [
+        "20261223214009443-108",
+        "20261223214010545-109"
+      ],
+      "SPIKE_VARCHAR_MULTI": [
+        "first",
+        "second"
+      ],
+      "SPIKE_SAMPLE": "20261223214009443-108",
+      "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
+      "SPIKE_MANDATORY": "required value",
+      "SPIKE_REAL": "3.14",
+      "SPIKE_BOOLEAN": "true",
+      "SPIKE_MULTILINE_VARCHAR": "line 1\nline 2",
+      "SPIKE_CONTROLLEDVOCABULARY": "OFFICIAL_1",
+      "SPIKE_HYPERLINK": "https://openbis.ch",
+      "SPIKE_DATE": "2026-12-23",
+      "SPIKE_CONTROLLEDVOCABULARY_MULTI": [
+        "OFFICIAL_1",
+        "OFFICIAL_2"
+      ],
+      "SPIKE_JSON": "{\"a\": 1, \"b\": [true, null]}",
+      "SPIKE_XML": "<root><a>1</a></root>",
+      "SPIKE_INTEGER": "42",
+      "SPIKE_ARRAY_REAL": [
+        1.5,
+        2.5
+      ],
+      "SPIKE_TIMESTAMP": "2026-12-23 11:34:56 +0000",
+      "SPIKE_ARRAY_STRING": [
+        "a",
+        "b"
+      ],
+      "SPIKE_ARRAY_INTEGER": [
+        1,
+        2,
+        3
+      ]
+    },
+    "parents": [],
+    "children": []
+  },
+  "after": {
+    "modificationDate": 1798076539355,
+    "properties": {
+      "SPIKE_UNIQUE": "unique-1",
+      "SPIKE_VARCHAR": "edited in ELN",
+      "SPIKE_ARRAY_TIMESTAMP": [
+        "2026-12-23 11:00:00 +0000",
+        "2026-12-24 07:00:00 +0000"
+      ],
+      "SPIKE_PATTERN": "SP-123",
+      "SPIKE_SAMPLE_MULTI": [
+        "20261223214009443-108",
+        "20261223214010545-109"
+      ],
+      "SPIKE_VARCHAR_MULTI": [
+        "first",
+        "second"
+      ],
+      "SPIKE_SAMPLE": "20261223214009443-108",
+      "SPIKE_DYNAMIC": "computed by SPIKE_OBJ_ALL",
+      "SPIKE_MANDATORY": "required value",
+      "SPIKE_REAL": "3.14",
+      "SPIKE_BOOLEAN": "true",
+      "SPIKE_MULTILINE_VARCHAR": "line 1\nline 2",
+      "SPIKE_CONTROLLEDVOCABULARY": "OFFICIAL_1",
+      "SPIKE_HYPERLINK": "https://openbis.ch",
+      "SPIKE_DATE": "2026-12-23",
+      "SPIKE_CONTROLLEDVOCABULARY_MULTI": [
+        "OFFICIAL_1",
+        "OFFICIAL_2"
+      ],
+      "SPIKE_JSON": "{\"a\": 1, \"b\": [true, null]}",
+      "SPIKE_XML": "<root><a>1</a></root>",
+      "SPIKE_INTEGER": "42",
+      "SPIKE_ARRAY_REAL": [
+        1.5,
+        2.5
+      ],
+      "SPIKE_TIMESTAMP": "2026-12-23 11:34:56 +0000",
+      "SPIKE_ARRAY_STRING": [
+        "a",
+        "b"
+      ],
+      "SPIKE_ARRAY_INTEGER": [
+        1,
+        2,
+        3
+      ]
+    },
+    "parents": [],
+    "children": []
+  }
+}

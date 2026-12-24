@@ -1,0 +1,46 @@
+{
+  "endpoint": "/openbis/openbis/rmi-application-server-v3.json",
+  "httpStatus": 200,
+  "durationMs": 556,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "method": "createExperiments",
+    "params": [
+      "<SESSION_TOKEN>",
+      [
+        {
+          "@id": 0,
+          "@type": "as.dto.experiment.create.ExperimentCreation",
+          "typeId": {
+            "@id": 1,
+            "@type": "as.dto.entitytype.id.EntityTypePermId",
+            "permId": "DEFAULT_EXPERIMENT",
+            "entityKind": "EXPERIMENT"
+          },
+          "projectId": {
+            "@id": 2,
+            "@type": "as.dto.project.id.ProjectIdentifier",
+            "identifier": "/SPIKE_A/SPIKE_PROJ_A"
+          },
+          "code": "SPIKE_COLL_V3",
+          "properties": {
+            "NAME": "Spike collection compare",
+            "DEFAULT_EXPERIMENT.EXPERIMENTAL_GOALS": "<p>Rich <b>text<script>alert(1)</script></p><p>unclosed <i>tag"
+          }
+        }
+      ]
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "5",
+    "result": [
+      {
+        "@type": "as.dto.experiment.id.ExperimentPermId",
+        "@id": 1,
+        "permId": "20261224015018860-1199"
+      }
+    ]
+  }
+}

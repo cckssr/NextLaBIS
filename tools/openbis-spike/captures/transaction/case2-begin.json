@@ -1,0 +1,20 @@
+{
+  "endpoint": "/openbis/openbis/rmi-transaction-coordinator.json",
+  "httpStatus": 200,
+  "durationMs": 41,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "method": "beginTransaction",
+    "params": [
+      "919dc6dc-ea4e-4ac2-b886-9305b57e9862",
+      "<SESSION_TOKEN>",
+      "<TX_KEY>"
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": "1",
+    "result": null
+  }
+}
