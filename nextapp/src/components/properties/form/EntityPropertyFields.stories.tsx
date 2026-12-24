@@ -35,7 +35,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/** Fields start at the edge of the form. */
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    const left = (element: Element) => element.getBoundingClientRect().left;
+    await expect(left(canvas.getByRole("heading", { name: "General" }))).toBe(
+      left(canvas.getByRole("group", { name: "Properties" })),
+    );
+  },
+};
 
 /** Links can lead to a section, e.g. from the navigation of the page. */
 export const WithAnchors: Story = {

@@ -4,13 +4,14 @@ import {
   Alert,
   Box,
   Button,
+  Divider,
   Fieldset,
   Group,
   Stack,
   Text,
   Title,
 } from "@mantine/core";
-import { useId, useMemo, useRef } from "react";
+import { Fragment, useId, useMemo, useRef } from "react";
 
 import { formatRawList } from "../../../lib/properties/formatRawList";
 import {
@@ -201,78 +202,86 @@ export function EntityPropertyFields({
           </Alert>
         )}
 
-        <Fieldset variant="unstyled" disabled={saving || foundDraft !== null}>
-          <Stack gap="xl">
+        <Fieldset
+          variant="unstyled"
+          // Browsers give a fieldset a margin and let wide content stretch it.
+          mx={0}
+          miw={0}
+          disabled={saving || foundDraft !== null}
+        >
+          <Stack gap="lg">
             {sections.map(({ title, assignments: group }, index) => {
               const headingId =
                 anchorPrefix !== undefined && title !== null
                   ? propertySectionId(anchorPrefix, title)
                   : `${formId}-section-${index}`;
               return (
-                <Stack
-                  key={title ?? ""}
-                  component="section"
-                  gap="sm"
-                  aria-labelledby={title === null ? undefined : headingId}
-                >
-                  {title !== null && (
-                    <Title order={3} size="h4" id={headingId}>
-                      {title}
-                    </Title>
-                  )}
-                  <div className={classes.grid}>
-                    {group.map((assignment) => {
-                      const { code, dataType } = assignment.propertyType;
-                      const key = propertyFieldKey(code);
-                      const error = form.getError(key);
-                      return (
-                        <div
-                          key={`${key}-${form.getRevision(key)}`}
-                          className={classes.field}
-                          data-span={PROPERTY_LAYOUT_SPAN[dataType]}
-                          data-property={code}
-                          data-invalid={error !== null || undefined}
-                          data-conflict={form.hasConflict(code) || undefined}
-                        >
-                          <PropertyField
-                            assignment={assignment}
-                            fieldKey={key}
-                            id={`${formId}-${key}`}
-                            value={form.values[key] ?? null}
-                            invalid={form.invalid[key]}
-                            raw={form.storedRaw[code]}
-                            mode={mode}
-                            error={error}
-                            objects={objects}
-                            onChange={form.setValue}
-                            onValidationChange={form.setInputError}
-                            onInvalidInput={form.setInputText}
-                          />
-                          {form.hasConflict(code) && (
-                            <Group gap="xs" mt={4} align="flex-start">
-                              <Text
-                                size="xs"
-                                lineClamp={3}
-                                style={{ overflowWrap: "anywhere" }}
-                              >
-                                Changed in openBIS since:{" "}
-                                <b>{storedText(assignment)}</b>
-                              </Text>
-                              <Button
-                                size="compact-xs"
-                                variant="default"
-                                aria-label={`Use the openBIS value for ${assignment.propertyType.label}`}
-                                onClick={() => form.takeStoredValue(code)}
-                              >
-                                Use this value
-                              </Button>
-                            </Group>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Stack>
+                <Fragment key={title ?? ""}>
+                  {index > 0 && <Divider />}
+                  <Stack
+                    component="section"
+                    gap="sm"
+                    aria-labelledby={title === null ? undefined : headingId}
+                  >
+                    {title !== null && (
+                      <Title order={3} size="h4" id={headingId}>
+                        {title}
+                      </Title>
+                    )}
+                    <div className={classes.grid}>
+                      {group.map((assignment) => {
+                        const { code, dataType } = assignment.propertyType;
+                        const key = propertyFieldKey(code);
+                        const error = form.getError(key);
+                        return (
+                          <div
+                            key={`${key}-${form.getRevision(key)}`}
+                            className={classes.field}
+                            data-span={PROPERTY_LAYOUT_SPAN[dataType]}
+                            data-property={code}
+                            data-invalid={error !== null || undefined}
+                            data-conflict={form.hasConflict(code) || undefined}
+                          >
+                            <PropertyField
+                              assignment={assignment}
+                              fieldKey={key}
+                              id={`${formId}-${key}`}
+                              value={form.values[key] ?? null}
+                              invalid={form.invalid[key]}
+                              raw={form.storedRaw[code]}
+                              mode={mode}
+                              error={error}
+                              objects={objects}
+                              onChange={form.setValue}
+                              onValidationChange={form.setInputError}
+                              onInvalidInput={form.setInputText}
+                            />
+                            {form.hasConflict(code) && (
+                              <Group gap="xs" mt={4} align="flex-start">
+                                <Text
+                                  size="xs"
+                                  lineClamp={3}
+                                  style={{ overflowWrap: "anywhere" }}
+                                >
+                                  Changed in openBIS since:{" "}
+                                  <b>{storedText(assignment)}</b>
+                                </Text>
+                                <Button
+                                  size="compact-xs"
+                                  variant="default"
+                                  aria-label={`Use the openBIS value for ${assignment.propertyType.label}`}
+                                  onClick={() => form.takeStoredValue(code)}
+                                >
+                                  Use this value
+                                </Button>
+                              </Group>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Stack>
+                </Fragment>
               );
             })}
           </Stack>
