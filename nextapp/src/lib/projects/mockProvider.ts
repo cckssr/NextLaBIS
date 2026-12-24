@@ -1,13 +1,12 @@
 // Mock data provider for projects
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
-import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
+import { allMockCollections, allMockProjects } from "@/lib/mocks/mockEntities";
 import type { ProjectOverview } from "./model";
 
 /**
  * Get the project page data by project permId.
- * Phase 1: Only QD_CHAR_2024 has collections in the mocks
+ * Phase 1: Looks the project up in mockEntities.ts
  * Phase 2: Will fetch from openBIS API
  *
  * @param projectPermId The permId of the project
@@ -16,15 +15,12 @@ import type { ProjectOverview } from "./model";
 export function getProjectOverviewMock(
   projectPermId: string,
 ): ProjectOverview | null {
-  const project = spaceOverviewMock
-    .flatMap((overview) => overview.projects)
-    .find((p) => p.permId === projectPermId);
+  const project = allMockProjects.find((p) => p.permId === projectPermId);
   if (!project) return null;
   return {
     project,
-    collections:
-      projectPermId === collectionOverviewMock.project.permId
-        ? collectionOverviewMock.collections
-        : [],
+    collections: allMockCollections.filter(
+      (c) => c.project?.permId === projectPermId,
+    ),
   };
 }

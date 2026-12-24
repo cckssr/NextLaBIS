@@ -1,34 +1,37 @@
 ---
 title: Entity views
-description: The shared frame of entity pages, and the components of the dashboard, the space page and the object page.
+description: The shared frame of entity pages, and the components of the dashboard and the object page.
 sidebar:
   order: 3
 covers:
   - nextapp/src/components/entities
   - nextapp/src/components/dashboard
-  - nextapp/src/components/spaces
   - nextapp/src/components/objects
 ---
 
-Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`, `nextapp/src/components/spaces/`, `nextapp/src/components/objects/`
+Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`, `nextapp/src/components/objects/`
 
 Each view has its own folder, named after the view. Its components are Server Components unless they need interaction.
 
-Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Entities*, *Dashboard*, *Spaces* and *Objects*.
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Entities*, *Dashboard* and *Objects*.
 
 ## Frame of entity pages
 
-`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). The page passes breadcrumbs, header and its sections by id; the layout puts them in order.
+`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). The page passes breadcrumbs, header, identification and its sections by id; the layout puts them in order.
 
 | Part | Role |
 | --- | --- |
 | `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
 | `EntityPageLayout` | Regions of the page; order of the sections |
+| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
+| `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7 |
+| `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section; the code links to their page |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 
+- **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
@@ -84,14 +87,6 @@ To make another part of a page editable, add its field to `EntityPatch` and `mer
 
 Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
 
-## Space page
-
-| Component       | Role                                                               |
-| --------------- | ------------------------------------------------------------------ |
-| `Header`        | Name, description, actions                                         |
-| `MetadataPanel` | Registrator, dates, number of projects                             |
-| `ProjectsTable` | Client Component; searchable, sortable projects, built on `SortableTable` |
-
 ## Object page
 
-`ObjectEditProvider` connects the edit mode to `saveObject`. Its `key` contains the permId and the modification date, so the page starts over for another object or a newer version. The page renders code and type itself, shows the properties with `EntityPropertyFields`, and passes their sections as `headings` for the links.
+`ObjectEditProvider` connects the edit mode to `saveObject`. Its `key` contains the permId and the modification date, so the page starts over for another object or a newer version. The page shows the properties with `EntityPropertyFields`, and passes their sections as `headings` for the links.

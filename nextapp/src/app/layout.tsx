@@ -8,7 +8,7 @@ import AppShellLayout from "@/components/shell/AppShellLayout.server";
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 
 export const metadata = {
-  title: "NextLaBIS",
+  title: { default: "NextLaBIS", template: "%s | NextLaBIS" },
   description: "A modern ELN/LIMS interface for OpenBIS",
 };
 

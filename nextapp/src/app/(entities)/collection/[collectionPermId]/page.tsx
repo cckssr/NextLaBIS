@@ -1,6 +1,8 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Text, Title } from "@mantine/core";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EntityHeader } from "@/components/entities/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
 import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -15,6 +17,16 @@ import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 export interface CollectionOverviewPageProps {
   params: Promise<{ collectionPermId: OpenbisPermId }>;
 }
+
+/** The browser tab shows the code. */
+export async function generateMetadata({
+  params,
+}: CollectionOverviewPageProps): Promise<Metadata> {
+  const { collectionPermId } = await params;
+  const overview = await getCollectionOverview(collectionPermId);
+  return { title: overview?.collection.code };
+}
+
 /**
  * Overview page for a specific collection.
  */
@@ -33,16 +45,8 @@ export default async function CollectionOverviewPage({
     <EntityPageLayout
       kind="COLLECTION"
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-      header={
-        <div>
-          <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
-            {collection.code}
-          </Title>
-          <Text size="sm" c="dimmed">
-            {collection.type.code}
-          </Text>
-        </div>
-      }
+      header={<EntityHeader entity={collection} />}
+      identification={<EntityIdentification entity={collection} />}
       sections={{
         objects: {
           count: objects.length,

@@ -1,9 +1,13 @@
 // Mock data provider for breadcrumbs
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
-import { allMockDatasets, allMockObjects } from "@/lib/mocks/mockEntities";
-import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
+import {
+  allMockCollections,
+  allMockDatasets,
+  allMockObjects,
+  allMockProjects,
+  allMockSpaces,
+} from "@/lib/mocks/mockEntities";
 import type {
   EntityRef,
   OpenbisEntityKind,
@@ -25,20 +29,16 @@ function trail(...refs: Rel<EntityRef>[]): Crumb[] {
 }
 
 function spaceTrail(code: string): Crumb[] {
-  return trail(spaceOverviewMock.find((o) => o.space.code === code)?.space);
+  return trail(allMockSpaces.find((o) => o.space.code === code)?.space);
 }
 
 function projectTrail(permId: string): Crumb[] {
-  const project = spaceOverviewMock
-    .flatMap((overview) => overview.projects)
-    .find((p) => p.permId === permId);
+  const project = allMockProjects.find((p) => p.permId === permId);
   return trail(project?.space, project);
 }
 
 function collectionTrail(permId: string): Crumb[] {
-  const collection = collectionOverviewMock.collections.find(
-    (c) => c.permId === permId,
-  );
+  const collection = allMockCollections.find((c) => c.permId === permId);
   if (!collection) return [];
   return [
     ...(collection.project ? projectTrail(collection.project.permId) : []),

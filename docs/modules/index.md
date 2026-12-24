@@ -13,7 +13,6 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/components/shell/`       | App frame: header, side navigation, breadcrumbs | [App shell](shell.md)                     |
 | `nextapp/src/components/entities/`    | Frame of every entity page                      | [Entity views](entity-views.md)           |
 | `nextapp/src/components/dashboard/`   | Cards of the dashboard                          | [Entity views](entity-views.md)           |
-| `nextapp/src/components/spaces/`      | Parts of the space page                         | [Entity views](entity-views.md)           |
 | `nextapp/src/components/objects/`     | Parts of the object page                        | [Entity views](entity-views.md)           |
 | `nextapp/src/components/properties/`  | One field per openBIS data type                 | [Property fields](properties.md)          |
 | `nextapp/src/components/shared/`      | Components used by several areas                | [Shared components](shared-components.md) |
@@ -40,6 +39,6 @@ flowchart LR
 
 - `lib` never imports from `components` or `app`.
 - `components` import types from `lib/<domain>/model.ts`, but never a `get…` function or a mock. The component that connects the edit mode may import the domain's `save…` function, as `ObjectEditProvider` does.
-- Area folders (`dashboard`, `spaces`, …) do not import from each other. What two of them need moves to `shared`. Exception: every entity area may use `properties`.
+- Area folders (`dashboard`, `entities`, …) do not import from each other. What two of them need moves to `shared`. Exception: every entity area may use `properties`.
 
 ESLint enforces these rules with `no-restricted-imports` in `nextapp/eslint.config.mjs` (**CI**). Story files are exempt.

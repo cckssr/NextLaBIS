@@ -1,4 +1,4 @@
-import { Box, Text, Title } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
@@ -17,6 +17,8 @@ import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.cl
 import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
 import { EntityEditProvider } from "../shared/EntityEdit/EntityEditProvider.client";
 import { Breadcrumbs } from "../shell/Breadcrumbs.client";
+import { EntityHeader } from "./EntityHeader.client";
+import { EntityIdentification } from "./EntityIdentification.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";
 
 const DRAFT_KEY = "story:entity-page-layout";
@@ -56,11 +58,8 @@ const meta = {
         crumbs={getBreadcrumbsMock("OBJECT", objectDetailMock.permId)}
       />
     ),
-    header: (
-      <Title order={1} size="h2">
-        {objectDetailMock.code}
-      </Title>
-    ),
+    header: <EntityHeader entity={objectDetailMock} />,
+    identification: <EntityIdentification entity={objectDetailMock} />,
     sections: {},
   },
   decorators: [

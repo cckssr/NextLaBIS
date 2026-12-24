@@ -4,6 +4,7 @@
 import { toDraftKey } from "@/lib/drafts/draftKey";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { allMockObjects } from "@/lib/mocks/mockEntities";
+import { findLabStockType } from "@/lib/mocks/mockLabStock";
 import {
   allMockReferenceObjects,
   findMockObjectType,
@@ -29,7 +30,7 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     kind: "OBJECT",
     id: { permId },
   });
-  const type = findMockObjectType(object.type.code);
+  const type = findMockObjectType(object.type.code) ?? findLabStockType(object);
   return {
     object: { ...object, properties: type?.values[object.code] ?? {} },
     assignments: type?.assignments ?? [],
