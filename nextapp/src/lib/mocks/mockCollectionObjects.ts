@@ -7,6 +7,7 @@
 import { OpenbisObject, OpenbisPermId } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { collectionOverviewMock } from "./mockCollection";
+import { elnEntry2010Type } from "./objectTypes/elnEntry2010";
 import { magnetometryType } from "./objectTypes/magnetometry";
 import { scintillationType } from "./objectTypes/scintillation";
 import { tensileTestType } from "./objectTypes/tensileTest";
@@ -734,6 +735,7 @@ export const allCollectionObjects = {
     ...(thermographyType.objects ?? []),
   ],
   QD_PHOTOLUMINESCENCE: scintillationType.objects ?? [],
+  QD_ARCHIVED_DATA: elnEntry2010Type.objects ?? [],
 };
 
 /**

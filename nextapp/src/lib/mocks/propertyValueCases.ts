@@ -348,6 +348,21 @@ export const propertyValueCases = {
     },
     { raw: 17, expected: "invalid", source: "legacy", note: "number" },
   ],
+  MATERIAL: [
+    ...unset,
+    {
+      raw: "RHODAMINE_6G (DYE)",
+      expected: "valid",
+      source: "server",
+      note: "CODE (TYPE), openBIS 20.10 only; form read from the API code",
+    },
+    {
+      raw: "Rhodamine 6G",
+      expected: "invalid",
+      source: "legacy",
+      note: "free text",
+    },
+  ],
   XML: [
     ...unset,
     {
@@ -407,6 +422,7 @@ export const listValueCases = {
     server: ["CDSE", "PBS"],
     duplicates: ["CDSE", "CDSE"],
   },
+  /** The server removes duplicates and ignores `[]` (the old value stays). */
   MULTI_VALUE_OBJECT: {
     server: ["20260110101500017-7017", "20260110101500018-7018"],
   },

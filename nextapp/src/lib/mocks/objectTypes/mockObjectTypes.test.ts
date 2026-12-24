@@ -139,6 +139,10 @@ describe("coverage of all mock object types", () => {
       "unit in a separate field",
       (a: PropertyAssignment) => a.propertyType.code.endsWith("_UNIT"),
     ],
+    [
+      "internal code with $ (openBIS 20.10)",
+      (a: PropertyAssignment) => a.propertyType.code.startsWith("$"),
+    ],
     ["no section", (a: PropertyAssignment) => a.section === undefined],
     ["empty section", (a: PropertyAssignment) => a.section === ""],
     ["no description", (a: PropertyAssignment) => !a.propertyType.description],

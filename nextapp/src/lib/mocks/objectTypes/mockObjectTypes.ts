@@ -5,6 +5,7 @@
  */
 import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
 import { mockReferenceObjects } from "../mockObjectReferences";
+import { elnEntry2010Type } from "./elnEntry2010";
 import { electricalCharacterizationType } from "./electricalCharacterization";
 import { instrumentsType } from "./instruments";
 import { magnetometryType } from "./magnetometry";
@@ -32,6 +33,7 @@ export const mockObjectTypes: readonly MockObjectType[] = [
   thermographyType,
   referenceSampleType,
   instrumentsType,
+  elnEntry2010Type,
 ];
 
 /** The mock object type with this code, if any. */

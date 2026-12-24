@@ -20,6 +20,7 @@ import {
   quantumDotValuesPartial,
 } from "../../../lib/mocks/mockPropertyTypes";
 import type { MockObjectType } from "../../../lib/mocks/objectTypes/MockObjectType";
+import { elnEntry2010Type } from "../../../lib/mocks/objectTypes/elnEntry2010";
 import { electricalCharacterizationType } from "../../../lib/mocks/objectTypes/electricalCharacterization";
 import { instrumentsType } from "../../../lib/mocks/objectTypes/instruments";
 import { magnetometryType } from "../../../lib/mocks/objectTypes/magnetometry";
@@ -713,3 +714,9 @@ export const ReferenceSampleEdit = objectTypeStory(referenceSampleType, "edit");
 /** Instruments as reference targets: unique serial number, calibration dates. */
 export const Instrument = objectTypeStory(instrumentsType, "view");
 export const InstrumentEdit = objectTypeStory(instrumentsType, "edit");
+/**
+ * Data from an openBIS 20.10 instance: `$`-prefixed internal codes next to
+ * the lab's own `NAME`, a legacy MATERIAL reference, no JSON or arrays.
+ */
+export const ElnEntry2010 = objectTypeStory(elnEntry2010Type, "view");
+export const ElnEntry2010Edit = objectTypeStory(elnEntry2010Type, "edit");
