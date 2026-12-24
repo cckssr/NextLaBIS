@@ -1,4 +1,4 @@
-import { createTheme, DEFAULT_THEME } from "@mantine/core";
+import { createTheme } from "@mantine/core";
 
 /**
  * Mantine fills the keyboard-highlighted combobox option with the primary
@@ -48,10 +48,31 @@ export const theme = createTheme({
       "#000007",
     ],
 
-    // Colours by meaning. Components use these names, not `red` or `yellow`,
-    // so a change here applies everywhere.
-    danger: DEFAULT_THEME.colors.red,
-    warning: DEFAULT_THEME.colors.yellow,
+    // Colours by meaning. Components use these names, not `red` or `yellow`.
+    danger: [
+      "#ffeaec",
+      "#fcd4d7",
+      "#f4a7ac",
+      "#ec777e",
+      "#e64f57",
+      "#e3353f",
+      "#e22732",
+      "#c91a25",
+      "#b41220",
+      "#9e0419",
+    ],
+    warning: [
+      "#fff4e1",
+      "#ffe8cc",
+      "#fed09b",
+      "#fdb766",
+      "#fca13a",
+      "#fc931d",
+      "#fc8a08",
+      "#e17800",
+      "#c86a00",
+      "#af5a00",
+    ],
   },
 
   radius: {
