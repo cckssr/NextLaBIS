@@ -42,7 +42,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | Part | Role |
 | --- | --- |
 | `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
-| `EntityEditButton` | Starts editing; belongs in the header. Shows a note instead if the entity is frozen |
+| `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
 | `EntityEditBar` | Number of changes and errors, *Discard* and *Save* |
 | `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
 | `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |

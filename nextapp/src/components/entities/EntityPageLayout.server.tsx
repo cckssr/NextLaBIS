@@ -20,6 +20,8 @@ export interface EntityPageSection {
   emptyText?: string;
   /** Shown instead of the content when it could not be loaded. */
   error?: string;
+  /** Next to the heading, e.g. the button that starts editing. */
+  actions?: ReactNode;
   /** Headings within the content that the page navigation lists too. */
   headings?: EntityPageNavItem["children"];
 }
@@ -77,6 +79,7 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
                 count={section.count}
                 emptyText={section.emptyText}
                 error={section.error}
+                actions={section.actions}
               >
                 {section.content}
               </EntitySection>

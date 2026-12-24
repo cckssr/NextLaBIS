@@ -66,12 +66,23 @@ export function PropertyDraftNotice({
   }).format(savedAt);
 
   return (
-    <Alert
-      color="yellow"
-      icon={<IconHistory aria-hidden />}
-      title={`Unsaved changes from ${date}`}
-    >
-      <Stack gap="sm">
+    <Alert color="yellow" icon={<IconHistory aria-hidden />} p="sm">
+      <Stack gap={4}>
+        <Group justify="space-between" gap="sm">
+          <Text size="sm" fw={600}>
+            {`Unsaved changes from ${date}`}
+          </Text>
+          <Group gap="xs">
+            {restorable.length > 0 && (
+              <Button size="xs" onClick={onRestore}>
+                Restore
+              </Button>
+            )}
+            <Button size="xs" variant="default" onClick={onDiscard}>
+              Discard changes
+            </Button>
+          </Group>
+        </Group>
         {restorable.length > 0 && (
           <Text size="sm" style={{ overflowWrap: "anywhere" }}>
             {restorable.join(", ")}
@@ -84,16 +95,6 @@ export function PropertyDraftNotice({
           </Text>
         )}
         {dropped.length > 0 && <UnrestorableChanges changes={dropped} />}
-        <Group gap="sm">
-          {restorable.length > 0 && (
-            <Button size="xs" onClick={onRestore}>
-              Restore
-            </Button>
-          )}
-          <Button size="xs" variant="default" onClick={onDiscard}>
-            Discard changes
-          </Button>
-        </Group>
       </Stack>
     </Alert>
   );

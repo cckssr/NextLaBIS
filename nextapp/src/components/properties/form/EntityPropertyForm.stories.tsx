@@ -69,7 +69,9 @@ type Story = StoryObj<typeof meta>;
 /** Sections in the order of their first property; every property is shown. */
 export const View: Story = {
   play: async ({ canvas, canvasElement }) => {
-    const headings = canvas.getAllByRole("heading").map((h) => h.textContent);
+    const headings = canvas
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.textContent);
     await expect(headings).toEqual([
       "General",
       "Composition",

@@ -1,4 +1,4 @@
-import { Group, Text, Title } from "@mantine/core";
+import { Text, Title } from "@mantine/core";
 import { notFound } from "next/navigation";
 
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
@@ -41,20 +41,18 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
         kind="OBJECT"
         breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
         header={
-          <Group justify="space-between" align="flex-start">
-            <div>
-              <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
-                {object.code}
-              </Title>
-              <Text size="sm" c="dimmed">
-                {object.objectType}
-              </Text>
-            </div>
-            {assignments.length > 0 && <EntityEditButton />}
-          </Group>
+          <div>
+            <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+              {object.code}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {object.objectType}
+            </Text>
+          </div>
         }
         sections={{
           properties: {
+            actions: assignments.length > 0 && <EntityEditButton />,
             content: (
               <EntityPropertyFields
                 assignments={assignments}

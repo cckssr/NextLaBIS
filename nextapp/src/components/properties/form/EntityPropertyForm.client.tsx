@@ -1,6 +1,6 @@
 "use client";
 
-import { Group } from "@mantine/core";
+import { Group, Title } from "@mantine/core";
 
 import type { SaveProperties } from "../../../lib/properties/propertySave";
 import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
@@ -40,11 +40,13 @@ export function EntityPropertyForm({
       frozen={frozen}
       onSave={({ properties = {} }) => onSave(properties)}
     >
-      {fields.assignments.length > 0 && (
-        <Group justify="flex-end">
-          <EntityEditButton />
-        </Group>
-      )}
+      {/* As high as the button, so nothing moves when editing starts. */}
+      <Group justify="space-between" gap="sm" mih={36}>
+        <Title order={2} size="h3">
+          Properties
+        </Title>
+        {fields.assignments.length > 0 && <EntityEditButton />}
+      </Group>
       <EntityPropertyFields {...fields} />
     </EntityEditProvider>
   );

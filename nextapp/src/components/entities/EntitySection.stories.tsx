@@ -1,4 +1,4 @@
-import { Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
@@ -48,5 +48,14 @@ export const ErrorState: Story = {
     await expect(canvas.getByRole("alert")).toBeVisible();
     await expect(canvas.queryByText("None")).toBeNull();
     await expect(canvas.getByRole("heading")).toHaveTextContent(/^Children$/);
+  },
+};
+
+/** Actions stand in the row of the heading. */
+export const WithActions: Story = {
+  args: {
+    title: "Properties",
+    count: undefined,
+    actions: <Button variant="default">Edit</Button>,
   },
 };

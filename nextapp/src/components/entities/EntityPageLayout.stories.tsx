@@ -1,4 +1,4 @@
-import { Box, Group, Text, Title } from "@mantine/core";
+import { Box, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
@@ -22,6 +22,7 @@ import { EntityPageLayout } from "./EntityPageLayout.server";
 const DRAFT_KEY = "story:entity-page-layout";
 
 const properties = {
+  actions: <EntityEditButton />,
   content: (
     <EntityPropertyFields
       assignments={objectDetailAssignments}
@@ -56,12 +57,9 @@ const meta = {
       />
     ),
     header: (
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          {objectDetailMock.code}
-        </Title>
-        <EntityEditButton />
-      </Group>
+      <Title order={1} size="h2">
+        {objectDetailMock.code}
+      </Title>
     ),
     sections: {},
   },
