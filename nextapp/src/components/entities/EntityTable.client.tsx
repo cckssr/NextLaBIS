@@ -29,10 +29,14 @@ export interface EntityTableRow extends Pick<
   description?: string;
   /** The object a dataset belongs to, if any. */
   object?: Rel<EntityRef<"OBJECT">>;
+  /** Only shown with `showCollection`. */
+  collection?: Rel<EntityRef<"COLLECTION">>;
 }
 
 export interface EntityTableProps {
   rows: readonly EntityTableRow[];
+  /** For lists with entities of several collections. */
+  showCollection?: boolean;
 }
 
 /** Rows a user can take in without searching. */
@@ -43,28 +47,40 @@ const COLUMNS: ColumnDef[] = [
   { key: "name", label: "Name", minWidth: 200 },
   { key: "type", label: "Type" },
   { key: "object", label: "Object", linkKey: "objectHref" },
+  { key: "collection", label: "Collection", linkKey: "collectionHref" },
   { key: "description", label: "Description", minWidth: 260 },
   { key: "modified", label: "Last modified", displayKey: "modifiedDay" },
 ];
 
-const OPTIONAL_COLUMNS = ["name", "type", "object", "description"] as const;
+const OPTIONAL_COLUMNS = [
+  "name",
+  "type",
+  "object",
+  "collection",
+  "description",
+] as const;
 
 /**
  * Entities listed in a section of an entity page; the code links to the page
- * of the entity. Name, type, object and description are only shown if a row
- * has them, the search only if there are many rows. The section around it
- * shows the number of rows and the empty state.
+ * of the entity. All columns but code and date are only shown if a row has a
+ * value for them, the search only if there are many rows. The section around
+ * it shows the number of rows and the empty state.
  */
-export function EntityTable({ rows }: EntityTableProps) {
+export function EntityTable({
+  rows,
+  showCollection = false,
+}: EntityTableProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
 
   const columns = useMemo(() => {
-    const empty: string[] = OPTIONAL_COLUMNS.filter(
-      (key) => !rows.some((row) => row[key]),
+    const hidden: string[] = OPTIONAL_COLUMNS.filter(
+      (key) =>
+        (key === "collection" && !showCollection) ||
+        !rows.some((row) => row[key]),
     );
-    return COLUMNS.filter(({ key }) => !empty.includes(key));
-  }, [rows]);
+    return COLUMNS.filter(({ key }) => !hidden.includes(key));
+  }, [rows, showCollection]);
 
   const data = useMemo(
     () =>
@@ -76,6 +92,10 @@ export function EntityTable({ rows }: EntityTableProps) {
         type: row.type?.code ?? "",
         object: row.object?.code ?? "",
         objectHref: row.object ? entityHref("OBJECT", row.object.permId) : "",
+        collection: row.collection?.code ?? "",
+        collectionHref: row.collection
+          ? entityHref("COLLECTION", row.collection.permId)
+          : "",
         description: row.description ?? "",
         // Sorts correctly as text, unlike the day as shown.
         modified: row.modificationDate.toISOString(),

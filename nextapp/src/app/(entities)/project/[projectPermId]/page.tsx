@@ -40,7 +40,7 @@ export default async function ProjectOverviewPage({
     getBreadcrumbs("PROJECT", projectPermId),
   ]);
   if (!overview) notFound();
-  const { project, collections } = overview;
+  const { project, collections, objects } = overview;
 
   return (
     <EntityPageLayout
@@ -56,6 +56,14 @@ export default async function ProjectOverviewPage({
           count: collections.length,
           emptyText: "No collections",
           content: <EntityTable rows={collections} />,
+        },
+        objects: {
+          // Not all objects of the project, see `isInProjectOverview`.
+          title: "Objects in overview",
+          count: objects.length,
+          emptyText:
+            "No objects marked “Show in project overview” or without a collection",
+          content: <EntityTable rows={objects} showCollection />,
         },
       }}
     />

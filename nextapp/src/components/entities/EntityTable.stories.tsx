@@ -3,8 +3,10 @@ import { expect } from "storybook/test";
 
 import { qdCharCollections } from "../../lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
+import { objectWithoutCollection } from "../../lib/mocks/entityShapes/entityShapeCases";
 import { allMockDatasets } from "../../lib/mocks/mockEntities";
 import { withMockName } from "../../lib/mocks/mockEntityProperties";
+import { elnEntry2010Type } from "../../lib/mocks/objectTypes/elnEntry2010";
 import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 import { EntityTable } from "./EntityTable.client";
 
@@ -26,6 +28,26 @@ export const Default: Story = {
       canvas.getByRole("link", { name: "QD_B1_001" }),
     ).toHaveAttribute("href", "/object/20240115093015001-5001");
     await expect(canvas.queryByRole("textbox")).toBeNull();
+  },
+};
+
+/** A list with objects of several collections says which one each is in. */
+export const WithCollection: Story = {
+  args: {
+    rows: [objectWithoutCollection, ...(elnEntry2010Type.objects ?? [])].map(
+      withMockName,
+    ),
+    showCollection: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getAllByRole("link", { name: "QD_ARCHIVED_DATA" })[0],
+    ).toHaveAttribute("href", "/collection/20240605142820890-4512");
+    // An object without collection has only the link to its own page.
+    const row = canvas
+      .getByRole("link", { name: "QD_LOOSE_001" })
+      .closest("tr");
+    await expect(row?.querySelectorAll("a")).toHaveLength(1);
   },
 };
 
