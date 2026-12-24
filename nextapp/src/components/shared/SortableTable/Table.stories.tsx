@@ -206,6 +206,20 @@ export const BooleanColumn: Story = {
   },
 };
 
+/** `linkKey` names the field that holds the target of the link. */
+export const LinkColumn: Story = {
+  args: {
+    data: users.map((user) => ({ ...user, href: `/user/${user.id}` })),
+    columns: [{ key: "name", label: "Name", linkKey: "href" }, userColumns[1]],
+    rowKey: "id",
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Danny Carter" }),
+    ).toHaveAttribute("href", "/user/3");
+  },
+};
+
 /**
  * Empty state demonstration.
  */
