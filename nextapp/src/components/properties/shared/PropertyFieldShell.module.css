@@ -35,6 +35,29 @@
 }
 
 /*
+ * Lock icon, centered on a line of text. The empty character gives the box a
+ * text baseline, so `align-items: baseline` puts it next to the first line of
+ * the value wherever that line starts, e.g. below the padding of a code block.
+ */
+.lock {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
+}
+
+.lock::before {
+  content: "\200b";
+}
+
+/* Next to a code block, the line has the font of the code. */
+.root:has(pre) .lock {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/*
  * Copy button in view and read-only mode: hidden until the field is hovered
  * or holds keyboard focus, so a page of values stays calm. It only fades
  * (opacity), so its space stays reserved and nothing shifts. Devices without

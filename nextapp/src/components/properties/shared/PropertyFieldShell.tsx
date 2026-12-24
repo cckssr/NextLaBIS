@@ -40,8 +40,8 @@ export interface PropertyFieldShellProps {
   viewValue?: ReactNode;
   /**
    * The value can span several lines: the lock icon stays next to its first
-   * line instead of the vertical middle, and read-only edit mode centers the
-   * first line in the input height.
+   * line of text (also inside a code block) instead of the vertical middle,
+   * and read-only edit mode centers the first line in the input height.
    */
   multiline?: boolean;
   /**
@@ -138,7 +138,7 @@ export function PropertyFieldShell({
           <Group
             gap="xs"
             wrap="nowrap"
-            align={multiline ? "flex-start" : "center"}
+            align={multiline ? "baseline" : "center"}
             mih={mode === "edit" ? INPUT_HEIGHT : undefined}
             py={
               multiline && mode === "edit"
@@ -166,14 +166,7 @@ export function PropertyFieldShell({
             {mode === "edit" && readOnly && (
               <>
                 <Tooltip label="Not editable" withArrow>
-                  <Box
-                    component="span"
-                    c="dimmed"
-                    lh={0}
-                    display="flex"
-                    style={{ alignItems: "center", flexShrink: 0 }}
-                    h={multiline ? TEXT_LINE_HEIGHT : undefined}
-                  >
+                  <Box component="span" c="dimmed" className={classes.lock}>
                     <IconLock size={14} aria-hidden />
                   </Box>
                 </Tooltip>

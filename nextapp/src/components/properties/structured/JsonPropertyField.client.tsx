@@ -144,7 +144,7 @@ function JsonView({ text }: { text: string }) {
           {formatted}
         </Code>
       </Spoiler>
-      <Box pos="absolute" top={6} right={6}>
+      <Box pos="absolute" top={8} right={6}>
         <PropertyCopyButton value={text} label="Copy JSON" />
       </Box>
     </Box>

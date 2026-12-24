@@ -39,7 +39,7 @@ function XmlSource({ text }: { text: string }) {
   );
   return (
     <Box pos="relative">
-      <Code block className={classes.code} data-xml-source>
+      <Code block pr={40} className={classes.code} data-xml-source>
         {tokens
           ? tokens.map((token, index) =>
               token.type === "text" ? (
@@ -52,7 +52,7 @@ function XmlSource({ text }: { text: string }) {
             )
           : text}
       </Code>
-      <Box pos="absolute" top={6} right={6}>
+      <Box pos="absolute" top={8} right={6}>
         <PropertyCopyButton value={text} label={COPY_LABEL} />
       </Box>
     </Box>

@@ -12,6 +12,7 @@ import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { jsonCases } from "../../../lib/mocks/fieldCases/jsonCases";
 import { jsonCodec } from "../../../lib/properties/jsonCodecs";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { getCenterY, getTextLines } from "../shared/storyTextLines";
 import {
   JsonPropertyField,
   type JsonPropertyFieldProps,
@@ -333,11 +334,20 @@ export const EditInvalidStored: Story = {
   },
 };
 
+/** The lock icon is centered on the first line of the document. */
 export const ReadOnly: Story = {
   args: fieldCaseArgs(jsonCases.locked, jsonCodec),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText(/"excitationNm": 405/)).toBeVisible();
+    const document = canvas.getByText(/"excitationNm": 405/);
+    await expect(document).toBeVisible();
+    const lock = canvasElement.querySelector(".tabler-icon-lock")!;
+    await expect(
+      Math.abs(
+        getCenterY(lock.getBoundingClientRect()) -
+          getCenterY(getTextLines(document)[0]),
+      ),
+    ).toBeLessThan(1);
   },
 };
 
