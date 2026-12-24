@@ -110,7 +110,7 @@ function formatOffset(minutes: number): string {
 }
 
 const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+const MS_PER_DAY = 86_400_000;
 
 const offsetFormats = new Map<string, Intl.DateTimeFormat>();
 
