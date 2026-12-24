@@ -5,6 +5,7 @@ import type {
   OpenbisDataset,
   OpenbisObject,
 } from "@/lib/model/OpenBISModel";
+import { getPatternError } from "@/lib/properties/assignmentPattern";
 import { getPropertyCodec } from "@/lib/properties/codecRegistry";
 import type {
   PropertyAssignment,
@@ -39,12 +40,8 @@ function valueError(
   const result = codec.parse(raw ?? null);
   if (!result.ok) return result.error;
   // openBIS checks patterns on write; the mocks must respect them too
-  if (
-    assignment.patternType === "PATTERN" &&
-    typeof result.value === "string" &&
-    !new RegExp(assignment.pattern ?? "").test(result.value)
-  )
-    return `does not match ${assignment.pattern}`;
+  const patternError = getPatternError(assignment, raw ?? null);
+  if (patternError) return patternError;
   if (propertyType.dataType === "CONTROLLEDVOCABULARY")
     return vocabularyTermValidator(propertyType.vocabularyTerms ?? [])(
       result.value as string | null,

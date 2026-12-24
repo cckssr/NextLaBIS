@@ -115,7 +115,24 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Validation
 
 12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks (decision 45) and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
-13. **OpenBIS-side validation enforced server side.** For example `pattern` + `patternType` on the assignment, `unique`. openBIS 7 documents the pattern types `NONE`, `PATTERN` (regular expression), `RANGES` and `VALUES`; the API types them as plain strings.
+13. **The server has the last word; the form reports early what it would reject for certain.** `pattern` + `patternType` of the assignment are checked in the form too (`getPatternError` in `lib/properties/assignmentPattern.ts`), for changed values only, as openBIS does. See [Patterns](#patterns). `unique` can only be checked by the server.
+
+#### Patterns
+
+openBIS 7 knows three pattern types and turns each into a Java regular expression that has to match the whole stored text; `NONE` or no type means no check. On openBIS 20.10 assignments have no pattern.
+
+| Type      | Pattern                            | openBIS accepts                                                                                    |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `VALUES`  | `"5", "10", "20"`, quotes required | Exactly these texts, case-sensitive                                                                |
+| `RANGES`  | `1-10, (-5)-(-1)`, integers only   | Numbers whose digits before the decimal point are in a range, so `10.5` too; none with an exponent |
+| `PATTERN` | A Java regular expression          | Texts it matches from start to end                                                                 |
+
+If form and server could disagree, the form stays silent: a wrong error would keep a valid value from being saved, while a missing one only shows up later, as the error of the server at the same field.
+
+- `VALUES` and `RANGES` are rebuilt completely.
+- `PATTERN` is translated to JavaScript only if every part of it means the same there. Possessive quantifiers, inline flags, `\b`, `\p{…}` and similar are left to the server.
+- What counts is the text openBIS stores: a REAL `5` is checked as `5.0`, so a REAL needs `VALUES` such as `"5.0"`. A TIMESTAMP is left to the server, which writes it in its own time zone. The remaining types cannot have a pattern.
+- The error names the rule, for `PATTERN` the expression itself. The property description is the place to explain it.
 
 ### Raw values
 
@@ -160,7 +177,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
-45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
+40. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28), a missing mandatory value, whether it was emptied or skipped, and a value that breaks the pattern (decision 13). From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
 
 ### Local drafts
 
@@ -186,7 +203,7 @@ Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Intege
 - **View mode never rounds.** Decimal separator of the display locale (decision 27: "1.5" in en-US, "1,5" in de-DE, also in powers of ten); thousands grouped with a narrow no-break space (U+202F) from five integer digits on, as SI / ISO 80000 do ("2026", "1 588 000"); decimals are not grouped. REAL values below 10⁻⁴ or from 10⁹ on are shown as powers of ten ("1.2 × 10⁻⁸", "6.02214076 × 10²³"); INTEGER always shows every digit. The minus stays ASCII "-" so values paste into spreadsheets.
 - **Stored values are strict machine format**: a raw "0,87" is an invalid stored value (shown with its error), even though "0,87" typed by a user is accepted. Both JSON forms (string, number) parse.
 - **Codecs write strings** in machine format; whether a server also takes JSON numbers is confirmed in Phase 2.
-- **No min / max**: openBIS property types have no numeric range; ranges may come from the assignment's `pattern` later (decision 13).
+- **No min / max**: openBIS property types have no numeric range; the form checks those of the assignment's `pattern` (decision 13).
 - **INTEGER is exact in the whole range of openBIS** (decision 22, stories _BeyondSafeIntegerRange_ and _RangeLimit_). A number outside it is an error, not rounded. A stored value that arrives as a JSON number beyond 2^53 is an invalid stored value: it was already rounded when the JSON was read, and saving it would write the rounded value. openBIS returns strings, so this is only a safeguard.
 - **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
 
@@ -214,7 +231,7 @@ Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varcha
 - **Stored text is never changed on read**: no trimming, no normalization; only what the user edits is normalized (decision 25 keeps untouched values as they are). A whitespace-only stored value counts as unset, a JSON number or boolean is read as its text.
 - **A list is an invalid stored value** (a single-value property cannot hold one). It is shown as text with the error; unlike the typed inputs (decision 28), leaving the field without typing commits nothing, because joining a list into one text changes the data instead of correcting its notation.
 - **No default placeholder**: a generic example does not fit names, codes and free text alike, so placeholders come per property.
-- **No length limit and no format check yet**: openBIS defines none on the property type; a server-side limit and the assignment's `pattern` (decision 13) are confirmed in Phase 2.
+- **No length limit and no format check in the field**: openBIS defines none on the property type; the form checks the assignment's `pattern` (decision 13).
 - **View mode** shows the text as is; long unbroken values wrap. Links in text are not made clickable: that is what HYPERLINK is for.
 
 ### MULTILINE_VARCHAR
@@ -306,7 +323,7 @@ While typing, shorter valid prefixes reach `onChange` (`2026-02-3` is Feb 3); th
 
 - **View mode follows the display locale** (decision 27). A DATE is formatted without any zone, so the day never shifts. Seconds show only when not zero.
 - **A relative hint** ("in 7 months") is left out for now.
-- **Out of scope:** date ranges, min/max (openBIS has none on the property type; `pattern` is Phase 2), a time zone picker.
+- **Out of scope:** date ranges, min/max (openBIS has none on the property type; a `pattern` on a DATE is checked as text), a time zone picker.
 
 #### Tests
 

@@ -119,7 +119,7 @@ export const thermalAnalysisType: MockObjectType = {
       section: "Temperature program",
       ordinal: 8,
       showInEditView: true,
-      pattern: "5, 10, 20",
+      pattern: '"5", "10", "20"',
       patternType: "VALUES",
     },
     {

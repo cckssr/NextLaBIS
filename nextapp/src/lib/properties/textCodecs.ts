@@ -51,9 +51,9 @@ export const varcharCodec: PropertyCodec<string> = {
 };
 
 /**
- * Field-level validation of VARCHAR: none yet. openBIS has no length or
- * format rule on the property type; the assignment's `pattern` is applied
- * once its pattern types are confirmed (decision 13).
+ * Field-level validation of VARCHAR: none. openBIS has no length or format
+ * rule on the property type; the form checks the assignment's `pattern`
+ * (decision 13).
  */
 export const validateVarchar: PropertyValidator<string> = () => null;
 

@@ -118,8 +118,10 @@ export interface PropertyPlugin {
 }
 
 /**
- * How `PropertyAssignment.pattern` is read, as documented for openBIS 7. The
- * API types it as a plain string.
+ * How `PropertyAssignment.pattern` is read: `PATTERN` is a Java regular
+ * expression, `RANGES` are integer ranges (`1-10, (-5)-(-1)`), `VALUES` are
+ * texts in quotes (`"a", "b"`). openBIS 7 knows no others; the API types it as
+ * a plain string.
  */
 export type PropertyPatternType = "NONE" | "PATTERN" | "RANGES" | "VALUES";
 
@@ -139,8 +141,8 @@ export interface PropertyAssignment {
   /** Show the raw value instead of a rendered one (e.g. XML source). */
   showRawValueInForms?: boolean;
   /**
-   * openBIS-side validation of the value (`pattern` + `patternType` on the
-   * assignment). Enforced by the server.
+   * Rule for the value, enforced by the server. `getPatternError` checks it
+   * in the form already, where it can do so exactly like openBIS.
    */
   pattern?: string;
   patternType?: PropertyPatternType;

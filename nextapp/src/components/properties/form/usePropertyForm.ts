@@ -1,6 +1,7 @@
 import { useForm } from "@mantine/form";
 import { useCallback, useMemo, useState } from "react";
 
+import { findPatternErrors } from "../../../lib/properties/assignmentPattern";
 import { getPropertyCodec } from "../../../lib/properties/codecRegistry";
 import { rawToFieldState } from "../../../lib/properties/fieldState";
 import {
@@ -143,6 +144,20 @@ export function usePropertyForm({
     [assignments, stored, form.values, invalid],
   );
 
+  /**
+   * Changed values that openBIS would reject because of the assignment's
+   * pattern. It does not check stored values again, so neither does the form.
+   */
+  const patternErrors = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(findPatternErrors(assignments, patch))
+          .map(([code, error]) => [propertyFieldKey(code), error] as const)
+          .filter(([key]) => !(key in inputErrors)),
+      ),
+    [assignments, patch, inputErrors],
+  );
+
   const setInputText = useCallback((key: string, text: string) => {
     setInputTexts((current) => ({ ...current, [key]: text }));
   }, []);
@@ -169,6 +184,13 @@ export function usePropertyForm({
     planRestore: (found) =>
       planDraftRestore(assignments, properties, found, { frozen }),
   });
+
+  /** Fields whose own checks fail, whether shown as error or not. */
+  const ownErrorKeys = [
+    ...Object.keys(inputErrors),
+    ...missing,
+    ...Object.keys(patternErrors),
+  ];
 
   /** Puts a found draft into the form, on top of the stored values. */
   function restoreDraft({ restore, conflicts, dropped }: PropertyDraftPlan) {
@@ -227,6 +249,7 @@ export function usePropertyForm({
     if (saveBlocked || key in leftFields) {
       if (key in inputErrors) return inputErrors[key];
       if (missing.has(key)) return PROPERTY_FORM_ERRORS.required;
+      if (key in patternErrors) return patternErrors[key];
     }
     const error = form.errors[key];
     return typeof error === "string" ? error : null;
@@ -253,7 +276,7 @@ export function usePropertyForm({
   function prepare(): EntityPatch | null {
     // Those of an earlier answer of the server.
     form.clearErrors();
-    if (missing.size > 0 || Object.keys(inputErrors).length > 0) {
+    if (ownErrorKeys.length > 0) {
       setSaveBlocked(true);
       return null;
     }
@@ -318,9 +341,7 @@ export function usePropertyForm({
 
   const blockingKeys = new Set(Object.keys(form.errors));
   if (saveBlocked) {
-    for (const key of [...Object.keys(inputErrors), ...missing]) {
-      blockingKeys.add(key);
-    }
+    ownErrorKeys.forEach((key) => blockingKeys.add(key));
   }
 
   // Input that does not parse is a change too, although not in the patch.

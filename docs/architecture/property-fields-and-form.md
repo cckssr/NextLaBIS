@@ -21,7 +21,7 @@ The implementation is in `nextapp/src/lib/properties/` (codecs, validators, form
 | --- | --- | --- | --- |
 | **Codec** and validator | One data type | Raw value ⇄ typed value; format, range and precision | API or storage format |
 | **Field** | One property | Display and input of a typed value | UI of a data type |
-| **Form** | One entity | Field selection, order and sections; mode; mandatory check; save | Type configuration, save behaviour |
+| **Form** | One entity | Field selection, order and sections; mode; mandatory and pattern check; save | Type configuration, save behaviour |
 
 ```mermaid
 flowchart TB
@@ -113,7 +113,7 @@ The form sets `mode` for all fields at once, because openBIS and the ELN edit an
 
 ## Ownership of values
 
-Validation is split by scope. A field validates its own value; checks that need the whole entity (mandatory properties, detection of changes, permission to save) belong to the form [12]. A value consequently exists in three representations:
+Validation is split by scope. A field validates its own value; checks that need the whole entity (mandatory properties, patterns of assignments, detection of changes, permission to save) belong to the form [12]. A value consequently exists in three representations:
 
 ```mermaid
 flowchart TB
@@ -167,7 +167,7 @@ sequenceDiagram
   Note over F: From here on errors are shown,<br/>valid text is rewritten<br/>in canonical form
 ```
 
-`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28]. The form does the same for a missing mandatory value: it shows as soon as the user leaves the field [45].
+`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28]. The form does the same for a missing mandatory value and for a value that breaks the pattern of its assignment [13]: they show as soon as the user leaves the field [45].
 
 ### Save sequence
 
@@ -176,7 +176,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   save(["Save"]):::ui
-  valid{"All input valid,<br/>mandatory<br/>values set?"}
+  valid{"All input valid,<br/>mandatory<br/>values set,<br/>patterns met?"}
   changed{"Anything<br/>changed?"}
   send["Send only the changed properties"]:::logic
   stop["Stay in edit mode,<br/>show the errors"]:::problem
@@ -228,7 +228,7 @@ A form keeps drafts only if it receives a `draftKey`. The storage is behind `nex
 
 ### Form library
 
-`@mantine/form` only stores values and errors. Parsing, locks, mandatory check and patch are pure functions in `nextapp/src/lib/properties/` [32]. They have no dependency on React or on the form library and are covered by unit tests.
+`@mantine/form` only stores values and errors. Parsing, locks, mandatory and pattern check and patch are pure functions in `nextapp/src/lib/properties/` [32]. They have no dependency on React or on the form library and are covered by unit tests.
 
 ## Alternatives
 

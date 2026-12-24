@@ -261,6 +261,103 @@ export const MandatoryDateFromCalendar: Story = {
   },
 };
 
+/**
+ * A value that breaks the pattern of its assignment is an error on leaving
+ * the field and blocks saving, as openBIS would reject it.
+ */
+export const PatternNotMatched: Story = {
+  args: {
+    assignments: tensileTestType.assignments,
+    properties: Object.values(tensileTestType.values)[0],
+    objects: allMockReferenceObjects,
+    initialMode: "edit",
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const error = "Required format: TT-[0-9]{4}";
+    const id = canvas.getByLabelText(/^Test ID/);
+    await userEvent.clear(id);
+    await userEvent.type(id, "TT-12");
+    await expect(canvas.queryByText(error)).toBeNull();
+    await userEvent.tab();
+    await expect(await canvas.findByText(error)).toBeVisible();
+    await expect(id).toHaveAccessibleDescription(error);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).not.toHaveBeenCalled();
+    await waitFor(() => expect(id).toHaveFocus());
+
+    await userEvent.type(id, "34");
+    await expect(canvas.queryByText(error)).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "TENSILE_TEST.ID": "TT-1234",
+    });
+  },
+};
+
+/** A pattern of the type `VALUES` lists the allowed values. */
+export const PatternWithValues: Story = {
+  args: {
+    assignments: thermalAnalysisType.assignments,
+    properties: Object.values(thermalAnalysisType.values)[0],
+    objects: allMockReferenceObjects,
+    initialMode: "edit",
+  },
+  play: async ({ canvas, userEvent }) => {
+    const rate = canvas.getByLabelText(/^Heating rate/);
+    await userEvent.clear(rate);
+    await userEvent.type(rate, "15");
+    await userEvent.tab();
+    await expect(
+      await canvas.findByText("Allowed values: 5, 10, 20"),
+    ).toBeVisible();
+  },
+};
+
+/** A pattern of the type `RANGES` names the range. */
+export const PatternWithRange: Story = {
+  args: {
+    assignments: electricalCharacterizationType.assignments,
+    properties: Object.values(electricalCharacterizationType.values)[0],
+    objects: allMockReferenceObjects,
+    initialMode: "edit",
+  },
+  play: async ({ canvas, userEvent }) => {
+    const voltage = canvas.getByLabelText(/^Gate voltage/);
+    await userEvent.clear(voltage);
+    await userEvent.type(voltage, "120");
+    await userEvent.tab();
+    await expect(
+      await canvas.findByText("Allowed range: -100 to 100"),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * A stored value from before the pattern was set does not block saving other
+ * changes: openBIS checks only what changes.
+ */
+export const PatternOfStoredValue: Story = {
+  args: {
+    assignments: tensileTestType.assignments,
+    properties: {
+      ...Object.values(tensileTestType.values)[0],
+      "TENSILE_TEST.ID": "Test 1",
+    },
+    objects: allMockReferenceObjects,
+    initialMode: "edit",
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByLabelText(/^Test ID/));
+    await userEvent.type(canvas.getByLabelText(/^Test order/), "-B");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(canvas.queryByText(/^Required format/)).toBeNull();
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "TENSILE_TEST.ORDER": "ORDER-2026-014-B",
+    });
+  },
+};
+
 /** Stored values that do not parse are shown, and do not block a save. */
 export const InvalidStoredValues: Story = {
   args: {

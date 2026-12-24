@@ -86,7 +86,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Ordinal**: display order of an assignment within its entity type, ascending.
 - **Show in edit view** (`showInEditView`): when false, the property is not offered in edit forms (it may still be shown in view mode).
 - **Show raw value in forms** (`showRawValueInForms`): show the stored value as is (e.g. XML source) instead of a rendered form.
-- **Pattern / pattern type**: server-side validation of a value on the assignment. Pattern types (`PropertyPatternType`) as documented for openBIS 7: `NONE`, `PATTERN` (regular expression), `RANGES`, `VALUES`. The API types both as plain strings.
+- **Pattern / pattern type**: rule for a value on the assignment, enforced by the server. Pattern types (`PropertyPatternType`) of openBIS 7: `NONE`, `PATTERN` (Java regular expression), `RANGES` (integer ranges), `VALUES` (list of texts in quotes). The API types both as plain strings.
 - **Unique**: the value must be unique among entities of that type.
 - **Managed internally**: the property type, assignment or vocabulary term belongs to the openBIS internal namespace (e.g. ELN system properties; `$`-prefixed codes before openBIS 7): only the system user changes its definition. Property values are edited like any other.
 - **Multi-value** (`multiValue`, openBIS 7): the property holds a list of values of its data type instead of one value. Not the same as the `ARRAY_*` data types; a multi-value `ARRAY_*` property holds a list of lists.

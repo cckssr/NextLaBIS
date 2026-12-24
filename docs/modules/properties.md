@@ -43,6 +43,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 | `toFormState`       | Turns the stored values of an entity into the state of its form                        |
 | `toPropertyPatch`   | Returns what to write: only what the user changed                                      |
 | `findMissingMandatory` | Returns the editable mandatory properties without a value; an invalid stored value counts as a value |
+| `findPatternErrors` | Returns the changed values that openBIS would reject because of the `pattern` of their assignment, as far as that is certain |
 | `groupBySection`    | Groups assignments by section and orders them by ordinal                                |
 | `isSamePropertyValue` | Compares two raw values, to detect concurrent changes                                |
 | `toDraftEntries`    | Returns the content of the local draft: every unsaved change with the value it is based on |
