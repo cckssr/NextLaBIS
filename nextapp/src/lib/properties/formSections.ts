@@ -35,3 +35,13 @@ export function groupBySection(
 export function propertySectionId(prefix: string, title: string): string {
   return `${prefix}-${title.replace(/\s+/g, "-")}`;
 }
+
+/** Links to the section headings of a property form, for the page. */
+export function propertySectionLinks(
+  prefix: string,
+  assignments: readonly PropertyAssignment[],
+): { id: string; title: string }[] {
+  return groupBySection(assignments).flatMap(({ title }) =>
+    title === null ? [] : [{ id: propertySectionId(prefix, title), title }],
+  );
+}

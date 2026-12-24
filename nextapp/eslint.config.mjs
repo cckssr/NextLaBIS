@@ -11,7 +11,6 @@ import nextPlugin from "@next/eslint-plugin-next";
 const AREAS = [
   "dashboard",
   "entities",
-  "objects",
   "properties",
   "shell",
 ];

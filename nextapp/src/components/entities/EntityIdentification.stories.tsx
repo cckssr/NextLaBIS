@@ -13,7 +13,7 @@ import {
 } from "../../lib/mocks/entityShapes/entityShapeCases";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { datasetsMock } from "../../lib/mocks/mockDatasets";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 import { EntityIdentification } from "./EntityIdentification.client";
 
 const meta = {
@@ -50,7 +50,7 @@ export const German: Story = {
 
 /** The permId of a space is its code, and nobody is known to have modified it. */
 export const Space: Story = {
-  args: { entity: spaceOverviewMock[0].space },
+  args: { entity: mockSpaceContents[0].space },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("PermId")).toBeNull();
     await expect(canvas.queryByText("Identifier")).toBeNull();

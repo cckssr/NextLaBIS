@@ -1,22 +1,14 @@
-import {
-  OpenbisCollection,
+import type { PropertiesOverview, WithName } from "@/lib/entities/model";
+import type {
+  OpenbisCollectionDetail,
+  OpenbisDataset,
   OpenbisObject,
-  OpenbisProject,
 } from "@/lib/model/OpenBISModel";
 
-type CollectionTable = OpenbisCollection & {
-  // Extend with additional properties if needed
-  numberOfObjects: number;
-};
-
-/** The collections of one project, as listed in mockCollection.ts. */
-export type ProjectCollections = {
-  project: OpenbisProject;
-  collections: Array<CollectionTable>;
-};
-
-/** Data of the collection page: the collection and its objects. */
-export type CollectionOverview = {
-  collection: OpenbisCollection;
-  objects: OpenbisObject[];
-};
+/** Data of the collection page. */
+export interface CollectionOverview extends PropertiesOverview {
+  collection: OpenbisCollectionDetail;
+  objects: WithName<OpenbisObject>[];
+  /** Datasets of the collection itself and of its objects. */
+  datasets: OpenbisDataset[];
+}

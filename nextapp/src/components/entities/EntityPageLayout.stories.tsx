@@ -9,10 +9,7 @@ import {
   objectDetailMock,
 } from "../../lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "../../lib/mocks/mockObjectReferences";
-import {
-  groupBySection,
-  propertySectionId,
-} from "../../lib/properties/formSections";
+import { propertySectionLinks } from "../../lib/properties/formSections";
 import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
 import { EntityEditProvider } from "../shared/EntityEdit/EntityEditProvider.client";
@@ -34,11 +31,7 @@ const properties = {
       anchorPrefix="properties"
     />
   ),
-  headings: groupBySection(objectDetailAssignments).flatMap(({ title }) =>
-    title === null
-      ? []
-      : [{ id: propertySectionId("properties", title), title }],
-  ),
+  headings: propertySectionLinks("properties", objectDetailAssignments),
 };
 
 const list = (...codes: string[]) => ({
@@ -104,6 +97,24 @@ export const Default: Story = {
       const id = decodeURIComponent(link.hash.slice(1));
       await expect(document.getElementById(id), id).not.toBeNull();
     }
+  },
+};
+
+/** A section can say more precisely what it lists. */
+export const OwnTitle: Story = {
+  args: {
+    sections: {
+      children: { ...list("QD_HS_002"), title: "Children in other projects" },
+      parents: list("PRECURSOR_017"),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "Children in other projects (1)" }),
+    ).toHaveAttribute("id", "children");
+    await expect(
+      canvas.getByRole("link", { name: /^Children in other projects/ }),
+    ).toHaveAttribute("href", "#children");
   },
 };
 

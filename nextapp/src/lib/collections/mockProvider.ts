@@ -1,8 +1,16 @@
 // Mock data provider for collections
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { allMockCollections, allMockObjects } from "@/lib/mocks/mockEntities";
-import { CollectionOverview } from "./model";
+import {
+  allMockCollections,
+  allMockDatasets,
+  allMockObjects,
+} from "@/lib/mocks/mockEntities";
+import {
+  getMockProperties,
+  withMockName,
+} from "@/lib/mocks/mockEntityProperties";
+import type { CollectionOverview } from "./model";
 
 /**
  * Get the collection page data by collection permId.
@@ -10,7 +18,8 @@ import { CollectionOverview } from "./model";
  * Phase 2: Will fetch from openBIS API
  *
  * @param collectionPermId The permId of the collection
- * @returns The collection with its objects, or null if not found
+ * @returns The collection with its properties, objects and datasets, or null
+ *   if not found
  */
 export function getCollectionOverviewMock(
   collectionPermId: string,
@@ -19,10 +28,16 @@ export function getCollectionOverviewMock(
     (c) => c.permId === collectionPermId,
   );
   if (!collection) return null;
+  const { properties, ...overview } = getMockProperties(collection);
   return {
-    collection,
-    objects: allMockObjects.filter(
-      (o) => o.collection?.permId === collection.permId,
+    ...overview,
+    collection: { ...collection, properties },
+    objects: allMockObjects
+      .filter((o) => o.collection?.permId === collection.permId)
+      .map(withMockName),
+    // openBIS sets the collection of an object's dataset too.
+    datasets: allMockDatasets.filter(
+      (d) => d.collection?.permId === collection.permId,
     ),
   };
 }

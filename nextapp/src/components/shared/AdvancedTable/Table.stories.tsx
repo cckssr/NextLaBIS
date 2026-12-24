@@ -1,25 +1,23 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { spaceOverviewMock } from "../../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
 import { formatUserName } from "../../../lib/utils/userFunctions";
 import AdvancedTable from "./Table.client";
 import { data as employees } from "./makeData";
 
-const projectRows = spaceOverviewMock
+const projectRows = mockSpaceContents
   .flatMap((overview) => overview.projects)
   .map((project) => ({
     code: project.code,
     description: project.description ?? "",
-    collections: project.numberOfCollections,
-    objects: project.numberOfObjects,
+    modified: project.modificationDate.toISOString().slice(0, 10),
     registratedBy: formatUserName(project.registrator),
   }));
 
 const projectColumns = [
   { key: "code", label: "Code" },
   { key: "description", label: "Description", minWidth: 260 },
-  { key: "collections", label: "Collections" },
-  { key: "objects", label: "Objects" },
+  { key: "modified", label: "Last modified" },
   { key: "registratedBy", label: "Registrated By" },
 ];
 

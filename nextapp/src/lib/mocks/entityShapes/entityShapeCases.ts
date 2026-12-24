@@ -15,7 +15,6 @@ import type {
   OpenbisObject,
   OpenbisRoleAssignment,
 } from "@/lib/model/OpenBISModel";
-import type { SpaceOverview } from "@/lib/spaces/model";
 import type { ServerCapabilities } from "@/lib/model/ServerCapabilities";
 import { commonUsers } from "../commonUsers";
 import {
@@ -27,15 +26,15 @@ import {
   permId,
   refTo,
 } from "../entityBuilders";
-import { collectionOverviewMock, findMockCollection } from "../mockCollection";
+import { qdCharProject, findMockCollection } from "../mockCollection";
 import { qd_batch_001_objects } from "../mockCollectionObjects";
-import { spaceOverviewMock } from "../mockSpace";
+import { mockSpaceContents, type MockSpaceContent } from "../mockSpace";
 
 const { johnDoe, system } = commonUsers;
 const date = (iso: string) => new Date(iso);
 
-const [{ space: spaceOne }] = spaceOverviewMock;
-const projectQdChar = collectionOverviewMock.project;
+const [{ space: spaceOne }] = mockSpaceContents;
+const projectQdChar = qdCharProject;
 const collectionBatch001 = findMockCollection("QD_BATCH_001");
 
 /** A space nobody described; `description` is absent, not "". */
@@ -59,12 +58,10 @@ export const projectNoLeader = mockProject(spaceArchive, {
   frozenForCollections: true,
 });
 
-/** What the page of the archived space shows. */
-export const archiveOverview: SpaceOverview = {
+/** The archived space and its project. */
+export const archiveContent: MockSpaceContent = {
   space: spaceArchive,
-  projects: [
-    { ...projectNoLeader, numberOfCollections: 1, numberOfObjects: 0 },
-  ],
+  projects: [projectNoLeader],
 };
 
 export const collectionOldRuns = mockCollection(projectNoLeader, {

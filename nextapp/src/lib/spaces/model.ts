@@ -1,12 +1,14 @@
-import { OpenbisProject, OpenbisSpace } from "@/lib/model/OpenBISModel";
+import type { WithName } from "@/lib/entities/model";
+import type {
+  OpenbisObject,
+  OpenbisProject,
+  OpenbisSpace,
+} from "@/lib/model/OpenBISModel";
 
-type ProjectTable = OpenbisProject & {
-  // Extend with additional properties if needed
-  numberOfCollections: number;
-  numberOfObjects: number;
-};
-
-export type SpaceOverview = {
+/** Data of the space page. */
+export interface SpaceOverview {
   space: OpenbisSpace;
-  projects: Array<ProjectTable>;
-};
+  projects: OpenbisProject[];
+  /** Only the objects that belong to no project. */
+  objects: WithName<OpenbisObject>[];
+}

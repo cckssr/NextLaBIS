@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import type {
+  OpenbisCollection,
+  OpenbisObject,
+} from "@/lib/model/OpenBISModel";
 import { getPropertyCodec } from "@/lib/properties/codecRegistry";
 import type {
   PropertyAssignment,
@@ -9,8 +13,13 @@ import { objectReferenceValidator } from "@/lib/properties/objectCodecs";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { vocabularyTermValidator } from "@/lib/properties/vocabularyCodecs";
 
+import { mockCollectionTypes } from "../collectionTypes/mockCollectionTypes";
+import { allMockCollections } from "../mockEntities";
 import { allObjectsFlat } from "../mockCollectionObjects";
+import type { MockObjectType } from "./MockObjectType";
 import { allMockReferenceObjects, mockObjectTypes } from "./mockObjectTypes";
+
+type TypedEntity = OpenbisObject | OpenbisCollection;
 
 /** The one reference the mocks leave unresolved on purpose (deleted object). */
 const UNRESOLVED_PERM_ID = "20250101000000099-9999";
@@ -46,9 +55,21 @@ function valueError(
   return null;
 }
 
-describe.each(mockObjectTypes.map((type) => [type.code, type] as const))(
+/** Every type with the entities its values may belong to. */
+const typesWithEntities = [
+  ...mockObjectTypes.map((type) => ({
+    type,
+    entities: allObjectsFlat as TypedEntity[],
+  })),
+  ...mockCollectionTypes.map((type) => ({
+    type: type as Omit<MockObjectType, "field">,
+    entities: allMockCollections as TypedEntity[],
+  })),
+];
+
+describe.each(typesWithEntities.map((entry) => [entry.type.code, entry]))(
   "%s",
-  (_, type) => {
+  (_, { type, entities }) => {
     it("has unique property codes and ascending ordinals", () => {
       const codes = type.assignments.map((a) => a.propertyType.code);
       expect(new Set(codes).size).toBe(codes.length);
@@ -56,15 +77,15 @@ describe.each(mockObjectTypes.map((type) => [type.code, type] as const))(
       expect(ordinals).toEqual([...ordinals].sort((a, b) => a - b));
     });
 
-    it("keys values by objects of this type", () => {
+    it("keys values by entities of this type", () => {
       if (type.code === "INSTRUMENT") return; // reference targets only
       for (const code of Object.keys(type.values)) {
-        const object = allObjectsFlat.find((o) => o.code === code);
-        expect(object?.type.code, code).toBe(type.code);
+        const entity = entities.find((e) => e.code === code);
+        expect(entity?.type.code, code).toBe(type.code);
       }
     });
 
-    it("has a fully filled object", () => {
+    it("has a fully filled entity", () => {
       const full = Object.values(type.values).some((values) =>
         type.assignments.every(
           (a) => !isEmptyRawValue(values[a.propertyType.code]),

@@ -4,7 +4,6 @@
  * types, so every link of a property leads to a page.
  */
 import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
-import type { SpaceOverview } from "@/lib/spaces/model";
 import type { OpenbisObject } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import {
@@ -15,6 +14,7 @@ import {
   refTo,
 } from "./entityBuilders";
 import { allObjectsFlat } from "./mockCollectionObjects";
+import type { MockSpaceContent } from "./mockSpace";
 import { instrumentsType } from "./objectTypes/instruments";
 import type { MockObjectType } from "./objectTypes/MockObjectType";
 import { allMockReferenceObjects } from "./objectTypes/mockObjectTypes";
@@ -48,12 +48,10 @@ const projects = [...new Set(stock.map(projectCodeOf))].map((code, index) =>
     permId: permId(`20220301090000${100 + index}-${9500 + index}`),
     registrationDate: registered,
     modificationDate: registered,
-    numberOfCollections: 0,
-    numberOfObjects: stock.filter((o) => projectCodeOf(o) === code).length,
   }),
 );
 
-export const labStockOverview: SpaceOverview = { space, projects };
+export const labStockContent: MockSpaceContent = { space, projects };
 
 /** A permId starts with the time of registration: `20260110101500017-7017`. */
 function registrationOf(id: string): Date {

@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 
 import { EntityHeader } from "@/components/entities/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
+import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
-import { ObjectEditProvider } from "@/components/objects/ObjectEditProvider.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -12,10 +12,7 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
-import {
-  groupBySection,
-  propertySectionId,
-} from "@/lib/properties/formSections";
+import { propertySectionLinks } from "@/lib/properties/formSections";
 
 /**
  * Props for the ObjectPage component.
@@ -53,7 +50,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   const { object, assignments, referenceObjects, draftKey } = overview;
 
   return (
-    <ObjectEditProvider object={object}>
+    <EntityPageEditProvider entity={object}>
       <EntityPageLayout
         kind="OBJECT"
         breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
@@ -76,14 +73,10 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
                 anchorPrefix="properties"
               />
             ),
-            headings: groupBySection(assignments).flatMap(({ title }) =>
-              title === null
-                ? []
-                : [{ id: propertySectionId("properties", title), title }],
-            ),
+            headings: propertySectionLinks("properties", assignments),
           },
         }}
       />
-    </ObjectEditProvider>
+    </EntityPageEditProvider>
   );
 }

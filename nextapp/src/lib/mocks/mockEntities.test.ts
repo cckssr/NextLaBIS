@@ -8,8 +8,6 @@ import {
   allMockProjects,
   allMockSpaces,
 } from "./mockEntities";
-import { projectOverviewMock } from "./mockProject";
-import { spaceOverviewMock } from "./mockSpace";
 import { allMockReferenceObjects } from "./objectTypes/mockObjectTypes";
 
 const byPermId = new Map(allMockObjects.map((o) => [o.permId, o]));
@@ -28,13 +26,6 @@ describe("mock entities", () => {
   it("uses the code as permId of a space", () => {
     for (const { space } of allMockSpaces)
       expect(space.permId).toBe(space.code);
-  });
-
-  it("lists the same projects of SPACE_ONE in both project mocks", () => {
-    for (const project of spaceOverviewMock[0].projects)
-      expect(projectOverviewMock.projects.map(refTo)).toContainEqual(
-        refTo(project),
-      );
   });
 
   it("refers to collections that exist", () => {

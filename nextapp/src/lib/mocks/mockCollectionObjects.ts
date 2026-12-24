@@ -7,7 +7,7 @@
 import type { EntityRef, OpenbisObject } from "../model/OpenBISModel";
 import { mockObject, permId } from "./entityBuilders";
 import { commonUsers } from "./commonUsers";
-import { collectionOverviewMock, findMockCollection } from "./mockCollection";
+import { qdCharProject, findMockCollection } from "./mockCollection";
 import { elnEntry2010Type } from "./objectTypes/elnEntry2010";
 import { magnetometryType } from "./objectTypes/magnetometry";
 import { scintillationType } from "./objectTypes/scintillation";
@@ -29,7 +29,7 @@ const qdObjectRef = (id: string, code: string): EntityRef<"OBJECT"> => ({
   kind: "OBJECT",
   permId: permId(id),
   code,
-  identifier: `${collectionOverviewMock.project.identifier}/${code}`,
+  identifier: `${qdCharProject.identifier}/${code}`,
 });
 
 /**
