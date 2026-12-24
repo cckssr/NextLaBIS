@@ -190,6 +190,7 @@ export interface OpenbisRoleAssignment {
 /** A file of an object or collection in AFS (openBIS 7); not in a dataset. */
 export interface OpenbisFile {
   ownerPermId: OpenbisPermId;
+  /** Full path within the owner, e.g. `/spectra/pl_595nm.csv`. */
   path: string;
   name: string;
   directory: boolean;

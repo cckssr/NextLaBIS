@@ -6,14 +6,7 @@
 import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
 import type { OpenbisObject } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
-import {
-  mockObject,
-  mockProject,
-  mockSpace,
-  permId,
-  refTo,
-} from "./entityBuilders";
-import { allObjectsFlat } from "./mockCollectionObjects";
+import { mockObject, mockProject, mockSpace, permId } from "./entityBuilders";
 import type { MockSpaceContent } from "./mockSpace";
 import { instrumentsType } from "./objectTypes/instruments";
 import type { MockObjectType } from "./objectTypes/MockObjectType";
@@ -74,9 +67,6 @@ export const labStockObjects: OpenbisObject[] = stock.map((option) => {
       type: { code: option.objectTypeCode },
       registrationDate: date,
       modificationDate: date,
-      children: allObjectsFlat
-        .filter((o) => o.parents?.some((p) => p.permId === option.permId))
-        .map(refTo),
     },
   );
 });
