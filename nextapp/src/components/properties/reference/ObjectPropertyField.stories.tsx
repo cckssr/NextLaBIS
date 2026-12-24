@@ -4,21 +4,15 @@ import { useState } from "react";
 import { expect, fn, screen } from "storybook/test";
 
 import {
-  mockReferenceObjects,
-  objectReferenceByIdentifier,
-  objectReferenceInvalidNativeValues,
-  objectReferenceInvalidValues,
-  objectReferenceLongValues,
-  objectReferenceUnresolvedValues,
-  objectReferenceValues,
-  objectReferenceWrongTypeValues,
-} from "../../../lib/mocks/mockObjectReferences";
-import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
-import { mockPropertyTypes } from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import {
+  fieldCaseArgs,
+  type PropertyFieldCase,
+} from "../../../lib/mocks/fieldCases/fieldCase";
+import { objectCases } from "../../../lib/mocks/fieldCases/objectCases";
+import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import { objectCodec } from "../../../lib/properties/objectCodecs";
 import {
@@ -26,9 +20,17 @@ import {
   type ObjectPropertyFieldProps,
 } from "./ObjectPropertyField.client";
 
-const precursor = mockPropertyTypes.PRECURSOR;
+/** The case's field props, with the object type its property allows. */
+function caseArgs(fieldCase: PropertyFieldCase) {
+  return {
+    ...fieldCaseArgs(fieldCase, objectCodec),
+    objectTypeCode: fieldCase.assignment.propertyType.objectTypeCode,
+  };
+}
+
 /** The label, with or without the required marker. */
-const labelText = new RegExp(`^${precursor.label}`);
+const labelText = (label: string) =>
+  new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: ObjectPropertyFieldProps) {
@@ -56,12 +58,8 @@ const meta = {
   title: "Properties/ObjectPropertyField",
   component: ObjectPropertyField,
   args: {
-    code: precursor.code,
-    label: precursor.label,
-    description: precursor.description,
-    objectTypeCode: precursor.objectTypeCode,
-    objects: mockReferenceObjects,
-    ...rawToFieldState(objectCodec, objectReferenceValues.PRECURSOR),
+    ...caseArgs(objectCases.typical),
+    objects: allMockReferenceObjects,
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -105,10 +103,7 @@ export const View: Story = {
 
 /** Older data references by identifier; it resolves the same way. */
 export const ViewByIdentifier: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceByIdentifier.PRECURSOR),
-  },
+  args: { ...caseArgs(objectCases.byIdentifier), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "PRECURSOR_017" }),
@@ -134,23 +129,22 @@ export const CopyPermId: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...caseArgs(objectCases.empty), mode: "view" },
 };
 
 /** Creating an object: empty picker; the placeholder names the type. */
 export const EditEmpty: Story = {
-  args: { value: null, mandatory: true },
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByLabelText(labelText);
+  args: caseArgs(objectCases.mandatoryEmpty),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByLabelText(labelText(args.label));
     await expect(input).toHaveAttribute(
       "placeholder",
-      "Search PRECURSOR_SOLUTION objects",
+      "Search TENSILE_TEST_PIECE objects",
     );
     await userEvent.click(input);
     // Only objects of the allowed type are offered.
-    await expect(
-      await screen.findByRole("option", { name: /PRECURSOR_017/ }),
-    ).toBeVisible();
+    const options = await screen.findAllByRole("option");
+    await expect(options[0]).toBeVisible();
     await expect(
       screen.queryByRole("option", { name: /QD_B1_001/ }),
     ).toBeNull();
@@ -159,9 +153,9 @@ export const EditEmpty: Story = {
 
 /** Enter confirms the only remaining match without arrow keys. */
 export const EnterConfirmsSingleMatch: Story = {
-  args: { value: null },
+  args: caseArgs(objectCases.empty),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText(labelText);
+    const input = canvas.getByLabelText(labelText(args.label));
     await userEvent.type(input, "zinc{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith(
       "20260111093000019-7019",
@@ -172,9 +166,9 @@ export const EnterConfirmsSingleMatch: Story = {
 
 /** Arrow-key highlight keeps the option text readable (light fill from the theme). */
 export const KeyboardHighlight: Story = {
-  args: { value: null },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByLabelText(labelText));
+  args: caseArgs(objectCases.empty),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByLabelText(labelText(args.label)));
     await userEvent.keyboard("{ArrowDown}");
     const option = await screen.findByRole("option", {
       name: /PRECURSOR_017/,
@@ -188,16 +182,18 @@ export const KeyboardHighlight: Story = {
 };
 
 export const EditFilled: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText(labelText)).toHaveValue("PRECURSOR_018");
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByLabelText(labelText(args.label))).toHaveValue(
+      "PRECURSOR_018",
+    );
   },
 };
 
 /** Search matches code, name, identifier and permId; picking sets the permId. */
 export const SearchAndPick: Story = {
-  args: { value: null },
+  args: caseArgs(objectCases.empty),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText(labelText);
+    const input = canvas.getByLabelText(labelText(args.label));
     await userEvent.type(input, "zinc");
     const option = await screen.findByRole("option", { name: /PRECURSOR_019/ });
     await expect(
@@ -213,9 +209,12 @@ export const SearchAndPick: Story = {
 
 /** A search without match says so instead of showing an empty list. */
 export const NothingFound: Story = {
-  args: { value: null },
+  args: caseArgs(objectCases.empty),
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(canvas.getByLabelText(labelText), "QD_B1_001");
+    await userEvent.type(
+      canvas.getByLabelText(labelText(args.label)),
+      "QD_B1_001",
+    );
     await expect(await screen.findByText("No matching objects")).toBeVisible();
     await expect(args.onChange).not.toHaveBeenCalled();
   },
@@ -224,7 +223,7 @@ export const NothingFound: Story = {
 /** Emptying the input and leaving it unsets the property. */
 export const Clearing: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText(labelText);
+    const input = canvas.getByLabelText(labelText(args.label));
     await userEvent.clear(input);
     await userEvent.tab();
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
@@ -233,9 +232,9 @@ export const Clearing: Story = {
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText(labelText)).toHaveAttribute(
+  args: caseArgs(objectCases.mandatory),
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByLabelText(labelText(args.label))).toHaveAttribute(
       "aria-required",
       "true",
     );
@@ -249,7 +248,7 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...caseArgs(objectCases.mandatoryEmpty), error: "Required" },
 };
 
 /**
@@ -257,10 +256,7 @@ export const ErrorState: Story = {
  * text with the error.
  */
 export const UnresolvedInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
-  },
+  args: { ...caseArgs(objectCases.unresolved), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("20250101000000099-9999")).toBeVisible();
     await expect(canvas.getByText(/Object not found/)).toBeVisible();
@@ -275,9 +271,9 @@ export const UnresolvedInView: Story = {
  * until the user picks an object.
  */
 export const EditUnresolvedStored: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceUnresolvedValues.PRECURSOR),
+  args: caseArgs(objectCases.unresolved),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText(labelText);
+    const input = canvas.getByLabelText(labelText(args.label));
     await expect(input).toHaveValue("20250101000000099-9999");
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalled();
@@ -295,10 +291,7 @@ export const EditUnresolvedStored: Story = {
 
 /** The stored object exists but is not of the property's object type. */
 export const WrongObjectType: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceWrongTypeValues.PRECURSOR),
-  },
+  args: { ...caseArgs(objectCases.wrongType), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(
@@ -310,10 +303,7 @@ export const WrongObjectType: Story = {
 
 /** A stored value that is no reference at all does not parse. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
-  },
+  args: { ...caseArgs(objectCases.invalid), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/is not an object reference/)).toBeVisible();
   },
@@ -321,9 +311,9 @@ export const ErrorInView: Story = {
 
 /** In edit mode it stays selected as text, with the error, until replaced. */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceInvalidValues.PRECURSOR),
+  args: caseArgs(objectCases.invalid),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText(labelText);
+    const input = canvas.getByLabelText(labelText(args.label));
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(input).not.toHaveValue("");
     await userEvent.click(input);
@@ -339,20 +329,14 @@ export const EditInvalidStored: Story = {
 
 /** A number instead of a string: references are always text. */
 export const InvalidNativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(
-      objectCodec,
-      objectReferenceInvalidNativeValues.PRECURSOR,
-    ),
-  },
+  args: { ...caseArgs(objectCases.nativeValue), mode: "view" },
 };
 
 /** Without `objectTypeCode` every object is offered. */
 export const AnyObjectType: Story = {
-  args: { value: null, objectTypeCode: undefined },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByLabelText(labelText));
+  args: caseArgs(objectCases.anyType),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByLabelText(labelText(args.label)));
     await expect(
       await screen.findByRole("option", { name: /SPECTROMETER_01/ }),
     ).toBeVisible();
@@ -360,7 +344,7 @@ export const AnyObjectType: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: caseArgs(objectCases.locked),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(
@@ -370,28 +354,21 @@ export const ReadOnly: Story = {
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: caseArgs(objectCases.lockedEmpty),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Precursor solution the batch was synthesized from (cadmium source, see protocol)",
-    mandatory: true,
-  },
+  args: caseArgs(objectCases.longLabel),
 };
 
 /** Long code, name and identifier wrap instead of overflowing. */
 export const LongValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(objectCodec, objectReferenceLongValues.PRECURSOR),
-  },
+  args: { ...caseArgs(objectCases.longValue), mode: "view" },
 };
 
 /** The smallest width an OBJECT field ("wide") must support. */
 export const NarrowContainer: Story = {
-  args: rawToFieldState(objectCodec, objectReferenceLongValues.PRECURSOR),
+  args: caseArgs(objectCases.longValue),
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.wide}>

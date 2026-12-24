@@ -38,12 +38,23 @@ describe("toDraftEntries", () => {
       toDraftEntries(
         assignments,
         stored,
-        { QUALITY_SCORE: "93", "TEM.OPERATOR": null },
+        {
+          "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "93",
+          "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": null,
+        },
         {},
       ),
     ).toEqual({
-      QUALITY_SCORE: { dataType: "INTEGER", base: "92", value: "93" },
-      "TEM.OPERATOR": { dataType: "VARCHAR", base: "A. Example", value: null },
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": {
+        dataType: "INTEGER",
+        base: "92",
+        value: "93",
+      },
+      "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": {
+        dataType: "VARCHAR",
+        base: "A. Example",
+        value: null,
+      },
     });
   });
 
@@ -54,10 +65,12 @@ describe("toDraftEntries", () => {
         assignments,
         {},
         {},
-        { [propertyFieldKey("MEASUREMENT_SETTINGS")]: input },
+        {
+          [propertyFieldKey("QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS")]: input,
+        },
       ),
     ).toEqual({
-      MEASUREMENT_SETTINGS: {
+      "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS": {
         dataType: "JSON",
         base: null,
         value: null,
@@ -98,9 +111,13 @@ describe("planDraftRestore", () => {
 
   it("restores a change whose base is still stored", () => {
     expect(
-      planDraftRestore(assignments, stored, draftOf({ QUALITY_SCORE: score })),
+      planDraftRestore(
+        assignments,
+        stored,
+        draftOf({ "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score }),
+      ),
     ).toEqual({
-      restore: { QUALITY_SCORE: score },
+      restore: { "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score },
       conflicts: [],
       dropped: [],
     });
@@ -109,8 +126,8 @@ describe("planDraftRestore", () => {
   it("does not take another notation for a change", () => {
     const plan = planDraftRestore(
       assignments,
-      { ...stored, QUALITY_SCORE: 92 },
-      draftOf({ QUALITY_SCORE: score }),
+      { ...stored, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": 92 },
+      draftOf({ "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score }),
     );
     expect(plan?.conflicts).toEqual([]);
   });
@@ -118,19 +135,19 @@ describe("planDraftRestore", () => {
   it("reports a value changed in openBIS since", () => {
     const plan = planDraftRestore(
       assignments,
-      { ...stored, QUALITY_SCORE: "50" },
-      draftOf({ QUALITY_SCORE: score }),
+      { ...stored, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "50" },
+      draftOf({ "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score }),
     );
-    expect(plan?.conflicts).toEqual(["QUALITY_SCORE"]);
-    expect(plan?.restore).toHaveProperty("QUALITY_SCORE");
+    expect(plan?.conflicts).toEqual(["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"]);
+    expect(plan?.restore).toHaveProperty("QUANTUM_DOT_SAMPLE.QUALITY_SCORE");
   });
 
   it("is null when the change was already saved", () => {
     expect(
       planDraftRestore(
         assignments,
-        { ...stored, QUALITY_SCORE: 93 },
-        draftOf({ QUALITY_SCORE: score }),
+        { ...stored, "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": 93 },
+        draftOf({ "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score }),
       ),
     ).toBeNull();
   });
@@ -140,9 +157,13 @@ describe("planDraftRestore", () => {
     const plan = planDraftRestore(
       assignments,
       stored,
-      draftOf({ QUALITY_SCORE: { ...score, value: "92", input } }),
+      draftOf({
+        "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": { ...score, value: "92", input },
+      }),
     );
-    expect(plan?.restore.QUALITY_SCORE.input).toEqual(input);
+    expect(plan?.restore["QUANTUM_DOT_SAMPLE.QUALITY_SCORE"].input).toEqual(
+      input,
+    );
   });
 
   it("drops properties that are gone, retyped or locked", () => {
@@ -152,8 +173,12 @@ describe("planDraftRestore", () => {
       stored,
       draftOf({
         GONE: text,
-        QUALITY_SCORE: text,
-        BAND_GAP_EV: { dataType: "REAL", base: "2.08", value: null },
+        "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": text,
+        "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": {
+          dataType: "REAL",
+          base: "2.08",
+          value: null,
+        },
       }),
     );
     expect(plan).toEqual({
@@ -171,7 +196,7 @@ describe("planDraftRestore", () => {
     const plan = planDraftRestore(
       assignments,
       stored,
-      draftOf({ QUALITY_SCORE: score }),
+      draftOf({ "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": score }),
       { frozen: true },
     );
     expect(plan?.restore).toEqual({});

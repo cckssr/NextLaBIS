@@ -80,5 +80,15 @@ export const longLabelTerms: VocabularyTerm[] = [
  * a number is an invalid stored value.
  */
 export const vocabularyInvalidNativeValues = {
-  CORE_MATERIAL: 42,
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": 42,
+} as const;
+
+/** A stored term that is not official yet. */
+export const vocabularyUnofficialValues = {
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": "CSPBBR3",
+} as const;
+
+/** A code in another case and with spaces around it: still the term. */
+export const vocabularyUnnormalizedValues = {
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": " cdse ",
 } as const;

@@ -12,7 +12,11 @@ import {
   propertyFieldKey,
   toFormState,
 } from "../../../lib/properties/formValues";
-import type { RawPropertyValues } from "../../../lib/properties/model";
+import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "../../../lib/properties/model";
 import {
   PropertyField,
   type PropertyFieldComponentProps,
@@ -22,12 +26,11 @@ import {
 function propsOf(
   code: string,
   properties: RawPropertyValues = objectDetailMock.properties,
+  assignments: PropertyAssignment[] = objectDetailAssignments,
 ) {
-  const assignment = objectDetailAssignments.find(
-    (a) => a.propertyType.code === code,
-  );
+  const assignment = assignments.find((a) => a.propertyType.code === code);
   if (!assignment) throw new Error(`No mock assignment ${code}`);
-  const state = toFormState(objectDetailAssignments, properties);
+  const state = toFormState(assignments, properties);
   const fieldKey = propertyFieldKey(code);
   return {
     assignment,
@@ -43,7 +46,7 @@ const meta = {
   title: "Properties/PropertyField",
   component: PropertyField,
   args: {
-    ...propsOf("SAMPLE_NAME"),
+    ...propsOf("QUANTUM_DOT_SAMPLE.SAMPLE_NAME"),
     mode: "edit",
     objects: mockReferenceObjects,
     onChange: fn(),
@@ -78,22 +81,26 @@ export const ViewEveryDataType: Story = {
 
 /** Changes come back with the key of the property. */
 export const ReportsItsKey: Story = {
-  args: propsOf("TEM.OPERATOR"),
+  args: propsOf("QUANTUM_DOT_SAMPLE.TEM_OPERATOR"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox"), "!");
     await expect(args.onChange).toHaveBeenLastCalledWith(
-      "p:TEM:OPERATOR",
+      "p:QUANTUM_DOT_SAMPLE:TEM_OPERATOR",
       "A. Example!",
     );
   },
 };
 
-/** A value openBIS computes is read-only and never marked as required. */
+/**
+ * A value openBIS computes is read-only and never marked as required, even
+ * when the assignment is mandatory.
+ */
 export const Computed: Story = {
-  args: {
-    ...propsOf("BAND_GAP_EV"),
-    assignment: { ...propsOf("BAND_GAP_EV").assignment, mandatory: true },
-  },
+  args: propsOf(
+    "TENSILE_TEST.CROSS_SECTION_MM2",
+    tensileTestType.values.QD_ST_TT_001,
+    tensileTestType.assignments,
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.queryByText("*")).toBeNull();
@@ -102,7 +109,7 @@ export const Computed: Story = {
 
 /** Multi-value properties have no field yet: the stored values as text. */
 export const MultiValue: Story = {
-  args: propsOf("SHELL_MATERIALS"),
+  args: propsOf("QUANTUM_DOT_SAMPLE.SHELL_MATERIALS"),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("CdSe, PbS")).toBeVisible();
   },
@@ -110,12 +117,17 @@ export const MultiValue: Story = {
 
 /** An array without entries is unset. */
 export const EmptyArray: Story = {
-  args: propsOf("DETECTOR_CHANNELS", { DETECTOR_CHANNELS: [] }),
+  args: propsOf("QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS", {
+    "QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS": [],
+  }),
 };
 
 /** A stored value that does not parse, with the codec's error. */
 export const InvalidStoredValue: Story = {
-  args: propsOf("STORAGE_TEMPERATURE", objectDetailInvalidMock.properties),
+  args: propsOf(
+    "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE",
+    objectDetailInvalidMock.properties,
+  ),
 };
 
 /** A form-level or server error. */

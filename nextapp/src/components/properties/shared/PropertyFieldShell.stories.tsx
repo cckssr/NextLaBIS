@@ -2,19 +2,48 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Box, SimpleGrid, TextInput } from "@mantine/core";
 import { expect, screen } from "storybook/test";
 
-import { mockPropertyTypes } from "../../../lib/mocks/mockPropertyTypes";
+import {
+  fieldCaseArgs,
+  type PropertyFieldCase,
+} from "../../../lib/mocks/fieldCases/fieldCase";
+import {
+  shellCases,
+  shellGridCases,
+} from "../../../lib/mocks/fieldCases/shellCases";
 import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { realCodec } from "../../../lib/properties/numericCodecs";
+import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
   PropertyFieldShell,
   type PropertyFieldShellProps,
 } from "./PropertyFieldShell";
 import { propertyInputProps } from "./propertyFieldIds";
 
-const emission = mockPropertyTypes.EMISSION_WAVELENGTH_NM;
+/**
+ * The shell's props for a case. The frame does not format values, so the
+ * stored text is shown, whatever the data type.
+ */
+function shellArgs(fieldCase: PropertyFieldCase) {
+  const { code, label, description, mandatory, readOnly, value } =
+    fieldCaseArgs(fieldCase, varcharCodec);
+  return {
+    inputId: code,
+    label,
+    description,
+    mandatory,
+    readOnly,
+    isEmpty: value === null,
+    viewValue: value ?? "",
+  };
+}
+
+const typical = shellArgs(shellCases.typical);
+const formatted = shellArgs(shellCases.formattedNumber);
+const invalid = fieldCaseArgs(shellCases.invalid, realCodec);
 
 type ShellStoryArgs = PropertyFieldShellProps & { hint?: string };
 
@@ -33,7 +62,7 @@ function ShellWithInput({ hint, ...args }: ShellStoryArgs) {
           mandatory: args.mandatory,
         })}
         name={args.inputId}
-        defaultValue={args.isEmpty ? "" : "595"}
+        defaultValue={args.isEmpty ? "" : String(args.viewValue)}
         placeholder="e.g. 595"
       />
     </PropertyFieldShell>
@@ -45,12 +74,8 @@ const meta = {
   component: PropertyFieldShell,
   args: {
     hint: undefined,
-    inputId: emission.code,
-    label: emission.label,
-    description: emission.description,
+    ...typical,
     mode: "edit",
-    isEmpty: false,
-    viewValue: "595",
   },
   argTypes: {
     mode: { control: "inline-radio", options: ["view", "edit"] },
@@ -73,7 +98,7 @@ export const View: Story = {
   args: { mode: "view" },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("group", { name: emission.label }),
+      canvas.getByRole("group", { name: typical.label }),
     ).toBeVisible();
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
@@ -81,7 +106,7 @@ export const View: Story = {
 
 /** Unset value in view mode: a dimmed dash, announced as "Not set". */
 export const ViewEmpty: Story = {
-  args: { mode: "view", isEmpty: true },
+  args: { ...shellArgs(shellCases.empty), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Not set")).toBeInTheDocument();
   },
@@ -92,11 +117,11 @@ export const ViewEmpty: Story = {
  * inside), example value as placeholder, required marker when mandatory.
  */
 export const EditEmpty: Story = {
-  args: { isEmpty: true, mandatory: true },
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole("textbox", { name: emission.label });
+  args: shellArgs(shellCases.mandatoryMissing),
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("placeholder", "e.g. 595");
-    await userEvent.click(canvas.getByText(emission.label));
+    await userEvent.click(canvas.getByText(args.label));
     await expect(input).toHaveFocus();
   },
 };
@@ -105,7 +130,7 @@ export const EditFilled: Story = {};
 
 /** The asterisk is shown in edit mode only; view mode has no marker. */
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: shellArgs(shellCases.mandatory),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -137,9 +162,10 @@ export const ErrorState: Story = {
 /** A stored value that does not parse is shown as is, with the error. */
 export const ErrorInView: Story = {
   args: {
+    ...shellArgs(shellCases.invalid),
     mode: "view",
-    viewValue: "0,87",
-    error: 'Stored value "0,87" is not a number',
+    viewValue: invalid.invalidValue,
+    error: invalid.error,
   },
 };
 
@@ -148,14 +174,7 @@ export const ErrorInView: Story = {
  * instead of a disabled input, with a lock icon, at input height.
  */
 export const ReadOnly: Story = {
-  args: {
-    inputId: mockPropertyTypes.BATCH_NUMBER.code,
-    label: mockPropertyTypes.BATCH_NUMBER.label,
-    description: mockPropertyTypes.BATCH_NUMBER.description,
-    readOnly: true,
-    mandatory: true,
-    viewValue: "BATCH_001",
-  },
+  args: shellArgs(shellCases.locked),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.getByText("Not editable")).toBeInTheDocument();
@@ -163,44 +182,34 @@ export const ReadOnly: Story = {
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { ...ReadOnly.args, isEmpty: true },
+  args: shellArgs(shellCases.lockedEmpty),
 };
 
 /** The description opens on hover, focus and touch of the info button. */
 export const DescriptionTooltip: Story = {
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ args, canvas, userEvent }) => {
     await userEvent.hover(
-      canvas.getByRole("button", { name: `About ${emission.label}` }),
+      canvas.getByRole("button", { name: `About ${args.label}` }),
     );
     await expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      emission.description ?? "",
+      args.description ?? "",
     );
   },
 };
 
 /** Labels wrap instead of truncating, because users put units in labels. */
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Photoluminescence quantum yield relative to Rhodamine 6G in ethanol (0–1)",
-    description: mockPropertyTypes.PHOTOLUMINESCENCE_QY.description,
-    mandatory: true,
-  },
+  args: shellArgs(shellCases.longLabel),
 };
 
 /** A long unbroken value wraps in view mode. */
 export const LongValueInView: Story = {
-  args: {
-    mode: "view",
-    label: mockPropertyTypes.SAMPLE_NAME.label,
-    viewValue:
-      "QD_EXTREME_001_with_a_very_long_name_that_has_no_spaces_and_must_wrap_somewhere",
-  },
+  args: { ...shellArgs(shellCases.longValue), mode: "view" },
 };
 
 /** The smallest width a "narrow" field must support (160 px). */
 export const NarrowContainer: Story = {
-  args: { mandatory: true, hint: "e.g. 1.5e-3" },
+  args: { ...shellArgs(shellCases.mandatory), hint: "e.g. 1.5e-3" },
   decorators: [
     (Story) => (
       <Box
@@ -212,15 +221,6 @@ export const NarrowContainer: Story = {
     ),
   ],
 };
-
-const gridCodes = [
-  "SAMPLE_NAME",
-  "BATCH_NUMBER",
-  "EMISSION_WAVELENGTH_NM",
-  "PHOTOLUMINESCENCE_QY",
-  "STORAGE_TEMPERATURE",
-  "CARRIER_MOBILITY",
-] as const;
 
 /**
  * Several shells in an auto-fill grid (column min width = narrow min width).
@@ -237,20 +237,10 @@ export const InGrid: Story = {
   ],
   render: (args) => (
     <SimpleGrid minColWidth={PROPERTY_LAYOUT_MIN_WIDTH.narrow} spacing="lg">
-      {gridCodes.map((code, index) => {
-        const type = mockPropertyTypes[code];
+      {shellGridCases.map((gridCase) => {
+        const field = shellArgs(gridCase);
         return (
-          <ShellWithInput
-            key={code}
-            inputId={code}
-            label={type.label}
-            description={"description" in type ? type.description : undefined}
-            mode={args.mode}
-            mandatory={index < 2}
-            readOnly={code === "BATCH_NUMBER"}
-            isEmpty={code === "CARRIER_MOBILITY"}
-            viewValue="595"
-          />
+          <ShellWithInput key={field.inputId} {...field} mode={args.mode} />
         );
       })}
     </SimpleGrid>
@@ -263,42 +253,50 @@ export const InGrid: Story = {
  * keyboard focus, and always on touch devices.
  */
 export const CopyInView: Story = {
-  args: { mode: "view", viewValue: "1\u202F588,5", copyText: "1588.5" },
+  args: {
+    ...formatted,
+    mode: "view",
+    viewValue: Number(formatted.viewValue).toLocaleString("de-DE"),
+    copyText: formatted.viewValue,
+  },
   beforeEach: stubClipboard,
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: `Copy ${emission.label}` }),
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
     );
-    await expect(clipboardWriteText).toHaveBeenCalledWith("1588.5");
+    await expect(clipboardWriteText).toHaveBeenCalledWith(formatted.viewValue);
   },
 };
 
 /** An input has no copy button: users select its text themselves. */
 export const NoCopyInEdit: Story = {
-  args: { copyText: "1588.5" },
-  play: async ({ canvas }) => {
+  args: { copyText: typical.viewValue },
+  play: async ({ args, canvas }) => {
     await expect(
-      canvas.queryByRole("button", { name: `Copy ${emission.label}` }),
+      canvas.queryByRole("button", { name: `Copy ${args.label}` }),
     ).toBeNull();
   },
 };
 
 /** Read-only values can be copied like view values. */
 export const CopyReadOnly: Story = {
-  args: { readOnly: true, copyText: "595" },
-  play: async ({ canvas }) => {
+  args: {
+    ...shellArgs(shellCases.locked),
+    copyText: shellArgs(shellCases.locked).viewValue,
+  },
+  play: async ({ args, canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: `Copy ${emission.label}` }),
+      canvas.getByRole("button", { name: `Copy ${args.label}` }),
     ).toBeInTheDocument();
   },
 };
 
 /** Nothing set: no copy button. */
 export const NoCopyWhenEmpty: Story = {
-  args: { mode: "view", isEmpty: true, copyText: "" },
-  play: async ({ canvas }) => {
+  args: { ...shellArgs(shellCases.empty), mode: "view", copyText: "" },
+  play: async ({ args, canvas }) => {
     await expect(
-      canvas.queryByRole("button", { name: `Copy ${emission.label}` }),
+      canvas.queryByRole("button", { name: `Copy ${args.label}` }),
     ).toBeNull();
   },
 };

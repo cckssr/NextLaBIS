@@ -4,7 +4,7 @@
  * not resolve or do not parse.
  *
  * The PRECURSOR property (`mockPropertyTypes.PRECURSOR`) is restricted to
- * `PRECURSOR_SOLUTION`; `quantumDotValues.PRECURSOR` points to
+ * `PRECURSOR_SOLUTION`; `quantumDotValues["QUANTUM_DOT_SAMPLE.PRECURSOR"]` points to
  * PRECURSOR_017 by identifier. Phase 1 only: in Phase 2 the options come
  * from an object search.
  */
@@ -76,17 +76,17 @@ export const mockReferenceObjects: ObjectReferenceOption[] = [
 /** Valid stored references, in both forms openBIS data contains. */
 export const objectReferenceValues: RawPropertyValues = {
   // permId: what the V3 API returns
-  PRECURSOR: "20260110101500018-7018",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "20260110101500018-7018",
 };
 
-/** Same object as `quantumDotValues.PRECURSOR`, referenced by identifier. */
+/** Same object as `quantumDotValues["QUANTUM_DOT_SAMPLE.PRECURSOR"]`, referenced by identifier. */
 export const objectReferenceByIdentifier: RawPropertyValues = {
-  PRECURSOR: "/LAB/QUANTUM_DOTS/PRECURSOR_017",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "/LAB/QUANTUM_DOTS/PRECURSOR_017",
 };
 
 /** Long code, name and identifier for the layout. */
 export const objectReferenceLongValues: RawPropertyValues = {
-  PRECURSOR: "20260115080000021-7021",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "20260115080000021-7021",
 };
 
 /**
@@ -94,30 +94,30 @@ export const objectReferenceLongValues: RawPropertyValues = {
  * (or not visible to the user), and an object of the wrong type.
  */
 export const objectReferenceUnresolvedValues: RawPropertyValues = {
-  PRECURSOR: "20250101000000099-9999",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "20250101000000099-9999",
 };
 export const objectReferenceWrongTypeValues: RawPropertyValues = {
-  PRECURSOR: "20240115093015001-5001",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "20240115093015001-5001",
 };
 
 /** Stored values that are no object reference at all. */
 export const objectReferenceInvalidValues: RawPropertyValues = {
-  PRECURSOR: "Precursor 17",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "Precursor 17",
 };
 
 /** A number instead of a string: invalid, references are always text. */
 export const objectReferenceInvalidNativeValues: RawPropertyValues = {
-  PRECURSOR: 17,
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": 17,
 };
 
 /** Legacy `MATERIAL` values (`CODE (TYPE)`), valid and invalid. */
 export const materialReferenceValues: RawPropertyValues = {
-  LEGACY_MATERIAL: "CDSE (CHEMICAL)",
+  "QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL": "CDSE (CHEMICAL)",
 };
 export const materialReferenceLongValues: RawPropertyValues = {
-  LEGACY_MATERIAL:
+  "QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL":
     "CADMIUM_SELENIDE_NANOCRYSTAL_REFERENCE_STANDARD_BATCH_2019_07 (REFERENCE_CHEMICAL)",
 };
 export const materialReferenceInvalidValues: RawPropertyValues = {
-  LEGACY_MATERIAL: "CdSe",
+  "QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL": "CdSe",
 };

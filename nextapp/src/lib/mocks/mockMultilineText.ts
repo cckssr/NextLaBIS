@@ -36,3 +36,6 @@ export const multilineHtmlText: RawPropertyValue =
 
 /** A list in a single-value property: an invalid stored value. */
 export const multilineInvalidText: RawPropertyValue = ["Step one", "Step two"];
+
+/** Stored as a JSON number: read as its text. */
+export const multilineNativeText: RawPropertyValue = 42;

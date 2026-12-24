@@ -7,14 +7,9 @@ import {
   jsonFormattedValue,
   jsonInvalidValue,
   jsonLongValue,
-  jsonNativeListValue,
-  jsonPrecisionValue,
 } from "../../../lib/mocks/mockJsonValues";
-import {
-  mockPropertyTypes,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { jsonCases } from "../../../lib/mocks/fieldCases/jsonCases";
 import { jsonCodec } from "../../../lib/properties/jsonCodecs";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
@@ -22,8 +17,8 @@ import {
   type JsonPropertyFieldProps,
 } from "./JsonPropertyField.client";
 
-const settings = mockPropertyTypes.MEASUREMENT_SETTINGS;
-const storedValue = quantumDotValues.MEASUREMENT_SETTINGS as string;
+const typical = fieldCaseArgs(jsonCases.typical, jsonCodec);
+const storedValue = typical.value as string;
 
 /** Stands in for the clipboard, which headless test browsers deny. */
 const writeText = fn<(text: string) => Promise<void>>(async () => {});
@@ -59,9 +54,7 @@ const meta = {
   title: "Properties/JsonPropertyField",
   component: JsonPropertyField,
   args: {
-    code: settings.code,
-    label: settings.label,
-    ...rawToFieldState(jsonCodec, quantumDotValues.MEASUREMENT_SETTINGS),
+    ...typical,
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -98,12 +91,12 @@ export const View: Story = {
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...fieldCaseArgs(jsonCases.empty, jsonCodec), mode: "view" },
 };
 
 /** A long document collapses behind "Show more". */
 export const ViewLongDocument: Story = {
-  args: { mode: "view", ...rawToFieldState(jsonCodec, jsonLongValue) },
+  args: { ...fieldCaseArgs(jsonCases.longDocument, jsonCodec), mode: "view" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       await canvas.findByRole("button", { name: "Show more" }),
@@ -116,7 +109,7 @@ export const ViewLongDocument: Story = {
 
 /** "Copy JSON" copies the stored text, not the formatted view, also when collapsed. */
 export const CopyInView: Story = {
-  args: { mode: "view", ...rawToFieldState(jsonCodec, jsonLongValue) },
+  args: { ...fieldCaseArgs(jsonCases.longDocument, jsonCodec), mode: "view" },
   beforeEach: stubClipboard,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
@@ -130,7 +123,7 @@ export const CopyInView: Story = {
 
 /** In edit mode "Copy JSON" copies the current text, also if invalid. */
 export const CopyInEdit: Story = {
-  args: { value: null },
+  args: fieldCaseArgs(jsonCases.empty, jsonCodec),
   beforeEach: stubClipboard,
   play: async ({ canvas, userEvent }) => {
     const copy = canvas.getByRole("button", { name: "Copy JSON" });
@@ -144,9 +137,9 @@ export const CopyInEdit: Story = {
 
 /** Creating an object: an empty input with an example as placeholder. */
 export const EditEmpty: Story = {
-  args: { value: null, mandatory: true },
+  args: fieldCaseArgs(jsonCases.mandatoryEmpty, jsonCodec),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: settings.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute(
       "placeholder",
       'e.g. {"excitationNm": 405}',
@@ -194,7 +187,7 @@ export const FormatAction: Story = {
  * would change all of them).
  */
 export const FormatKeepsNumbers: Story = {
-  args: rawToFieldState(jsonCodec, jsonPrecisionValue),
+  args: fieldCaseArgs(jsonCases.preciseNumbers, jsonCodec),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Format JSON" }));
     const expected =
@@ -205,7 +198,7 @@ export const FormatKeepsNumbers: Story = {
 
 /** An already formatted value has nothing to format. */
 export const AlreadyFormatted: Story = {
-  args: rawToFieldState(jsonCodec, jsonFormattedValue),
+  args: fieldCaseArgs(jsonCases.formatted, jsonCodec),
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("button", { name: "Format JSON" }),
@@ -215,10 +208,7 @@ export const AlreadyFormatted: Story = {
 
 /** The input grows with its content instead of scrolling inside. */
 export const EditLongDocument: Story = {
-  args: rawToFieldState(
-    jsonCodec,
-    JSON.stringify(JSON.parse(jsonLongValue), null, 2),
-  ),
+  args: fieldCaseArgs(jsonCases.longFormattedDocument, jsonCodec),
   play: async ({ canvas }) => {
     const input = canvas.getByRole<HTMLTextAreaElement>("textbox");
     await expect(input.scrollHeight).toBeLessThanOrEqual(
@@ -233,7 +223,7 @@ export const EditLongDocument: Story = {
  * valid value; `onValidationChange` reports the error.
  */
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: fieldCaseArgs(jsonCases.empty, jsonCodec),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.click(input);
@@ -262,7 +252,7 @@ export const InvalidInput: Story = {
 
 /** A text that ends too early says so instead of naming a position. */
 export const UnfinishedInput: Story = {
-  args: { value: null },
+  args: fieldCaseArgs(jsonCases.empty, jsonCodec),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("textbox"));
     await userEvent.paste('{"filters": ["LP450"');
@@ -276,7 +266,7 @@ export const UnfinishedInput: Story = {
 };
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: fieldCaseArgs(jsonCases.mandatory, jsonCodec),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveAttribute(
       "aria-required",
@@ -292,7 +282,10 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: {
+    ...fieldCaseArgs(jsonCases.mandatoryEmpty, jsonCodec),
+    error: "Required",
+  },
 };
 
 /** Spaces and line breaks only mean unset. */
@@ -315,7 +308,7 @@ export const Clearing: Story = {
 
 /** Invalid stored JSON is shown as stored, with its error. */
 export const ErrorInView: Story = {
-  args: { mode: "view", ...rawToFieldState(jsonCodec, jsonInvalidValue) },
+  args: { ...fieldCaseArgs(jsonCases.invalid, jsonCodec), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(jsonInvalidValue)).toBeVisible();
     await expect(
@@ -329,7 +322,7 @@ export const ErrorInView: Story = {
  * field without fixing it writes nothing.
  */
 export const EditInvalidStored: Story = {
-  args: rawToFieldState(jsonCodec, jsonInvalidValue),
+  args: fieldCaseArgs(jsonCases.invalid, jsonCodec),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue(jsonInvalidValue);
@@ -341,7 +334,7 @@ export const EditInvalidStored: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true, mandatory: true },
+  args: fieldCaseArgs(jsonCases.locked, jsonCodec),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.getByText(/"excitationNm": 405/)).toBeVisible();
@@ -349,24 +342,16 @@ export const ReadOnly: Story = {
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: fieldCaseArgs(jsonCases.lockedEmpty, jsonCodec),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label:
-      "Measurement settings exported from the spectrometer control software",
-    mandatory: true,
-  },
+  args: fieldCaseArgs(jsonCases.mandatory, jsonCodec),
 };
 
 /** The smallest width a JSON field ("full") must support. */
 export const NarrowContainer: Story = {
-  args: {
-    mandatory: true,
-    error: "Required",
-    ...rawToFieldState(jsonCodec, jsonPrecisionValue),
-  },
+  args: { ...fieldCaseArgs(jsonCases.mandatory, jsonCodec), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
@@ -386,14 +371,14 @@ export const NarrowContainerView: Story = {
   ...NarrowContainer,
   args: {
     ...NarrowContainer.args,
+    ...fieldCaseArgs(jsonCases.longDocument, jsonCodec),
     mode: "view",
-    ...rawToFieldState(jsonCodec, jsonLongValue),
   },
 };
 
 /** A JSON array sent as a native list is read as JSON text. */
 export const NativeRawValue: Story = {
-  args: { mode: "view", ...rawToFieldState(jsonCodec, jsonNativeListValue) },
+  args: { ...fieldCaseArgs(jsonCases.nativeList, jsonCodec), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/405,\s+532,\s+633/)).toBeVisible();
   },

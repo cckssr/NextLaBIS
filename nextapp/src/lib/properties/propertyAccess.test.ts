@@ -17,24 +17,25 @@ function lockOf(code: string) {
 
 describe("getPropertyLock", () => {
   it.each([
-    ["BAND_GAP_EV", "computed"],
-    ["LEGACY_MATERIAL", "hidden"],
-    ["SHELL_MATERIALS", "unsupported"],
-    ["SYNONYMS", "unsupported"],
-    ["SPECTRUM_TABLE", "unsupported"],
+    ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", "computed"],
+    ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", "hidden"],
+    ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "unsupported"],
+    ["QUANTUM_DOT_SAMPLE.SYNONYMS", "unsupported"],
+    ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "unsupported"],
   ])("locks %s (%s)", (code, reason) => {
     expect(lockOf(code)).toBe(reason);
   });
 
-  it.each(["SAMPLE_NAME", "TEM.OPERATOR", "MEASUREMENT_SETTINGS"])(
-    "leaves %s editable",
-    (code) => {
-      expect(lockOf(code)).toBeNull();
-    },
-  );
+  it.each([
+    "QUANTUM_DOT_SAMPLE.SAMPLE_NAME",
+    "QUANTUM_DOT_SAMPLE.TEM_OPERATOR",
+    "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS",
+  ])("leaves %s editable", (code) => {
+    expect(lockOf(code)).toBeNull();
+  });
 
   it("does not lock a property type of the internal namespace", () => {
-    expect(lockOf("BATCH_NUMBER")).toBeNull();
+    expect(lockOf("QUANTUM_DOT_SAMPLE.BATCH_NUMBER")).toBeNull();
   });
 
   it("locks managed properties and MATERIAL references", () => {

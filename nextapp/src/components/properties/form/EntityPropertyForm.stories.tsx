@@ -19,6 +19,20 @@ import {
   quantumDotValuesNew,
   quantumDotValuesPartial,
 } from "../../../lib/mocks/mockPropertyTypes";
+import type { MockObjectType } from "../../../lib/mocks/objectTypes/MockObjectType";
+import { elnEntry2010Type } from "../../../lib/mocks/objectTypes/elnEntry2010";
+import { electricalCharacterizationType } from "../../../lib/mocks/objectTypes/electricalCharacterization";
+import { instrumentsType } from "../../../lib/mocks/objectTypes/instruments";
+import { magnetometryType } from "../../../lib/mocks/objectTypes/magnetometry";
+import { microscopyType } from "../../../lib/mocks/objectTypes/microscopy";
+import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
+import { opticalSpectroscopyType } from "../../../lib/mocks/objectTypes/opticalSpectroscopy";
+import { referenceSampleType } from "../../../lib/mocks/objectTypes/referenceSample";
+import { scintillationType } from "../../../lib/mocks/objectTypes/scintillation";
+import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
+import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnalysis";
+import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
+import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
@@ -81,13 +95,15 @@ export const Edit: Story = {
       "QD_B1_001",
     );
     await expect(
-      canvasElement.querySelector('[data-property="LEGACY_MATERIAL"]'),
+      canvasElement.querySelector(
+        '[data-property="QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"]',
+      ),
     ).toBeNull();
     const locked = [
-      "BAND_GAP_EV",
-      "SHELL_MATERIALS",
-      "ABSORPTION_PEAKS_NM",
-      "SPECTRUM_TABLE",
+      "QUANTUM_DOT_SAMPLE.BAND_GAP_EV",
+      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
+      "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
+      "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE",
     ];
     for (const code of locked) {
       const field = canvasElement.querySelector(`[data-property="${code}"]`);
@@ -125,8 +141,8 @@ export const SaveChanges: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      PARTICLE_SIZE_NM: "5.1",
-      "TEM.OPERATOR": null,
+      "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "5.1",
+      "QUANTUM_DOT_SAMPLE.TEM_OPERATOR": null,
     });
     const edit = await canvas.findByRole("button", { name: "Edit" });
     await waitFor(() => expect(edit).toHaveFocus());
@@ -191,7 +207,7 @@ export const InvalidStoredValues: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      BATCH_NUMBER: "BATCH_001B",
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_001B",
     });
   },
 };
@@ -247,8 +263,8 @@ export const ServerErrors: Story = {
         ok: false,
         formError: "Validation script: expiry must be after synthesis.",
         propertyErrors: {
-          BATCH_NUMBER: "Must be unique.",
-          BAND_GAP_EV: "Script failed.",
+          "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "Must be unique.",
+          "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": "Script failed.",
         },
       }),
     ),
@@ -358,7 +374,7 @@ export const ManyProperties: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledOnce();
     await expect(args.onSave).toHaveBeenCalledWith({
-      SAMPLE_NAME_4: "QD_B1_001X",
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME_4": "QD_B1_001X",
     });
   },
 };
@@ -378,7 +394,11 @@ function draftOf(
 }
 
 const sizeDraft: PropertyDraftEntries = {
-  PARTICLE_SIZE_NM: { dataType: "REAL", base: "4.2", value: "5.1" },
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": {
+    dataType: "REAL",
+    base: "4.2",
+    value: "5.1",
+  },
 };
 
 /** Story setup: this draft is stored when the form opens. */
@@ -406,13 +426,15 @@ export const DraftIsKept: Story = {
       ),
     ).toBeVisible();
     const draft = (await readDraft(DRAFT_KEY)) as PropertyDraft;
-    await expect(draft.properties.SAMPLE_NAME).toEqual({
+    await expect(draft.properties["QUANTUM_DOT_SAMPLE.SAMPLE_NAME"]).toEqual({
       dataType: "VARCHAR",
       base: "QD_B1_001",
       value: "QD_B1_001X",
     });
-    await expect(draft.properties.MEASUREMENT_SETTINGS.input?.text).toBe(
-      `${objectDetailMock.properties.MEASUREMENT_SETTINGS}x`,
+    await expect(
+      draft.properties["QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"].input?.text,
+    ).toBe(
+      `${objectDetailMock.properties["QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS"]}x`,
     );
 
     await userEvent.type(
@@ -449,7 +471,7 @@ export const DraftRestored: Story = {
     await expect(canvas.getByText(/^1 unsaved change/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledWith({
-      PARTICLE_SIZE_NM: "5.1",
+      "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "5.1",
     });
     await waitFor(async () =>
       expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
@@ -477,7 +499,7 @@ export const DraftWithInvalidInput: Story = {
   args: { draftKey: DRAFT_KEY },
   beforeEach: withDraft(
     draftOf({
-      QUALITY_SCORE: {
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": {
         dataType: "INTEGER",
         base: "92",
         value: "92",
@@ -498,7 +520,9 @@ export const DraftWithInvalidInput: Story = {
     // Corrected at once, without another invalid text in between.
     await userEvent.type(score, "{Backspace}");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(args.onSave).toHaveBeenCalledWith({ QUALITY_SCORE: "9" });
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "9",
+    });
   },
 };
 
@@ -511,7 +535,7 @@ export const DraftConflict: Story = {
   beforeEach: withDraft(
     draftOf({
       ...sizeDraft,
-      BATCH_NUMBER: {
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": {
         dataType: "VARCHAR",
         base: "BATCH_000",
         value: "BATCH_777",
@@ -578,7 +602,11 @@ export const DraftOfNewObject: Story = {
   },
   beforeEach: withDraft(
     draftOf({
-      SAMPLE_NAME: { dataType: "VARCHAR", base: null, value: "QD_NEW" },
+      "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": {
+        dataType: "VARCHAR",
+        base: null,
+        value: "QD_NEW",
+      },
     }),
   ),
   play: async ({ canvas, userEvent }) => {
@@ -606,3 +634,89 @@ export const DraftExpired: Story = {
     await expect(canvas.queryByText(/^Unsaved changes from/)).toBeNull();
   },
 };
+
+/**
+ * Stories of the mock object types from `lib/mocks/objectTypes/`: one field
+ * of physics each, with the fully filled object of the type.
+ */
+function objectTypeStory(
+  type: MockObjectType,
+  initialMode: "view" | "edit",
+): Story {
+  const [, properties] =
+    Object.entries(type.values).find(([, values]) =>
+      type.assignments.every((a) => values[a.propertyType.code] !== undefined),
+    ) ?? Object.entries(type.values)[0];
+  const shown = type.assignments.filter(
+    (a) => initialMode === "view" || a.showInEditView,
+  );
+  return {
+    name: `${type.field} (${initialMode})`,
+    args: {
+      assignments: type.assignments,
+      properties,
+      objects: allMockReferenceObjects,
+      initialMode,
+    },
+    play: async ({ canvasElement }) => {
+      await expect(
+        canvasElement.querySelectorAll("[data-property]"),
+      ).toHaveLength(shown.length);
+    },
+  };
+}
+
+/** Optics: UV-Vis, PL at 4 K, Raman; multi-value detectors, spreadsheet. */
+export const OpticalSpectroscopy = objectTypeStory(
+  opticalSpectroscopyType,
+  "view",
+);
+export const OpticalSpectroscopyEdit = objectTypeStory(
+  opticalSpectroscopyType,
+  "edit",
+);
+/** Solid-state electronics: RANGES pattern, computed mobility, 1.0E-9 A. */
+export const ElectricalCharacterization = objectTypeStory(
+  electricalCharacterizationType,
+  "view",
+);
+export const ElectricalCharacterizationEdit = objectTypeStory(
+  electricalCharacterizationType,
+  "edit",
+);
+/** Microscopy: 28 imaging modes, multi-value keywords, raw XML. */
+export const Microscopy = objectTypeStory(microscopyType, "view");
+export const MicroscopyEdit = objectTypeStory(microscopyType, "edit");
+/** Crystallography: XML with schema, managed property, Miller indices. */
+export const XrayDiffraction = objectTypeStory(xrayDiffractionType, "view");
+export const XrayDiffractionEdit = objectTypeStory(xrayDiffractionType, "edit");
+/** Thermal analysis: VALUES pattern, JSON program, Word Processor HTML. */
+export const ThermalAnalysis = objectTypeStory(thermalAnalysisType, "view");
+export const ThermalAnalysisEdit = objectTypeStory(thermalAnalysisType, "edit");
+/** Mechanics (after bam-masterdata): bilingual descriptions, linked objects. */
+export const TensileTest = objectTypeStory(tensileTestType, "view");
+export const TensileTestEdit = objectTypeStory(tensileTestType, "edit");
+/** Magnetism: SQUID on Mn-doped QDs, multi-value OBJECT, many mandatory. */
+export const Magnetometry = objectTypeStory(magnetometryType, "view");
+export const MagnetometryEdit = objectTypeStory(magnetometryType, "edit");
+/** Radiation detection: unofficial sources, internally managed barcode. */
+export const Scintillation = objectTypeStory(scintillationType, "view");
+export const ScintillationEdit = objectTypeStory(scintillationType, "edit");
+/**
+ * IR thermography (after bam-masterdata): properties without and with an
+ * empty section; the ftp:// link is valid in openBIS but our codec rejects it.
+ */
+export const Thermography = objectTypeStory(thermographyType, "view");
+export const ThermographyEdit = objectTypeStory(thermographyType, "edit");
+/** Reference material: unique lot, CAS PATTERN, hidden internal XML. */
+export const ReferenceSample = objectTypeStory(referenceSampleType, "view");
+export const ReferenceSampleEdit = objectTypeStory(referenceSampleType, "edit");
+/** Instruments as reference targets: unique serial number, calibration dates. */
+export const Instrument = objectTypeStory(instrumentsType, "view");
+export const InstrumentEdit = objectTypeStory(instrumentsType, "edit");
+/**
+ * Data from an openBIS 20.10 instance: `$`-prefixed internal codes next to
+ * the lab's own `NAME`, a legacy MATERIAL reference, no JSON or arrays.
+ */
+export const ElnEntry2010 = objectTypeStory(elnEntry2010Type, "view");
+export const ElnEntry2010Edit = objectTypeStory(elnEntry2010Type, "edit");

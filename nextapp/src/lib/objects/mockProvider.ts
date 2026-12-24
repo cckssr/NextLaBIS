@@ -5,17 +5,15 @@ import { toDraftKey } from "@/lib/drafts/draftKey";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
 import {
-  objectDetailAssignments,
-  objectDetailMock,
-} from "@/lib/mocks/mockObjectDetail";
-import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
-import { quantumDotValuesPartial } from "@/lib/mocks/mockPropertyTypes";
+  allMockReferenceObjects,
+  findMockObjectType,
+} from "@/lib/mocks/objectTypes/mockObjectTypes";
 import type { ObjectOverview } from "./model";
 
 /**
  * Get an object with its property values.
- * Phase 1: One quantum-dot object is fully filled, the others partly; the
- * other object types have no property mocks.
+ * Phase 1: Assignments and values come from the mock object types
+ * (`lib/mocks/objectTypes/`); objects of other types have no properties.
  * Phase 2: Will fetch from openBIS API
  *
  * @param permId The permId of the object
@@ -31,27 +29,11 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     kind: "OBJECT",
     id: { permId },
   });
-  if (object.objectType !== objectDetailMock.objectType) {
-    return {
-      object: { ...object, properties: {} },
-      assignments: [],
-      referenceObjects: [],
-      draftKey,
-    };
-  }
+  const type = findMockObjectType(object.objectType);
   return {
-    object:
-      permId === objectDetailMock.permId
-        ? objectDetailMock
-        : {
-            ...object,
-            properties: {
-              ...quantumDotValuesPartial,
-              SAMPLE_NAME: object.code,
-            },
-          },
-    assignments: objectDetailAssignments,
-    referenceObjects: mockReferenceObjects,
+    object: { ...object, properties: type?.values[object.code] ?? {} },
+    assignments: type?.assignments ?? [],
+    referenceObjects: type ? allMockReferenceObjects : [],
     draftKey,
   };
 }

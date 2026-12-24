@@ -8,23 +8,23 @@ import type { RawPropertyValues } from "../properties/model";
 /** Valid values in other legal spellings the codecs must read. */
 export const dateTimeEdgeCaseValues: RawPropertyValues = {
   // negative offset, seconds, and a time just before midnight
-  EXPIRATION_DATE: "2026-12-31 23:59:59 -0500",
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": "2026-12-31 23:59:59 -0500",
   // first day the calendar can show for a leap year
-  SYNTHESIS_DATE: "2024-02-29",
+  "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE": "2024-02-29",
 };
 
 /** Stored values that do not parse. Fields keep and show them. */
 export const dateTimeInvalidValues: RawPropertyValues = {
   // not a calendar day
-  SYNTHESIS_DATE: "2026-02-30",
+  "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE": "2026-02-30",
   // free text
-  EXPIRATION_DATE: "next Friday",
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": "next Friday",
 };
 
 /** The same kinds of values in native form: epoch ms (carries no zone). */
 export const dateTimeNativeValues: RawPropertyValues = {
   // 2026-02-12T00:00:00Z
-  SYNTHESIS_DATE: 1770854400000,
+  "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE": 1770854400000,
   // 2026-09-29T22:00:00Z
-  EXPIRATION_DATE: 1790719200000,
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": 1790719200000,
 };

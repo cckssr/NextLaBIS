@@ -7,6 +7,11 @@
 import { OpenbisObject, OpenbisPermId } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { collectionOverviewMock } from "./mockCollection";
+import { elnEntry2010Type } from "./objectTypes/elnEntry2010";
+import { magnetometryType } from "./objectTypes/magnetometry";
+import { scintillationType } from "./objectTypes/scintillation";
+import { tensileTestType } from "./objectTypes/tensileTest";
+import { thermographyType } from "./objectTypes/thermography";
 
 // Extract collection references from mockCollection
 const qdBatch001 = collectionOverviewMock.collections.find(
@@ -368,7 +373,7 @@ export const qd_optical_props_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-01T13:55:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdOpticalProps.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "OPTICAL_SPECTROSCOPY",
     tags: ["absorption", "UV-Vis", "NIR", "spectroscopy"],
     frozenForDatasets: true,
     frozenForParents: false,
@@ -387,7 +392,7 @@ export const qd_optical_props_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-01T14:00:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdOpticalProps.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "OPTICAL_SPECTROSCOPY",
     tags: ["fluorescence", "lifetime", "quantum-yield", "spectroscopy"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -406,7 +411,7 @@ export const qd_optical_props_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-01T14:05:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdOpticalProps.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "OPTICAL_SPECTROSCOPY",
     tags: ["photoluminescence", "temperature-dependent", "cryogenic"],
     frozenForDatasets: true,
     frozenForParents: false,
@@ -425,7 +430,7 @@ export const qd_optical_props_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-01T14:10:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdOpticalProps.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "OPTICAL_SPECTROSCOPY",
     tags: ["Raman", "structural", "phonon-modes"],
     frozenForDatasets: false,
     frozenForParents: true,
@@ -451,7 +456,7 @@ export const qd_electronic_char_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-14T10:20:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdElectronicChar.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "ELECTRICAL_CHARACTERIZATION",
     tags: ["I-V-curves", "dark-current", "illuminated", "single-device"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -470,7 +475,7 @@ export const qd_electronic_char_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-14T10:25:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdElectronicChar.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "ELECTRICAL_CHARACTERIZATION",
     tags: ["transistor", "FET", "transfer-curve", "output-curve"],
     frozenForDatasets: true,
     frozenForParents: false,
@@ -489,7 +494,7 @@ export const qd_electronic_char_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-14T10:30:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdElectronicChar.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "ELECTRICAL_CHARACTERIZATION",
     tags: ["capacitance", "C-V", "HF", "LF"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -508,7 +513,7 @@ export const qd_electronic_char_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-14T10:35:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdElectronicChar.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "ELECTRICAL_CHARACTERIZATION",
     tags: ["noise", "1/f-noise", "flicker"],
     parentsIdentifiers: ["20240625133100002-5021"],
     frozenForDatasets: false,
@@ -535,7 +540,7 @@ export const qd_morphology_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-09T15:40:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdMorphology.code,
-    objectType: "IMAGING_DATA",
+    objectType: "MICROSCOPY",
     tags: ["TEM", "HRTEM", "lattice-fringes", "size-distribution"],
     frozenForDatasets: true,
     frozenForParents: false,
@@ -554,7 +559,7 @@ export const qd_morphology_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-09T15:45:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdMorphology.code,
-    objectType: "IMAGING_DATA",
+    objectType: "MICROSCOPY",
     tags: ["SEM", "surface-morphology", "EDS", "elemental-analysis"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -573,7 +578,7 @@ export const qd_morphology_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-09T15:50:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdMorphology.code,
-    objectType: "IMAGING_DATA",
+    objectType: "MICROSCOPY",
     tags: ["AFM", "3D-height", "roughness", "surface-characterization"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -592,7 +597,7 @@ export const qd_morphology_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-12-09T15:55:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdMorphology.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "XRD",
     tags: ["XRD", "diffraction", "crystal-structure", "strain"],
     childrenIdentifiers: ["20240703095900001-5024", "20240703095930002-5025"],
     frozenForDatasets: true,
@@ -619,7 +624,7 @@ export const qd_thermal_analysis_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-11-30T12:15:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdThermalAnalysis.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "THERMAL_ANALYSIS",
     tags: ["DSC", "thermal-transition", "calorimetry"],
     frozenForDatasets: false,
     frozenForParents: false,
@@ -638,7 +643,7 @@ export const qd_thermal_analysis_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-11-30T12:20:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdThermalAnalysis.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "THERMAL_ANALYSIS",
     tags: ["TGA", "mass-loss", "thermal-stability"],
     frozenForDatasets: true,
     frozenForParents: false,
@@ -657,7 +662,7 @@ export const qd_thermal_analysis_objects: OpenbisObject[] = [
     modificationDate: new Date("2024-11-30T12:25:00Z"),
     projectIdentifier: collectionOverviewMock.project.code,
     collectionIdentifier: qdThermalAnalysis.code,
-    objectType: "MEASUREMENT_DATA",
+    objectType: "THERMAL_ANALYSIS",
     tags: ["DTA", "endothermic", "exothermic"],
     parentsIdentifiers: ["20240812152700001-5028"],
     frozenForDatasets: false,
@@ -718,10 +723,19 @@ export const allCollectionObjects = {
   QD_BATCH_002: qd_batch_002_objects,
   QD_HETEROSTRUCTURE: qd_heterostructure_objects,
   QD_OPTICAL_PROPS: qd_optical_props_objects,
-  QD_ELECTRONIC_CHAR: qd_electronic_char_objects,
+  QD_ELECTRONIC_CHAR: [
+    ...qd_electronic_char_objects,
+    ...(magnetometryType.objects ?? []),
+  ],
   QD_MORPHOLOGY: qd_morphology_objects,
   QD_THERMAL_ANALYSIS: qd_thermal_analysis_objects,
   QD_CONTROL_SAMPLES: qd_control_samples_objects,
+  QD_STABILITY_TEST: [
+    ...(tensileTestType.objects ?? []),
+    ...(thermographyType.objects ?? []),
+  ],
+  QD_PHOTOLUMINESCENCE: scintillationType.objects ?? [],
+  QD_ARCHIVED_DATA: elnEntry2010Type.objects ?? [],
 };
 
 /**

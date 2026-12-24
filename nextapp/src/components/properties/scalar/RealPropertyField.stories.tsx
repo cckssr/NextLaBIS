@@ -4,17 +4,11 @@ import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
 import {
-  mockPropertyTypes,
-  propertyEdgeCaseValues,
-  propertyEdgeCaseValuesNative,
-  propertyInvalidValues,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { realCases } from "../../../lib/mocks/fieldCases/realCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   NUMBER_ERRORS,
@@ -26,10 +20,6 @@ import {
   RealPropertyField,
   type RealPropertyFieldProps,
 } from "./RealPropertyField.client";
-
-const wavelength = mockPropertyTypes.EMISSION_WAVELENGTH_NM;
-const quantumYield = mockPropertyTypes.PHOTOLUMINESCENCE_QY;
-const mobility = mockPropertyTypes.CARRIER_MOBILITY;
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: RealPropertyFieldProps) {
@@ -50,10 +40,7 @@ const meta = {
   title: "Properties/RealPropertyField",
   component: RealPropertyField,
   args: {
-    code: wavelength.code,
-    label: wavelength.label,
-    description: wavelength.description,
-    ...rawToFieldState(realCodec, quantumDotValues.EMISSION_WAVELENGTH_NM),
+    ...fieldCaseArgs(realCases.typical, realCodec),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -80,26 +67,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const mobilityArgs = {
-  code: mobility.code,
-  label: mobility.label,
-  description: undefined,
-};
+const caseArgs = (name: keyof typeof realCases) =>
+  fieldCaseArgs(realCases[name], realCodec);
 
 export const View: Story = {
   args: { mode: "view" },
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...caseArgs("unset"), mode: "view" },
 };
 
 /** Very small values as powers of ten, never rounded. */
 export const ViewSmall: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(realCodec, propertyEdgeCaseValues.PARTICLE_SIZE_NM),
-  },
+  args: { ...caseArgs("tiny"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1.2 × 10⁻⁸")).toBeVisible();
   },
@@ -107,11 +88,7 @@ export const ViewSmall: Story = {
 
 /** Very large values as powers of ten, all digits kept. */
 export const ViewLarge: Story = {
-  args: {
-    ...mobilityArgs,
-    mode: "view",
-    ...rawToFieldState(realCodec, propertyEdgeCaseValues.CARRIER_MOBILITY),
-  },
+  args: { ...caseArgs("huge"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("6.02214076 × 10²³")).toBeVisible();
   },
@@ -119,7 +96,7 @@ export const ViewLarge: Story = {
 
 /** Thousands grouped with narrow spaces; decimals are not grouped. */
 export const ViewGrouped: Story = {
-  args: { mode: "view", value: 1588000.5 },
+  args: { ...caseArgs("grouped"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText("1\u202F588\u202F000.5", {
@@ -131,9 +108,9 @@ export const ViewGrouped: Story = {
 
 /** Creating an object: "," works as decimal separator; blur shows "1.5". */
 export const EditEmpty: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: wavelength.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("placeholder", "e.g. 1.5e-3");
     await userEvent.type(input, "1,5");
     await expect(args.onChange).toHaveBeenLastCalledWith(1.5);
@@ -145,7 +122,7 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const Mandatory: Story = {
-  args: { mandatory: true },
+  args: caseArgs("mandatory"),
 };
 
 export const WithHint: Story = {
@@ -154,7 +131,7 @@ export const WithHint: Story = {
 
 export const ErrorState: Story = {
   name: "Error",
-  args: { value: null, mandatory: true, error: "Required" },
+  args: { ...caseArgs("mandatoryUnset"), error: "Required" },
 };
 
 /** Clearing the input unsets the property. */
@@ -167,7 +144,7 @@ export const Clearing: Story = {
 
 /** Scientific notation with e or E. */
 export const ScientificInput: Story = {
-  args: { ...mobilityArgs, value: null },
+  args: caseArgs("noDescriptionUnset"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "1.5e-3");
@@ -180,7 +157,7 @@ export const ScientificInput: Story = {
 
 /** What view mode shows can be pasted back: "6.022 × 10²³". */
 export const PasteFromView: Story = {
-  args: { ...mobilityArgs, value: null },
+  args: caseArgs("noDescriptionUnset"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("textbox"));
     await userEvent.paste("6.022 × 10²³");
@@ -193,7 +170,7 @@ export const PasteFromView: Story = {
  * powers of ten. Grouping stays a narrow space in every locale.
  */
 export const ViewGermanLocale: Story = {
-  args: { mode: "view", value: 1588000.5 },
+  args: { ...caseArgs("grouped"), mode: "view" },
   globals: { locale: "de-DE" },
   play: async ({ canvas }) => {
     await expect(
@@ -217,10 +194,10 @@ export const ViewSmallGermanLocale: Story = {
  * the input with ",", and view text pastes back.
  */
 export const EditGermanLocale: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   globals: { locale: "de-DE" },
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: wavelength.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("placeholder", "e.g. 1,5e-3");
     await userEvent.type(input, "1.5");
     await expect(args.onChange).toHaveBeenLastCalledWith(1.5);
@@ -234,7 +211,7 @@ export const EditGermanLocale: Story = {
 
 /** "." and "," in one number is ambiguous and rejected. */
 export const BothSeparators: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox"), "1.234,5");
     await userEvent.tab();
@@ -246,7 +223,7 @@ export const BothSeparators: Story = {
 };
 
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox"), "approx. 595");
     await userEvent.tab();
@@ -256,13 +233,7 @@ export const InvalidInput: Story = {
 
 /** A stored "0,87" is not machine format: shown as is, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    code: quantumYield.code,
-    label: quantumYield.label,
-    description: quantumYield.description,
-    mode: "view",
-    ...rawToFieldState(realCodec, propertyInvalidValues.PHOTOLUMINESCENCE_QY),
-  },
+  args: { ...caseArgs("invalidComma"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("0,87")).toBeVisible();
     await expect(canvas.getByText(/is not a number/)).toBeVisible();
@@ -275,12 +246,7 @@ export const ErrorInView: Story = {
  * only an edit writes it.
  */
 export const EditInvalidStored: Story = {
-  args: {
-    code: quantumYield.code,
-    label: quantumYield.label,
-    description: quantumYield.description,
-    ...rawToFieldState(realCodec, propertyInvalidValues.PHOTOLUMINESCENCE_QY),
-  },
+  args: caseArgs("invalidComma"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("0,87");
@@ -303,12 +269,7 @@ export const EditInvalidStored: Story = {
  * it, although `value` was `null` all along.
  */
 export const ClearInvalidStored: Story = {
-  args: {
-    code: quantumYield.code,
-    label: quantumYield.label,
-    description: quantumYield.description,
-    ...rawToFieldState(realCodec, propertyInvalidValues.EMISSION_WAVELENGTH_NM),
-  },
+  args: caseArgs("invalidText"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("n/a");
@@ -318,26 +279,20 @@ export const ClearInvalidStored: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: caseArgs("locked"),
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: caseArgs("lockedUnset"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    code: quantumYield.code,
-    label: quantumYield.label,
-    description: quantumYield.description,
-    mandatory: true,
-    ...rawToFieldState(realCodec, quantumDotValues.PHOTOLUMINESCENCE_QY),
-  },
+  args: caseArgs("longLabel"),
 };
 
 /** The smallest width a REAL field ("narrow") must support. */
 export const NarrowContainer: Story = {
-  args: { value: null, mandatory: true, error: NUMBER_ERRORS.real },
+  args: { ...caseArgs("mandatoryUnset"), error: NUMBER_ERRORS.real },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
@@ -349,14 +304,7 @@ export const NarrowContainer: Story = {
 
 /** A value sent as a JSON number instead of a string parses the same. */
 export const NativeRawValue: Story = {
-  args: {
-    ...mobilityArgs,
-    mode: "view",
-    ...rawToFieldState(
-      realCodec,
-      propertyEdgeCaseValuesNative.CARRIER_MOBILITY,
-    ),
-  },
+  args: { ...caseArgs("nativeNumber"), mode: "view" },
 };
 
 const inputFormats: [input: string, parsed: string][] = [
@@ -439,7 +387,7 @@ export const InputFormats: Story = {
  * so it pastes into any tool (decision 31).
  */
 export const CopyStoredValue: Story = {
-  args: { mode: "view", value: 1588000.5 },
+  args: { ...caseArgs("grouped"), mode: "view" },
   globals: { locale: "de-DE" },
   beforeEach: stubClipboard,
   play: async ({ canvas, userEvent, args }) => {

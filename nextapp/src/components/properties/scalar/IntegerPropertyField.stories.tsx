@@ -3,14 +3,8 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import {
-  mockPropertyTypes,
-  propertyEdgeCaseValues,
-  propertyEdgeCaseValuesNative,
-  propertyInvalidValues,
-  quantumDotValues,
-} from "../../../lib/mocks/mockPropertyTypes";
-import { rawToFieldState } from "../../../lib/properties/fieldState";
+import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
+import { integerCases } from "../../../lib/mocks/fieldCases/integerCases";
 import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import { integerCodec } from "../../../lib/properties/numericCodecs";
@@ -18,9 +12,6 @@ import {
   IntegerPropertyField,
   type IntegerPropertyFieldProps,
 } from "./IntegerPropertyField.client";
-
-const score = mockPropertyTypes.QUALITY_SCORE;
-const temperature = mockPropertyTypes.STORAGE_TEMPERATURE;
 
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: IntegerPropertyFieldProps) {
@@ -41,10 +32,7 @@ const meta = {
   title: "Properties/IntegerPropertyField",
   component: IntegerPropertyField,
   args: {
-    code: score.code,
-    label: score.label,
-    description: score.description,
-    ...rawToFieldState(integerCodec, quantumDotValues.QUALITY_SCORE),
+    ...fieldCaseArgs(integerCases.typical, integerCodec),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -71,13 +59,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const temperatureArgs = {
-  code: temperature.code,
-  label: temperature.label,
-  description: undefined,
-  mandatory: true,
-  ...rawToFieldState(integerCodec, quantumDotValues.STORAGE_TEMPERATURE),
-};
+const caseArgs = (name: keyof typeof integerCases) =>
+  fieldCaseArgs(integerCases[name], integerCodec);
 
 export const View: Story = {
   args: { mode: "view" },
@@ -87,18 +70,18 @@ export const View: Story = {
 };
 
 export const ViewNegative: Story = {
-  args: { ...temperatureArgs, mode: "view" },
+  args: { ...caseArgs("mandatoryNegative"), mode: "view" },
 };
 
 export const ViewEmpty: Story = {
-  args: { mode: "view", value: null },
+  args: { ...caseArgs("unset"), mode: "view" },
 };
 
 /** Creating an object: empty input with an example as placeholder. */
 export const EditEmpty: Story = {
-  args: { ...temperatureArgs, value: null },
+  args: caseArgs("mandatoryUnset"),
   play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("textbox", { name: temperature.label });
+    const input = canvas.getByRole("textbox", { name: args.label });
     await expect(input).toHaveAttribute("placeholder", "e.g. 42");
     await userEvent.type(input, "-20");
     await expect(args.onChange).toHaveBeenLastCalledWith(-20);
@@ -108,9 +91,12 @@ export const EditEmpty: Story = {
 export const EditFilled: Story = {};
 
 export const Mandatory: Story = {
-  args: temperatureArgs,
+  args: caseArgs("mandatoryNegative"),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByRole("textbox")).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
   },
 };
 
@@ -121,7 +107,7 @@ export const WithHint: Story = {
 /** A form-level error, e.g. a mandatory value missing on save. */
 export const ErrorState: Story = {
   name: "Error",
-  args: { ...temperatureArgs, value: null, error: "Required" },
+  args: { ...caseArgs("mandatoryUnset"), error: "Required" },
 };
 
 /**
@@ -129,7 +115,7 @@ export const ErrorState: Story = {
  * the last valid value and learns the error through `onValidationChange`.
  */
 export const InvalidInput: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "4.5");
@@ -138,7 +124,9 @@ export const InvalidInput: Story = {
     await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalledWith(4.5);
-    await expect(args.onValidationChange).toHaveBeenLastCalledWith(NUMBER_ERRORS.integer);
+    await expect(args.onValidationChange).toHaveBeenLastCalledWith(
+      NUMBER_ERRORS.integer,
+    );
 
     await userEvent.clear(input);
     await userEvent.type(input, "45");
@@ -162,7 +150,7 @@ export const Clearing: Story = {
  * understood.
  */
 export const TypingHelpers: Story = {
-  args: { value: null },
+  args: caseArgs("unset"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await userEvent.type(input, "1 000");
@@ -183,18 +171,19 @@ export const TypingHelpers: Story = {
 
 /** Thousands are grouped with narrow spaces from five digits on. */
 export const ViewGrouped: Story = {
-  args: { mode: "view", value: 1588000 },
+  args: { ...caseArgs("large"), mode: "view" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("1\u202F588\u202F000", { normalizer: (text) => text.trim() })).toBeVisible();
+    await expect(
+      canvas.getByText("1\u202F200\u202F000", {
+        normalizer: (text) => text.trim(),
+      }),
+    ).toBeVisible();
   },
 };
 
 /** A stored value that is not a whole number: shown as is, with the error. */
 export const ErrorInView: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(integerCodec, propertyInvalidValues.QUALITY_SCORE),
-  },
+  args: { ...caseArgs("invalidDecimal"), mode: "view" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("92.5")).toBeVisible();
     await expect(canvas.getByText(/is not a whole number/)).toBeVisible();
@@ -203,10 +192,7 @@ export const ErrorInView: Story = {
 
 /** Editing a stored invalid value starts from it, so it can be corrected. */
 export const EditInvalidStored: Story = {
-  args: {
-    ...temperatureArgs,
-    ...rawToFieldState(integerCodec, propertyInvalidValues.STORAGE_TEMPERATURE),
-  },
+  args: caseArgs("invalidUnit"),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox");
     await expect(input).toHaveValue("-20 °C");
@@ -221,27 +207,24 @@ export const EditInvalidStored: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: caseArgs("locked"),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("92")).toBeVisible();
+    await expect(canvas.getByText("180")).toBeVisible();
   },
 };
 
 export const ReadOnlyEmpty: Story = {
-  args: { readOnly: true, value: null },
+  args: caseArgs("lockedUnset"),
 };
 
 export const LongLabel: Story = {
-  args: {
-    label: "Number of synthesis cycles until the emission peak stabilized (cycles)",
-    mandatory: true,
-  },
+  args: caseArgs("longLabel"),
 };
 
 /** The smallest width an INTEGER field ("narrow") must support. */
 export const NarrowContainer: Story = {
-  args: { ...temperatureArgs, value: null, error: "Required" },
+  args: { ...caseArgs("mandatoryUnset"), error: "Required" },
   decorators: [
     (Story) => (
       <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
@@ -253,10 +236,7 @@ export const NarrowContainer: Story = {
 
 /** A value sent as a JSON number instead of a string parses the same. */
 export const NativeRawValue: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(integerCodec, propertyEdgeCaseValuesNative.QUALITY_SCORE),
-  },
+  args: { ...caseArgs("nativeNumber"), mode: "view" },
 };
 
 /**
@@ -264,8 +244,5 @@ export const NativeRawValue: Story = {
  * loses precision ("…993" is shown as "…992"). Documented, not handled.
  */
 export const BeyondSafeIntegerRange: Story = {
-  args: {
-    mode: "view",
-    ...rawToFieldState(integerCodec, propertyEdgeCaseValues.QUALITY_SCORE),
-  },
+  args: { ...caseArgs("beyondSafeInteger"), mode: "view" },
 };

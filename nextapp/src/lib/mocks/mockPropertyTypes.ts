@@ -34,13 +34,13 @@ export const storageSolventTerms = [
 export const mockPropertyTypes = {
   // VARCHAR
   SAMPLE_NAME: {
-    code: "SAMPLE_NAME",
+    code: "QUANTUM_DOT_SAMPLE.SAMPLE_NAME",
     label: "Sample name",
     description: "Human-readable name of the quantum dot sample.",
     dataType: "VARCHAR",
   },
   BATCH_NUMBER: {
-    code: "BATCH_NUMBER",
+    code: "QUANTUM_DOT_SAMPLE.BATCH_NUMBER",
     label: "Batch number",
     description: "Synthesis batch identifier, e.g. BATCH_001.",
     dataType: "VARCHAR",
@@ -48,89 +48,89 @@ export const mockPropertyTypes = {
   },
   // CONTROLLEDVOCABULARY
   CORE_MATERIAL: {
-    code: "CORE_MATERIAL",
+    code: "QUANTUM_DOT_SAMPLE.CORE_MATERIAL",
     label: "Core material",
     description: "Material of the quantum dot core.",
     dataType: "CONTROLLEDVOCABULARY",
     vocabularyTerms: coreMaterialTerms,
   },
   STORAGE_SOLVENT: {
-    code: "STORAGE_SOLVENT",
+    code: "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT",
     label: "Storage solvent",
     dataType: "CONTROLLEDVOCABULARY",
     vocabularyTerms: storageSolventTerms,
   },
   // REAL
   PARTICLE_SIZE_NM: {
-    code: "PARTICLE_SIZE_NM",
+    code: "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM",
     label: "Particle size (nm)",
     description: "Mean core diameter from TEM.",
     dataType: "REAL",
   },
   EMISSION_WAVELENGTH_NM: {
-    code: "EMISSION_WAVELENGTH_NM",
+    code: "QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM",
     label: "Emission wavelength (nm)",
     description: "Peak of the photoluminescence spectrum.",
     dataType: "REAL",
   },
   PHOTOLUMINESCENCE_QY: {
-    code: "PHOTOLUMINESCENCE_QY",
+    code: "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY",
     label: "Photoluminescence quantum yield (0–1)",
     description:
       "Ratio of emitted to absorbed photons, measured with an integrating sphere against Rhodamine 6G as reference.",
     dataType: "REAL",
   },
   CARRIER_MOBILITY: {
-    code: "CARRIER_MOBILITY",
+    code: "QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY",
     label: "Carrier mobility (cm²/Vs)",
     dataType: "REAL",
   },
   // INTEGER
   STORAGE_TEMPERATURE: {
-    code: "STORAGE_TEMPERATURE",
+    code: "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE",
     label: "Storage temperature (°C)",
     dataType: "INTEGER",
   },
   QUALITY_SCORE: {
-    code: "QUALITY_SCORE",
+    code: "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
     label: "Quality score",
     description: "Internal score from 0 to 100.",
     dataType: "INTEGER",
   },
   // BOOLEAN
   IS_VALIDATED: {
-    code: "IS_VALIDATED",
+    code: "QUANTUM_DOT_SAMPLE.IS_VALIDATED",
     label: "Validated",
     description: "The sample passed the quality check.",
     dataType: "BOOLEAN",
   },
   // MULTILINE_VARCHAR
   PREPARATION_NOTES: {
-    code: "PREPARATION_NOTES",
+    code: "QUANTUM_DOT_SAMPLE.PREPARATION_NOTES",
     label: "Preparation notes",
     dataType: "MULTILINE_VARCHAR",
   },
   // HYPERLINK
   PROTOCOL_URL: {
-    code: "PROTOCOL_URL",
+    code: "QUANTUM_DOT_SAMPLE.PROTOCOL_URL",
     label: "Protocol",
     dataType: "HYPERLINK",
   },
   // DATE
   SYNTHESIS_DATE: {
-    code: "SYNTHESIS_DATE",
+    code: "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE",
     label: "Synthesis date",
     dataType: "DATE",
   },
   // TIMESTAMP
   EXPIRATION_DATE: {
-    code: "EXPIRATION_DATE",
+    code: "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE",
     label: "Expires",
     dataType: "TIMESTAMP",
   },
   // OBJECT (reference to an object)
   PRECURSOR: {
-    code: "PRECURSOR",
+    code: "QUANTUM_DOT_SAMPLE.PRECURSOR",
     label: "Precursor",
     description: "Precursor solution the batch was synthesized from.",
     dataType: "OBJECT",
@@ -138,41 +138,41 @@ export const mockPropertyTypes = {
   },
   // MATERIAL (legacy)
   LEGACY_MATERIAL: {
-    code: "LEGACY_MATERIAL",
+    code: "QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL",
     label: "Legacy material",
     dataType: "MATERIAL",
   },
   // XML
   SPECTRUM_TABLE: {
-    code: "SPECTRUM_TABLE",
+    code: "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE",
     label: "Spectrum table",
     dataType: "XML",
     metaData: { custom_widget: "Spreadsheet" },
   },
   // JSON (openBIS 7)
   MEASUREMENT_SETTINGS: {
-    code: "MEASUREMENT_SETTINGS",
+    code: "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS",
     label: "Measurement settings",
     dataType: "JSON",
   },
   // ARRAY_* (openBIS 7)
   DETECTOR_CHANNELS: {
-    code: "DETECTOR_CHANNELS",
+    code: "QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS",
     label: "Detector channels",
     dataType: "ARRAY_INTEGER",
   },
   ABSORPTION_PEAKS_NM: {
-    code: "ABSORPTION_PEAKS_NM",
+    code: "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
     label: "Absorption peaks (nm)",
     dataType: "ARRAY_REAL",
   },
   SYNONYMS: {
-    code: "SYNONYMS",
+    code: "QUANTUM_DOT_SAMPLE.SYNONYMS",
     label: "Synonyms",
     dataType: "ARRAY_STRING",
   },
   MEASUREMENT_TIMES: {
-    code: "MEASUREMENT_TIMES",
+    code: "QUANTUM_DOT_SAMPLE.MEASUREMENT_TIMES",
     label: "Measurement times",
     dataType: "ARRAY_TIMESTAMP",
   },
@@ -220,31 +220,31 @@ export const quantumDotAssignments: PropertyAssignment[] = (
 
 /** A fully filled QUANTUM_DOT object. */
 export const quantumDotValues: RawPropertyValues = {
-  SAMPLE_NAME: "QD_B1_001",
-  BATCH_NUMBER: "BATCH_001",
-  SYNTHESIS_DATE: "2026-02-12",
-  IS_VALIDATED: "true",
-  QUALITY_SCORE: "92",
-  CORE_MATERIAL: "CDSE",
-  PRECURSOR: "/LAB/QUANTUM_DOTS/PRECURSOR_017",
-  LEGACY_MATERIAL: "CDSE (CHEMICAL)",
-  PARTICLE_SIZE_NM: "4.2",
-  EMISSION_WAVELENGTH_NM: "595",
-  PHOTOLUMINESCENCE_QY: "0.87",
-  CARRIER_MOBILITY: "1.5e-3",
-  ABSORPTION_PEAKS_NM: ["412.5", "587.1"],
-  STORAGE_SOLVENT: "TOLUENE",
-  STORAGE_TEMPERATURE: "-20",
-  EXPIRATION_DATE: "2026-09-30 00:00:00 +0200",
-  DETECTOR_CHANNELS: ["1", "2", "4"],
-  MEASUREMENT_TIMES: ["2026-02-13 09:15:00 +0100", "2026-02-13 14:40:00 +0100"],
-  MEASUREMENT_SETTINGS:
+  "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B1_001",
+  "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_001",
+  "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE": "2026-02-12",
+  "QUANTUM_DOT_SAMPLE.IS_VALIDATED": "true",
+  "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "92",
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": "CDSE",
+  "QUANTUM_DOT_SAMPLE.PRECURSOR": "/LAB/QUANTUM_DOTS/PRECURSOR_017",
+  "QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL": "CDSE (CHEMICAL)",
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "4.2",
+  "QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM": "595",
+  "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY": "0.87",
+  "QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY": "1.5e-3",
+  "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM": ["412.5", "587.1"],
+  "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT": "TOLUENE",
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": "-20",
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": "2026-09-30 00:00:00 +0200",
+  "QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS": ["1", "2", "4"],
+  "QUANTUM_DOT_SAMPLE.MEASUREMENT_TIMES": ["2026-02-13 09:15:00 +0100", "2026-02-13 14:40:00 +0100"],
+  "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS":
     '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
-  SPECTRUM_TABLE:
+  "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE":
     "<spectrum><point nm=\"590\" counts=\"1204\"/><point nm=\"595\" counts=\"1588\"/></spectrum>",
-  SYNONYMS: ["QD-595", "Orange batch 1"],
-  PROTOCOL_URL: "https://protocols.example.org/qd/cdse-zns-v3",
-  PREPARATION_NOTES:
+  "QUANTUM_DOT_SAMPLE.SYNONYMS": ["QD-595", "Orange batch 1"],
+  "QUANTUM_DOT_SAMPLE.PROTOCOL_URL": "https://protocols.example.org/qd/cdse-zns-v3",
+  "QUANTUM_DOT_SAMPLE.PREPARATION_NOTES":
     "Hot injection at 300 °C.\nShell grown with ZnS in 4 cycles.\nWashed twice with ethanol.",
 };
 
@@ -253,15 +253,15 @@ export const quantumDotValues: RawPropertyValues = {
  * both as unset), and IS_VALIDATED is explicitly "false" (not unset).
  */
 export const quantumDotValuesPartial: RawPropertyValues = {
-  SAMPLE_NAME: "QD_B3_001",
-  BATCH_NUMBER: "BATCH_003",
-  IS_VALIDATED: "false",
-  CORE_MATERIAL: "INP",
-  PARTICLE_SIZE_NM: "3.8",
-  PHOTOLUMINESCENCE_QY: "",
-  STORAGE_SOLVENT: "CYCLOHEXANE",
-  STORAGE_TEMPERATURE: "4",
-  ABSORPTION_PEAKS_NM: [],
+  "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B3_001",
+  "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_003",
+  "QUANTUM_DOT_SAMPLE.IS_VALIDATED": "false",
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": "INP",
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "3.8",
+  "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY": "",
+  "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT": "CYCLOHEXANE",
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": "4",
+  "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM": [],
 };
 
 /** A new object before the first input: nothing is set. */
@@ -272,15 +272,15 @@ export const quantumDotValuesNew: RawPropertyValues = {};
  * unicode, numbers beyond 2^53, very small and very large reals.
  */
 export const propertyEdgeCaseValues: RawPropertyValues = {
-  SAMPLE_NAME:
+  "QUANTUM_DOT_SAMPLE.SAMPLE_NAME":
     "QD_EXTREME_001_with_a_very_long_name_that_has_no_spaces_and_must_wrap_somewhere",
-  BATCH_NUMBER: "Ünïcödé — batch 测试 ✓",
+  "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "Ünïcödé — batch 测试 ✓",
   // Above Number.MAX_SAFE_INTEGER (2^53 − 1); openBIS INTEGER is a Java long.
-  QUALITY_SCORE: "9007199254740993",
-  STORAGE_TEMPERATURE: "-273",
-  PARTICLE_SIZE_NM: "0.000000012",
-  EMISSION_WAVELENGTH_NM: "1.2345678901234567e3",
-  CARRIER_MOBILITY: "6.02214076E23",
+  "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "9007199254740993",
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": "-273",
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": "0.000000012",
+  "QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM": "1.2345678901234567e3",
+  "QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY": "6.02214076E23",
 };
 
 /**
@@ -290,18 +290,18 @@ export const propertyEdgeCaseValues: RawPropertyValues = {
  */
 export const propertyInvalidValues: RawPropertyValues = {
   // a list in a single-value VARCHAR property
-  SAMPLE_NAME: ["QD_B1_001", "QD_B1_002"],
+  "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": ["QD_B1_001", "QD_B1_002"],
   // a decimal in an INTEGER property
-  QUALITY_SCORE: "92.5",
+  "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "92.5",
   // a unit inside the value
-  STORAGE_TEMPERATURE: "-20 °C",
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": "-20 °C",
   // openBIS stores "." as decimal separator
-  PHOTOLUMINESCENCE_QY: "0,87",
-  EMISSION_WAVELENGTH_NM: "n/a",
+  "QUANTUM_DOT_SAMPLE.PHOTOLUMINESCENCE_QY": "0,87",
+  "QUANTUM_DOT_SAMPLE.EMISSION_WAVELENGTH_NM": "n/a",
   // not a boolean
-  IS_VALIDATED: "yes",
+  "QUANTUM_DOT_SAMPLE.IS_VALIDATED": "yes",
   // not a term of the vocabulary
-  CORE_MATERIAL: "GAAS",
+  "QUANTUM_DOT_SAMPLE.CORE_MATERIAL": "GAAS",
 };
 
 /**
@@ -310,13 +310,13 @@ export const propertyInvalidValues: RawPropertyValues = {
  */
 export const propertyEdgeCaseValuesNative: RawPropertyValues = {
   // a VARCHAR sent as a JSON number
-  BATCH_NUMBER: 1001,
-  QUALITY_SCORE: 92,
-  STORAGE_TEMPERATURE: -20,
-  PARTICLE_SIZE_NM: 4.2,
-  CARRIER_MOBILITY: 1.5e-3,
-  IS_VALIDATED: false,
-  EXPIRATION_DATE: 1790719200000,
-  DETECTOR_CHANNELS: [1, 2, 4],
-  ABSORPTION_PEAKS_NM: [412.5, 587.1],
+  "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": 1001,
+  "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": 92,
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": -20,
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": 4.2,
+  "QUANTUM_DOT_SAMPLE.CARRIER_MOBILITY": 1.5e-3,
+  "QUANTUM_DOT_SAMPLE.IS_VALIDATED": false,
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": 1790719200000,
+  "QUANTUM_DOT_SAMPLE.DETECTOR_CHANNELS": [1, 2, 4],
+  "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM": [412.5, 587.1],
 };
