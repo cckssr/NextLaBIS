@@ -29,14 +29,19 @@ export interface EntityTableRow extends Pick<
   description?: string;
   /** The object a dataset belongs to, if any. */
   object?: Rel<EntityRef<"OBJECT">>;
-  /** Only shown with `showCollection`. */
+  /** The collection an object or dataset is in, if any. */
   collection?: Rel<EntityRef<"COLLECTION">>;
 }
 
+type OwnerColumn = "object" | "collection";
+
 export interface EntityTableProps {
   rows: readonly EntityTableRow[];
-  /** For lists with entities of several collections. */
-  showCollection?: boolean;
+  /**
+   * What the entities belong to, if that differs within the list, e.g. the
+   * object of each dataset of a collection.
+   */
+  ownerColumns?: readonly OwnerColumn[];
 }
 
 /** Rows a user can take in without searching. */
@@ -52,13 +57,9 @@ const COLUMNS: ColumnDef[] = [
   { key: "modified", label: "Last modified", displayKey: "modifiedDay" },
 ];
 
-const OPTIONAL_COLUMNS = [
-  "name",
-  "type",
-  "object",
-  "collection",
-  "description",
-] as const;
+const OPTIONAL_COLUMNS = ["name", "type", "description"] as const;
+const OWNER_COLUMNS: readonly OwnerColumn[] = ["object", "collection"];
+const NO_OWNER_COLUMNS: readonly OwnerColumn[] = [];
 
 /**
  * Entities listed in a section of an entity page; the code links to the page
@@ -68,19 +69,20 @@ const OPTIONAL_COLUMNS = [
  */
 export function EntityTable({
   rows,
-  showCollection = false,
+  ownerColumns = NO_OWNER_COLUMNS,
 }: EntityTableProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
 
   const columns = useMemo(() => {
-    const hidden: string[] = OPTIONAL_COLUMNS.filter(
-      (key) =>
-        (key === "collection" && !showCollection) ||
-        !rows.some((row) => row[key]),
-    );
+    const hidden: string[] = [
+      ...OWNER_COLUMNS.filter((key) => !ownerColumns.includes(key)),
+      ...[...OPTIONAL_COLUMNS, ...ownerColumns].filter(
+        (key) => !rows.some((row) => row[key]),
+      ),
+    ];
     return COLUMNS.filter(({ key }) => !hidden.includes(key));
-  }, [rows, showCollection]);
+  }, [rows, ownerColumns]);
 
   const data = useMemo(
     () =>

@@ -37,7 +37,7 @@ export const WithCollection: Story = {
     rows: [objectWithoutCollection, ...(elnEntry2010Type.objects ?? [])].map(
       withMockName,
     ),
-    showCollection: true,
+    ownerColumns: ["collection"],
   },
   play: async ({ canvas }) => {
     await expect(
@@ -91,9 +91,9 @@ export const SortedByDate: Story = {
   },
 };
 
-/** Datasets link to the object they belong to, if there is one. */
+/** Datasets of a collection link to the object they belong to, if any. */
 export const Datasets: Story = {
-  args: { rows: allMockDatasets },
+  args: { rows: allMockDatasets, ownerColumns: ["object"] },
   play: async ({ canvas }) => {
     await expect(
       canvas.getAllByRole("link", { name: "QD_B1_001" })[0],
