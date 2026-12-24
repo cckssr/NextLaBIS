@@ -28,6 +28,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
+| `FileTable` | Files stored directly on an object, see [Tables](#tables) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
@@ -48,6 +49,8 @@ To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it i
 - **The search appears only for longer lists.** Short ones are read faster than searched.
 - **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
+- **An object always shows its parents, children and datasets**, also if there are none. The container and the components appear only if it has them, because most objects have neither.
+- **Files of an object are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the page has no *Files* section.
 
 ## Edit mode of entity pages
 
