@@ -28,7 +28,7 @@ export type EntitySectionId = keyof typeof ENTITY_SECTION_TITLES;
 export const ENTITY_SECTIONS = {
   SPACE: ["description", "projects", "objects"],
   PROJECT: ["description", "collections", "objects"],
-  COLLECTION: ["properties", "objects", "datasets"],
+  COLLECTION: ["properties", "objects", "datasets", "files"],
   OBJECT: [
     "properties",
     "parents",
