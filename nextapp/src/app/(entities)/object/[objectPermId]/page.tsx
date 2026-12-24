@@ -81,12 +81,10 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
           },
           parents: {
             count: parents.length,
-            emptyText: "No parents",
             content: <EntityTable rows={parents} />,
           },
           children: {
             count: children.length,
-            emptyText: "No children",
             content: <EntityTable rows={children} />,
           },
           // Most objects have neither, so empty sections would only be noise.
@@ -102,13 +100,11 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
               : undefined,
           datasets: {
             count: datasets.length,
-            emptyText: "No datasets",
             content: <EntityTable rows={datasets} />,
           },
           files: files
             ? {
                 count: files.length,
-                emptyText: "No files",
                 content: <FileTable files={files} />,
               }
             : undefined,

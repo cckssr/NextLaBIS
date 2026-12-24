@@ -34,6 +34,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
+- **An empty section is only its heading with *(0)***. It passes `emptyText` only to say more than that, e.g. which objects a project would list.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
 
 - **A section can have its own `title`** if the usual one would promise more than the list holds, e.g. *Objects without project* on the space page.

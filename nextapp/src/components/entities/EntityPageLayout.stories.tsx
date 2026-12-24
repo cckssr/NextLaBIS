@@ -73,7 +73,7 @@ export const Default: Story = {
   args: {
     sections: {
       datasets: list("20240116101500001-6001", "20240117143000002-6002"),
-      children: { content: null, count: 0, emptyText: "No children" },
+      children: { content: null, count: 0 },
       parents: list("PRECURSOR_017"),
       properties,
     },

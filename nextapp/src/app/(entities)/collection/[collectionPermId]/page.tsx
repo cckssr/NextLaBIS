@@ -86,12 +86,10 @@ export default async function CollectionOverviewPage({
           },
           objects: {
             count: objects.length,
-            emptyText: "No objects",
             content: <EntityTable rows={objects} />,
           },
           datasets: {
             count: datasets.length,
-            emptyText: "No datasets",
             content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
           },
         }}
