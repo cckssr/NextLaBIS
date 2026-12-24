@@ -39,7 +39,11 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 
 ## Entity model
 
-`nextapp/src/lib/model/OpenBISModel.ts` defines spaces, projects, collections, objects and datasets with the current openBIS terms. `OpenbisPermId` is a branded string, so a code cannot be passed where a permId is expected.
+`nextapp/src/lib/model/OpenBISModel.ts` defines spaces, projects, collections, objects, datasets, role assignments and files with the current openBIS terms, for openBIS 7 and 20.10 alike. What differs between servers is in `ServerCapabilities` ([decision 13](../decisions/0013-support-openbis-20-10-and-7.md)).
+
+- Relations are references (`EntityRef`) by permId. The identifier is only for display, because it changes when an entity moves. `OpenbisPermId` is a branded string, so a code cannot be passed where a permId is expected.
+- `undefined` means not loaded, `null` means does not exist ([decision 14](../decisions/0014-link-entities-by-permid.md)). An object can lack a collection, a project or a space; a dataset has a collection, an object or both.
+- Only spaces and projects have a description. For the other kinds it is a property, if the type defines one.
 
 Lists and tables use the base types. For detail pages there are `OpenbisObjectDetail`, `OpenbisCollectionDetail` and `OpenbisDatasetDetail`, which also contain the property values, because the API returns those only on request.
 
@@ -58,7 +62,9 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/objectTypes/` | One file per object type (`MockObjectType`): assignments, values per object, invalid values, reference targets. The types stand for different fields of physics (optics, electronics, microscopy, crystallography, thermal analysis, mechanics, magnetism, radiation detection, thermography), plus an ELN entry with openBIS 20.10 data (`$`-prefixed internal codes kept as the server returns them, MATERIAL) and are registered in `mockObjectTypes.ts`, which the object page's mock provider reads. |
 | `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value parses and resolves, and that the types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
 | `mocks/fieldCases/` | Field cases for the property field stories: `fieldCase(type, code, value)` picks one property of a mock object type with one stored value, `fieldCaseArgs` turns it into field props. One file per data type, named by state (`longLabel`, `locked`, `invalid`, …). |
-| `mocks/entityShapes/` | Entity shapes the API spike found on real servers that `OpenBISModel.ts` does not express: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. Typed with the draft types of the spike report (`EntityShape.ts`). |
+| `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
+| `mocks/mockEntities.ts` | All objects and datasets the mock providers can find, including the entity shapes. Its test checks permIds and that parent links exist in both directions. |
+| `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
 | `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `properties/propertyValueCases.test.ts`. |
 
 The tensile test and thermography types adapt property codes and labels from [bam-masterdata](https://github.com/BAMresearch/bam-masterdata) (datamodel CC BY 4.0, © BAM); their files carry the attribution.

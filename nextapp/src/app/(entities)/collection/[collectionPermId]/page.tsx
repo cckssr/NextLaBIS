@@ -39,7 +39,7 @@ export default async function CollectionOverviewPage({
             {collection.code}
           </Title>
           <Text size="sm" c="dimmed">
-            {collection.collectionType}
+            {collection.type.code}
           </Text>
         </div>
       }
@@ -47,14 +47,7 @@ export default async function CollectionOverviewPage({
         objects: {
           count: objects.length,
           emptyText: "No objects",
-          content: (
-            <EntityTable
-              rows={objects.map((object) => ({
-                ...object,
-                type: object.objectType,
-              }))}
-            />
-          ),
+          content: <EntityTable rows={objects} />,
         },
       }}
     />

@@ -9,7 +9,14 @@ const meta = {
   argTypes: {
     role: {
       control: "select",
-      options: ["admin", "power_user", "user", "observer"],
+      options: [
+        "ADMIN",
+        "POWER_USER",
+        "USER",
+        "OBSERVER",
+        "ETL_SERVER",
+        "DISABLED",
+      ],
     },
   },
 } satisfies Meta<typeof RightsPill>;
@@ -17,10 +24,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Admin: Story = { args: { role: "admin" } };
-export const PowerUser: Story = { args: { role: "power_user" } };
-export const User: Story = { args: { role: "user" } };
-export const Observer: Story = { args: { role: "observer" } };
+export const Admin: Story = { args: { role: "ADMIN" } };
+export const PowerUser: Story = { args: { role: "POWER_USER" } };
+export const User: Story = { args: { role: "USER" } };
+export const Observer: Story = { args: { role: "OBSERVER" } };
+/** Technical role of data stores; users normally do not have it. */
+export const EtlServer: Story = { args: { role: "ETL_SERVER" } };
+/** The user has no access at this level. */
+export const Disabled: Story = { args: { role: "DISABLED" } };
 
 /**
  * The one story that proves the global CSS loaded: Mantine's stylesheet, the
@@ -29,7 +40,7 @@ export const Observer: Story = { args: { role: "observer" } };
  * which is #fa5252.
  */
 export const CssCheck: Story = {
-  args: { role: "admin" },
+  args: { role: "ADMIN" },
   play: async ({ canvas }) => {
     const pill = canvas.getByText("admin").closest(".mantine-Pill-root");
     await expect(pill).not.toBeNull();

@@ -67,16 +67,8 @@ export const LongText: Story = {
 export const MissingOptionalFields: Story = {
   args: {
     projects: [
-      { ...projects[0], description: null },
-      { ...projects[1], description: undefined },
-      {
-        ...projects[2],
-        registratedBy: {
-          ...commonUsers.johnDoe,
-          firstName: undefined,
-          lastName: undefined,
-        },
-      },
+      { ...projects[0], description: undefined },
+      { ...projects[1], registrator: commonUsers.system },
     ],
   },
 };

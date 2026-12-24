@@ -10,7 +10,7 @@ const meta = {
   component: Header,
   args: {
     spaceName: space.code,
-    spaceDescription: space.description ?? undefined,
+    spaceDescription: space.description,
   },
 } satisfies Meta<typeof Header>;
 

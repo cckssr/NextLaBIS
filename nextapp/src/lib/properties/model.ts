@@ -148,6 +148,11 @@ export interface PropertyAssignment {
   unique?: boolean;
   /** Script that computes or manages the value, if any. */
   plugin?: PropertyPlugin;
+  /**
+   * openBIS 7 only. Servers have returned nothing but `null` so far, so
+   * nothing reads it yet.
+   */
+  computedField?: string | null;
 }
 
 /** A single raw value as the JSON-RPC API transports it. */

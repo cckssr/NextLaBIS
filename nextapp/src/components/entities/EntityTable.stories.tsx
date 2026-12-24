@@ -6,15 +6,10 @@ import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
 import { EntityTable } from "./EntityTable.client";
 
-const objects = qd_batch_001_objects.map((object) => ({
-  ...object,
-  type: object.objectType,
-}));
-
 const meta = {
   title: "Entities/EntityTable",
   component: EntityTable,
-  args: { rows: objects },
+  args: { rows: qd_batch_001_objects },
 } satisfies Meta<typeof EntityTable>;
 
 export default meta;
@@ -32,21 +27,19 @@ export const Default: Story = {
 };
 
 export const Collections: Story = {
-  args: {
-    rows: collectionOverviewMock.collections.map((collection) => ({
-      ...collection,
-      type: collection.collectionType,
-    })),
-  },
+  args: { rows: collectionOverviewMock.collections },
 };
 
-/** Projects have no type, so the column is left out. */
-export const WithoutType: Story = {
+/** Projects have a description, but no type. */
+export const Projects: Story = {
   args: { rows: spaceOverviewMock[0].projects },
   play: async ({ canvas }) => {
     await expect(
       canvas.queryByRole("columnheader", { name: "Type" }),
     ).toBeNull();
+    await expect(
+      canvas.getByRole("columnheader", { name: "Description" }),
+    ).toBeVisible();
   },
 };
 
@@ -54,11 +47,11 @@ export const LongText: Story = {
   args: {
     rows: [
       {
-        ...objects[0],
-        code: "VERY_LONG_OBJECT_CODE_OF_A_QUANTUM_DOT_SAMPLE_FROM_2024",
-        description: "A long description of the sample. ".repeat(12),
+        ...spaceOverviewMock[0].projects[0],
+        code: "VERY_LONG_PROJECT_CODE_FOR_QUANTUM_DOT_SAMPLES_FROM_2024",
+        description: "A long description of the project. ".repeat(12),
       },
-      ...objects.slice(1),
+      ...spaceOverviewMock[0].projects.slice(1),
     ],
   },
 };

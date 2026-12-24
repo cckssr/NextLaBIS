@@ -35,7 +35,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
     description: project.description || "",
     numberOfCollections: project.numberOfCollections,
     numberOfObjects: project.numberOfObjects,
-    registratedBy: formatUserName(project.registratedBy),
+    registratedBy: formatUserName(project.registrator),
     modificationDate: project.modificationDate.toLocaleDateString("de-DE", {
       year: "numeric",
       month: "2-digit",

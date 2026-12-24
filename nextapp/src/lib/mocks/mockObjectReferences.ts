@@ -53,7 +53,7 @@ export const precursorObjects: ObjectReferenceOption[] = [
 export const otherReferenceObjects: ObjectReferenceOption[] = [
   {
     permId: "20240115093015001-5001",
-    identifier: "/LAB/QUANTUM_DOTS/QD_B1_001",
+    identifier: "/SPACE_ONE/QD_CHAR_2024/QD_B1_001",
     code: "QD_B1_001",
     objectTypeCode: "QUANTUM_DOT_SAMPLE",
     name: "CdSe core-shell QD, first synthesis run",

@@ -1,6 +1,9 @@
 "use client";
 
-import type { OpenbisEntityBase } from "../../lib/model/OpenBISModel";
+import type {
+  EntityTypeRef,
+  OpenbisEntityBase,
+} from "../../lib/model/OpenBISModel";
 import { entityHref } from "../../lib/utils/entityHref";
 import {
   SortableTable,
@@ -9,10 +12,12 @@ import {
 
 export interface EntityTableRow extends Pick<
   OpenbisEntityBase,
-  "kind" | "permId" | "code" | "description" | "modificationDate"
+  "kind" | "permId" | "code" | "modificationDate"
 > {
-  /** Code of the entity type; projects have none. */
-  type?: string;
+  /** Projects have none. */
+  type?: EntityTypeRef;
+  /** Only spaces and projects have one. */
+  description?: string;
 }
 
 export interface EntityTableProps {
@@ -28,19 +33,21 @@ const COLUMNS: ColumnDef[] = [
 
 /**
  * Entities listed in a section of an entity page; the code links to the page
- * of the entity. The section shows the number of rows and the empty state.
+ * of the entity. Type and description are only shown for entities that have
+ * them. The section shows the number of rows and the empty state.
  */
 export function EntityTable({ rows }: EntityTableProps) {
-  const columns = rows.some((row) => row.type)
-    ? COLUMNS
-    : COLUMNS.filter((column) => column.key !== "type");
+  const columns = COLUMNS.filter(
+    ({ key }) =>
+      (key !== "type" && key !== "description") || rows.some((row) => row[key]),
+  );
   return (
     <SortableTable
       data={rows.map((row) => ({
         permId: row.permId,
         href: entityHref(row.kind, row.permId),
         code: row.code,
-        type: row.type ?? "",
+        type: row.type?.code ?? "",
         description: row.description ?? "",
         // ISO dates sort correctly as text.
         modified: row.modificationDate.toISOString().slice(0, 10),

@@ -2,10 +2,12 @@
 title: "8. Support openBIS 7 only"
 description: Older openBIS versions are not a target; legacy features are read at most.
 date: 2026-12-19
-status: accepted
+status: superseded
 sidebar:
   order: 8
 ---
+
+Replaced by [decision 13](0013-support-openbis-20-10-and-7.md).
 
 ## Context
 

@@ -66,7 +66,7 @@ describe.each(mockObjectTypes.map((type) => [type.code, type] as const))(
       if (type.code === "INSTRUMENT") return; // reference targets only
       for (const code of Object.keys(type.values)) {
         const object = allObjectsFlat.find((o) => o.code === code);
-        expect(object?.objectType, code).toBe(type.code);
+        expect(object?.type.code, code).toBe(type.code);
       }
     });
 

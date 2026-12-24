@@ -11,7 +11,7 @@ const meta = {
   title: "Spaces/MetadataPanel",
   component: MetadataPanel,
   args: {
-    registratedBy: formatUserName(space.registratedBy),
+    registratedBy: formatUserName(space.registrator),
     registrationDate: space.registrationDate,
     modificationDate: space.modificationDate,
     numberOfProjects: projects.length,
