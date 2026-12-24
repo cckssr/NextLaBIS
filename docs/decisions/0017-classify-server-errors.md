@@ -9,11 +9,11 @@ sidebar:
 
 ## Context
 
-The API answers every error with HTTP status 200 and error code 0. Only the text differs. The texts are stable enough to recognise the kind of error, sometimes also the property.
+The API answers every error with HTTP status 200 and error code 0. Besides the text there is only the name of the Java exception, which is the same for almost all errors; just an invalid session has its own. The texts are stable enough to recognise the kind of error, sometimes also the property. Some failures are not reported as errors: a login with a wrong password and an entity without access just return nothing.
 
 ## Decision
 
-The API adapter puts every error into one of six categories by patterns in its text: validation, permission, not found, conflict, session, server. An unknown text is a server error.
+The API adapter puts every error into one of six categories by patterns in its text and, for sessions, by the exception: validation, permission, not found, conflict, session, server. An unknown text is a server error.
 
 ## Consequences
 
