@@ -14,6 +14,8 @@ import { EntitySection } from "./EntitySection.server";
 
 export interface EntityPageSection {
   content: ReactNode;
+  /** Heading, if the usual one would promise more than the list holds. */
+  title?: string;
   /** Number of entries, for sections that are a list. */
   count?: number;
   /** Shown instead of the content when `count` is 0. */
@@ -40,8 +42,9 @@ export interface EntityPageLayoutProps<K extends OpenbisEntityKind> {
 
 /**
  * Frame of every entity page: breadcrumbs, header, identification,
- * sections in the order of the entity kind, and links to them. The links stand next to the sections
- * where the page is wide enough, and are left out if there is only one.
+ * sections in the order of the entity kind, and links to them. The links stand
+ * next to the sections where the page is wide enough, and are left out if there
+ * is only one.
  */
 export function EntityPageLayout<K extends OpenbisEntityKind>({
   kind,
@@ -53,7 +56,9 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
   const byId: Partial<Record<EntitySectionId, EntityPageSection>> = sections;
   const present = ENTITY_SECTIONS[kind].flatMap((id: EntitySectionId) => {
     const section = byId[id];
-    return section ? [{ id, title: ENTITY_SECTION_TITLES[id], section }] : [];
+    return section
+      ? [{ id, title: section.title ?? ENTITY_SECTION_TITLES[id], section }]
+      : [];
   });
   const navItems = present.map(({ id, title, section }) => ({
     id,

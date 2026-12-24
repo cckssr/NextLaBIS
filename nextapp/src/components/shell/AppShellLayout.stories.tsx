@@ -2,11 +2,11 @@ import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { shellRoutesMock } from "../../lib/mocks/mockShellRoutes";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 
 import AppShellLayout from "./AppShellLayout.server";
 
-const { space } = spaceOverviewMock[0];
+const { space } = mockSpaceContents[0];
 
 /**
  * AppShellLayout is the server-side entry point used by the root layout; it

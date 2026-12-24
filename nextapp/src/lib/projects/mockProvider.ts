@@ -2,6 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { allMockCollections, allMockProjects } from "@/lib/mocks/mockEntities";
+import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import type { ProjectOverview } from "./model";
 
 /**
@@ -19,8 +20,8 @@ export function getProjectOverviewMock(
   if (!project) return null;
   return {
     project,
-    collections: allMockCollections.filter(
-      (c) => c.project?.permId === projectPermId,
-    ),
+    collections: allMockCollections
+      .filter((c) => c.project?.permId === projectPermId)
+      .map(withMockName),
   };
 }

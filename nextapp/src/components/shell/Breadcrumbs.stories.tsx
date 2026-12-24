@@ -6,17 +6,20 @@ import {
   objectWithoutCollection,
   sharedObject,
 } from "../../lib/mocks/entityShapes/entityShapeCases";
-import { collectionOverviewMock } from "../../lib/mocks/mockCollection";
+import {
+  qdCharCollections,
+  qdCharProject,
+} from "../../lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { datasetsMock } from "../../lib/mocks/mockDatasets";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 
 import { Breadcrumbs } from "./Breadcrumbs.client";
 
 // Trails come from the same mock provider the entity pages use.
-const space = spaceOverviewMock[0].space;
-const project = collectionOverviewMock.project;
-const collection = collectionOverviewMock.collections[0];
+const space = mockSpaceContents[0].space;
+const project = qdCharProject;
+const collection = qdCharCollections[0];
 const object = qd_batch_001_objects[0];
 
 const objectTrail = getBreadcrumbsMock("OBJECT", object.permId);

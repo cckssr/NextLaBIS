@@ -1,4 +1,4 @@
-import { SpaceOverview } from "@/lib/spaces/model";
+import type { OpenbisProject, OpenbisSpace } from "../model/OpenBISModel";
 import { mockProject, mockSpace, permId } from "./entityBuilders";
 import { commonUsers } from "./commonUsers";
 
@@ -38,7 +38,13 @@ const teachLabs = mockSpace({
   modificationDate: new Date("2024-11-30T12:00:00Z"),
 });
 
-export const spaceOverviewMock = [
+/** A space and its projects. */
+export interface MockSpaceContent {
+  space: OpenbisSpace;
+  projects: OpenbisProject[];
+}
+
+export const mockSpaceContents: MockSpaceContent[] = [
   {
     space: spaceOne,
 
@@ -52,8 +58,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.janeDoe,
         registrationDate: new Date("2024-01-10T09:00:00Z"),
         modificationDate: new Date("2024-12-15T08:30:00Z"),
-        numberOfCollections: 12,
-        numberOfObjects: 156,
       }),
       mockProject(spaceOne, {
         code: "LASER_SPEC",
@@ -63,8 +67,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.bobSmith,
         registrationDate: new Date("2023-11-03T14:45:00Z"),
         modificationDate: new Date("2024-12-14T11:20:00Z"),
-        numberOfCollections: 8,
-        numberOfObjects: 94,
       }),
       mockProject(spaceOne, {
         code: "PHOTONIC_2023",
@@ -74,8 +76,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.charlesLi,
         registrationDate: new Date("2023-06-18T11:25:00Z"),
         modificationDate: new Date("2024-12-12T15:40:00Z"),
-        numberOfCollections: 10,
-        numberOfObjects: 120,
       }),
       mockProject(spaceOne, {
         code: "TEMP_CAL_2024",
@@ -86,11 +86,69 @@ export const spaceOverviewMock = [
         modifier: commonUsers.mariaGarcia,
         registrationDate: new Date("2024-02-02T13:30:00Z"),
         modificationDate: new Date("2024-12-08T10:00:00Z"),
-        numberOfCollections: 4,
-        numberOfObjects: 28,
+      }),
+      mockProject(spaceOne, {
+        code: "NONLINEAR_OPT",
+        permId: permId("20240320145000005-6005"),
+        description:
+          "Nonlinear optical effects and frequency conversion studies.",
+        registrator: commonUsers.sophiaDavis,
+        modifier: commonUsers.johnDoe,
+        registrationDate: new Date("2024-03-20T14:50:00Z"),
+        modificationDate: new Date("2024-12-10T09:15:00Z"),
+      }),
+      mockProject(spaceOne, {
+        code: "PLASMONICS",
+        permId: permId("20240515162300006-6006"),
+        description:
+          "Surface plasmon resonance and plasmonic nanostructure characterization.",
+        registrator: commonUsers.mariaGarcia,
+        modifier: commonUsers.aliceWilson,
+        registrationDate: new Date("2024-05-15T16:23:00Z"),
+        modificationDate: new Date("2024-12-13T14:30:00Z"),
+      }),
+      mockProject(spaceOne, {
+        code: "QUANTUM_DOTS_THEORY",
+        permId: permId("20240710113000007-6007"),
+        description:
+          "Theoretical calculations and simulations of quantum dot properties.",
+        registrator: commonUsers.charlesLi,
+        modifier: commonUsers.sophiaDavis,
+        registrationDate: new Date("2024-07-10T11:30:00Z"),
+        modificationDate: new Date("2024-12-11T16:45:00Z"),
+      }),
+      mockProject(spaceOne, {
+        code: "PEROVSKITE_HALIDE",
+        permId: permId("20240825093000008-6008"),
+        description:
+          "Halide perovskite materials for solar cells and light-emitting devices.",
+        registrator: commonUsers.bobSmith,
+        modifier: commonUsers.charlesLi,
+        registrationDate: new Date("2024-08-25T09:30:00Z"),
+        modificationDate: new Date("2024-12-09T11:20:00Z"),
+      }),
+      mockProject(spaceOne, {
+        code: "PHOTOVOLTAIC_CHAR",
+        permId: permId("20240912140000009-6009"),
+        description:
+          "Photovoltaic device characterization and performance analysis.",
+        registrator: commonUsers.janeDoe,
+        modifier: commonUsers.davidBrown,
+        registrationDate: new Date("2024-09-12T14:00:00Z"),
+        modificationDate: new Date("2024-12-14T10:25:00Z"),
+      }),
+      mockProject(spaceOne, {
+        code: "LUMINESCENCE_STUDY",
+        permId: permId("20241005105500010-6010"),
+        description:
+          "Comprehensive luminescence studies and quantum yield mapping.",
+        registrator: commonUsers.aliceWilson,
+        modifier: commonUsers.janeDoe,
+        registrationDate: new Date("2024-10-05T10:55:00Z"),
+        modificationDate: new Date("2024-12-12T13:40:00Z"),
       }),
     ],
-  } satisfies SpaceOverview,
+  },
   {
     space: nanoLab,
 
@@ -103,8 +161,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.bobSmith,
         registrationDate: new Date("2024-01-22T10:00:00Z"),
         modificationDate: new Date("2024-12-09T09:15:00Z"),
-        numberOfCollections: 6,
-        numberOfObjects: 83,
       }),
       mockProject(nanoLab, {
         code: "THINFILM_ALD",
@@ -114,11 +170,9 @@ export const spaceOverviewMock = [
         modifier: commonUsers.aliceWilson,
         registrationDate: new Date("2023-03-14T11:40:00Z"),
         modificationDate: new Date("2024-11-28T14:05:00Z"),
-        numberOfCollections: 9,
-        numberOfObjects: 142,
       }),
     ],
-  } satisfies SpaceOverview,
+  },
   {
     space: astroDet,
 
@@ -132,8 +186,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.davidBrown,
         registrationDate: new Date("2022-09-01T12:30:00Z"),
         modificationDate: new Date("2024-12-17T07:55:00Z"),
-        numberOfCollections: 15,
-        numberOfObjects: 312,
       }),
       mockProject(astroDet, {
         code: "DAQ_CAL",
@@ -143,11 +195,9 @@ export const spaceOverviewMock = [
         modifier: commonUsers.charlesLi,
         registrationDate: new Date("2023-05-20T15:10:00Z"),
         modificationDate: new Date("2024-12-01T10:35:00Z"),
-        numberOfCollections: 5,
-        numberOfObjects: 67,
       }),
     ],
-  } satisfies SpaceOverview,
+  },
   {
     space: teachLabs,
 
@@ -160,8 +210,6 @@ export const spaceOverviewMock = [
         modifier: commonUsers.mariaGarcia,
         registrationDate: new Date("2020-02-01T10:00:00Z"),
         modificationDate: new Date("2024-09-15T14:20:00Z"),
-        numberOfCollections: 18,
-        numberOfObjects: 420,
       }),
       mockProject(teachLabs, {
         code: "ELEC_GP",
@@ -171,9 +219,7 @@ export const spaceOverviewMock = [
         modifier: commonUsers.sophiaDavis,
         registrationDate: new Date("2021-03-12T11:15:00Z"),
         modificationDate: new Date("2024-10-22T09:40:00Z"),
-        numberOfCollections: 14,
-        numberOfObjects: 305,
       }),
     ],
-  } satisfies SpaceOverview,
+  },
 ];
