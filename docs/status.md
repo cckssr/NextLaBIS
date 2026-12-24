@@ -32,7 +32,7 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
-| Local drafts of all users share one key per entity, because server and user in the key are mock values; logout does not delete drafts | no issue yet |
+| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts | no issue yet |
 | Header buttons other than the dashboard have no function | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | Side navigation has no tree | [#103](https://github.com/cckssr/NextLaBIS/issues/103) |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
@@ -41,7 +41,6 @@ A gap is removed from this list in the PR that closes it.
 | Space and dataset pages do not use the shared frame of entity pages | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Buttons in the header of the space page have no function | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
-| The entity model gives spaces a timestamp permId | [#45](https://github.com/cckssr/NextLaBIS/issues/45) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 | `@mantine/notifications` is installed but unused | [#494](https://github.com/cckssr/NextLaBIS/issues/494) |
 

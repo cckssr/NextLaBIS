@@ -19,11 +19,19 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [5](0005-every-component-has-a-story.md)                      | Every component has a story                    | accepted |
 | [6](0006-one-contract-and-codec-per-property-type.md)         | One field contract and one codec per data type | accepted |
 | [7](0007-run-alongside-the-openbis-ui.md)                     | Run alongside the openBIS UI                   | accepted |
-| [8](0008-support-openbis-7-only.md)                           | Support openBIS 7 only                         | accepted |
+| [8](0008-support-openbis-7-only.md)                           | Support openBIS 7 only                         | superseded by 13 |
 | [9](0009-integrate-on-develop-and-squash-merge.md)            | Integrate on develop and squash-merge          | accepted |
 | [10](0010-write-the-documentation-with-starlight.md)          | Write the documentation with Starlight         | accepted |
 | [11](0011-aim-for-a-complete-openbis-frontend.md)            | Aim for a complete openBIS frontend            | accepted |
 | [12](0012-one-structure-for-all-entity-pages.md)              | One structure for all entity pages             | accepted |
+| [13](0013-support-openbis-20-10-and-7.md)                     | Support openBIS 20.10 and 7                    | accepted |
+| [14](0014-link-entities-by-permid.md)                         | Link entities by permId, `undefined` is not loaded | accepted |
+| [15](0015-save-only-changed-properties.md)                    | Save only changed properties, compare first    | accepted |
+| [16](0016-write-data-like-the-eln.md)                         | Write data like the ELN-LIMS UI                | accepted |
+| [17](0017-classify-server-errors.md)                          | Classify server errors into six categories     | accepted |
+| [18](0018-reuse-one-server-session-per-user.md)               | Reuse one server session per user              | accepted |
+| [19](0019-key-local-drafts-by-server-and-user.md)             | Key local drafts by server, user and entity    | accepted |
+| [20](0020-files-are-a-separate-model.md)                      | Files are a separate model                     | accepted |
 
 Decisions about single property fields are not listed here. They are numbered separately in the Storybook page [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 

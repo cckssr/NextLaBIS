@@ -1,8 +1,8 @@
+import type { OpenbisRole } from "@/lib/model/OpenBISModel";
+
 /**
  * Shared global types for OpenBIS entities.
  */
-
-export type OpenBISRole = "admin" | "power_user" | "user" | "observer";
 
 /**
  * Space data for display in cards and lists.
@@ -16,5 +16,5 @@ export interface SpaceDisplayData {
   numberOfCollections?: number;
   description?: string;
   tags?: string[];
-  spaceRights?: OpenBISRole;
+  spaceRights?: OpenbisRole;
 }

@@ -22,7 +22,7 @@ export const quantumDotType: MockObjectType = {
   assignments: objectDetailAssignments,
   values: Object.fromEntries(
     allObjectsFlat
-      .filter((object) => object.objectType === "QUANTUM_DOT_SAMPLE")
+      .filter((object) => object.type.code === "QUANTUM_DOT_SAMPLE")
       .map((object) => [
         object.code,
         object.code === FULLY_FILLED

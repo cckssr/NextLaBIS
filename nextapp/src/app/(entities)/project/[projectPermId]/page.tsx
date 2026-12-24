@@ -45,14 +45,7 @@ export default async function ProjectOverviewPage({
         collections: {
           count: collections.length,
           emptyText: "No collections",
-          content: (
-            <EntityTable
-              rows={collections.map((collection) => ({
-                ...collection,
-                type: collection.collectionType,
-              }))}
-            />
-          ),
+          content: <EntityTable rows={collections} />,
         },
       }}
     />

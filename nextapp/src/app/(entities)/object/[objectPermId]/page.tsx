@@ -43,7 +43,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
             {object.code}
           </Title>
           <Text size="sm" c="dimmed">
-            {object.objectType}
+            {object.type.code}
           </Text>
         </div>
       }

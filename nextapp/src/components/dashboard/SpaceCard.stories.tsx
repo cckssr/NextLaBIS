@@ -12,7 +12,7 @@ const meta = {
   argTypes: {
     spaceRights: {
       control: "select",
-      options: ["admin", "power_user", "user", "observer"],
+      options: ["ADMIN", "POWER_USER", "USER", "OBSERVER"],
     },
   },
   args: {
@@ -24,7 +24,7 @@ const meta = {
     description:
       "Sample space used to showcase the SpaceCard component: description, tags and metadata.",
     tags: ["tag1", "tag2", "tag3"],
-    spaceRights: "power_user",
+    spaceRights: "POWER_USER",
   },
 } satisfies Meta<typeof SpaceCard>;
 
@@ -34,11 +34,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Admin: Story = {
-  args: { spaceRights: "admin" },
+  args: { spaceRights: "ADMIN" },
 };
 
 export const Observer: Story = {
-  args: { spaceRights: "observer" },
+  args: { spaceRights: "OBSERVER" },
 };
 
 /** Only the required props: defaults apply for counts, tags and rights. */

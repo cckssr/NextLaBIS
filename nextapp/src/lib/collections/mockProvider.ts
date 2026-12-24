@@ -2,7 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
-import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
+import { allMockObjects } from "@/lib/mocks/mockEntities";
 import { CollectionOverview } from "./model";
 
 /**
@@ -23,9 +23,8 @@ export function getCollectionOverviewMock(
   return {
     project: collectionOverviewMock.project,
     collection,
-    // The object mocks reference their collection by code.
-    objects: allObjectsFlat.filter(
-      (o) => o.collectionIdentifier === collection.code,
+    objects: allMockObjects.filter(
+      (o) => o.collection?.permId === collection.permId,
     ),
   };
 }

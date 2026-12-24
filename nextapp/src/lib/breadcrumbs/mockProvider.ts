@@ -2,35 +2,37 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { collectionOverviewMock } from "@/lib/mocks/mockCollection";
-import { allObjectsFlat } from "@/lib/mocks/mockCollectionObjects";
-import { datasetsMock } from "@/lib/mocks/mockDatasets";
+import { allMockDatasets, allMockObjects } from "@/lib/mocks/mockEntities";
 import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
-import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import type {
+  EntityRef,
+  OpenbisEntityKind,
+  Rel,
+} from "@/lib/model/OpenBISModel";
 import { entityHref } from "@/lib/utils/entityHref";
 import type { Crumb } from "./model";
 
-function crumb(kind: OpenbisEntityKind, id: string, code: string): Crumb {
-  return { kind, id, label: code, href: entityHref(kind, id) };
+/** One crumb per entity, from the top; levels an entity lacks are skipped. */
+function trail(...refs: Rel<EntityRef>[]): Crumb[] {
+  return refs
+    .filter((ref) => ref != null)
+    .map(({ kind, permId, code }) => ({
+      kind,
+      id: permId,
+      label: code,
+      href: entityHref(kind, permId),
+    }));
 }
 
-function spaceTrail(spaceCode: string): Crumb[] {
-  const known = spaceOverviewMock.some((o) => o.space.code === spaceCode);
-  return known ? [crumb("SPACE", spaceCode, spaceCode)] : [];
+function spaceTrail(code: string): Crumb[] {
+  return trail(spaceOverviewMock.find((o) => o.space.code === code)?.space);
 }
 
 function projectTrail(permId: string): Crumb[] {
-  // spaceOverviewMock lists the projects of every space; the SPACE_ONE
-  // projects share their permIds with projectOverviewMock.
-  for (const overview of spaceOverviewMock) {
-    const project = overview.projects.find((p) => p.permId === permId);
-    if (project) {
-      return [
-        ...spaceTrail(overview.space.code),
-        crumb("PROJECT", project.permId, project.code),
-      ];
-    }
-  }
-  return [];
+  const project = spaceOverviewMock
+    .flatMap((overview) => overview.projects)
+    .find((p) => p.permId === permId);
+  return trail(project?.space, project);
 }
 
 function collectionTrail(permId: string): Crumb[] {
@@ -39,35 +41,28 @@ function collectionTrail(permId: string): Crumb[] {
   );
   if (!collection) return [];
   return [
-    ...projectTrail(collectionOverviewMock.project.permId),
-    crumb("COLLECTION", collection.permId, collection.code),
+    ...(collection.project ? projectTrail(collection.project.permId) : []),
+    ...trail(collection),
   ];
 }
 
+/** Objects can lack a collection, a project or even a space. */
 function objectTrail(permId: string): Crumb[] {
-  const object = allObjectsFlat.find((o) => o.permId === permId);
-  if (!object) return [];
-  // The object mocks reference their collection by code.
-  const collection = collectionOverviewMock.collections.find(
-    (c) => c.code === object.collectionIdentifier,
-  );
-  return [
-    ...(collection ? collectionTrail(collection.permId) : []),
-    crumb("OBJECT", object.permId, object.code),
-  ];
+  const object = allMockObjects.find((o) => o.permId === permId);
+  return trail(object?.space, object?.project, object?.collection, object);
 }
 
+/** Datasets belong to an object, a collection or both. */
 function datasetTrail(permId: string): Crumb[] {
-  const dataset = datasetsMock.find((d) => d.permId === permId);
+  const dataset = allMockDatasets.find((d) => d.permId === permId);
   if (!dataset) return [];
-  // The dataset mocks reference their object by code.
-  const object = allObjectsFlat.find(
-    (o) => o.code === dataset.objectIdentifier,
-  );
-  return [
-    ...(object ? objectTrail(object.permId) : []),
-    crumb("DATASET", dataset.permId, dataset.code),
-  ];
+  const { object, collection } = dataset;
+  const owner = object
+    ? objectTrail(object.permId)
+    : collection
+      ? collectionTrail(collection.permId)
+      : [];
+  return [...owner, ...trail(dataset)];
 }
 
 /**

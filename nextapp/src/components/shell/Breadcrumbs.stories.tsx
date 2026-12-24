@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
+import {
+  objectWithoutCollection,
+  sharedObject,
+} from "../../lib/mocks/entityShapes/entityShapeCases";
 import { collectionOverviewMock } from "../../lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { datasetsMock } from "../../lib/mocks/mockDatasets";
@@ -84,6 +88,29 @@ export const CollectionLevel: Story = {
   args: { crumbs: getBreadcrumbsMock("COLLECTION", collection.permId) },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")).toHaveLength(2);
+  },
+};
+
+/** An object directly in a project: the collection level is left out. */
+export const ObjectWithoutCollection: Story = {
+  args: {
+    crumbs: getBreadcrumbsMock("OBJECT", objectWithoutCollection.permId),
+  },
+  play: async ({ canvas }) => {
+    const links = canvas.getAllByRole("link");
+    await expect(links.map((link) => link.textContent)).toEqual([
+      space.code,
+      project.code,
+    ]);
+  },
+};
+
+/** A shared object has no space, so nothing is above it. */
+export const SharedObject: Story = {
+  args: { crumbs: getBreadcrumbsMock("OBJECT", sharedObject.permId) },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("link")).toBeNull();
+    await expect(canvas.getByText(sharedObject.code)).toBeVisible();
   },
 };
 

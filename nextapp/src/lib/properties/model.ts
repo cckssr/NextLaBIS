@@ -148,6 +148,11 @@ export interface PropertyAssignment {
   unique?: boolean;
   /** Script that computes or manages the value, if any. */
   plugin?: PropertyPlugin;
+  /**
+   * openBIS 7 only. Servers have returned nothing but `null` so far, so
+   * nothing reads it yet.
+   */
+  computedField?: string | null;
 }
 
 /** A single raw value as the JSON-RPC API transports it. */
@@ -212,23 +217,25 @@ export const PROPERTY_LAYOUT_MIN_WIDTH: Record<PropertyLayoutSpan, number> = {
 };
 
 /** Preferred span of each data type. */
-export const PROPERTY_LAYOUT_SPAN: Record<PropertyDataType, PropertyLayoutSpan> =
-  {
-    INTEGER: "narrow",
-    REAL: "narrow",
-    BOOLEAN: "narrow",
-    DATE: "narrow",
-    TIMESTAMP: "medium",
-    VARCHAR: "medium",
-    CONTROLLEDVOCABULARY: "medium",
-    MATERIAL: "medium",
-    HYPERLINK: "wide",
-    OBJECT: "wide",
-    ARRAY_INTEGER: "wide",
-    ARRAY_REAL: "wide",
-    ARRAY_STRING: "wide",
-    ARRAY_TIMESTAMP: "wide",
-    MULTILINE_VARCHAR: "full",
-    XML: "full",
-    JSON: "full",
-  };
+export const PROPERTY_LAYOUT_SPAN: Record<
+  PropertyDataType,
+  PropertyLayoutSpan
+> = {
+  INTEGER: "narrow",
+  REAL: "narrow",
+  BOOLEAN: "narrow",
+  DATE: "narrow",
+  TIMESTAMP: "medium",
+  VARCHAR: "medium",
+  CONTROLLEDVOCABULARY: "medium",
+  MATERIAL: "medium",
+  HYPERLINK: "wide",
+  OBJECT: "wide",
+  ARRAY_INTEGER: "wide",
+  ARRAY_REAL: "wide",
+  ARRAY_STRING: "wide",
+  ARRAY_TIMESTAMP: "wide",
+  MULTILINE_VARCHAR: "full",
+  XML: "full",
+  JSON: "full",
+};

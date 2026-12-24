@@ -1,29 +1,28 @@
 import { Pill } from "@mantine/core";
 import styles from "./rightsPill.module.css";
-import { OpenBISRole } from "@/types/openbis";
+import type { OpenbisRole } from "@/lib/model/OpenBISModel";
 
 /**
  * Props for RightPill component.
  *
- * @param role - The OpenBIS role type (admin, power_user, user, observer).
+ * @param role - The openBIS role.
  */
 interface RightsPillProps {
-  role: OpenBISRole;
+  role: OpenbisRole;
 }
 
 /**
  * Maps role types to CSS module class names.
  */
-function getRoleClassName(role?: OpenBISRole): string {
-  const roleMap: Record<OpenBISRole, string> = {
-    admin: styles.admin,
-    power_user: styles.powerUser,
-    user: styles.user,
-    observer: styles.observer,
-  };
-
-  return role ? roleMap[role] : styles.rightPill;
-}
+const ROLE_CLASS_NAME: Record<OpenbisRole, string> = {
+  ADMIN: styles.admin,
+  POWER_USER: styles.powerUser,
+  USER: styles.user,
+  OBSERVER: styles.observer,
+  // Technical roles look like the role without rights to change anything.
+  ETL_SERVER: styles.observer,
+  DISABLED: styles.observer,
+};
 
 /**
  * Custom global RightPill component to display OpenBIS role rights in a pill style.
@@ -31,6 +30,8 @@ function getRoleClassName(role?: OpenBISRole): string {
  */
 export default function RightsPill({ role }: RightsPillProps) {
   return (
-    <Pill className={getRoleClassName(role)}>{role.replace("_", " ")}</Pill>
+    <Pill className={ROLE_CLASS_NAME[role]}>
+      {role.replace("_", " ").toLowerCase()}
+    </Pill>
   );
 }

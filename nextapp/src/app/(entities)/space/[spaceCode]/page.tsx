@@ -36,10 +36,10 @@ export default async function SpaceOverviewPage({
       <Breadcrumbs crumbs={crumbs} />
       <Header
         spaceName={spaceOverview.space.code}
-        spaceDescription={spaceOverview.space.description ?? undefined}
+        spaceDescription={spaceOverview.space.description}
       />
       <MetadataPanel
-        registratedBy={formatUserName(spaceOverview.space.registratedBy)}
+        registratedBy={formatUserName(spaceOverview.space.registrator)}
         modificationDate={spaceOverview.space.modificationDate}
         registrationDate={spaceOverview.space.registrationDate}
         numberOfProjects={spaceOverview.projects.length}
