@@ -18,7 +18,7 @@ export interface EntityPageSection {
   title?: string;
   /** Number of entries, for sections that are a list. */
   count?: number;
-  /** Shown instead of the content when `count` is 0. */
+  /** Shown when `count` is 0, if it says more than the heading does. */
   emptyText?: string;
   /** Shown instead of the content when it could not be loaded. */
   error?: string;

@@ -6,9 +6,9 @@ export interface EntitySectionProps {
   /** Id of the heading and anchor of the section; unique on the page. */
   id: string;
   title: string;
-  /** Number of entries; `0` shows `emptyText` instead of the content. */
+  /** Number of entries; with `0` the content is left out. */
   count?: number;
-  /** @default "None" */
+  /** Shown without entries, if it says more than the `(0)` in the heading. */
   emptyText?: string;
   /** The content could not be loaded: shown instead of it, never as empty. */
   error?: string;
@@ -26,7 +26,7 @@ export function EntitySection({
   id,
   title,
   count,
-  emptyText = "None",
+  emptyText,
   error,
   actions,
   children,
@@ -57,9 +57,11 @@ export function EntitySection({
           {error}
         </Alert>
       ) : count === 0 ? (
-        <Text size="sm" c="dimmed">
-          {emptyText}
-        </Text>
+        emptyText && (
+          <Text size="sm" c="dimmed">
+            {emptyText}
+          </Text>
+        )
       ) : (
         children
       )}

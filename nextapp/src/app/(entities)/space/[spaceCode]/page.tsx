@@ -54,7 +54,6 @@ export default async function SpaceOverviewPage({
           : undefined,
         projects: {
           count: projects.length,
-          emptyText: "No projects",
           content: <EntityTable rows={projects} />,
         },
         // Rare, so an empty section would only be noise.

@@ -79,12 +79,10 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
           },
           parents: {
             count: parents.length,
-            emptyText: "No parents",
             content: <EntityTable rows={parents} />,
           },
           children: {
             count: children.length,
-            emptyText: "No children",
             content: <EntityTable rows={children} />,
           },
           // Most datasets are in none, so an empty section would only be noise.
@@ -100,14 +98,12 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
             dataset.datasetKind === "CONTAINER"
               ? {
                   count: components.length,
-                  emptyText: "No components",
                   content: <EntityTable rows={components} />,
                 }
               : undefined,
           files: files
             ? {
                 count: files.length,
-                emptyText: "No files",
                 content: <FileTable files={files} />,
               }
             : undefined,

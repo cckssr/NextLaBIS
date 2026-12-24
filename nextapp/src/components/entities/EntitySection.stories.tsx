@@ -31,11 +31,28 @@ export const WithoutCount: Story = {
   args: { id: "properties", title: "Properties", count: undefined },
 };
 
-/** The section stays visible, so users see that there is nothing. */
+/** The heading stays, so users see that there is nothing. */
 export const Empty: Story = {
-  args: { count: 0, emptyText: "No children" },
+  args: { count: 0 },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No children")).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Children (0)" }),
+    ).toBeVisible();
+    await expect(canvas.queryByText(/QD_B1_002/)).toBeNull();
+  },
+};
+
+/** A text only if it says more than that there is nothing. */
+export const EmptyWithText: Story = {
+  args: {
+    id: "objects",
+    title: "Objects in overview",
+    count: 0,
+    emptyText:
+      "No objects marked “Show in project overview” or without a collection",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^No objects marked/)).toBeVisible();
     await expect(canvas.queryByText(/QD_B1_002/)).toBeNull();
   },
 };
@@ -46,7 +63,6 @@ export const ErrorState: Story = {
   args: { count: 0, error: "openBIS did not answer in time." },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toBeVisible();
-    await expect(canvas.queryByText("None")).toBeNull();
     await expect(canvas.getByRole("heading")).toHaveTextContent(/^Children$/);
   },
 };
