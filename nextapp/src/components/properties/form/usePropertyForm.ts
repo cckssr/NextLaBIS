@@ -87,7 +87,9 @@ export function usePropertyForm({
   // started from, by code.
   const [conflictBases, setConflictBases] = useState<RawPropertyValues>({});
   const [unrestorable, setUnrestorable] = useState<UnrestorableChange[]>([]);
-  // A save was blocked: also show input errors of fields not left yet.
+  // Fields the user has left: from then on their errors are shown.
+  const [leftFields, setLeftFields] = useState<Record<string, true>>({});
+  // A save was blocked: show the errors of all fields.
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [revision, setRevision] = useState(0);
   const [fieldRevisions, setFieldRevisions] = useState<Record<string, number>>(
@@ -116,6 +118,23 @@ export function usePropertyForm({
       );
     },
     [clearFieldError],
+  );
+
+  const leaveField = useCallback((key: string) => {
+    setLeftFields((current) =>
+      key in current ? current : { ...current, [key]: true },
+    );
+  }, []);
+
+  /** Mandatory properties without a value, whether shown as error or not. */
+  const missing = useMemo(
+    () =>
+      new Set(
+        findMissingMandatory(assignments, { values: form.values, invalid })
+          // Text that does not parse is reported as such, not as missing.
+          .filter((key) => !(key in inputErrors)),
+      ),
+    [assignments, form.values, invalid, inputErrors],
   );
 
   const patch = useMemo(
@@ -200,10 +219,16 @@ export function usePropertyForm({
     }));
   }
 
-  /** Error that keeps the form from being saved, or `null`. */
+  /**
+   * Error to show at a field, or `null`: of its own checks once the user has
+   * left it or tried to save, and those of the server.
+   */
   function getError(key: string): string | null {
-    const inputError = saveBlocked ? inputErrors[key] : undefined;
-    const error = inputError ?? form.errors[key];
+    if (saveBlocked || key in leftFields) {
+      if (key in inputErrors) return inputErrors[key];
+      if (missing.has(key)) return PROPERTY_FORM_ERRORS.required;
+    }
+    const error = form.errors[key];
     return typeof error === "string" ? error : null;
   }
 
@@ -214,6 +239,7 @@ export function usePropertyForm({
     setConflictBases({});
     setUnrestorable([]);
     setSaveBlocked(false);
+    setLeftFields({});
     setRevision((current) => current + 1);
   }
 
@@ -225,18 +251,9 @@ export function usePropertyForm({
 
   /** Validates; returns the changes, or `null` if an error blocks saving. */
   function prepare(): EntityPatch | null {
-    const missing = findMissingMandatory(assignments, {
-      values: form.values,
-      invalid,
-    })
-      // Text that does not parse is reported as such, not as missing.
-      .filter((key) => !(key in inputErrors));
-    form.setErrors(
-      Object.fromEntries(
-        missing.map((key) => [key, PROPERTY_FORM_ERRORS.required]),
-      ),
-    );
-    if (missing.length > 0 || Object.keys(inputErrors).length > 0) {
+    // Those of an earlier answer of the server.
+    form.clearErrors();
+    if (missing.size > 0 || Object.keys(inputErrors).length > 0) {
       setSaveBlocked(true);
       return null;
     }
@@ -300,7 +317,11 @@ export function usePropertyForm({
   }
 
   const blockingKeys = new Set(Object.keys(form.errors));
-  if (saveBlocked) Object.keys(inputErrors).forEach((k) => blockingKeys.add(k));
+  if (saveBlocked) {
+    for (const key of [...Object.keys(inputErrors), ...missing]) {
+      blockingKeys.add(key);
+    }
+  }
 
   // Input that does not parse is a change too, although not in the patch.
   const changedCodes = new Set(Object.keys(patch).map(propertyFieldKey));
@@ -310,7 +331,7 @@ export function usePropertyForm({
     values: form.values,
     invalid,
     getError,
-    /** Fields that need attention before the form can be saved. */
+    /** Fields that kept the last save from going through. */
     errorCount: blockingKeys.size,
     /** Raw values as stored in openBIS, as far as the form knows. */
     storedRaw,
@@ -318,6 +339,8 @@ export function usePropertyForm({
     /** Changes when the field has to start over; goes into its `key`. */
     getRevision: (key: string) => `${revision}-${fieldRevisions[key] ?? 0}`,
     setValue,
+    /** The user has left a field: show its errors from now on. */
+    leaveField,
     setInputError,
     setInputText,
     discard,

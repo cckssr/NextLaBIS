@@ -41,6 +41,7 @@ import {
   UnrestorableChanges,
 } from "./PropertyDraftNotice.client";
 import { PropertyField } from "./PropertyField.client";
+import { useFieldLeave } from "./useFieldLeave";
 import { usePropertyForm } from "./usePropertyForm";
 
 /**
@@ -83,8 +84,9 @@ const CONTROL = "input:not([type=hidden]), textarea";
  *   adapts to the form's own width.
  * - Properties hidden in edit forms only show in view mode; other locked
  *   ones are read-only.
- * - Saves only the changed properties. Missing mandatory values and input
- *   that does not parse block saving; errors of the server show at their
+ * - Checks each property when the user leaves its field: a missing mandatory
+ *   value and input that does not parse show as error there, and block saving.
+ * - Saves only the changed properties; errors of the server show at their
  *   field.
  * - A property someone else changed in the meantime shows both values.
  * - With a `draftKey`, unsaved changes survive a crash or a closed tab. The
@@ -105,6 +107,7 @@ export function EntityPropertyFields({
   const { mode, frozen, saving, startEditing } = useEntityEdit();
   const form = usePropertyForm({ assignments, properties, draftKey, frozen });
   const { foundDraft } = form;
+  const trackLeaving = useFieldLeave(form.leaveField);
 
   const sections = useMemo(
     () =>
@@ -254,6 +257,7 @@ export function EntityPropertyFields({
                             data-property={code}
                             data-invalid={error !== null || undefined}
                             data-conflict={form.hasConflict(code) || undefined}
+                            {...(mode === "edit" && trackLeaving(key))}
                           >
                             <PropertyField
                               assignment={assignment}
