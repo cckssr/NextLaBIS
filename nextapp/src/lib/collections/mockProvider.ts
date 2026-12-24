@@ -36,8 +36,8 @@ export function getCollectionOverviewMock(
       .filter((o) => o.collection?.permId === collection.permId)
       .map(withMockName),
     // openBIS sets the collection of an object's dataset too.
-    datasets: allMockDatasets.filter(
-      (d) => d.collection?.permId === collection.permId,
-    ),
+    datasets: allMockDatasets
+      .filter((d) => d.collection?.permId === collection.permId)
+      .map(withMockName),
   };
 }

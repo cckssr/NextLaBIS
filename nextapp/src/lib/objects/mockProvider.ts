@@ -43,7 +43,9 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     children: loadRefs(object.children),
     container,
     components: loadRefs(object.components),
-    datasets: allMockDatasets.filter((d) => d.object?.permId === permId),
+    datasets: allMockDatasets
+      .filter((d) => d.object?.permId === permId)
+      .map(withMockName),
     files: mockServer.afs
       ? afsFiles.filter((f) => f.ownerPermId === permId && !f.directory)
       : null,

@@ -14,7 +14,7 @@ export interface ObjectOverview extends PropertiesOverview {
   children: WithName<OpenbisObject>[];
   container: WithName<OpenbisObject> | null;
   components: WithName<OpenbisObject>[];
-  datasets: OpenbisDataset[];
+  datasets: WithName<OpenbisDataset>[];
   /**
    * Files stored directly on the object, without folders; `null` if the
    * server has no such files (`ServerCapabilities.afs`).

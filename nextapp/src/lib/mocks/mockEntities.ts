@@ -59,7 +59,15 @@ export const allMockObjects: OpenbisObject[] = objects.map((object) => ({
     .map(refTo),
 }));
 
-export const allMockDatasets: OpenbisDataset[] = [
-  ...datasetsMock,
-  ...allDatasetShapes,
-];
+const datasets = [...datasetsMock, ...allDatasetShapes];
+
+/** Here the mocks state parents and components, see `allMockObjects`. */
+export const allMockDatasets: OpenbisDataset[] = datasets.map((dataset) => ({
+  ...dataset,
+  children: datasets
+    .filter((d) => d.parents?.some((p) => p.permId === dataset.permId))
+    .map(refTo),
+  containers: datasets
+    .filter((d) => d.components?.some((c) => c.permId === dataset.permId))
+    .map(refTo),
+}));

@@ -93,7 +93,7 @@ export const SortedByDate: Story = {
 
 /** Datasets of a collection link to the object they belong to, if any. */
 export const Datasets: Story = {
-  args: { rows: allMockDatasets, ownerColumns: ["object"] },
+  args: { rows: allMockDatasets.map(withMockName), ownerColumns: ["object"] },
   play: async ({ canvas }) => {
     await expect(
       canvas.getAllByRole("link", { name: "QD_B1_001" })[0],
