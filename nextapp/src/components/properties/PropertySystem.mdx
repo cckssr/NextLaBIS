@@ -114,7 +114,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Validation
 
-12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
+12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks (decision 45) and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
 13. **OpenBIS-side validation enforced server side.** For example `pattern` + `patternType` on the assignment, `unique`. openBIS 7 documents the pattern types `NONE`, `PATTERN` (regular expression), `RANGES` and `VALUES`; the API types them as plain strings.
 
 ### Raw values
@@ -160,6 +160,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
+45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
 
 ### Local drafts
 

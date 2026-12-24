@@ -167,7 +167,7 @@ sequenceDiagram
   Note over F: From here on errors are shown,<br/>valid text is rewritten<br/>in canonical form
 ```
 
-`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28].
+`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28]. The form does the same for a missing mandatory value: it shows as soon as the user leaves the field [45].
 
 ### Save sequence
 

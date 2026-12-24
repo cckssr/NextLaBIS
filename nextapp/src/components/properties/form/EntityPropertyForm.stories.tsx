@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, mocked, waitFor } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 
 import {
   deleteDraft,
@@ -195,6 +195,69 @@ export const MandatoryMissing: Story = {
 
     await userEvent.type(name, "QD_NEW");
     await expect(canvas.getByText("3 fields need attention")).toBeVisible();
+  },
+};
+
+/** Emptying a mandatory property shows the error when leaving the field. */
+export const MandatoryEmptied: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByLabelText(/^Sample name/);
+    await userEvent.clear(name);
+    await expect(canvas.queryByText(PROPERTY_FORM_ERRORS.required)).toBeNull();
+    await userEvent.tab();
+    await expect(
+      await canvas.findByText(PROPERTY_FORM_ERRORS.required),
+    ).toBeVisible();
+    await expect(name).toHaveAccessibleDescription(
+      PROPERTY_FORM_ERRORS.required,
+    );
+
+    // It goes away as soon as there is a value again.
+    await userEvent.type(name, "Q");
+    await expect(canvas.queryByText(PROPERTY_FORM_ERRORS.required)).toBeNull();
+  },
+};
+
+/** The same for a mandatory property that was never set. */
+export const MandatorySkipped: Story = {
+  args: { properties: quantumDotValuesNew, initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByLabelText(/^Sample name/));
+    await userEvent.tab();
+    // Only the field that was left, not the ones still ahead.
+    await expect(
+      await canvas.findAllByText(PROPERTY_FORM_ERRORS.required),
+    ).toHaveLength(1);
+  },
+};
+
+/** Opening the calendar of a date does not leave its field. */
+export const MandatoryDateFromCalendar: Story = {
+  args: {
+    assignments: xrayDiffractionType.assignments,
+    properties: {},
+    initialMode: "edit",
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const field = canvasElement.querySelector<HTMLElement>(
+      '[data-property="XRD.MEASUREMENT_DATE"]',
+    )!;
+    const input = canvas.getByLabelText(/^Measurement date/);
+    await userEvent.click(input);
+    await userEvent.click(field.querySelector("button[aria-haspopup]")!);
+    const calendar = await screen.findByRole("dialog");
+    await waitFor(() =>
+      expect(calendar).toContainElement(document.activeElement as HTMLElement),
+    );
+    await expect(field).not.toHaveTextContent(PROPERTY_FORM_ERRORS.required);
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(input);
+    await userEvent.tab({ shift: true });
+    await waitFor(() =>
+      expect(field).toHaveTextContent(PROPERTY_FORM_ERRORS.required),
+    );
   },
 };
 
