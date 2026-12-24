@@ -1,6 +1,15 @@
 "use client";
 
-import { Alert, Box, Button, Group, Stack, Text, Title } from "@mantine/core";
+import {
+  Alert,
+  Box,
+  Button,
+  Fieldset,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 import { useId, useMemo, useRef } from "react";
 
 import { formatRawList } from "../../../lib/properties/formatRawList";
@@ -192,10 +201,7 @@ export function EntityPropertyFields({
           </Alert>
         )}
 
-        <fieldset
-          className={classes.fieldset}
-          disabled={saving || foundDraft !== null}
-        >
+        <Fieldset variant="unstyled" disabled={saving || foundDraft !== null}>
           <Stack gap="xl">
             {sections.map(({ title, assignments: group }, index) => {
               const headingId =
@@ -270,7 +276,7 @@ export function EntityPropertyFields({
               );
             })}
           </Stack>
-        </fieldset>
+        </Fieldset>
       </Stack>
     </Box>
   );
