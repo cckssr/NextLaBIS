@@ -57,12 +57,12 @@ export const TextColours: Story = {
     const hint = canvas.getByText("Hint text below the label");
     const error = canvas.getByText("Error text below the field");
     const dark = globals.theme === "dark";
-    // #666e76 / #a6a6a6 and danger-9 / danger-5, see theme-provider.client.tsx
+    // #666e76 / #a6a6a6 and danger-7 / danger-3, see theme-provider.client.tsx
     await expect(getComputedStyle(hint).color).toBe(
       dark ? "rgb(166, 166, 166)" : "rgb(102, 110, 118)",
     );
     await expect(getComputedStyle(error).color).toBe(
-      dark ? "rgb(255, 107, 107)" : "rgb(201, 42, 42)",
+      dark ? "rgb(236, 119, 126)" : "rgb(201, 26, 37)",
     );
   },
 };

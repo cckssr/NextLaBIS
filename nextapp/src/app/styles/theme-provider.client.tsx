@@ -14,7 +14,7 @@ import { theme } from "./theme";
  * | Variable | Light              | Dark               |
  * | -------- | ------------------ | ------------------ |
  * | dimmed   | #666e76 (5.2 : 1)  | #a6a6a6 (6.4 : 1)  |
- * | error    | danger-9 (5.5 : 1) | danger-5 (5.6 : 1) |
+ * | error    | danger-7 (5.7 : 1) | danger-3 (5.5 : 1) |
  *
  * Contrast measured on the body colour (white, dark-7). Dimmed text keeps
  * 4.5 : 1 on the hover grey of both schemes (gray-0, dark-5).
@@ -23,11 +23,11 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
     "--mantine-color-dimmed": "#666e76",
-    "--mantine-color-error": "var(--mantine-color-danger-9)",
+    "--mantine-color-error": "var(--mantine-color-danger-7)",
   },
   dark: {
     "--mantine-color-dimmed": "#a6a6a6",
-    "--mantine-color-error": "var(--mantine-color-danger-5)",
+    "--mantine-color-error": "var(--mantine-color-danger-3)",
   },
 });
 
