@@ -21,15 +21,14 @@ import {
   type PropertyDraftPlan,
   type UnrestorableChange,
 } from "../../../lib/properties/propertyDraft";
-import type {
-  PropertySaveResult,
-  SaveProperties,
-} from "../../../lib/properties/propertySave";
+import type { EntityPatch } from "../../../lib/entities/entityPatch";
+import type { PropertySaveResult } from "../../../lib/properties/propertySave";
 import { usePropertyDraft } from "./usePropertyDraft";
 
 export const PROPERTY_FORM_ERRORS = {
   required: "Required",
-  saveFailed: "Saving failed. Your changes are still here; try again.",
+  conflict:
+    "Changed in openBIS in the meantime. Compare the values, then save again.",
 } as const;
 
 export interface UsePropertyFormOptions {
@@ -37,7 +36,6 @@ export interface UsePropertyFormOptions {
   assignments: readonly PropertyAssignment[];
   /** Raw values as loaded. Read once: remount the form for another entity. */
   properties: RawPropertyValues;
-  onSave: SaveProperties;
   /** Keeps unsaved changes in the browser under this key (`toDraftKey`). */
   draftKey?: string;
   /** Nothing can be restored into a frozen entity. */
@@ -65,7 +63,6 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 export function usePropertyForm({
   assignments,
   properties,
-  onSave,
   draftKey,
   frozen,
 }: UsePropertyFormOptions) {
@@ -92,8 +89,6 @@ export function usePropertyForm({
   const [unrestorable, setUnrestorable] = useState<UnrestorableChange[]>([]);
   // A save was blocked: also show input errors of fields not left yet.
   const [saveBlocked, setSaveBlocked] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [revision, setRevision] = useState(0);
   const [fieldRevisions, setFieldRevisions] = useState<Record<string, number>>(
     {},
@@ -219,7 +214,6 @@ export function usePropertyForm({
     setConflictBases({});
     setUnrestorable([]);
     setSaveBlocked(false);
-    setFormError(null);
     setRevision((current) => current + 1);
   }
 
@@ -229,30 +223,12 @@ export function usePropertyForm({
     resetStatus();
   }
 
-  function showServerErrors(result: PropertySaveResult & { ok: false }) {
-    const fieldErrors: Record<string, string> = {};
-    const messages = result.formError ? [result.formError] : [];
-    for (const [code, message] of Object.entries(result.propertyErrors ?? {})) {
-      const assignment = assignments.find((a) => a.propertyType.code === code);
-      if (assignment && getPropertyLock(assignment) === null) {
-        fieldErrors[propertyFieldKey(code)] = message;
-      } else {
-        // No input to show it at, e.g. a hidden property.
-        messages.push(`${assignment?.propertyType.label ?? code}: ${message}`);
-      }
-    }
-    if (messages.length === 0 && Object.keys(fieldErrors).length === 0) {
-      messages.push(PROPERTY_FORM_ERRORS.saveFailed);
-    }
-    form.setErrors(fieldErrors);
-    setFormError(messages.length > 0 ? messages.join("\n") : null);
-  }
-
-  /** Validates and saves the changes. Resolves to true when nothing is left. */
-  async function save(): Promise<boolean> {
-    if (saving) return false;
-    const current = { values: form.values, invalid };
-    const missing = findMissingMandatory(assignments, current)
+  /** Validates; returns the changes, or `null` if an error blocks saving. */
+  function prepare(): EntityPatch | null {
+    const missing = findMissingMandatory(assignments, {
+      values: form.values,
+      invalid,
+    })
       // Text that does not parse is reported as such, not as missing.
       .filter((key) => !(key in inputErrors));
     form.setErrors(
@@ -260,29 +236,66 @@ export function usePropertyForm({
         missing.map((key) => [key, PROPERTY_FORM_ERRORS.required]),
       ),
     );
-    setFormError(null);
     if (missing.length > 0 || Object.keys(inputErrors).length > 0) {
       setSaveBlocked(true);
-      return false;
+      return null;
     }
+    return Object.keys(patch).length > 0 ? { properties: patch } : {};
+  }
 
-    if (Object.keys(patch).length > 0) {
-      setSaving(true);
-      let result: PropertySaveResult;
-      try {
-        result = await onSave(patch);
-      } catch {
-        result = { ok: false };
-      }
-      setSaving(false);
-      if (!result.ok) {
-        showServerErrors(result);
-        return false;
-      }
-      setStored(current);
+  /**
+   * Takes over the saved values, or shows the errors at their fields.
+   * Returns the messages of properties that have no input.
+   */
+  function applyResult(result: PropertySaveResult): string[] {
+    if (result.ok) {
+      setStored({ values: form.values, invalid });
       setStoredRaw({ ...storedRaw, ...patch });
+      resetStatus();
+      return [];
     }
-    resetStatus();
+    const fieldErrors: Record<string, string> = {};
+    const messages: string[] = [];
+    for (const [code, message] of Object.entries(result.propertyErrors ?? {})) {
+      const assignment = assignments.find((a) => a.propertyType.code === code);
+      if (assignment && getPropertyLock(assignment) === null) {
+        fieldErrors[propertyFieldKey(code)] = message;
+      } else {
+        // E.g. a hidden property.
+        messages.push(`${assignment?.propertyType.label ?? code}: ${message}`);
+      }
+    }
+    form.setErrors(fieldErrors);
+    if (takeConflicts(result.propertyConflicts ?? {})) {
+      messages.push(PROPERTY_FORM_ERRORS.conflict);
+    }
+    return messages;
+  }
+
+  /**
+   * Moves the stored values on to those in openBIS now. The user's value
+   * stays in the field, next to the new one.
+   */
+  function takeConflicts(conflicts: RawPropertyValues): boolean {
+    const codes = Object.keys(conflicts);
+    if (codes.length === 0) return false;
+    const fresh = toFormState(assignments, conflicts);
+    const next = {
+      values: { ...stored.values },
+      invalid: { ...stored.invalid },
+    };
+    const bases = { ...conflictBases };
+    for (const code of codes) {
+      const key = propertyFieldKey(code);
+      next.values[key] = fresh.values[key];
+      delete next.invalid[key];
+      if (key in fresh.invalid) next.invalid[key] = fresh.invalid[key];
+      // Keep the value the user started from, for the local draft.
+      if (!(code in bases)) bases[code] = storedRaw[code] ?? null;
+    }
+    setStored(next);
+    setStoredRaw({ ...storedRaw, ...conflicts });
+    setConflictBases(bases);
     return true;
   }
 
@@ -299,17 +312,17 @@ export function usePropertyForm({
     getError,
     /** Fields that need attention before the form can be saved. */
     errorCount: blockingKeys.size,
-    /** Error of the whole entity, from the server. */
-    formError,
+    /** Raw values as stored in openBIS, as far as the form knows. */
+    storedRaw,
     changeCount: changedCodes.size,
-    saving,
     /** Changes when the field has to start over; goes into its `key`. */
     getRevision: (key: string) => `${revision}-${fieldRevisions[key] ?? 0}`,
     setValue,
     setInputError,
     setInputText,
     discard,
-    save,
+    prepare,
+    applyResult,
     /** A draft of an earlier visit, waiting for the user's decision. */
     foundDraft: draft.found,
     restoreDraft,

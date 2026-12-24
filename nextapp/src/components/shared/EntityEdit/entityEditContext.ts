@@ -1,0 +1,101 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type RefObject,
+} from "react";
+
+import type {
+  EntityPatch,
+  EntitySaveResult,
+} from "../../../lib/entities/entityPatch";
+
+/** Tells whether a crash would lose the changes. */
+export type EntityEditBackup = "none" | "kept" | "failed";
+
+/** What a part reports to the page while the user edits. */
+export interface EntityEditPartStatus {
+  changeCount: number;
+  /** Fields that need attention before the entity can be saved. */
+  errorCount: number;
+  /** The user has to decide something first, e.g. about a found draft. */
+  locked: boolean;
+  backup: EntityEditBackup;
+}
+
+/** What the page asks of a part. */
+export interface EntityEditPartActions {
+  /** Validates. Returns the changes, or `null` after showing its errors. */
+  prepare: () => EntityPatch | null;
+  /**
+   * Takes over the saved values, or shows the errors at their fields.
+   * Returns the messages it has no field for.
+   */
+  applyResult: (result: EntitySaveResult) => string[];
+  discard: () => void;
+  /** Moves the focus into the part, after edit mode started. */
+  focus: () => void;
+  /** Focuses the first field with an error; `false` if there is none. */
+  focusFirstError: () => boolean;
+}
+
+export interface EntityEditPart extends EntityEditPartStatus {
+  actions: RefObject<EntityEditPartActions>;
+}
+
+export interface EntityEditContextValue {
+  mode: "view" | "edit";
+  /** openBIS rejects every change of a frozen entity. */
+  frozen: boolean;
+  saving: boolean;
+  /** A part waits for a decision of the user; editing cannot start. */
+  locked: boolean;
+  startEditing: () => void;
+  /** Gets the focus back when edit mode ends. */
+  editButtonRef: RefObject<HTMLButtonElement | null>;
+  reportPart: (id: string, part: EntityEditPart) => void;
+  removePart: (id: string) => void;
+}
+
+export const EntityEditContext = createContext<EntityEditContextValue | null>(
+  null,
+);
+
+/** The edit mode of the page. */
+export function useEntityEdit(): EntityEditContextValue {
+  const context = useContext(EntityEditContext);
+  if (!context) throw new Error("Missing EntityEditProvider");
+  return context;
+}
+
+/**
+ * Makes the calling component an editable part of the page: it is saved and
+ * discarded together with the other parts.
+ */
+export function useEntityEditPart(
+  { changeCount, errorCount, locked, backup }: EntityEditPartStatus,
+  actions: EntityEditPartActions,
+): EntityEditContextValue {
+  const id = useId();
+  const edit = useEntityEdit();
+  const { reportPart, removePart } = edit;
+  const actionsRef = useRef(actions);
+
+  useEffect(() => {
+    actionsRef.current = actions;
+  });
+  useEffect(() => {
+    reportPart(id, {
+      changeCount,
+      errorCount,
+      locked,
+      backup,
+      actions: actionsRef,
+    });
+  }, [reportPart, id, changeCount, errorCount, locked, backup]);
+  useEffect(() => () => removePart(id), [removePart, id]);
+
+  return edit;
+}

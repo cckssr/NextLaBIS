@@ -21,7 +21,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
-| `form/`       | `EntityPropertyForm`, its hooks for state and local draft, the draft notice, and the mapping from property type to field |
+| `form/`       | `EntityPropertyFields` and `EntityPropertyForm`, their hooks for state and local draft, the draft notice, and the mapping from property type to field |
 
 Two hooks carry the shared behaviour. Use them instead of writing the logic again:
 
@@ -34,7 +34,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 ## Form logic
 
-`EntityPropertyForm` in `form/` renders all properties of an entity; its structure is described in [Property fields and the form](../architecture/property-fields-and-form.md#parts-of-the-form). The rules are functions that do not depend on React or a form library:
+`EntityPropertyFields` in `form/` renders all properties of an entity; its structure is described in [Property fields and the form](../architecture/property-fields-and-form.md#parts-of-the-form). The rules are functions that do not depend on React or a form library:
 
 | Function            | Role                                                                                   |
 | ------------------- | -------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 ## Local drafts
 
-The concept is described in [Property fields and the form](../architecture/property-fields-and-form.md#local-drafts). To keep drafts for another entity kind, pass a `draftKey` built with `toDraftKey` to `EntityPropertyForm`.
+The concept is described in [Property fields and the form](../architecture/property-fields-and-form.md#local-drafts). To keep drafts for another entity kind, pass a `draftKey` built with `toDraftKey` to `EntityPropertyFields`.
 
 - Raise `PROPERTY_DRAFT_VERSION` when the content of a draft changes; drafts of other versions are ignored.
 - `writeDraft` commits its transaction explicitly. Without this, the browser drops a write made while the page is closing.

@@ -1,4 +1,4 @@
-import { Box, Text, Title } from "@mantine/core";
+import { Box, Group, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
@@ -13,7 +13,9 @@ import {
   groupBySection,
   propertySectionId,
 } from "../../lib/properties/formSections";
-import { ObjectProperties } from "../objects/ObjectProperties.client";
+import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
+import { EntityEditProvider } from "../shared/EntityEdit/EntityEditProvider.client";
 import { Breadcrumbs } from "../shell/Breadcrumbs.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";
 
@@ -21,13 +23,11 @@ const DRAFT_KEY = "story:entity-page-layout";
 
 const properties = {
   content: (
-    <ObjectProperties
-      overview={{
-        object: objectDetailMock,
-        assignments: objectDetailAssignments,
-        referenceObjects: mockReferenceObjects,
-        draftKey: DRAFT_KEY,
-      }}
+    <EntityPropertyFields
+      assignments={objectDetailAssignments}
+      properties={objectDetailMock.properties}
+      objects={mockReferenceObjects}
+      draftKey={DRAFT_KEY}
       anchorPrefix="properties"
     />
   ),
@@ -56,12 +56,22 @@ const meta = {
       />
     ),
     header: (
-      <Title order={1} size="h2">
-        {objectDetailMock.code}
-      </Title>
+      <Group justify="space-between">
+        <Title order={1} size="h2">
+          {objectDetailMock.code}
+        </Title>
+        <EntityEditButton />
+      </Group>
     ),
     sections: {},
   },
+  decorators: [
+    (Story) => (
+      <EntityEditProvider onSave={async () => ({ ok: true })}>
+        <Story />
+      </EntityEditProvider>
+    ),
+  ],
   beforeEach: () => deleteDraft(DRAFT_KEY),
 } satisfies Meta<typeof EntityPageLayout<"OBJECT">>;
 

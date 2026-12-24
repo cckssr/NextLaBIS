@@ -52,7 +52,8 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `lib/properties/propertySave.ts`                             | Result of a save, with errors per property and for the entity                              |
 | `components/properties/form/PropertyField.client.tsx`        | The one mapping from property type to field component                                      |
 | `components/properties/form/usePropertyForm.ts`              | Central state of an entity form (decision 34)                                              |
-| `components/properties/form/EntityPropertyForm.client.tsx`   | Sections, grid, view/edit switch, save and discard                                         |
+| `components/properties/form/EntityPropertyFields.client.tsx` | Sections, grid, errors at the fields; a part of the page's edit mode                       |
+| `components/properties/form/EntityPropertyForm.client.tsx`   | The fields as a form of its own, with button and bar                                       |
 | `lib/properties/propertyDraft.ts`                            | Content of a local draft, and what of it can be restored                                   |
 | `lib/drafts/draftKey.ts`, `draftStore.ts`                    | Key and storage (IndexedDB) of local drafts                                                |
 | `components/properties/form/usePropertyDraft.ts`             | Writes, finds and deletes the draft of a form (decision 40)                                |
@@ -122,7 +123,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Layout
 
 15. **Field span is decided by grid.** `PROPERTY_LAYOUT_SPAN` maps each data type to `narrow`, `medium`, `wide` or `full`; `PROPERTY_LAYOUT_MIN_WIDTH` gives the width each span must still render at without overflow (narrow 160 px, medium 240 px, wide and full 360 px). Every field has a `NarrowContainer` story at its minimum.
-16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. The grid of `EntityPropertyForm` has 1, 2, 4 or 6 columns, depending on its own width (container queries); each step starts where every span reaches its minimum width. Fields are never reordered to fill gaps, so reading and tab order stay the configured one.
+16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. The grid of `EntityPropertyFields` has 1, 2, 4 or 6 columns, depending on its own width (container queries); each step starts where every span reaches its minimum width. Fields are never reordered to fill gaps, so reading and tab order stay the configured one.
 
 ### Accessibility
 
@@ -154,7 +155,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 34. **`usePropertyForm` owns the state, `@mantine/form` only stores it** ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). Values and errors live in `@mantine/form` (`controlled` mode, because fields take `value`); parsing, patch, locks and mandatory checks stay pure functions in `lib/properties`. Text that does not parse exists only inside its field, so fields are remounted on discard and after a save (`revision` in their `key`).
 35. **Only what the user can fix blocks saving**: a missing mandatory value in an editable property, and input that does not parse. An untouched invalid stored value does not block, also in a mandatory property. A blocked save focuses the first such field. Without changes, nothing is written.
-36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept.
+36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept. If someone else changed a property in the meantime (`propertyConflicts`), the field shows both values and saving again overwrites the one in openBIS.
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.

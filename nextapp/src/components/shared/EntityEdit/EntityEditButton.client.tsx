@@ -1,0 +1,35 @@
+"use client";
+
+import { Button, Group, Text } from "@mantine/core";
+import { IconLock, IconPencil } from "@tabler/icons-react";
+
+import { useEntityEdit } from "./entityEditContext";
+
+/**
+ * Starts the edit mode of the page
+ * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
+ * Says so if the entity is frozen, and shows nothing in edit mode.
+ */
+export function EntityEditButton() {
+  const { mode, frozen, locked, startEditing, editButtonRef } = useEntityEdit();
+  if (frozen) {
+    return (
+      <Group gap="xs" wrap="nowrap" c="dimmed">
+        <IconLock size={16} aria-hidden style={{ flexShrink: 0 }} />
+        <Text size="sm">Frozen in openBIS, cannot be edited.</Text>
+      </Group>
+    );
+  }
+  if (mode === "edit") return null;
+  return (
+    <Button
+      ref={editButtonRef}
+      variant="default"
+      leftSection={<IconPencil size={16} aria-hidden />}
+      disabled={locked}
+      onClick={startEditing}
+    >
+      Edit
+    </Button>
+  );
+}

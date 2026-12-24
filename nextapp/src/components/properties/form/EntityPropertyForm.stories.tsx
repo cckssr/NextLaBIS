@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, mocked, waitFor } from "storybook/test";
 
 import {
   deleteDraft,
@@ -41,6 +41,7 @@ import {
   type PropertyDraftEntries,
 } from "../../../lib/properties/propertyDraft";
 import type { PropertySaveResult } from "../../../lib/properties/propertySave";
+import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
 
@@ -287,6 +288,42 @@ export const ServerErrors: Story = {
   },
 };
 
+/**
+ * Someone else changed a property while it was edited: both values are
+ * shown, and saving again overwrites the one in openBIS.
+ */
+export const SaveConflict: Story = {
+  args: { initialMode: "edit", onSave: fn() },
+  beforeEach: ({ args }) => {
+    mocked(args.onSave)
+      .mockResolvedValue({ ok: true })
+      .mockResolvedValueOnce({
+        ok: false,
+        propertyConflicts: { "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_009" },
+      });
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const batch = canvas.getByLabelText(/^Batch number/);
+    await userEvent.type(batch, "2");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      PROPERTY_FORM_ERRORS.conflict,
+    );
+    await expect(batch).toHaveValue("BATCH_0012");
+    await expect(canvas.getByText("BATCH_009")).toBeVisible();
+    await waitFor(() => expect(batch).toHaveFocus());
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledTimes(2);
+    await expect(args.onSave).toHaveBeenLastCalledWith({
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_0012",
+    });
+    await expect(
+      await canvas.findByRole("button", { name: "Edit" }),
+    ).toBeVisible();
+  },
+};
+
 /** The request itself fails, e.g. no connection: nothing typed is lost. */
 export const SaveFails: Story = {
   args: {
@@ -300,7 +337,7 @@ export const SaveFails: Story = {
     await userEvent.type(name, "X");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      PROPERTY_FORM_ERRORS.saveFailed,
+      ENTITY_EDIT_ERRORS.saveFailed,
     );
     await expect(name).toHaveValue("QD_B1_001X");
   },
@@ -456,7 +493,7 @@ export const DraftFound: Story = {
     await expect(
       await canvas.findByText(/^Unsaved changes from Feb 28, 2026/),
     ).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Edit" })).toBeDisabled();
   },
 };
 

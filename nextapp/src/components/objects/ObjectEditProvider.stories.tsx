@@ -1,0 +1,53 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
+
+import {
+  objectDetailAssignments,
+  objectDetailFrozenMock,
+  objectDetailMock,
+} from "../../lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "../../lib/mocks/mockObjectReferences";
+import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
+import { ObjectEditProvider } from "./ObjectEditProvider.client";
+
+const meta = {
+  title: "Objects/ObjectEditProvider",
+  component: ObjectEditProvider,
+  args: {
+    object: objectDetailMock,
+    children: (
+      <>
+        <div>
+          <EntityEditButton />
+        </div>
+        <EntityPropertyFields
+          assignments={objectDetailAssignments}
+          properties={objectDetailMock.properties}
+          objects={mockReferenceObjects}
+        />
+      </>
+    ),
+  },
+  argTypes: { children: { control: false } },
+} satisfies Meta<typeof ObjectEditProvider>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The Phase 1 mock accepts every change and stores nothing. */
+export const Default: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "_B");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByText("QD_B1_001_B")).toBeVisible();
+  },
+};
+
+export const Frozen: Story = {
+  args: { object: objectDetailFrozenMock },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
+  },
+};
