@@ -113,7 +113,7 @@ export const PropertyField = memo(function PropertyField({
   switch (propertyType.dataType) {
     case "INTEGER":
       return (
-        <IntegerPropertyField {...common} value={value as number | null} />
+        <IntegerPropertyField {...common} value={value as bigint | null} />
       );
     case "REAL":
       return <RealPropertyField {...common} value={value as number | null} />;

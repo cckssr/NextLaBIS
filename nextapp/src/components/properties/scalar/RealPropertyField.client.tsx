@@ -2,6 +2,11 @@
 
 import { TextInput } from "@mantine/core";
 
+import {
+  formatNumberForDisplay,
+  parseNumberInput,
+} from "../../../lib/properties/numberFormat";
+import { realCodec } from "../../../lib/properties/numericCodecs";
 import { PropertyFieldShell } from "../shared/PropertyFieldShell";
 import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
 import { useNumericPropertyField } from "./useNumericPropertyField";
@@ -21,7 +26,9 @@ export type RealPropertyFieldProps = PropertyFieldProps<number>;
  */
 export function RealPropertyField(props: RealPropertyFieldProps) {
   const { shellProps, inputProps } = useNumericPropertyField(props, {
-    integer: false,
+    codec: realCodec,
+    parse: parseNumberInput,
+    display: formatNumberForDisplay,
     placeholder: "e.g. 1.5e-3",
   });
   return (

@@ -7,8 +7,8 @@ import type { RawPropertyValues } from "../properties/model";
 
 /** Valid values in other legal spellings the codecs must read. */
 export const dateTimeEdgeCaseValues: RawPropertyValues = {
-  // negative offset, seconds, and a time just before midnight
-  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": "2026-12-31 23:59:59 -0500",
+  // with seconds; still the year before in New York
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": "2027-01-01 04:59:59 +0000",
   // first day the calendar can show for a leap year
   "QUANTUM_DOT_SAMPLE.SYNTHESIS_DATE": "2024-02-29",
 };

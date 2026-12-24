@@ -8,9 +8,8 @@
  * - `native`: the JSON number/boolean form of the API's typed getters;
  * - `legacy`: values older data or other clients can contain.
  *
- * `deviation` marks a case where today's codec differs from the server; the
- * expectation then describes today's codec, so the test documents the gap
- * instead of hiding it. `propertyValueCases.test.ts` runs every case.
+ * `propertyValueCases.test.ts` runs every case. `text` is the exact raw text
+ * the codec has to write back, for values a lossy parse would change.
  */
 import type {
   PropertyDataType,
@@ -23,7 +22,7 @@ export interface PropertyValueCase {
   expected: "valid" | "unset" | "invalid" | "unknown";
   source: "server" | "native" | "legacy";
   note: string;
-  deviation?: string;
+  text?: string;
 }
 
 const unset: PropertyValueCase[] = [
@@ -55,15 +54,27 @@ export const propertyValueCases = {
       expected: "valid",
       source: "server",
       note: "above 2^53",
-      deviation:
-        "codec parses to number and loses the last digit; the server keeps it",
+      text: "9007199254740993",
     },
     {
       raw: "9223372036854775807",
       expected: "valid",
       source: "server",
       note: "2^63 − 1, largest Java long",
-      deviation: "loses precision like above 2^53",
+      text: "9223372036854775807",
+    },
+    {
+      raw: "-9223372036854775808",
+      expected: "valid",
+      source: "server",
+      note: "-2^63, smallest Java long",
+      text: "-9223372036854775808",
+    },
+    {
+      raw: "9223372036854775808",
+      expected: "invalid",
+      source: "legacy",
+      note: "2^63, outside the Java long",
     },
     { raw: 42, expected: "valid", source: "native", note: "JSON number" },
     {
@@ -224,10 +235,9 @@ export const propertyValueCases = {
     },
     {
       raw: "ftp://ftp.example.org/data/run_017.zip",
-      expected: "invalid",
+      expected: "valid",
       source: "server",
       note: "ftp",
-      deviation: "server accepts ftp://, the codec rejects it",
     },
     {
       raw: "see wiki page",

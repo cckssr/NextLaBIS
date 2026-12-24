@@ -1,36 +1,37 @@
-import {
-  formatNumberForDisplay,
-  formatNumberForInput,
-  parseNumberInput,
-} from "../../../lib/properties/numberFormat";
-import { integerCodec, realCodec } from "../../../lib/properties/numericCodecs";
+import { formatNumberForInput } from "../../../lib/properties/numberFormat";
 import { decimalSeparator } from "../../../lib/properties/displayLocale";
+import type {
+  PropertyCodec,
+  PropertyParseResult,
+} from "../../../lib/properties/model";
 import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
 import { useDraftPropertyField } from "../shared/useDraftPropertyField";
 
-interface NumericOptions {
-  integer: boolean;
+interface NumericOptions<TValue> {
+  /** Codec of the data type; copy copies its stored form (decision 31). */
+  codec: PropertyCodec<TValue>;
+  parse(text: string): PropertyParseResult<TValue>;
+  /** View-mode text in the display locale. */
+  display(value: TValue, locale: string): string;
   /** Example in en-US notation; the decimal separator follows the locale. */
   placeholder: string;
 }
 
 /**
- * Shared state of INTEGER and REAL fields, on top of
+ * Shared state of INTEGER (`bigint`) and REAL (`number`) fields, on top of
  * `useDraftPropertyField`. Blur rewrites the input in the display locale's
  * format, so "1.5" becomes "1,5" in de-DE and "1,5" becomes "1.5" in
  * en-US.
  */
-export function useNumericPropertyField(
-  props: PropertyFieldProps<number>,
-  options: NumericOptions,
+export function useNumericPropertyField<TValue extends number | bigint>(
+  props: PropertyFieldProps<TValue>,
+  options: NumericOptions<TValue>,
 ) {
-  const parseOptions = { integer: options.integer };
-  const { shellProps, inputProps } = useDraftPropertyField(props, {
-    parse: (text) => parseNumberInput(text, parseOptions),
+  const { shellProps, inputProps } = useDraftPropertyField<TValue>(props, {
+    parse: options.parse,
     format: formatNumberForInput,
-    toCopyText: (value) =>
-      String((options.integer ? integerCodec : realCodec).serialize(value)),
-    display: formatNumberForDisplay,
+    toCopyText: (value) => String(options.codec.serialize(value)),
+    display: options.display,
     placeholder: (locale) =>
       options.placeholder.replace(
         /(\d)\.(\d)/,

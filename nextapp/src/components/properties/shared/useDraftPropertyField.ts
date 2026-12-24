@@ -8,11 +8,8 @@ import { propertyInputProps } from "./propertyFieldIds";
 
 /** What a typed input field tells the shared draft hook about its type. */
 export interface DraftFieldConfig<TValue> {
-  /**
-   * Parses the input text. `lastValue` is the last value that was set (also
-   * after clearing), e.g. so a timestamp keeps its offset.
-   */
-  parse(text: string, lastValue: TValue | null): PropertyParseResult<TValue>;
+  /** Parses the input text. */
+  parse(text: string): PropertyParseResult<TValue>;
   /** Input text of a value in its canonical form. */
   format(value: TValue, locale: string): string;
   /** View-mode content of a value. */
@@ -40,7 +37,8 @@ export interface DraftFieldConfig<TValue> {
  * form. Leaving the field without an edit does nothing: an invalid stored
  * value (`invalidValue`) stays as stored, even if its text would parse here.
  * A `value` changed from outside (e.g. a form reset) replaces the draft; a
- * display locale switch after hydration rewrites an untouched draft.
+ * switch of the display locale or time zone after hydration rewrites an
+ * untouched draft.
  */
 export function useDraftPropertyField<TValue>(
   props: PropertyFieldProps<TValue>,
@@ -75,9 +73,9 @@ export function useDraftPropertyField<TValue>(
     () => invalidValue ?? toText(value, locale),
   );
   const [syncedValue, setSyncedValue] = useState(value);
-  // Last value that was set, so clearing and retyping can reuse parts of it.
-  const [lastValue, setLastValue] = useState(value);
-  const [syncedLocale, setSyncedLocale] = useState(locale);
+  // Canonical text of `value`, to notice when it is written differently.
+  const valueText = toText(value, locale);
+  const [syncedText, setSyncedText] = useState(valueText);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   // The user changed the text since the last blur.
@@ -90,19 +88,16 @@ export function useDraftPropertyField<TValue>(
   // Outside change: adjust state while rendering (no effect needed).
   if (value !== syncedValue) {
     setSyncedValue(value);
-    if (value !== null) setLastValue(value);
-    setDraft(toText(value, locale));
+    setDraft(valueText);
     setFieldError(null);
     setEdited(false);
   }
 
-  // Locale switch after hydration (server renders en-US): rewrite an
-  // untouched draft in the new locale; text the user is typing stays.
-  if (locale !== syncedLocale) {
-    setSyncedLocale(locale);
-    if (value !== null && draft === toText(value, syncedLocale)) {
-      setDraft(toText(value, locale));
-    }
+  // The locale or time zone switches after hydration (the server renders
+  // en-US and UTC): rewrite an untouched draft; text the user is typing stays.
+  if (valueText !== syncedText) {
+    setSyncedText(valueText);
+    if (value !== null && !edited && draft === syncedText) setDraft(valueText);
   }
 
   function reportError(next: string | null) {
@@ -117,7 +112,6 @@ export function useDraftPropertyField<TValue>(
     if (next === syncedValue && !storedInvalid) return;
     setStoredInvalid(false);
     setSyncedValue(next);
-    if (next !== null) setLastValue(next);
     onChange?.(next);
   }
 
@@ -125,7 +119,7 @@ export function useDraftPropertyField<TValue>(
   function setText(text: string) {
     setDraft(text);
     setEdited(true);
-    const result = config.parse(text, lastValue);
+    const result = config.parse(text);
     if (!result.ok) {
       reportError(result.error);
       onInvalidInput?.(text);
@@ -146,7 +140,7 @@ export function useDraftPropertyField<TValue>(
     if (edited) {
       setEdited(false);
       // Value and error were already reported while typing.
-      const result = config.parse(draft, lastValue);
+      const result = config.parse(draft);
       if (result.ok) setDraft(toText(result.value, locale));
     }
     onBlur?.();

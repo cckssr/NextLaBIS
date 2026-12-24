@@ -167,7 +167,7 @@ export const TIME_CASES: [string, string][] = [
   ["23:59:59", "23:59:59"],
 ];
 
-/** Offset spellings: input text and canonical `±HH:mm` (`undefined` = fallback). */
+/** Offset spellings: input text and canonical `±HH:mm` (`undefined`: none typed). */
 export const OFFSET_CASES: [string, string | undefined][] = [
   ["", undefined],
   ["Z", "+00:00"],
@@ -181,8 +181,9 @@ export const OFFSET_CASES: [string, string | undefined][] = [
   ["+00:00", "+00:00"],
 ];
 
-/** The offset used when none is typed. */
-export const FALLBACK_OFFSET = "+01:00";
+/** The zone of a time typed without offset, and its offset (winter dates). */
+export const DISPLAY_TIME_ZONE = "Europe/Berlin";
+export const DISPLAY_OFFSET = "+01:00";
 
 /** A few date spellings are enough to cross with times and offsets. */
 const TIMESTAMP_DATE_SPELLINGS: [string, string][] = [
@@ -193,6 +194,10 @@ const TIMESTAMP_DATE_SPELLINGS: [string, string][] = [
   ["5.3.2026", "2026-03-05"],
   ["2024/2/29", "2024-02-29"],
 ];
+
+/** The canonical form: the same instant in UTC. */
+const inUtc = (iso: string) =>
+  new Date(iso).toISOString().replace(".000Z", "+00:00");
 
 export interface TimestampCase {
   input: string;
@@ -207,7 +212,7 @@ export function timestampParsingCases(): TimestampCase[] {
       for (const [offsetText, offset] of OFFSET_CASES) {
         // a time-less input has no time to hang an offset on
         if (timeText === "" && offsetText !== "") continue;
-        const expected = `${date}T${time}${offset ?? FALLBACK_OFFSET}`;
+        const expected = inUtc(`${date}T${time}${offset ?? DISPLAY_OFFSET}`);
         const rest = [timeText, offsetText].filter(Boolean);
         const separators =
           timeText === ""
@@ -276,10 +281,10 @@ export const RAW_DATE_REJECTED: unknown[] = [
 ];
 
 export const RAW_TIMESTAMP_CASES: [unknown, string | null][] = [
-  ["2026-09-30 00:00:00 +0200", "2026-09-30T00:00:00+02:00"],
-  ["2026-09-30 00:00:00 +02:00", "2026-09-30T00:00:00+02:00"],
-  ["2026-09-30T00:00:00+02:00", "2026-09-30T00:00:00+02:00"],
-  ["2026-12-31 23:59:59 -0500", "2026-12-31T23:59:59-05:00"],
+  ["2026-09-30 00:00:00 +0200", "2026-09-29T22:00:00+00:00"],
+  ["2026-09-30 00:00:00 +02:00", "2026-09-29T22:00:00+00:00"],
+  ["2026-09-30T00:00:00+02:00", "2026-09-29T22:00:00+00:00"],
+  ["2026-12-31 23:59:59 -0500", "2027-01-01T04:59:59+00:00"],
   ["2026-09-30 08:15", "2026-09-30T08:15:00+00:00"],
   ["2026-09-30", "2026-09-30T00:00:00+00:00"],
   ["2026-09-30T08:15:00Z", "2026-09-30T08:15:00+00:00"],
@@ -335,7 +340,7 @@ export function runDateCases(): string[] {
 export function runTimestampCases(): string[] {
   const failures: string[] = [];
   for (const { input, expected } of timestampParsingCases()) {
-    const result = parseTimestampText(input, FALLBACK_OFFSET);
+    const result = parseTimestampText(input, DISPLAY_TIME_ZONE);
     if (!result.ok || result.value !== expected) {
       failures.push(
         `parseTimestampText(${JSON.stringify(input)}): expected ${expected}, got ${
@@ -351,7 +356,7 @@ export function runTimestampCases(): string[] {
     format: /Enter date and time/,
   };
   for (const { input, expected } of INVALID_TIMESTAMP_CASES) {
-    const result = parseTimestampText(input, FALLBACK_OFFSET);
+    const result = parseTimestampText(input, DISPLAY_TIME_ZONE);
     if (result.ok || !kinds[expected as string].test(result.error)) {
       failures.push(
         `parseTimestampText(${JSON.stringify(input)}): expected ${expected} error`,
