@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type {
   OpenbisCollection,
+  OpenbisDataset,
   OpenbisObject,
 } from "@/lib/model/OpenBISModel";
 import { getPropertyCodec } from "@/lib/properties/codecRegistry";
@@ -14,12 +15,13 @@ import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { vocabularyTermValidator } from "@/lib/properties/vocabularyCodecs";
 
 import { mockCollectionTypes } from "../collectionTypes/mockCollectionTypes";
-import { allMockCollections } from "../mockEntities";
+import { mockDatasetTypes } from "../datasetTypes/mockDatasetTypes";
+import { allMockCollections, allMockDatasets } from "../mockEntities";
 import { allObjectsFlat } from "../mockCollectionObjects";
 import type { MockObjectType } from "./MockObjectType";
 import { allMockReferenceObjects, mockObjectTypes } from "./mockObjectTypes";
 
-type TypedEntity = OpenbisObject | OpenbisCollection;
+type TypedEntity = OpenbisObject | OpenbisCollection | OpenbisDataset;
 
 /** The one reference the mocks leave unresolved on purpose (deleted object). */
 const UNRESOLVED_PERM_ID = "20250101000000099-9999";
@@ -64,6 +66,10 @@ const typesWithEntities = [
   ...mockCollectionTypes.map((type) => ({
     type: type as Omit<MockObjectType, "field">,
     entities: allMockCollections as TypedEntity[],
+  })),
+  ...mockDatasetTypes.map((type) => ({
+    type: type as Omit<MockObjectType, "field">,
+    entities: allMockDatasets as TypedEntity[],
   })),
 ];
 

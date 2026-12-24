@@ -29,7 +29,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 
 - **Application Server (AS)**: the openBIS server that holds all metadata (spaces, projects, collections, objects, dataset metadata, types, properties, users). Serves the V3 API for metadata.
 - **Data Store Server (DSS)**: the openBIS server that holds dataset files. A dataset's metadata lives on the AS, its files on one DSS (`dataStore` of the dataset). Has its own V3 API for file listing, upload and download.
-- **AFS**: file store of openBIS 7 for files directly on objects and collections, without a dataset. In code: `OpenbisFile`.
+- **AFS**: file store of openBIS 7 for files directly on objects and collections, without a dataset. In code: `OpenbisFile`, as for files of a dataset.
 - **Server capabilities** (`ServerCapabilities`): what the connected server can do, e.g. array data types or AFS. The UI checks a capability, not a version.
 - **Data store**: a DSS as registered in the AS, identified by a code.
 - **V3 API**: the current openBIS API, exposed over JSON-RPC by the AS and the DSS. All NextLaBIS access to openBIS goes through it.

@@ -10,5 +10,5 @@ export interface CollectionOverview extends PropertiesOverview {
   collection: OpenbisCollectionDetail;
   objects: WithName<OpenbisObject>[];
   /** Datasets of the collection itself and of its objects. */
-  datasets: OpenbisDataset[];
+  datasets: WithName<OpenbisDataset>[];
 }
