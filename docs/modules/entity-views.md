@@ -28,7 +28,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
-| `FileTable` | Files of a collection, an object or a dataset, see [Tables](#tables) |
+| `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
