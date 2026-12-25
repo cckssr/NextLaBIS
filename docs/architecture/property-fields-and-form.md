@@ -171,7 +171,7 @@ sequenceDiagram
 
 ### Save sequence
 
-`EntityEditProvider` runs the sequence, `usePropertyForm` contributes validation and patch; the rules are in `nextapp/src/lib/properties/formValues.ts`.
+`EntityEditProvider` runs the sequence, `usePropertyForm` contributes validation and patch; the rules are in `nextapp/src/lib/properties/form/formValues.ts`.
 
 ```mermaid
 flowchart TB
@@ -250,4 +250,4 @@ A form keeps drafts only if it receives a `draftKey`. The storage is behind `nex
 | New data type | Codec, field and stories, see [Property fields](../modules/properties.md#adding-a-data-type) |
 | New reason for a lock | `getPropertyLock` |
 | Sections, order, save behaviour | Form |
-| Content of a local draft | `nextapp/src/lib/properties/propertyDraft.ts` |
+| Content of a local draft | `nextapp/src/lib/properties/form/propertyDraft.ts` |

@@ -12,7 +12,6 @@ Code: `nextapp/src/components/shared/`
 | Component       | Use it for                                                                                      |
 | --------------- | ----------------------------------------------------------------------------------------------- |
 | `SortableTable` | Every table of entities: sorting, search, column definitions (`ColumnDef`)                      |
-| `AdvancedTable` | Typed wrapper around `SortableTable`; used only by the demo at `/advancedTable`                 |
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
 | `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |

@@ -20,13 +20,23 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
-| `shared/`     | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
+| `base/`       | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
 | `form/`       | `EntityPropertyFields` and `EntityPropertyForm`, their hooks for state and local draft, the draft notice, and the mapping from property type to field |
 
 Two hooks carry the shared behaviour. Use them instead of writing the logic again:
 
 - `useDraftPropertyField`: text inputs whose text is not always a valid value while typing.
 - `usePropertySelect`: pickers that choose from a list.
+
+## Property logic
+
+`nextapp/src/lib/properties/` holds the functions behind the fields. `model.ts` and `rawPropertyValue.ts` stay at the top, because everything uses them.
+
+| Folder    | Content                                                                        |
+| --------- | ------------------------------------------------------------------------------ |
+| `codecs/` | Codec and validator of each data type, and the registry that finds them        |
+| `format/` | Text of numbers, dates, and other values; display locale and time zone         |
+| `form/`   | Rules of the form: sections, layout, locks, values, local drafts, and saving   |
 
 ## Codecs
 
@@ -58,8 +68,8 @@ The concept is described in [Property fields and the form](../architecture/prope
 
 ## Adding a data type
 
-1. Write codec and validator in `nextapp/src/lib/properties/`. The codec accepts the string and the native JSON form.
+1. Write codec and validator in `nextapp/src/lib/properties/codecs/`. The codec accepts the string and the native JSON form.
 2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
 3. Write the stories from the checklist in *Properties/Introduction*.
-4. Register the codec in `nextapp/src/lib/properties/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
+4. Register the codec in `nextapp/src/lib/properties/codecs/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
 5. Add a section with the type's decisions and a row in the status table there.

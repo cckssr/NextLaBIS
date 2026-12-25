@@ -8,7 +8,7 @@ covers:
   - nextapp/src/components/dashboard
 ---
 
-Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it), `nextapp/src/components/dashboard/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -106,6 +106,6 @@ To make another entity kind editable, add its save function to `EntityPageEditPr
 | `SearchCard`             | Search input                                                           |
 | `SpacesOverviewCard`     | List of spaces, limited by `maxSpaceCount`                             |
 | `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights; links to the space page |
-| `ActivitiesOverviewCard` | Recent activities; `ActivitiesCard` shows one activity |
+| `ActivitiesOverviewCard` | Recent activities                                                      |
 
 Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
