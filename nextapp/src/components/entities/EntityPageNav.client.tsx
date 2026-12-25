@@ -15,8 +15,8 @@ export interface EntityPageNavProps {
   items: readonly EntityPageNavItem[];
 }
 
-/** Below the app header, where a heading ends up after following a link. */
-const ACTIVE_OFFSET = 80;
+/** Below both headers, where a heading ends up after following a link. */
+const ACTIVE_OFFSET = 124;
 
 /** Depth of the section headings (`h2`); headings within them are deeper. */
 const SECTION_DEPTH = 2;

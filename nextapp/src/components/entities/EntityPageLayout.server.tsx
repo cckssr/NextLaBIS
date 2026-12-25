@@ -32,6 +32,8 @@ export interface EntityPageLayoutProps<K extends OpenbisEntityKind> {
   kind: K;
   breadcrumbs: ReactNode;
   header: ReactNode;
+  /** An `EntityStickyHeader`, shown once the header has scrolled away. */
+  stickyHeader?: ReactNode;
   identification?: ReactNode;
   /**
    * Sections by id, in any order; `ENTITY_SECTIONS` decides where they
@@ -50,6 +52,7 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
   kind,
   breadcrumbs,
   header,
+  stickyHeader,
   identification,
   sections,
 }: EntityPageLayoutProps<K>) {
@@ -72,9 +75,10 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
   );
 
   return (
-    <Stack>
+    <Stack className={classes.page}>
       {breadcrumbs}
       {header}
+      {stickyHeader}
       {identification}
       {present.length > 0 && <Divider />}
       <div className={classes.root}>

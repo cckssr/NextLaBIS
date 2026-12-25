@@ -330,7 +330,7 @@ export function SortableTable<
             minWidth: col.minWidth || "120px",
           }}
         >
-          {col.linkKey && row[col.linkKey] ? (
+          {col.linkKey && row[col.linkKey] && cellText(row, col) ? (
             <Anchor
               component={Link}
               href={String(row[col.linkKey])}

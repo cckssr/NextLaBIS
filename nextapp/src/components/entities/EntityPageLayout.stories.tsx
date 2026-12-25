@@ -1,6 +1,6 @@
 import { Box, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
 import { deleteDraft } from "../../lib/drafts/draftStore";
@@ -17,6 +17,7 @@ import { Breadcrumbs } from "../shell/Breadcrumbs.client";
 import { EntityHeader } from "./EntityHeader.client";
 import { EntityIdentification } from "./EntityIdentification.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";
+import { EntityStickyHeader } from "./EntityStickyHeader.client";
 
 const DRAFT_KEY = "story:entity-page-layout";
 
@@ -52,6 +53,12 @@ const meta = {
       />
     ),
     header: <EntityHeader entity={objectDetailMock} />,
+    stickyHeader: (
+      <EntityStickyHeader
+        entity={objectDetailMock}
+        actions={<EntityEditButton secondary />}
+      />
+    ),
     identification: <EntityIdentification entity={objectDetailMock} />,
     sections: {},
   },
@@ -97,6 +104,23 @@ export const Default: Story = {
       const id = decodeURIComponent(link.hash.slice(1));
       await expect(document.getElementById(id), id).not.toBeNull();
     }
+  },
+};
+
+/** Editing can start anywhere on the page, not only at its top. */
+export const EditAfterScrolling: Story = {
+  args: Default.args,
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole("heading", { name: "Storage" }).scrollIntoView();
+    const header = await canvas.findByTestId("entity-sticky-header");
+    const heading = canvas.getByRole("heading", { name: "Storage" });
+    await expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.getBoundingClientRect().bottom,
+    );
+    await userEvent.click(within(header).getByRole("button", { name: "Edit" }));
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await expect(window.scrollY).toBeGreaterThan(100);
+    window.scrollTo(0, 0);
   },
 };
 

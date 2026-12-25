@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { EntityHeader } from "@/components/entities/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
 import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -47,6 +48,7 @@ export default async function SpaceOverviewPage({
       kind="SPACE"
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       header={<EntityHeader entity={space} />}
+      stickyHeader={<EntityStickyHeader entity={space} />}
       identification={<EntityIdentification entity={space} />}
       sections={{
         description: space.description

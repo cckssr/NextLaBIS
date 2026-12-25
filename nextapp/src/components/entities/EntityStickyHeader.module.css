@@ -1,0 +1,36 @@
+/* Both take no space on the page: the margin cancels the gap of the stack. */
+.mark,
+.root {
+  height: 0;
+  margin-bottom: calc(-1 * var(--stack-gap, 0px));
+}
+
+/* Read by the component: where the sticky header stands. */
+.mark {
+  scroll-margin-top: var(--app-shell-header-offset, 0px);
+}
+
+.root {
+  position: sticky;
+  top: var(--app-shell-header-offset, 0px);
+  /* Above the fields, below the app header and everything that opens. */
+  z-index: 2;
+}
+
+.bar {
+  height: var(--entity-sticky-header-height, 44px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+  /* Covers the marks beside changed fields. */
+  box-shadow: calc(-1 * var(--mantine-spacing-sm)) 0 0 var(--mantine-color-body);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+@media print {
+  .root {
+    display: none;
+  }
+}

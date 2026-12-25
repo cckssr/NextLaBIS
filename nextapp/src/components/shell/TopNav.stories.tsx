@@ -66,7 +66,10 @@ export const NavigationOpen: Story = {
   },
 };
 
-/** Below the `md` breakpoint the nav buttons collapse to icon-only buttons. */
+/**
+ * Below the `md` breakpoint the nav buttons collapse to icon-only buttons.
+ * All of them fit into the header, or they would cover the page below it.
+ */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
@@ -84,6 +87,9 @@ export const Mobile: Story = {
       const role = name === "Dashboard" ? "link" : "button";
       const button = canvas.getByRole(role, { name });
       await expect(button).toHaveAttribute("aria-label", name);
+      const { right, bottom } = button.getBoundingClientRect();
+      await expect(right).toBeLessThanOrEqual(window.innerWidth);
+      await expect(bottom).toBeLessThanOrEqual(60);
     }
   },
 };

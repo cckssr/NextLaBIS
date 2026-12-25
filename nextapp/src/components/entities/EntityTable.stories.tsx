@@ -21,12 +21,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The code links to the page of the entity. */
+/** Code and name link to the page of the entity. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "QD_B1_001" }),
     ).toHaveAttribute("href", "/object/20240115093015001-5001");
+    // An empty name is no link.
+    for (const link of canvas.getAllByRole("link")) {
+      await expect(link).not.toHaveTextContent(/^$/);
+    }
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
 };
@@ -56,10 +60,14 @@ export const Collections: Story = {
   args: { rows: qdCharCollections.map(withMockName) },
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox"), "core-shell");
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
-    await expect(
-      canvas.getByRole("link", { name: "QD_BATCH_001" }),
-    ).toBeVisible();
+    const links = canvas.getAllByRole("link");
+    await expect(links).toHaveLength(2);
+    await expect(links[0]).toHaveTextContent("QD_BATCH_001");
+    await expect(links[1]).toHaveTextContent(/core-shell/i);
+    await expect(links[1]).toHaveAttribute(
+      "href",
+      links[0].getAttribute("href"),
+    );
   },
 };
 
