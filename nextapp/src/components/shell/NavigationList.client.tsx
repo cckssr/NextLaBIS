@@ -57,6 +57,7 @@ export function NavigationList({
 
   return (
     <Stack gap="xs" h="100%">
+      {/* Above the scrolling part, so always in view. */}
       <NavigationFilter
         aria-label={`Filter ${label}`}
         value={controller.filter}
@@ -64,6 +65,7 @@ export function NavigationList({
         data-autofocus
       />
       <NavigationSortControl value={sort} onChange={onSortChange} />
+      {/* Entries of the level. */}
       <ScrollArea className={classes.entries} offsetScrollbars="present">
         <NavigationRows
           controller={controller}

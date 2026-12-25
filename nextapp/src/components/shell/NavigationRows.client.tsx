@@ -106,6 +106,7 @@ export function NavigationRows({
     }
     return (
       <>
+        {/* Arrow, opens and closes the children. */}
         {hasChildren ? (
           <ActionIcon
             variant="transparent"
@@ -124,6 +125,7 @@ export function NavigationRows({
         ) : (
           <span className={classes.noChevron} />
         )}
+        {/* Icon and name, link to the page. */}
         <UnstyledButton
           component={Link}
           href={entityHref(node.kind, node.permId)}
@@ -142,6 +144,7 @@ export function NavigationRows({
                 {label}
               </Highlight>
             </span>
+            {/* Code and date, or the code that matches the filter. */}
             {details && (
               <Highlight {...highlight} size="xs" c="dimmed" highlight={text}>
                 {details}

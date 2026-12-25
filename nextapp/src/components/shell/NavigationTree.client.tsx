@@ -129,6 +129,7 @@ export function NavigationTree({
   const rowProps = { controller, onShowAll: showAll };
   return (
     <Stack gap="xs" h="100%">
+      {/* Above the scrolling part, so always in view. */}
       <NavigationFilter
         aria-label="Filter navigation"
         value={controller.filter}
@@ -147,6 +148,7 @@ export function NavigationTree({
           return (
             <Fragment key={section}>
               <div className={classes.sectionTitle}>
+                {/* Closes and opens the section. */}
                 <ActionIcon
                   variant="transparent"
                   c="dimmed"
@@ -161,6 +163,7 @@ export function NavigationTree({
                     data-open={isOpen || undefined}
                   />
                 </ActionIcon>
+                {/* Title, scrolls to the section. */}
                 <UnstyledButton
                   className={classes.sectionLink}
                   aria-label={`Go to ${title}`}
@@ -169,6 +172,7 @@ export function NavigationTree({
                   <Divider label={title} labelPosition="left" />
                 </UnstyledButton>
               </div>
+              {/* Spaces of the section. */}
               <div
                 className={classes.section}
                 ref={(element) => {
@@ -186,10 +190,12 @@ export function NavigationTree({
             </Fragment>
           );
         })}
+        {/* Spaces without a section, or the state of the whole tree. */}
         {others.length > 0 && (
           <NavigationRows {...rowProps} data={others} aria-label="Spaces" />
         )}
       </ScrollArea>
+      {/* One whole level, next to the tree. */}
       <Drawer
         opened={listOpened}
         onClose={closeList}
