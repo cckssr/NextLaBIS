@@ -1,10 +1,10 @@
 ---
-title: "21. Tabs are links, and drafts carry unsaved changes"
+title: "22. Tabs are links, and drafts carry unsaved changes"
 description: Only the current page is mounted; a tab is its path, and local drafts bring unsaved changes back.
 date: 2026-12-25
 status: accepted
 sidebar:
-  order: 21
+  order: 22
 ---
 
 ## Context

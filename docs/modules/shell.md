@@ -36,7 +36,7 @@ Several entities can be open next to each other. Each one has a tab below the ma
 
 - **A tab is a link to a page.** The URL says which entity is shown, so reloading, bookmarks, and the back button work as without tabs. Only entity pages have tabs.
 - **A new page opens as a preview.** Its tab is in italics, and the next page takes its place, so that looking around in the tree does not fill the row. The pin, a double click, or the first unsaved change keeps the tab. Opening a page that has a tab shows that tab.
-- **Unsaved changes stay with the tab.** Moving inside the app asks nothing; a dot marks the tab, and the page continues in edit mode when the user comes back. The local draft carries the changes ([decision 21](../decisions/0021-keep-tabs-as-links-and-drafts.md)). Only if the browser cannot store a draft does the page ask first.
+- **Unsaved changes stay with the tab.** Moving inside the app asks nothing; a dot marks the tab, and the page continues in edit mode when the user comes back. The local draft carries the changes ([decision 22](../decisions/0022-keep-tabs-as-links-and-drafts.md)). Only if the browser cannot store a draft does the page ask first.
 - **Closing a tab asks nothing either.** A notification offers to reopen a tab with unsaved changes for ten seconds; later the entity page offers the draft itself.
 - **A menu at the end of the row lists all open pages** and closes them together. The message about it can bring them back; it stays until it is dismissed if there are unsaved changes.
 - **A tab shows its page where the user left it,** scrolled to the same place.
