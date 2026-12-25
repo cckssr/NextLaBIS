@@ -1,7 +1,7 @@
 // Mock data provider for spaces
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { allMockObjects, allMockSpaces } from "@/lib/mocks/mockEntities";
+import { allMockSpaces, getMockObjects } from "@/lib/mocks/mockEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import type { SpaceOverview } from "./model";
 
@@ -19,7 +19,7 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
   if (!content) return null;
   return {
     ...content,
-    objects: allMockObjects
+    objects: getMockObjects()
       .filter((o) => o.space?.permId === content.space.permId && !o.project)
       .map(withMockName),
   };

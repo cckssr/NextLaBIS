@@ -11,6 +11,8 @@ import type {
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
 import { commonUsers } from "./commonUsers";
+import { createdObjects } from "./createdObjects";
+import { findCreatableType } from "./creatableTypes";
 import { findLabStockType } from "./mockLabStock";
 import {
   allMockReferenceObjects,
@@ -24,7 +26,12 @@ function findType(entity: EntityWithProperties) {
     return mockCollectionTypes.find((type) => type.code === entity.type.code);
   if (entity.kind === "DATASET")
     return mockDatasetTypes.find((type) => type.code === entity.type.code);
-  return findMockObjectType(entity.type.code) ?? findLabStockType(entity);
+  return (
+    findMockObjectType(entity.type.code) ??
+    findLabStockType(entity) ??
+    // An object of a stock type the user created.
+    findCreatableType(entity.type.code)
+  );
 }
 
 /** What the page of an entity needs; without a mock type, no properties. */
@@ -32,8 +39,9 @@ export function getMockProperties(
   entity: EntityWithProperties,
 ): PropertiesOverview & WithProperties {
   const type = findType(entity);
+  const created = createdObjects.find((o) => o.permId === entity.permId);
   return {
-    properties: type?.values[entity.code] ?? {},
+    properties: created?.properties ?? type?.values[entity.code] ?? {},
     assignments: type?.assignments ?? [],
     referenceObjects: type ? allMockReferenceObjects : [],
     // Phase 2: server and user of the session

@@ -8,7 +8,7 @@ covers:
   - nextapp/src/components/dashboard
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it), `nextapp/src/components/dashboard/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new objects), `nextapp/src/components/dashboard/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -23,7 +23,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
-| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
+| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, e.g. *Duplicate* |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
@@ -97,6 +97,26 @@ sequenceDiagram
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 
 To make another entity kind editable, add its save function to `EntityPageEditProvider` and use `EditableEntityPage` in its route. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
+
+## Creating objects
+
+A new object is made on a page of its own, `/create/object`, in two steps: its type, then the form of that type. Both are links with every choice in the address (`newObjectHref`), so the form of a type in a collection can be a bookmark.
+
+| Part | Role |
+| --- | --- |
+| `NewObjectButton` | *New object* on the page of a project or collection, *Duplicate* on that of an object |
+| `ObjectTypePicker` | The types, each a link to its form |
+| `NewObjectForm` | The form; an `EntityEditProvider` that starts in edit mode |
+| `NewObjectFields` | Place and code, a part of the edit mode like the properties |
+
+- **What fits the place comes first**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types it has already.
+- **The search finds a type by its fields, too**, for users who do not know the types.
+- **The place is a project or a collection.** The collection decides the project and the space. Places that are frozen for objects are not offered.
+- **The code can stay empty.** Then the server gives the next one of the type, as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)).
+- **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
+- **_Create another_ duplicates the object just created.** The address then names the source, so a local draft of the form stays valid after a reload. The form confirms the last object itself, because a notification would cover the bar.
+- **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes.
+- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, because it is the reason why openBIS refuses the object.
 
 ## Dashboard
 

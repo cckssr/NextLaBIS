@@ -20,8 +20,9 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Collection page | Built, mock data; saving stores nothing |
 | Project page | Built, mock data |
 | Dataset page | Built, mock data; saving stores nothing |
+| New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
-| Inventory, search, create, settings, user pages | Placeholder |
+| Inventory, search, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
 
 ## Known gaps
@@ -42,6 +43,8 @@ A gap is removed from this list in the PR that closes it.
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Only objects can be created, and only in a project or a collection, not directly in a space | [#129](https://github.com/cckssr/NextLaBIS/issues/129), [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
+| A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |

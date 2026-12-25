@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
+import { Badge, Box, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
@@ -15,6 +15,8 @@ export interface EntityHeaderProps {
   entity: OpenbisEntity;
   /** Name from the properties (`getEntityName`); without one, the code is the title. */
   name?: string | null;
+  /** What can be done with the entity as a whole, at the end of the title. */
+  actions?: ReactNode;
 }
 
 /** A state of the entity; its tooltip opens on hover, focus and touch. */
@@ -59,7 +61,7 @@ const DATASET_KIND_STATES = {
  * code is always visible, because it identifies the entity in openBIS. Where
  * the entity is, the breadcrumbs above show.
  */
-export function EntityHeader({ entity, name }: EntityHeaderProps) {
+export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
   const Icon = ENTITY_KIND_ICONS[entity.kind];
   const freeze = getFreezeState(entity);
   const datasetState =
@@ -71,7 +73,7 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
 
   return (
     <Stack component="header" gap={4}>
-      {/* First line: icon of the kind, name, and badges for the state. */}
+      {/* First line: icon of the kind, name, badges for the state, actions. */}
       <Group gap="xs">
         <Group gap="xs" wrap="nowrap" align="flex-start" miw={0}>
           <Tooltip label={ENTITY_KIND_LABELS[entity.kind]} withArrow>
@@ -100,6 +102,8 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
           />
         )}
         {datasetState && <StateBadge {...datasetState} />}
+        {/* E.g. Duplicate. */}
+        {actions && <Box ml="auto">{actions}</Box>}
       </Group>
       {/* Second line: code, type, and tags. */}
       {(name || type || tags.length > 0) && (

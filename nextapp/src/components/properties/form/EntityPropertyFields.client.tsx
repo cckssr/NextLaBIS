@@ -68,6 +68,11 @@ export interface EntityPropertyFieldsProps {
    * Unique per page; without it the ids are generated.
    */
   anchorPrefix?: string;
+  /**
+   * The entity does not exist yet: `properties` are values to start with, and
+   * only those are marked when they change.
+   */
+  isNew?: boolean;
 }
 
 /** Properties with the same section; those without one have no heading. */
@@ -128,6 +133,7 @@ export function EntityPropertyFields({
   objects,
   draftKey,
   anchorPrefix,
+  isNew,
 }: EntityPropertyFieldsProps) {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -286,6 +292,7 @@ export function EntityPropertyFields({
                       idPrefix={formId}
                       trackLeaving={trackLeaving}
                       onUseStored={handleUseStored}
+                      isNew={isNew}
                     />
                   </PropertyGroup>
                 </Fragment>

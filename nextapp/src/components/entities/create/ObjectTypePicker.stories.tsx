@@ -1,0 +1,105 @@
+import { Box } from "@mantine/core";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, waitFor } from "storybook/test";
+
+import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
+import { findMockCollection } from "@/lib/mocks/mockCollection";
+import { getObjectTypeChoiceMock } from "@/lib/objects/newObjectProvider";
+import { ObjectTypePicker } from "./ObjectTypePicker.client";
+
+const collection = findMockCollection("QD_STABILITY_TEST");
+
+const meta = {
+  title: "Entities/Create/ObjectTypePicker",
+  component: ObjectTypePicker,
+  args: getObjectTypeChoiceMock(collection.permId),
+} satisfies Meta<typeof ObjectTypePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Types the collection has already come first; each type is a link. */
+export const InCollection: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "Used in QD_STABILITY_TEST" }),
+    ).toBeVisible();
+    const [, first] = canvas.getAllByRole("link");
+    await expect(first).toHaveAttribute(
+      "href",
+      `/create/object?type=TENSILE_TEST&in=${collection.permId}`,
+    );
+  },
+};
+
+/** The type a collection is meant for (`DEFAULT_OBJECT_TYPE`) is first. */
+export const DefaultType: Story = {
+  args: getObjectTypeChoiceMock(collectionOldRuns.permId),
+  play: async ({ canvas }) => {
+    const [, first] = canvas.getAllByRole("link");
+    await expect(first).toHaveTextContent(/^QUANTUM_DOT_SAMPLE.*Default/);
+  },
+};
+
+/** From the main navigation: the place is chosen later. */
+export const NoPlace: Story = {
+  args: getObjectTypeChoiceMock(),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { level: 2 })).toBeNull();
+    await expect(canvas.queryByRole("link", { name: /^Back/ })).toBeNull();
+  },
+};
+
+/**
+ * Users who do not know the types search for what they want to write down.
+ * Enter opens the only type left.
+ */
+export const SearchByField: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const search = canvas.getByRole("searchbox", { name: "Find a type" });
+    await userEvent.type(search, "lot number");
+    const type = canvas.getByRole("link", { name: /^REFERENCE_SAMPLE/ });
+    await expect(type).toHaveTextContent("Has the field “Lot number”");
+    await expect(canvas.getByRole("status")).toHaveTextContent("1 type found");
+
+    const open = fn((event: Event) => event.preventDefault());
+    type.addEventListener("click", open);
+    await userEvent.type(search, "{Enter}");
+    await expect(open).toHaveBeenCalledOnce();
+  },
+};
+
+/** Words of a code are found without the underscores. */
+export const SearchByWords: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox"), "dot quantum");
+    await expect(
+      canvas.getByRole("link", { name: /^QUANTUM_DOT_SAMPLE/ }),
+    ).toBeVisible();
+  },
+};
+
+/** Nothing matches. */
+export const NothingFound: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox"), "zebra");
+    await waitFor(() =>
+      expect(canvas.getByText(/^No type has “zebra”/)).toBeVisible(),
+    );
+  },
+};
+
+/** One column on a phone. */
+export const Narrow: Story = {
+  decorators: [
+    (Story) => (
+      <Box w={328} data-testid="container">
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId("container");
+    await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  },
+};

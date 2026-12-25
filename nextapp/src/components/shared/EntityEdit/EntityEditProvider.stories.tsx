@@ -275,3 +275,18 @@ export const Frozen: Story = {
     await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
   },
 };
+
+/**
+ * A new entity can be saved without changes. The caller then leaves the page;
+ * until it is gone, the form is locked.
+ */
+export const NewEntity: Story = {
+  args: { initialMode: "edit", saveLabel: "Create", onSaved: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onSave).toHaveBeenCalledWith({});
+    await waitFor(() => expect(args.onSaved).toHaveBeenCalledOnce());
+    await expect(canvas.getByLabelText("Name")).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Create" })).toBeDisabled();
+  },
+};

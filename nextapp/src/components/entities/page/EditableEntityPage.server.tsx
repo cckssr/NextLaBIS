@@ -32,6 +32,8 @@ export interface EditableEntityPageProps<E extends EditableEntityDetail> {
   /** What the *Properties* section needs besides the entity. */
   properties: PropertiesOverview;
   breadcrumbs: ReactNode;
+  /** What can be done with the entity as a whole, in the header. */
+  actions?: ReactNode;
   /**
    * The sections besides *Properties*, by id. A section that does not apply
    * to this entity is left out.
@@ -57,6 +59,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
   name,
   properties: { assignments, referenceObjects, draftKey },
   breadcrumbs,
+  actions,
   sections,
 }: EditableEntityPageProps<E>) {
   // A type without properties leaves nothing to edit.
@@ -67,7 +70,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
       <EntityPageLayout<EditableEntityDetail["kind"]>
         kind={entity.kind}
         breadcrumbs={breadcrumbs}
-        header={<EntityHeader entity={entity} name={name} />}
+        header={<EntityHeader entity={entity} name={name} actions={actions} />}
         stickyHeader={
           <EntityStickyHeader
             entity={entity}

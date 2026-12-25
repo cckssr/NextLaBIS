@@ -1,4 +1,4 @@
-import { Box } from "@mantine/core";
+import { Box, Checkbox } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, within } from "storybook/test";
 
@@ -148,4 +148,30 @@ export const NarrowContainer: Story = {
       </Box>
     ),
   ],
+};
+
+/** With another label and a choice about saving; on a phone it wraps. */
+export const WithOptions: Story = {
+  args: {
+    isNew: true,
+    saveLabel: "Create",
+    options: <Checkbox label="Create another" />,
+  },
+  decorators: [
+    (Story) => (
+      <Box w={358} data-testid="container">
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const top = (element: Element) =>
+      Math.round(element.getBoundingClientRect().bottom);
+    // The buttons stay in one line.
+    await expect(top(canvas.getByRole("button", { name: "Discard" }))).toBe(
+      top(canvas.getByRole("button", { name: "Create" })),
+    );
+    const box = canvas.getByTestId("container");
+    await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  },
 };
