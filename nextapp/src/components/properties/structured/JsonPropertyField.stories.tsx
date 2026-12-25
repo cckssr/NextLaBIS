@@ -52,7 +52,7 @@ function ControlledField(args: JsonPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/JsonPropertyField",
+  title: "Properties/Fields/JsonPropertyField",
   component: JsonPropertyField,
   args: {
     ...typical,

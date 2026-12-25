@@ -29,7 +29,7 @@ function ControlledField(args: IntegerPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/IntegerPropertyField",
+  title: "Properties/Fields/IntegerPropertyField",
   component: IntegerPropertyField,
   args: {
     ...fieldCaseArgs(integerCases.typical, integerCodec),

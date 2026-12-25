@@ -33,7 +33,7 @@ function ControlledField(args: DatePropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/DatePropertyField",
+  title: "Properties/Fields/DatePropertyField",
   component: DatePropertyField,
   args: {
     ...args("typical"),

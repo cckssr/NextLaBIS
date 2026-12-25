@@ -93,7 +93,7 @@ function TextPart({
 const saveSucceeds = async (): Promise<EntitySaveResult> => ({ ok: true });
 
 const meta = {
-  title: "Shared/EntityEditProvider",
+  title: "Shared/EntityEdit/EntityEditProvider",
   component: EntityEditProvider,
   args: {
     onSave: fn(saveSucceeds),

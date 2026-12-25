@@ -50,7 +50,7 @@ import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
 const saveSucceeds = async (): Promise<PropertySaveResult> => ({ ok: true });
 
 const meta = {
-  title: "Properties/EntityPropertyForm",
+  title: "Properties/Form/EntityPropertyForm",
   component: EntityPropertyForm,
   args: {
     assignments: objectDetailAssignments,
@@ -600,7 +600,7 @@ export const NarrowContainer: Story = {
   play: ({ canvasElement }) => expectNoOverflow(canvasElement),
 };
 
-/** [NarrowContainer](?path=/story/properties-entitypropertyform--narrow-container) in view mode. */
+/** [NarrowContainer](?path=/story/properties-form-entitypropertyform--narrow-container) in view mode. */
 export const NarrowContainerInView: Story = {
   ...NarrowContainer,
   args: { ...NarrowContainer.args, initialMode: "view" },

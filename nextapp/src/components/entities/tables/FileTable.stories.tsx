@@ -8,7 +8,7 @@ const files = afsFiles.filter(({ directory }) => !directory);
 const [spectrum] = files;
 
 const meta = {
-  title: "Entities/FileTable",
+  title: "Entities/Tables/FileTable",
   component: FileTable,
   args: { files },
 } satisfies Meta<typeof FileTable>;

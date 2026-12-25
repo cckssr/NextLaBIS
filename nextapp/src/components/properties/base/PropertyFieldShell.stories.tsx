@@ -79,7 +79,7 @@ function ShellWithInput({ hint, ...args }: ShellStoryArgs) {
 }
 
 const meta = {
-  title: "Properties/PropertyFieldShell",
+  title: "Properties/Building blocks/PropertyFieldShell",
   component: PropertyFieldShell,
   args: {
     hint: undefined,
@@ -237,7 +237,7 @@ export const NarrowContainer: Story = {
 /**
  * Several shells in a grid. Switch `mode` to compare: labels and values stay
  * in place. The grid of the property form is in
- * [EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs).
+ * [EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs).
  */
 export const InGrid: Story = {
   decorators: [

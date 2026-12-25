@@ -34,7 +34,7 @@ function ControlledField(args: HyperlinkPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/HyperlinkPropertyField",
+  title: "Properties/Fields/HyperlinkPropertyField",
   component: HyperlinkPropertyField,
   args: {
     ...args("typical"),

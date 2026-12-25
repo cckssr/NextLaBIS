@@ -14,11 +14,11 @@ import { EntityPropertyFields } from "./EntityPropertyFields.client";
 
 /**
  * Behaviour while editing, saving and with drafts is shown in
- * [Properties/EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs),
+ * [Properties/Form/EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs),
  * which adds the button and the bar.
  */
 const meta = {
-  title: "Properties/EntityPropertyFields",
+  title: "Properties/Form/EntityPropertyFields",
   component: EntityPropertyFields,
   args: {
     assignments: objectDetailAssignments,

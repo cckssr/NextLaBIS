@@ -12,7 +12,7 @@ import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.clien
 import { EntityPageEditProvider } from "./EntityPageEditProvider.client";
 
 const meta = {
-  title: "Entities/EntityPageEditProvider",
+  title: "Entities/Page/EntityPageEditProvider",
   component: EntityPageEditProvider,
   args: {
     entity: objectDetailMock,

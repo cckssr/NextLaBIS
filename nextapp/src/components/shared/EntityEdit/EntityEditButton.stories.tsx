@@ -35,7 +35,7 @@ function ButtonInState({ secondary, ...state }: State) {
 }
 
 const meta = {
-  title: "Shared/EntityEditButton",
+  title: "Shared/EntityEdit/EntityEditButton",
   component: EntityEditButton,
   args: { mode: "view", frozen: false, locked: false },
   render: (args) => <ButtonInState {...args} />,

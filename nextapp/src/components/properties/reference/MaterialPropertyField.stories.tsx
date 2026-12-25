@@ -9,7 +9,7 @@ import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { MaterialPropertyField } from "./MaterialPropertyField";
 
 const meta = {
-  title: "Properties/MaterialPropertyField",
+  title: "Properties/Fields/MaterialPropertyField",
   component: MaterialPropertyField,
   args: {
     ...fieldCaseArgs(materialCases.typical, materialCodec),

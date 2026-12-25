@@ -31,7 +31,7 @@ function ControlledField(args: VarcharPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/VarcharPropertyField",
+  title: "Properties/Fields/VarcharPropertyField",
   component: VarcharPropertyField,
   args: {
     ...args("typical"),

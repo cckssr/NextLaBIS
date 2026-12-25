@@ -4,7 +4,7 @@ import { expect } from "storybook/test";
 import { EntityNotFound } from "./EntityNotFound.client";
 
 const meta = {
-  title: "Entities/EntityNotFound",
+  title: "Entities/Page/EntityNotFound",
   component: EntityNotFound,
 } satisfies Meta<typeof EntityNotFound>;
 

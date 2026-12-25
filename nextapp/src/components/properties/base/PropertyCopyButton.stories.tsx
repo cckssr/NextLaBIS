@@ -4,7 +4,7 @@ import { expect, fn } from "storybook/test";
 import { PropertyCopyButton } from "./PropertyCopyButton.client";
 
 const meta = {
-  title: "Properties/PropertyCopyButton",
+  title: "Properties/Building blocks/PropertyCopyButton",
   component: PropertyCopyButton,
   args: {
     value: '{"excitationNm": 405}',

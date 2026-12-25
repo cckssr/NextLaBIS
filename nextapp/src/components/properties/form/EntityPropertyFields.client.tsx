@@ -133,7 +133,7 @@ const CONTROL = "input:not([type=hidden]), textarea";
 /**
  * All properties of an entity (object, collection or dataset), as a part of
  * the page's edit mode
- * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
+ * ([Shared/EntityEdit/EntityEditProvider](?path=/docs/shared-entityedit-entityeditprovider--docs)).
  *
  * - Sections are headings that open and close them, properties follow their
  *   `ordinal`. A field in a collapsed section is still saved, and its section

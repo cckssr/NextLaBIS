@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 import { PropertyChangeNote } from "./PropertyChangeNote.client";
 
 const meta = {
-  title: "Properties/PropertyChangeNote",
+  title: "Properties/Form/PropertyChangeNote",
   component: PropertyChangeNote,
   args: {
     label: "Particle size (nm)",

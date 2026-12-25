@@ -53,7 +53,7 @@ function ControlledField(args: VocabularyPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/VocabularyPropertyField",
+  title: "Properties/Fields/VocabularyPropertyField",
   component: VocabularyPropertyField,
   args: {
     ...caseArgs(vocabularyCases.typical),

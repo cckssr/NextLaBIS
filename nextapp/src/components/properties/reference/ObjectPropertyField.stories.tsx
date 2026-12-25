@@ -55,7 +55,7 @@ function ControlledField(args: ObjectPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/ObjectPropertyField",
+  title: "Properties/Fields/ObjectPropertyField",
   component: ObjectPropertyField,
   args: {
     ...caseArgs(objectCases.typical),

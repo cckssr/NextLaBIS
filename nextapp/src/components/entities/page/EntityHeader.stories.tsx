@@ -24,7 +24,7 @@ const [plainObject, partlyFrozenObject] = qd_batch_001_objects;
 const [entry] = elnEntry2010Type.objects ?? [];
 
 const meta = {
-  title: "Entities/EntityHeader",
+  title: "Entities/Page/EntityHeader",
   component: EntityHeader,
   args: { entity: entry, name: String(elnEntry2010Type.values.ENTRY1.$NAME) },
 } satisfies Meta<typeof EntityHeader>;

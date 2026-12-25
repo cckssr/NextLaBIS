@@ -37,7 +37,7 @@ function ControlledField(args: TimestampPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/TimestampPropertyField",
+  title: "Properties/Fields/TimestampPropertyField",
   component: TimestampPropertyField,
   args: {
     ...args("typical"),

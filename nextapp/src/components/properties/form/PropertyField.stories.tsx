@@ -43,7 +43,7 @@ function propsOf(
 }
 
 const meta = {
-  title: "Properties/PropertyField",
+  title: "Properties/Form/PropertyField",
   component: PropertyField,
   args: {
     ...propsOf("QUANTUM_DOT_SAMPLE.SAMPLE_NAME"),

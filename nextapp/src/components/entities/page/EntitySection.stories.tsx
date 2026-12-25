@@ -5,7 +5,7 @@ import { expect } from "storybook/test";
 import { EntitySection } from "./EntitySection.server";
 
 const meta = {
-  title: "Entities/EntitySection",
+  title: "Entities/Page/EntitySection",
   component: EntitySection,
   args: {
     id: "children",

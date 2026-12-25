@@ -45,7 +45,7 @@ const list = (...codes: string[]) => ({
 });
 
 const meta = {
-  title: "Entities/EntityPageLayout",
+  title: "Entities/Page/EntityPageLayout",
   component: EntityPageLayout<"OBJECT">,
   // The stories use the real section anchors, which are unique per page.
   parameters: { docs: { story: { inline: false, height: "600px" } } },

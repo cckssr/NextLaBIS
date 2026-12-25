@@ -37,7 +37,7 @@ function ControlledField(args: RealPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/RealPropertyField",
+  title: "Properties/Fields/RealPropertyField",
   component: RealPropertyField,
   args: {
     ...fieldCaseArgs(realCases.typical, realCodec),

@@ -9,6 +9,24 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  // Order of the sidebar: from the app frame to its parts. Areas and groups
+  // that are not listed follow in alphabetical order.
+  storySorts: [
+    {
+      method: "alphabetical",
+      order: [
+        "App",
+        "Shell",
+        "Dashboard",
+        "Entities",
+        ["Page", "Tables"],
+        "Properties",
+        ["Introduction", "Fields", "Form", "Building blocks"],
+        "Shared",
+        ["EntityEdit"],
+      ],
+    },
+  ],
   addons: [
     "@chromatic-com/storybook",
     "@storybook/addon-vitest",

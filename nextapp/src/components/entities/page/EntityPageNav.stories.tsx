@@ -6,7 +6,7 @@ import { expect, waitFor } from "storybook/test";
 import { EntityPageNav } from "./EntityPageNav.client";
 
 const meta = {
-  title: "Entities/EntityPageNav",
+  title: "Entities/Page/EntityPageNav",
   component: EntityPageNav,
   args: {
     items: [

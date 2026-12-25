@@ -32,7 +32,7 @@ function ControlledField(args: MultilineVarcharPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/MultilineVarcharPropertyField",
+  title: "Properties/Fields/MultilineVarcharPropertyField",
   component: MultilineVarcharPropertyField,
   args: {
     ...args("typical"),

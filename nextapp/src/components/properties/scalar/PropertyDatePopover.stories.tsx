@@ -22,7 +22,7 @@ function Controlled(args: PropertyDatePopoverProps) {
 }
 
 const meta = {
-  title: "Properties/PropertyDatePopover",
+  title: "Properties/Building blocks/PropertyDatePopover",
   component: PropertyDatePopover,
   args: { value: null, onPick: fn() },
   render: (args) => <Controlled {...args} />,

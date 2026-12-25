@@ -31,7 +31,7 @@ export interface EntityPageEditProviderProps {
 
 /**
  * Edit mode of an entity page: connects
- * [Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)
+ * [Shared/EntityEdit/EntityEditProvider](?path=/docs/shared-entityedit-entityeditprovider--docs)
  * to the save function of the entity kind.
  */
 export function EntityPageEditProvider({

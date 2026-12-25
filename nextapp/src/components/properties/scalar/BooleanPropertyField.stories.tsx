@@ -34,7 +34,7 @@ function ControlledField(args: BooleanPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/BooleanPropertyField",
+  title: "Properties/Fields/BooleanPropertyField",
   component: BooleanPropertyField,
   args: {
     ...fieldCaseArgs(booleanCases.yes, booleanCodec),

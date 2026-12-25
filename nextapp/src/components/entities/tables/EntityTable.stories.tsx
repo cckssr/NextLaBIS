@@ -13,7 +13,7 @@ import { EntityTable } from "./EntityTable.client";
 const { projects } = mockSpaceContents[0];
 
 const meta = {
-  title: "Entities/EntityTable",
+  title: "Entities/Tables/EntityTable",
   component: EntityTable,
   args: { rows: qd_batch_001_objects.map(withMockName) },
 } satisfies Meta<typeof EntityTable>;

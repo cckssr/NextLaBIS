@@ -33,7 +33,7 @@ function ControlledField(args: XmlPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/XmlPropertyField",
+  title: "Properties/Fields/XmlPropertyField",
   component: XmlPropertyField,
   args: {
     ...typical,

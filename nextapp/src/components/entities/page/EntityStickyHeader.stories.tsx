@@ -7,7 +7,7 @@ import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
 import { EntityStickyHeader } from "./EntityStickyHeader.client";
 
 const meta = {
-  title: "Entities/EntityStickyHeader",
+  title: "Entities/Page/EntityStickyHeader",
   component: EntityStickyHeader,
   // Each story scrolls its own window.
   parameters: { docs: { story: { inline: false, height: "300px" } } },

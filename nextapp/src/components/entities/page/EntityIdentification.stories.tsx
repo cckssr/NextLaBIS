@@ -17,7 +17,7 @@ import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
 import { EntityIdentification } from "./EntityIdentification.client";
 
 const meta = {
-  title: "Entities/EntityIdentification",
+  title: "Entities/Page/EntityIdentification",
   component: EntityIdentification,
   args: { entity: qd_batch_001_objects[0] },
 } satisfies Meta<typeof EntityIdentification>;
