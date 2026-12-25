@@ -18,7 +18,7 @@ export interface EntityStickyHeaderProps {
 }
 
 /**
- * Slim header with the name of the entity, its actions and a way back to the
+ * Slim header with the name of the entity, its actions, and a way back to the
  * top. Appears once the user has scrolled past the point where it is placed,
  * i.e. after the `EntityHeader`, and takes no space there.
  */

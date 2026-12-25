@@ -24,7 +24,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
-| `EntityStickyHeader` | Name, *Edit* and a way back to the top; appears once the `EntityHeader` has scrolled away |
+| `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
@@ -35,7 +35,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
-- **Two headers cover the top of the window**, the app header and the sticky one. `--entity-page-top` in `EntityPageLayout.module.css` is where the visible area begins; anchors, focused fields and the links next to the sections keep clear of it.
+- **Two headers cover the top of the window**, the app header and the sticky one. `--entity-page-top` in `EntityPageLayout.module.css` is where the visible area begins; anchors, focused fields, and the links next to the sections keep clear of it.
 - **An empty section is only its heading with *(0)***. It passes `emptyText` only to say more than that, e.g. which objects a project would list.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
 
