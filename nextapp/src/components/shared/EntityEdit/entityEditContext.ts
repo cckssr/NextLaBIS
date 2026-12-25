@@ -47,7 +47,8 @@ export interface EntityEditPartActions {
    * Returns the messages it has no field for.
    */
   applyResult: (result: EntitySaveResult) => string[];
-  discard: () => void;
+  /** Goes back to the stored values. Returns a function that undoes it. */
+  discard: () => () => void;
   /** Moves the focus into the part, after edit mode started. */
   focus: () => void;
   /** Focuses the first field with an error; `false` if there is none. */

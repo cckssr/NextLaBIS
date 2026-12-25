@@ -1,9 +1,12 @@
 "use client";
 
-import { Stack } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconCheck } from "@tabler/icons-react";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -23,10 +26,15 @@ import {
   type EntityEditContextValue,
   type EntityEditPart,
 } from "./entityEditContext";
+import { countLabel } from "./entityEditText";
+import { EntityLeaveGuard } from "./EntityLeaveGuard.client";
 
 export const ENTITY_EDIT_ERRORS = {
   saveFailed: "Saving failed. Your changes are still here; try again.",
 } as const;
+
+/** Time to undo discarding; longer than a message that is only read. */
+const UNDO_TIME_MS = 10_000;
 
 export interface EntityEditProviderProps {
   /** Receives the changes of all parts at once. Not called without changes. */
@@ -59,10 +67,14 @@ function combineBackup(parts: readonly EntityEditPart[]): EntityEditBackup {
  * discards all parts together.
  *
  * - The bar counts changes and errors as they arise and leads to the fields.
- * - Save, also with Ctrl/Cmd+S, asks every part to validate. If one has an error, nothing is sent
- *   and its first field with an error gets the focus.
+ * - Save, also with Ctrl/Cmd+S, asks every part to validate. If one has an
+ *   error, nothing is sent and its first field with an error gets the focus.
  * - Otherwise the changes of all parts go to `onSave` in one patch, so an
  *   entity is never saved in part.
+ * - A short notification confirms saving. Errors stay in the bar and at the
+ *   fields until they are solved.
+ * - Discarding asks nothing, but can be undone for ten seconds.
+ * - Leaving the page with unsaved changes asks first.
  * - State belongs to the provider, not to the app: several entities can be
  *   open next to each other. Give it a `key` that changes with the entity.
  */
@@ -84,6 +96,10 @@ export function EntityEditProvider({
   // In the order they were mounted, which is their order on the page.
   const parts = Object.values(partsById);
   const locked = parts.some((part) => part.locked);
+  const backup = combineBackup(parts);
+  const changeCount = parts
+    .flatMap((part) => part.fields)
+    .filter((field) => field.changed).length;
 
   const reportPart = useCallback(
     (id: string, part: EntityEditPart) =>
@@ -99,7 +115,18 @@ export function EntityEditProvider({
       }),
     [],
   );
-  const startEditing = useCallback(() => setMode("edit"), []);
+  const notificationId = useId();
+  const savedId = `${notificationId}-saved`;
+  const undoId = `${notificationId}-undo`;
+  // They would cover the bar.
+  const hideNotifications = useCallback(() => {
+    notifications.hide(savedId);
+    notifications.hide(undoId);
+  }, [savedId, undoId]);
+  const startEditing = useCallback(() => {
+    hideNotifications();
+    setMode("edit");
+  }, [hideNotifications]);
 
   const context = useMemo<EntityEditContextValue>(
     () => ({
@@ -133,6 +160,13 @@ export function EntityEditProvider({
     parts.some((part) => part.actions.current.focusFirstError());
   }, [failedSaves, parts]);
 
+  // Undoing would overwrite new changes, and needs the page.
+  const hasChanges = changeCount > 0;
+  useEffect(() => {
+    if (hasChanges) notifications.hide(undoId);
+  }, [hasChanges, undoId]);
+  useEffect(() => () => void notifications.hide(undoId), [undoId]);
+
   async function handleSave() {
     if (saving || locked) return;
     setError(null);
@@ -163,6 +197,13 @@ export function EntityEditProvider({
     );
     if (result.ok) {
       setMode("view");
+      if (changeCount > 0) {
+        notifications.show({
+          id: savedId,
+          icon: <IconCheck size={18} aria-hidden />,
+          message: `${countLabel(changeCount, "change", "changes")} saved`,
+        });
+      }
       return;
     }
     if (result.formError) messages.unshift(result.formError);
@@ -181,9 +222,31 @@ export function EntityEditProvider({
   }
 
   function handleDiscard() {
-    for (const part of parts) part.actions.current.discard();
+    const undoParts = parts.map((part) => part.actions.current.discard());
     setError(null);
     setMode(initialMode);
+    if (changeCount === 0) return;
+
+    function handleUndo() {
+      notifications.hide(undoId);
+      for (const undo of undoParts) undo();
+      setError(error);
+      setMode("edit");
+    }
+    notifications.show({
+      id: undoId,
+      autoClose: UNDO_TIME_MS,
+      message: (
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="sm">
+            {countLabel(changeCount, "change", "changes")} discarded
+          </Text>
+          <Button size="compact-sm" variant="default" onClick={handleUndo}>
+            Undo
+          </Button>
+        </Group>
+      ),
+    });
   }
 
   return (
@@ -193,7 +256,7 @@ export function EntityEditProvider({
         {mode === "edit" && (
           <EntityEditBar
             fields={parts.flatMap((part) => part.fields)}
-            backup={combineBackup(parts)}
+            backup={backup}
             error={error}
             saving={saving}
             locked={locked}
@@ -203,6 +266,7 @@ export function EntityEditProvider({
             onSave={handleSave}
           />
         )}
+        <EntityLeaveGuard changeCount={changeCount} backup={backup} />
       </Stack>
     </EntityEditContext>
   );

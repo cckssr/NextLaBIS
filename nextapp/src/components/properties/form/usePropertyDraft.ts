@@ -5,6 +5,7 @@ import {
   deleteExpiredDrafts,
   readDraft,
   writeDraft,
+  writeDraftOnLeave,
 } from "../../../lib/drafts/draftStore";
 import {
   isExpiredDraft,
@@ -103,21 +104,37 @@ export function usePropertyDraft({
     }
 
     const entries = changes;
-    let written = false;
+    const toDraft = (): PropertyDraft => ({
+      version: PROPERTY_DRAFT_VERSION,
+      savedAt: Date.now(),
+      properties: entries,
+    });
+    let started = false;
+    let stored = false;
     function write() {
-      if (written || !draftKey) return;
-      written = true;
+      if (started || !draftKey) return;
+      started = true;
       owned.current = true;
       unwrittenSince.current = null;
-      const draft: PropertyDraft = {
-        version: PROPERTY_DRAFT_VERSION,
-        savedAt: Date.now(),
-        properties: entries,
-      };
-      writeDraft(draftKey, draft).then(
-        () => setStatus("kept"),
+      writeDraft(draftKey, toDraft()).then(
+        () => {
+          stored = true;
+          setStatus("kept");
+        },
         () => setStatus("failed"),
       );
+    }
+    function writeOnLeave() {
+      if (stored || !draftKey) return;
+      try {
+        writeDraftOnLeave(draftKey, toDraft());
+        owned.current = true;
+        // `visibilitychange` follows and must not replace it.
+        started = true;
+      } catch {
+        // Full or blocked: the other storage may still take it.
+        write();
+      }
     }
     function writeWhenHidden() {
       if (document.visibilityState === "hidden") write();
@@ -131,12 +148,12 @@ export function usePropertyDraft({
     );
     const timer = setTimeout(write, delay);
     document.addEventListener("visibilitychange", writeWhenHidden);
-    window.addEventListener("pagehide", write);
+    window.addEventListener("pagehide", writeOnLeave);
     flush.current = write;
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", writeWhenHidden);
-      window.removeEventListener("pagehide", write);
+      window.removeEventListener("pagehide", writeOnLeave);
       flush.current = null;
     };
   }, [draftKey, loaded, found, changes]);

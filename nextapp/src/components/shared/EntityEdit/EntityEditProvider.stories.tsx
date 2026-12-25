@@ -1,7 +1,7 @@
 import { Text, TextInput } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useMemo, useRef, useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
 import type { EntitySaveResult } from "../../../lib/entities/entityPatch";
 import { EntityEditButton } from "./EntityEditButton.client";
@@ -56,6 +56,10 @@ function TextPart({
       discard: () => {
         setValue(stored);
         setError(null);
+        return () => {
+          setValue(value);
+          setError(error);
+        };
       },
       focus: () => inputRef.current?.focus(),
       focusFirstError: () => {
@@ -136,6 +140,7 @@ export const SaveAllParts: Story = {
     });
     const edit = await canvas.findByRole("button", { name: "Edit" });
     await waitFor(() => expect(edit).toHaveFocus());
+    await expect(await screen.findByText("2 changes saved")).toBeVisible();
   },
 };
 
@@ -185,7 +190,7 @@ export const ErrorInOnePart: Story = {
   },
 };
 
-/** Discarding resets every part and goes back to view mode. */
+/** Discarding resets every part and goes back to view mode, without asking. */
 export const DiscardAllParts: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
@@ -195,6 +200,45 @@ export const DiscardAllParts: Story = {
     await expect(canvas.getByText("Name: Batch 1")).toBeVisible();
     await expect(canvas.getByText("Notes: Stored at 4 °C")).toBeVisible();
     await expect(args.onSave).not.toHaveBeenCalled();
+  },
+};
+
+/** *Undo* brings back the changes of every part, and the edit mode. */
+export const UndoDiscard: Story = {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await DiscardAllParts.play?.(context);
+    await expect(await screen.findByText("2 changes discarded")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await expect(canvas.getByLabelText("Name")).toHaveValue("Batch 1b");
+    await expect(canvas.getByLabelText("Notes")).toHaveValue("");
+    await expect(canvas.getByText("2 unsaved changes")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByText("2 changes discarded")).toBeNull(),
+    );
+  },
+};
+
+/** Without changes there is nothing to undo. */
+export const CancelWithoutChanges: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(canvas.getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  },
+};
+
+/** Editing again gives up the discarded changes. */
+export const EditAfterDiscard: Story = {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await DiscardAllParts.play?.(context);
+    await expect(await screen.findByText("2 changes discarded")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await waitFor(() =>
+      expect(screen.queryByText("2 changes discarded")).toBeNull(),
+    );
   },
 };
 
@@ -213,6 +257,7 @@ export const SaveFails: Story = {
       ENTITY_EDIT_ERRORS.saveFailed,
     );
     await expect(canvas.getByLabelText("Name")).toHaveValue("Batch 1b");
+    await expect(screen.queryByText(/changes? saved$/)).toBeNull();
   },
 };
 

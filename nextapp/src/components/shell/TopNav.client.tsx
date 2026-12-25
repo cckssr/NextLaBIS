@@ -19,6 +19,8 @@ import {
   IconNotebook,
   Icon,
 } from "@tabler/icons-react";
+import Link from "next/link";
+import type { ComponentProps } from "react";
 
 /**
  * Props for TopNav component.
@@ -26,7 +28,6 @@ import {
  * @param currentView - The current view of the application.
  * @param isNavigationOpen - Whether the navigation sidebar is open.
  * @param toggleNavigation - Function to toggle the navigation sidebar.
- * @param navigateToDashboard - Function to navigate to the dashboard view.
  * @param navigateToInventory - Function to navigate to the inventory view.
  * @param navigateToSearch - Function to navigate to the search view.
  * @param navigateToCreateObject - Function to navigate to the create object view.
@@ -36,7 +37,6 @@ interface TopNavProps {
   currentView: { type: string };
   isNavigationOpen: boolean;
   toggleNavigation: () => void;
-  navigateToDashboard: () => void;
   navigateToInventory: () => void;
   navigateToSearch: () => void;
   navigateToCreateObject: () => void;
@@ -58,7 +58,6 @@ export function TopNav({
   currentView,
   isNavigationOpen,
   toggleNavigation,
-  navigateToDashboard,
   navigateToInventory,
   navigateToSearch,
   navigateToCreateObject,
@@ -85,7 +84,7 @@ export function TopNav({
         {/* Navigation buttons */}
         <Group ml="xl" gap={8}>
           <NavigationButton
-            onClick={navigateToDashboard}
+            href="/dashboard"
             currentView={currentView}
             icon={IconDashboard}
             label="Dashboard"
@@ -134,7 +133,9 @@ export function TopNav({
 }
 
 interface NavigationButtonProps {
-  onClick: () => void;
+  /** Pages that exist are links, so unsaved changes can stop them. */
+  href?: string;
+  onClick?: () => void;
   currentView: { type: string };
   icon: Icon;
   label: string;
@@ -151,6 +152,7 @@ interface NavigationButtonProps {
  * Active state is derived from currentView.
  */
 function NavigationButton({
+  href,
   onClick,
   currentView,
   icon: IconComponent,
@@ -158,6 +160,12 @@ function NavigationButton({
   viewType,
 }: NavigationButtonProps) {
   const isActive = currentView.type === viewType;
+  const renderLink =
+    href === undefined
+      ? undefined
+      : (props: Omit<ComponentProps<typeof Link>, "href">) => (
+          <Link {...props} href={href} />
+        );
 
   return (
     <Group>
@@ -167,6 +175,7 @@ function NavigationButton({
         aria-current={isActive ? "page" : undefined}
         size="sm"
         onClick={onClick}
+        renderRoot={renderLink}
         leftSection={<IconComponent stroke={1.5} />}
         visibleFrom="md"
       >
@@ -179,6 +188,7 @@ function NavigationButton({
         aria-label={label}
         size="xl"
         onClick={onClick}
+        renderRoot={renderLink}
         hiddenFrom="md"
       >
         <IconComponent stroke={1.5} />

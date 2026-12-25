@@ -364,6 +364,29 @@ export const DiscardInvalidInput: Story = {
   },
 };
 
+/** *Undo* after discarding brings back all input, also what does not parse. */
+export const UndoDiscard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    const size = canvas.getByLabelText(/^Particle size/);
+    await userEvent.clear(size);
+    await userEvent.type(size, "5.1");
+    const score = canvas.getByLabelText(/^Quality score/);
+    await userEvent.clear(score);
+    await userEvent.type(score, "abc");
+    await userEvent.tab();
+    await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await expect(canvas.getByLabelText(/^Particle size/)).toHaveValue("5.1");
+    await expect(canvas.getByLabelText(/^Quality score/)).toHaveValue("abc");
+    await expect(canvas.getByText(NUMBER_ERRORS.integer)).toBeVisible();
+    await expect(canvas.getByText("1 field needs attention")).toBeVisible();
+    await expect(canvas.getByText(/^2 unsaved changes/)).toBeVisible();
+  },
+};
+
 /**
  * openBIS rejects the change: errors show at their field, everything that
  * has no input (here a computed property) above the buttons.

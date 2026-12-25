@@ -1,0 +1,56 @@
+"use client";
+
+import { Button, Group, Modal, Text } from "@mantine/core";
+
+import type { EntityEditBackup } from "./entityEditContext";
+import { countLabel } from "./entityEditText";
+import { useLeaveGuard } from "./useLeaveGuard";
+
+export interface EntityLeaveGuardProps {
+  /** Number of unsaved changes; without any, leaving is free. */
+  changeCount: number;
+  /** Whether the changes would still be there afterwards. */
+  backup: EntityEditBackup;
+}
+
+const BACKUP_TEXT: Record<EntityEditBackup, string> = {
+  // The backup may follow a moment later, so nothing is promised.
+  none: "",
+  kept: " This browser keeps unsaved changes: you can restore them when you open this page again.",
+  failed: " There is no local backup, so leaving loses what you changed.",
+};
+
+/**
+ * Asks before the user leaves the page with unsaved changes, and says whether
+ * they will still be there: links and the browser's back button open this
+ * dialog, reloading and closing the tab the browser's own.
+ */
+export function EntityLeaveGuard({
+  changeCount,
+  backup,
+}: EntityLeaveGuardProps) {
+  const { asking, stay, leave } = useLeaveGuard(changeCount > 0);
+
+  return (
+    <Modal
+      opened={asking}
+      onClose={stay}
+      title="Leave without saving?"
+      centered
+      closeButtonProps={{ "aria-label": "Stay on this page" }}
+    >
+      <Text size="sm">
+        You have {countLabel(changeCount, "unsaved change", "unsaved changes")}.
+        {BACKUP_TEXT[backup]}
+      </Text>
+      <Group justify="flex-end" mt="lg">
+        <Button variant="default" onClick={leave}>
+          Leave
+        </Button>
+        <Button onClick={stay} data-autofocus>
+          Stay
+        </Button>
+      </Group>
+    </Modal>
+  );
+}

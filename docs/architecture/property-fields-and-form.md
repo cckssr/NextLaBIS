@@ -200,7 +200,7 @@ The update contains only changed properties [25]. Consequences:
 
 ### Local drafts
 
-Unsaved changes are kept in the browser (IndexedDB), so they survive a crash, a reload or a closed tab [40]. The draft is not sent to openBIS.
+Unsaved changes are kept in the browser, so they survive a crash, a reload or a closed tab [40]. The draft is not sent to openBIS.
 
 ```mermaid
 flowchart TB
@@ -224,7 +224,7 @@ flowchart TB
 - **Key.** Server, user, entity kind and entity [44]. Two tabs with the same entity share one draft; the last write wins.
 - **Limits.** Drafts are unencrypted, expire after 30 days and can be deleted by the browser. If the browser refuses to store a draft, the form shows this next to the number of unsaved changes.
 
-A form keeps drafts only if it receives a `draftKey`. The storage is behind `nextapp/src/lib/drafts/draftStore.ts`.
+A form keeps drafts only if it receives a `draftKey`. The storage is behind `nextapp/src/lib/drafts/draftStore.ts`: IndexedDB, and localStorage for the last write of a page that is being left, because browsers can drop an IndexedDB write at that moment.
 
 ### Form library
 

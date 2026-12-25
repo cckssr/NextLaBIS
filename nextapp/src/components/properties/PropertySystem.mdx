@@ -163,7 +163,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Local drafts
 
-40. **Unsaved changes are kept in the browser** (`usePropertyDraft`, IndexedDB through `lib/drafts/draftStore.ts`): written 1 s after the last change, every 5 s while typing without a pause, and when the page is hidden or left. A draft protects against a crash; it is no archive: it is unencrypted on the user's computer, and browsers may delete it. The bar says whether the backup works. It is deleted after saving, discarding, and 30 days.
+40. **Unsaved changes are kept in the browser** (`usePropertyDraft`, IndexedDB through `lib/drafts/draftStore.ts`): written 1 s after the last change, every 5 s while typing without a pause, and when the page is hidden or left. The last write of a page that is being left goes to localStorage, because browsers can drop an IndexedDB write at that moment. A draft protects against a crash; it is no archive: it is unencrypted on the user's computer, and browsers may delete it. The bar says whether the backup works. It is deleted after saving, discarding, and 30 days.
 41. **A draft holds only the changes**: per property the data type, the raw value it is based on and the new raw value, plus input that does not parse (half-written JSON or XML would be the biggest loss). A field reports that text through `onInvalidInput`.
 42. **The user decides about a found draft before editing.** Until then the form is locked, so a new edit cannot overwrite the old draft.
 43. **Restoring compares per property**, by codec (`isSamePropertyValue`), not by modification date. If the value in openBIS changed since, both values are shown at the field and the user picks. Changes that were already saved are skipped; those to properties that are gone, retyped or locked now are listed as text to copy.
@@ -174,6 +174,8 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
 46. **The form shows what will be saved.** A changed field has a line at its side and names the value in openBIS below, with _Reset_. The bar counts changes and errors separately, errors from the moment the field shows them. The number of errors leads to the next one, the number of changes opens a list of links to the fields. The list repeats no values, they are at the fields. _Reset_ is not in the tab order, so Tab leads from field to field.
 47. **Ctrl+S (⌘S) saves**, also from within a field (Enter does not, decision 37).
+48. **Discarding asks nothing but can be undone** for ten seconds, including input that does not parse. A question before every discard would only be clicked away. Editing again gives up the discarded changes.
+49. **Leaving the page with unsaved changes asks first**, although the browser keeps them (decision 40): a draft is easily forgotten. The dialog says whether there is a backup.
 
 ## Story checklist for every field
 

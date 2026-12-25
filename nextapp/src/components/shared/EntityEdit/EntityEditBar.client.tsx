@@ -21,6 +21,7 @@ import { useId, useRef, useState } from "react";
 
 import classes from "./EntityEditBar.module.css";
 import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
+import { countLabel } from "./entityEditText";
 
 export interface EntityEditBarProps {
   /** Fields that are changed or need attention, in the order of the page. */
@@ -50,10 +51,6 @@ const BACKUP_HINT: Record<EntityEditBackup, string> = {
 };
 
 const ERROR_COLOR = "var(--mantine-color-error)";
-
-function count(n: number, singular: string, plural: string): string {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
 
 /**
  * State of the unsaved changes, with the buttons to save or discard them.
@@ -157,7 +154,8 @@ export function EntityEditBar({
               c={ERROR_COLOR}
               onClick={showNextError}
             >
-              {count(errors.length, "field needs", "fields need")} attention
+              {countLabel(errors.length, "field needs", "fields need")}{" "}
+              attention
             </Anchor>
           )}
           {changeCount > 0 && (
@@ -171,7 +169,7 @@ export function EntityEditBar({
               aria-controls={listId}
               onClick={() => setListOpened((opened) => !opened)}
             >
-              {`${count(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
+              {`${countLabel(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
               {listOpened ? (
                 <IconChevronDown size={14} className={classes.chevron} />
               ) : (

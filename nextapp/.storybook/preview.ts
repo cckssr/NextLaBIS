@@ -2,6 +2,8 @@ import type { Decorator, Preview } from "@storybook/nextjs-vite";
 // Same global styles as src/app/layout.tsx
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
+import "@mantine/notifications/styles.css";
+import { notifications, Notifications } from "@mantine/notifications";
 import MockDate from "mockdate";
 import { createElement } from "react";
 import { ThemeProvider } from "../src/app/styles/theme-provider.client";
@@ -27,6 +29,8 @@ const withMantine: Decorator = (Story, context) => {
     ThemeProvider,
     { forceColorScheme: scheme },
     createElement(Story),
+    // Once per page: the docs show many stories at the same time.
+    context.viewMode === "docs" ? null : createElement(Notifications),
   );
 };
 
@@ -54,6 +58,7 @@ const preview: Preview = {
   decorators: [withDisplayTimeZone, withDisplayLocale, withMantine],
   beforeEach() {
     MockDate.set(STORYBOOK_NOW);
+    notifications.clean();
     return () => MockDate.reset();
   },
   globalTypes: {
