@@ -158,16 +158,62 @@ export const SaveChanges: Story = {
   },
 };
 
-/** Saving without a change does not write anything. */
+/** Without a change there is nothing to save, only edit mode to leave. */
 export const SaveWithoutChanges: Story = {
   args: { initialMode: "view" },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await expect(
       await canvas.findByRole("button", { name: "Edit" }),
     ).toBeVisible();
     await expect(args.onSave).not.toHaveBeenCalled();
+  },
+};
+
+/** A changed field is marked, names the old value and can go back to it. */
+export const ChangedField: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const batch = canvas.getByLabelText(/^Batch number/);
+    await userEvent.type(batch, "2");
+    await expect(canvas.getByText(/^Was/)).toHaveTextContent("Was BATCH_001");
+    // Tab leads to the next field, not to the button.
+    await userEvent.tab();
+    await expect(document.activeElement).not.toHaveTextContent("Reset");
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset Batch number" }),
+    );
+    const reset = canvas.getByLabelText(/^Batch number/);
+    await expect(reset).toHaveValue("BATCH_001");
+    await waitFor(() => expect(reset).toHaveFocus());
+    await expect(canvas.queryByText(/^Was/)).toBeNull();
+    await expect(canvas.getByText("No changes")).toBeVisible();
+  },
+};
+
+/** The bar counts an error as soon as its field shows it, and leads there. */
+export const ErrorsInBar: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByLabelText(/^Sample name/);
+    const score = canvas.getByLabelText(/^Quality score/);
+    await userEvent.clear(name);
+    await userEvent.type(score, "x");
+    // Still typing in the second one.
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "1 field needs attention" }),
+    );
+    await expect(name).toHaveFocus();
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "2 fields need attention" }),
+    );
+    await expect(score).toHaveFocus();
+    await expect(
+      canvas.getByRole("button", { name: "2 unsaved changes" }),
+    ).toBeVisible();
   },
 };
 

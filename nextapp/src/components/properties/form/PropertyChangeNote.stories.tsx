@@ -1,0 +1,52 @@
+import { Box } from "@mantine/core";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn } from "storybook/test";
+
+import { PropertyChangeNote } from "./PropertyChangeNote.client";
+
+const meta = {
+  title: "Properties/PropertyChangeNote",
+  component: PropertyChangeNote,
+  args: {
+    label: "Particle size (nm)",
+    storedText: "4.2",
+    onUseStored: fn(),
+  },
+} satisfies Meta<typeof PropertyChangeNote>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Changed: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset Particle size (nm)" }),
+    );
+    await expect(args.onUseStored).toHaveBeenCalledOnce();
+  },
+};
+
+/** The property had no value before. */
+export const WasEmpty: Story = { args: { storedText: null } };
+
+/** Someone else changed the value while it was edited. */
+export const Conflict: Story = { args: { conflict: true } };
+
+export const ConflictUnset: Story = {
+  args: { conflict: true, storedText: null },
+};
+
+/** One line is enough to recognize the old value. */
+export const LongValue: Story = {
+  args: {
+    storedText:
+      "Influence of the shell growth time on quantum yield. All samples come from the same core batch; only the time at 220 °C differs.",
+  },
+  decorators: [
+    (Story) => (
+      <Box w={280}>
+        <Story />
+      </Box>
+    ),
+  ],
+};

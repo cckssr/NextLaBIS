@@ -15,11 +15,24 @@ import type {
 /** Tells whether a crash would lose the changes. */
 export type EntityEditBackup = "none" | "kept" | "failed";
 
+/** A field the bar can name and lead to. */
+export interface EntityEditField {
+  /** Unique on the page. */
+  key: string;
+  label: string;
+  /** Has an unsaved change. */
+  changed: boolean;
+  /** Needs attention before the entity can be saved, and says so. */
+  hasError: boolean;
+}
+
 /** What a part reports to the page while the user edits. */
 export interface EntityEditPartStatus {
-  changeCount: number;
-  /** Fields that need attention before the entity can be saved. */
-  errorCount: number;
+  /**
+   * Fields that are changed or need attention, in the order of the page. Keep
+   * the reference stable.
+   */
+  fields: readonly EntityEditField[];
   /** The user has to decide something first, e.g. about a found draft. */
   locked: boolean;
   backup: EntityEditBackup;
@@ -39,6 +52,8 @@ export interface EntityEditPartActions {
   focus: () => void;
   /** Focuses the first field with an error; `false` if there is none. */
   focusFirstError: () => boolean;
+  /** Focuses one of the reported fields. */
+  focusField: (key: string) => void;
 }
 
 export interface EntityEditPart extends EntityEditPartStatus {
@@ -75,7 +90,7 @@ export function useEntityEdit(): EntityEditContextValue {
  * discarded together with the other parts.
  */
 export function useEntityEditPart(
-  { changeCount, errorCount, locked, backup }: EntityEditPartStatus,
+  { fields, locked, backup }: EntityEditPartStatus,
   actions: EntityEditPartActions,
 ): EntityEditContextValue {
   const id = useId();
@@ -88,13 +103,12 @@ export function useEntityEditPart(
   });
   useEffect(() => {
     reportPart(id, {
-      changeCount,
-      errorCount,
+      fields,
       locked,
       backup,
       actions: actionsRef,
     });
-  }, [reportPart, id, changeCount, errorCount, locked, backup]);
+  }, [reportPart, id, fields, locked, backup]);
   useEffect(() => () => removePart(id), [removePart, id]);
 
   return edit;

@@ -143,6 +143,36 @@ export function usePropertyForm({
     [assignments, stored, form.values, invalid],
   );
 
+  /**
+   * Errors to show, by field key: of a field's own checks once the user has
+   * left it or tried to save, and those of the server.
+   */
+  const serverErrors = form.errors;
+  const errors = useMemo(() => {
+    const shown: Record<string, string> = {};
+    for (const [key, error] of Object.entries(serverErrors)) {
+      if (typeof error === "string") shown[key] = error;
+    }
+    const isShown = (key: string) => saveBlocked || key in leftFields;
+    for (const key of missing) {
+      if (isShown(key)) shown[key] = PROPERTY_FORM_ERRORS.required;
+    }
+    for (const [key, error] of Object.entries(inputErrors)) {
+      if (isShown(key)) shown[key] = error;
+    }
+    return shown;
+  }, [serverErrors, saveBlocked, leftFields, missing, inputErrors]);
+
+  /** Keys of changed fields. Input that does not parse is not in the patch. */
+  const changedKeys = useMemo(
+    () =>
+      new Set([
+        ...Object.keys(patch).map(propertyFieldKey),
+        ...Object.keys(inputErrors),
+      ]),
+    [patch, inputErrors],
+  );
+
   const setInputText = useCallback((key: string, text: string) => {
     setInputTexts((current) => ({ ...current, [key]: text }));
   }, []);
@@ -202,7 +232,10 @@ export function usePropertyForm({
     draft.acceptFound();
   }
 
-  /** Resolves a conflict with the value stored in openBIS. */
+  /**
+   * Goes back to the value stored in openBIS: undoes the change of one field,
+   * or resolves a conflict.
+   */
   function takeStoredValue(code: string) {
     const key = propertyFieldKey(code);
     form.setFieldValue(key, stored.values[key]);
@@ -217,19 +250,6 @@ export function usePropertyForm({
       ...current,
       [key]: (current[key] ?? 0) + 1,
     }));
-  }
-
-  /**
-   * Error to show at a field, or `null`: of its own checks once the user has
-   * left it or tried to save, and those of the server.
-   */
-  function getError(key: string): string | null {
-    if (saveBlocked || key in leftFields) {
-      if (key in inputErrors) return inputErrors[key];
-      if (missing.has(key)) return PROPERTY_FORM_ERRORS.required;
-    }
-    const error = form.errors[key];
-    return typeof error === "string" ? error : null;
   }
 
   function resetStatus() {
@@ -316,26 +336,13 @@ export function usePropertyForm({
     return true;
   }
 
-  const blockingKeys = new Set(Object.keys(form.errors));
-  if (saveBlocked) {
-    for (const key of [...Object.keys(inputErrors), ...missing]) {
-      blockingKeys.add(key);
-    }
-  }
-
-  // Input that does not parse is a change too, although not in the patch.
-  const changedCodes = new Set(Object.keys(patch).map(propertyFieldKey));
-  Object.keys(inputErrors).forEach((key) => changedCodes.add(key));
-
   return {
     values: form.values,
     invalid,
-    getError,
-    /** Fields that kept the last save from going through. */
-    errorCount: blockingKeys.size,
+    errors,
+    changedKeys,
     /** Raw values as stored in openBIS, as far as the form knows. */
     storedRaw,
-    changeCount: changedCodes.size,
     /** Changes when the field has to start over; goes into its `key`. */
     getRevision: (key: string) => `${revision}-${fieldRevisions[key] ?? 0}`,
     setValue,

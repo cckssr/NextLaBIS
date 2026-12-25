@@ -190,7 +190,7 @@ flowchart TB
   send -->|rejected| stop
 ```
 
-A rejected save keeps the input. Errors are shown at the property, or above the buttons if they concern the entity or a property without an input [36]. A blocked save moves the focus to the first field with an error [35].
+A rejected save keeps the input. Errors are shown at the property, or above the buttons if they concern the entity or a property without an input [36]. A blocked save moves the focus to the first field with an error [35]. While editing, each part reports its changed fields and those with a visible error; the bar counts them and leads to them [46].
 
 The update contains only changed properties [25]. Consequences:
 
