@@ -1,0 +1,17 @@
+/* Mantine only moves the closed navigation out of view. Hidden, its links
+   cannot get the focus and are not read out. */
+.navbar {
+  transition-property: transform, top, height, visibility;
+}
+
+@media (max-width: 47.99em) {
+  .navbar:not([data-mobile-open]) {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 48em) {
+  .navbar:not([data-desktop-open]) {
+    visibility: hidden;
+  }
+}

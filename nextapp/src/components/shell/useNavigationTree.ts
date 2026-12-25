@@ -54,6 +54,8 @@ export interface NavigationTreeOptions {
   currentPath: readonly NavigationNode[];
   /** Filter at the start. */
   defaultFilter?: string;
+  /** Levels and sections opened or closed at the start, by their value. */
+  defaultExpanded?: Record<string, boolean>;
 }
 
 /** State of a navigation tree: filter, open levels and their lengths. */
@@ -63,6 +65,7 @@ export function useNavigationTree({
   rootPath,
   currentPath,
   defaultFilter = "",
+  defaultExpanded,
 }: NavigationTreeOptions) {
   const [filter, setFilterValue] = useState(defaultFilter);
   const [delayedFilter] = useDebouncedValue(filter, FILTER_DELAY);
@@ -72,7 +75,7 @@ export function useNavigationTree({
   // The tree looks as before when the filter is cleared.
   const [allLevels, setAllLevels] = useState<LevelsState>(() => ({
     ...UNCHANGED,
-    expanded: openedForPath(currentPath),
+    expanded: { ...defaultExpanded, ...openedForPath(currentPath) },
   }));
   const [foundLevels, setFoundLevels] = useState(UNCHANGED);
   const { expanded, shown } = text ? foundLevels : allLevels;
@@ -121,6 +124,22 @@ export function useNavigationTree({
     setFoundLevels(UNCHANGED);
   }
 
+  // Sections are not levels: closing them would leave nothing to see.
+  const opened = Object.keys(allLevels.expanded).filter(
+    (value) => allLevels.expanded[value] && !value.startsWith("#"),
+  );
+  const pathLevels = openedForPath(currentPath);
+  const canCloseAll = !text && opened.some((value) => !pathLevels[value]);
+  function closeAll() {
+    const sections = Object.entries(allLevels.expanded).filter(([value]) =>
+      value.startsWith("#"),
+    );
+    setAllLevels({
+      ...UNCHANGED,
+      expanded: { ...Object.fromEntries(sections), ...pathLevels },
+    });
+  }
+
   const currentId = currentPath.at(-1)?.permId;
   const tree = useTree({
     expandedState: model.expanded,
@@ -151,6 +170,12 @@ export function useNavigationTree({
     retry,
     isSectionOpen,
     setSectionOpen,
+    /** Not while filtering, which opens levels by itself. */
+    canCloseAll,
+    /** Closes all levels except those above the current page. */
+    closeAll,
+    /** Without what the filter opened. */
+    expanded: allLevels.expanded,
   };
 }
 

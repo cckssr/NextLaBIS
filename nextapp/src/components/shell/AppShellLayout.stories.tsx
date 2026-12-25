@@ -3,6 +3,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
+import {
+  getNavigationChildrenMock,
+  getNavigationPathMock,
+} from "@/lib/navigation/mockProvider";
 
 import AppShellLayout from "./AppShellLayout.server";
 
@@ -10,7 +14,7 @@ const { space } = mockSpaceContents[0];
 
 /**
  * AppShellLayout is the server-side entry point used by the root layout; it
- * only forwards its children to AppShellContent. Interaction states (open
+ * only forwards its props to AppShellContent. Interaction states (open
  * navigation, mobile) are covered in Shell/AppShellContent.
  */
 const meta = {
@@ -24,6 +28,10 @@ const meta = {
     },
   },
   args: {
+    navigation: {
+      loadChildren: async (query) => getNavigationChildrenMock(query),
+      loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+    },
     children: (
       <Stack>
         <Title order={2}>{space.code}</Title>

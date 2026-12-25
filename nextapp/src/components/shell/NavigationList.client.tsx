@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollArea, Stack } from "@mantine/core";
+import { useRef } from "react";
 
 import {
   navigationLabel,
@@ -28,6 +29,8 @@ export interface NavigationListProps {
   onShowAll: (path: NavigationNode[], filter: string) => void;
   /** Called when the page of an entity is opened. */
   onOpenPage?: () => void;
+  /** As in `NavigationRows`. */
+  currentIsOwner?: boolean;
 }
 
 /**
@@ -45,6 +48,7 @@ export function NavigationList({
   defaultFilter = "",
   onShowAll,
   onOpenPage,
+  currentIsOwner,
 }: NavigationListProps) {
   const label = navigationLabel(path[path.length - 1]);
   const controller = useNavigationTree({
@@ -55,6 +59,8 @@ export function NavigationList({
     defaultFilter,
   });
 
+  const viewport = useRef<HTMLDivElement>(null);
+
   return (
     <Stack gap="xs" h="100%">
       {/* Above the scrolling part, so always in view. */}
@@ -62,17 +68,23 @@ export function NavigationList({
         aria-label={`Filter ${label}`}
         value={controller.filter}
         onChange={controller.setFilter}
+        entriesRef={viewport}
         data-autofocus
       />
       <NavigationSortControl value={sort} onChange={onSortChange} />
       {/* Entries of the level. */}
-      <ScrollArea className={classes.entries} offsetScrollbars="present">
+      <ScrollArea
+        className={classes.entries}
+        viewportRef={viewport}
+        offsetScrollbars="present"
+      >
         <NavigationRows
           controller={controller}
           aria-label={label}
           detailsDate={sort.by === "created" ? "created" : "changed"}
           onShowAll={onShowAll}
           onOpenPage={onOpenPage}
+          currentIsOwner={currentIsOwner}
         />
       </ScrollArea>
     </Stack>

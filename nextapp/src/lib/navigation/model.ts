@@ -61,6 +61,15 @@ export type LoadNavigationChildren = (
   query: NavigationQuery,
 ) => Promise<NavigationChildren>;
 
+/**
+ * From the space down to an entity; for a dataset down to its object or
+ * collection. Empty if it is not in the tree. For a space, `id` is its code.
+ */
+export type LoadNavigationPath = (
+  kind: OpenbisEntityKind,
+  id: string,
+) => Promise<NavigationNode[]>;
+
 export function navigationLabel(
   node: Pick<NavigationNode, "name" | "code">,
 ): string {

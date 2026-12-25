@@ -16,7 +16,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 | `AppShellLayout`   | Server entry point, used by the root layout. Synchronous, fetches nothing. |
 | `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
 | `TopNav`           | Header with the main navigation and the user                               |
-| `SideNav`          | Side navigation, container of the tree browser                             |
+| `SideNav`          | Tree of the current page, with what the browser remembers                  |
 | `NavigationTree`   | Tree from the spaces down to the objects                                   |
 | `NavigationList`   | One whole level of the tree, shown in the drawer                           |
 | `NavigationFilter` | Text field above the tree and the list                                     |
@@ -40,8 +40,13 @@ The tree keeps the nesting of openBIS, but no level can push the others out of v
 - **The drawer covers the page only while it is open.** It lies beside the navigation, so the page keeps its width, and it closes when an entry is opened.
 - **Lab notebook and inventory are separate sections.** openBIS has no such separation, so each space carries its section as data (`section` of `NavigationNode`). Spaces without one follow below. The section titles stay in view while the tree scrolls, and a click on one scrolls to its section. Each section can be closed; the current page and matches of the filter open it.
 - **The sort order applies to every level,** in both directions. Collections come before the objects next to them. "Changed" and "Created" use the dates of the entity itself: a new object does not move its collection up.
-- **Datasets are not in the tree.** They are listed on the page of their object or collection.
+- **Datasets are not in the tree.** They are listed on the page of their object or collection, which the tree marks weakly while a dataset is open.
+- **The browser remembers the navigation.** Open levels and sort order survive a reload (`localStorage`). Whether the navigation is open is a cookie, which the root layout reads: the server renders the page beside the navigation, so it does not jump. Both are in `lib/navigation/navigationState.ts`. "Close all levels" leaves only the way to the current page open.
+- **Small screens open the navigation separately.** It covers the page there, so it starts closed and closes when a page is chosen.
+- **The closed navigation is hidden, not only moved away.** Its links cannot get the focus.
 
 `NavigationTree` gets a function that loads one level (`LoadNavigationChildren` in `lib/navigation/model.ts`) and calls it when a level is opened. Sorting, filter and length are part of the query, because the browser does not have the complete level. With a filter, a level contains the matches and the nodes with a match below them (`hasMatchesBelow`), which the tree then opens. `selectNavigationChildren` answers such a query from a complete list.
 
-An object with several parents appears below each of them.
+The app passes two server functions from the root layout: `getNavigationChildren` for a level and `getNavigationPath` for the place of the current page. They are the swap point for the API. The shell reads the entity from the URL (`parseEntityHref`), because it stays while the pages change.
+
+An object appears below its parents if they are in the same collection, below each of them if there are several. Parents somewhere else, such as a chemical in the inventory, would otherwise collect every object that used them. Such an object is listed directly in its collection. Objects without a space are not in the tree.

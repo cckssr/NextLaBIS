@@ -1,9 +1,14 @@
 "use client";
+
 import { AppShell } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useMounted } from "@mantine/hooks";
 import { usePathname } from "next/navigation";
+import { useId, useState } from "react";
+
+import { writeNavigationOpen } from "@/lib/navigation/navigationState";
+import classes from "./AppShellContent.module.css";
+import { SideNav, type SideNavProps } from "./SideNav.client";
 import { TopNav } from "./TopNav.client";
-import { Navbar } from "./SideNav.client";
 
 /** Top nav view of each route that has its own nav button. */
 const VIEW_BY_SEGMENT: Record<string, string> = {
@@ -22,9 +27,15 @@ function getViewType(pathname: string): string {
 /**
  * Props for AppShellContent component.
  *
+ * @property navigation - How the side navigation loads and starts
  * @property {React.ReactNode} children - The main content of the application
  */
-interface AppShellContentProps {
+export interface AppShellContentProps {
+  /** Functions that load the side navigation; keep them stable. */
+  navigation: Pick<SideNavProps, "loadChildren" | "loadPath"> & {
+    /** Open at the start on wide screens. */
+    defaultOpen?: boolean;
+  };
   children: React.ReactNode;
 }
 
@@ -44,9 +55,28 @@ interface AppShellContentProps {
  * @param {AppShellContentProps} props - Component props
  * @returns {React.ReactElement} Rendered shell content
  */
-export default function AppShellContent({ children }: AppShellContentProps) {
+export default function AppShellContent({
+  navigation,
+  children,
+}: AppShellContentProps) {
   const pathname = usePathname();
-  const [navigationOpen, { toggle: burgerToggle }] = useDisclosure();
+  const navigationId = useId();
+  const { defaultOpen = false, ...loaders } = navigation;
+  // On small screens the navigation covers the page, so it starts closed.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
+  const isOpen = mobileOpen || desktopOpen;
+
+  // Rendered from the first opening on, so that closing keeps its state. Not
+  // on the server, which does not know what this browser remembers.
+  const [wasOpened, setWasOpened] = useState(defaultOpen);
+  if (isOpen && !wasOpened) setWasOpened(true);
+  const isBrowser = useMounted();
+
+  function toggleDesktop() {
+    setDesktopOpen(!desktopOpen);
+    writeNavigationOpen(!desktopOpen);
+  }
 
   return (
     <AppShell
@@ -55,25 +85,39 @@ export default function AppShellContent({ children }: AppShellContentProps) {
       navbar={{
         width: 300,
         breakpoint: "sm",
-        collapsed: { mobile: !navigationOpen, desktop: !navigationOpen },
+        collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
       }}
     >
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
-        isNavigationOpen={navigationOpen}
-        toggleNavigation={burgerToggle}
-        navigateToInventory={() => {}}
-        navigateToSearch={() => {}}
-        navigateToCreateObject={() => {}}
-        navigateToSettings={() => {}}
+        navigationId={navigationId}
+        isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
+        toggleNavigation={{
+          mobile: () => setMobileOpen(!mobileOpen),
+          desktop: toggleDesktop,
+        }}
       />
 
       {/* Side navigation, opened by the menu button. */}
-      <Navbar />
+      <AppShell.Navbar
+        p="xs"
+        id={navigationId}
+        aria-label="Side navigation"
+        className={classes.navbar}
+        mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
+      >
+        {wasOpened && isBrowser && (
+          <SideNav
+            {...loaders}
+            isVisible={isOpen}
+            onOpenPage={() => setMobileOpen(false)}
+          />
+        )}
+      </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main maw={1200} ml={navigationOpen ? "md" : "auto"} mr="auto">
+      <AppShell.Main maw={1200} ml={desktopOpen ? "md" : "auto"} mr="auto">
         {children}
       </AppShell.Main>
     </AppShell>

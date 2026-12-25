@@ -40,7 +40,7 @@
     scroll-margin-block: 80px;
   }
 
-  &[aria-current] .label {
+  &[aria-current="page"] .label {
     font-weight: 600;
   }
 }
@@ -64,4 +64,21 @@
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+/* Room for a finger: higher rows, and arrows that react around the icon. */
+@media (pointer: coarse) {
+  .row {
+    padding-block: 8px;
+  }
+
+  .toggle {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset: -8px -4px;
+      content: "";
+    }
+  }
 }

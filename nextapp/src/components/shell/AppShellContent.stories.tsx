@@ -1,11 +1,15 @@
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
+import {
+  getNavigationChildrenMock,
+  getNavigationPathMock,
+} from "@/lib/navigation/mockProvider";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
@@ -37,6 +41,10 @@ const meta = {
     },
   },
   args: {
+    navigation: {
+      loadChildren: async (query) => getNavigationChildrenMock(query),
+      loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+    },
     children: <PageContent />,
   },
 } satisfies Meta<typeof AppShellContent>;
@@ -61,12 +69,11 @@ function route(pathname: string, activeLabel: string | null): Story {
     play: async ({ canvas }) => {
       const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
       for (const name of labels) {
-        const role = name === "Dashboard" ? "link" : "button";
-        const button = canvas.getByRole(role, { name });
+        const link = canvas.getByRole("link", { name });
         if (name === activeLabel) {
-          await expect(button).toHaveAttribute("aria-current", "page");
+          await expect(link).toHaveAttribute("aria-current", "page");
         } else {
-          await expect(button).not.toHaveAttribute("aria-current");
+          await expect(link).not.toHaveAttribute("aria-current");
         }
       }
     },
@@ -87,8 +94,42 @@ export const SettingsRoute: Story = route("/settings", "Settings");
 /** Entity pages have no nav button of their own: none is active. */
 export const SpaceRoute: Story = route(shellRoutesMock.space, null);
 
+/** The menu button opens the tree, with the entity of the page marked. */
 export const NavigationOpen: Story = {
-  play: openNavigation,
+  parameters: {
+    nextjs: { navigation: { pathname: shellRoutesMock.object } },
+  },
+  play: async (context) => {
+    await openNavigation(context);
+    await expect(
+      await context.canvas.findByRole("link", { current: "page" }),
+    ).toBeVisible();
+  },
+};
+
+/** The server knows from a cookie that the navigation was open. */
+export const NavigationOpenAtStart: Story = {
+  args: { navigation: { ...meta.args.navigation, defaultOpen: true } },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("searchbox", { name: "Filter navigation" }),
+    ).toBeVisible();
+  },
+};
+
+/** Closed, its links can neither get the focus nor be read out. */
+export const NavigationClosedAgain: Story = {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await openNavigation(context);
+    await canvas.findByRole("link", { name: "LAB" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Toggle navigation" }),
+    );
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { name: "LAB" })).toBeNull(),
+    );
+  },
 };
 
 const object = qd_batch_001_objects[0];
@@ -138,4 +179,19 @@ export const Mobile: Story = {
 export const MobileNavigationOpen: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: openNavigation,
+};
+
+/** It would hide the page that was chosen, so it closes. */
+export const MobileClosesOnSelection: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await openNavigation(context);
+    await userEvent.click(await canvas.findByRole("link", { name: "LAB" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Toggle navigation" }),
+      ).toHaveAttribute("aria-expanded", "false"),
+    );
+  },
 };
