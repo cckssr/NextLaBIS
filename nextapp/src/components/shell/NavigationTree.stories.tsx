@@ -183,6 +183,33 @@ export const InventoryInView: Story = {
   },
 };
 
+/** Matches of the filter are shown, also in a closed section. */
+export const CloseSection: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Close Lab Notebook" }),
+    );
+    await expect(canvas.queryByRole("link", { name: "TEACHING" })).toBeNull();
+    await expect(canvas.getByRole("link", { name: "METHODS" })).toBeVisible();
+
+    const filter = canvas.getByRole("searchbox");
+    await userEvent.type(filter, "safety");
+    await canvas.findByRole("link", { name: /briefing/ });
+    await userEvent.clear(filter);
+    await canvas.findByRole("button", { name: "Open Lab Notebook" });
+
+    // The title opens the section as well
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Go to Lab Notebook" }),
+    );
+    await canvas.findByRole("link", { name: "TEACHING" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close Inventory" }),
+    );
+    await expect(canvas.queryByRole("link", { name: "METHODS" })).toBeNull();
+  },
+};
+
 /**
  * One filter for the whole tree, also for levels that were not open. Matches
  * stand below their parents; without the filter the tree is as before.

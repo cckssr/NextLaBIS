@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ActionIcon,
   Anchor,
   Divider,
   Drawer,
@@ -11,8 +12,10 @@ import {
   type TreeNodeData,
 } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
+import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { Fragment, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import {
   navigationLabel,
@@ -56,7 +59,9 @@ const NO_PATH: NavigationNode[] = [];
  * above the inventory. Fills the height of its parent.
  *
  * - Filter and sort order stay in place while the tree scrolls. So do the
- *   titles of the sections; a click on one scrolls to its section.
+ *   titles of the sections; a click on one opens it and scrolls there.
+ * - Sections can be closed with their arrow. The current page and matches of
+ *   the filter open them again.
  * - The filter leaves the matches of all levels, with their parents.
  * - A long level shows the first entries. "Show more" makes it longer, "Show
  *   all" opens the whole level in a drawer next to the tree.
@@ -92,10 +97,14 @@ export function NavigationTree({
   }
   const closeList = () => setListOpened(false);
 
-  const sectionElements = useRef<Record<string, HTMLElement | null>>({});
+  const sectionElements = useRef<
+    Partial<Record<NavigationSection, HTMLElement | null>>
+  >({});
   const reduceMotion = useReducedMotion();
-  function scrollToSection(title: string) {
-    sectionElements.current[title]?.scrollIntoView({
+  function goToSection(section: NavigationSection) {
+    // Its entries have to be there before it can scroll to them.
+    flushSync(() => controller.setSectionOpen(section, true));
+    sectionElements.current[section]?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }
@@ -109,7 +118,7 @@ export function NavigationTree({
     };
     return {
       sections: SECTIONS.map((section) => ({
-        title: SECTION_TITLES[section],
+        section,
         data: data.filter((node) => sectionOf(node) === section),
       })).filter((section) => section.data.length > 0),
       // Spaces without a section, and the states loading, empty and error
@@ -132,29 +141,51 @@ export function NavigationTree({
       >
         {/* Titles and trees are siblings: a title can only stick to the
             edges of its parent. */}
-        {sections.map((section) => (
-          <Fragment key={section.title}>
-            <UnstyledButton
-              className={classes.sectionTitle}
-              aria-label={`Go to ${section.title}`}
-              onClick={() => scrollToSection(section.title)}
-            >
-              <Divider label={section.title} labelPosition="left" />
-            </UnstyledButton>
-            <div
-              className={classes.section}
-              ref={(element) => {
-                sectionElements.current[section.title] = element;
-              }}
-            >
-              <NavigationRows
-                {...rowProps}
-                data={section.data}
-                aria-label={section.title}
-              />
-            </div>
-          </Fragment>
-        ))}
+        {sections.map(({ section, data }) => {
+          const title = SECTION_TITLES[section];
+          const isOpen = controller.isSectionOpen(section);
+          return (
+            <Fragment key={section}>
+              <div className={classes.sectionTitle}>
+                <ActionIcon
+                  variant="transparent"
+                  c="dimmed"
+                  size={20}
+                  aria-expanded={isOpen}
+                  aria-label={`${isOpen ? "Close" : "Open"} ${title}`}
+                  onClick={() => controller.setSectionOpen(section, !isOpen)}
+                >
+                  <IconChevronRight
+                    size={14}
+                    className={classes.chevron}
+                    data-open={isOpen || undefined}
+                  />
+                </ActionIcon>
+                <UnstyledButton
+                  className={classes.sectionLink}
+                  aria-label={`Go to ${title}`}
+                  onClick={() => goToSection(section)}
+                >
+                  <Divider label={title} labelPosition="left" />
+                </UnstyledButton>
+              </div>
+              <div
+                className={classes.section}
+                ref={(element) => {
+                  sectionElements.current[section] = element;
+                }}
+              >
+                {isOpen && (
+                  <NavigationRows
+                    {...rowProps}
+                    data={data}
+                    aria-label={title}
+                  />
+                )}
+              </div>
+            </Fragment>
+          );
+        })}
         {others.length > 0 && (
           <NavigationRows {...rowProps} data={others} aria-label="Spaces" />
         )}

@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import type {
   LoadNavigationChildren,
   NavigationNode,
+  NavigationSection,
   NavigationSort,
 } from "../../lib/navigation/model";
 import { buildNavigationTree, navigationValue } from "./buildNavigationTree";
@@ -15,16 +16,29 @@ import {
 
 const FILTER_DELAY = 200;
 
-/** Values of all parents on the path, so that its last node is visible. */
-function parentValues(path: readonly NavigationNode[]) {
+/** Opens the section and all parents, so that the last node is visible. */
+function openedForPath(path: readonly NavigationNode[]) {
+  const section = path[0]?.section;
+  const parents = path
+    .slice(0, -1)
+    .map((_, i) => navigationValue(path.slice(0, i + 1)));
   return Object.fromEntries(
-    path
-      .slice(0, -1)
-      .map((_, i) => [navigationValue(path.slice(0, i + 1)), true]),
+    [...(section ? [sectionValue(section)] : []), ...parents].map((value) => [
+      value,
+      true,
+    ]),
   );
 }
 
-/** What was changed by hand, by `navigationValue`. */
+/** Key of a section among the open levels. */
+function sectionValue(section: NavigationSection) {
+  return `#${section}`;
+}
+
+/**
+ * What was opened, closed or made longer, by `navigationValue`. Sections are
+ * open unless they were closed.
+ */
 interface LevelsState {
   expanded: Record<string, boolean>;
   shown: Record<string, number | undefined>;
@@ -58,7 +72,7 @@ export function useNavigationTree({
   // The tree looks as before when the filter is cleared.
   const [allLevels, setAllLevels] = useState<LevelsState>(() => ({
     ...UNCHANGED,
-    expanded: parentValues(currentPath),
+    expanded: openedForPath(currentPath),
   }));
   const [foundLevels, setFoundLevels] = useState(UNCHANGED);
   const { expanded, shown } = text ? foundLevels : allLevels;
@@ -71,7 +85,7 @@ export function useNavigationTree({
     setOpenedValue(currentValue);
     setAllLevels({
       ...allLevels,
-      expanded: { ...allLevels.expanded, ...parentValues(currentPath) },
+      expanded: { ...allLevels.expanded, ...openedForPath(currentPath) },
     });
   }
 
@@ -121,7 +135,23 @@ export function useNavigationTree({
     ),
   });
 
-  return { model, tree, currentId, filter, setFilter, text, setLength, retry };
+  const isSectionOpen = (section: NavigationSection) =>
+    expanded[sectionValue(section)] ?? true;
+  const setSectionOpen = (section: NavigationSection, open: boolean) =>
+    setOpen(sectionValue(section), open);
+
+  return {
+    model,
+    tree,
+    currentId,
+    filter,
+    setFilter,
+    text,
+    setLength,
+    retry,
+    isSectionOpen,
+    setSectionOpen,
+  };
 }
 
 export type NavigationTreeController = ReturnType<typeof useNavigationTree>;
