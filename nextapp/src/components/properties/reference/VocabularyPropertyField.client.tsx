@@ -110,6 +110,7 @@ export function VocabularyPropertyField(props: VocabularyPropertyFieldProps) {
     searchText: termSearchText,
     value: term?.code ?? null,
     staleValue: term ? undefined : (invalidValue ?? value ?? undefined),
+    nothingFound: "No matching term",
     onChange,
     onFocus,
     onBlur,
@@ -150,7 +151,6 @@ export function VocabularyPropertyField(props: VocabularyPropertyFieldProps) {
         placeholder={
           placeholder ?? (terms.length === 0 ? "No terms" : "Select a term")
         }
-        nothingFoundMessage="No matching term"
         renderOption={({ option }: { option: ComboboxItem }) => (
           <TermOption
             label={option.label}

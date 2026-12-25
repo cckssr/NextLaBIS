@@ -34,6 +34,8 @@ export function UnrestorableChanges({
           key={label}
           size="sm"
           mah={120}
+          // Scrolls when long, also with the keyboard.
+          tabIndex={0}
           style={{
             overflow: "auto",
             overflowWrap: "anywhere",

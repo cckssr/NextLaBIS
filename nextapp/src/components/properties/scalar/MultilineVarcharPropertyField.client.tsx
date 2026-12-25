@@ -45,7 +45,11 @@ export function MultilineVarcharPropertyField(
       {...shellProps}
       multiline
       viewValue={
-        formatted && <SmallScreenSpoiler>{formatted}</SmallScreenSpoiler>
+        formatted && (
+          <SmallScreenSpoiler label={props.label}>
+            {formatted}
+          </SmallScreenSpoiler>
+        )
       }
     >
       <Textarea {...inputProps} autosize minRows={MIN_ROWS} />
