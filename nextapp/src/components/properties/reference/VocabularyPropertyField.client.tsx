@@ -64,6 +64,7 @@ export function VocabularyPropertyField({
   mode = "view",
   mandatory = false,
   readOnly = false,
+  readOnlyReason,
   error,
   placeholder,
   hint,
@@ -142,11 +143,13 @@ export function VocabularyPropertyField({
       mandatory={mandatory}
       mode={mode}
       readOnly={readOnly}
+      readOnlyReason={readOnlyReason}
       isEmpty={value === null && invalidValue === undefined}
       viewValue={viewValue}
       copyText={invalidValue === undefined ? term?.code : undefined}
       error={shownError}
     >
+      {/* Picker that finds terms by label and code. */}
       <Select
         {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
         {...select}

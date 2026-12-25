@@ -5,7 +5,7 @@ import { expect } from "storybook/test";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { materialCases } from "../../../lib/mocks/fieldCases/materialCases";
 import { materialCodec } from "../../../lib/properties/materialCodecs";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { MaterialPropertyField } from "./MaterialPropertyField";
 
 const meta = {
@@ -49,7 +49,9 @@ export const Edit: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("Not editable")).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/^Not editable: materials/),
+    ).toBeInTheDocument();
   },
 };
 
@@ -77,12 +79,12 @@ export const LongLabel: Story = {
   args: fieldCaseArgs(materialCases.mandatoryLongLabel, materialCodec),
 };
 
-/** The smallest width a MATERIAL field ("medium") must support. */
+/** The smallest width a MATERIAL field must support. */
 export const NarrowContainer: Story = {
   args: fieldCaseArgs(materialCases.longValue, materialCodec),
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.medium}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

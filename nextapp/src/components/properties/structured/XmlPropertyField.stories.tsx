@@ -5,8 +5,9 @@ import { expect, fn } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { xmlCases } from "../../../lib/mocks/fieldCases/xmlCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { xmlCodec } from "../../../lib/properties/xmlCodecs";
+import { getCenterY, getTextLines } from "../shared/storyTextLines";
 import {
   XmlPropertyField,
   type XmlPropertyFieldProps,
@@ -93,7 +94,13 @@ export const ViewSingleLine: Story = {
  */
 export const ViewSpreadsheetData: Story = {
   args: { ...fieldCaseArgs(xmlCases.spreadsheet, xmlCodec), mode: "view" },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas, canvasElement }) => {
+    // The text wraps before the copy button instead of running below it.
+    const source = canvasElement.querySelector("[data-xml-source]")!;
+    const copy = canvas.getByRole("button", { name: "Copy XML" });
+    await expect(
+      Math.max(...getTextLines(source).map((line) => line.right)),
+    ).toBeLessThanOrEqual(copy.getBoundingClientRect().left);
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       canvasElement.clientWidth,
     );
@@ -274,11 +281,19 @@ export const InvalidNativeRawValue: Story = {
   },
 };
 
-/** The lock icon stays next to the first line. */
+/** The lock icon is centered on the first line of the source. */
 export const ReadOnly: Story = {
   args: fieldCaseArgs(xmlCases.locked, xmlCodec),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
+    const source = canvasElement.querySelector("[data-xml-source]")!;
+    const lock = canvasElement.querySelector(".tabler-icon-lock")!;
+    await expect(
+      Math.abs(
+        getCenterY(lock.getBoundingClientRect()) -
+          getCenterY(getTextLines(source)[0]),
+      ),
+    ).toBeLessThan(1);
   },
 };
 
@@ -298,12 +313,12 @@ export const Clearing: Story = {
   },
 };
 
-/** The smallest width an XML field ("full") must support. */
+/** The smallest width an XML field must support. */
 export const NarrowContainer: Story = {
   args: { ...fieldCaseArgs(xmlCases.mandatory, xmlCodec), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.full}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

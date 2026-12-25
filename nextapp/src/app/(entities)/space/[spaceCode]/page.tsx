@@ -1,12 +1,15 @@
-import { Stack } from "@mantine/core";
+import { Text } from "@mantine/core";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/spaces/Header.server";
-import { MetadataPanel } from "@/components/spaces/MetadataPanel.server";
-import { ProjectsTable } from "@/components/spaces/ProjectsTable.client";
+
+import { EntityHeader } from "@/components/entities/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
+import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
+import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
-import { formatUserName } from "@/lib/utils/userFunctions";
 
 /**
  * Props for the SpaceOverviewPage component.
@@ -17,6 +20,15 @@ export interface SpaceOverviewPageProps {
   params: Promise<{ spaceCode: string }>;
 }
 
+/** The browser tab shows the code. */
+export async function generateMetadata({
+  params,
+}: SpaceOverviewPageProps): Promise<Metadata> {
+  const { spaceCode } = await params;
+  const overview = await getSpaceOverview(spaceCode);
+  return { title: overview?.space.code };
+}
+
 /**
  * Overview page for a specific space.
  */
@@ -24,27 +36,38 @@ export default async function SpaceOverviewPage({
   params,
 }: SpaceOverviewPageProps) {
   const { spaceCode } = await params;
-
-  const [spaceOverview, crumbs] = await Promise.all([
+  const [overview, crumbs] = await Promise.all([
     getSpaceOverview(spaceCode),
     getBreadcrumbs("SPACE", spaceCode),
   ]);
-  if (!spaceOverview) notFound();
+  if (!overview) notFound();
+  const { space, projects, objects } = overview;
 
   return (
-    <Stack>
-      <Breadcrumbs crumbs={crumbs} />
-      <Header
-        spaceName={spaceOverview.space.code}
-        spaceDescription={spaceOverview.space.description}
-      />
-      <MetadataPanel
-        registratedBy={formatUserName(spaceOverview.space.registrator)}
-        modificationDate={spaceOverview.space.modificationDate}
-        registrationDate={spaceOverview.space.registrationDate}
-        numberOfProjects={spaceOverview.projects.length}
-      />
-      <ProjectsTable projects={spaceOverview.projects} />
-    </Stack>
+    <EntityPageLayout
+      kind="SPACE"
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      header={<EntityHeader entity={space} />}
+      stickyHeader={<EntityStickyHeader entity={space} />}
+      identification={<EntityIdentification entity={space} />}
+      sections={{
+        description: space.description
+          ? { content: <Text>{space.description}</Text> }
+          : undefined,
+        projects: {
+          count: projects.length,
+          content: <EntityTable rows={projects} />,
+        },
+        // Rare, so an empty section would only be noise.
+        objects:
+          objects.length > 0
+            ? {
+                title: "Objects without project",
+                count: objects.length,
+                content: <EntityTable rows={objects} />,
+              }
+            : undefined,
+      }}
+    />
   );
 }

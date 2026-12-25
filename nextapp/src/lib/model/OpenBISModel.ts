@@ -144,6 +144,14 @@ export interface OpenbisDataset extends OpenbisEntityBase {
   frozenForContainers: boolean;
 }
 
+/** Any entity; `kind` tells which one. */
+export type OpenbisEntity =
+  | OpenbisSpace
+  | OpenbisProject
+  | OpenbisCollection
+  | OpenbisObject
+  | OpenbisDataset;
+
 /**
  * Property values of an entity. The API only returns them when they are
  * requested (`withProperties`), so they are not part of the base types that
@@ -179,9 +187,13 @@ export interface OpenbisRoleAssignment {
   project?: EntityRef<"PROJECT">;
 }
 
-/** A file of an object or collection in AFS (openBIS 7); not in a dataset. */
+/**
+ * A file or folder. Its owner is an object or collection (AFS, openBIS 7) or
+ * a dataset (data store server).
+ */
 export interface OpenbisFile {
   ownerPermId: OpenbisPermId;
+  /** Full path within the owner, e.g. `/spectra/pl_595nm.csv`. */
   path: string;
   name: string;
   directory: boolean;

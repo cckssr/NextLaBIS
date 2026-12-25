@@ -8,11 +8,16 @@ import nextPlugin from "@next/eslint-plugin-next";
 // matches the alias `@/` and relative paths. In flat config a later
 // `no-restricted-imports` replaces an earlier one, so every block lists all
 // patterns that apply to its files.
-const AREAS = ["dashboard", "objects", "properties", "shell", "spaces"];
+const AREAS = [
+  "dashboard",
+  "entities",
+  "properties",
+  "shell",
+];
 
 /**
  * Import pattern for a component folder as sibling path, e.g. `../objects/…`
- * from inside components/spaces.
+ * from inside components/entities.
  */
 function siblingFolder(names) {
   return `^(\\.\\.\\/)+(${names.join("|")})(\\/|$)`;

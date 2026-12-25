@@ -5,12 +5,12 @@ import { expect } from "storybook/test";
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { shellRoutesMock } from "../../lib/mocks/mockShellRoutes";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
 
-const { space } = spaceOverviewMock[0];
+const { space } = mockSpaceContents[0];
 
 /** Placeholder page rendered inside the shell's main area. */
 function PageContent({ sections = 1 }: { sections?: number }) {
@@ -52,7 +52,7 @@ const openNavigation: Story["play"] = async ({ canvas, userEvent }) => {
 };
 
 /**
- * Story for a route: asserts that the named top nav button, and no other one,
+ * Story for a route: asserts that the named top nav entry, and no other one,
  * is marked as the current page (#598).
  */
 function route(pathname: string, activeLabel: string | null): Story {
@@ -61,7 +61,8 @@ function route(pathname: string, activeLabel: string | null): Story {
     play: async ({ canvas }) => {
       const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
       for (const name of labels) {
-        const button = canvas.getByRole("button", { name });
+        const role = name === "Dashboard" ? "link" : "button";
+        const button = canvas.getByRole(role, { name });
         if (name === activeLabel) {
           await expect(button).toHaveAttribute("aria-current", "page");
         } else {

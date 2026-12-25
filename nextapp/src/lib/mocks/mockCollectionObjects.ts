@@ -7,7 +7,7 @@
 import type { EntityRef, OpenbisObject } from "../model/OpenBISModel";
 import { mockObject, permId } from "./entityBuilders";
 import { commonUsers } from "./commonUsers";
-import { collectionOverviewMock, findMockCollection } from "./mockCollection";
+import { qdCharProject, findMockCollection } from "./mockCollection";
 import { elnEntry2010Type } from "./objectTypes/elnEntry2010";
 import { magnetometryType } from "./objectTypes/magnetometry";
 import { scintillationType } from "./objectTypes/scintillation";
@@ -24,12 +24,12 @@ const qdMorphology = findMockCollection("QD_MORPHOLOGY");
 const qdThermalAnalysis = findMockCollection("QD_THERMAL_ANALYSIS");
 const qdControlSamples = findMockCollection("QD_CONTROL_SAMPLES");
 
-/** Reference to another object of the project, for parents and children. */
+/** Reference to another object of the project, for parents. */
 const qdObjectRef = (id: string, code: string): EntityRef<"OBJECT"> => ({
   kind: "OBJECT",
   permId: permId(id),
   code,
-  identifier: `${collectionOverviewMock.project.identifier}/${code}`,
+  identifier: `${qdCharProject.identifier}/${code}`,
 });
 
 /**
@@ -56,7 +56,6 @@ export const qd_batch_001_objects: OpenbisObject[] = [
           identifier: "/LAB/QUANTUM_DOTS/PRECURSOR_017",
         },
       ],
-      children: [qdObjectRef("20240310102300002-5013", "QD_HS_002")],
       container: null,
       components: [],
     },
@@ -278,10 +277,6 @@ export const qd_heterostructure_objects: OpenbisObject[] = [
       modificationDate: new Date("2024-12-12T16:25:00Z"),
       type: { code: "QUANTUM_DOT_SAMPLE" },
       tags: ["heterostructure", "type-II", "CdTe", "CdSe", "indirect-gap"],
-      children: [
-        qdObjectRef("20240310102300002-5013", "QD_HS_002"),
-        qdObjectRef("20240310102315003-5014", "QD_HS_003"),
-      ],
     },
   ),
 ];
@@ -378,7 +373,6 @@ export const qd_electronic_char_objects: OpenbisObject[] = [
       type: { code: "ELECTRICAL_CHARACTERIZATION" },
       tags: ["transistor", "FET", "transfer-curve", "output-curve"],
       frozenForDatasets: true,
-      children: [qdObjectRef("20240625133130004-5023", "QD_EC_NOISE")],
     },
   ),
   mockObject(
@@ -470,10 +464,6 @@ export const qd_morphology_objects: OpenbisObject[] = [
       modificationDate: new Date("2024-12-09T15:55:00Z"),
       type: { code: "XRD" },
       tags: ["XRD", "diffraction", "crystal-structure", "strain"],
-      children: [
-        qdObjectRef("20240703095900001-5024", "QD_MO_TEM_001"),
-        qdObjectRef("20240703095930002-5025", "QD_MO_SEM_001"),
-      ],
       frozenForDatasets: true,
     },
   ),
@@ -495,7 +485,6 @@ export const qd_thermal_analysis_objects: OpenbisObject[] = [
       modificationDate: new Date("2024-11-30T12:15:00Z"),
       type: { code: "THERMAL_ANALYSIS" },
       tags: ["DSC", "thermal-transition", "calorimetry"],
-      children: [qdObjectRef("20240812152800003-5030", "QD_TA_DTA_001")],
     },
   ),
   mockObject(

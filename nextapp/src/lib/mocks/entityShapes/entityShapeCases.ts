@@ -26,15 +26,15 @@ import {
   permId,
   refTo,
 } from "../entityBuilders";
-import { collectionOverviewMock, findMockCollection } from "../mockCollection";
+import { qdCharProject, findMockCollection } from "../mockCollection";
 import { qd_batch_001_objects } from "../mockCollectionObjects";
-import { spaceOverviewMock } from "../mockSpace";
+import { mockSpaceContents, type MockSpaceContent } from "../mockSpace";
 
 const { johnDoe, system } = commonUsers;
 const date = (iso: string) => new Date(iso);
 
-const [{ space: spaceOne }] = spaceOverviewMock;
-const projectQdChar = collectionOverviewMock.project;
+const [{ space: spaceOne }] = mockSpaceContents;
+const projectQdChar = qdCharProject;
 const collectionBatch001 = findMockCollection("QD_BATCH_001");
 
 /** A space nobody described; `description` is absent, not "". */
@@ -55,9 +55,16 @@ export const projectNoLeader = mockProject(spaceArchive, {
   modificationDate: date("2023-01-09T08:15:00Z"),
   registrator: system,
   frozen: true,
+  frozenForCollections: true,
 });
 
-const collectionOldRuns = mockCollection(projectNoLeader, {
+/** The archived space and its project. */
+export const archiveContent: MockSpaceContent = {
+  space: spaceArchive,
+  projects: [projectNoLeader],
+};
+
+export const collectionOldRuns = mockCollection(projectNoLeader, {
   permId: permId("20230109082000003-4503"),
   code: "OLD_RUNS",
   type: { code: "COLLECTION" },
@@ -134,6 +141,19 @@ export const movedObject = {
   ),
 };
 
+/** An object that contains others; its components refer to it. */
+export const containerObject = mockObject(
+  { collection: collectionBatch001 },
+  {
+    ...byJohnDoe,
+    permId: permId("20240305115500015-5015"),
+    code: "PLATE_01",
+    type: { code: "PLATE" },
+    registrationDate: date("2024-03-05T11:55:00Z"),
+    modificationDate: date("2024-03-05T12:00:00Z"),
+  },
+);
+
 /** A component in a container: identifier `/…/CONTAINER:CODE`. */
 export const componentObject = mockObject(
   { collection: collectionBatch001 },
@@ -143,12 +163,7 @@ export const componentObject = mockObject(
     code: "WELL_A1",
     identifier: "/SPACE_ONE/QD_CHAR_2024/PLATE_01:WELL_A1",
     type: { code: "WELL" },
-    container: {
-      kind: "OBJECT",
-      permId: permId("20240305115500015-5015"),
-      code: "PLATE_01",
-      identifier: "/SPACE_ONE/QD_CHAR_2024/PLATE_01",
-    },
+    container: refTo(containerObject),
     registrationDate: date("2024-03-05T12:00:00Z"),
     modificationDate: date("2024-03-05T12:00:00Z"),
   },
@@ -190,6 +205,7 @@ export const allObjectShapes: OpenbisObject[] = [
   objectInSpaceOnly,
   sharedObject,
   movedObject.after,
+  containerObject,
   componentObject,
   elnGeneratedObject,
 ];
@@ -260,14 +276,14 @@ export const roleAssignments: OpenbisRoleAssignment[] = [
 export const afsFiles: OpenbisFile[] = [
   {
     ownerPermId: objectInCollection.permId,
-    path: "/",
+    path: "/spectra",
     name: "spectra",
     directory: true,
     lastModified: date("2026-02-13T09:20:00Z"),
   },
   {
     ownerPermId: objectInCollection.permId,
-    path: "/spectra",
+    path: "/spectra/pl_595nm.csv",
     name: "pl_595nm.csv",
     directory: false,
     size: 48213,
@@ -275,7 +291,7 @@ export const afsFiles: OpenbisFile[] = [
   },
   {
     ownerPermId: collectionBatch001.permId,
-    path: "/",
+    path: "/batch_protocol.pdf",
     name: "batch_protocol.pdf",
     directory: false,
     size: 1048576,

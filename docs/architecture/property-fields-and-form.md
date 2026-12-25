@@ -101,7 +101,7 @@ View and edit are states of one component for these reasons:
 - **Consistent formatting.** Display and input format of a data type are defined together. A number copied from view mode is valid input in edit mode.
 - **Errors in both states.** An invalid stored value is shown with its error in view mode and is the initial input text in edit mode [9, 23].
 
-`readOnly` is separate from `mode`, because an entity in edit mode can contain locked properties. They are rendered as text with a lock icon instead of a disabled input, which has low contrast and does not allow copying [4].
+`readOnly` is separate from `mode`, because an entity in edit mode can contain locked properties. They are rendered as text with a lock icon, which names the reason, instead of a disabled input, which has low contrast and does not allow copying [4].
 
 An unset property is not a separate state. It is represented by `value = null` in both modes [5].
 
@@ -141,12 +141,13 @@ Two rules apply on the way back:
 
 | Part | Responsibility |
 | --- | --- |
-| `EntityPropertyForm` | Sections, grid, switch between view and edit mode, save and discard |
+| `EntityPropertyFields` | Sections, grid, errors at the fields; an editable part of an entity page |
+| `EntityPropertyForm` | The same as a form of its own, with button and bar, e.g. to create an entity |
 | `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
 | `usePropertyDraft` | Writes, finds and deletes the local draft of the form [40] |
 | `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
 
-`EntityPropertyForm` receives assignments, raw values and the callback `onSave`. It does not depend on an entity kind, so objects, collections and datasets can use it. A wrapper per entity kind connects it to the domain function, e.g. `ObjectProperties`.
+`EntityPropertyFields` receives assignments and raw values. It does not depend on an entity kind, so objects, collections and datasets can use it. Mode, *Save* and *Discard* belong to the [edit mode of the page](../modules/entity-views.md#edit-mode-of-entity-pages), which saves the properties together with the other parts.
 
 ### Input sequence
 
@@ -166,11 +167,11 @@ sequenceDiagram
   Note over F: From here on errors are shown,<br/>valid text is rewritten<br/>in canonical form
 ```
 
-`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28].
+`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28]. The form does the same for a missing mandatory value: it shows as soon as the user leaves the field [45].
 
 ### Save sequence
 
-`usePropertyForm` runs the sequence; the rules are in `nextapp/src/lib/properties/formValues.ts`.
+`EntityEditProvider` runs the sequence, `usePropertyForm` contributes validation and patch; the rules are in `nextapp/src/lib/properties/formValues.ts`.
 
 ```mermaid
 flowchart TB
@@ -189,17 +190,17 @@ flowchart TB
   send -->|rejected| stop
 ```
 
-A rejected save keeps the input. Errors are shown at the property, or above the buttons if they concern the entity or a property without an input [36]. A blocked save moves the focus to the first field with an error [35].
+A rejected save keeps the input. Errors are shown at the property, or above the buttons if they concern the entity or a property without an input [36]. A blocked save moves the focus to the first field with an error [35]. While editing, each part reports its changed fields and those with a visible error; the bar counts them and leads to them [46].
 
 The update contains only changed properties [25]. Consequences:
 
 - Invalid stored values remain unchanged unless edited, and do not block saving.
 - Locked properties are never written [33].
-- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32].
+- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32]. A save function that detects such a change returns `propertyConflicts`; the field then shows both values, as for a [local draft](#local-drafts).
 
 ### Local drafts
 
-Unsaved changes are kept in the browser (IndexedDB), so they survive a crash, a reload or a closed tab [40]. The draft is not sent to openBIS.
+Unsaved changes are kept in the browser, so they survive a crash, a reload, or a closed tab [40]. The draft is not sent to openBIS.
 
 ```mermaid
 flowchart TB
@@ -223,7 +224,7 @@ flowchart TB
 - **Key.** Server, user, entity kind and entity [44]. Two tabs with the same entity share one draft; the last write wins.
 - **Limits.** Drafts are unencrypted, expire after 30 days and can be deleted by the browser. If the browser refuses to store a draft, the form shows this next to the number of unsaved changes.
 
-A form keeps drafts only if it receives a `draftKey`. The storage is behind `nextapp/src/lib/drafts/draftStore.ts`.
+A form keeps drafts only if it receives a `draftKey`. The storage is behind `nextapp/src/lib/drafts/draftStore.ts`: IndexedDB, and localStorage for the last write of a page that is being left, because browsers can drop an IndexedDB write at that moment.
 
 ### Form library
 

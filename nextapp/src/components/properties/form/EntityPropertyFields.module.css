@@ -1,0 +1,83 @@
+.root:focus {
+  outline: none;
+}
+
+.container {
+  container: property-grid / inline-size;
+}
+
+/*
+ * As many equal columns as fit, each at least PROPERTY_FIELD_MIN_WIDTH (280px)
+ * wide, with gaps of 16px. `--span` is set per column count on each field.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  column-gap: 16px;
+  /* The space below the last fields. */
+  margin-bottom: -16px;
+}
+
+/*
+ * Each field takes three rows of the grid: label, value, and the value in
+ * openBIS while the field has another one. All fields next to each other share them.
+ */
+.field {
+  display: grid;
+  grid-column: span var(--span, 1);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  align-items: start;
+  position: relative;
+  min-width: 0;
+  margin-bottom: 16px;
+  /* Keep a focused field between the sticky headers and the sticky bar. */
+  scroll-margin-block: var(--entity-page-top, 80px) 120px;
+}
+
+/* In the gap between the columns, so nothing moves. */
+.field[data-changed]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--mantine-spacing-xs));
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--mantine-color-text);
+}
+
+/* Someone else changed the value, too: the user has to decide. */
+.field[data-conflict]::before {
+  background-color: var(--mantine-color-warning-filled);
+}
+
+@container property-grid (min-width: 576px) {
+  .grid {
+    --columns: 2;
+  }
+
+  .field {
+    --span: var(--span-2);
+  }
+}
+
+@container property-grid (min-width: 872px) {
+  .grid {
+    --columns: 3;
+  }
+
+  .field {
+    --span: var(--span-3);
+  }
+}
+
+@container property-grid (min-width: 1168px) {
+  .grid {
+    --columns: 4;
+  }
+
+  .field {
+    --span: var(--span-4);
+  }
+}

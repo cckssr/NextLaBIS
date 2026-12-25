@@ -22,7 +22,6 @@ const meta = {
     currentView: { type: "dashboard" },
     isNavigationOpen: false,
     toggleNavigation: fn(),
-    navigateToDashboard: fn(),
     navigateToInventory: fn(),
     navigateToSearch: fn(),
     navigateToCreateObject: fn(),
@@ -67,7 +66,10 @@ export const NavigationOpen: Story = {
   },
 };
 
-/** Below the `md` breakpoint the nav buttons collapse to icon-only buttons. */
+/**
+ * Below the `md` breakpoint the nav buttons collapse to icon-only buttons.
+ * All of them fit into the header, or they would cover the page below it.
+ */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
@@ -82,13 +84,20 @@ export const Mobile: Story = {
       "Settings",
     ]) {
       // The icon-only button: it has no text, so the name is its aria-label.
-      const button = canvas.getByRole("button", { name });
+      const role = name === "Dashboard" ? "link" : "button";
+      const button = canvas.getByRole(role, { name });
       await expect(button).toHaveAttribute("aria-label", name);
+      const { right, bottom } = button.getBoundingClientRect();
+      await expect(right).toBeLessThanOrEqual(window.innerWidth);
+      await expect(bottom).toBeLessThanOrEqual(60);
     }
   },
 };
 
-/** Burger and nav buttons call their handlers. */
+/**
+ * Burger and nav buttons call their handlers; the dashboard is a link, so it
+ * also opens in a new tab.
+ */
 export const Interactions: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -97,6 +106,10 @@ export const Interactions: Story = {
       canvas.getByRole("button", { name: "Toggle navigation" }),
     );
     await expect(args.toggleNavigation).toHaveBeenCalledOnce();
+
+    await expect(
+      canvas.getByRole("link", { name: "Dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
 
     await userEvent.click(canvas.getByRole("button", { name: "Inventory" }));
     await expect(args.navigateToInventory).toHaveBeenCalledOnce();

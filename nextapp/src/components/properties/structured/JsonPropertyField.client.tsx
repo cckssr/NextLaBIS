@@ -98,6 +98,7 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
 
   return (
     <PropertyFieldShell {...shellProps} multiline>
+      {/* Text area, with buttons to copy and to format in its corner. */}
       <JsonInput
         {...inputProps}
         onChange={setText}
@@ -131,6 +132,7 @@ function JsonView({ text }: { text: string }) {
   const formatted = formatJson(text);
   return (
     <Box pos="relative">
+      {/* The document, cut off when long. */}
       <Spoiler
         maxHeight={COLLAPSED_HEIGHT}
         showLabel="Show more"
@@ -144,7 +146,8 @@ function JsonView({ text }: { text: string }) {
           {formatted}
         </Code>
       </Spoiler>
-      <Box pos="absolute" top={6} right={6}>
+      {/* Copy button in the corner of the code block. */}
+      <Box pos="absolute" top={8} right={6}>
         <PropertyCopyButton value={text} label="Copy JSON" />
       </Box>
     </Box>

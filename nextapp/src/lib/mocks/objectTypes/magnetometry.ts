@@ -362,7 +362,7 @@ export const magnetometryType: MockObjectType = {
     },
     {
       permId: BARE_CORE_DOTS,
-      identifier: "/LAB/QUANTUM_DOTS/QD_B1_003",
+      identifier: "/SPACE_ONE/QD_CHAR_2024/QD_B1_003",
       code: "QD_B1_003",
       objectTypeCode: "QUANTUM_DOT_SAMPLE",
       name: "Bare CdSe core, undoped control",

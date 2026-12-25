@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 
+/** Search for all entities, on the dashboard. */
 export const SearchCard = () => (
   <Card withBorder={true} p="lg" shadow="md" radius="lg">
     <Group gap="md" align="center" mb="xs">
@@ -19,6 +20,7 @@ export const SearchCard = () => (
     <Text c="dimmed">
       Search across all spaces, projects, collections, and objects.
     </Text>
+    {/* Search field and button. */}
     <Grid mt="md" gap="md">
       <GridCol span={10}>
         <TextInput

@@ -14,10 +14,12 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Area | State |
 | --- | --- |
 | Property fields | One field per data type, except `ARRAY_*`, multi-value and rich text |
-| Entity form | Built, used on the object page; unsaved changes are kept in the browser |
+| Entity form | Built, used on the object and collection pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
-| Object page | Code, type and properties, mock data; saving stores nothing |
-| Project, collection, dataset pages | Route, breadcrumbs and title |
+| Object page | Built, mock data; saving stores nothing |
+| Collection page | Built, mock data; saving stores nothing |
+| Project page | Built, mock data |
+| Dataset page | Built, mock data; saving stores nothing |
 | Dashboard | Spaces, mock data |
 | Inventory, search, create, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
@@ -30,6 +32,8 @@ A gap is removed from this list in the PR that closes it.
 | --- | --- |
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
+| The description of spaces and projects cannot be edited, and is shown as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
+| After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts | no issue yet |
 | Header buttons other than the dashboard have no function | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
@@ -37,10 +41,11 @@ A gap is removed from this list in the PR that closes it.
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
-| Buttons in the header of the space page have no function | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| No `error.tsx`, `loading.tsx` and `not-found.tsx` | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
+| Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
+| Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
-| `@mantine/notifications` is installed but unused | [#494](https://github.com/cckssr/NextLaBIS/issues/494) |
 
 ## Open decisions
 

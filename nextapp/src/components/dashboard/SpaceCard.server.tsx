@@ -65,6 +65,7 @@ export function SpaceCard({
     >
       <Card withBorder={true} p="lg" shadow="md" radius="lg">
         {/* TODO: Add hover effect with SSR still enabled */}
+        {/* Code, the user's role, and as many tags as fit. */}
         <Flex
           gap="sm"
           pr="md"
@@ -90,9 +91,11 @@ export function SpaceCard({
             </Tooltip>
           )}
         </Flex>
+        {/* Description. */}
         <Text c="dimmed" lineClamp={2}>
           {description}
         </Text>
+        {/* Number of projects and collections, last change. */}
         <Grid mt="xs" gap={0}>
           <GridCol span={gridSpan}>
             <Group gap={0} align="left">

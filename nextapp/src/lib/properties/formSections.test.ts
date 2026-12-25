@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { objectDetailAssignments } from "../mocks/mockObjectDetail";
-import { groupBySection } from "./formSections";
+import {
+  groupBySection,
+  propertySectionId,
+  propertySectionLinks,
+} from "./formSections";
 import type { PropertyAssignment } from "./model";
 
 function assignment(
@@ -70,5 +74,37 @@ describe("groupBySection", () => {
     expect(sections.flatMap((s) => s.assignments)).toHaveLength(
       objectDetailAssignments.length,
     );
+  });
+});
+
+describe("propertySectionId", () => {
+  it("contains no spaces", () => {
+    expect(propertySectionId("properties", "Optical  properties")).toBe(
+      "properties-Optical-properties",
+    );
+  });
+});
+
+describe("propertySectionLinks", () => {
+  it("has a link per heading, none for properties without a section", () => {
+    expect(
+      propertySectionLinks(
+        "properties",
+        [
+          assignment("A", 1, "Optical properties"),
+          assignment("B", 2),
+          assignment("C", 3, "Storage"),
+          assignment("D", 4, "Storage"),
+        ],
+        { A: "", B: "x", D: "x" },
+      ),
+    ).toEqual([
+      {
+        id: "properties-Optical-properties",
+        title: "Optical properties",
+        hidden: true,
+      },
+      { id: "properties-Storage", title: "Storage", hidden: false },
+    ]);
   });
 });

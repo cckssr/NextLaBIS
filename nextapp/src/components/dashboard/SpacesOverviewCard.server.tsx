@@ -30,6 +30,7 @@ export function SpacesOverviewCard({
         <Title order={4}>Your Spaces</Title>
       </Group>
       <Text c="dimmed">Overview of your spaces with recent activity</Text>
+      {/* The first spaces, one card each. */}
       <Stack align="stretch" justify="flex-start" gap="md" mt="md">
         {spaces.slice(0, maxSpaceCount).map((space) => (
           <SpaceCard

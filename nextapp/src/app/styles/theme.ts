@@ -47,6 +47,59 @@ export const theme = createTheme({
       "#01000b",
       "#000007",
     ],
+
+    // Filled buttons, i.e. the main action: shades 6 and 7 (hover) are used in
+    // light mode, 8 and 9 in dark mode; both keep white text readable.
+    action: [
+      "#f5f5f5",
+      "#e7e7e7",
+      "#cdcdcd",
+      "#b2b2b2",
+      "#9a9a9a",
+      "#717171",
+      "#1f1f1f",
+      "#3b3b3b",
+      "#717171",
+      "#656565",
+    ],
+
+    // Colours by meaning. Components use these names, not `red` or `yellow`.
+    danger: [
+      "#ffeaec",
+      "#fcd4d7",
+      "#f4a7ac",
+      "#ec777e",
+      "#e64f57",
+      "#e3353f",
+      "#e22732",
+      "#c91a25",
+      "#b41220",
+      "#9e0419",
+    ],
+    warning: [
+      "#fff4e1",
+      "#ffe8cc",
+      "#fed09b",
+      "#fdb766",
+      "#fca13a",
+      "#fc931d",
+      "#fc8a08",
+      "#e17800",
+      "#c86a00",
+      "#af5a00",
+    ],
+    success: [
+      "#effde7",
+      "#e1f8d4",
+      "#c3efab",
+      "#a2e67e",
+      "#87de58",
+      "#75d93f",
+      "#6bd731",
+      "#59be23",
+      "#4da91b",
+      "#3d920d",
+    ],
   },
 
   radius: {
@@ -73,6 +126,14 @@ export const theme = createTheme({
   defaultRadius: "lg",
 
   components: {
+    // The primary grey is too light for text, and its darkest shade is black
+    // in dark mode, too; the underline marks the link.
+    Anchor: {
+      defaultProps: {
+        c: "var(--mantine-color-text)",
+        underline: "always",
+      },
+    },
     Autocomplete: { styles: readableOptionHighlight },
     Combobox: { styles: readableOptionHighlight },
     MultiSelect: { styles: readableOptionHighlight },
@@ -80,7 +141,7 @@ export const theme = createTheme({
     TagsInput: { styles: readableOptionHighlight },
     Button: {
       defaultProps: {
-        color: "primary.7",
+        color: "action",
       },
     },
   },

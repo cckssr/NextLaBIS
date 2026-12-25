@@ -66,34 +66,39 @@ export function PropertyDraftNotice({
   }).format(savedAt);
 
   return (
-    <Alert
-      color="yellow"
-      icon={<IconHistory aria-hidden />}
-      title={`Unsaved changes from ${date}`}
-    >
-      <Stack gap="sm">
+    <Alert color="warning" icon={<IconHistory aria-hidden />} p="sm">
+      <Stack gap={4}>
+        {/* When the changes were made, and the decision about them. */}
+        <Group justify="space-between" gap="sm">
+          <Text size="sm" fw={600}>
+            {`Unsaved changes from ${date}`}
+          </Text>
+          <Group gap="xs">
+            {restorable.length > 0 && (
+              <Button size="xs" onClick={onRestore}>
+                Restore
+              </Button>
+            )}
+            <Button size="xs" variant="default" onClick={onDiscard}>
+              Discard changes
+            </Button>
+          </Group>
+        </Group>
+        {/* Fields that Restore fills in again. */}
         {restorable.length > 0 && (
           <Text size="sm" style={{ overflowWrap: "anywhere" }}>
             {restorable.join(", ")}
           </Text>
         )}
+        {/* Of these, fields that someone else has changed since. */}
         {conflicts.length > 0 && (
           <Text size="sm" style={{ overflowWrap: "anywhere" }}>
             Changed in openBIS since then: {conflicts.join(", ")}. You can
             compare both values after restoring.
           </Text>
         )}
+        {/* Changes that would be lost, with their text to copy. */}
         {dropped.length > 0 && <UnrestorableChanges changes={dropped} />}
-        <Group gap="sm">
-          {restorable.length > 0 && (
-            <Button size="xs" onClick={onRestore}>
-              Restore
-            </Button>
-          )}
-          <Button size="xs" variant="default" onClick={onDiscard}>
-            Discard changes
-          </Button>
-        </Group>
       </Stack>
     </Alert>
   );

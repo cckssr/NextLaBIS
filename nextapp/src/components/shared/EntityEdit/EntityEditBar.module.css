@@ -1,0 +1,25 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--mantine-spacing-sm);
+  /* Covers the marks beside changed fields, without widening the page. */
+  box-shadow: calc(-1 * var(--mantine-spacing-sm)) 0 0 var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+
+/* Above the bar, without taking the page away from a long list. */
+.list {
+  max-height: 30dvh;
+  overflow-y: auto;
+  /* Room for the focus outline, which scrolling would cut off. */
+  margin: -2px;
+  padding: 2px;
+  list-style: none;
+}
+
+.chevron {
+  margin-inline-start: 2px;
+  vertical-align: -2px;
+}

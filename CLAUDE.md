@@ -121,13 +121,17 @@ Use the current openBIS terms everywhere (types, enums, identifiers, file names,
 
 | Artifact          | Convention           | Example                      |
 | ----------------- | -------------------- | ---------------------------- |
-| React components  | `PascalCase.tsx`     | `ProjectsTable.client.tsx`   |
+| React components  | `PascalCase.tsx`     | `EntityTable.client.tsx`     |
 | Server Components | `.server.tsx` suffix | `Header.server.tsx`          |
 | Client Components | `.client.tsx` suffix | `AppShellContent.client.tsx` |
 | Utilities / hooks | `camelCase.ts`       | `datetimeFunctions.ts`       |
 | Types             | `PascalCase.ts`      | `OpenBISModel.ts`            |
 
 `npm run check-naming` will fail the CI if these rules are violated.
+
+## Comments
+
+In the JSX of a component with several parts, a short comment above each part says what it shows or why it is there, e.g. `{/* List of the changed fields. */}` in `EntityEditBar.client.tsx`.
 
 ## TypeScript
 

@@ -9,10 +9,26 @@ Styles come from three sources, in this order of preference:
 
 1. **Mantine components and props**, which read the theme.
 2. **The theme**, `nextapp/src/app/styles/theme.ts`: palettes, radii, font sizes, headings and component defaults. Changes that apply to all instances of a component belong here.
-   `ThemeProvider` in `nextapp/src/app/styles/theme-provider.client.tsx` passes the theme to Mantine and overrides Mantine CSS variables that the theme object cannot set. It sets the dimmed and error text colours to a contrast of at least 4.5 : 1 (WCAG AA). The root layout and the Storybook preview both use it; `App/Theme` in Storybook shows the colours.
+   `ThemeProvider` in `nextapp/src/app/styles/theme-provider.client.tsx` passes the theme to Mantine and overrides Mantine CSS variables that the theme object cannot set. It sets the text colours `dimmed`, `danger`, and `warning` to a contrast of at least 4.5 : 1 (WCAG AA). The root layout and the Storybook preview both use it; `App/Theme` in Storybook shows the colours.
 3. **A CSS module** next to the component, e.g. `nextapp/src/components/properties/shared/PropertyFieldShell.module.css`.
 
 [Decision 3](../decisions/0003-use-mantine-as-the-only-ui-library.md) explains why there is no other CSS framework.
+
+## Colours by meaning
+
+Components name what a colour means, not the hue:
+
+| Name | Use |
+| --- | --- |
+| `danger` | Errors and failed actions, e.g. `<Alert color="danger">` or `<Text c="danger">` |
+| `warning` | Something the user has to decide or should know |
+| `success` | Something the user started has worked; not for text, its contrast is too low |
+| `dimmed` | Secondary text |
+| `gray` | Neutral icon buttons |
+
+Use these names in `color` and `c`. Mantine does not know `c="error"`: the text would silently keep its default colour. In CSS modules, use `var(--mantine-color-danger-text)` for text and `var(--mantine-color-danger-filled)` for areas.
+
+Colours that distinguish categories, such as roles in `RightsPill` or the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
 
 ## Pitfalls
 

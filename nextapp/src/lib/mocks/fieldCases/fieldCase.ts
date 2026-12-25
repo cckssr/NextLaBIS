@@ -10,7 +10,10 @@ import type {
   PropertyCodec,
   RawPropertyValue,
 } from "@/lib/properties/model";
-import { getPropertyLock } from "@/lib/properties/propertyAccess";
+import {
+  getPropertyLock,
+  PROPERTY_LOCK_TEXT,
+} from "@/lib/properties/propertyAccess";
 import type { MockObjectType } from "../objectTypes/MockObjectType";
 
 export interface PropertyFieldCase {
@@ -62,12 +65,14 @@ export function fieldCaseArgs<TValue>(
 ) {
   const { assignment, raw } = fieldCase;
   const { code, label, description } = assignment.propertyType;
+  const lock = getPropertyLock(assignment);
   return {
     code,
     label,
     description,
     mandatory: assignment.mandatory,
-    readOnly: getPropertyLock(assignment) !== null,
+    readOnly: lock !== null,
+    readOnlyReason: lock === null ? undefined : PROPERTY_LOCK_TEXT[lock],
     ...rawToFieldState(codec, raw),
   };
 }

@@ -6,6 +6,7 @@ import {
   Stack,
   Text,
   Tooltip,
+  UnstyledButton,
   VisuallyHidden,
 } from "@mantine/core";
 import { IconInfoCircle, IconLock } from "@tabler/icons-react";
@@ -34,14 +35,16 @@ export interface PropertyFieldShellProps {
   mode: PropertyFieldMode;
   /** In edit mode, shows `viewValue` instead of the input. */
   readOnly?: boolean;
+  /** Completes "Not editable: …" at the lock icon. */
+  readOnlyReason?: string;
   /** The value is unset; view and read-only show a placeholder dash. */
   isEmpty: boolean;
   /** Formatted value for view mode and read-only edit mode. */
   viewValue?: ReactNode;
   /**
    * The value can span several lines: the lock icon stays next to its first
-   * line instead of the vertical middle, and read-only edit mode centers the
-   * first line in the input height.
+   * line of text (also inside a code block) instead of the vertical middle,
+   * and read-only edit mode centers the first line in the input height.
    */
   multiline?: boolean;
   /**
@@ -79,6 +82,7 @@ export function PropertyFieldShell({
   mandatory = false,
   mode,
   readOnly = false,
+  readOnlyReason,
   isEmpty,
   viewValue,
   multiline = false,
@@ -88,117 +92,122 @@ export function PropertyFieldShell({
 }: PropertyFieldShellProps) {
   const ids = propertyFieldIds(inputId);
   const isEditing = mode === "edit" && !readOnly;
+  const lockText = readOnlyReason
+    ? `Not editable: ${readOnlyReason}`
+    : "Not editable";
 
   return (
-    <Stack
-      gap={4}
-      miw={0}
+    <Box
       className={classes.root}
       data-mode={mode}
       data-readonly={readOnly || undefined}
       role={isEditing ? undefined : "group"}
       aria-labelledby={isEditing ? undefined : ids.label}
     >
-      <Group gap={4} wrap="nowrap" align="flex-start">
+      {/* Label, and an info icon with the description. */}
+      <div
+        className={classes.label}
+        data-with-info={Boolean(description) || undefined}
+      >
         <Input.Label
           id={ids.label}
           htmlFor={isEditing ? inputId : undefined}
           labelElement={isEditing ? "label" : "div"}
           required={mode === "edit" && mandatory}
-          style={{ overflowWrap: "anywhere" }}
+          display="inline"
         >
           {label}
         </Input.Label>
         {description && (
-          <>
-            <Tooltip
-              label={description}
-              multiline
-              w={280}
-              withArrow
-              events={{ hover: true, focus: true, touch: true }}
+          <Tooltip
+            label={description}
+            multiline
+            w={280}
+            withArrow
+            events={{ hover: true, focus: true, touch: true }}
+          >
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="xs"
+              aria-label={`About ${label}`}
+              className={classes.info}
             >
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="xs"
-                aria-label={`About ${label}`}
-              >
-                <IconInfoCircle size={14} aria-hidden />
-              </ActionIcon>
-            </Tooltip>
-          </>
+              <IconInfoCircle size={14} aria-hidden />
+            </ActionIcon>
+          </Tooltip>
         )}
-      </Group>
+      </div>
 
-      {isEditing ? (
-        children
-      ) : (
-        <Group
-          gap="xs"
-          wrap="nowrap"
-          align={multiline ? "flex-start" : "center"}
-          mih={mode === "edit" ? INPUT_HEIGHT : undefined}
-          py={
-            multiline && mode === "edit"
-              ? `calc((${INPUT_HEIGHT}px - ${TEXT_LINE_HEIGHT}) / 2)`
-              : undefined
-          }
-        >
-          {isEmpty ? (
-            <>
-              <Text size="sm" c="dimmed" aria-hidden>
-                —
+      {/* The input, or the value as text. */}
+      <Stack gap={4} miw={0}>
+        {isEditing ? (
+          children
+        ) : (
+          <Group
+            gap="xs"
+            wrap="nowrap"
+            align={multiline ? "baseline" : "center"}
+            mih={mode === "edit" ? INPUT_HEIGHT : undefined}
+            py={
+              multiline && mode === "edit"
+                ? `calc((${INPUT_HEIGHT}px - ${TEXT_LINE_HEIGHT}) / 2)`
+                : undefined
+            }
+          >
+            {/* Value, or a dash. */}
+            {isEmpty ? (
+              <>
+                <Text size="sm" c="dimmed" aria-hidden>
+                  —
+                </Text>
+                <VisuallyHidden>Not set</VisuallyHidden>
+              </>
+            ) : (
+              <Text component="div" size="sm" miw={0} className={classes.value}>
+                {viewValue}
               </Text>
-              <VisuallyHidden>Not set</VisuallyHidden>
-            </>
-          ) : (
-            <Text
-              component="div"
-              size="sm"
-              miw={0}
-              style={{ overflowWrap: "anywhere" }}
-            >
-              {viewValue}
-            </Text>
-          )}
-          {!isEmpty && copyText && (
-            // Next to the first line, also for values that wrap (OBJECT).
-            // Read-only single-line values stay centered in the input height.
-            <Box
-              className={classes.copy}
-              lh={0}
-              h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
-              style={
-                multiline || mode === "view"
-                  ? { alignSelf: "flex-start" }
-                  : undefined
-              }
-            >
-              <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
-            </Box>
-          )}
-          {mode === "edit" && readOnly && (
-            <>
-              <Tooltip label="Not editable" withArrow>
-                <Box
-                  component="span"
-                  c="dimmed"
-                  lh={0}
-                  display="flex"
-                  style={{ alignItems: "center", flexShrink: 0 }}
-                  h={multiline ? TEXT_LINE_HEIGHT : undefined}
-                >
+            )}
+            {/* Lock that says why the property cannot be edited. */}
+            {mode === "edit" && readOnly && (
+              <Tooltip
+                label={lockText}
+                multiline
+                maw={280}
+                withArrow
+                events={{ hover: true, focus: true, touch: true }}
+              >
+                <UnstyledButton c="dimmed" className={classes.lock}>
                   <IconLock size={14} aria-hidden />
-                </Box>
+                  <VisuallyHidden>{lockText}</VisuallyHidden>
+                </UnstyledButton>
               </Tooltip>
-              <VisuallyHidden>Not editable</VisuallyHidden>
-            </>
-          )}
-        </Group>
-      )}
+            )}
+            {/* Copy button for the stored value. */}
+            {!isEmpty && copyText && (
+              // Next to the first line, also for values that wrap (OBJECT).
+              // Read-only single-line values stay centered in the input height.
+              <Box
+                className={classes.copy}
+                lh={0}
+                h={multiline || mode === "view" ? TEXT_LINE_HEIGHT : undefined}
+                style={
+                  multiline || mode === "view"
+                    ? { alignSelf: "flex-start" }
+                    : undefined
+                }
+              >
+                <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
+              </Box>
+            )}
+          </Group>
+        )}
 
-      {!isEditing && error && <Input.Error id={ids.error}>{error}</Input.Error>}
-    </Stack>
+        {/* Edit mode shows the error at the input itself. */}
+        {!isEditing && error && (
+          <Input.Error id={ids.error}>{error}</Input.Error>
+        )}
+      </Stack>
+    </Box>
   );
 }

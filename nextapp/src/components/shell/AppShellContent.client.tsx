@@ -1,7 +1,7 @@
 "use client";
 import { AppShell } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { TopNav } from "./TopNav.client";
 import { Navbar } from "./SideNav.client";
 
@@ -45,13 +45,8 @@ interface AppShellContentProps {
  * @returns {React.ReactElement} Rendered shell content
  */
 export default function AppShellContent({ children }: AppShellContentProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const [navigationOpen, { toggle: burgerToggle }] = useDisclosure();
-
-  const handleNavigateToDashboard = () => {
-    router.push("/dashboard");
-  };
 
   return (
     <AppShell
@@ -63,19 +58,21 @@ export default function AppShellContent({ children }: AppShellContentProps) {
         collapsed: { mobile: !navigationOpen, desktop: !navigationOpen },
       }}
     >
+      {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
         isNavigationOpen={navigationOpen}
         toggleNavigation={burgerToggle}
-        navigateToDashboard={handleNavigateToDashboard}
         navigateToInventory={() => {}}
         navigateToSearch={() => {}}
         navigateToCreateObject={() => {}}
         navigateToSettings={() => {}}
       />
 
+      {/* Side navigation, opened by the menu button. */}
       <Navbar />
 
+      {/* The page. */}
       <AppShell.Main maw={1200} ml={navigationOpen ? "md" : "auto"} mr="auto">
         {children}
       </AppShell.Main>

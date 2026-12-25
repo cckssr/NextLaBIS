@@ -61,6 +61,7 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
           mih={36}
           style={{ alignItems: "center" }}
         >
+          {/* Yes, No, or Not set. */}
           <Chip
             {...inputProps}
             onChange={field.toggle}
@@ -84,6 +85,7 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
           >
             <ChipLabel value={value} />
           </Chip>
+          {/* Clears the value, inside the chip. */}
           {field.canClear && (
             <Tooltip label="Clear (Delete)" withArrow openDelay={400}>
               <ActionIcon
@@ -101,6 +103,7 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
             </Tooltip>
           )}
         </Box>
+        {/* Error, else the hint. */}
         {field.shownError ? (
           <Input.Error id={field.ids.error}>{field.shownError}</Input.Error>
         ) : (

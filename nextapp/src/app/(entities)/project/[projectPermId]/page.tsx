@@ -1,7 +1,15 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Stack, Title, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { EntityHeader } from "@/components/entities/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
+import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
+import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getProjectOverview } from "@/lib/projects/getProjectOverview";
 
 /**
  * Props for the ProjectOverviewPage component.
@@ -11,6 +19,16 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 export interface ProjectOverviewPageProps {
   params: Promise<{ projectPermId: OpenbisPermId }>;
 }
+
+/** The browser tab shows the code. */
+export async function generateMetadata({
+  params,
+}: ProjectOverviewPageProps): Promise<Metadata> {
+  const { projectPermId } = await params;
+  const overview = await getProjectOverview(projectPermId);
+  return { title: overview?.project.code };
+}
+
 /**
  * Overview page for a specific project.
  */
@@ -18,13 +36,37 @@ export default async function ProjectOverviewPage({
   params,
 }: ProjectOverviewPageProps) {
   const { projectPermId } = await params;
-  const crumbs = await getBreadcrumbs("PROJECT", projectPermId);
+  const [overview, crumbs] = await Promise.all([
+    getProjectOverview(projectPermId),
+    getBreadcrumbs("PROJECT", projectPermId),
+  ]);
+  if (!overview) notFound();
+  const { project, collections, objects } = overview;
 
   return (
-    <Stack>
-      <Breadcrumbs crumbs={crumbs} />
-      <Title order={2}>Project: {projectPermId}</Title>
-      <Text c="dimmed">Project details will be displayed here.</Text>
-    </Stack>
+    <EntityPageLayout
+      kind="PROJECT"
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      header={<EntityHeader entity={project} />}
+      stickyHeader={<EntityStickyHeader entity={project} />}
+      identification={<EntityIdentification entity={project} />}
+      sections={{
+        description: project.description
+          ? { content: <Text>{project.description}</Text> }
+          : undefined,
+        collections: {
+          count: collections.length,
+          content: <EntityTable rows={collections} />,
+        },
+        objects: {
+          // Not all objects of the project, see `isInProjectOverview`.
+          title: "Objects in overview",
+          count: objects.length,
+          emptyText:
+            "No objects marked “Show in project overview” or without a collection",
+          content: <EntityTable rows={objects} ownerColumns={["collection"]} />,
+        },
+      }}
+    />
   );
 }

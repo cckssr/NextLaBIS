@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { integerCases } from "../../../lib/mocks/fieldCases/integerCases";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import { integerCodec } from "../../../lib/properties/numericCodecs";
 import {
@@ -222,12 +222,12 @@ export const LongLabel: Story = {
   args: caseArgs("longLabel"),
 };
 
-/** The smallest width an INTEGER field ("narrow") must support. */
+/** The smallest width an INTEGER field must support. */
 export const NarrowContainer: Story = {
   args: { ...caseArgs("mandatoryUnset"), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

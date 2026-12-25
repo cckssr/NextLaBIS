@@ -39,7 +39,8 @@ function XmlSource({ text }: { text: string }) {
   );
   return (
     <Box pos="relative">
-      <Code block className={classes.code} data-xml-source>
+      {/* The source with syntax colours. */}
+      <Code block pr={40} className={classes.code} data-xml-source>
         {tokens
           ? tokens.map((token, index) =>
               token.type === "text" ? (
@@ -52,7 +53,8 @@ function XmlSource({ text }: { text: string }) {
             )
           : text}
       </Code>
-      <Box pos="absolute" top={6} right={6}>
+      {/* Copy button in the corner of the code block. */}
+      <Box pos="absolute" top={8} right={6}>
         <PropertyCopyButton value={text} label={COPY_LABEL} />
       </Box>
     </Box>
@@ -113,6 +115,7 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
         )
       }
     >
+      {/* Text area with a copy button in its corner. */}
       <Textarea
         {...inputProps}
         placeholder={props.placeholder}

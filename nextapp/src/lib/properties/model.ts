@@ -203,39 +203,35 @@ export interface PropertyCodec<TValue> {
 export type PropertyValidator<TValue> = (value: TValue | null) => string | null;
 
 /**
- * How much room a field prefers in a form grid. The grid decides the actual
- * width; a field must render without overflow at its minimum width.
+ * How a value takes space in the form: on one line where possible, as a block
+ * of text, or as a block of code.
  */
-export type PropertyLayoutSpan = "narrow" | "medium" | "wide" | "full";
+export type PropertyLayout = "line" | "text" | "code";
 
-/** Minimum width in px each span must still render correctly at. */
-export const PROPERTY_LAYOUT_MIN_WIDTH: Record<PropertyLayoutSpan, number> = {
-  narrow: 160,
-  medium: 240,
-  wide: 360,
-  full: 360,
-};
+/**
+ * Smallest width in px of a column in the property form. Every field must
+ * render at it without overflow. A TIMESTAMP input still shows its whole value
+ * and most labels stay on one line.
+ */
+export const PROPERTY_FIELD_MIN_WIDTH = 280;
 
-/** Preferred span of each data type. */
-export const PROPERTY_LAYOUT_SPAN: Record<
-  PropertyDataType,
-  PropertyLayoutSpan
-> = {
-  INTEGER: "narrow",
-  REAL: "narrow",
-  BOOLEAN: "narrow",
-  DATE: "narrow",
-  TIMESTAMP: "medium",
-  VARCHAR: "medium",
-  CONTROLLEDVOCABULARY: "medium",
-  MATERIAL: "medium",
-  HYPERLINK: "wide",
-  OBJECT: "wide",
-  ARRAY_INTEGER: "wide",
-  ARRAY_REAL: "wide",
-  ARRAY_STRING: "wide",
-  ARRAY_TIMESTAMP: "wide",
-  MULTILINE_VARCHAR: "full",
-  XML: "full",
-  JSON: "full",
+/** Layout of each data type; `getFieldSpans` turns it into columns. */
+export const PROPERTY_LAYOUT: Record<PropertyDataType, PropertyLayout> = {
+  INTEGER: "line",
+  REAL: "line",
+  BOOLEAN: "line",
+  DATE: "line",
+  TIMESTAMP: "line",
+  VARCHAR: "line",
+  CONTROLLEDVOCABULARY: "line",
+  MATERIAL: "line",
+  HYPERLINK: "line",
+  OBJECT: "line",
+  ARRAY_INTEGER: "line",
+  ARRAY_REAL: "line",
+  ARRAY_STRING: "line",
+  ARRAY_TIMESTAMP: "line",
+  MULTILINE_VARCHAR: "text",
+  XML: "code",
+  JSON: "code",
 };

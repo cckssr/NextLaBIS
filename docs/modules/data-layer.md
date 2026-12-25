@@ -8,7 +8,9 @@ covers:
   - nextapp/src/lib/projects
   - nextapp/src/lib/collections
   - nextapp/src/lib/objects
+  - nextapp/src/lib/datasets
   - nextapp/src/lib/dashboard
+  - nextapp/src/lib/entities
   - nextapp/src/lib/model
   - nextapp/src/lib/mocks
   - nextapp/src/lib/utils
@@ -31,8 +33,10 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------- | ----------------------- | ------------------------------------ |
 | `spaces`      | `getSpaceOverview`      | Space page                           |
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
-| `objects`     | `getObjectOverview`, `saveObjectProperties` | Object page              |
-| `collections` | `getCollectionOverview` | Collection page                      |
+| `objects`     | `getObjectOverview`, `saveObject` | Object page              |
+| `projects`    | `getProjectOverview`  | Project page                           |
+| `collections` | `getCollectionOverview`, `saveCollection` | Collection page    |
+| `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -47,6 +51,8 @@ Lists and tables use the base types. For detail pages there are `OpenbisObjectDe
 
 For spaces, the code is the permId.
 
+`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference and the key of the local draft.
+
 ## Mocks
 
 Fixtures are shared by the app and Storybook, so both show the same data. Good fixtures contain the awkward cases too: long names, empty lists, values that do not parse. Storybook pins "now" to 2026-03-01, so choose dates relative to that.
@@ -55,11 +61,15 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 
 | File | Content |
 | --- | --- |
-| `mocks/objectTypes/` | One file per object type (`MockObjectType`): assignments, values per object, invalid values, reference targets. The types stand for different fields of physics (optics, electronics, microscopy, crystallography, thermal analysis, mechanics, magnetism, radiation detection, thermography), plus an ELN entry with openBIS 20.10 data (`$`-prefixed internal codes kept as the server returns them, MATERIAL) and are registered in `mockObjectTypes.ts`, which the object page's mock provider reads. |
-| `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value parses and resolves, and that the types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
+| `mocks/objectTypes/` | One file per object type (`MockObjectType`): assignments, values per object, invalid values, reference targets. The types stand for different fields of physics (optics, electronics, microscopy, crystallography, thermal analysis, mechanics, magnetism, radiation detection, thermography), plus an ELN entry with openBIS 20.10 data (`$`-prefixed internal codes kept as the server returns them, MATERIAL) and are registered in `mockObjectTypes.ts`. |
+| `mocks/collectionTypes/` | The same for collection types, including `COLLECTION` of the ELN. |
+| `mocks/datasetTypes/` | The same for dataset types; values by dataset code. |
+| `mocks/mockEntityProperties.ts` | Finds the assignments and values of a mock entity by its type; the mock providers read properties and names through it. |
+| `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value of object, collection and dataset types parses and resolves, and that the object types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
 | `mocks/fieldCases/` | Field cases for the property field stories: `fieldCase(type, code, value)` picks one property of a mock object type with one stored value, `fieldCaseArgs` turns it into field props. One file per data type, named by state (`longLabel`, `locked`, `invalid`, …). |
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
-| `mocks/mockEntities.ts` | All objects and datasets the mock providers can find, including the entity shapes. Its test checks permIds and that parent links exist in both directions. |
+| `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
+| `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |
 | `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
 | `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `properties/propertyValueCases.test.ts`. |
 

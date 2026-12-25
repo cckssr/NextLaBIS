@@ -1,0 +1,59 @@
+.page {
+  --entity-sticky-header-height: 44px;
+  /* End of what covers the top of the window. */
+  --entity-page-top: calc(
+    var(--app-shell-header-offset, 0px) + var(--entity-sticky-header-height) +
+      var(--mantine-spacing-md)
+  );
+}
+
+/*
+ * The columns follow the width of the page area, not of the window: the open
+ * side navigation takes 300px of it.
+ */
+.root {
+  container: entity-page / inline-size;
+}
+
+.sections {
+  min-width: 0;
+}
+
+/* Keep a heading below both headers after following a link to it. */
+.sections :is(h2, h3)[id] {
+  scroll-margin-top: var(--entity-page-top);
+}
+
+.nav {
+  display: none;
+}
+
+/* 200 for the links, 32 gap, at least 628 for the sections */
+@container entity-page (min-width: 860px) {
+  .columns:has(.nav) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 32px;
+  }
+
+  .nav {
+    display: block;
+    position: sticky;
+    top: var(--entity-page-top);
+    align-self: start;
+    max-height: calc(
+      100dvh - var(--entity-page-top) - var(--mantine-spacing-md)
+    );
+    overflow-y: auto;
+  }
+}
+
+@media print {
+  .columns:has(.nav) {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+  }
+}

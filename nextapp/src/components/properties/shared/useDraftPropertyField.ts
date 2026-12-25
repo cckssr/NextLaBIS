@@ -2,6 +2,7 @@ import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 
 import { useDisplayLocale } from "../../../lib/properties/displayLocaleContext";
 import type { PropertyParseResult } from "../../../lib/properties/model";
+import { afterPointerPress } from "./afterPointerPress";
 import type { PropertyFieldShellProps } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { propertyInputProps } from "./propertyFieldIds";
@@ -57,6 +58,7 @@ export function useDraftPropertyField<TValue>(
     mode = "view",
     mandatory = false,
     readOnly = false,
+    readOnlyReason,
     error,
     hint,
     invalidValue,
@@ -136,7 +138,7 @@ export function useDraftPropertyField<TValue>(
   }
 
   function handleBlur() {
-    setTouched(true);
+    afterPointerPress(() => setTouched(true));
     if (edited) {
       setEdited(false);
       // Value and error were already reported while typing.
@@ -162,6 +164,7 @@ export function useDraftPropertyField<TValue>(
     mandatory,
     mode,
     readOnly,
+    readOnlyReason,
     isEmpty: value === null && invalidValue === undefined,
     viewValue:
       invalidValue ??

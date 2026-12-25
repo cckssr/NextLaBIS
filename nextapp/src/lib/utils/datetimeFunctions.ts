@@ -19,12 +19,16 @@ export function formatRelativeTime(date: Date): string {
 }
 
 /**
- * Formats a date to a shorter ISO datetime string:
- * YYYY-MM-DD HH:MM:SS
- *
- * @param date - The date to format.
- * @returns A string representing the locale datetime.
+ * The day of a point in time where the user is, e.g. "Dec 10, 2024" (en-US)
+ * or "10.12.2024" (de-DE). For tables, where the time would only add noise.
  */
-export function formatLocaleDateTime(date: Date): string {
-  return date.toISOString().split("T").join(" ").slice(0, 19);
+export function formatDay(
+  date: Date,
+  locale: string,
+  timeZone: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone,
+  }).format(date);
 }

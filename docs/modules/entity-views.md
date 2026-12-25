@@ -1,19 +1,102 @@
 ---
 title: Entity views
-description: Components of the dashboard, the space page and the object page, and the pattern for further entity pages.
+description: The shared frame of entity pages, their tables and edit mode, and the components of the dashboard.
 sidebar:
   order: 3
 covers:
+  - nextapp/src/components/entities
   - nextapp/src/components/dashboard
-  - nextapp/src/components/spaces
-  - nextapp/src/components/objects
 ---
 
-Code: `nextapp/src/components/dashboard/`, `nextapp/src/components/spaces/`, `nextapp/src/components/objects/`
+Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`
 
-Each view has its own folder, named after the view. Its components are Server Components unless they need interaction.
+All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
-Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Dashboard*, *Spaces* and *Objects*.
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Entities* and *Dashboard*.
+
+## Frame of entity pages
+
+`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). The page passes breadcrumbs, header, identification and its sections by id; the layout puts them in order.
+
+| Part | Role |
+| --- | --- |
+| `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
+| `EntityPageLayout` | Regions of the page; order of the sections |
+| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
+| `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
+| `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away |
+| `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
+| `EntitySection` | Heading with the number of entries; content, empty state or error |
+| `EntityPageNav` | Links to the sections, marks the current one |
+| `EntityTable` | Entities listed in a section, see [Tables](#tables) |
+| `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
+| `EntityNotFound` | Shown when a page calls `notFound()` |
+
+- **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
+- **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
+- **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
+- **Two headers cover the top of the window**, the app header and the sticky one. `--entity-page-top` in `EntityPageLayout.module.css` is where the visible area begins; anchors, focused fields, and the links next to the sections keep clear of it.
+- **Sections open and close with their heading** (`CollapsibleSection`), also the identification and the sections of the property form. All are open at first, except the identification on small screens. A closed section stays mounted, so its input is not lost and is still saved. Before code focuses or scrolls to something on the page, it calls `revealInSections`, which opens the sections around it. Empty and failed sections do not close.
+- **Properties without a value are left out in view mode**, with their headings and links. The page passes the values to `propertySectionLinks`, so the links are right before hydration.
+- **An empty section is only its heading with *(0)***. It passes `emptyText` only to say more than that, e.g. which objects a project would list.
+- **A failed section passes `error`**, so it is not mistaken for an empty one.
+
+- **A section can have its own `title`** if the usual one would promise more than the list holds, e.g. *Objects without project* on the space page.
+
+To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it in `ENTITY_SECTIONS`.
+
+## Tables
+
+`EntityTable` shows entities of any kind; its rows are the entities themselves. Code and name link to the page of the entity, because the code of a dataset says nothing to a user.
+
+- **Columns appear only if a row has a value for them**: name, type and description. The page asks for the object or collection the rows belong to with `ownerColumns`, because in most lists it would be the same in every row.
+- **The name comes with the row** (`WithName`), because it is a property and openBIS returns properties only on request.
+- **The search appears only for longer lists.** Short ones are read faster than searched.
+- **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
+- **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
+- **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
+- **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
+
+## Edit mode of entity pages
+
+A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). `EntityEditProvider` holds it and wraps the page; everything editable inside registers as a part.
+
+| Part | Role |
+| --- | --- |
+| `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
+| `EntityPageEditProvider` | Connects the edit mode of a page to the save function of the entity kind |
+| `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
+| `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
+| `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
+| `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
+| `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant E as EntityEditProvider
+  participant P as Every part
+  participant S as save function
+  U->>E: Save
+  E->>P: prepare()
+  P-->>E: changes, or null after showing errors
+  alt a part returned null
+    E->>P: focusFirstError()
+    Note over E,S: Nothing is sent
+  else
+    E->>S: one EntityPatch
+    S-->>E: result
+    E->>P: applyResult(result)
+  end
+```
+
+- **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
+- **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
+- **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
+- **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
+- **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
+
+To make another entity kind editable, add its save function to `EntityPageEditProvider`. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
 ## Dashboard
 
@@ -26,17 +109,3 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `ActivitiesOverviewCard` | Recent activities; `ActivitiesCard` shows one activity |
 
 Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
-
-## Space page
-
-| Component       | Role                                                               |
-| --------------- | ------------------------------------------------------------------ |
-| `Header`        | Name, description, actions                                         |
-| `MetadataPanel` | Registrator, dates, number of projects                             |
-| `ProjectsTable` | Client Component; searchable, sortable projects, built on `SortableTable` |
-
-This is the pattern for project, collection and object pages: a header, a metadata panel and a table of children, fed by one `get<Entity>Overview`.
-
-## Object page
-
-`ObjectProperties` connects the [entity form](../architecture/property-fields-and-form.md#parts-of-the-form) to `saveObjectProperties`. Its `key` contains the permId and the modification date, so the form starts over for another object or a newer version. The page renders code and type itself.

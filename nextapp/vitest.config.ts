@@ -32,6 +32,9 @@ export default defineConfig({
           // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
           storybookTest({ configDir: path.join(dirname, ".storybook") }),
         ],
+        // Used by `.storybook/preview.ts`. Found only during the run, it would
+        // reload the page and fail the tests that are running.
+        optimizeDeps: { include: ["@mantine/notifications"] },
         test: {
           name: "storybook",
           browser: {

@@ -21,6 +21,8 @@ Folders in parentheses group routes without appearing in the URL.
 
 `/` redirects to `/dashboard`.
 
+`nextapp/src/app/(entities)/not-found.tsx` is shown when an entity page calls `notFound()`. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
+
 ## Conventions
 
 - **Entities are addressed by permId**, because identifiers change when an entity is moved. Spaces are the exception: their code is their permId.
@@ -31,4 +33,6 @@ Folders in parentheses group routes without appearing in the URL.
 
 1. Create the domain function and its mock provider ([Data layer](data-layer.md)).
 2. Build the components in Storybook.
-3. In the page, await `params`, load data and breadcrumbs with `Promise.all`, and pass the results as props. Copy the space page as a starting point.
+3. In the page, await `params`, load data and breadcrumbs with `Promise.all`, and pass the results as props. Call `notFound()` if there is no entity.
+4. Arrange the page with [`EntityPageLayout`](entity-views.md#frame-of-entity-pages). The object page is the example.
+5. Export `generateMetadata`, so the browser tab shows the name or code. The domain functions are cached per request, so calling one again costs nothing.

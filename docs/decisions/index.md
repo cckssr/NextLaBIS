@@ -23,6 +23,7 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [9](0009-integrate-on-develop-and-squash-merge.md)            | Integrate on develop and squash-merge          | accepted |
 | [10](0010-write-the-documentation-with-starlight.md)          | Write the documentation with Starlight         | accepted |
 | [11](0011-aim-for-a-complete-openbis-frontend.md)            | Aim for a complete openBIS frontend            | accepted |
+| [12](0012-one-structure-for-all-entity-pages.md)              | One structure for all entity pages             | accepted |
 | [13](0013-support-openbis-20-10-and-7.md)                     | Support openBIS 20.10 and 7                    | accepted |
 | [14](0014-link-entities-by-permid.md)                         | Link entities by permId, `undefined` is not loaded | accepted |
 | [15](0015-save-only-changed-properties.md)                    | Save only changed properties, compare first    | accepted |

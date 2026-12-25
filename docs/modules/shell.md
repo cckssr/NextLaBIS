@@ -15,7 +15,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 | ------------------ | -------------------------------------------------------------------------- |
 | `AppShellLayout`   | Server entry point, used by the root layout. Synchronous, fetches nothing. |
 | `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
-| `TopNav`           | Header with the main navigation buttons and the user                       |
+| `TopNav`           | Header with the main navigation and the user                               |
 | `SideNav`          | Side navigation, container of the tree browser                             |
 | `NavigationTree`   | Tree from the spaces down to the objects                                   |
 | `NavigationList`   | One whole level of the tree, shown in the drawer                           |
@@ -24,6 +24,8 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 | `Breadcrumbs`      | Trail from the space down to the current entity                            |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell*.
+
+Pages that exist are links, not buttons with `router.push`: they open in a new tab, and a page with unsaved changes can stop them (see [Edit mode](entity-views.md#edit-mode-of-entity-pages)).
 
 ## Breadcrumbs come from data
 

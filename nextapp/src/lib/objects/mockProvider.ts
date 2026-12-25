@@ -1,17 +1,26 @@
 // Mock data provider for objects
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { toDraftKey } from "@/lib/drafts/draftKey";
-import { commonUsers } from "@/lib/mocks/commonUsers";
-import { allMockObjects } from "@/lib/mocks/mockEntities";
 import {
-  allMockReferenceObjects,
-  findMockObjectType,
-} from "@/lib/mocks/objectTypes/mockObjectTypes";
+  allMockDatasets,
+  allMockObjects,
+  getMockFiles,
+} from "@/lib/mocks/mockEntities";
+import {
+  getMockProperties,
+  withMockName,
+} from "@/lib/mocks/mockEntityProperties";
+import type { EntityRef } from "@/lib/model/OpenBISModel";
 import type { ObjectOverview } from "./model";
 
+/** The objects behind references, in the order of the references. */
+const loadRefs = (refs: readonly EntityRef<"OBJECT">[] = []) =>
+  refs.flatMap(({ permId }) =>
+    allMockObjects.filter((o) => o.permId === permId).map(withMockName),
+  );
+
 /**
- * Get an object with its property values.
+ * Get an object with its property values, relations, datasets and files.
  * Phase 1: Assignments and values come from the mock object types
  * (`lib/mocks/objectTypes/`); objects of other types have no properties.
  * Phase 2: Will fetch from openBIS API
@@ -22,18 +31,20 @@ import type { ObjectOverview } from "./model";
 export function getObjectOverviewMock(permId: string): ObjectOverview | null {
   const object = allMockObjects.find((o) => o.permId === permId);
   if (!object) return null;
-  // Phase 2: server and user of the session
-  const draftKey = toDraftKey({
-    instance: "mock",
-    userId: commonUsers.johnDoe.userId,
-    kind: "OBJECT",
-    id: { permId },
-  });
-  const type = findMockObjectType(object.type.code);
+  const { properties, ...overview } = getMockProperties(object);
+  const [container = null] = loadRefs(
+    object.container ? [object.container] : [],
+  );
   return {
-    object: { ...object, properties: type?.values[object.code] ?? {} },
-    assignments: type?.assignments ?? [],
-    referenceObjects: type ? allMockReferenceObjects : [],
-    draftKey,
+    ...overview,
+    object: { ...object, properties },
+    parents: loadRefs(object.parents),
+    children: loadRefs(object.children),
+    container,
+    components: loadRefs(object.components),
+    datasets: allMockDatasets
+      .filter((d) => d.object?.permId === permId)
+      .map(withMockName),
+    files: getMockFiles(permId),
   };
 }

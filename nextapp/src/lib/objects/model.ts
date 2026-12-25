@@ -1,14 +1,23 @@
-import type { OpenbisObjectDetail } from "@/lib/model/OpenBISModel";
-import type { PropertyAssignment } from "@/lib/properties/model";
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { PropertiesOverview, WithName } from "@/lib/entities/model";
+import type {
+  OpenbisDataset,
+  OpenbisFile,
+  OpenbisObject,
+  OpenbisObjectDetail,
+} from "@/lib/model/OpenBISModel";
 
 /** Everything the page of one object shows. */
-export interface ObjectOverview {
+export interface ObjectOverview extends PropertiesOverview {
   object: OpenbisObjectDetail;
-  /** Property assignments of the object's type. */
-  assignments: PropertyAssignment[];
-  /** Objects its OBJECT properties can resolve and offer. */
-  referenceObjects: ObjectReferenceOption[];
-  /** Key of the user's local draft of this object (`toDraftKey`). */
-  draftKey: string;
+  /** The related objects as lists show them; `object` has only references. */
+  parents: WithName<OpenbisObject>[];
+  children: WithName<OpenbisObject>[];
+  container: WithName<OpenbisObject> | null;
+  components: WithName<OpenbisObject>[];
+  datasets: WithName<OpenbisDataset>[];
+  /**
+   * Files stored directly on the object, without folders; `null` if the
+   * server has no such files (`ServerCapabilities.afs`).
+   */
+  files: OpenbisFile[] | null;
 }

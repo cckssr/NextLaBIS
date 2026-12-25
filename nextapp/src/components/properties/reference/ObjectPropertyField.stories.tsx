@@ -13,7 +13,7 @@ import {
 } from "../../../lib/mocks/fieldCases/fieldCase";
 import { objectCases } from "../../../lib/mocks/fieldCases/objectCases";
 import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { objectCodec } from "../../../lib/properties/objectCodecs";
 import {
   ObjectPropertyField,
@@ -366,12 +366,12 @@ export const LongValue: Story = {
   args: { ...caseArgs(objectCases.longValue), mode: "view" },
 };
 
-/** The smallest width an OBJECT field ("wide") must support. */
+/** The smallest width an OBJECT field must support. */
 export const NarrowContainer: Story = {
   args: caseArgs(objectCases.longValue),
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.wide}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

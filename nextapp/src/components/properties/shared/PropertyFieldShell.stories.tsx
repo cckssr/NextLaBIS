@@ -14,8 +14,9 @@ import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { realCodec } from "../../../lib/properties/numericCodecs";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
 import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
   PropertyFieldShell,
@@ -28,14 +29,22 @@ import { propertyInputProps } from "./propertyFieldIds";
  * stored text is shown, whatever the data type.
  */
 function shellArgs(fieldCase: PropertyFieldCase) {
-  const { code, label, description, mandatory, readOnly, value } =
-    fieldCaseArgs(fieldCase, varcharCodec);
+  const {
+    code,
+    label,
+    description,
+    mandatory,
+    readOnly,
+    readOnlyReason,
+    value,
+  } = fieldCaseArgs(fieldCase, varcharCodec);
   return {
     inputId: code,
     label,
     description,
     mandatory,
     readOnly,
+    readOnlyReason,
     isEmpty: value === null,
     viewValue: value ?? "",
   };
@@ -171,13 +180,16 @@ export const ErrorInView: Story = {
 
 /**
  * Not editable inside an edit form (e.g. a property openBIS manages): text
- * instead of a disabled input, with a lock icon, at input height.
+ * instead of a disabled input, at input height. The lock icon tells why, on
+ * hover, focus, and touch.
  */
 export const ReadOnly: Story = {
   args: shellArgs(shellCases.locked),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("Not editable")).toBeInTheDocument();
+    const text = `Not editable: ${PROPERTY_LOCK_TEXT.computed}`;
+    await userEvent.hover(canvas.getByRole("button", { name: text }));
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent(text);
   },
 };
 
@@ -207,13 +219,13 @@ export const LongValueInView: Story = {
   args: { ...shellArgs(shellCases.longValue), mode: "view" },
 };
 
-/** The smallest width a "narrow" field must support (160 px). */
+/** The smallest width a field must support. */
 export const NarrowContainer: Story = {
   args: { ...shellArgs(shellCases.mandatory), hint: "e.g. 1.5e-3" },
   decorators: [
     (Story) => (
       <Box
-        w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}
+        w={PROPERTY_FIELD_MIN_WIDTH}
         style={{ outline: "1px dashed var(--mantine-color-gray-4)" }}
       >
         <Story />
@@ -223,9 +235,9 @@ export const NarrowContainer: Story = {
 };
 
 /**
- * Several shells in an auto-fill grid (column min width = narrow min width).
- * Switch `mode` to compare: labels and values stay in place. The final grid
- * with spans per data type is built in #221.
+ * Several shells in a grid. Switch `mode` to compare: labels and values stay
+ * in place. The grid of the property form is in
+ * [EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs).
  */
 export const InGrid: Story = {
   decorators: [
@@ -236,7 +248,7 @@ export const InGrid: Story = {
     ),
   ],
   render: (args) => (
-    <SimpleGrid minColWidth={PROPERTY_LAYOUT_MIN_WIDTH.narrow} spacing="lg">
+    <SimpleGrid minColWidth={PROPERTY_FIELD_MIN_WIDTH} spacing="lg">
       {shellGridCases.map((gridCase) => {
         const field = shellArgs(gridCase);
         return (
