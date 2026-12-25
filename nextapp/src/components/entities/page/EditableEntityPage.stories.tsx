@@ -1,14 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
-import { deleteDraft } from "@/lib/drafts/draftStore";
+import { deleteDraft, writeDraft } from "@/lib/drafts/draftStore";
 import {
   objectDetailAssignments,
   objectDetailFrozenMock,
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import { PROPERTY_DRAFT_VERSION } from "@/lib/properties/form/propertyDraft";
+import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
+import { entityHref } from "@/lib/utils/entityHref";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { EntityTable } from "../tables/EntityTable.client";
 import { EditableEntityPage } from "./EditableEntityPage.server";
@@ -73,6 +76,50 @@ export const Edit: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await expect(canvas.getByLabelText(/^Sample name/)).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
+  },
+};
+
+const reportDraft = fn();
+const objectPath = entityHref("OBJECT", objectDetailMock.permId);
+
+/**
+ * The user left the page with an unsaved change and comes back to its tab:
+ * the page goes on where it was, without asking about the draft.
+ */
+export const BackInTab: Story = {
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: objectPath } },
+  },
+  decorators: [
+    (Story) => (
+      <EntityTabsContext value={{ hasDraft: () => true, reportDraft }}>
+        <Story />
+      </EntityTabsContext>
+    ),
+  ],
+  beforeEach: async () => {
+    reportDraft.mockClear();
+    await writeDraft(DRAFT_KEY, {
+      version: PROPERTY_DRAFT_VERSION,
+      savedAt: Date.parse("2026-03-01T11:58:00Z"),
+      properties: {
+        "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM": {
+          dataType: "REAL",
+          base: "4.2",
+          value: "5.1",
+        },
+      },
+    });
+    return () => deleteDraft(DRAFT_KEY);
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText(/^1 unsaved change/)).toBeVisible();
+    await expect(canvas.getByLabelText(/^Particle size/)).toHaveValue("5.1");
+    await expect(canvas.queryByText(/^Unsaved changes from/)).toBeNull();
+    // The tab never loses its mark on the way.
+    await expect(reportDraft).not.toHaveBeenCalledWith(objectPath, false);
+    await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
+    await expect(reportDraft).toHaveBeenLastCalledWith(objectPath, false);
   },
 };
 

@@ -378,6 +378,7 @@ export function usePropertyForm({
     restoreDraft,
     discardFoundDraft: draft.discardFound,
     draftStatus: draft.status,
+    draftLoading: draft.loading,
     /** Changes the restored draft had but the form cannot take. */
     unrestorable,
     /** Restored properties whose value in openBIS changed since the draft. */

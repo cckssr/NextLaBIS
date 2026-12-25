@@ -27,11 +27,16 @@ function findLeavingLink(event: MouseEvent): HTMLAnchorElement | null {
  * - Reloading, closing the tab, and other sites: the browser asks with its own
  *   dialog, whose text cannot be changed.
  *
+ * With `allowInsideApp` only the browser's own dialog is left.
+ *
  * Next.js cannot block a navigation, so this listens to the browser. It does
  * not see `router.push`: use links for navigation. Browsers without the
  * Navigation API go back without asking.
  */
-export function useLeaveGuard(active: boolean) {
+export function useLeaveGuard(
+  active: boolean,
+  { allowInsideApp }: { allowInsideApp: boolean },
+) {
   // Goes on with the stopped navigation.
   const [proceed, setProceed] = useState<(() => void) | null>(null);
   const allowedLink = useRef<HTMLAnchorElement | null>(null);
@@ -75,6 +80,10 @@ export function useLeaveGuard(active: boolean) {
 
     const navigation = "navigation" in window ? window.navigation : null;
     window.addEventListener("beforeunload", handleBeforeUnload);
+    if (allowInsideApp) {
+      return () =>
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+    }
     // Before the click reaches the link component.
     document.addEventListener("click", handleClick, { capture: true });
     navigation?.addEventListener("navigate", handleNavigate);
@@ -83,7 +92,7 @@ export function useLeaveGuard(active: boolean) {
       document.removeEventListener("click", handleClick, { capture: true });
       navigation?.removeEventListener("navigate", handleNavigate);
     };
-  }, [active]);
+  }, [active, allowInsideApp]);
 
   const stay = useCallback(() => setProceed(null), []);
   const leave = useCallback(() => {

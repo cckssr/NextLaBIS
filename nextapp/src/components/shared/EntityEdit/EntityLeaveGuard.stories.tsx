@@ -13,7 +13,7 @@ const meta = {
   component: EntityLeaveGuard,
   args: { changeCount: 2, backup: "kept" },
   argTypes: {
-    backup: { control: "inline-radio", options: ["none", "kept", "failed"] },
+    backup: { control: "inline-radio", options: ["none", "pending", "kept", "failed"] },
   },
   beforeEach: () => void onNavigate.mockClear(),
   render: (args) => (
@@ -76,6 +76,16 @@ export const NoBackup: Story = {
     await expect(await screen.findByRole("dialog")).toHaveTextContent(
       "You have 1 unsaved change. There is no local backup",
     );
+  },
+};
+
+/** The page has a tab that brings the changes back: nothing to ask. */
+export const ComesBack: Story = {
+  args: { comesBack: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("link", { name: "Dashboard" }));
+    await expect(onNavigate).toHaveBeenCalledOnce();
+    await expect(screen.queryByRole("dialog")).toBeNull();
   },
 };
 

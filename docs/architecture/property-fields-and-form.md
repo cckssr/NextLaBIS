@@ -223,7 +223,7 @@ flowchart TB
 
 - **Content.** Per changed property: data type, the raw value the change is based on, the new raw value, and input that does not parse [41]. Fields report such input through `onInvalidInput`.
 - **Restore.** Each property is compared with openBIS through `isSamePropertyValue`. If its value changed there as well, both values are shown at the field. Changes that no longer fit the type configuration are listed as text [43].
-- **Lock.** The form is locked until the draft is restored or discarded, so new input cannot overwrite it [42].
+- **Lock.** The form is locked until the draft is restored or discarded, so new input cannot overwrite it [42]. Coming back to a [tab](../modules/shell.md#tabs-of-open-pages) with unsaved changes restores them without asking.
 - **Key.** Server, user, entity kind and entity [44]. Two tabs with the same entity share one draft; the last write wins.
 - **Limits.** Drafts are unencrypted, expire after 30 days and can be deleted by the browser. If the browser refuses to store a draft, the form shows this next to the number of unsaved changes.
 

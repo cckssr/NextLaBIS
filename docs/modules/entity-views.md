@@ -93,6 +93,7 @@ sequenceDiagram
 - **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
 - **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
 - **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
+- **A page with a tab does not ask inside the app** once its changes are stored in the browser. It reports them to the tab (`useEntityTab`) and restores them when the user comes back; see [Tabs of open pages](shell.md#tabs-of-open-pages).
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 
