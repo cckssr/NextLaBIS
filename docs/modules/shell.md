@@ -6,17 +6,22 @@ sidebar:
 covers:
   - nextapp/src/components/shell
   - nextapp/src/lib/breadcrumbs
+  - nextapp/src/lib/navigation
 ---
 
-Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`
+Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/navigation/`
 
-| Component         | Role                                                                       |
-| ----------------- | -------------------------------------------------------------------------- |
-| `AppShellLayout`  | Server entry point, used by the root layout. Synchronous, fetches nothing. |
-| `AppShellContent` | Holds the open/closed state of the navigation and arranges the parts       |
-| `TopNav`          | Header with the main navigation and the user                               |
-| `SideNav`         | Side navigation, container of the tree browser                             |
-| `Breadcrumbs`     | Trail from the space down to the current entity                            |
+| Component          | Role                                                                       |
+| ------------------ | -------------------------------------------------------------------------- |
+| `AppShellLayout`   | Server entry point, used by the root layout. Synchronous, fetches nothing. |
+| `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
+| `TopNav`           | Header with the main navigation and the user                               |
+| `SideNav`          | Side navigation, container of the tree browser                             |
+| `NavigationTree`   | Tree from the spaces down to the objects                                   |
+| `NavigationList`   | One whole level of the tree, shown in the drawer                           |
+| `NavigationFilter` | Text field above the tree and the list                                     |
+| `NavigationRows`   | Rows of the tree and the list: links, "Show more", states                  |
+| `Breadcrumbs`      | Trail from the space down to the current entity                            |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell*.
 
@@ -25,3 +30,18 @@ Pages that exist are links, not buttons with `router.push`: they open in a new t
 ## Breadcrumbs come from data
 
 An entity URL contains only one id, so the parents cannot be read from the path. Each entity page calls `getBreadcrumbs(kind, id)` on the server and renders `Breadcrumbs` itself; the shell does not know the current entity. An unknown entity gives an empty trail, not an error.
+
+## Navigation tree
+
+The tree keeps the nesting of openBIS, but no level can push the others out of view:
+
+- **Long levels are shortened.** A level with more than 12 entries shows the first ten. "Show 20 more" makes it longer in place; "Show all" opens the whole level in a drawer next to the tree, with codes and dates. The entity of the current page is always shown, even if it is further down, and scrolled into view when the page opens.
+- **One filter for the whole tree.** It stays above the tree and also finds entries in levels that were not open. Matches keep their parents; long levels stay shortened. Without the filter the tree is as it was before. "Show all" takes the filter over.
+- **The drawer covers the page only while it is open.** It lies beside the navigation, so the page keeps its width, and it closes when an entry is opened.
+- **Lab notebook and inventory are separate sections.** openBIS has no such separation, so each space carries its section as data (`section` of `NavigationNode`). Spaces without one follow below. The section titles stay in view while the tree scrolls, and a click on one scrolls to its section. Each section can be closed; the current page and matches of the filter open it.
+- **The sort order applies to every level,** in both directions. Collections come before the objects next to them. "Changed" and "Created" use the dates of the entity itself: a new object does not move its collection up.
+- **Datasets are not in the tree.** They are listed on the page of their object or collection.
+
+`NavigationTree` gets a function that loads one level (`LoadNavigationChildren` in `lib/navigation/model.ts`) and calls it when a level is opened. Sorting, filter and length are part of the query, because the browser does not have the complete level. With a filter, a level contains the matches and the nodes with a match below them (`hasMatchesBelow`), which the tree then opens. `selectNavigationChildren` answers such a query from a complete list.
+
+An object with several parents appears below each of them.

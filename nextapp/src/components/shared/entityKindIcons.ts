@@ -7,7 +7,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 
-import type { OpenbisEntityKind } from "../../../lib/model/OpenBISModel";
+import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 
 export const ENTITY_KIND_ICONS: Record<OpenbisEntityKind, Icon> = {
   SPACE: IconFolders,

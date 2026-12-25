@@ -1,0 +1,67 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  padding-block: 3px;
+  padding-inline-end: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 20px;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+.chevron {
+  transition: transform 100ms ease;
+
+  &[data-open] {
+    transform: rotate(90deg);
+  }
+}
+
+.noChevron {
+  flex: 0 0 20px;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  margin-inline-start: 4px;
+  font-size: inherit;
+  line-height: inherit;
+
+  /* Some of its neighbours come into view with it. */
+  &[aria-current] {
+    scroll-margin-block: 80px;
+  }
+
+  &[aria-current] .label {
+    font-weight: 600;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Similar long names often differ only at the end, so show two lines. */
+.label {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

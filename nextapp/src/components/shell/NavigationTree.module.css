@@ -1,0 +1,70 @@
+/* 0 where the navigation covers the page, as on small screens */
+.besideTree {
+  top: var(--app-shell-header-offset, 0px);
+  left: var(--app-shell-navbar-offset, 0px);
+  width: auto;
+  right: 0;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.sections {
+  --section-title-height: 28px;
+
+  flex: 1;
+  min-height: 0;
+}
+
+/* Rows that get the focus are not hidden behind the titles. */
+.viewport {
+  scroll-padding-block: var(--section-title-height);
+}
+
+/* In view also while its section is further up or down */
+.sectionTitle {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: var(--section-title-height);
+  background-color: var(--mantine-color-body);
+}
+
+.sectionLink {
+  flex: 1;
+}
+
+.chevron {
+  transition: transform 100ms ease;
+
+  &[data-open] {
+    transform: rotate(90deg);
+  }
+}
+
+.section {
+  padding-bottom: var(--mantine-spacing-xs);
+}
+
+/* Only the entries scroll, below title and filter. */
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.listBody {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (hover: hover) {
+  .sectionTitle:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}

@@ -9,7 +9,7 @@ import { getFreezeState } from "@/lib/entities/freezeState";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import { TagPill } from "@/components/shared/TagPill/TagPill";
-import { ENTITY_KIND_ICONS } from "./entityKindIcons";
+import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 
 export interface EntityHeaderProps {
   entity: OpenbisEntity;

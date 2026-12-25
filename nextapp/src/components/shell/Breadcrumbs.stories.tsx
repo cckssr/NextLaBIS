@@ -1,18 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
-import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
+import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import {
   objectWithoutCollection,
   sharedObject,
-} from "../../lib/mocks/entityShapes/entityShapeCases";
-import {
-  qdCharCollections,
-  qdCharProject,
-} from "../../lib/mocks/mockCollection";
-import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
-import { datasetsMock } from "../../lib/mocks/mockDatasets";
-import { mockSpaceContents } from "../../lib/mocks/mockSpace";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
+import { qdCharCollections, qdCharProject } from "@/lib/mocks/mockCollection";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { datasetsMock } from "@/lib/mocks/mockDatasets";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 
 import { Breadcrumbs } from "./Breadcrumbs.client";
 
