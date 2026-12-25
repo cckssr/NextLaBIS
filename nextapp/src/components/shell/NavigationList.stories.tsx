@@ -1,5 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import {
@@ -7,7 +8,25 @@ import {
   navigationPathMock,
 } from "@/lib/mocks/mockNavigation";
 
-import { NavigationList } from "./NavigationList.client";
+import {
+  NavigationList,
+  type NavigationListProps,
+} from "./NavigationList.client";
+
+/** Holds the sort order like the tree does. */
+function ListWithSort(args: NavigationListProps) {
+  const [sort, setSort] = useState(args.sort);
+  return (
+    <NavigationList
+      {...args}
+      sort={sort}
+      onSortChange={(next) => {
+        setSort(next);
+        args.onSortChange(next);
+      }}
+    />
+  );
+}
 
 /** A whole level, as the drawer of `NavigationTree` shows it. */
 const meta = {
@@ -27,6 +46,7 @@ const meta = {
     path: { control: false },
     currentPath: { control: false },
   },
+  render: (args) => <ListWithSort key={args.sort} {...args} />,
   decorators: [
     (Story) => (
       <Box w={348} h={600}>
@@ -52,7 +72,16 @@ export const Default: Story = {
   },
 };
 
-export const SortedByCreation: Story = { args: { sort: "created" } };
+export const Sort: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await canvas.findByRole("link", { name: /^QD sample 1,/ });
+    await userEvent.click(canvas.getByRole("radio", { name: "Name" }));
+    await expect(args.onSortChange).toHaveBeenCalledWith("name");
+    await waitFor(() =>
+      expect(canvas.getAllByRole("link")[1]).toHaveTextContent("QD sample 2,"),
+    );
+  },
+};
 
 /** Opened from a level with a filter. */
 export const Filtered: Story = {
