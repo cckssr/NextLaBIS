@@ -2,7 +2,7 @@
 
 import { Group, Title } from "@mantine/core";
 
-import type { SaveProperties } from "../../../lib/properties/propertySave";
+import type { SaveProperties } from "../../../lib/properties/form/propertySave";
 import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
 import {
   EntityEditProvider,

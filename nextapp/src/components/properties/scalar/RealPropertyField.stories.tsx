@@ -14,8 +14,8 @@ import {
   NUMBER_ERRORS,
   formatNumberForDisplay,
   parseNumberInput,
-} from "../../../lib/properties/numberFormat";
-import { realCodec } from "../../../lib/properties/numericCodecs";
+} from "../../../lib/properties/format/numberFormat";
+import { realCodec } from "../../../lib/properties/codecs/numericCodecs";
 import {
   RealPropertyField,
   type RealPropertyFieldProps,

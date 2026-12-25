@@ -7,7 +7,7 @@ import {
   objectDetailMock,
 } from "../../../lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
-import { propertySectionId } from "../../../lib/properties/formSections";
+import { propertySectionId } from "../../../lib/properties/form/formSections";
 import { EntityEditProvider } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
 import { EntityPropertyFields } from "./EntityPropertyFields.client";

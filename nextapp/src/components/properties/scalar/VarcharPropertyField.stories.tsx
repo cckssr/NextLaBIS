@@ -6,7 +6,7 @@ import { expect, fn } from "storybook/test";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { varcharCases } from "../../../lib/mocks/fieldCases/varcharCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { varcharCodec } from "../../../lib/properties/textCodecs";
+import { varcharCodec } from "../../../lib/properties/codecs/textCodecs";
 import {
   VarcharPropertyField,
   type VarcharPropertyFieldProps,

@@ -3,8 +3,8 @@
 import { TextInput } from "@mantine/core";
 
 import { PropertyDatePopover } from "./PropertyDatePopover.client";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useDateTimePropertyField } from "./useDateTimePropertyField";
 
 /** A calendar date as `"YYYY-MM-DD"`; parse with `dateCodec`. */

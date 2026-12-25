@@ -34,15 +34,15 @@ import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnaly
 import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
 import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
+import { NUMBER_ERRORS } from "../../../lib/properties/format/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
   PROPERTY_DRAFT_VERSION,
   type PropertyDraft,
   type PropertyDraftEntries,
-} from "../../../lib/properties/propertyDraft";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
-import type { PropertySaveResult } from "../../../lib/properties/propertySave";
+} from "../../../lib/properties/form/propertyDraft";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
+import type { PropertySaveResult } from "../../../lib/properties/form/propertySave";
 import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";

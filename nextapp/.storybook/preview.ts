@@ -7,8 +7,8 @@ import { notifications, Notifications } from "@mantine/notifications";
 import MockDate from "mockdate";
 import { createElement } from "react";
 import { ThemeProvider } from "../src/app/styles/theme-provider.client";
-import { DisplayLocaleProvider } from "../src/lib/properties/displayLocaleContext";
-import { DisplayTimeZoneProvider } from "../src/lib/properties/displayTimeZoneContext";
+import { DisplayLocaleProvider } from "../src/lib/properties/format/displayLocaleContext";
+import { DisplayTimeZoneProvider } from "../src/lib/properties/format/displayTimeZoneContext";
 
 type ColorScheme = "light" | "dark";
 

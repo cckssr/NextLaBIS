@@ -6,18 +6,18 @@ import {
   parseTimestampText,
   timestampDatePart,
   withDatePart,
-} from "../../../lib/properties/dateTime";
-import { useDisplayTimeZone } from "../../../lib/properties/displayTimeZoneContext";
+} from "../../../lib/properties/format/dateTime";
+import { useDisplayTimeZone } from "../../../lib/properties/format/displayTimeZoneContext";
 import {
   dateCodec,
   timestampCodec,
-} from "../../../lib/properties/dateTimeCodecs";
+} from "../../../lib/properties/codecs/dateTimeCodecs";
 import type {
   PropertyCodec,
   PropertyParseResult,
 } from "../../../lib/properties/model";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { useDraftPropertyField } from "../shared/useDraftPropertyField";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { useDraftPropertyField } from "../base/useDraftPropertyField";
 
 export type DateTimeKind = "date" | "timestamp";
 

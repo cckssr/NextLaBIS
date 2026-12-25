@@ -6,8 +6,8 @@ import { expect, fn } from "storybook/test";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { xmlCases } from "../../../lib/mocks/fieldCases/xmlCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { xmlCodec } from "../../../lib/properties/xmlCodecs";
-import { getCenterY, getTextLines } from "../shared/storyTextLines";
+import { xmlCodec } from "../../../lib/properties/codecs/xmlCodecs";
+import { getCenterY, getTextLines } from "../base/storyTextLines";
 import {
   XmlPropertyField,
   type XmlPropertyFieldProps,

@@ -2,18 +2,18 @@
 
 import { memo } from "react";
 
-import { formatRawList } from "../../../lib/properties/formatRawList";
-import type { InvalidStoredValue } from "../../../lib/properties/formValues";
-import type { MaterialReference } from "../../../lib/properties/materialCodecs";
+import { formatRawList } from "../../../lib/properties/format/formatRawList";
+import type { InvalidStoredValue } from "../../../lib/properties/form/formValues";
+import type { MaterialReference } from "../../../lib/properties/codecs/materialCodecs";
 import type {
   PropertyAssignment,
   RawPropertyValue,
 } from "../../../lib/properties/model";
-import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "../../../lib/properties/codecs/objectCodecs";
 import {
   getPropertyLock,
   PROPERTY_LOCK_TEXT,
-} from "../../../lib/properties/propertyAccess";
+} from "../../../lib/properties/form/propertyAccess";
 import { MaterialPropertyField } from "../reference/MaterialPropertyField";
 import { ObjectPropertyField } from "../reference/ObjectPropertyField.client";
 import { VocabularyPropertyField } from "../reference/VocabularyPropertyField.client";
@@ -25,8 +25,8 @@ import { MultilineVarcharPropertyField } from "../scalar/MultilineVarcharPropert
 import { RealPropertyField } from "../scalar/RealPropertyField.client";
 import { TimestampPropertyField } from "../scalar/TimestampPropertyField.client";
 import { VarcharPropertyField } from "../scalar/VarcharPropertyField.client";
-import type { PropertyFieldMode } from "../shared/PropertyFieldProps";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
+import type { PropertyFieldMode } from "../base/PropertyFieldProps";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
 

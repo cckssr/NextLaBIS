@@ -4,12 +4,12 @@ import { Box, Code, Spoiler, Textarea, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useMemo } from "react";
 
-import { validateXml } from "../../../lib/properties/xmlCodecs";
-import { scanXml } from "../../../lib/properties/xmlSyntax";
-import { PropertyCopyButton } from "../shared/PropertyCopyButton.client";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { useDraftPropertyField } from "../shared/useDraftPropertyField";
+import { validateXml } from "../../../lib/properties/codecs/xmlCodecs";
+import { scanXml } from "../../../lib/properties/codecs/xmlSyntax";
+import { PropertyCopyButton } from "../base/PropertyCopyButton.client";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { useDraftPropertyField } from "../base/useDraftPropertyField";
 import classes from "./XmlPropertyField.module.css";
 
 export type XmlPropertyFieldProps = PropertyFieldProps<string>;

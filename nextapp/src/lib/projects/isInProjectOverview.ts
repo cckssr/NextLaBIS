@@ -1,6 +1,6 @@
 import { getInternalProperty } from "../entities/internalProperty";
 import type { OpenbisObject } from "../model/OpenBISModel";
-import { booleanCodec } from "../properties/booleanCodecs";
+import { booleanCodec } from "../properties/codecs/booleanCodecs";
 import type {
   PropertyAssignment,
   RawPropertyValues,

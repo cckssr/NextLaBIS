@@ -11,11 +11,11 @@ import type { VocabularyTerm } from "../../../lib/properties/model";
 import {
   findVocabularyTerm,
   vocabularyTermValidator,
-} from "../../../lib/properties/vocabularyCodecs";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { propertyInputProps } from "../shared/propertyFieldIds";
-import { usePropertySelect } from "../shared/usePropertySelect";
+} from "../../../lib/properties/codecs/vocabularyCodecs";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { propertyInputProps } from "../base/propertyFieldIds";
+import { usePropertySelect } from "../base/usePropertySelect";
 
 export interface VocabularyPropertyFieldProps extends PropertyFieldProps<string> {
   /** The terms of the property type's vocabulary, in display order. */

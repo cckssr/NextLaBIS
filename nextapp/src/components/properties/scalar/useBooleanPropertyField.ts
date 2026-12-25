@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
-import { formatBooleanForDisplay } from "../../../lib/properties/booleanCodecs";
-import type { PropertyFieldShellProps } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { propertyFieldIds } from "../shared/propertyFieldIds";
+import { formatBooleanForDisplay } from "../../../lib/properties/codecs/booleanCodecs";
+import type { PropertyFieldShellProps } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { propertyFieldIds } from "../base/propertyFieldIds";
 
 /**
  * State of `BooleanPropertyField`, kept apart from its markup.

@@ -12,53 +12,53 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 
 ## Field status
 
-| Data type                          | Field                 | Issue                                                  | Status         | Stories                                                                                                                             |
-| ---------------------------------- | --------------------- | ------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| INTEGER, REAL                      | Numeric input         | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done           | [Integer](?path=/docs/properties-integerpropertyfield--docs) · [Real](?path=/docs/properties-realpropertyfield--docs)               |
-| BOOLEAN                            | Chip                  | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | done           | [Boolean](?path=/docs/properties-booleanpropertyfield--docs)                                                                        |
-| VARCHAR                            | Text input            | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | done           | [Varchar](?path=/docs/properties-varcharpropertyfield--docs)                                                                        |
-| MULTILINE_VARCHAR                  | Text area             | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | done           | [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs)                                                             |
-| HYPERLINK                          | Link input            | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | done           | [Hyperlink](?path=/docs/properties-hyperlinkpropertyfield--docs)                                                                    |
-| DATE, TIMESTAMP                    | Date / date-time      | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | done           | [Date](?path=/docs/properties-datepropertyfield--docs) · [Timestamp](?path=/docs/properties-timestamppropertyfield--docs)           |
-| CONTROLLEDVOCABULARY               | Searchable dropdown   | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | done           | [Vocabulary](?path=/docs/properties-vocabularypropertyfield--docs)                                                                  |
-| OBJECT                             | Object picker         | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | done           | [Object](?path=/docs/properties-objectpropertyfield--docs)                                                                          |
-| MATERIAL                           | Display only (legacy) | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | done (no edit) | [Material](?path=/docs/properties-materialpropertyfield--docs)                                                                      |
-| MULTILINE_VARCHAR (Word Processor) | Rich text widget      | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned        | -                                                                                                                                   |
-| JSON                               | JSON editor           | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | done           | [Json](?path=/docs/properties-jsonpropertyfield--docs)                                                                              |
-| XML                                | XML source            | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | done           | [Xml](?path=/docs/properties-xmlpropertyfield--docs)                                                                                |
-| ARRAY\_\*                          | List input            | [#607](https://github.com/cckssr/NextLaBIS/issues/607) | planned        | -                                                                                                                                   |
+| Data type                          | Field                 | Issue                                                  | Status         | Stories                                                                                                                                       |
+| ---------------------------------- | --------------------- | ------------------------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| INTEGER, REAL                      | Numeric input         | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | done           | [Integer](?path=/docs/properties-integerpropertyfield--docs) · [Real](?path=/docs/properties-realpropertyfield--docs)           |
+| BOOLEAN                            | Chip                  | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | done           | [Boolean](?path=/docs/properties-booleanpropertyfield--docs)                                                                           |
+| VARCHAR                            | Text input            | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | done           | [Varchar](?path=/docs/properties-varcharpropertyfield--docs)                                                                           |
+| MULTILINE_VARCHAR                  | Text area             | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | done           | [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs)                                                                |
+| HYPERLINK                          | Link input            | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | done           | [Hyperlink](?path=/docs/properties-hyperlinkpropertyfield--docs)                                                                       |
+| DATE, TIMESTAMP                    | Date / date-time      | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | done           | [Date](?path=/docs/properties-datepropertyfield--docs) · [Timestamp](?path=/docs/properties-timestamppropertyfield--docs)       |
+| CONTROLLEDVOCABULARY               | Searchable dropdown   | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | done           | [Vocabulary](?path=/docs/properties-vocabularypropertyfield--docs)                                                                     |
+| OBJECT                             | Object picker         | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | done           | [Object](?path=/docs/properties-objectpropertyfield--docs)                                                                             |
+| MATERIAL                           | Display only (legacy) | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | done (no edit) | [Material](?path=/docs/properties-materialpropertyfield--docs)                                                                         |
+| MULTILINE_VARCHAR (Word Processor) | Rich text widget      | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | planned        | -                                                                                                                                             |
+| JSON                               | JSON editor           | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | done           | [Json](?path=/docs/properties-jsonpropertyfield--docs)                                                                                 |
+| XML                                | XML source            | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | done           | [Xml](?path=/docs/properties-xmlpropertyfield--docs)                                                                                   |
+| ARRAY\_\*                          | List input            | [#607](https://github.com/cckssr/NextLaBIS/issues/607) | planned        | -                                                                                                                                             |
 | –                                  | Form assembly         | [#221](https://github.com/cckssr/NextLaBIS/issues/221) | done           | [EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs) · [PropertyField](?path=/docs/properties-propertyfield--docs) |
 
 ## Building blocks
 
 **Shared**
 
-| File                                                         | Role                                                                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `lib/properties/model.ts`                                    | Data types, property type, assignment, raw value, codec/validator types, layout spans      |
-| `lib/properties/rawPropertyValue.ts`                         | Normalizes unset values                                                                    |
-| `lib/properties/fieldState.ts`                               | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
-| `lib/properties/codecRegistry.ts`                            | `getPropertyCodec`: codec of a property type; `null` for multi-value and `ARRAY_*` types   |
-| `lib/properties/propertyAccess.ts`                           | `getPropertyLock`: why a property cannot be edited, or `null` (decision 33)                |
-| `lib/properties/formValues.ts`                               | Form state ⇄ raw values: keys, `toFormState`, `toPropertyPatch`, `isSamePropertyValue`     |
-| `lib/properties/displayLocale.ts`, `displayLocaleContext.ts` | Display locale (decision 27): `useDisplayLocale`, `DisplayLocaleProvider`                  |
-| `lib/properties/displayTimeZoneContext.ts`                   | Time zone of TIMESTAMP values: `useDisplayTimeZone`, `DisplayTimeZoneProvider`             |
-| `components/properties/shared/PropertyFieldProps.ts`         | The contract every field implements                                                        |
-| `components/properties/shared/PropertyFieldShell.tsx`        | Shared frame: label, description, required marker, view/read-only value                    |
-| `components/properties/shared/propertyFieldIds.ts`           | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
-| `components/properties/shared/useDraftPropertyField.ts`      | Draft state of every typed text input (decision 28)                                        |
-| `components/properties/shared/usePropertySelect.ts`          | Shared behaviour of the pickers on Mantine `Select` (decision 30)                          |
-| `lib/properties/formSections.ts`                             | `groupBySection`: assignments by section and ordinal                                       |
-| `lib/properties/formatRawList.ts`                            | Text of multi-value and `ARRAY_*` values until they have a field                           |
-| `lib/properties/propertySave.ts`                             | Result of a save, with errors per property and for the entity                              |
-| `components/properties/form/PropertyField.client.tsx`        | The one mapping from property type to field component                                      |
-| `components/properties/form/usePropertyForm.ts`              | Central state of an entity form (decision 34)                                              |
-| `components/properties/form/EntityPropertyFields.client.tsx` | Sections, grid, errors at the fields; a part of the page's edit mode                       |
-| `components/properties/form/EntityPropertyForm.client.tsx`   | The fields as a form of its own, with button and bar                                       |
-| `lib/properties/propertyDraft.ts`                            | Content of a local draft, and what of it can be restored                                   |
-| `lib/drafts/draftKey.ts`, `draftStore.ts`                    | Key and storage (IndexedDB) of local drafts                                                |
-| `components/properties/form/usePropertyDraft.ts`             | Writes, finds and deletes the draft of a form (decision 40)                                |
-| `lib/mocks/mockPropertyTypes.ts`                             | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
+| File                                                                | Role                                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `lib/properties/model.ts`                                           | Data types, property type, assignment, raw value, codec/validator types, layout spans      |
+| `lib/properties/rawPropertyValue.ts`                                | Normalizes unset values                                                                    |
+| `lib/properties/form/fieldState.ts`                                 | `rawToFieldState`: raw value → `value`, `invalidValue`, `error` for a field                |
+| `lib/properties/codecs/codecRegistry.ts`                            | `getPropertyCodec`: codec of a property type; `null` for multi-value and `ARRAY_*` types   |
+| `lib/properties/form/propertyAccess.ts`                             | `getPropertyLock`: why a property cannot be edited, or `null` (decision 33)                |
+| `lib/properties/form/formValues.ts`                                 | Form state ⇄ raw values: keys, `toFormState`, `toPropertyPatch`, `isSamePropertyValue`     |
+| `lib/properties/format/displayLocale.ts`, `displayLocaleContext.ts` | Display locale (decision 27): `useDisplayLocale`, `DisplayLocaleProvider`                  |
+| `lib/properties/format/displayTimeZoneContext.ts`                   | Time zone of TIMESTAMP values: `useDisplayTimeZone`, `DisplayTimeZoneProvider`             |
+| `components/properties/base/PropertyFieldProps.ts`                  | The contract every field implements                                                        |
+| `components/properties/base/PropertyFieldShell.tsx`                 | Shared frame: label, description, required marker, view/read-only value                    |
+| `components/properties/base/propertyFieldIds.ts`                    | `propertyInputProps`: id, hint, error and ARIA for the field's input                       |
+| `components/properties/base/useDraftPropertyField.ts`               | Draft state of every typed text input (decision 28)                                        |
+| `components/properties/base/usePropertySelect.ts`                   | Shared behaviour of the pickers on Mantine `Select` (decision 30)                          |
+| `lib/properties/form/formSections.ts`                               | `groupBySection`: assignments by section and ordinal                                       |
+| `lib/properties/format/formatRawList.ts`                            | Text of multi-value and `ARRAY_*` values until they have a field                           |
+| `lib/properties/form/propertySave.ts`                               | Result of a save, with errors per property and for the entity                              |
+| `components/properties/form/PropertyField.client.tsx`               | The one mapping from property type to field component                                      |
+| `components/properties/form/usePropertyForm.ts`                     | Central state of an entity form (decision 34)                                              |
+| `components/properties/form/EntityPropertyFields.client.tsx`        | Sections, grid, errors at the fields; a part of the page's edit mode                       |
+| `components/properties/form/EntityPropertyForm.client.tsx`          | The fields as a form of its own, with button and bar                                       |
+| `lib/properties/form/propertyDraft.ts`                              | Content of a local draft, and what of it can be restored                                   |
+| `lib/drafts/draftKey.ts`, `draftStore.ts`                           | Key and storage (IndexedDB) of local drafts                                                |
+| `components/properties/form/usePropertyDraft.ts`                    | Writes, finds and deletes the draft of a form (decision 40)                                |
+| `lib/mocks/mockPropertyTypes.ts`                                    | All 17 data types, assignments with sections, raw value sets (incl. invalid stored values) |
 
 **Per data type**
 
@@ -78,12 +78,12 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 
 Components and hooks are in `components/properties/`, grouped by behaviour:
 
-- `shared/` Shell, contract, ids, the draft and picker hooks, copy button.
+- `base/` Shell, contract, ids, the draft and picker hooks, copy button.
 - `scalar/` One value typed into an input: BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP, with their hooks and `PropertyDatePopover`.
 - `structured/` JSON, XML.
 - `reference/` CONTROLLEDVOCABULARY, OBJECT, MATERIAL. Values chosen from a list.
 
-Each story sits next to its component. Codecs are in `lib/properties/`. `useNumericPropertyField` and `useDateTimePropertyField` are thin wrappers around `useDraftPropertyField`. Naming: `<type>Codecs.ts` holds the codec and the validator of a type (parsing and formatting helpers may live next to it, e.g. `numberFormat.ts`); `validateX` is a validator, `xValidator(…)` builds one from data the field gets as a prop (`vocabularyTermValidator(terms)`, `objectReferenceValidator(objects, objectTypeCode)`). Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts`. The date inputs share the calendar button `PropertyDatePopover`.
+Each story sits next to its component. `lib/properties/` holds the model, `codecs/` (codecs and validators), `format/` (text of numbers, dates, and other values), and `form/` (rules of the form). `useNumericPropertyField` and `useDateTimePropertyField` are thin wrappers around `useDraftPropertyField`. Naming: `<type>Codecs.ts` holds the codec and the validator of a type (parsing and formatting helpers may live next to it, e.g. `numberFormat.ts`); `validateX` is a validator, `xValidator(…)` builds one from data the field gets as a prop (`vocabularyTermValidator(terms)`, `objectReferenceValidator(objects, objectTypeCode)`). Mocks beyond `mockPropertyTypes.ts` are in `lib/mocks/`: `mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts` and `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts`. The date inputs share the calendar button `PropertyDatePopover`.
 
 **Data flow**
 
@@ -271,7 +271,7 @@ Issue [#212](https://github.com/cckssr/NextLaBIS/issues/212) · Stories: [Date](
 
 #### What you can type
 
-The input accepts a list of patterns (`DATE_INPUT_PATTERNS` in `lib/properties/dateTime.ts`), tried in order. The first one that matches **and** is a real calendar day wins. Order is always ISO (year first) or German (day first), never month first.
+The input accepts a list of patterns (`DATE_INPUT_PATTERNS` in `lib/properties/format/dateTime.ts`), tried in order. The first one that matches **and** is a real calendar day wins. Order is always ISO (year first) or German (day first), never month first.
 
 | Pattern      | Examples                               | Result                       |
 | ------------ | -------------------------------------- | ---------------------------- |

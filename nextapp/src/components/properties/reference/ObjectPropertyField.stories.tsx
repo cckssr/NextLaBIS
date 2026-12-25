@@ -14,7 +14,7 @@ import {
 import { objectCases } from "../../../lib/mocks/fieldCases/objectCases";
 import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { objectCodec } from "../../../lib/properties/objectCodecs";
+import { objectCodec } from "../../../lib/properties/codecs/objectCodecs";
 import {
   ObjectPropertyField,
   type ObjectPropertyFieldProps,

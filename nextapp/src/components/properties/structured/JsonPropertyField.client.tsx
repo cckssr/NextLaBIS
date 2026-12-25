@@ -16,11 +16,11 @@ import {
   findJsonSyntaxError,
   formatJson,
   parseJsonInput,
-} from "../../../lib/properties/jsonCodecs";
-import { PropertyCopyButton } from "../shared/PropertyCopyButton.client";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { useDraftPropertyField } from "../shared/useDraftPropertyField";
+} from "../../../lib/properties/codecs/jsonCodecs";
+import { PropertyCopyButton } from "../base/PropertyCopyButton.client";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { useDraftPropertyField } from "../base/useDraftPropertyField";
 
 export type JsonPropertyFieldProps = PropertyFieldProps<string>;
 

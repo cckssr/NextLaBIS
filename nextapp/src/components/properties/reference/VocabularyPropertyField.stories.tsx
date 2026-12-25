@@ -16,7 +16,7 @@ import {
 import {
   vocabularyCodec,
   vocabularyTermValidator,
-} from "../../../lib/properties/vocabularyCodecs";
+} from "../../../lib/properties/codecs/vocabularyCodecs";
 import {
   VocabularyPropertyField,
   type VocabularyPropertyFieldProps,

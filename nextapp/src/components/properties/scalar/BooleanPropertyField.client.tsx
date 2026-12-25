@@ -12,9 +12,9 @@ import {
 import { IconCheck, IconX } from "@tabler/icons-react";
 import { useEffect } from "react";
 
-import { BOOLEAN_LABELS } from "../../../lib/properties/booleanCodecs";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+import { BOOLEAN_LABELS } from "../../../lib/properties/codecs/booleanCodecs";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useBooleanPropertyField } from "./useBooleanPropertyField";
 
 export type BooleanPropertyFieldProps = PropertyFieldProps<boolean>;
