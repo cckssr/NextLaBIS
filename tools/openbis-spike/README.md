@@ -44,6 +44,8 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `src/datasetOwnership.ts` | B6: datasets of kind CONTAINER, LINK and PHYSICAL (DSS upload) on a collection, an object or both, read back → `captures/b6/` |
 | `src/collectionCompare.ts` | Open point A: collection through the ELN aggregation service vs V3 `createExperiments`, compared and deleted → `captures*/collection/` |
 | `src/transactionTest.ts` | Open point B: V3 transaction API (7.1, key via `OPENBIS_TX_KEY`, masked) and read+write in one `executeOperations` → `captures*/transaction/` |
+| `src/apiTiming.ts` | Time per API call for open, save, create, delete, search and history; server and transfer separated from the network baseline → `captures*/timing/api.json` |
+| `src/elnTiming.ts` | ELN in headless Chromium: wall time per action split into API requests, other requests and time without a request, plus CPU time → `captures*/timing/eln.json` |
 | `src/inventoryDiff.ts` | API diff 20.10 vs 7.1 from the two facade source maps → `inventory-2010-diff.md`, `inventory-2010.json` |
 | `src/compat2010.ts` | Same probes on both versions (version detection, values, write forms, multiValue/pattern/unique, `$NAME`, move, errors) → `captures/compat/` |
 | `src/compareCaptures.ts` | Diff of all captures both versions wrote → `analysis/compare-2010-captures.md` |
@@ -105,6 +107,8 @@ npm run afs-files
 npm run dataset-ownership
 npm run collection-compare
 OPENBIS_TX_KEY=… npm run transaction-test   # key from the AS service.properties, never in .env or captures
+npm run api-timing -- --keep   # then eln-timing, then api-timing -- --clean
+npm run eln-timing
 npm run inventory-diff
 npm run compat
 npm run compare-captures

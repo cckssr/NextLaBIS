@@ -31,7 +31,9 @@
     "compat": "tsx src/compat2010.ts",
     "compare-captures": "tsx src/compareCaptures.ts",
     "collection-compare": "tsx src/collectionCompare.ts",
-    "transaction-test": "tsx src/transactionTest.ts"
+    "transaction-test": "tsx src/transactionTest.ts",
+    "api-timing": "tsx src/apiTiming.ts",
+    "eln-timing": "tsx src/elnTiming.ts"
   },
   "devDependencies": {
     "@openbis/openbis.esm": "^6.6.0",
