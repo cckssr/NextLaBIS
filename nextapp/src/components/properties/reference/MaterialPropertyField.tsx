@@ -5,6 +5,7 @@ import {
   formatMaterialReference,
   type MaterialReference,
 } from "../../../lib/properties/materialCodecs";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
 import { PropertyFieldShell } from "../shared/PropertyFieldShell";
 import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
 
@@ -45,6 +46,7 @@ export function MaterialPropertyField({
       mandatory={mandatory}
       mode={mode}
       readOnly
+      readOnlyReason={PROPERTY_LOCK_TEXT.legacy}
       isEmpty={value === null && invalidValue === undefined}
       viewValue={
         invalidValue ??

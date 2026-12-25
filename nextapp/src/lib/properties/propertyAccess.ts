@@ -17,6 +17,15 @@ export type PropertyLockReason =
   | "legacy"
   | "unsupported";
 
+/** Completes "Not editable: …" for the user. */
+export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
+  computed: "openBIS computes this value",
+  managed: "a script in openBIS manages this value",
+  hidden: "openBIS hides this property in forms",
+  legacy: "materials are deprecated in openBIS",
+  unsupported: "NextLaBIS has no editor for this kind of value yet",
+};
+
 /**
  * Tells why a property is not editable, or returns `null` when it is. The one
  * place for this rule: the form uses it to lock fields, the patch to never

@@ -49,7 +49,9 @@ export const Edit: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("Not editable")).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/^Not editable: materials/),
+    ).toBeInTheDocument();
   },
 };
 

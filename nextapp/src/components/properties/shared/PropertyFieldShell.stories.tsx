@@ -16,6 +16,7 @@ import {
 } from "../../../lib/mocks/clipboardStub";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { realCodec } from "../../../lib/properties/numericCodecs";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
 import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
   PropertyFieldShell,
@@ -28,14 +29,22 @@ import { propertyInputProps } from "./propertyFieldIds";
  * stored text is shown, whatever the data type.
  */
 function shellArgs(fieldCase: PropertyFieldCase) {
-  const { code, label, description, mandatory, readOnly, value } =
-    fieldCaseArgs(fieldCase, varcharCodec);
+  const {
+    code,
+    label,
+    description,
+    mandatory,
+    readOnly,
+    readOnlyReason,
+    value,
+  } = fieldCaseArgs(fieldCase, varcharCodec);
   return {
     inputId: code,
     label,
     description,
     mandatory,
     readOnly,
+    readOnlyReason,
     isEmpty: value === null,
     viewValue: value ?? "",
   };
@@ -171,13 +180,16 @@ export const ErrorInView: Story = {
 
 /**
  * Not editable inside an edit form (e.g. a property openBIS manages): text
- * instead of a disabled input, with a lock icon, at input height.
+ * instead of a disabled input, at input height. The lock icon tells why, on
+ * hover, focus and touch.
  */
 export const ReadOnly: Story = {
   args: shellArgs(shellCases.locked),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
-    await expect(canvas.getByText("Not editable")).toBeInTheDocument();
+    const text = `Not editable: ${PROPERTY_LOCK_TEXT.computed}`;
+    await userEvent.hover(canvas.getByRole("button", { name: text }));
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent(text);
   },
 };
 

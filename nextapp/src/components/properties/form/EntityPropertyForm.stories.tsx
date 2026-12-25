@@ -41,6 +41,7 @@ import {
   type PropertyDraft,
   type PropertyDraftEntries,
 } from "../../../lib/properties/propertyDraft";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
 import type { PropertySaveResult } from "../../../lib/properties/propertySave";
 import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
@@ -104,14 +105,17 @@ export const Edit: Story = {
       ),
     ).toBeNull();
     const locked = [
-      "QUANTUM_DOT_SAMPLE.BAND_GAP_EV",
-      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
-      "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
-      "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE",
+      ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", PROPERTY_LOCK_TEXT.computed],
+      ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", PROPERTY_LOCK_TEXT.unsupported],
+      [
+        "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
+        PROPERTY_LOCK_TEXT.unsupported,
+      ],
+      ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", PROPERTY_LOCK_TEXT.unsupported],
     ];
-    for (const code of locked) {
+    for (const [code, reason] of locked) {
       const field = canvasElement.querySelector(`[data-property="${code}"]`);
-      await expect(field).toHaveTextContent("Not editable");
+      await expect(field).toHaveTextContent(`Not editable: ${reason}`);
       await expect(field?.querySelector("input, textarea")).toBeNull();
     }
   },

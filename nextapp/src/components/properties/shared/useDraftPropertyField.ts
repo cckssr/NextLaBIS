@@ -58,6 +58,7 @@ export function useDraftPropertyField<TValue>(
     mode = "view",
     mandatory = false,
     readOnly = false,
+    readOnlyReason,
     error,
     hint,
     invalidValue,
@@ -163,6 +164,7 @@ export function useDraftPropertyField<TValue>(
     mandatory,
     mode,
     readOnly,
+    readOnlyReason,
     isEmpty: value === null && invalidValue === undefined,
     viewValue:
       invalidValue ??
