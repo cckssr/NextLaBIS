@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 import { navigationLabel, type NavigationNode } from "@/lib/navigation/model";
 import { entityHref } from "@/lib/utils/entityHref";
+import { labelWithCode } from "@/lib/utils/labelWithCode";
 import classes from "./NavigationRecent.module.css";
 
 /** Enough to go back and forth between a few pages. */
@@ -66,9 +67,7 @@ export function NavigationRecent({
                       component={Link}
                       href={entityHref(node.kind, node.permId)}
                       className={classes.link}
-                      title={
-                        label === node.code ? label : `${label} (${node.code})`
-                      }
+                      title={labelWithCode(label, node.code)}
                       onClick={onOpenPage}
                     >
                       <Icon size={14} className={classes.icon} aria-hidden />
