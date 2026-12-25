@@ -48,8 +48,8 @@ const UNCHANGED: LevelsState = { expanded: {}, shown: {} };
 
 export interface NavigationTreeOptions {
   loadChildren: LoadNavigationChildren;
+  /** Keep the sort order and both paths stable between renders. */
   sort: NavigationSort;
-  /** Keep both paths stable between renders. */
   rootPath: NavigationNode[];
   currentPath: readonly NavigationNode[];
   /** Filter at the start. */

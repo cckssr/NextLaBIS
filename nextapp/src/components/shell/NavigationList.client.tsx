@@ -73,7 +73,7 @@ export function NavigationList({
         <NavigationRows
           controller={controller}
           aria-label={label}
-          detailsDate={sort === "created" ? "created" : "changed"}
+          detailsDate={sort.by === "created" ? "created" : "changed"}
           onShowAll={onShowAll}
           onOpenPage={onOpenPage}
           currentIsOwner={currentIsOwner}

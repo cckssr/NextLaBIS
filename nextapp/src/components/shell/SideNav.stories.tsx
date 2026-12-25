@@ -1,31 +1,135 @@
 import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, waitFor } from "storybook/test";
 
-import { Navbar } from "./SideNav.client";
+import { datasetOfObjectInCollection } from "@/lib/mocks/entityShapes/entityShapeCases";
+import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
+import {
+  getNavigationChildrenMock,
+  getNavigationPathMock,
+} from "@/lib/navigation/mockProvider";
+import {
+  readNavigationState,
+  writeNavigationState,
+} from "@/lib/navigation/navigationState";
+import { entityHref } from "@/lib/utils/entityHref";
+
+import { SideNav } from "./SideNav.client";
 
 /**
- * Navbar is an AppShell.Navbar and needs an AppShell parent. The decorator
+ * The [tree](?path=/docs/shell-navigationtree--docs) with the data of the app.
+ * It follows the page and remembers open levels and sort order. The decorator
  * uses the same navbar configuration as the application shell, expanded.
  */
 const meta = {
   title: "Shell/SideNav",
-  component: Navbar,
+  component: SideNav,
   parameters: {
     layout: "fullscreen",
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: shellRoutesMock.dashboard },
+    },
   },
+  args: {
+    loadChildren: async (query) => getNavigationChildrenMock(query),
+    loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+    onOpenPage: fn(),
+  },
+  argTypes: {
+    loadChildren: { control: false },
+    loadPath: { control: false },
+  },
+  // Without what an earlier story stored.
+  beforeEach: () =>
+    writeNavigationState({
+      sort: { by: "changed", direction: "desc" },
+      expanded: {},
+    }),
   decorators: [
     (Story) => (
       <AppShell padding="md" navbar={{ width: 300, breakpoint: "sm" }}>
-        <Story />
+        <AppShell.Navbar p="xs">
+          <Story />
+        </AppShell.Navbar>
       </AppShell>
     ),
   ],
-} satisfies Meta<typeof Navbar>;
+} satisfies Meta<typeof SideNav>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/** On a page without an entity, nothing is marked. */
+export const Default: Story = {
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "LAB" }));
+    await expect(args.onOpenPage).toHaveBeenCalledOnce();
+  },
+};
+
+export const ObjectPage: Story = {
+  parameters: {
+    nextjs: { navigation: { pathname: shellRoutesMock.object } },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("link", { current: "page" }),
+    ).toBeVisible();
+  },
+};
+
+/** Datasets are not in the tree: their object or collection is marked weakly. */
+export const DatasetPage: Story = {
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: entityHref("DATASET", datasetOfObjectInCollection.permId),
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("aria-current") === "true"),
+      ).toHaveLength(1),
+    );
+  },
+};
+
+/** Starts with the levels and the sort order of the last visit. */
+export const Remembered: Story = {
+  beforeEach: () =>
+    writeNavigationState({
+      sort: { by: "name", direction: "desc" },
+      expanded: { "#INVENTORY": false },
+    }),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("radio", { name: "Name" })).toBeChecked();
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Open Inventory" }),
+    );
+    await expect(readNavigationState()).toEqual({
+      sort: { by: "name", direction: "desc" },
+      expanded: { "#INVENTORY": true },
+    });
+  },
+};
+
+/** Without the place of the page, the tree still works. */
+export const PathNotLoaded: Story = {
+  parameters: {
+    nextjs: { navigation: { pathname: shellRoutesMock.object } },
+  },
+  args: { loadPath: () => Promise.reject(new Error("Not reachable")) },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("link", { name: "LAB" }),
+    ).toBeVisible();
+  },
+};
 
 /** Below the "sm" breakpoint the navbar spans the full width. */
 export const Mobile: Story = {

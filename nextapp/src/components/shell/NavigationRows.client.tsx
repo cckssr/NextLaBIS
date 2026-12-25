@@ -38,7 +38,7 @@ export interface NavigationRowsProps {
   data?: TreeNodeData[];
   "aria-label": string;
   /** Shows code and this date below the objects of the first level. */
-  detailsDate?: Exclude<NavigationSort, "name">;
+  detailsDate?: Exclude<NavigationSort["by"], "name">;
   /** Opens a whole level, with the filter it is shown with. */
   onShowAll?: (path: NavigationNode[], filter: string) => void;
   /** Called when the page of an entity is opened. */

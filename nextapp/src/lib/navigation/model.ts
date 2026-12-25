@@ -26,8 +26,18 @@ export interface NavigationNode {
   section?: NavigationSection;
 }
 
-/** Order of objects. Spaces, projects and collections are always by name. */
-export type NavigationSort = "name" | "changed" | "created";
+/** Order of the entries of every level. */
+export interface NavigationSort {
+  /** The dates are those of the entity itself, not of what is below it. */
+  by: "changed" | "created" | "name";
+  direction: "asc" | "desc";
+}
+
+/** The newest first, but names from A to Z. */
+export const DEFAULT_SORT_DIRECTION: Record<
+  NavigationSort["by"],
+  NavigationSort["direction"]
+> = { changed: "desc", created: "desc", name: "asc" };
 
 export interface NavigationQuery {
   /** `null` for the spaces. */

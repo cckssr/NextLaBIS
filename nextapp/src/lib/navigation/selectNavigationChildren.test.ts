@@ -4,7 +4,7 @@ import type {
   OpenbisEntityKind,
   OpenbisPermId,
 } from "@/lib/model/OpenBISModel";
-import type { NavigationNode } from "./model";
+import type { NavigationNode, NavigationSort } from "./model";
 import { selectNavigationChildren } from "./selectNavigationChildren";
 
 function node(
@@ -31,6 +31,9 @@ const children = [
   node("COLLECTION", "EXP2", "Series 2", "2026-01-01"),
   node("COLLECTION", "EXP1", "Series 1", "2025-01-01"),
 ];
+const byName: NavigationSort = { by: "name", direction: "asc" };
+const changed: NavigationSort = { by: "changed", direction: "desc" };
+const created: NavigationSort = { by: "created", direction: "desc" };
 const all = { text: "", limit: 50 };
 const codes = (query: Parameters<typeof selectNavigationChildren>[1]) =>
   selectNavigationChildren(children, query).nodes.map(({ code }) => code);
@@ -40,7 +43,7 @@ describe("selectNavigationChildren", () => {
     const [run, , , series] = children;
     const { nodes, total } = selectNavigationChildren(
       children,
-      { ...all, sort: "name", text: "run 10" },
+      { ...all, sort: byName, text: "run 10" },
       (node) => (node.code === series.code ? [run] : []),
     );
     expect(total).toBe(2);
@@ -53,7 +56,7 @@ describe("selectNavigationChildren", () => {
   });
 
   it("sorts numbers in names by value, and by code without a name", () => {
-    expect(codes({ ...all, sort: "name" })).toEqual([
+    expect(codes({ ...all, sort: byName })).toEqual([
       "EXP1",
       "EXP2",
       "ENTRY3",
@@ -62,31 +65,57 @@ describe("selectNavigationChildren", () => {
     ]);
   });
 
-  it("sorts only objects by date, newest first", () => {
-    expect(codes({ ...all, sort: "changed" })).toEqual([
-      "EXP1",
+  it("sorts by date, collections before objects", () => {
+    expect(codes({ ...all, sort: changed })).toEqual([
       "EXP2",
+      "EXP1",
       "ENTRY1",
       "ENTRY2",
       "ENTRY3",
     ]);
-    expect(codes({ ...all, sort: "created" })).toEqual([
-      "EXP1",
+    expect(codes({ ...all, sort: created })).toEqual([
       "EXP2",
+      "EXP1",
       "ENTRY2",
       "ENTRY3",
       "ENTRY1",
     ]);
+  });
+
+  it("reverses every kind of entry", () => {
+    expect(
+      codes({ ...all, sort: { by: "created", direction: "asc" } }),
+    ).toEqual(["EXP1", "EXP2", "ENTRY1", "ENTRY3", "ENTRY2"]);
+    expect(codes({ ...all, sort: { by: "name", direction: "desc" } })).toEqual([
+      "EXP2",
+      "EXP1",
+      "ENTRY1",
+      "ENTRY2",
+      "ENTRY3",
+    ]);
+  });
+
+  it("keeps entries of the same date from A to Z in both directions", () => {
+    const sameDate = ["B", "A"].map((code) =>
+      node("OBJECT", code, null, "2026-01-01"),
+    );
+    for (const direction of ["asc", "desc"] as const) {
+      const { nodes } = selectNavigationChildren(sameDate, {
+        ...all,
+        sort: { by: "created", direction },
+      });
+      expect(nodes.map(({ code }) => code)).toEqual(["A", "B"]);
+    }
   });
 
   it("finds part of the name or code in any case", () => {
-    expect(codes({ ...all, sort: "name", text: " run " })).toHaveLength(2);
-    expect(codes({ ...all, sort: "name", text: "entry3" })).toEqual(["ENTRY3"]);
+    expect(codes({ ...all, sort: byName, text: " run " })).toHaveLength(2);
+    expect(codes({ ...all, sort: byName, text: "entry3" })).toEqual(["ENTRY3"]);
   });
 
   it("counts the matches beyond the limit", () => {
     const result = selectNavigationChildren(children, {
-      sort: "name",
+      sort: byName,
       text: "",
       limit: 2,
     });

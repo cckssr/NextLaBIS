@@ -37,7 +37,6 @@ A gap is removed from this list in the PR that closes it.
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts | no issue yet |
 | Header buttons other than the dashboard have no function | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
-| Side navigation is empty; the tree exists only in Storybook | [#103](https://github.com/cckssr/NextLaBIS/issues/103) |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |

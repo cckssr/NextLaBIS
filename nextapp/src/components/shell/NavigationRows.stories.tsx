@@ -9,6 +9,7 @@ import {
 import type {
   LoadNavigationChildren,
   NavigationNode,
+  NavigationSort,
 } from "@/lib/navigation/model";
 
 import {
@@ -23,12 +24,13 @@ type RowsArgs = Omit<NavigationRowsProps, "controller"> & {
 };
 
 const SPACES: NavigationNode[] = [];
+const BY_NAME: NavigationSort = { by: "name", direction: "asc" };
 
 function RowsOfTree({ loadChildren, currentPath, ...rows }: RowsArgs) {
   const controller = useNavigationTree({
     loadChildren,
     currentPath,
-    sort: "name",
+    sort: BY_NAME,
     rootPath: SPACES,
   });
   return <NavigationRows {...rows} controller={controller} />;

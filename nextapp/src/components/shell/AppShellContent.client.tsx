@@ -75,7 +75,6 @@ export default function AppShellContent({
   // Not while rendering: the server does not know what this browser stored.
   useEffect(() => {
     if (readNavigationOpen() && !coversPage()) openNavigation(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function toggleNavigation() {

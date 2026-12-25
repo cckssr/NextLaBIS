@@ -15,8 +15,12 @@ import type { NavigationNode } from "./model";
 
 const codes = (nodes: NavigationNode[]) => nodes.map(({ code }) => code);
 const childrenOf = (parent: NavigationNode | null) =>
-  getNavigationChildrenMock({ parent, sort: "name", text: "", limit: 1000 })
-    .nodes;
+  getNavigationChildrenMock({
+    parent,
+    sort: { by: "name", direction: "asc" },
+    text: "",
+    limit: 1000,
+  }).nodes;
 const findObject = (code: string) =>
   allMockObjects.find((object) => object.code === code)!;
 

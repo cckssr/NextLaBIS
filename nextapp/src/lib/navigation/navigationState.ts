@@ -9,7 +9,15 @@ export interface NavigationState {
 
 const STATE_KEY = "nextlabis-navigation";
 const OPEN_KEY = "nextlabis-navigation-open";
-const SORTS: NavigationSort[] = ["changed", "created", "name"];
+
+function isSort(value: unknown): value is NavigationSort {
+  if (typeof value !== "object" || value === null) return false;
+  const { by, direction } = value as Record<string, unknown>;
+  return (
+    ["changed", "created", "name"].includes(by as string) &&
+    ["asc", "desc"].includes(direction as string)
+  );
+}
 
 /** Reads what was stored; anything unknown, e.g. of an older version, is left out. */
 export function parseNavigationState(
@@ -24,9 +32,7 @@ export function parseNavigationState(
   if (typeof stored !== "object" || stored === null) return {};
   const { sort, expanded } = stored as Record<string, unknown>;
   const state: Partial<NavigationState> = {};
-  if (SORTS.includes(sort as NavigationSort)) {
-    state.sort = sort as NavigationSort;
-  }
+  if (isSort(sort)) state.sort = sort;
   if (typeof expanded === "object" && expanded !== null) {
     state.expanded = Object.fromEntries(
       Object.entries(expanded).filter(
