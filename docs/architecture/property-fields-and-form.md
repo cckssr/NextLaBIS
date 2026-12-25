@@ -200,7 +200,7 @@ The update contains only changed properties [25]. Consequences:
 
 ### Local drafts
 
-Unsaved changes are kept in the browser, so they survive a crash, a reload or a closed tab [40]. The draft is not sent to openBIS.
+Unsaved changes are kept in the browser, so they survive a crash, a reload, or a closed tab [40]. The draft is not sent to openBIS.
 
 ```mermaid
 flowchart TB

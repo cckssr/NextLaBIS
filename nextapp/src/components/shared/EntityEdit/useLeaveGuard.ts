@@ -24,7 +24,7 @@ function findLeavingLink(event: MouseEvent): HTMLAnchorElement | null {
  *
  * - Links inside the app and the browser's back and forward buttons wait until
  *   `leave` is called.
- * - Reloading, closing the tab and other sites: the browser asks with its own
+ * - Reloading, closing the tab, and other sites: the browser asks with its own
  *   dialog, whose text cannot be changed.
  *
  * Next.js cannot block a navigation, so this listens to the browser. It does
