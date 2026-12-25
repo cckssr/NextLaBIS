@@ -140,7 +140,9 @@ export const SaveAllParts: Story = {
     });
     const edit = await canvas.findByRole("button", { name: "Edit" });
     await waitFor(() => expect(edit).toHaveFocus());
-    await expect(await screen.findByText("2 changes saved")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText("2 changes saved")).toBeVisible(),
+    );
   },
 };
 
@@ -208,7 +210,9 @@ export const UndoDiscard: Story = {
   play: async (context) => {
     const { canvas, userEvent } = context;
     await DiscardAllParts.play?.(context);
-    await expect(await screen.findByText("2 changes discarded")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText("2 changes discarded")).toBeVisible(),
+    );
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     await expect(canvas.getByLabelText("Name")).toHaveValue("Batch 1b");
     await expect(canvas.getByLabelText("Notes")).toHaveValue("");
@@ -234,7 +238,9 @@ export const EditAfterDiscard: Story = {
   play: async (context) => {
     const { canvas, userEvent } = context;
     await DiscardAllParts.play?.(context);
-    await expect(await screen.findByText("2 changes discarded")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText("2 changes discarded")).toBeVisible(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await waitFor(() =>
       expect(screen.queryByText("2 changes discarded")).toBeNull(),
