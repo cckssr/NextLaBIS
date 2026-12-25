@@ -13,7 +13,7 @@ import {
   type RenderTreeNodePayload,
   type TreeNodeData,
 } from "@mantine/core";
-import { IconChevronRight, IconFlask, IconStack2 } from "@tabler/icons-react";
+import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import type { KeyboardEvent, ReactNode } from "react";
 
@@ -23,6 +23,7 @@ import {
   type NavigationSort,
 } from "../../lib/navigation/model";
 import { entityHref } from "../../lib/utils/entityHref";
+import { ENTITY_KIND_ICONS } from "../shared/entityKindIcons";
 import type { NavigationRow } from "./buildNavigationTree";
 import classes from "./NavigationRows.module.css";
 import type { NavigationTreeController } from "./useNavigationTree";
@@ -67,8 +68,7 @@ function handleTreeKeyDown(event: KeyboardEvent<HTMLUListElement>) {
 }
 
 function EntityIcon({ kind }: Pick<NavigationNode, "kind">) {
-  if (kind !== "OBJECT" && kind !== "COLLECTION") return null;
-  const Icon = kind === "OBJECT" ? IconFlask : IconStack2;
+  const Icon = ENTITY_KIND_ICONS[kind];
   return <Icon size={14} className={classes.icon} aria-hidden />;
 }
 

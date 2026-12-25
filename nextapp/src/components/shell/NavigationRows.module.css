@@ -35,6 +35,11 @@
   font-size: inherit;
   line-height: inherit;
 
+  /* Some of its neighbours come into view with it. */
+  &[aria-current] {
+    scroll-margin-block: 80px;
+  }
+
   &[aria-current] .label {
     font-weight: 600;
   }

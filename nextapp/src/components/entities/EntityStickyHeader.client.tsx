@@ -6,7 +6,7 @@ import { IconArrowUp } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { OpenbisEntity } from "../../lib/model/OpenBISModel";
-import { ENTITY_KIND_ICONS } from "./entityKindIcons";
+import { ENTITY_KIND_ICONS } from "../shared/entityKindIcons";
 import classes from "./EntityStickyHeader.module.css";
 
 export interface EntityStickyHeaderProps {

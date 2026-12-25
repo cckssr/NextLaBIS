@@ -137,6 +137,28 @@ export const LongLevel: Story = {
   },
 };
 
+/** A page further down is scrolled into view, also after filtering. */
+export const CurrentPageInView: Story = {
+  args: { currentPath: navigationPathMock },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const isInView = async () => {
+      const link = await canvas.findByRole("link", { current: "page" });
+      const { top, bottom } = link.getBoundingClientRect();
+      const title = canvas.getByRole("button", { name: "Go to Inventory" });
+      return top > 0 && bottom <= title.getBoundingClientRect().top;
+    };
+    await waitFor(async () => expect(await isInView()).toBe(true));
+    const filter = canvas.getByRole("searchbox");
+    await userEvent.type(filter, "acetone");
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { current: "page" })).toBeNull(),
+    );
+    await userEvent.clear(filter);
+    await waitFor(async () => expect(await isInView()).toBe(true));
+  },
+};
+
 /** The level is short again after it was closed. */
 export const ShowMore: Story = {
   args: { currentPath: navigationPathMock },

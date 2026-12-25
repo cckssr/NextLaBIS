@@ -14,7 +14,7 @@ import {
 import { useReducedMotion } from "@mantine/hooks";
 import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -109,6 +109,20 @@ export function NavigationTree({
     });
   }
 
+  // Brings the current page into view once: when it was opened, e.g. from a
+  // table, and when the filter is cleared. After that the user scrolls.
+  const viewport = useRef<HTMLDivElement>(null);
+  const shownPage = useRef<string>(undefined);
+  const { currentId, model, text } = controller;
+  useEffect(() => {
+    if (text) shownPage.current = undefined;
+    if (text || shownPage.current === currentId) return;
+    const link = viewport.current?.querySelector("[aria-current]");
+    if (!link) return;
+    shownPage.current = currentId;
+    link.scrollIntoView({ block: "nearest" });
+  }, [currentId, model, text]);
+
   const { data, rows } = controller.model;
   // The tree resets itself for every new array.
   const { sections, others } = useMemo(() => {
@@ -138,6 +152,7 @@ export function NavigationTree({
       <NavigationSortControl value={sort} onChange={setSort} />
       <ScrollArea
         classNames={{ root: classes.sections, viewport: classes.viewport }}
+        viewportRef={viewport}
         offsetScrollbars="present"
       >
         {/* Titles and trees are siblings: a title can only stick to the

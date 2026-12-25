@@ -30,7 +30,7 @@ export type NavigationRow =
       /** Length of the level after that. */
       nextShown: number;
       total: number;
-      /** Whether the whole level can open as a list of its own. */
+      /** Not if "Show more" already shows the rest. */
       canShowAll: boolean;
     }
   | { type: "error"; query: NavigationQuery }
@@ -158,9 +158,11 @@ export function buildNavigationTree({
       const label = text ? "Nothing found" : "Empty";
       end.push(addRow(`${level}#empty`, { type: "empty", text: label }, label));
     } else if (hasMore) {
-      const step = Math.min(page.step, total - shown);
+      // The current page may be shown already.
+      const remaining = total - nodes.length;
+      const step = Math.min(page.step, remaining);
       const nextShown = shown + page.step;
-      const canShowAll = !isRoot;
+      const canShowAll = !isRoot && step < remaining;
       end.push(
         addRow(
           `${level}#more`,
