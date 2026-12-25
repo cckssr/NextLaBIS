@@ -102,6 +102,7 @@ export function EntityEditBar({
 
   return (
     <Stack gap="sm" className={classes.bar}>
+      {/* Errors of saving that belong to no field. */}
       {error && (
         <Alert
           role="alert"
@@ -113,6 +114,7 @@ export function EntityEditBar({
           {error}
         </Alert>
       )}
+      {/* List of the changed fields; opened by the number of changes below. */}
       <Collapse
         id={listId}
         expanded={listOpened && fields.length > 0}
@@ -144,6 +146,7 @@ export function EntityEditBar({
       </Collapse>
 
       <Group justify="space-between" gap="sm">
+        {/* Left: what is open before saving. */}
         <Group gap="4px var(--mantine-spacing-md)" role="status">
           {/* If there are errors, the fields are indicated. */}
           {errors.length > 0 && (
@@ -197,6 +200,7 @@ export function EntityEditBar({
             </Text>
           )}
         </Group>
+        {/* Right: discard or save the changes. */}
         <Group gap="sm">
           {(changeCount > 0 || !isNew) && (
             <Tooltip

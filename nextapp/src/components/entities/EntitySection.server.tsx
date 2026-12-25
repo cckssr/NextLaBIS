@@ -56,6 +56,7 @@ export function EntitySection({
       // An error has to be seen, and an empty section is only its heading.
       collapsible={!error && count !== 0}
     >
+      {/* Instead of the content: why it could not be loaded, or why it is empty. */}
       {error ? (
         <Alert
           color="danger"

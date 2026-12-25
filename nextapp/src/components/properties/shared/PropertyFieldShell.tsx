@@ -104,6 +104,7 @@ export function PropertyFieldShell({
       role={isEditing ? undefined : "group"}
       aria-labelledby={isEditing ? undefined : ids.label}
     >
+      {/* Label, and an info icon with the description. */}
       <div
         className={classes.label}
         data-with-info={Boolean(description) || undefined}
@@ -138,6 +139,7 @@ export function PropertyFieldShell({
         )}
       </div>
 
+      {/* The input, or the value as text. */}
       <Stack gap={4} miw={0}>
         {isEditing ? (
           children
@@ -153,6 +155,7 @@ export function PropertyFieldShell({
                 : undefined
             }
           >
+            {/* Value, or a dash. */}
             {isEmpty ? (
               <>
                 <Text size="sm" c="dimmed" aria-hidden>
@@ -165,6 +168,7 @@ export function PropertyFieldShell({
                 {viewValue}
               </Text>
             )}
+            {/* Lock that says why the property cannot be edited. */}
             {mode === "edit" && readOnly && (
               <Tooltip
                 label={lockText}
@@ -179,6 +183,7 @@ export function PropertyFieldShell({
                 </UnstyledButton>
               </Tooltip>
             )}
+            {/* Copy button for the stored value. */}
             {!isEmpty && copyText && (
               // Next to the first line, also for values that wrap (OBJECT).
               // Read-only single-line values stay centered in the input height.
@@ -198,6 +203,7 @@ export function PropertyFieldShell({
           </Group>
         )}
 
+        {/* Edit mode shows the error at the input itself. */}
         {!isEditing && error && (
           <Input.Error id={ids.error}>{error}</Input.Error>
         )}

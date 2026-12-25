@@ -99,6 +99,7 @@ export function EntityIdentification({ entity }: EntityIdentificationProps) {
       collapsedOnPhone
     >
       <DataList orientation="vertical" className={classes.root}>
+        {/* What openBIS and other systems find the entity by. */}
         {"identifier" in entity && (
           <CopyableItem
             label="Identifier"
@@ -113,6 +114,7 @@ export function EntityIdentification({ entity }: EntityIdentificationProps) {
             copyLabel="Copy permId (never changes)"
           />
         )}
+        {/* Who registered and modified it, and when. */}
         <EventItem
           label="Registered"
           date={entity.registrationDate}

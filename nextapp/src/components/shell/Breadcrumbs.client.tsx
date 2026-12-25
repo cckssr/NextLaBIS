@@ -57,6 +57,7 @@ export function Breadcrumbs({
           breadcrumb: { whiteSpace: "normal" },
         }}
       >
+        {/* Levels above, as links. */}
         {parents.map((c) => (
           <Anchor
             key={`${c.kind}:${c.id}`}
@@ -68,6 +69,7 @@ export function Breadcrumbs({
             {c.label}
           </Anchor>
         ))}
+        {/* The page itself. */}
         <Text key={`${current.kind}:${current.id}`} aria-current="page">
           {current.label}
         </Text>

@@ -129,6 +129,10 @@ Use the current openBIS terms everywhere (types, enums, identifiers, file names,
 
 `npm run check-naming` will fail the CI if these rules are violated.
 
+## Comments
+
+In the JSX of a component with several parts, a short comment above each part says what it shows or why it is there, e.g. `{/* List of the changed fields. */}` in `EntityEditBar.client.tsx`.
+
 ## TypeScript
 
 Strict mode is on (`strict: true`, `noUnusedLocals`, `noUnusedParameters`). Fix type errors; do not suppress with `any` — use `unknown` or generics instead. Path alias `@/*` maps to `src/*`.

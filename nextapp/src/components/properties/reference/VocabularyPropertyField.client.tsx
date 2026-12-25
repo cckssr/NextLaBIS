@@ -149,6 +149,7 @@ export function VocabularyPropertyField({
       copyText={invalidValue === undefined ? term?.code : undefined}
       error={shownError}
     >
+      {/* Picker that finds terms by label and code. */}
       <Select
         {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
         {...select}
