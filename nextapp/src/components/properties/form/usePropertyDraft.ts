@@ -14,7 +14,7 @@ import {
   type PropertyDraft,
   type PropertyDraftEntries,
   type PropertyDraftPlan,
-} from "../../../lib/properties/propertyDraft";
+} from "../../../lib/properties/form/propertyDraft";
 
 /** Pause in typing after which the draft is written. */
 const WRITE_DELAY_MS = 1000;

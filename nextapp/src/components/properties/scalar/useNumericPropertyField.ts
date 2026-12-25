@@ -1,11 +1,11 @@
-import { formatNumberForInput } from "../../../lib/properties/numberFormat";
-import { decimalSeparator } from "../../../lib/properties/displayLocale";
+import { formatNumberForInput } from "../../../lib/properties/format/numberFormat";
+import { decimalSeparator } from "../../../lib/properties/format/displayLocale";
 import type {
   PropertyCodec,
   PropertyParseResult,
 } from "../../../lib/properties/model";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { useDraftPropertyField } from "../shared/useDraftPropertyField";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { useDraftPropertyField } from "../base/useDraftPropertyField";
 
 interface NumericOptions<TValue> {
   /** Codec of the data type; copy copies its stored form (decision 31). */

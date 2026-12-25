@@ -3,13 +3,13 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { TIMESTAMP_ERRORS } from "../../../lib/properties/dateTime";
+import { TIMESTAMP_ERRORS } from "../../../lib/properties/format/dateTime";
 import { runTimestampCases } from "../../../lib/mocks/dateTimeCases";
 import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
-import { timestampCodec } from "../../../lib/properties/dateTimeCodecs";
+import { timestampCodec } from "../../../lib/properties/codecs/dateTimeCodecs";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { timestampCases } from "../../../lib/mocks/fieldCases/timestampCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
@@ -37,7 +37,7 @@ function ControlledField(args: TimestampPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/TimestampPropertyField",
+  title: "Properties/Fields/TimestampPropertyField",
   component: TimestampPropertyField,
   args: {
     ...args("typical"),
@@ -335,7 +335,7 @@ export const NativeRawValue: Story = {
 };
 
 /**
- * Generated parsing matrix (`lib/properties/dateTimeCases.ts`): 6 date
+ * Generated parsing matrix (`lib/mocks/dateTimeCases.ts`): 6 date
  * spellings × 8 time forms × 10 offset forms (with a space, glued, or `T`),
  * invalid dates, times and offsets, raw values, and a serialize/parse round
  * trip. Failures are listed in the assertion message.

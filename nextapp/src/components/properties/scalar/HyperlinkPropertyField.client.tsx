@@ -9,10 +9,10 @@ import {
 } from "@mantine/core";
 import { IconExternalLink } from "@tabler/icons-react";
 
-import { parseHyperlinkInput } from "../../../lib/properties/hyperlinkCodecs";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { useDraftPropertyField } from "../shared/useDraftPropertyField";
+import { parseHyperlinkInput } from "../../../lib/properties/codecs/hyperlinkCodecs";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { useDraftPropertyField } from "../base/useDraftPropertyField";
 
 export type HyperlinkPropertyFieldProps = PropertyFieldProps<string>;
 

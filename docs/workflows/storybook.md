@@ -38,7 +38,7 @@ On every push to `develop`, `.github/workflows/docs.yml` builds this site, build
 ## Conventions
 
 - One file `<Name>.stories.tsx` next to each component. `npm run check-stories` enforces it.
-- `title` is `<Folder>/<Component>`, e.g. `Dashboard/SpaceCard`.
+- `title` is `<Area>/<Component>`, e.g. `Dashboard/SpaceCard`. Larger areas have groups in between: `Entities/Page`, `Entities/Tables`, `Properties/Fields`, `Properties/Form`, `Properties/Building blocks`, `Shared/EntityEdit`. `storySorts` in `nextapp/.storybook/main.ts` sets their order; add a new group there.
 - One story per meaningful state: default, each variant, empty, long text, overflow, error.
 - A story that reproduces a bug is named after it and mentions the issue.
 - Data comes from `nextapp/src/lib/mocks/`.
@@ -69,7 +69,7 @@ export const ErrorState: Story = {
 };
 ```
 
-`nextapp/src/components/properties/shared/PropertyFieldShell.stories.tsx` is a complete example.
+`nextapp/src/components/properties/base/PropertyFieldShell.stories.tsx` is a complete example.
 
 ## Shared preview
 

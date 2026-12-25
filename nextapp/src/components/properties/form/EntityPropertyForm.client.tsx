@@ -2,7 +2,7 @@
 
 import { Group, Title } from "@mantine/core";
 
-import type { SaveProperties } from "../../../lib/properties/propertySave";
+import type { SaveProperties } from "../../../lib/properties/form/propertySave";
 import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
 import {
   EntityEditProvider,
@@ -25,7 +25,7 @@ export interface EntityPropertyFormProps
  * The properties of an entity as a form of its own, e.g. to create an entity
  * or in a drawer ([#221](https://github.com/cckssr/NextLaBIS/issues/221)).
  * On an entity page, where other parts are saved with them, use
- * [Properties/EntityPropertyFields](?path=/docs/properties-entitypropertyfields--docs)
+ * [Properties/Form/EntityPropertyFields](?path=/docs/properties-form-entitypropertyfields--docs)
  * instead.
  */
 export function EntityPropertyForm({

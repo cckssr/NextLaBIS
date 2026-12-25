@@ -3,7 +3,7 @@ import type {
   PropertyAssignment,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 
 /**
  * An object type of the mocks with its property assignments and the

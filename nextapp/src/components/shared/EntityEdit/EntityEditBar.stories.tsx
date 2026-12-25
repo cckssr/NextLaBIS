@@ -18,7 +18,7 @@ const field = (
 });
 
 const meta = {
-  title: "Shared/EntityEditBar",
+  title: "Shared/EntityEdit/EntityEditBar",
   component: EntityEditBar,
   args: {
     fields: [field("Sample name"), field("Particle size (nm)")],

@@ -10,9 +10,9 @@ import {
 } from "../../../lib/mocks/mockJsonValues";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { jsonCases } from "../../../lib/mocks/fieldCases/jsonCases";
-import { jsonCodec } from "../../../lib/properties/jsonCodecs";
+import { jsonCodec } from "../../../lib/properties/codecs/jsonCodecs";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { getCenterY, getTextLines } from "../shared/storyTextLines";
+import { getCenterY, getTextLines } from "../base/storyTextLines";
 import {
   JsonPropertyField,
   type JsonPropertyFieldProps,
@@ -52,7 +52,7 @@ function ControlledField(args: JsonPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/JsonPropertyField",
+  title: "Properties/Fields/JsonPropertyField",
   component: JsonPropertyField,
   args: {
     ...typical,

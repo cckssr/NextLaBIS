@@ -4,7 +4,7 @@
  * huge REALs, ARRAY_REAL, JSON and a restricted OBJECT reference.
  */
 import type { VocabularyTerm } from "@/lib/properties/model";
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { MockObjectType } from "./MockObjectType";
 
 export const electricalMeasurementTerms: VocabularyTerm[] = [

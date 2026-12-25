@@ -4,10 +4,10 @@ import { useId } from "react";
 import {
   formatMaterialReference,
   type MaterialReference,
-} from "../../../lib/properties/materialCodecs";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+} from "../../../lib/properties/codecs/materialCodecs";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 
 export type MaterialPropertyFieldProps = PropertyFieldProps<MaterialReference>;
 

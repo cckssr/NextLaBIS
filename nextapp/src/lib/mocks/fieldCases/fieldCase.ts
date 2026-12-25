@@ -4,7 +4,7 @@
  * description, settings and value from the case instead of overriding them,
  * so every state a story shows exists in the mock data.
  */
-import { rawToFieldState } from "@/lib/properties/fieldState";
+import { rawToFieldState } from "@/lib/properties/form/fieldState";
 import type {
   PropertyAssignment,
   PropertyCodec,
@@ -13,7 +13,7 @@ import type {
 import {
   getPropertyLock,
   PROPERTY_LOCK_TEXT,
-} from "@/lib/properties/propertyAccess";
+} from "@/lib/properties/form/propertyAccess";
 import type { MockObjectType } from "../objectTypes/MockObjectType";
 
 export interface PropertyFieldCase {

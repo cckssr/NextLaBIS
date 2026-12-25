@@ -8,7 +8,7 @@
  * PRECURSOR_017 by identifier. Phase 1 only: in Phase 2 the options come
  * from an object search.
  */
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { RawPropertyValues } from "@/lib/properties/model";
 
 export const precursorObjects: ObjectReferenceOption[] = [

@@ -3,11 +3,11 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { DATE_ERRORS } from "../../../lib/properties/dateTime";
+import { DATE_ERRORS } from "../../../lib/properties/format/dateTime";
 import { runDateCases } from "../../../lib/mocks/dateTimeCases";
 import { dateCases } from "../../../lib/mocks/fieldCases/dateCases";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { dateCodec } from "../../../lib/properties/dateTimeCodecs";
+import { dateCodec } from "../../../lib/properties/codecs/dateTimeCodecs";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   DatePropertyField,
@@ -33,7 +33,7 @@ function ControlledField(args: DatePropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/DatePropertyField",
+  title: "Properties/Fields/DatePropertyField",
   component: DatePropertyField,
   args: {
     ...args("typical"),
@@ -279,7 +279,7 @@ export const ViewOtherTimeZone: Story = {
 };
 
 /**
- * Generated parsing matrix (`lib/properties/dateTimeCases.ts`): 13 boundary
+ * Generated parsing matrix (`lib/mocks/dateTimeCases.ts`): 13 boundary
  * dates (leap days, month ends, the two-digit-year pivot) in every spelling
  * (3 separators, padded or not, YYYY-first, day-first, two-digit year, digits
  * only, extra whitespace), the order rules, about 35 invalid inputs, and raw

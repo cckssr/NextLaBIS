@@ -3,7 +3,7 @@
  * of the mock objects point to. Built from the reference options of the object
  * types, so every link of a property leads to a page.
  */
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { OpenbisObject } from "../model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { mockObject, mockProject, mockSpace, permId } from "./entityBuilders";

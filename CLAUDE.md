@@ -69,7 +69,7 @@ The data-fetching functions `src/lib/<domain>/get<Entity>Overview.ts` (e.g. `lib
 
 ### UI: Mantine only
 
-Use `@mantine/core` (v9), `@mantine/hooks`, `@mantine/form`, `@mantine/dates`, `@mantine/notifications`, and `@tabler/icons-react`. Tables use the in-repo `components/shared/SortableTable` / `AdvancedTable`. Do not introduce Tailwind, shadcn, Radix, or custom CSS frameworks. The custom Mantine theme is in `src/app/styles/theme.ts`.
+Use `@mantine/core` (v9), `@mantine/hooks`, `@mantine/form`, `@mantine/dates`, `@mantine/notifications`, and `@tabler/icons-react`. Tables use the in-repo `components/shared/SortableTable`. Do not introduce Tailwind, shadcn, Radix, or custom CSS frameworks. The custom Mantine theme is in `src/app/styles/theme.ts`.
 
 ### Routing
 
@@ -91,7 +91,7 @@ Storybook is the primary place to build and review UI in Phase 1: build the comp
 - `scripts/stories-baseline.json` lists legacy components without stories. Only ever remove entries (when you add the story); never add new ones.
 - When you change a component's props or states, update its stories in the same PR.
 - CSF3 with `satisfies Meta<typeof X>`; import types from `@storybook/nextjs-vite`, never `@storybook/react`.
-- `title` is `<Folder>/<Component>` (e.g. `Dashboard/SpaceCard`, `Shared/RightsPill`); shared defaults go in `meta.args`.
+- `title` is `<Area>/<Component>` (e.g. `Dashboard/SpaceCard`), in larger areas `<Area>/<Group>/<Component>` (e.g. `Entities/Page/EntityHeader`; groups in `docs/workflows/storybook.md`); shared defaults go in `meta.args`.
 - One story per meaningful state: default, each role/variant, empty, long text, overflow, error. A story that reproduces a bug is named after it and references the issue.
 - Story data comes from `src/lib/mocks/` where possible, so Storybook and the app show the same data.
 - `.storybook/preview.ts` already wraps stories in the app's `ThemeProvider` (`src/app/styles/theme-provider.client.tsx`) and a light/dark toggle, loads the same global CSS as `app/layout.tsx`, and pins "now" to `2026-03-01T12:00:00Z` with `mockdate`, so relative dates are stable. `Shared/RightsPill` → `CssCheck` fails if the global CSS stops loading.

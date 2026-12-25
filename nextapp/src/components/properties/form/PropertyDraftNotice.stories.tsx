@@ -4,7 +4,7 @@ import { expect, fn } from "storybook/test";
 import { PropertyDraftNotice } from "./PropertyDraftNotice.client";
 
 const meta = {
-  title: "Properties/PropertyDraftNotice",
+  title: "Properties/Form/PropertyDraftNotice",
   component: PropertyDraftNotice,
   args: {
     savedAt: Date.parse("2026-02-28T17:42:00Z"),

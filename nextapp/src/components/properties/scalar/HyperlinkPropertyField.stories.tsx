@@ -6,7 +6,7 @@ import { expect, fn, within } from "storybook/test";
 import {
   HYPERLINK_ERRORS,
   hyperlinkCodec,
-} from "../../../lib/properties/hyperlinkCodecs";
+} from "../../../lib/properties/codecs/hyperlinkCodecs";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { hyperlinkCases } from "../../../lib/mocks/fieldCases/hyperlinkCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
@@ -34,7 +34,7 @@ function ControlledField(args: HyperlinkPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/HyperlinkPropertyField",
+  title: "Properties/Fields/HyperlinkPropertyField",
   component: HyperlinkPropertyField,
   args: {
     ...args("typical"),
