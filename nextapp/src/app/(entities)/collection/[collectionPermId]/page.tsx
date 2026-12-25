@@ -1,6 +1,8 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Stack, Title, Text } from "@mantine/core";
+import { Text, Title } from "@mantine/core";
 import { notFound } from "next/navigation";
+import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
@@ -25,12 +27,29 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
+  const { collection, objects } = overview;
 
   return (
-    <Stack>
-      <Breadcrumbs crumbs={crumbs} />
-      <Title order={2}>Collection: {overview.collection.code}</Title>
-      <Text c="dimmed">Collection details will be displayed here.</Text>
-    </Stack>
+    <EntityPageLayout
+      kind="COLLECTION"
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      header={
+        <div>
+          <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+            {collection.code}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {collection.type.code}
+          </Text>
+        </div>
+      }
+      sections={{
+        objects: {
+          count: objects.length,
+          emptyText: "No objects",
+          content: <EntityTable rows={objects} />,
+        },
+      }}
+    />
   );
 }

@@ -7,7 +7,7 @@
  * collection and object data, matching Phase 2 API behavior.
  */
 
-import { ProjectOverview } from "../projects/model";
+import { SpaceProjects } from "../projects/model";
 import { mockProject, permId } from "@/lib/mocks/entityBuilders";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
@@ -24,7 +24,7 @@ if (!spaceOne || spaceOne.code !== "SPACE_ONE") {
  * Project Overview for SPACE_ONE - Quantum mechanics and optics facility
  * Contains multiple research projects with diverse collections
  */
-export const projectOverviewMock: ProjectOverview = {
+export const projectOverviewMock: SpaceProjects = {
   space: spaceOne,
   projects: [
     mockProject(spaceOne, {

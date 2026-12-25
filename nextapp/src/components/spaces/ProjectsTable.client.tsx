@@ -18,6 +18,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 import { SpaceOverview } from "@/lib/spaces/model";
+import { entityHref } from "@/lib/utils/entityHref";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import { SortableTable } from "../shared/SortableTable/Table.client";
 
@@ -30,6 +31,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
 
   const tableData = projects.map((project) => ({
     code: project.code,
+    href: entityHref("PROJECT", project.permId),
     description: project.description || "",
     numberOfCollections: project.numberOfCollections,
     numberOfObjects: project.numberOfObjects,
@@ -80,7 +82,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
       <SortableTable
         data={tableData}
         columns={[
-          { key: "code", label: "Code" },
+          { key: "code", label: "Code", linkKey: "href" },
           { key: "description", label: "Description" },
           { key: "numberOfCollections", label: "Collections" },
           { key: "numberOfObjects", label: "Objects" },

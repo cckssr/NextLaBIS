@@ -26,7 +26,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/** The code links to the page of the project. */
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "QD_CHAR_2024" }),
+    ).toHaveAttribute("href", "/project/20240110090000001-6001");
+  },
+};
 
 export const Empty: Story = {
   args: { projects: [] },

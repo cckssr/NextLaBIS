@@ -1,0 +1,62 @@
+import { Alert, Stack, Text, Title } from "@mantine/core";
+import { IconAlertCircle } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+
+export interface EntitySectionProps {
+  /** Id of the heading and anchor of the section; unique on the page. */
+  id: string;
+  title: string;
+  /** Number of entries; `0` shows `emptyText` instead of the content. */
+  count?: number;
+  /** @default "None" */
+  emptyText?: string;
+  /** The content could not be loaded: shown instead of it, never as empty. */
+  error?: string;
+  children?: ReactNode;
+}
+
+/**
+ * One section of an entity page: heading with the number of entries, and the
+ * content or the reason why there is none. Every section goes through it, so
+ * empty and failed sections look the same on all pages.
+ */
+export function EntitySection({
+  id,
+  title,
+  count,
+  emptyText = "None",
+  error,
+  children,
+}: EntitySectionProps) {
+  return (
+    <Stack component="section" gap="md" aria-labelledby={id}>
+      <Title order={2} size="h3" id={id}>
+        {title}
+        {count !== undefined && !error && (
+          <>
+            {" "}
+            <Text span inherit c="dimmed">
+              {`(${count})`}
+            </Text>
+          </>
+        )}
+      </Title>
+      {error ? (
+        <Alert
+          color="red"
+          icon={<IconAlertCircle aria-hidden />}
+          title="Could not be loaded"
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {error}
+        </Alert>
+      ) : count === 0 ? (
+        <Text size="sm" c="dimmed">
+          {emptyText}
+        </Text>
+      ) : (
+        children
+      )}
+    </Stack>
+  );
+}

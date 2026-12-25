@@ -11,6 +11,7 @@ All application code is in `nextapp/src/`.
 | ------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
 | `nextapp/src/app/`                    | Routes, layouts, theme                          | [Routes](routes.md)                       |
 | `nextapp/src/components/shell/`       | App frame: header, side navigation, breadcrumbs | [App shell](shell.md)                     |
+| `nextapp/src/components/entities/`    | Frame of every entity page                      | [Entity views](entity-views.md)           |
 | `nextapp/src/components/dashboard/`   | Cards of the dashboard                          | [Entity views](entity-views.md)           |
 | `nextapp/src/components/spaces/`      | Parts of the space page                         | [Entity views](entity-views.md)           |
 | `nextapp/src/components/objects/`     | Parts of the object page                        | [Entity views](entity-views.md)           |

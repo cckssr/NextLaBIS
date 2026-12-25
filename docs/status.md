@@ -17,7 +17,8 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Entity form | Built, used on the object page; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
 | Object page | Code, type and properties, mock data; saving stores nothing |
-| Project, collection, dataset pages | Route, breadcrumbs and title |
+| Project and collection pages | Collections of the project and objects of the collection, mock data; only `QD_CHAR_2024` has collections |
+| Dataset page | Route, breadcrumbs and title; not linked from other pages |
 | Dashboard | Spaces, mock data |
 | Inventory, search, create, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
@@ -37,8 +38,9 @@ A gap is removed from this list in the PR that closes it.
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
+| Space and dataset pages do not use the shared frame of entity pages | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Buttons in the header of the space page have no function | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| No `error.tsx`, `loading.tsx` and `not-found.tsx` | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
+| No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 | `@mantine/notifications` is installed but unused | [#494](https://github.com/cckssr/NextLaBIS/issues/494) |
 

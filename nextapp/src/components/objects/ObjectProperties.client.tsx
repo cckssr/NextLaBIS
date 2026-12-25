@@ -6,6 +6,8 @@ import { EntityPropertyForm } from "../properties/form/EntityPropertyForm.client
 
 export interface ObjectPropertiesProps {
   overview: ObjectOverview;
+  /** Passed to the form, for links to the property sections. */
+  anchorPrefix?: string;
 }
 
 /**
@@ -13,7 +15,10 @@ export interface ObjectPropertiesProps {
  * ([Properties/EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs))
  * to `saveObjectProperties`.
  */
-export function ObjectProperties({ overview }: ObjectPropertiesProps) {
+export function ObjectProperties({
+  overview,
+  anchorPrefix,
+}: ObjectPropertiesProps) {
   const { object, assignments, referenceObjects, draftKey } = overview;
   return (
     <EntityPropertyForm
@@ -24,6 +29,7 @@ export function ObjectProperties({ overview }: ObjectPropertiesProps) {
       objects={referenceObjects}
       frozen={object.frozen}
       draftKey={draftKey}
+      anchorPrefix={anchorPrefix}
       onSave={(patch) => saveObjectProperties(object.permId, patch)}
     />
   );

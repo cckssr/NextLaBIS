@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { objectDetailAssignments } from "../mocks/mockObjectDetail";
-import { groupBySection } from "./formSections";
+import { groupBySection, propertySectionId } from "./formSections";
 import type { PropertyAssignment } from "./model";
 
 function assignment(
@@ -69,6 +69,14 @@ describe("groupBySection", () => {
     const sections = groupBySection(objectDetailAssignments);
     expect(sections.flatMap((s) => s.assignments)).toHaveLength(
       objectDetailAssignments.length,
+    );
+  });
+});
+
+describe("propertySectionId", () => {
+  it("contains no spaces", () => {
+    expect(propertySectionId("properties", "Optical  properties")).toBe(
+      "properties-Optical-properties",
     );
   });
 });

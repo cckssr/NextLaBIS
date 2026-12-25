@@ -7,7 +7,9 @@ import {
   IconSearch,
   IconSelector,
 } from "@tabler/icons-react";
+import Link from "next/link";
 import {
+  Anchor,
   Center,
   Group,
   ScrollArea,
@@ -25,12 +27,14 @@ import classes from "./Table.module.css";
  * @property {string} label - The display label shown in the table header
  * @property {boolean} [sortable] - Whether this column is sortable (default: true)
  * @property {string | number} [width] - Optional CSS width for the column (e.g., '200px', '20%'). If not provided, width adjusts automatically to content
+ * @property {string} [linkKey] - Data key of a URL; the cell then links to it
  * @property {string | number} [minWidth] - Minimum width to prevent icons from wrapping (default: '120px'). Prevents sort icons from breaking to a new line
  */
 export interface ColumnDef {
   key: string;
   label: string;
   sortable?: boolean;
+  linkKey?: string;
   width?: string | number;
   minWidth?: string | number;
 }
@@ -317,7 +321,21 @@ export function SortableTable<
             minWidth: col.minWidth || "120px",
           }}
         >
-          {formatCell(row[col.key])}
+          {col.linkKey ? (
+            <Anchor
+              component={Link}
+              href={String(row[col.linkKey])}
+              inherit
+              fw={500}
+              // As in ObjectPropertyField: the theme's grey is too light.
+              c="var(--mantine-color-text)"
+              underline="always"
+            >
+              {formatCell(row[col.key])}
+            </Anchor>
+          ) : (
+            formatCell(row[col.key])
+          )}
         </Table.Td>
       ))}
     </Table.Tr>
