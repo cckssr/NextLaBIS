@@ -1,6 +1,6 @@
 import { Text, TextInput } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import type { EntitySaveResult } from "../../../lib/entities/entityPatch";
@@ -26,10 +26,19 @@ function TextPart({
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
 
+  const fields = useMemo(() => {
+    const field = {
+      key: code,
+      label,
+      changed: value !== stored,
+      hasError: error !== null,
+    };
+    return field.changed || field.hasError ? [field] : [];
+  }, [code, label, value, stored, error]);
+
   const { mode, saving } = useEntityEditPart(
     {
-      changeCount: value === stored ? 0 : 1,
-      errorCount: error === null ? 0 : 1,
+      fields,
       locked: false,
       backup: "none",
     },
@@ -54,6 +63,7 @@ function TextPart({
         inputRef.current?.focus();
         return true;
       },
+      focusField: () => inputRef.current?.focus(),
     },
   );
 
@@ -126,6 +136,38 @@ export const SaveAllParts: Story = {
     });
     const edit = await canvas.findByRole("button", { name: "Edit" });
     await waitFor(() => expect(edit).toHaveFocus());
+  },
+};
+
+/** Ctrl+S (⌘S on a Mac) saves from within a field; without changes nothing happens. */
+export const SaveWithShortcut: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.type(canvas.getByLabelText("Name"), "b");
+    await userEvent.keyboard("{Backspace}{Control>}s{/Control}");
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(canvas.getByLabelText("Name")).toBeVisible();
+
+    await userEvent.type(canvas.getByLabelText("Name"), "b");
+    await userEvent.keyboard("{Control>}s{/Control}");
+    await expect(args.onSave).toHaveBeenCalledWith({
+      properties: { NAME: "Batch 1b" },
+    });
+  },
+};
+
+/** The bar lists the changed fields of all parts and leads to them. */
+export const ListOfChanges: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText("Name"), "b");
+    await userEvent.type(canvas.getByLabelText("Notes"), ", dark");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "2 unsaved changes" }),
+    );
+    const notes = await canvas.findByRole("button", { name: "Notes" });
+    await userEvent.click(notes);
+    await expect(canvas.getByLabelText("Notes")).toHaveFocus();
   },
 };
 

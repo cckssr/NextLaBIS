@@ -155,12 +155,11 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 ### Entity form
 
 34. **`usePropertyForm` owns the state, `@mantine/form` only stores it** ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). Values and errors live in `@mantine/form` (`controlled` mode, because fields take `value`); parsing, patch, locks and mandatory checks stay pure functions in `lib/properties`. Text that does not parse exists only inside its field, so fields are remounted on discard and after a save (`revision` in their `key`).
-35. **Only what the user can fix blocks saving**: a missing mandatory value in an editable property, and input that does not parse. An untouched invalid stored value does not block, also in a mandatory property. A blocked save focuses the first such field. Without changes, nothing is written.
+35. **Only what the user can fix blocks saving**: a missing mandatory value in an editable property, and input that does not parse. An untouched invalid stored value does not block, also in a mandatory property. A blocked save focuses the first such field. Without changes there is nothing to save, except for a new entity.
 36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept. If someone else changed a property in the meantime (`propertyConflicts`), the field shows both values and saving again overwrites the one in openBIS.
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
-45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
 
 ### Local drafts
 
@@ -169,6 +168,12 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 42. **The user decides about a found draft before editing.** Until then the form is locked, so a new edit cannot overwrite the old draft.
 43. **Restoring compares per property**, by codec (`isSamePropertyValue`), not by modification date. If the value in openBIS changed since, both values are shown at the field and the user picks. Changes that were already saved are skipped; those to properties that are gone, retyped or locked now are listed as text to copy.
 44. **The key names server, user, entity kind and entity** (`toDraftKey`). A new entity has no permId and uses an id made up by the browser. Two tabs editing the same entity share one draft: the last write wins.
+
+### Feedback while editing
+
+45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
+46. **The form shows what will be saved.** A changed field has a line at its side and names the value in openBIS below, with _Reset_. The bar counts changes and errors separately, errors from the moment the field shows them. The number of errors leads to the next one, the number of changes opens a list of links to the fields. The list repeats no values, they are at the fields. _Reset_ is not in the tab order, so Tab leads from field to field.
+47. **Ctrl+S (⌘S) saves**, also from within a field (Enter does not, decision 37).
 
 ## Story checklist for every field
 

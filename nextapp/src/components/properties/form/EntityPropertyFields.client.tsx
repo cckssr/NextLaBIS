@@ -3,10 +3,8 @@
 import {
   Alert,
   Box,
-  Button,
   Divider,
   Fieldset,
-  Group,
   SimpleGrid,
   Stack,
   Text,
@@ -14,28 +12,31 @@ import {
 } from "@mantine/core";
 import { Fragment, useId, useMemo, useRef } from "react";
 
-import { formatRawList } from "../../../lib/properties/formatRawList";
+import { useDisplayLocale } from "../../../lib/properties/displayLocaleContext";
+import { useDisplayTimeZone } from "../../../lib/properties/displayTimeZoneContext";
+import { formatPropertyValue } from "../../../lib/properties/formatPropertyValue";
 import {
   groupBySection,
   propertySectionId,
 } from "../../../lib/properties/formSections";
-import { propertyFieldKey } from "../../../lib/properties/formValues";
+import {
+  codeFromFieldKey,
+  propertyFieldKey,
+} from "../../../lib/properties/formValues";
 import {
   PROPERTY_FIELD_MIN_WIDTH,
   PROPERTY_LAYOUT_SPAN,
   type PropertyAssignment,
   type RawPropertyValues,
 } from "../../../lib/properties/model";
-import {
-  findObjectReference,
-  type ObjectReferenceOption,
-} from "../../../lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
 import { getPropertyLock } from "../../../lib/properties/propertyAccess";
 import {
   useEntityEdit,
   useEntityEditPart,
 } from "../../shared/EntityEdit/entityEditContext";
 import classes from "./EntityPropertyFields.module.css";
+import { PropertyChangeNote } from "./PropertyChangeNote.client";
 import {
   PropertyDraftNotice,
   UnrestorableChanges,
@@ -88,6 +89,8 @@ const CONTROL = "input:not([type=hidden]), textarea";
  *   value and input that does not parse show as error there, and block saving.
  * - Saves only the changed properties; errors of the server show at their
  *   field.
+ * - A changed field is marked and names the value in openBIS, with a button
+ *   to go back to it.
  * - A property someone else changed in the meantime shows both values.
  * - With a `draftKey`, unsaved changes survive a crash or a closed tab. The
  *   page cannot be edited until the user restores or discards a found draft.
@@ -108,6 +111,8 @@ export function EntityPropertyFields({
   const form = usePropertyForm({ assignments, properties, draftKey, frozen });
   const { foundDraft } = form;
   const trackLeaving = useFieldLeave(form.leaveField);
+  const locale = useDisplayLocale();
+  const timeZone = useDisplayTimeZone();
 
   const sections = useMemo(
     () =>
@@ -119,25 +124,53 @@ export function EntityPropertyFields({
     [assignments, mode],
   );
 
+  /** What the bar lists, in form order. */
+  const { errors, changedKeys } = form;
+  const editFields = useMemo(
+    () =>
+      sections
+        .flatMap((section) => section.assignments)
+        .map(({ propertyType: { code, label } }) => {
+          const key = propertyFieldKey(code);
+          return {
+            key,
+            label,
+            changed: changedKeys.has(key),
+            hasError: key in errors,
+          };
+        })
+        .filter((field) => field.changed || field.hasError),
+    [sections, changedKeys, errors],
+  );
+
   function focus() {
     rootRef.current?.focus({ preventScroll: true });
   }
 
-  function focusFirstError(): boolean {
-    const root = rootRef.current;
-    const field =
-      root?.querySelector("[data-invalid]") ??
-      root?.querySelector("[data-conflict]");
+  /** Focuses the first field that matches; `false` if there is none. */
+  function focusMatch(selector: string): boolean {
+    const field = rootRef.current?.querySelector(selector);
     if (!field) return false;
     field.querySelector<HTMLElement>(CONTROL)?.focus({ preventScroll: true });
     field.scrollIntoView({ block: "nearest" });
     return true;
   }
 
+  const focusFirstError = () =>
+    focusMatch("[data-invalid]") || focusMatch("[data-conflict]");
+
+  const focusField = (key: string) =>
+    focusMatch(`[data-property="${CSS.escape(codeFromFieldKey(key))}"]`);
+
+  function handleUseStored(code: string) {
+    form.takeStoredValue(code);
+    // The button is gone and the field starts over; keep the focus there.
+    setTimeout(() => focusField(propertyFieldKey(code)));
+  }
+
   useEntityEditPart(
     {
-      changeCount: form.changeCount,
-      errorCount: form.errorCount,
+      fields: editFields,
       locked: foundDraft !== null,
       backup: form.draftStatus,
     },
@@ -147,6 +180,7 @@ export function EntityPropertyFields({
       discard: form.discard,
       focus,
       focusFirstError,
+      focusField,
     },
   );
 
@@ -170,14 +204,13 @@ export function EntityPropertyFields({
       .map((a) => a.propertyType.label);
   }
 
-  /** Value in openBIS, for comparison with a restored one. */
-  function storedText({ propertyType }: PropertyAssignment): string {
-    const raw = form.storedRaw[propertyType.code];
-    const text = formatRawList(propertyType, raw);
-    if (text === null) return "not set";
-    return propertyType.dataType === "OBJECT"
-      ? (findObjectReference(text, objects)?.code ?? text)
-      : text;
+  /** Value in openBIS, for comparison with the one in the field. */
+  function storedText({ propertyType }: PropertyAssignment): string | null {
+    return formatPropertyValue(
+      propertyType,
+      form.storedRaw[propertyType.code],
+      { locale, timeZone, objects },
+    );
   }
 
   if (assignments.length === 0) {
@@ -248,7 +281,9 @@ export function EntityPropertyFields({
                       {group.map((assignment) => {
                         const { code, dataType } = assignment.propertyType;
                         const key = propertyFieldKey(code);
-                        const error = form.getError(key);
+                        const error = errors[key] ?? null;
+                        const conflict = form.hasConflict(code);
+                        const changed = mode === "edit" && changedKeys.has(key);
                         return (
                           <div
                             key={`${key}-${form.getRevision(key)}`}
@@ -256,7 +291,8 @@ export function EntityPropertyFields({
                             data-span={PROPERTY_LAYOUT_SPAN[dataType]}
                             data-property={code}
                             data-invalid={error !== null || undefined}
-                            data-conflict={form.hasConflict(code) || undefined}
+                            data-conflict={conflict || undefined}
+                            data-changed={changed || undefined}
                             {...(mode === "edit" && trackLeaving(key))}
                           >
                             <PropertyField
@@ -273,25 +309,13 @@ export function EntityPropertyFields({
                               onValidationChange={form.setInputError}
                               onInvalidInput={form.setInputText}
                             />
-                            {form.hasConflict(code) && (
-                              <Group gap="xs" mt={4} align="flex-start">
-                                <Text
-                                  size="xs"
-                                  lineClamp={3}
-                                  style={{ overflowWrap: "anywhere" }}
-                                >
-                                  Changed in openBIS since:{" "}
-                                  <b>{storedText(assignment)}</b>
-                                </Text>
-                                <Button
-                                  size="compact-xs"
-                                  variant="default"
-                                  aria-label={`Use the openBIS value for ${assignment.propertyType.label}`}
-                                  onClick={() => form.takeStoredValue(code)}
-                                >
-                                  Use this value
-                                </Button>
-                              </Group>
+                            {(conflict || changed) && (
+                              <PropertyChangeNote
+                                label={assignment.propertyType.label}
+                                storedText={storedText(assignment)}
+                                conflict={conflict}
+                                onUseStored={() => handleUseStored(code)}
+                              />
                             )}
                           </div>
                         );

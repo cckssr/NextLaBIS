@@ -1,15 +1,30 @@
 "use client";
 
-import { Alert, Button, Group, Stack, Text } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import {
+  Alert,
+  Anchor,
+  Button,
+  Collapse,
+  Group,
+  Stack,
+  Text,
+  Tooltip,
+  VisuallyHidden,
+} from "@mantine/core";
+import { useHotkeys, useOs } from "@mantine/hooks";
+import {
+  IconAlertCircle,
+  IconChevronDown,
+  IconChevronUp,
+} from "@tabler/icons-react";
+import { useId, useRef, useState } from "react";
 
 import classes from "./EntityEditBar.module.css";
-import type { EntityEditBackup } from "./entityEditContext";
+import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
 
 export interface EntityEditBarProps {
-  changeCount: number;
-  /** Fields that need attention before the entity can be saved. */
-  errorCount: number;
+  /** Fields that are changed or need attention, in the order of the page. */
+  fields: readonly EntityEditField[];
   /** Whether the changes would survive a crash. */
   backup: EntityEditBackup;
   /** Why saving failed, unless it is shown at a field. */
@@ -17,10 +32,15 @@ export interface EntityEditBarProps {
   saving: boolean;
   /** The user has to decide something on the page first. */
   locked: boolean;
-  /** Without changes, offer to leave edit mode. A new entity cannot. */
-  canCancel: boolean;
+  /**
+   * A new entity has no view mode to go back to, and can be saved without
+   * changes.
+   */
+  isNew: boolean;
   onDiscard: () => void;
   onSave: () => void;
+  /** Leads to a field, by its `key`. */
+  onShowField: (key: string) => void;
 }
 
 const BACKUP_HINT: Record<EntityEditBackup, string> = {
@@ -29,22 +49,61 @@ const BACKUP_HINT: Record<EntityEditBackup, string> = {
   failed: ", no local backup available",
 };
 
+const ERROR_COLOR = "var(--mantine-color-error)";
+
 function count(n: number, singular: string, plural: string): string {
   return `${n} ${n === 1 ? singular : plural}`;
 }
 
-/** State of the unsaved changes, with the buttons to save or discard them. */
+/**
+ * State of the unsaved changes, with the buttons to save or discard them.
+ *
+ * - Fields that need attention are counted as soon as they show their error;
+ *   each click leads to the next one.
+ * - The number of changes opens a list of the changed fields, to check what
+ *   will be saved.
+ * - Ctrl/Cmd+S saves, also from within a field.
+ */
 export function EntityEditBar({
-  changeCount,
-  errorCount,
+  fields,
   backup,
   error,
   saving,
   locked,
-  canCancel,
+  isNew,
   onDiscard,
   onSave,
+  onShowField,
 }: EntityEditBarProps) {
+  const listId = useId();
+  const [listOpened, setListOpened] = useState(false);
+  const lastShown = useRef<string | null>(null);
+  const os = useOs();
+
+  const errors = fields.filter((field) => field.hasError);
+  const changeCount = fields.filter((field) => field.changed).length;
+  const canSave = !locked && !saving && (changeCount > 0 || isNew);
+
+  useHotkeys(
+    [
+      [
+        "mod+S",
+        () => {
+          if (canSave) onSave();
+        },
+      ],
+    ],
+    // Also while typing; the browser would save the page otherwise.
+    [],
+  );
+
+  function showNextError() {
+    const last = errors.findIndex((field) => field.key === lastShown.current);
+    const { key } = errors[(last + 1) % errors.length];
+    lastShown.current = key;
+    onShowField(key);
+  }
+
   return (
     <Stack gap="sm" className={classes.bar}>
       {error && (
@@ -58,20 +117,76 @@ export function EntityEditBar({
           {error}
         </Alert>
       )}
-      <Group justify="space-between" gap="sm">
-        <Text
-          size="sm"
-          role="status"
-          c={errorCount > 0 ? "var(--mantine-color-error)" : "dimmed"}
+      <Collapse
+        id={listId}
+        expanded={listOpened && fields.length > 0}
+        keepMountedMode="display-none"
+      >
+        <Group
+          component="ul"
+          gap="xs"
+          className={classes.list}
+          aria-label="Changed fields"
         >
-          {errorCount > 0
-            ? `${count(errorCount, "field needs", "fields need")} attention`
-            : changeCount > 0
-              ? `${count(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`
-              : "No changes"}
-        </Text>
+          {fields.map(({ key, label, hasError }) => (
+            <li key={key}>
+              <Anchor
+                component="button"
+                type="button"
+                size="sm"
+                c={hasError ? ERROR_COLOR : undefined}
+                onClick={() => onShowField(key)}
+              >
+                {label}
+                {hasError && (
+                  <VisuallyHidden> (needs attention)</VisuallyHidden>
+                )}
+              </Anchor>
+            </li>
+          ))}
+        </Group>
+      </Collapse>
+      <Group justify="space-between" gap="sm">
+        <Group gap="4px var(--mantine-spacing-md)" role="status">
+          {errors.length > 0 && (
+            <Anchor
+              component="button"
+              type="button"
+              size="sm"
+              ta="start"
+              c={ERROR_COLOR}
+              onClick={showNextError}
+            >
+              {count(errors.length, "field needs", "fields need")} attention
+            </Anchor>
+          )}
+          {changeCount > 0 && (
+            <Anchor
+              component="button"
+              type="button"
+              size="sm"
+              ta="start"
+              c="dimmed"
+              aria-expanded={listOpened}
+              aria-controls={listId}
+              onClick={() => setListOpened((opened) => !opened)}
+            >
+              {`${count(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
+              {listOpened ? (
+                <IconChevronDown size={14} className={classes.chevron} />
+              ) : (
+                <IconChevronUp size={14} className={classes.chevron} />
+              )}
+            </Anchor>
+          )}
+          {fields.length === 0 && (
+            <Text size="sm" c="dimmed">
+              No changes
+            </Text>
+          )}
+        </Group>
         <Group gap="sm">
-          {(changeCount > 0 || canCancel) && (
+          {(changeCount > 0 || !isNew) && (
             <Button
               variant="default"
               onClick={onDiscard}
@@ -80,9 +195,21 @@ export function EntityEditBar({
               {changeCount > 0 ? "Discard" : "Cancel"}
             </Button>
           )}
-          <Button onClick={onSave} loading={saving} disabled={locked}>
-            Save
-          </Button>
+          <Tooltip
+            label={os === "macos" || os === "ios" ? "⌘S" : "Ctrl+S"}
+            disabled={!canSave}
+            openDelay={500}
+            withArrow
+          >
+            <Button
+              onClick={onSave}
+              loading={saving}
+              disabled={!canSave && !saving}
+              aria-keyshortcuts="Control+S Meta+S"
+            >
+              Save
+            </Button>
+          </Tooltip>
         </Group>
       </Group>
     </Stack>

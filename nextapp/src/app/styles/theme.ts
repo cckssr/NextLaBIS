@@ -48,6 +48,21 @@ export const theme = createTheme({
       "#000007",
     ],
 
+    // Filled buttons, i.e. the main action: shades 6 and 7 (hover) are used in
+    // light mode, 8 and 9 in dark mode; both keep white text readable.
+    action: [
+      "#f5f5f5",
+      "#e7e7e7",
+      "#cdcdcd",
+      "#b2b2b2",
+      "#9a9a9a",
+      "#717171",
+      "#1f1f1f",
+      "#3b3b3b",
+      "#717171",
+      "#656565",
+    ],
+
     // Colours by meaning. Components use these names, not `red` or `yellow`.
     danger: [
       "#ffeaec",
@@ -114,7 +129,7 @@ export const theme = createTheme({
     TagsInput: { styles: readableOptionHighlight },
     Button: {
       defaultProps: {
-        color: "primary.7",
+        color: "action",
       },
     },
   },

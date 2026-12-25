@@ -9,7 +9,7 @@
 
 /*
  * Each field takes three rows of the grid: label, value, and the value in
- * openBIS after a conflict. All fields next to each other share them.
+ * openBIS while the field has another one. All fields next to each other share them.
  */
 .field {
   display: grid;
@@ -17,10 +17,22 @@
   grid-template-rows: subgrid;
   grid-row: span 3;
   align-items: start;
+  position: relative;
   min-width: 0;
   margin-bottom: 16px;
   /* Keep a focused field above the sticky bar. */
   scroll-margin-block: 80px 120px;
+}
+
+/* In the gap between the columns, so nothing moves. */
+.field[data-changed]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--mantine-spacing-xs));
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--mantine-color-text);
 }
 
 .field[data-span="full"] {

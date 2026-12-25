@@ -3,20 +3,33 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
 import { EntityEditBar } from "./EntityEditBar.client";
+import type { EntityEditField } from "./entityEditContext";
+
+/** A changed field, or one that needs attention. */
+const field = (
+  label: string,
+  state: Partial<EntityEditField> = {},
+): EntityEditField => ({
+  key: label,
+  label,
+  changed: true,
+  hasError: false,
+  ...state,
+});
 
 const meta = {
   title: "Shared/EntityEditBar",
   component: EntityEditBar,
   args: {
-    changeCount: 2,
-    errorCount: 0,
+    fields: [field("Sample name"), field("Particle size (nm)")],
     backup: "none",
     error: null,
     saving: false,
     locked: false,
-    canCancel: true,
+    isNew: false,
     onDiscard: fn(),
     onSave: fn(),
+    onShowField: fn(),
   },
   argTypes: {
     backup: { control: "inline-radio", options: ["none", "kept", "failed"] },
@@ -26,19 +39,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Changes: Story = {};
+/** The number of changes opens a list that leads to the fields. */
+export const Changes: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "2 unsaved changes" }),
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Particle size (nm)" }),
+    );
+    await expect(args.onShowField).toHaveBeenCalledWith("Particle size (nm)");
+  },
+};
 
+/** Nothing to save, so only leaving edit mode is offered. */
 export const NoChanges: Story = {
-  args: { changeCount: 0 },
+  args: { fields: [] },
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();
   },
 };
 
-/** A new entity has no view mode to go back to. */
+/** A new entity has no view mode to go back to, and may need no values. */
 export const NoChangesOfNewEntity: Story = {
-  args: { changeCount: 0, canCancel: false },
+  args: { fields: [], isNew: true },
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
     await expect(canvas.queryByRole("button", { name: "Cancel" })).toBeNull();
   },
 };
@@ -48,7 +75,41 @@ export const KeptInBrowser: Story = { args: { backup: "kept" } };
 /** The browser refuses to store the changes, e.g. in private mode. */
 export const NoBackup: Story = { args: { backup: "failed" } };
 
-export const FieldsNeedAttention: Story = { args: { errorCount: 1 } };
+/** Errors count from the moment a field shows them; a click leads to the next. */
+export const FieldsNeedAttention: Story = {
+  args: {
+    fields: [
+      field("Sample name", { hasError: true }),
+      field("Batch number"),
+      // Mandatory, never filled in.
+      field("Synthesis date", { changed: false, hasError: true }),
+    ],
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByText("2 unsaved changes")).toBeVisible();
+    const errors = canvas.getByRole("button", {
+      name: "2 fields need attention",
+    });
+    for (const label of ["Sample name", "Synthesis date", "Sample name"]) {
+      await userEvent.click(errors);
+      await expect(args.onShowField).toHaveBeenLastCalledWith(label);
+    }
+  },
+};
+
+/** Many changes scroll within the bar. */
+export const ManyChanges: Story = {
+  args: {
+    fields: Array.from({ length: 60 }, (_, index) =>
+      field(`Wavelength of measurement ${index + 1} (nm)`, {
+        hasError: index % 20 === 3,
+      }),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText("60 unsaved changes"));
+  },
+};
 
 /** A message no field can show, in several lines and with long words. */
 export const NotSaved: Story = {
@@ -60,7 +121,7 @@ export const NotSaved: Story = {
 export const Saving: Story = { args: { saving: true } };
 
 /** A found draft waits for a decision of the user. */
-export const Locked: Story = { args: { locked: true, changeCount: 0 } };
+export const Locked: Story = { args: { locked: true, fields: [] } };
 
 export const NarrowContainer: Story = {
   args: { backup: "failed" },

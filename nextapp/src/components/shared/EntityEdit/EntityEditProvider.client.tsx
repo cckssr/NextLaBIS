@@ -44,18 +44,13 @@ export interface EntityEditProviderProps {
 
 /** Only as good as the backup of the part that has the worst one. */
 function combineBackup(parts: readonly EntityEditPart[]): EntityEditBackup {
-  const changed = parts.filter((part) => part.changeCount > 0);
+  const changed = parts.filter((part) =>
+    part.fields.some((field) => field.changed),
+  );
   if (changed.some((part) => part.backup === "failed")) return "failed";
   return changed.length > 0 && changed.every((part) => part.backup === "kept")
     ? "kept"
     : "none";
-}
-
-function sumOf(
-  parts: readonly EntityEditPart[],
-  key: "changeCount" | "errorCount",
-): number {
-  return parts.reduce((sum, part) => sum + part[key], 0);
 }
 
 /**
@@ -63,7 +58,8 @@ function sumOf(
  * as a part (`useEntityEditPart`), and the bar at the bottom saves or
  * discards all parts together.
  *
- * - Save asks every part to validate. If one has an error, nothing is sent
+ * - The bar counts changes and errors as they arise and leads to the fields.
+ * - Save, also with Ctrl/Cmd+S, asks every part to validate. If one has an error, nothing is sent
  *   and its first field with an error gets the focus.
  * - Otherwise the changes of all parts go to `onSave` in one patch, so an
  *   entity is never saved in part.
@@ -178,6 +174,12 @@ export function EntityEditProvider({
     setFailedSaves((n) => n + 1);
   }
 
+  function handleShowField(key: string) {
+    parts
+      .find((part) => part.fields.some((field) => field.key === key))
+      ?.actions.current.focusField(key);
+  }
+
   function handleDiscard() {
     for (const part of parts) part.actions.current.discard();
     setError(null);
@@ -190,13 +192,13 @@ export function EntityEditProvider({
         {children}
         {mode === "edit" && (
           <EntityEditBar
-            changeCount={sumOf(parts, "changeCount")}
-            errorCount={sumOf(parts, "errorCount")}
+            fields={parts.flatMap((part) => part.fields)}
             backup={combineBackup(parts)}
             error={error}
             saving={saving}
             locked={locked}
-            canCancel={initialMode === "view"}
+            isNew={initialMode === "edit"}
+            onShowField={handleShowField}
             onDiscard={handleDiscard}
             onSave={handleSave}
           />
