@@ -100,6 +100,7 @@ export function ObjectPropertyField({
   mode = "view",
   mandatory = false,
   readOnly = false,
+  readOnlyReason,
   error,
   placeholder,
   hint,
@@ -167,6 +168,7 @@ export function ObjectPropertyField({
       mandatory={mandatory}
       mode={mode}
       readOnly={readOnly}
+      readOnlyReason={readOnlyReason}
       isEmpty={value === null && invalidValue === undefined}
       viewValue={
         invalidValue ??

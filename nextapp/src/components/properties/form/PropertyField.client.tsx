@@ -10,7 +10,10 @@ import type {
   RawPropertyValue,
 } from "../../../lib/properties/model";
 import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
-import { getPropertyLock } from "../../../lib/properties/propertyAccess";
+import {
+  getPropertyLock,
+  PROPERTY_LOCK_TEXT,
+} from "../../../lib/properties/propertyAccess";
 import { MaterialPropertyField } from "../reference/MaterialPropertyField";
 import { ObjectPropertyField } from "../reference/ObjectPropertyField.client";
 import { VocabularyPropertyField } from "../reference/VocabularyPropertyField.client";
@@ -55,7 +58,7 @@ export interface PropertyFieldComponentProps {
  * type to its component (decision 29 in "Properties/Introduction"). Widgets
  * (`metaData.custom_widget`, units) will be chosen here before the data type.
  *
- * Locked properties (`getPropertyLock`) are read-only. Multi-value and
+ * Locked properties (`getPropertyLock`) are read-only and name the reason. Multi-value and
  * `ARRAY_*` properties have no field yet and show their stored values.
  *
  * Memoized: in a form with 100 properties, typing renders only one field.
@@ -75,7 +78,9 @@ export const PropertyField = memo(function PropertyField({
   onInvalidInput,
 }: PropertyFieldComponentProps) {
   const { propertyType, mandatory } = assignment;
-  const readOnly = getPropertyLock(assignment) !== null;
+  const lock = getPropertyLock(assignment);
+  const readOnly = lock !== null;
+  const readOnlyReason = lock === null ? undefined : PROPERTY_LOCK_TEXT[lock];
 
   const common = {
     id,
@@ -86,6 +91,7 @@ export const PropertyField = memo(function PropertyField({
     mandatory: mandatory && !readOnly,
     mode,
     readOnly,
+    readOnlyReason,
     error: error ?? invalid?.error,
     invalidValue: invalid?.text,
     onChange: (next: unknown) => onChange(fieldKey, next),
@@ -103,6 +109,7 @@ export const PropertyField = memo(function PropertyField({
       description={common.description}
       mode={mode}
       readOnly
+      readOnlyReason={readOnlyReason}
       multiline
       isEmpty={formatRawList(propertyType, raw) === null}
       viewValue={formatRawList(propertyType, raw)}

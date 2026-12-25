@@ -6,6 +6,7 @@ import {
   Stack,
   Text,
   Tooltip,
+  UnstyledButton,
   VisuallyHidden,
 } from "@mantine/core";
 import { IconInfoCircle, IconLock } from "@tabler/icons-react";
@@ -34,6 +35,8 @@ export interface PropertyFieldShellProps {
   mode: PropertyFieldMode;
   /** In edit mode, shows `viewValue` instead of the input. */
   readOnly?: boolean;
+  /** Completes "Not editable: …" at the lock icon. */
+  readOnlyReason?: string;
   /** The value is unset; view and read-only show a placeholder dash. */
   isEmpty: boolean;
   /** Formatted value for view mode and read-only edit mode. */
@@ -79,6 +82,7 @@ export function PropertyFieldShell({
   mandatory = false,
   mode,
   readOnly = false,
+  readOnlyReason,
   isEmpty,
   viewValue,
   multiline = false,
@@ -88,6 +92,9 @@ export function PropertyFieldShell({
 }: PropertyFieldShellProps) {
   const ids = propertyFieldIds(inputId);
   const isEditing = mode === "edit" && !readOnly;
+  const lockText = readOnlyReason
+    ? `Not editable: ${readOnlyReason}`
+    : "Not editable";
 
   return (
     <Box
@@ -164,14 +171,18 @@ export function PropertyFieldShell({
               </Text>
             )}
             {mode === "edit" && readOnly && (
-              <>
-                <Tooltip label="Not editable" withArrow>
-                  <Box component="span" c="dimmed" className={classes.lock}>
-                    <IconLock size={14} aria-hidden />
-                  </Box>
-                </Tooltip>
-                <VisuallyHidden>Not editable</VisuallyHidden>
-              </>
+              <Tooltip
+                label={lockText}
+                multiline
+                maw={280}
+                withArrow
+                events={{ hover: true, focus: true, touch: true }}
+              >
+                <UnstyledButton c="dimmed" className={classes.lock}>
+                  <IconLock size={14} aria-hidden />
+                  <VisuallyHidden>{lockText}</VisuallyHidden>
+                </UnstyledButton>
+              </Tooltip>
             )}
             {!isEmpty && copyText && (
               // Next to the first line, also for values that wrap (OBJECT).

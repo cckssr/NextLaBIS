@@ -51,6 +51,8 @@ export interface PropertyFieldProps<TValue> {
    * properties openBIS manages itself. No effect in view mode.
    */
   readOnly?: boolean;
+  /** Completes "Not editable: …" at the lock icon. */
+  readOnlyReason?: string;
   /**
    * Error from outside the field (form-level, e.g. "Required", or from the
    * server). The field shows its own field-level error first.

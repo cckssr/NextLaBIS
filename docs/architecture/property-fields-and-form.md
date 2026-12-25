@@ -101,7 +101,7 @@ View and edit are states of one component for these reasons:
 - **Consistent formatting.** Display and input format of a data type are defined together. A number copied from view mode is valid input in edit mode.
 - **Errors in both states.** An invalid stored value is shown with its error in view mode and is the initial input text in edit mode [9, 23].
 
-`readOnly` is separate from `mode`, because an entity in edit mode can contain locked properties. They are rendered as text with a lock icon instead of a disabled input, which has low contrast and does not allow copying [4].
+`readOnly` is separate from `mode`, because an entity in edit mode can contain locked properties. They are rendered as text with a lock icon, which names the reason, instead of a disabled input, which has low contrast and does not allow copying [4].
 
 An unset property is not a separate state. It is represented by `value = null` in both modes [5].
 
