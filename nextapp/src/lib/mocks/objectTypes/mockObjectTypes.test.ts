@@ -5,14 +5,14 @@ import type {
   OpenbisDataset,
   OpenbisObject,
 } from "@/lib/model/OpenBISModel";
-import { getPropertyCodec } from "@/lib/properties/codecRegistry";
+import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
 import type {
   PropertyAssignment,
   RawPropertyValue,
 } from "@/lib/properties/model";
-import { objectReferenceValidator } from "@/lib/properties/objectCodecs";
+import { objectReferenceValidator } from "@/lib/properties/codecs/objectCodecs";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import { vocabularyTermValidator } from "@/lib/properties/vocabularyCodecs";
+import { vocabularyTermValidator } from "@/lib/properties/codecs/vocabularyCodecs";
 
 import { mockCollectionTypes } from "../collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "../datasetTypes/mockDatasetTypes";

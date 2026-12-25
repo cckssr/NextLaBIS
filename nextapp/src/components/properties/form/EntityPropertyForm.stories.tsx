@@ -34,15 +34,15 @@ import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnaly
 import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
 import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
+import { NUMBER_ERRORS } from "../../../lib/properties/format/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
   PROPERTY_DRAFT_VERSION,
   type PropertyDraft,
   type PropertyDraftEntries,
-} from "../../../lib/properties/propertyDraft";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/propertyAccess";
-import type { PropertySaveResult } from "../../../lib/properties/propertySave";
+} from "../../../lib/properties/form/propertyDraft";
+import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
+import type { PropertySaveResult } from "../../../lib/properties/form/propertySave";
 import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
@@ -50,7 +50,7 @@ import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
 const saveSucceeds = async (): Promise<PropertySaveResult> => ({ ok: true });
 
 const meta = {
-  title: "Properties/EntityPropertyForm",
+  title: "Properties/Form/EntityPropertyForm",
   component: EntityPropertyForm,
   args: {
     assignments: objectDetailAssignments,
@@ -600,7 +600,7 @@ export const NarrowContainer: Story = {
   play: ({ canvasElement }) => expectNoOverflow(canvasElement),
 };
 
-/** [NarrowContainer](?path=/story/properties-entitypropertyform--narrow-container) in view mode. */
+/** [NarrowContainer](?path=/story/properties-form-entitypropertyform--narrow-container) in view mode. */
 export const NarrowContainerInView: Story = {
   ...NarrowContainer,
   args: { ...NarrowContainer.args, initialMode: "view" },

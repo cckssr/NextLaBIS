@@ -4,12 +4,12 @@ import { expect } from "storybook/test";
 
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { materialCases } from "../../../lib/mocks/fieldCases/materialCases";
-import { materialCodec } from "../../../lib/properties/materialCodecs";
+import { materialCodec } from "../../../lib/properties/codecs/materialCodecs";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { MaterialPropertyField } from "./MaterialPropertyField";
 
 const meta = {
-  title: "Properties/MaterialPropertyField",
+  title: "Properties/Fields/MaterialPropertyField",
   component: MaterialPropertyField,
   args: {
     ...fieldCaseArgs(materialCases.typical, materialCodec),

@@ -9,7 +9,7 @@ import { EntityLeaveGuard } from "./EntityLeaveGuard.client";
 const onNavigate = fn((event: MouseEvent) => event.preventDefault());
 
 const meta = {
-  title: "Shared/EntityLeaveGuard",
+  title: "Shared/EntityEdit/EntityLeaveGuard",
   component: EntityLeaveGuard,
   args: { changeCount: 2, backup: "kept" },
   argTypes: {

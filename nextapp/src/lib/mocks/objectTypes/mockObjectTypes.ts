@@ -3,7 +3,7 @@
  * Together they cover each data type and assignment variant at least once
  * (checked by `mockObjectTypes.test.ts`).
  */
-import type { ObjectReferenceOption } from "@/lib/properties/objectCodecs";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import { mockReferenceObjects } from "../mockObjectReferences";
 import { elnEntry2010Type } from "./elnEntry2010";
 import { electricalCharacterizationType } from "./electricalCharacterization";

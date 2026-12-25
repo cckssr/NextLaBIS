@@ -2,8 +2,8 @@
 
 import { TextInput } from "@mantine/core";
 
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useTextPropertyField } from "./useTextPropertyField";
 
 export type VarcharPropertyFieldProps = PropertyFieldProps<string>;

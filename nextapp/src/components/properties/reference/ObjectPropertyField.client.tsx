@@ -9,11 +9,11 @@ import {
   objectHref,
   objectReferenceValidator,
   type ObjectReferenceOption,
-} from "../../../lib/properties/objectCodecs";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { propertyInputProps } from "../shared/propertyFieldIds";
-import { usePropertySelect } from "../shared/usePropertySelect";
+} from "../../../lib/properties/codecs/objectCodecs";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { propertyInputProps } from "../base/propertyFieldIds";
+import { usePropertySelect } from "../base/usePropertySelect";
 
 /** Options shown at once; typing narrows the list. */
 const OPTION_LIMIT = 50;

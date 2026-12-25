@@ -3,8 +3,8 @@
 import { Box, Spoiler, Textarea, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useTextPropertyField } from "./useTextPropertyField";
 
 export type MultilineVarcharPropertyFieldProps = PropertyFieldProps<string>;

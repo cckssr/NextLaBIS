@@ -16,7 +16,7 @@ import {
 import {
   vocabularyCodec,
   vocabularyTermValidator,
-} from "../../../lib/properties/vocabularyCodecs";
+} from "../../../lib/properties/codecs/vocabularyCodecs";
 import {
   VocabularyPropertyField,
   type VocabularyPropertyFieldProps,
@@ -53,7 +53,7 @@ function ControlledField(args: VocabularyPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/VocabularyPropertyField",
+  title: "Properties/Fields/VocabularyPropertyField",
   component: VocabularyPropertyField,
   args: {
     ...caseArgs(vocabularyCases.typical),

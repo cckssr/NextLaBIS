@@ -7,18 +7,18 @@ import {
   objectDetailMock,
 } from "../../../lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
-import { propertySectionId } from "../../../lib/properties/formSections";
+import { propertySectionId } from "../../../lib/properties/form/formSections";
 import { EntityEditProvider } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
 import { EntityPropertyFields } from "./EntityPropertyFields.client";
 
 /**
  * Behaviour while editing, saving and with drafts is shown in
- * [Properties/EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs),
+ * [Properties/Form/EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs),
  * which adds the button and the bar.
  */
 const meta = {
-  title: "Properties/EntityPropertyFields",
+  title: "Properties/Form/EntityPropertyFields",
   component: EntityPropertyFields,
   args: {
     assignments: objectDetailAssignments,

@@ -20,33 +20,33 @@ import {
   type ReactNode,
 } from "react";
 
-import { useDisplayLocale } from "../../../lib/properties/displayLocaleContext";
-import { useDisplayTimeZone } from "../../../lib/properties/displayTimeZoneContext";
+import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
+import { useDisplayTimeZone } from "../../../lib/properties/format/displayTimeZoneContext";
 import {
   getFieldSpans,
   MAX_PROPERTY_COLUMNS,
   type FieldContent,
-} from "../../../lib/properties/fieldSpans";
+} from "../../../lib/properties/form/fieldSpans";
 import {
   formatPropertyText,
   formatPropertyValue,
-} from "../../../lib/properties/formatPropertyValue";
+} from "../../../lib/properties/format/formatPropertyValue";
 import {
   groupBySection,
   propertySectionId,
   withValue,
-} from "../../../lib/properties/formSections";
+} from "../../../lib/properties/form/formSections";
 import {
   codeFromFieldKey,
   propertyFieldKey,
-} from "../../../lib/properties/formValues";
+} from "../../../lib/properties/form/formValues";
 import {
   PROPERTY_LAYOUT,
   type PropertyAssignment,
   type RawPropertyValues,
 } from "../../../lib/properties/model";
-import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
-import { getPropertyLock } from "../../../lib/properties/propertyAccess";
+import type { ObjectReferenceOption } from "../../../lib/properties/codecs/objectCodecs";
+import { getPropertyLock } from "../../../lib/properties/form/propertyAccess";
 import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
 import {
   announceSectionToggle,
@@ -133,7 +133,7 @@ const CONTROL = "input:not([type=hidden]), textarea";
 /**
  * All properties of an entity (object, collection or dataset), as a part of
  * the page's edit mode
- * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
+ * ([Shared/EntityEdit/EntityEditProvider](?path=/docs/shared-entityedit-entityeditprovider--docs)).
  *
  * - Sections are headings that open and close them, properties follow their
  *   `ordinal`. A field in a collapsed section is still saved, and its section

@@ -6,8 +6,8 @@ import { expect, fn } from "storybook/test";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { integerCases } from "../../../lib/mocks/fieldCases/integerCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
-import { integerCodec } from "../../../lib/properties/numericCodecs";
+import { NUMBER_ERRORS } from "../../../lib/properties/format/numberFormat";
+import { integerCodec } from "../../../lib/properties/codecs/numericCodecs";
 import {
   IntegerPropertyField,
   type IntegerPropertyFieldProps,
@@ -29,7 +29,7 @@ function ControlledField(args: IntegerPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/IntegerPropertyField",
+  title: "Properties/Fields/IntegerPropertyField",
   component: IntegerPropertyField,
   args: {
     ...fieldCaseArgs(integerCases.typical, integerCodec),

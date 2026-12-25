@@ -11,7 +11,7 @@ import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
 import {
   propertyFieldKey,
   toFormState,
-} from "../../../lib/properties/formValues";
+} from "../../../lib/properties/form/formValues";
 import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
 import type {
   PropertyAssignment,
@@ -43,7 +43,7 @@ function propsOf(
 }
 
 const meta = {
-  title: "Properties/PropertyField",
+  title: "Properties/Form/PropertyField",
   component: PropertyField,
   args: {
     ...propsOf("QUANTUM_DOT_SAMPLE.SAMPLE_NAME"),

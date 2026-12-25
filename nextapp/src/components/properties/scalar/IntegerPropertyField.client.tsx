@@ -5,10 +5,10 @@ import { TextInput } from "@mantine/core";
 import {
   formatIntegerForDisplay,
   parseIntegerInput,
-} from "../../../lib/properties/numberFormat";
-import { integerCodec } from "../../../lib/properties/numericCodecs";
-import { PropertyFieldShell } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
+} from "../../../lib/properties/format/numberFormat";
+import { integerCodec } from "../../../lib/properties/codecs/numericCodecs";
+import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useNumericPropertyField } from "./useNumericPropertyField";
 
 export type IntegerPropertyFieldProps = PropertyFieldProps<bigint>;

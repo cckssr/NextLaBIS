@@ -6,7 +6,7 @@ import { expect, fn } from "storybook/test";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { multilineVarcharCases } from "../../../lib/mocks/fieldCases/multilineVarcharCases";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { multilineVarcharCodec } from "../../../lib/properties/textCodecs";
+import { multilineVarcharCodec } from "../../../lib/properties/codecs/textCodecs";
 import {
   MultilineVarcharPropertyField,
   type MultilineVarcharPropertyFieldProps,
@@ -32,7 +32,7 @@ function ControlledField(args: MultilineVarcharPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/MultilineVarcharPropertyField",
+  title: "Properties/Fields/MultilineVarcharPropertyField",
   component: MultilineVarcharPropertyField,
   args: {
     ...args("typical"),

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EntityHeader } from "@/components/entities/EntityHeader.client";
-import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
-import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
-import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
-import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
-import { EntityTable } from "@/components/entities/EntityTable.client";
-import { FileTable } from "@/components/entities/FileTable.client";
+import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
+import { EntityPageEditProvider } from "@/components/entities/page/EntityPageEditProvider.client";
+import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
+import { EntityTable } from "@/components/entities/tables/EntityTable.client";
+import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -15,7 +15,7 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { propertySectionLinks } from "@/lib/properties/formSections";
+import { propertySectionLinks } from "@/lib/properties/form/formSections";
 
 /**
  * Props for the CollectionPage component.

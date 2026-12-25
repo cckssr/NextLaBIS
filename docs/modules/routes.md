@@ -17,7 +17,6 @@ Folders in parentheses group routes without appearing in the URL.
 | ------------ | -------------------------------- | ------ |
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
 | `(misc)`     | Pages that are not entities      | `/dashboard`, `/inventory`, `/search`, `/create`, `/settings`, `/user` |
-| `(dev)`      | Demos, not part of the product   | `/advancedTable` |
 
 `/` redirects to `/dashboard`.
 

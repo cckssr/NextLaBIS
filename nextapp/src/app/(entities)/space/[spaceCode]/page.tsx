@@ -2,11 +2,11 @@ import { Text } from "@mantine/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EntityHeader } from "@/components/entities/EntityHeader.client";
-import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
-import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
-import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
-import { EntityTable } from "@/components/entities/EntityTable.client";
+import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
+import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
+import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";

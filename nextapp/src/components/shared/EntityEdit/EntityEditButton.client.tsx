@@ -15,7 +15,7 @@ export interface EntityEditButtonProps {
 
 /**
  * Starts the edit mode of the page
- * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
+ * ([Shared/EntityEdit/EntityEditProvider](?path=/docs/shared-entityedit-entityeditprovider--docs)).
  * Says so if the entity is frozen, and shows nothing in edit mode.
  */
 export function EntityEditButton({ secondary = false }: EntityEditButtonProps) {

@@ -1,6 +1,6 @@
 import { useCallback, useRef, type FocusEvent } from "react";
 
-import { afterPointerPress } from "../shared/afterPointerPress";
+import { afterPointerPress } from "../base/afterPointerPress";
 
 /**
  * Handlers for the box around a field that tell when the user has left it.

@@ -5,7 +5,7 @@ import { expect, fn } from "storybook/test";
 
 import { booleanCases } from "../../../lib/mocks/fieldCases/booleanCases";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { booleanCodec } from "../../../lib/properties/booleanCodecs";
+import { booleanCodec } from "../../../lib/properties/codecs/booleanCodecs";
 import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   BooleanPropertyField,
@@ -34,7 +34,7 @@ function ControlledField(args: BooleanPropertyFieldProps) {
 }
 
 const meta = {
-  title: "Properties/BooleanPropertyField",
+  title: "Properties/Fields/BooleanPropertyField",
   component: BooleanPropertyField,
   args: {
     ...fieldCaseArgs(booleanCases.yes, booleanCodec),

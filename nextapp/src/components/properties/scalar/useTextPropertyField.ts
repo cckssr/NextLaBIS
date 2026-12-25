@@ -4,10 +4,10 @@ import {
   normalizeMultilineTextInput,
   normalizeTextInput,
   toSingleLine,
-} from "../../../lib/properties/textCodecs";
-import type { PropertyFieldShellProps } from "../shared/PropertyFieldShell";
-import type { PropertyFieldProps } from "../shared/PropertyFieldProps";
-import { propertyInputProps } from "../shared/propertyFieldIds";
+} from "../../../lib/properties/codecs/textCodecs";
+import type { PropertyFieldShellProps } from "../base/PropertyFieldShell";
+import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { propertyInputProps } from "../base/propertyFieldIds";
 
 /**
  * Shared state of text fields.

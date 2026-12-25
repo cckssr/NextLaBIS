@@ -1,5 +1,5 @@
 import type { PropertyAssignment } from "../properties/model";
-import type { ObjectReferenceOption } from "../properties/objectCodecs";
+import type { ObjectReferenceOption } from "../properties/codecs/objectCodecs";
 
 /** What a page needs to show and edit the properties of its entity. */
 export interface PropertiesOverview {
