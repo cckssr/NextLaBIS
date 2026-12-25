@@ -7,7 +7,7 @@ sidebar:
 
 This page describes the abstraction behind the [property system](property-system.md) and the reasons for it. Numbers in brackets refer to the decision log in Storybook, [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 
-The implementation is in `nextapp/src/lib/properties/` (codecs, validators, form rules) and `nextapp/src/components/properties/` (fields and form).
+The implementation is in `nextapp/src/lib/properties/` (codecs, form rules) and `nextapp/src/components/properties/` (fields and form).
 
 ## Requirements
 
@@ -19,7 +19,7 @@ The implementation is in `nextapp/src/lib/properties/` (codecs, validators, form
 
 | Layer | Scope | Responsibility | Reason to change |
 | --- | --- | --- | --- |
-| **Codec** and validator | One data type | Raw value ⇄ typed value; format, range and precision | API or storage format |
+| **Codec** | One data type | Raw value ⇄ typed value; format, range and precision | API or storage format |
 | **Field** | One property | Display and input of a typed value | UI of a data type |
 | **Form** | One entity | Field selection, order and sections; mode; mandatory check; save | Type configuration, save behaviour |
 
@@ -69,13 +69,7 @@ flowchart LR
   select --> picked
 ```
 
-| Shared part | Provides |
-| --- | --- |
-| `PropertyFieldProps<T>` | The controlled contract of all fields: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, … [2] |
-| `PropertyFieldShell` | Label, required marker, description, and the value in view and read-only state |
-| `usePropertyShellProps` | The props of the frame that are the same for every data type |
-| `useDraftPropertyField` | Draft text, parsing on change, error timing, canonical form on blur [28] |
-| `usePropertySelect` | Search, selection and unresolved references of pickers [30] |
+The files are listed in [Property fields](../modules/properties.md#shared-by-all-fields).
 
 The contract is also the extension point for widgets such as rich text or numbers with units. A widget implements the same props, replaces the basis field and does not change the storage format [29].
 
@@ -138,19 +132,9 @@ Two rules apply on the way back:
 1. A draft reaches the form only if it parses.
 2. A typed value is written to openBIS only if it was changed.
 
-### Parts of the form
+### Independence from the entity kind
 
-| Part | Responsibility |
-| --- | --- |
-| `EntityPropertyFields` | Sections, draft notice, empty fields; an editable part of an entity page |
-| `PropertyFieldGrid` | Fields of one section: columns, errors, and the stored value below a changed field |
-| `EntityPropertyForm` | The same as a form of its own, with button and bar, e.g. to create an entity |
-| `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
-| `usePropertyFocus` | Leads to a field, e.g. to the first error, and opens its section [35, 50] |
-| `usePropertyDraft` | Writes, finds and deletes the local draft of the form [40] |
-| `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
-
-`EntityPropertyFields` receives assignments and raw values. It does not depend on an entity kind, so objects, collections and datasets can use it. Mode, *Save* and *Discard* belong to the [edit mode of the page](../modules/entity-views.md#edit-mode-of-entity-pages), which saves the properties together with the other parts.
+`EntityPropertyFields` receives assignments and raw values. It does not depend on an entity kind, so objects, collections and datasets can use it. The other parts of the form are listed in [Property fields](../modules/properties.md#parts-of-the-form). Mode, *Save* and *Discard* belong to the [edit mode of the page](../modules/entity-views.md#edit-mode-of-entity-pages), which saves the properties together with the other parts.
 
 ### Input sequence
 

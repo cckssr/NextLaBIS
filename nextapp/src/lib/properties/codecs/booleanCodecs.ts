@@ -1,8 +1,4 @@
-import type {
-  PropertyCodec,
-  PropertyValidator,
-  RawPropertyValue,
-} from "../model";
+import type { PropertyCodec, RawPropertyValue } from "../model";
 import { normalizeRawValue } from "../rawPropertyValue";
 
 /** Display text of the three BOOLEAN states, shared by view and edit mode. */
@@ -47,10 +43,3 @@ export const booleanCodec: PropertyCodec<boolean> = {
   // Strings, like the other codecs; native booleans are confirmed in Phase 2.
   serialize: (value) => (value === null ? null : String(value)),
 };
-
-/**
- * Field-level validation of a typed BOOLEAN value: every typed value is
- * valid. Kept so every data type has a validator; "unset" on a mandatory
- * property is a form-level error.
- */
-export const validateBoolean: PropertyValidator<boolean> = () => null;

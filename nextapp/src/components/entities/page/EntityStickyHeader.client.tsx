@@ -5,7 +5,7 @@ import { useReducedMotion } from "@mantine/hooks";
 import { IconArrowUp } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import type { OpenbisEntity } from "../../../lib/model/OpenBISModel";
+import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 import classes from "./EntityStickyHeader.module.css";
 

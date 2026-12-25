@@ -1,10 +1,5 @@
-import type { PropertyCodec, PropertyValidator } from "../model";
-import {
-  NUMBER_ERRORS,
-  isInIntegerRange,
-  parseRawInteger,
-  parseRawNumber,
-} from "../format/numberFormat";
+import type { PropertyCodec } from "../model";
+import { parseRawInteger, parseRawNumber } from "../format/numberFormat";
 
 /**
  * Writes a number in machine format ("." decimal, `e` exponent). Strings are
@@ -28,14 +23,4 @@ export const integerCodec: PropertyCodec<bigint> = {
 export const realCodec: PropertyCodec<number> = {
   parse: parseRawNumber,
   serialize: serializeNumber,
-};
-
-/** Field-level validation of a typed INTEGER value. */
-export const validateInteger: PropertyValidator<bigint> = (value) =>
-  value === null || isInIntegerRange(value) ? null : NUMBER_ERRORS.integerRange;
-
-/** Field-level validation of a typed REAL value. */
-export const validateReal: PropertyValidator<number> = (value) => {
-  if (value === null) return null;
-  return Number.isFinite(value) ? null : NUMBER_ERRORS.tooLarge;
 };

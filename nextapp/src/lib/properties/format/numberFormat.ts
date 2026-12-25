@@ -18,7 +18,7 @@ export const NUMBER_ERRORS = {
 const INTEGER_MIN = -(2n ** 63n);
 const INTEGER_MAX = 2n ** 63n - 1n;
 
-export function isInIntegerRange(value: bigint): boolean {
+function isInIntegerRange(value: bigint): boolean {
   return value >= INTEGER_MIN && value <= INTEGER_MAX;
 }
 
