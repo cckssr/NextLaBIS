@@ -82,7 +82,11 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
                 anchorPrefix="properties"
               />
             ),
-            headings: propertySectionLinks("properties", assignments),
+            headings: propertySectionLinks(
+              "properties",
+              assignments,
+              object.properties,
+            ),
           },
           parents: {
             count: parents.length,

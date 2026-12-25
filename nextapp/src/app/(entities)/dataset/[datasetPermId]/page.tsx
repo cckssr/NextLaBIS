@@ -80,7 +80,11 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
                 anchorPrefix="properties"
               />
             ),
-            headings: propertySectionLinks("properties", assignments),
+            headings: propertySectionLinks(
+              "properties",
+              assignments,
+              dataset.properties,
+            ),
           },
           parents: {
             count: parents.length,
