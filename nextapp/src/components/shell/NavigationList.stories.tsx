@@ -29,7 +29,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <Box w={348}>
+      <Box w={348} h={600}>
         <Story />
       </Box>
     ),

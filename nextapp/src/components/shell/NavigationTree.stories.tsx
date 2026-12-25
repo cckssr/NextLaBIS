@@ -1,11 +1,4 @@
-import {
-  AppShell,
-  Paper,
-  ScrollArea,
-  Skeleton,
-  Stack,
-  Title,
-} from "@mantine/core";
+import { AppShell, Paper, Skeleton, Stack, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
@@ -46,14 +39,7 @@ const meta = {
       >
         <AppShell.Header />
         <AppShell.Navbar p="xs">
-          <AppShell.Section
-            grow
-            component={ScrollArea}
-            type="auto"
-            offsetScrollbars="present"
-          >
-            <Story />
-          </AppShell.Section>
+          <Story />
         </AppShell.Navbar>
         <AppShell.Main>
           <Stack>
@@ -105,7 +91,7 @@ export const Default: Story = {
   },
 };
 
-/** Up to 12 entries are shown in full, without a filter. */
+/** Up to 12 entries are shown in full. */
 export const ShortLevel: Story = {
   args: { currentPath: navigationShortPathMock },
   play: async ({ canvas, userEvent }) => {
@@ -113,7 +99,6 @@ export const ShortLevel: Story = {
       name: "42c Manual measurement",
     });
     await expect(current).toHaveAttribute("aria-current", "page");
-    await expect(canvas.queryByRole("searchbox")).toBeNull();
     // Objects can contain objects
     await userEvent.click(
       canvas.getByRole("button", { name: "Open 42c Manual measurement" }),
@@ -168,21 +153,79 @@ export const ShowMore: Story = {
   },
 };
 
-/** The filter finds entries that are not shown yet. */
-export const FilterLevel: Story = {
+/**
+ * The inventory stays in view at the bottom while a long level is open. A
+ * click on it scrolls there, and the lab notebook then waits at the top.
+ */
+export const InventoryInView: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
-    const filter = await canvas.findByRole("searchbox", {
-      name: /^Filter Batch 1/,
-    });
-    await userEvent.type(filter, "sample 33");
-    await waitFor(() =>
-      expect(
-        canvas.getAllByRole("link", { name: /^QD sample 33/ }),
-      ).toHaveLength(11),
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Show 20 more" }),
     );
-    await expect(filter).toHaveFocus();
-    await expect(canvas.queryByRole("button", { name: /^Show/ })).toBeNull();
+    const samples = () => canvas.getAllByRole("link", { name: /^QD sample/ });
+    await waitFor(() => expect(samples()).toHaveLength(31));
+    const isInView = (element: HTMLElement) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return top >= 0 && bottom <= window.innerHeight;
+    };
+    const title = canvas.getByRole("button", { name: "Go to Inventory" });
+    const methods = canvas.getByRole("link", { name: "METHODS" });
+    await expect(isInView(title)).toBe(true);
+    await expect(isInView(methods)).toBe(false);
+    await userEvent.click(title);
+    await waitFor(() => expect(isInView(methods)).toBe(true));
+    await expect(isInView(canvas.getByRole("searchbox"))).toBe(true);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Go to Lab Notebook" }),
+    );
+    await waitFor(() => expect(isInView(samples()[0])).toBe(true));
+  },
+};
+
+/**
+ * One filter for the whole tree, also for levels that were not open. Matches
+ * stand below their parents; without the filter the tree is as before.
+ */
+export const Filter: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("link", { name: "TEACHING" });
+    const filter = canvas.getByRole("searchbox", { name: "Filter navigation" });
+    await userEvent.type(filter, "ace");
+    await canvas.findByRole("link", { name: "Acetone" });
+    // With its space, project and collection
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    await userEvent.clear(filter);
+    await canvas.findByRole("link", { name: "TEACHING" });
+    await expect(canvas.queryByRole("link", { name: "Acetone" })).toBeNull();
+  },
+};
+
+/** A match opens with all its children. A match in the code shows the code. */
+export const FilterByCode: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox"), "course_exp_1");
+    await canvas.findByRole("link", { name: /BASIC_LAB_COURSE_EXP_1/ });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open Michelson interferometer" }),
+    );
+    await canvas.findByRole("link", { name: "42a Setup" });
+  },
+};
+
+export const FilterLongLevel: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox"), "sample");
+    await canvas.findByRole("button", { name: "Show all 340" });
+    // Ten matches and their three parents
+    await expect(canvas.getAllByRole("link")).toHaveLength(13);
+  },
+};
+
+export const FilterWithoutMatches: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox"), "xyz");
+    await expect(await canvas.findByText("Nothing found")).toBeVisible();
   },
 };
 
@@ -215,14 +258,11 @@ export const CloseList: Story = {
   },
 };
 
-/** The list takes over the filter of the level. */
+/** The list takes over the filter. */
 export const ShowAllFiltered: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(
-      await canvas.findByRole("searchbox", { name: /^Filter Batch 1/ }),
-      "annealed",
-    );
+    await userEvent.type(canvas.getByRole("searchbox"), "annealed");
     await userEvent.click(
       await canvas.findByRole("button", { name: "Show all 85" }),
     );

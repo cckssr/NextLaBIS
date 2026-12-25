@@ -1,7 +1,6 @@
 "use client";
 
-import { Stack, TextInput } from "@mantine/core";
-import { IconSearch } from "@tabler/icons-react";
+import { ScrollArea, Stack } from "@mantine/core";
 
 import {
   navigationLabel,
@@ -9,7 +8,8 @@ import {
   type NavigationNode,
   type NavigationSort,
 } from "../../lib/navigation/model";
-import { navigationValue } from "./buildNavigationTree";
+import { NavigationFilter } from "./NavigationFilter.client";
+import classes from "./NavigationList.module.css";
 import { NavigationRows } from "./NavigationRows.client";
 import { NavigationSortControl } from "./NavigationSortControl.client";
 import { useNavigationTree } from "./useNavigationTree";
@@ -31,8 +31,8 @@ export interface NavigationListProps {
 }
 
 /**
- * All children of one node, with codes and dates. Give it a `key` that
- * changes with the node.
+ * All children of one node, with codes and dates. Fills the height of its
+ * parent; only the entries scroll. Give it a `key` that changes with the node.
  *
  * Client Component: filter and open levels are state.
  */
@@ -46,38 +46,33 @@ export function NavigationList({
   onShowAll,
   onOpenPage,
 }: NavigationListProps) {
-  const level = navigationValue(path);
   const label = navigationLabel(path[path.length - 1]);
   const controller = useNavigationTree({
     loadChildren,
     sort,
     rootPath: path,
     currentPath,
-    defaultFilters: { [level]: defaultFilter },
+    defaultFilter,
   });
 
   return (
-    <Stack gap="xs">
-      <TextInput
-        type="search"
-        size="xs"
+    <Stack gap="xs" h="100%">
+      <NavigationFilter
         aria-label={`Filter ${label}`}
-        placeholder="Filter by name or code"
-        leftSection={<IconSearch size={14} aria-hidden />}
-        value={controller.filters[level] ?? ""}
-        onChange={(event) =>
-          controller.setFilter(level, event.currentTarget.value)
-        }
+        value={controller.filter}
+        onChange={controller.setFilter}
         data-autofocus
       />
       <NavigationSortControl value={sort} onChange={onSortChange} />
-      <NavigationRows
-        controller={controller}
-        aria-label={label}
-        detailsDate={sort === "created" ? "created" : "changed"}
-        onShowAll={onShowAll}
-        onOpenPage={onOpenPage}
-      />
+      <ScrollArea className={classes.entries} offsetScrollbars="present">
+        <NavigationRows
+          controller={controller}
+          aria-label={label}
+          detailsDate={sort === "created" ? "created" : "changed"}
+          onShowAll={onShowAll}
+          onOpenPage={onOpenPage}
+        />
+      </ScrollArea>
     </Stack>
   );
 }

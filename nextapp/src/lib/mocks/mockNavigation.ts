@@ -142,4 +142,5 @@ export const loadNavigationChildrenMock: LoadNavigationChildren = async (
   selectNavigationChildren(
     childrenOf.get(query.parent?.permId ?? "") ?? [],
     query,
+    (node) => childrenOf.get(node.permId) ?? [],
   );

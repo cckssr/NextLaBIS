@@ -19,12 +19,12 @@ const SLACK = 2;
 
 export type NavigationRow =
   | { type: "entity"; node: NavigationNode }
-  /** Filter of the level `level`. */
-  | { type: "filter"; level: string; label: string }
   | {
       type: "more";
       level: string;
       path: NavigationNode[];
+      /** Filter of the level. */
+      text: string;
       /** Number of entries that "Show more" adds. */
       step: number;
       /** Length of the level after that. */
@@ -45,13 +45,12 @@ export interface NavigationTreeState {
    * for the spaces.
    */
   rootPath: NavigationNode[];
-  /** Open nodes, by their value. */
+  /** Leaves the matches and their parents, which are open then. */
+  text: string;
+  /** Nodes that were opened or closed, by their value. */
   expanded: Record<string, boolean>;
   /** Number of entries of levels that were made longer. */
   shown: Record<string, number | undefined>;
-  /** Filter of each level as typed, and as loaded after a short pause. */
-  filters: Record<string, string>;
-  texts: Record<string, string>;
   /** From the space down to the current page. */
   currentPath: readonly NavigationNode[];
 }
@@ -60,6 +59,8 @@ export interface NavigationTreeModel {
   data: TreeNodeData[];
   /** What to show for each `value` in `data`. */
   rows: Map<string, NavigationRow>;
+  /** Whether each entity in `data` is open. */
+  expanded: Record<string, boolean>;
   /** Everything that has to be loaded for this. */
   queries: NavigationQuery[];
 }
@@ -76,13 +77,13 @@ export function buildNavigationTree({
   results,
   sort,
   rootPath,
-  expanded,
+  text: filterText,
+  expanded: expandedByUser,
   shown: shownByLevel,
-  filters,
-  texts,
   currentPath,
 }: NavigationTreeState): NavigationTreeModel {
   const rows: NavigationTreeModel["rows"] = new Map();
+  const expanded: NavigationTreeModel["expanded"] = {};
   const queries: NavigationQuery[] = [];
 
   function addRow(value: string, row: NavigationRow, label: string) {
@@ -104,55 +105,32 @@ export function buildNavigationTree({
       : [];
   }
 
-  function buildLevel(path: NavigationNode[]): TreeNodeData[] {
+  function buildLevel(path: NavigationNode[], text: string): TreeNodeData[] {
     const isRoot = path.length === rootPath.length;
     const level = navigationValue(path);
     const page = isRoot ? LIST_PAGE : TREE_PAGE;
     const shown = shownByLevel[level] ?? page.first;
-    const isFiltered = (filters[level] ?? "").trim() !== "";
     const query: NavigationQuery = {
       parent: path.at(-1) ?? null,
       sort,
-      text: isFiltered ? (texts[level] ?? "") : "",
+      text,
       limit: shown + SLACK,
     };
     queries.push(query);
     const result = getNavigationResult(results, query);
 
-    // Stays while a filter is set, however few entries it leaves.
-    const isLong =
-      isFiltered ||
-      (result.status === "ready" && result.total > page.first + SLACK);
-    const parent = path.at(-1);
-    const filterRow =
-      parent && !isRoot && isLong
-        ? [
-            addRow(
-              `${level}#filter`,
-              { type: "filter", level, label: navigationLabel(parent) },
-              "Filter",
-            ),
-          ]
-        : [];
-
     if (result.status === "loading") {
-      return [
-        ...filterRow,
-        addRow(`${level}#loading`, { type: "loading" }, "Loading"),
-      ];
+      return [addRow(`${level}#loading`, { type: "loading" }, "Loading")];
     }
     if (result.status === "error") {
-      return [
-        ...filterRow,
-        addRow(`${level}#error`, { type: "error", query }, "Error"),
-      ];
+      return [addRow(`${level}#error`, { type: "error", query }, "Error")];
     }
 
     const { total } = result;
     const hasMore = total > shown + SLACK;
     const listed = result.nodes.slice(0, hasMore ? shown : undefined);
     const nodes =
-      total > listed.length && !isFiltered
+      total > listed.length && !text
         ? [...listed, ...missingCurrentNode(path, listed)]
         : listed;
 
@@ -160,11 +138,16 @@ export function buildNavigationTree({
       const childPath = [...path, node];
       const value = navigationValue(childPath);
       const hasChildren = node.hasChildren !== false;
+      const hasMatches = node.hasMatchesBelow ?? false;
+      const isOpen = hasChildren && (expandedByUser[value] ?? hasMatches);
+      expanded[value] = isOpen;
       return {
         ...addRow(value, { type: "entity", node }, navigationLabel(node)),
         hasChildren,
-        children:
-          hasChildren && expanded[value] ? buildLevel(childPath) : undefined,
+        // A match without matches below it opens with all its children.
+        children: isOpen
+          ? buildLevel(childPath, hasMatches ? text : "")
+          : undefined,
       };
     });
 
@@ -172,8 +155,8 @@ export function buildNavigationTree({
     if (result.isStale) {
       end.push(addRow(`${level}#loading`, { type: "loading" }, "Loading"));
     } else if (total === 0) {
-      const text = isFiltered ? "Nothing found" : "Empty";
-      end.push(addRow(`${level}#empty`, { type: "empty", text }, text));
+      const label = text ? "Nothing found" : "Empty";
+      end.push(addRow(`${level}#empty`, { type: "empty", text: label }, label));
     } else if (hasMore) {
       const step = Math.min(page.step, total - shown);
       const nextShown = shown + page.step;
@@ -181,14 +164,23 @@ export function buildNavigationTree({
       end.push(
         addRow(
           `${level}#more`,
-          { type: "more", level, path, step, nextShown, total, canShowAll },
+          {
+            type: "more",
+            level,
+            path,
+            text,
+            step,
+            nextShown,
+            total,
+            canShowAll,
+          },
           "Show more",
         ),
       );
     }
-    return [...filterRow, ...entries, ...end];
+    return [...entries, ...end];
   }
 
-  const data = buildLevel(rootPath);
-  return { data, rows, queries };
+  const data = buildLevel(rootPath, filterText);
+  return { data, rows, expanded, queries };
 }

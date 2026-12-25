@@ -18,8 +18,9 @@ export type NavigationResult =
   /** `isStale`: of an earlier query, until the current one is answered. */
   | ({ status: "ready"; isStale: boolean } & NavigationChildren);
 
-function levelKey({ parent }: NavigationQuery): string {
-  return parent ? `${parent.kind}:${parent.permId}` : "";
+/** With and without a filter, a level has little in common. */
+function levelKey({ parent, text }: NavigationQuery): string {
+  return JSON.stringify([parent?.kind, parent?.permId, text !== ""]);
 }
 
 function queryKey(query: NavigationQuery): string {

@@ -5,20 +5,15 @@ import {
   Anchor,
   Box,
   Group,
+  Highlight,
   Loader,
   Text,
-  TextInput,
   Tree,
   UnstyledButton,
   type RenderTreeNodePayload,
   type TreeNodeData,
 } from "@mantine/core";
-import {
-  IconChevronRight,
-  IconFlask,
-  IconSearch,
-  IconStack2,
-} from "@tabler/icons-react";
+import { IconChevronRight, IconFlask, IconStack2 } from "@tabler/icons-react";
 import Link from "next/link";
 import type { KeyboardEvent, ReactNode } from "react";
 
@@ -43,10 +38,17 @@ export interface NavigationRowsProps {
   "aria-label": string;
   /** Shows code and this date below the objects of the first level. */
   detailsDate?: Exclude<NavigationSort, "name">;
-  /** Opens a whole level, with the filter that is set on it. */
+  /** Opens a whole level, with the filter it is shown with. */
   onShowAll?: (path: NavigationNode[], filter: string) => void;
   /** Called when the page of an entity is opened. */
   onOpenPage?: () => void;
+}
+
+/** The same rule as in `selectNavigationChildren`. */
+const highlight = { component: "span", accentInsensitive: false } as const;
+
+function includes(value: string, text: string) {
+  return value.toLowerCase().includes(text.toLowerCase());
 }
 
 /** Keeps keys and clicks in a control from moving through the tree. */
@@ -56,14 +58,12 @@ function stopTreeKeys(event: KeyboardEvent) {
   }
 }
 
-/** Enter follows the row: opens its page, runs its action or enters it. */
+/** Enter follows the row: opens its page or runs its action. */
 function handleTreeKeyDown(event: KeyboardEvent<HTMLUListElement>) {
   const item = event.target as HTMLElement;
   if (event.key !== "Enter" || item.role !== "treeitem") return;
   event.preventDefault();
-  const action = item.querySelector<HTMLElement>("[data-row-action]");
-  if (action instanceof HTMLInputElement) action.focus();
-  else action?.click();
+  item.querySelector<HTMLElement>("[data-row-action]")?.click();
 }
 
 function EntityIcon({ kind }: Pick<NavigationNode, "kind">) {
@@ -73,8 +73,8 @@ function EntityIcon({ kind }: Pick<NavigationNode, "kind">) {
 }
 
 /**
- * The rows of the side navigation: entities as links, and per level the
- * filter, "Show more" and the states empty, loading and error.
+ * The rows of the side navigation: entities as links, and per level "Show
+ * more" and the states empty, loading and error.
  *
  * Client Component: reacts to clicks and keys.
  */
@@ -86,8 +86,7 @@ export function NavigationRows({
   onShowAll,
   onOpenPage,
 }: NavigationRowsProps) {
-  const { model, tree, currentId, filters, setFilter, setLength, retry } =
-    controller;
+  const { model, tree, currentId, text, setLength, retry } = controller;
 
   function renderEntity(
     node: NavigationNode,
@@ -97,6 +96,14 @@ export function NavigationRows({
     const label = navigationLabel(node);
     const date =
       detailsDate === "created" ? node.registrationDate : node.modificationDate;
+    const hasDetails =
+      detailsDate !== undefined && level === 1 && node.kind === "OBJECT";
+    let details: string | undefined;
+    if (hasDetails) {
+      details = `${node.code} · ${detailsDate} ${date.toISOString().slice(0, 10)}`;
+    } else if (text && !includes(label, text) && includes(node.code, text)) {
+      details = node.code;
+    }
     return (
       <>
         {hasChildren ? (
@@ -129,11 +136,16 @@ export function NavigationRows({
         >
           <EntityIcon kind={node.kind} />
           <span className={classes.text}>
-            <span className={classes.label}>{label}</span>
-            {detailsDate && level === 1 && node.kind === "OBJECT" && (
-              <Text span size="xs" c="dimmed">
-                {node.code} · {detailsDate} {date.toISOString().slice(0, 10)}
-              </Text>
+            {/* The clamped box would put every direct child on its own line. */}
+            <span className={classes.label}>
+              <Highlight {...highlight} inherit highlight={text}>
+                {label}
+              </Highlight>
+            </span>
+            {details && (
+              <Highlight {...highlight} size="xs" c="dimmed" highlight={text}>
+                {details}
+              </Highlight>
             )}
           </span>
         </UnstyledButton>
@@ -162,25 +174,6 @@ export function NavigationRows({
     row: Exclude<NavigationRow, { type: "entity" }>,
   ): ReactNode {
     switch (row.type) {
-      case "filter":
-        return (
-          <TextInput
-            type="search"
-            size="xs"
-            flex={1}
-            aria-label={`Filter ${row.label}`}
-            placeholder="Filter"
-            leftSection={<IconSearch size={14} aria-hidden />}
-            value={filters[row.level] ?? ""}
-            onChange={(event) =>
-              setFilter(row.level, event.currentTarget.value)
-            }
-            // The row would take the focus.
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={stopTreeKeys}
-            data-row-action
-          />
-        );
       case "more":
         return (
           <Group gap="sm">
@@ -190,7 +183,7 @@ export function NavigationRows({
             {row.canShowAll &&
               onShowAll &&
               renderAction(`Show all ${row.total}`, () =>
-                onShowAll(row.path, filters[row.level] ?? ""),
+                onShowAll(row.path, row.text),
               )}
           </Group>
         );

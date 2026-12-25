@@ -23,18 +23,32 @@ const COMPARE_OBJECTS: Record<NavigationSort, typeof byLabel> = {
     byLabel(a, b),
 };
 
+const NO_CHILDREN = () => [];
+
 /**
  * The part of all children that a query asks for. Collections come before
  * the objects next to them.
+ *
+ * @param getChildren To find matches below the children.
  */
 export function selectNavigationChildren(
   children: readonly NavigationNode[],
   { sort, text, limit }: Pick<NavigationQuery, "sort" | "text" | "limit">,
+  getChildren: (
+    node: NavigationNode,
+  ) => readonly NavigationNode[] = NO_CHILDREN,
 ): NavigationChildren {
   const needle = text.trim().toLowerCase();
-  const matches = children.filter(({ name, code }) =>
-    [name, code].some((value) => value?.toLowerCase().includes(needle)),
-  );
+  const isMatch = ({ name, code }: NavigationNode) =>
+    [name, code].some((value) => value?.toLowerCase().includes(needle));
+  const hasMatchesBelow = (node: NavigationNode): boolean =>
+    getChildren(node).some((child) => isMatch(child) || hasMatchesBelow(child));
+
+  const matches = needle
+    ? children
+        .map((node) => ({ ...node, hasMatchesBelow: hasMatchesBelow(node) }))
+        .filter((node) => node.hasMatchesBelow || isMatch(node))
+    : [...children];
   const containers = matches.filter(({ kind }) => kind !== "OBJECT");
   const objects = matches.filter(({ kind }) => kind === "OBJECT");
   return {

@@ -33,6 +33,22 @@ const codes = (query: Parameters<typeof selectNavigationChildren>[1]) =>
   selectNavigationChildren(children, query).nodes.map(({ code }) => code);
 
 describe("selectNavigationChildren", () => {
+  it("keeps entries with a match below them", () => {
+    const [run, , , series] = children;
+    const { nodes, total } = selectNavigationChildren(
+      children,
+      { ...all, sort: "name", text: "run 10" },
+      (node) => (node.code === series.code ? [run] : []),
+    );
+    expect(total).toBe(2);
+    expect(
+      nodes.map(({ code, hasMatchesBelow }) => [code, hasMatchesBelow]),
+    ).toEqual([
+      ["EXP2", true],
+      ["ENTRY1", false],
+    ]);
+  });
+
   it("sorts numbers in names by value, and by code without a name", () => {
     expect(codes({ ...all, sort: "name" })).toEqual([
       "EXP1",

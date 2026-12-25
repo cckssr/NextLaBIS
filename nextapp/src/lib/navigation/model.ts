@@ -20,6 +20,8 @@ export interface NavigationNode {
   modificationDate: Date;
   /** `undefined` if only loading them can tell. */
   hasChildren?: boolean;
+  /** In a query with `text`: whether an entity below this one matches it. */
+  hasMatchesBelow?: boolean;
   /** Only for spaces. */
   section?: NavigationSection;
 }
@@ -31,7 +33,10 @@ export interface NavigationQuery {
   /** `null` for the spaces. */
   parent: Pick<NavigationNode, "kind" | "permId"> | null;
   sort: NavigationSort;
-  /** Part of the name or code. */
+  /**
+   * Part of the name or code. Leaves the children that match, and those with a
+   * match anywhere below them.
+   */
   text: string;
   limit: number;
 }

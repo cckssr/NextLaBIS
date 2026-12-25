@@ -70,20 +70,27 @@ export const Default: Story = {};
 export const Keyboard: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
-    const filter = await canvas.findByRole("searchbox");
-    const row = filter.closest<HTMLElement>("[role=treeitem]");
+    const more = await canvas.findByRole("button", { name: "Show 20 more" });
+    const row = more.closest<HTMLElement>("[role=treeitem]");
     canvas.getAllByRole("treeitem")[0].focus();
     for (let i = 0; i < 20 && document.activeElement !== row; i++) {
       await userEvent.keyboard("{ArrowDown}");
     }
     await expect(row).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(filter).toHaveFocus();
-    // Keys of the text field do not open or close levels
-    await userEvent.keyboard("sample 33{ArrowLeft} ");
-    await expect(filter).toHaveValue("sample 3 3");
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(filter).not.toHaveFocus();
+    await waitFor(() =>
+      expect(canvas.getAllByRole("link", { name: /^QD sample/ })).toHaveLength(
+        31,
+      ),
+    );
+    canvas
+      .getByRole("link", { name: "QUANTUM_OPTICS" })
+      .closest<HTMLElement>("[role=treeitem]")
+      ?.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { name: /^QD sample/ })).toBeNull(),
+    );
   },
 };
 

@@ -4,12 +4,15 @@ import {
   Anchor,
   Divider,
   Drawer,
+  ScrollArea,
   Stack,
   Text,
+  UnstyledButton,
   type TreeNodeData,
 } from "@mantine/core";
+import { useReducedMotion } from "@mantine/hooks";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 
 import {
   navigationLabel,
@@ -20,6 +23,7 @@ import {
 } from "../../lib/navigation/model";
 import { entityHref } from "../../lib/utils/entityHref";
 import { navigationValue } from "./buildNavigationTree";
+import { NavigationFilter } from "./NavigationFilter.client";
 import { NavigationList } from "./NavigationList.client";
 import { NavigationRows } from "./NavigationRows.client";
 import { NavigationSortControl } from "./NavigationSortControl.client";
@@ -49,10 +53,13 @@ const NO_PATH: NavigationNode[] = [];
 
 /**
  * Side navigation from the spaces down to the objects, with the lab notebook
- * above the inventory.
+ * above the inventory. Fills the height of its parent.
  *
- * - A long level shows the first entries and a filter. "Show more" makes it
- *   longer, "Show all" opens the whole level in a drawer next to the tree.
+ * - Filter and sort order stay in place while the tree scrolls. So do the
+ *   titles of the sections; a click on one scrolls to its section.
+ * - The filter leaves the matches of all levels, with their parents.
+ * - A long level shows the first entries. "Show more" makes it longer, "Show
+ *   all" opens the whole level in a drawer next to the tree.
  * - The sort order applies to objects. Spaces, projects and collections stay
  *   sorted by name, so they keep their place.
  * - Only levels that are open are loaded.
@@ -85,6 +92,14 @@ export function NavigationTree({
   }
   const closeList = () => setListOpened(false);
 
+  const sectionElements = useRef<Record<string, HTMLElement | null>>({});
+  const reduceMotion = useReducedMotion();
+  function scrollToSection(title: string) {
+    sectionElements.current[title]?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }
+
   const { data, rows } = controller.model;
   // The tree resets itself for every new array.
   const { sections, others } = useMemo(() => {
@@ -102,34 +117,59 @@ export function NavigationTree({
     };
   }, [data, rows]);
 
+  const rowProps = { controller, onShowAll: showAll };
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" h="100%">
+      <NavigationFilter
+        aria-label="Filter navigation"
+        value={controller.filter}
+        onChange={controller.setFilter}
+      />
       <NavigationSortControl value={sort} onChange={setSort} />
-      {sections.map((section) => (
-        <div key={section.title}>
-          <Divider label={section.title} labelPosition="left" mb={4} />
-          <NavigationRows
-            controller={controller}
-            data={section.data}
-            aria-label={section.title}
-            onShowAll={showAll}
-          />
-        </div>
-      ))}
-      {others.length > 0 && (
-        <NavigationRows
-          controller={controller}
-          data={others}
-          aria-label="Spaces"
-          onShowAll={showAll}
-        />
-      )}
+      <ScrollArea
+        classNames={{ root: classes.sections, viewport: classes.viewport }}
+        offsetScrollbars="present"
+      >
+        {/* Titles and trees are siblings: a title can only stick to the
+            edges of its parent. */}
+        {sections.map((section) => (
+          <Fragment key={section.title}>
+            <UnstyledButton
+              className={classes.sectionTitle}
+              aria-label={`Go to ${section.title}`}
+              onClick={() => scrollToSection(section.title)}
+            >
+              <Divider label={section.title} labelPosition="left" />
+            </UnstyledButton>
+            <div
+              className={classes.section}
+              ref={(element) => {
+                sectionElements.current[section.title] = element;
+              }}
+            >
+              <NavigationRows
+                {...rowProps}
+                data={section.data}
+                aria-label={section.title}
+              />
+            </div>
+          </Fragment>
+        ))}
+        {others.length > 0 && (
+          <NavigationRows {...rowProps} data={others} aria-label="Spaces" />
+        )}
+      </ScrollArea>
       <Drawer
         opened={listOpened}
         onClose={closeList}
         size="sm"
         // Next to the tree and below the header, which stay usable.
-        classNames={{ inner: classes.besideTree, overlay: classes.besideTree }}
+        classNames={{
+          inner: classes.besideTree,
+          overlay: classes.besideTree,
+          content: classes.list,
+          body: classes.listBody,
+        }}
         overlayProps={{ backgroundOpacity: 0.2 }}
         lockScroll={false}
         transitionProps={{ transition: "fade" }}
