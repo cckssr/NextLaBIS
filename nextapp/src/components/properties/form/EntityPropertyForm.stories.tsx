@@ -172,7 +172,7 @@ export const SaveWithoutChanges: Story = {
   },
 };
 
-/** A changed field is marked, names the old value and can go back to it. */
+/** A changed field is marked, names the old value, and can go back to it. */
 export const ChangedField: Story = {
   args: { initialMode: "edit" },
   play: async ({ canvas, userEvent }) => {
