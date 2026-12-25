@@ -187,7 +187,10 @@ export interface OpenbisRoleAssignment {
   project?: EntityRef<"PROJECT">;
 }
 
-/** A file of an object or collection in AFS (openBIS 7); not in a dataset. */
+/**
+ * A file or folder. Its owner is an object or collection (AFS, openBIS 7) or
+ * a dataset (data store server).
+ */
 export interface OpenbisFile {
   ownerPermId: OpenbisPermId;
   /** Full path within the owner, e.g. `/spectra/pl_595nm.csv`. */

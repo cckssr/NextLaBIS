@@ -1,13 +1,15 @@
-/** Properties of the mock objects and collections, found by their type. */
+/** Properties of the mock objects, collections and datasets, found by type. */
 import { toDraftKey } from "../drafts/draftKey";
 import { getEntityName } from "../entities/getEntityName";
 import type { PropertiesOverview, WithName } from "../entities/model";
 import type {
   OpenbisCollection,
+  OpenbisDataset,
   OpenbisObject,
   WithProperties,
 } from "../model/OpenBISModel";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
+import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
 import { commonUsers } from "./commonUsers";
 import { findLabStockType } from "./mockLabStock";
 import {
@@ -15,11 +17,13 @@ import {
   findMockObjectType,
 } from "./objectTypes/mockObjectTypes";
 
-type EntityWithProperties = OpenbisObject | OpenbisCollection;
+type EntityWithProperties = OpenbisObject | OpenbisCollection | OpenbisDataset;
 
 function findType(entity: EntityWithProperties) {
   if (entity.kind === "COLLECTION")
     return mockCollectionTypes.find((type) => type.code === entity.type.code);
+  if (entity.kind === "DATASET")
+    return mockDatasetTypes.find((type) => type.code === entity.type.code);
   return findMockObjectType(entity.type.code) ?? findLabStockType(entity);
 }
 

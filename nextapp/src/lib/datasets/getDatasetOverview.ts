@@ -5,8 +5,9 @@ import { getDatasetOverviewMock } from "./mockProvider";
 import type { DatasetOverview } from "./model";
 
 /**
- * Fetch the dataset page data. Cached per request: the page and its title
- * load it once.
+ * Fetch a dataset with its property values and the assignments of its type,
+ * its relations and files.
+ * Cached per request: the page and its title load it once.
  * In Phase 2, this will call the openBIS API instead of mock data.
  *
  * @param datasetPermId The permId of the dataset to fetch

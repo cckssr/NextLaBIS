@@ -54,7 +54,6 @@ export default async function ProjectOverviewPage({
           : undefined,
         collections: {
           count: collections.length,
-          emptyText: "No collections",
           content: <EntityTable rows={collections} />,
         },
         objects: {

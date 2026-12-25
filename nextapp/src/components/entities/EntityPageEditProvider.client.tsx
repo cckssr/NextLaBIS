@@ -3,15 +3,17 @@
 import type { ReactNode } from "react";
 
 import { saveCollection } from "../../lib/collections/saveCollection";
+import { saveDataset } from "../../lib/datasets/saveDataset";
 import type { SaveEntity } from "../../lib/entities/entityPatch";
 import type {
   OpenbisCollection,
+  OpenbisDataset,
   OpenbisObject,
 } from "../../lib/model/OpenBISModel";
 import { saveObject } from "../../lib/objects/saveObject";
 import { EntityEditProvider } from "../shared/EntityEdit/EntityEditProvider.client";
 
-type EditableEntity = OpenbisCollection | OpenbisObject;
+type EditableEntity = OpenbisCollection | OpenbisObject | OpenbisDataset;
 
 const SAVE: Record<
   EditableEntity["kind"],
@@ -19,6 +21,7 @@ const SAVE: Record<
 > = {
   COLLECTION: saveCollection,
   OBJECT: saveObject,
+  DATASET: saveDataset,
 };
 
 export interface EntityPageEditProviderProps {

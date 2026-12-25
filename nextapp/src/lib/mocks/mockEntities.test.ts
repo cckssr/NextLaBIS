@@ -10,6 +10,7 @@ import {
 } from "./mockEntities";
 import { allMockReferenceObjects } from "./objectTypes/mockObjectTypes";
 
+const datasetByPermId = new Map(allMockDatasets.map((d) => [d.permId, d]));
 const byPermId = new Map(allMockObjects.map((o) => [o.permId, o]));
 
 describe("mock entities", () => {
@@ -38,6 +39,22 @@ describe("mock entities", () => {
     const projects = allMockProjects.map(refTo);
     for (const { code, project } of [...allMockCollections, ...allMockObjects])
       if (project) expect(projects, code).toContainEqual(project);
+  });
+
+  it("refers to datasets that exist, from both ends", () => {
+    for (const dataset of allMockDatasets) {
+      const ref = refTo(dataset);
+      for (const parent of dataset.parents ?? [])
+        expect(
+          datasetByPermId.get(parent.permId)?.children,
+          dataset.code,
+        ).toContainEqual(ref);
+      for (const component of dataset.components ?? [])
+        expect(
+          datasetByPermId.get(component.permId)?.containers,
+          dataset.code,
+        ).toContainEqual(ref);
+    }
   });
 
   it("has a page for every object a property can point to", () => {
