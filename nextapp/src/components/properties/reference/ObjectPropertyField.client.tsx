@@ -157,6 +157,7 @@ export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
     searchText,
     value: valid ? resolved.permId : null,
     staleValue: valid ? undefined : (invalidValue ?? value ?? undefined),
+    nothingFound: "No matching objects",
     onChange,
     onFocus,
     onBlur,
@@ -187,7 +188,6 @@ export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
         {...select}
         name={code}
         limit={OPTION_LIMIT}
-        nothingFoundMessage="No matching objects"
         placeholder={
           placeholder ??
           (objectTypeCode

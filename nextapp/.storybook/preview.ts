@@ -6,6 +6,7 @@ import "@mantine/notifications/styles.css";
 import { notifications, Notifications } from "@mantine/notifications";
 import MockDate from "mockdate";
 import { createElement } from "react";
+import "./preview.css";
 import { ThemeProvider } from "../src/app/styles/theme-provider.client";
 import { DisplayLocaleProvider } from "../src/lib/properties/format/displayLocaleContext";
 import { DisplayTimeZoneProvider } from "../src/lib/properties/format/displayTimeZoneContext";

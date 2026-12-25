@@ -3,7 +3,10 @@ import type {
   ComboboxParsedItem,
   OptionsFilter,
 } from "@mantine/core";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { createElement, useMemo, useState, type KeyboardEvent } from "react";
+
+/** Height after which the list of options scrolls, in px. */
+const LIST_MAX_HEIGHT = 220;
 
 interface PropertySelectOptions {
   /** Options; `value` is what the property stores, `label` what the input shows. */
@@ -17,6 +20,8 @@ interface PropertySelectOptions {
    * stays selected, shown as is, until the user picks an option.
    */
   staleValue?: string;
+  /** Shown when the search matches no option. */
+  nothingFound: string;
   onChange?: (value: string | null) => void;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -42,6 +47,7 @@ export function usePropertySelect({
   searchText,
   value,
   staleValue,
+  nothingFound,
   onChange,
   onFocus,
   onBlur,
@@ -117,5 +123,21 @@ export function usePropertySelect({
     allowDeselect: false,
     autoComplete: "off",
     spellCheck: false,
+    // A listbox may only contain options, so the message is a disabled one.
+    nothingFoundMessage: createElement(
+      "span",
+      { role: "option", "aria-selected": false, "aria-disabled": true },
+      nothingFound,
+    ),
+    // The listbox itself scrolls. Mantine's scroll area inside it would be a
+    // scrollable element that the keyboard cannot reach.
+    withScrollArea: false,
+    styles: {
+      options: {
+        maxHeight: LIST_MAX_HEIGHT,
+        overflowY: "auto" as const,
+        paddingInlineEnd: "var(--combobox-padding)",
+      },
+    },
   };
 }

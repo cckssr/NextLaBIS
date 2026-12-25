@@ -139,6 +139,12 @@ export const theme = createTheme({
     MultiSelect: { styles: readableOptionHighlight },
     Select: { styles: readableOptionHighlight },
     TagsInput: { styles: readableOptionHighlight },
+    // The close button is an icon; screen readers need its name.
+    Notification: {
+      defaultProps: {
+        closeButtonProps: { "aria-label": "Close notification" },
+      },
+    },
     Button: {
       defaultProps: {
         color: "action",

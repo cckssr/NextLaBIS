@@ -5,6 +5,8 @@ import { useMediaQuery } from "@mantine/hooks";
 import type { ReactNode } from "react";
 
 export interface SmallScreenSpoilerProps {
+  /** Label of the property; names the collapsed part for screen readers. */
+  label: string;
   /** A value that can be many lines long. */
   children: ReactNode;
 }
@@ -17,7 +19,10 @@ const COLLAPSED_HEIGHT = 160;
  * breakpoint), where it would push all other fields away. Larger screens
  * show it in full. For fields with long text (MULTILINE_VARCHAR, XML).
  */
-export function SmallScreenSpoiler({ children }: SmallScreenSpoilerProps) {
+export function SmallScreenSpoiler({
+  label,
+  children,
+}: SmallScreenSpoilerProps) {
   const theme = useMantineTheme();
   const isSmallScreen = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   if (!isSmallScreen) return children;
@@ -26,6 +31,7 @@ export function SmallScreenSpoiler({ children }: SmallScreenSpoilerProps) {
       maxHeight={COLLAPSED_HEIGHT}
       showLabel="Show more"
       hideLabel="Show less"
+      attributes={{ content: { "aria-label": `Value of ${label}` } }}
     >
       {children}
     </Spoiler>

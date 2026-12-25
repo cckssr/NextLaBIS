@@ -96,7 +96,11 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
     <PropertyFieldShell
       {...shellProps}
       multiline
-      viewValue={source && <SmallScreenSpoiler>{source}</SmallScreenSpoiler>}
+      viewValue={
+        source && (
+          <SmallScreenSpoiler label={props.label}>{source}</SmallScreenSpoiler>
+        )
+      }
     >
       {/* Text area with a copy button in its corner. */}
       <Textarea

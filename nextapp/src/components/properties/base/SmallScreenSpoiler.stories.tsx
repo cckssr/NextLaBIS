@@ -11,6 +11,7 @@ const meta = {
   title: "Properties/Building blocks/SmallScreenSpoiler",
   component: SmallScreenSpoiler,
   args: {
+    label: "Description",
     children: (
       <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
         {lines(20)}

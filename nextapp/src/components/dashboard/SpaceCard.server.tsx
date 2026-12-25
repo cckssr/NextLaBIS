@@ -84,7 +84,12 @@ export function SpaceCard({
         <Grid mt="xs" gap={0}>
           <GridCol span={gridSpan}>
             <Group gap={0} align="left">
-              <IconFlask size={16} stroke="dimmed" />
+              <IconFlask
+                size={16}
+                stroke={1.5}
+                color="var(--mantine-color-dimmed)"
+                aria-hidden
+              />
               <Text size="xs" ml="xs" mr="lg" c="dimmed">
                 {formatCount(numberOfProjects, "project")}
               </Text>
@@ -92,7 +97,12 @@ export function SpaceCard({
           </GridCol>
           <GridCol span={gridSpan}>
             <Group gap={0} align="left">
-              <IconFolder size={16} stroke="dimmed" />
+              <IconFolder
+                size={16}
+                stroke={1.5}
+                color="var(--mantine-color-dimmed)"
+                aria-hidden
+              />
               <Text size="xs" ml="xs" mr="lg" c="dimmed">
                 {formatCount(numberOfCollections, "collection")}
               </Text>
@@ -101,7 +111,12 @@ export function SpaceCard({
           <GridCol span={gridSpan}>
             <Tooltip label="Last modified by">
               <Group gap={0} align="left">
-                <IconUser size={16} stroke="dimmed" />
+                <IconUser
+                  size={16}
+                  stroke={1.5}
+                  color="var(--mantine-color-dimmed)"
+                  aria-hidden
+                />
                 <Text size="xs" ml="xs" mr="lg" c="dimmed">
                   {modifiedBy}
                 </Text>
@@ -111,7 +126,12 @@ export function SpaceCard({
           <GridCol span={gridSpan}>
             <Tooltip label="Last modification date">
               <Group gap={0} align="left">
-                <IconClock size={16} stroke="dimmed" />
+                <IconClock
+                  size={16}
+                  stroke={1.5}
+                  color="var(--mantine-color-dimmed)"
+                  aria-hidden
+                />
                 <Text size="xs" ml="xs" mr="lg" c="dimmed">
                   {formatRelativeTime(modificationDate)}
                 </Text>

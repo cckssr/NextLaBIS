@@ -1,9 +1,10 @@
 /* RightsPill styles CSS for conforming with Mantine components Styles API */
 /* FIXME: text is not vertically centered */
+/* The text reaches a contrast of 4.5 : 1 on every colour. */
 /* Admin role - Red/Error color */
 .admin {
-  border: 1px solid var(--mantine-color-red-6);
-  background-color: var(--mantine-color-red-6);
+  border: 1px solid var(--mantine-color-red-9);
+  background-color: var(--mantine-color-red-9);
   color: var(--mantine-color-white);
 }
 
@@ -11,13 +12,13 @@
 .powerUser {
   border: 1px solid var(--mantine-color-orange-6);
   background-color: var(--mantine-color-orange-6);
-  color: var(--mantine-color-white);
+  color: var(--mantine-color-black);
 }
 
 /* User role - Blue/Info color */
 .user {
-  border: 1px solid var(--mantine-color-blue-6);
-  background-color: var(--mantine-color-blue-6);
+  border: 1px solid var(--mantine-color-blue-8);
+  background-color: var(--mantine-color-blue-8);
   color: var(--mantine-color-white);
 }
 

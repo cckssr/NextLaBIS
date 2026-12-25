@@ -65,7 +65,7 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
     {
       parse: parseJsonInput,
       format: (value) => value,
-      display: (value) => <JsonView text={value} />,
+      display: (value) => <JsonView label={props.label} text={value} />,
       placeholder: () => 'e.g. {"excitationNm": 405}',
     },
   );
@@ -128,7 +128,7 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
  * button in the top-right corner that copies the stored text, not the
  * formatted one (also when collapsed).
  */
-function JsonView({ text }: { text: string }) {
+function JsonView({ label, text }: { label: string; text: string }) {
   const formatted = formatJson(text);
   return (
     <Box pos="relative">
@@ -137,6 +137,7 @@ function JsonView({ text }: { text: string }) {
         maxHeight={COLLAPSED_HEIGHT}
         showLabel="Show more"
         hideLabel="Show less"
+        attributes={{ content: { "aria-label": `Value of ${label}` } }}
       >
         <Code
           block

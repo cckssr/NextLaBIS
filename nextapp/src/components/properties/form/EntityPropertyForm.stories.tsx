@@ -828,7 +828,7 @@ export const DraftConflictSettled: Story = {
     );
     await userEvent.click(
       canvas.getByRole("button", {
-        name: "Use the openBIS value for Batch number",
+        name: "Use this value for Batch number",
       }),
     );
     await expect(canvas.getByLabelText(/^Batch number/)).toHaveValue(

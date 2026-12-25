@@ -48,9 +48,7 @@ export function PropertyChangeNote({
         variant={conflict ? "default" : "outline"}
         // Tab leads from field to field; the shown value can be typed as well.
         tabIndex={conflict ? undefined : -1}
-        aria-label={
-          conflict ? `Use the openBIS value for ${label}` : `Reset ${label}`
-        }
+        aria-label={conflict ? `Use this value for ${label}` : `Reset ${label}`}
         onClick={onUseStored}
       >
         {conflict ? "Use this value" : "Reset"}
