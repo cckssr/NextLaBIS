@@ -42,7 +42,7 @@ export interface NavigationTreeProps {
    * array stable between renders.
    */
   currentPath?: readonly NavigationNode[];
-  /** @default "changed" */
+  /** @default changed, newest first */
   defaultSort?: NavigationSort;
 }
 
@@ -52,6 +52,10 @@ const SECTION_TITLES: Record<NavigationSection, string> = {
 };
 const SECTIONS: NavigationSection[] = ["LAB_NOTEBOOK", "INVENTORY"];
 
+const CHANGED_NEWEST_FIRST: NavigationSort = {
+  by: "changed",
+  direction: "desc",
+};
 const NO_PATH: NavigationNode[] = [];
 
 /**
@@ -65,8 +69,8 @@ const NO_PATH: NavigationNode[] = [];
  * - The filter leaves the matches of all levels, with their parents.
  * - A long level shows the first entries. "Show more" makes it longer, "Show
  *   all" opens the whole level in a drawer next to the tree.
- * - The sort order applies to objects. Spaces, projects and collections stay
- *   sorted by name, so they keep their place.
+ * - The sort order applies to every level, with collections before the objects
+ *   next to them.
  * - Only levels that are open are loaded.
  *
  * Client Component: open levels, filters and sort order are state.
@@ -74,7 +78,7 @@ const NO_PATH: NavigationNode[] = [];
 export function NavigationTree({
   loadChildren,
   currentPath = NO_PATH,
-  defaultSort = "changed",
+  defaultSort = CHANGED_NEWEST_FIRST,
 }: NavigationTreeProps) {
   const [sort, setSort] = useState(defaultSort);
   const controller = useNavigationTree({

@@ -77,14 +77,11 @@ export const Default: Story = {
     await userEvent.click(
       await canvas.findByRole("button", { name: "Open BASIC_LAB_COURSE" }),
     );
-    // Collections first, and numbers in names in numeric order
+    // Collections first
     await canvas.findByRole("link", { name: "TK 9 Heat pump" });
     const names = within(notebook)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    await expect(names.indexOf("TK 9 Heat pump")).toBeLessThan(
-      names.indexOf("TK 16 Air density and vapour pressure"),
-    );
     await expect(names.indexOf("Safety briefing")).toBeGreaterThan(
       names.indexOf("TK 47 Radioactivity"),
     );
@@ -119,6 +116,30 @@ export const SortByName: Story = {
         .filter((name) => name.startsWith("42"));
       await expect(names).toEqual([...names].sort());
     });
+  },
+};
+
+/** The order applies to spaces, projects and collections as well. */
+export const SortCollections: Story = {
+  args: { currentPath: navigationShortPathMock },
+  play: async ({ canvas, userEvent }) => {
+    const expectOrder = (names: string[]) =>
+      waitFor(async () => {
+        const links = canvas.getAllByRole("link").map((a) => a.textContent);
+        await expect(links.filter((name) => names.includes(name))).toEqual(
+          names,
+        );
+      });
+    const changed = [
+      "TEACHING",
+      "Michelson interferometer",
+      "TK 47 Radioactivity",
+      "QUANTUM_OPTICS",
+    ];
+    await canvas.findByRole("link", { name: changed[1] });
+    await expectOrder(changed);
+    await userEvent.click(canvas.getByRole("button", { name: /Newest first/ }));
+    await expectOrder([changed[3], changed[0], changed[2], changed[1]]);
   },
 };
 

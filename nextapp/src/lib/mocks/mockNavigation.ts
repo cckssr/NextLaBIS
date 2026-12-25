@@ -41,8 +41,8 @@ function add(
   return node;
 }
 
-const teaching = add(null, "SPACE", "TEACHING", null);
-const labCourse = add(teaching, "PROJECT", "BASIC_LAB_COURSE", null);
+const teaching = add(null, "SPACE", "TEACHING", null, 5);
+const labCourse = add(teaching, "PROJECT", "BASIC_LAB_COURSE", null, 5);
 for (const [index, name] of [
   "TK 47 Radioactivity",
   "TK 9 Heat pump",
@@ -50,13 +50,20 @@ for (const [index, name] of [
   "Gamma spectroscopy",
   "TK 16 Air density and vapour pressure",
 ].entries()) {
-  add(labCourse, "COLLECTION", `BASIC_LAB_COURSE_EXP_${index + 2}`, name);
+  add(
+    labCourse,
+    "COLLECTION",
+    `BASIC_LAB_COURSE_EXP_${index + 2}`,
+    name,
+    10 + ((index * 3) % 5),
+  );
 }
 const interferometer = add(
   labCourse,
   "COLLECTION",
   "BASIC_LAB_COURSE_EXP_1",
   "Michelson interferometer",
+  1,
 );
 const interferometerEntries = [
   "42c Manual measurement",
@@ -75,13 +82,14 @@ add(interferometerEntries[0], "OBJECT", "ENTRY10", "Raw fringe counts", 1);
 add(interferometerEntries[0], "OBJECT", "ENTRY11", "Evaluation", 1);
 add(labCourse, "OBJECT", "ENTRY12", "Safety briefing", 60);
 
-const optics = add(null, "SPACE", "QUANTUM_OPTICS", null);
-const dots = add(optics, "PROJECT", "QUANTUM_DOTS_2026", null);
+const optics = add(null, "SPACE", "QUANTUM_OPTICS", null, 8);
+const dots = add(optics, "PROJECT", "QUANTUM_DOTS_2026", null, 8);
 const batch = add(
   dots,
   "COLLECTION",
   "QUANTUM_DOTS_2026_EXP_1",
   "Batch 1, CdSe with ZnS shell",
+  8,
 );
 const VARIANTS = [
   "oleic acid ligand",
@@ -99,11 +107,11 @@ const samples = Array.from({ length: 340 }, (_, index) =>
     (index * 37) % 340,
   ),
 );
-add(dots, "COLLECTION", "QUANTUM_DOTS_2026_EXP_2", "Batch 2, planned");
+add(dots, "COLLECTION", "QUANTUM_DOTS_2026_EXP_2", "Batch 2, planned", 9);
 add(optics, "PROJECT", "LASER_SPECTROSCOPY", null);
 
 /** Spaces of the inventory; all others belong to the lab notebook. */
-const materials = add(null, "SPACE", "MATERIALS", null);
+const materials = add(null, "SPACE", "MATERIALS", null, 20);
 const chemicals = add(materials, "PROJECT", "CHEMICALS", null);
 const solvents = add(chemicals, "COLLECTION", "SOLVENTS", "Solvents");
 for (const [index, name] of [

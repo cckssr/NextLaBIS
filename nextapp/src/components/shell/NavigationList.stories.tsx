@@ -36,7 +36,7 @@ const meta = {
     loadChildren: loadNavigationChildrenMock,
     path: navigationPathMock.slice(0, 3),
     currentPath: navigationPathMock,
-    sort: "changed",
+    sort: { by: "changed", direction: "desc" },
     onSortChange: fn(),
     onShowAll: fn(),
     onOpenPage: fn(),
@@ -46,7 +46,9 @@ const meta = {
     path: { control: false },
     currentPath: { control: false },
   },
-  render: (args) => <ListWithSort key={args.sort} {...args} />,
+  render: (args) => (
+    <ListWithSort key={`${args.sort.by} ${args.sort.direction}`} {...args} />
+  ),
   decorators: [
     (Story) => (
       <Box w={348} h={600}>
@@ -76,7 +78,10 @@ export const Sort: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await canvas.findByRole("link", { name: /^QD sample 1,/ });
     await userEvent.click(canvas.getByRole("radio", { name: "Name" }));
-    await expect(args.onSortChange).toHaveBeenCalledWith("name");
+    await expect(args.onSortChange).toHaveBeenCalledWith({
+      by: "name",
+      direction: "asc",
+    });
     await waitFor(() =>
       expect(canvas.getAllByRole("link")[1]).toHaveTextContent("QD sample 2,"),
     );
