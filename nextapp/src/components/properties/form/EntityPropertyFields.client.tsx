@@ -8,9 +8,8 @@ import {
   SimpleGrid,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
-import { Fragment, useId, useMemo, useRef } from "react";
+import { Fragment, useId, useMemo, useRef, type ReactNode } from "react";
 
 import { useDisplayLocale } from "../../../lib/properties/displayLocaleContext";
 import { useDisplayTimeZone } from "../../../lib/properties/displayTimeZoneContext";
@@ -31,6 +30,8 @@ import {
 } from "../../../lib/properties/model";
 import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
 import { getPropertyLock } from "../../../lib/properties/propertyAccess";
+import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
+import { revealInSections } from "../../shared/CollapsibleSection/sectionEvents";
 import {
   useEntityEdit,
   useEntityEditPart,
@@ -73,6 +74,30 @@ export interface EntityPropertyFieldsProps {
   anchorPrefix?: string;
 }
 
+/** Properties with the same section; those without one have no heading. */
+function PropertyGroup({
+  title,
+  headingId,
+  children,
+}: {
+  title: string | null;
+  headingId: string;
+  children: ReactNode;
+}) {
+  if (title === null) return <section>{children}</section>;
+  return (
+    <CollapsibleSection
+      id={headingId}
+      title={title}
+      order={3}
+      size="h4"
+      gap="sm"
+    >
+      {children}
+    </CollapsibleSection>
+  );
+}
+
 /** First control of a field, skipping hidden inputs. */
 const CONTROL = "input:not([type=hidden]), textarea";
 
@@ -81,8 +106,9 @@ const CONTROL = "input:not([type=hidden]), textarea";
  * the page's edit mode
  * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
  *
- * - Sections are headings, properties follow their `ordinal`. The grid
- *   adapts to the form's own width.
+ * - Sections are headings that open and close them, properties follow their
+ *   `ordinal`. The grid adapts to the form's own width. A field in a collapsed
+ *   section is still saved, and its section opens when the bar leads to it.
  * - Properties hidden in edit forms only show in view mode; other locked
  *   ones are read-only.
  * - Checks each property when the user leaves its field: a missing mandatory
@@ -144,13 +170,16 @@ export function EntityPropertyFields({
   );
 
   function focus() {
-    rootRef.current?.focus({ preventScroll: true });
+    if (!rootRef.current) return;
+    revealInSections(rootRef.current);
+    rootRef.current.focus({ preventScroll: true });
   }
 
   /** Focuses the first field that matches; `false` if there is none. */
   function focusMatch(selector: string): boolean {
     const field = rootRef.current?.querySelector(selector);
     if (!field) return false;
+    revealInSections(field);
     field.querySelector<HTMLElement>(CONTROL)?.focus({ preventScroll: true });
     field.scrollIntoView({ block: "nearest" });
     return true;
@@ -262,16 +291,7 @@ export function EntityPropertyFields({
               return (
                 <Fragment key={title ?? ""}>
                   {index > 0 && <Divider />}
-                  <Stack
-                    component="section"
-                    gap="sm"
-                    aria-labelledby={title === null ? undefined : headingId}
-                  >
-                    {title !== null && (
-                      <Title order={3} size="h4" id={headingId}>
-                        {title}
-                      </Title>
-                    )}
+                  <PropertyGroup title={title} headingId={headingId}>
                     <SimpleGrid
                       minColWidth={COLUMN_WIDTH}
                       spacing="md"
@@ -321,7 +341,7 @@ export function EntityPropertyFields({
                         );
                       })}
                     </SimpleGrid>
-                  </Stack>
+                  </PropertyGroup>
                 </Fragment>
               );
             })}

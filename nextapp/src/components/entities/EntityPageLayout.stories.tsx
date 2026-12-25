@@ -1,6 +1,6 @@
 import { Box, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
 import { deleteDraft } from "../../lib/drafts/draftStore";
@@ -90,6 +90,7 @@ export const Default: Story = {
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent);
     await expect(headings).toEqual([
+      "Identification",
       "Properties",
       "Parents (1)",
       "Children (0)",
@@ -121,6 +122,46 @@ export const EditAfterScrolling: Story = {
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();
     await expect(window.scrollY).toBeGreaterThan(100);
     window.scrollTo(0, 0);
+  },
+};
+
+/**
+ * A link opens its section. The headings inside a collapsed section have no
+ * link; the ones of the property form come back with it.
+ */
+export const LinkToCollapsedSection: Story = {
+  args: Default.args,
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole("navigation", { name: "On this page" });
+    // In the test runner the link would leave the page.
+    nav.addEventListener("click", (event) => event.preventDefault());
+    const toggle = canvas.getByRole("button", { name: "Properties" });
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(within(nav).queryByRole("link", { name: "Storage" })).toBeNull(),
+    );
+
+    await userEvent.click(
+      within(nav).getByRole("link", { name: "Properties" }),
+    );
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      await within(nav).findByRole("link", { name: "Storage" }),
+    ).toBeVisible();
+    window.scrollTo(0, 0);
+  },
+};
+
+/** *Edit* opens the properties. */
+export const EditCollapsedProperties: Story = {
+  args: Default.args,
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Properties" });
+    await userEvent.click(toggle);
+    await userEvent.click(canvas.getAllByRole("button", { name: "Edit" })[0]);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByLabelText(/^Quality score/)).toBeVisible();
   },
 };
 

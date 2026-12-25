@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import {
   clipboardWriteText,
@@ -72,6 +72,20 @@ export const WithoutPersons: Story = {
   args: { entity: objectRelationsNotLoaded },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText(/^by /)).toBeNull();
+  },
+};
+
+/** Collapsed at first on a phone. */
+export const Mobile: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Identification" });
+    await waitFor(() =>
+      expect(toggle).toHaveAttribute("aria-expanded", "false"),
+    );
+    await expect(canvas.getByText("PermId")).not.toBeVisible();
+    await userEvent.click(toggle);
+    await expect(canvas.getByText("PermId")).toBeVisible();
   },
 };
 

@@ -368,6 +368,34 @@ export const DiscardInvalidInput: Story = {
   },
 };
 
+/**
+ * Collapsing a section loses nothing: its changes are still saved, and the
+ * links of the bar open it.
+ */
+export const CollapsedSection: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent, args }) => {
+    const toggle = canvas.getByRole("button", { name: "General" });
+    const score = canvas.getByLabelText(/^Quality score/);
+    await userEvent.clear(score);
+    await userEvent.type(score, "x");
+    await userEvent.click(toggle);
+    await expect(score).not.toBeVisible();
+
+    await userEvent.click(await canvas.findByText("1 field needs attention"));
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(score).toHaveFocus();
+
+    await userEvent.clear(score);
+    await userEvent.type(score, "93");
+    await userEvent.click(toggle);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": "93",
+    });
+  },
+};
+
 /** *Undo* after discarding brings back all input, also what does not parse. */
 export const UndoDiscard: Story = {
   play: async ({ canvas, userEvent }) => {

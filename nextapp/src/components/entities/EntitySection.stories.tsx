@@ -26,6 +26,14 @@ export const Default: Story = {
   },
 };
 
+/** The heading closes and opens the section. */
+export const Collapsed: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Children (3)" }));
+    await expect(canvas.getByText(/QD_B1_002/)).not.toBeVisible();
+  },
+};
+
 /** Sections that are not a list, such as the properties, have no count. */
 export const WithoutCount: Story = {
   args: { id: "properties", title: "Properties", count: undefined },
@@ -39,6 +47,8 @@ export const Empty: Story = {
       canvas.getByRole("heading", { name: "Children (0)" }),
     ).toBeVisible();
     await expect(canvas.queryByText(/QD_B1_002/)).toBeNull();
+    // Nothing to collapse.
+    await expect(canvas.queryByRole("button")).toBeNull();
   },
 };
 

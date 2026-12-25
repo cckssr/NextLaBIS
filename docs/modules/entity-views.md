@@ -36,6 +36,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
 - **Two headers cover the top of the window**, the app header and the sticky one. `--entity-page-top` in `EntityPageLayout.module.css` is where the visible area begins; anchors, focused fields, and the links next to the sections keep clear of it.
+- **Sections open and close with their heading** (`CollapsibleSection`), also the identification and the sections of the property form. All are open at first, except the identification on small screens. A closed section stays mounted, so its input is not lost and is still saved. Before code focuses or scrolls to something on the page, it calls `revealInSections`, which opens the sections around it. Empty and failed sections do not close.
 - **An empty section is only its heading with *(0)***. It passes `emptyText` only to say more than that, e.g. which objects a project would list.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
 
