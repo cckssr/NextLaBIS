@@ -15,9 +15,8 @@ export type ProjectCollections = {
   collections: Array<CollectionTable>;
 };
 
-/** Data of the collection page: the collection, its project and objects. */
+/** Data of the collection page: the collection and its objects. */
 export type CollectionOverview = {
-  project: OpenbisProject;
-  collection: CollectionTable;
+  collection: OpenbisCollection;
   objects: OpenbisObject[];
 };

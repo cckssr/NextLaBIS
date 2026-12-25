@@ -35,3 +35,4 @@ Folders in parentheses group routes without appearing in the URL.
 2. Build the components in Storybook.
 3. In the page, await `params`, load data and breadcrumbs with `Promise.all`, and pass the results as props. Call `notFound()` if there is no entity.
 4. Arrange the page with [`EntityPageLayout`](entity-views.md#frame-of-entity-pages). The object page is the example.
+5. Export `generateMetadata`, so the browser tab shows the name or code. The domain functions are cached per request, so calling one again costs nothing.

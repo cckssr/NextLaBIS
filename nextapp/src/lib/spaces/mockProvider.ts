@@ -1,12 +1,12 @@
 // Mock data provider for spaces
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { spaceOverviewMock } from "@/lib/mocks/mockSpace";
+import { allMockSpaces } from "@/lib/mocks/mockEntities";
 import { SpaceOverview } from "./model";
 
 /**
  * Get complete space overview by space code
- * Phase 1: Returns mock data from mockSpace.ts
+ * Phase 1: Returns mock data from mockEntities.ts
  * Phase 2: Will fetch from openBIS API
  *
  * @param spaceCode The code of the space
@@ -14,7 +14,7 @@ import { SpaceOverview } from "./model";
  */
 export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
   // Search through mock data array for matching space code
-  const spaceOverview = spaceOverviewMock.find(
+  const spaceOverview = allMockSpaces.find(
     (overview) => overview.space.code === spaceCode,
   );
 
@@ -23,11 +23,11 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
 
 /**
  * Get all space overviews
- * Phase 1: Returns mock data from mockSpace.ts
+ * Phase 1: Returns mock data from mockEntities.ts
  * Phase 2: Will fetch from openBIS API
  *
  * @returns Array of all space overviews
  */
 export function getAllSpaceOverviewsMock(): SpaceOverview[] {
-  return spaceOverviewMock;
+  return allMockSpaces;
 }

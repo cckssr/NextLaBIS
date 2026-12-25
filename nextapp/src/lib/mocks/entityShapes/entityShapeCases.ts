@@ -15,6 +15,7 @@ import type {
   OpenbisObject,
   OpenbisRoleAssignment,
 } from "@/lib/model/OpenBISModel";
+import type { SpaceOverview } from "@/lib/spaces/model";
 import type { ServerCapabilities } from "@/lib/model/ServerCapabilities";
 import { commonUsers } from "../commonUsers";
 import {
@@ -55,9 +56,18 @@ export const projectNoLeader = mockProject(spaceArchive, {
   modificationDate: date("2023-01-09T08:15:00Z"),
   registrator: system,
   frozen: true,
+  frozenForCollections: true,
 });
 
-const collectionOldRuns = mockCollection(projectNoLeader, {
+/** What the page of the archived space shows. */
+export const archiveOverview: SpaceOverview = {
+  space: spaceArchive,
+  projects: [
+    { ...projectNoLeader, numberOfCollections: 1, numberOfObjects: 0 },
+  ],
+};
+
+export const collectionOldRuns = mockCollection(projectNoLeader, {
   permId: permId("20230109082000003-4503"),
   code: "OLD_RUNS",
   type: { code: "COLLECTION" },

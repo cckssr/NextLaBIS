@@ -17,14 +17,3 @@ export function formatRelativeTime(date: Date): string {
   }
   return `${Math.floor(Math.abs(diffInDays))} days ago`;
 }
-
-/**
- * Formats a date to a shorter ISO datetime string:
- * YYYY-MM-DD HH:MM:SS
- *
- * @param date - The date to format.
- * @returns A string representing the locale datetime.
- */
-export function formatLocaleDateTime(date: Date): string {
-  return date.toISOString().split("T").join(" ").slice(0, 19);
-}

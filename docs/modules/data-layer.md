@@ -8,6 +8,7 @@ covers:
   - nextapp/src/lib/projects
   - nextapp/src/lib/collections
   - nextapp/src/lib/objects
+  - nextapp/src/lib/datasets
   - nextapp/src/lib/dashboard
   - nextapp/src/lib/entities
   - nextapp/src/lib/model
@@ -35,6 +36,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `objects`     | `getObjectOverview`, `saveObject` | Object page              |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview` | Collection page                      |
+| `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -63,7 +65,8 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value parses and resolves, and that the types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
 | `mocks/fieldCases/` | Field cases for the property field stories: `fieldCase(type, code, value)` picks one property of a mock object type with one stored value, `fieldCaseArgs` turns it into field props. One file per data type, named by state (`longLabel`, `locked`, `invalid`, …). |
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
-| `mocks/mockEntities.ts` | All objects and datasets the mock providers can find, including the entity shapes. Its test checks permIds and that parent links exist in both directions. |
+| `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Its test checks permIds, that parents exist and that parent links exist in both directions. |
+| `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |
 | `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
 | `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `properties/propertyValueCases.test.ts`. |
 

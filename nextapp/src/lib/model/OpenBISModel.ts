@@ -144,6 +144,14 @@ export interface OpenbisDataset extends OpenbisEntityBase {
   frozenForContainers: boolean;
 }
 
+/** Any entity; `kind` tells which one. */
+export type OpenbisEntity =
+  | OpenbisSpace
+  | OpenbisProject
+  | OpenbisCollection
+  | OpenbisObject
+  | OpenbisDataset;
+
 /**
  * Property values of an entity. The API only returns them when they are
  * requested (`withProperties`), so they are not part of the base types that

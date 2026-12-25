@@ -1,6 +1,9 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Text, Title } from "@mantine/core";
+import { Text } from "@mantine/core";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EntityHeader } from "@/components/entities/EntityHeader.client";
+import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
 import { EntityTable } from "@/components/entities/EntityTable.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -15,6 +18,16 @@ import { getProjectOverview } from "@/lib/projects/getProjectOverview";
 export interface ProjectOverviewPageProps {
   params: Promise<{ projectPermId: OpenbisPermId }>;
 }
+
+/** The browser tab shows the code. */
+export async function generateMetadata({
+  params,
+}: ProjectOverviewPageProps): Promise<Metadata> {
+  const { projectPermId } = await params;
+  const overview = await getProjectOverview(projectPermId);
+  return { title: overview?.project.code };
+}
+
 /**
  * Overview page for a specific project.
  */
@@ -33,11 +46,8 @@ export default async function ProjectOverviewPage({
     <EntityPageLayout
       kind="PROJECT"
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-      header={
-        <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
-          {project.code}
-        </Title>
-      }
+      header={<EntityHeader entity={project} />}
+      identification={<EntityIdentification entity={project} />}
       sections={{
         description: project.description
           ? { content: <Text>{project.description}</Text> }

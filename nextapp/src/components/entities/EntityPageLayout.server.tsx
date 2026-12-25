@@ -30,6 +30,7 @@ export interface EntityPageLayoutProps<K extends OpenbisEntityKind> {
   kind: K;
   breadcrumbs: ReactNode;
   header: ReactNode;
+  identification?: ReactNode;
   /**
    * Sections by id, in any order; `ENTITY_SECTIONS` decides where they
    * appear. A section that does not apply to this entity is left out.
@@ -38,14 +39,15 @@ export interface EntityPageLayoutProps<K extends OpenbisEntityKind> {
 }
 
 /**
- * Frame of every entity page: breadcrumbs, header, sections in the order of
- * the entity kind, and links to them. The links stand next to the sections
+ * Frame of every entity page: breadcrumbs, header, identification,
+ * sections in the order of the entity kind, and links to them. The links stand next to the sections
  * where the page is wide enough, and are left out if there is only one.
  */
 export function EntityPageLayout<K extends OpenbisEntityKind>({
   kind,
   breadcrumbs,
   header,
+  identification,
   sections,
 }: EntityPageLayoutProps<K>) {
   const byId: Partial<Record<EntitySectionId, EntityPageSection>> = sections;
@@ -68,6 +70,8 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
     <Stack>
       {breadcrumbs}
       {header}
+      {identification}
+      {present.length > 0 && <Divider />}
       <div className={classes.root}>
         <div className={classes.columns}>
           <Stack gap="lg" className={classes.sections}>
