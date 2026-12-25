@@ -181,7 +181,7 @@ export const ErrorInView: Story = {
 /**
  * Not editable inside an edit form (e.g. a property openBIS manages): text
  * instead of a disabled input, at input height. The lock icon tells why, on
- * hover, focus and touch.
+ * hover, focus, and touch.
  */
 export const ReadOnly: Story = {
   args: shellArgs(shellCases.locked),
