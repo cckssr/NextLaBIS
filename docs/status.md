@@ -21,7 +21,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Project page | Built, mock data |
 | Dataset page | Built, mock data; saving stores nothing |
 | Dashboard | Spaces, mock data |
-| Inventory, search, create, settings, user pages | Placeholder |
+| Search, create, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
 
 ## Known gaps
