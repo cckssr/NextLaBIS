@@ -5,6 +5,8 @@ import { EntityHeader } from "@/components/entities/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityTable } from "@/components/entities/EntityTable.client";
+import { FileTable } from "@/components/entities/FileTable.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -48,6 +50,8 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   if (!overview) notFound();
 
   const { object, assignments, referenceObjects, draftKey } = overview;
+  const { parents, children, container, components, datasets, files } =
+    overview;
 
   return (
     <EntityPageEditProvider entity={object}>
@@ -75,6 +79,39 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
             ),
             headings: propertySectionLinks("properties", assignments),
           },
+          parents: {
+            count: parents.length,
+            emptyText: "No parents",
+            content: <EntityTable rows={parents} />,
+          },
+          children: {
+            count: children.length,
+            emptyText: "No children",
+            content: <EntityTable rows={children} />,
+          },
+          // Most objects have neither, so empty sections would only be noise.
+          container: container
+            ? { content: <EntityTable rows={[container]} /> }
+            : undefined,
+          components:
+            components.length > 0
+              ? {
+                  count: components.length,
+                  content: <EntityTable rows={components} />,
+                }
+              : undefined,
+          datasets: {
+            count: datasets.length,
+            emptyText: "No datasets",
+            content: <EntityTable rows={datasets} />,
+          },
+          files: files
+            ? {
+                count: files.length,
+                emptyText: "No files",
+                content: <FileTable files={files} />,
+              }
+            : undefined,
         }}
       />
     </EntityPageEditProvider>

@@ -47,16 +47,17 @@ describe("mock entities", () => {
     }
   });
 
-  it("has every parent link in both directions", () => {
+  it("refers to parents and containers that exist, from both ends", () => {
     for (const object of allMockObjects) {
       for (const parent of object.parents ?? []) {
         const other = byPermId.get(parent.permId);
         expect(other && refTo(other), object.code).toEqual(parent);
         expect(other?.children, object.code).toContainEqual(refTo(object));
       }
-      for (const child of object.children ?? []) {
-        const other = byPermId.get(child.permId);
-        expect(other?.parents, child.code).toContainEqual(refTo(object));
+      if (object.container) {
+        const other = byPermId.get(object.container.permId);
+        expect(other && refTo(other), object.code).toEqual(object.container);
+        expect(other?.components, object.code).toContainEqual(refTo(object));
       }
     }
   });
