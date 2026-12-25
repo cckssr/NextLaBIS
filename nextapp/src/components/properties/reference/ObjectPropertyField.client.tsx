@@ -49,6 +49,7 @@ function ObjectSummary({
   return (
     <Stack gap={0} miw={0}>
       <Text component="div" size="sm" style={{ overflowWrap: "anywhere" }}>
+        {/* Code, linked in view mode, and name. */}
         {link ? (
           <Anchor component={Link} href={objectHref(object)} size="sm" fw={500}>
             {object.code}
@@ -65,6 +66,7 @@ function ObjectSummary({
           </Text>
         )}
       </Text>
+      {/* Identifier, i.e. where the object is. */}
       <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
         {object.identifier}
       </Text>
@@ -182,6 +184,7 @@ export function ObjectPropertyField({
       copyText={valid ? resolved.permId : undefined}
       error={shownError}
     >
+      {/* Picker that finds objects by code, name, identifier, and permId. */}
       <Select
         {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
         {...select}

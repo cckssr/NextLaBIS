@@ -87,6 +87,7 @@ export function CollapsibleSection({
       }
       className={classes.root}
     >
+      {/* Heading that opens and closes the section, with actions on the right. */}
       <Group justify="space-between" gap="sm" mih={actions ? 36 : undefined}>
         <Title order={order} size={size} id={id}>
           {collapsible ? (
@@ -110,6 +111,7 @@ export function CollapsibleSection({
         </Title>
         {actions}
       </Group>
+      {/* Stays on the page when closed, so its input is kept. */}
       <div
         ref={contentRef}
         id={contentId}

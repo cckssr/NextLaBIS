@@ -58,6 +58,7 @@ export default function AppShellContent({ children }: AppShellContentProps) {
         collapsed: { mobile: !navigationOpen, desktop: !navigationOpen },
       }}
     >
+      {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
         isNavigationOpen={navigationOpen}
@@ -68,8 +69,10 @@ export default function AppShellContent({ children }: AppShellContentProps) {
         navigateToSettings={() => {}}
       />
 
+      {/* Side navigation, opened by the menu button. */}
       <Navbar />
 
+      {/* The page. */}
       <AppShell.Main maw={1200} ml={navigationOpen ? "md" : "auto"} mr="auto">
         {children}
       </AppShell.Main>

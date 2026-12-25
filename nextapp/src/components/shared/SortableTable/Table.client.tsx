@@ -349,6 +349,7 @@ export function SortableTable<
 
   return (
     <ScrollArea>
+      {/* Search field: the table's own, or one passed in. */}
       {searchInput ? (
         searchInput
       ) : showSearch ? (
@@ -368,6 +369,7 @@ export function SortableTable<
         layout="auto"
         {...tableProps}
       >
+        {/* Column headings; a click sorts by the column. */}
         <Table.Thead>
           <Table.Tr>
             {columns.map((col) => (
@@ -387,6 +389,7 @@ export function SortableTable<
             ))}
           </Table.Tr>
         </Table.Thead>
+        {/* Rows that match the search, or a message. */}
         <Table.Tbody>
           {rows.length > 0 ? (
             rows

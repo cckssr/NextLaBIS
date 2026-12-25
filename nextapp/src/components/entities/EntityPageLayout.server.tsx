@@ -76,13 +76,18 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
 
   return (
     <Stack className={classes.page}>
+      {/* Where the entity is. */}
       {breadcrumbs}
+      {/* Kind, name, state, code, type, and tags; scrolls away. */}
       {header}
+      {/* Name and Edit again, once the header has scrolled away. */}
       {stickyHeader}
+      {/* Identifier, permId, who registered and modified it. */}
       {identification}
       {present.length > 0 && <Divider />}
       <div className={classes.root}>
         <div className={classes.columns}>
+          {/* Properties, relations, datasets, files: what the entity kind has. */}
           <Stack gap="lg" className={classes.sections}>
             {present.map(({ id, title, section }, index) => (
               <Fragment key={id}>
@@ -100,6 +105,7 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
               </Fragment>
             ))}
           </Stack>
+          {/* "On this page": links to the sections, on wide pages only. */}
           {linkCount > 1 && (
             <div className={classes.nav}>
               <EntityPageNav items={navItems} />

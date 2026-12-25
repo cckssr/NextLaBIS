@@ -66,6 +66,7 @@ export function TopNav({
   return (
     <AppShell.Header p="xs">
       <Flex justify="flex-start" align="center" h="100%" wrap="nowrap">
+        {/* Opens and closes the side navigation. */}
         <Burger
           opened={isNavigationOpen}
           onClick={toggleNavigation}
@@ -84,11 +85,7 @@ export function TopNav({
         </Group>
 
         {/* Navigation buttons */}
-        <Group
-          ml={{ base: 0, sm: "xl" }}
-          gap={8}
-          wrap="nowrap"
-        >
+        <Group ml={{ base: 0, sm: "xl" }} gap={8} wrap="nowrap">
           <NavigationButton
             href="/dashboard"
             currentView={currentView}

@@ -71,6 +71,7 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
 
   return (
     <Stack component="header" gap={4}>
+      {/* First line: icon of the kind, name, and badges for the state. */}
       <Group gap="xs">
         <Group gap="xs" wrap="nowrap" align="flex-start" miw={0}>
           <Tooltip label={ENTITY_KIND_LABELS[entity.kind]} withArrow>
@@ -86,7 +87,9 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
             {name ?? entity.code}
           </Title>
         </Group>
+        {/* Without a name the title is the code. */}
         {!name && copyCode}
+        {/* Badges: frozen, shared, kind of dataset. */}
         {freeze && (
           <StateBadge {...freeze} icon={<IconLock size={12} aria-hidden />} />
         )}
@@ -98,6 +101,7 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
         )}
         {datasetState && <StateBadge {...datasetState} />}
       </Group>
+      {/* Second line: code, type, and tags. */}
       {(name || type || tags.length > 0) && (
         <Group gap="xs" c="dimmed" fz="sm">
           {name && (

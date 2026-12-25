@@ -52,6 +52,7 @@ export function EntityStickyHeader({
 
   return (
     <>
+      {/* Invisible: once it has scrolled away, the header appears. */}
       <div ref={markRef} className={classes.mark} />
       <div className={classes.root}>
         {visible && (
@@ -61,10 +62,12 @@ export function EntityStickyHeader({
             wrap="nowrap"
             data-testid="entity-sticky-header"
           >
+            {/* Which entity this is. */}
             <Icon size={18} stroke={1.5} aria-hidden className={classes.icon} />
             <Text size="sm" fw={500} truncate flex={1}>
               {name ?? entity.code}
             </Text>
+            {/* Edit button, passed by the page. */}
             {actions}
             <Tooltip label="Back to top" withArrow>
               <ActionIcon

@@ -254,7 +254,9 @@ export function EntityEditProvider({
   return (
     <EntityEditContext value={context}>
       <Stack gap="lg">
+        {/* The page. Everything editable in it registers itself. */}
         {children}
+        {/* Bar at the bottom of the window: changes, errors, Discard, and Save. */}
         {mode === "edit" && (
           <EntityEditBar
             fields={parts.flatMap((part) => part.fields)}
@@ -268,6 +270,7 @@ export function EntityEditProvider({
             onSave={handleSave}
           />
         )}
+        {/* Question before leaving the page with unsaved changes. */}
         <EntityLeaveGuard changeCount={changeCount} backup={backup} />
       </Stack>
     </EntityEditContext>

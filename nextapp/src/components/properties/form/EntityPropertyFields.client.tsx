@@ -327,6 +327,7 @@ export function EntityPropertyFields({
       tabIndex={-1}
     >
       <Stack gap="lg">
+        {/* Unsaved changes of an earlier visit: restore or discard them first. */}
         {foundDraft && (
           <PropertyDraftNotice
             savedAt={foundDraft.savedAt}
@@ -337,12 +338,14 @@ export function EntityPropertyFields({
             onDiscard={handleDiscardFound}
           />
         )}
+        {/* What Restore could not bring back. */}
         {form.unrestorable.length > 0 && (
           <Alert color="warning" title="Not restored">
             <UnrestorableChanges changes={form.unrestorable} />
           </Alert>
         )}
 
+        {/* The fields, by section; locked while saving or a draft is open. */}
         <Fieldset
           variant="unstyled"
           // Browsers give a fieldset a margin and let wide content stretch it.
@@ -369,6 +372,7 @@ export function EntityPropertyFields({
                   <PropertyGroup title={title} headingId={headingId}>
                     <div className={classes.container}>
                       <div className={classes.grid}>
+                        {/* One field, with its old value below while it is changed. */}
                         {group.map((assignment) => {
                           const { code } = assignment.propertyType;
                           const key = propertyFieldKey(code);
@@ -421,6 +425,7 @@ export function EntityPropertyFields({
           </Stack>
         </Fieldset>
 
+        {/* View mode leaves out empty fields; this shows them. */}
         {mode === "view" && emptyCount > 0 && (
           <Button
             variant="subtle"

@@ -47,6 +47,7 @@ export function EntityPropertyForm({
         </Title>
         {fields.assignments.length > 0 && <EntityEditButton />}
       </Group>
+      {/* All properties, and the notice about an earlier draft. */}
       <EntityPropertyFields {...fields} />
     </EntityEditProvider>
   );
