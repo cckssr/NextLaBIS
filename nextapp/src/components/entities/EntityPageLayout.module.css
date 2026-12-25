@@ -1,3 +1,12 @@
+.page {
+  --entity-sticky-header-height: 44px;
+  /* End of what covers the top of the window. */
+  --entity-page-top: calc(
+    var(--app-shell-header-offset, 0px) + var(--entity-sticky-header-height) +
+      var(--mantine-spacing-md)
+  );
+}
+
 /*
  * The columns follow the width of the page area, not of the window: the open
  * side navigation takes 300px of it.
@@ -10,11 +19,9 @@
   min-width: 0;
 }
 
-/* Keep a heading below the app header after following a link to it. */
+/* Keep a heading below both headers after following a link to it. */
 .sections :is(h2, h3)[id] {
-  scroll-margin-top: calc(
-    var(--app-shell-header-offset, 0px) + var(--mantine-spacing-md)
-  );
+  scroll-margin-top: var(--entity-page-top);
 }
 
 .nav {
@@ -32,11 +39,10 @@
   .nav {
     display: block;
     position: sticky;
-    top: calc(var(--app-shell-header-offset, 0px) + var(--mantine-spacing-md));
+    top: var(--entity-page-top);
     align-self: start;
     max-height: calc(
-      100dvh - var(--app-shell-header-offset, 0px) - 2 *
-        var(--mantine-spacing-md)
+      100dvh - var(--entity-page-top) - var(--mantine-spacing-md)
     );
     overflow-y: auto;
   }

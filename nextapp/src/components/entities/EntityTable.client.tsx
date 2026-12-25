@@ -49,7 +49,7 @@ const ROWS_WITHOUT_SEARCH = 10;
 
 const COLUMNS: ColumnDef[] = [
   { key: "code", label: "Code", linkKey: "href" },
-  { key: "name", label: "Name", minWidth: 200 },
+  { key: "name", label: "Name", linkKey: "href", minWidth: 200 },
   { key: "type", label: "Type" },
   { key: "object", label: "Object", linkKey: "objectHref" },
   { key: "collection", label: "Collection", linkKey: "collectionHref" },
@@ -62,8 +62,8 @@ const OWNER_COLUMNS: readonly OwnerColumn[] = ["object", "collection"];
 const NO_OWNER_COLUMNS: readonly OwnerColumn[] = [];
 
 /**
- * Entities listed in a section of an entity page; the code links to the page
- * of the entity. All columns but code and date are only shown if a row has a
+ * Entities listed in a section of an entity page; code and name link to
+ * the page of the entity. All columns but code and date are only shown if a row has a
  * value for them, the search only if there are many rows. The section around
  * it shows the number of rows and the empty state.
  */

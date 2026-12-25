@@ -5,6 +5,7 @@ import { EntityHeader } from "@/components/entities/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
 import { EntityTable } from "@/components/entities/EntityTable.client";
 import { FileTable } from "@/components/entities/FileTable.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
@@ -60,15 +61,19 @@ export default async function CollectionOverviewPage({
     files,
   } = overview;
 
+  const name = getEntityName(assignments, collection.properties);
+
   return (
     <EntityPageEditProvider entity={collection}>
       <EntityPageLayout
         kind="COLLECTION"
         breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-        header={
-          <EntityHeader
+        header={<EntityHeader entity={collection} name={name} />}
+        stickyHeader={
+          <EntityStickyHeader
             entity={collection}
-            name={getEntityName(assignments, collection.properties)}
+            name={name}
+            actions={assignments.length > 0 && <EntityEditButton secondary />}
           />
         }
         identification={<EntityIdentification entity={collection} />}

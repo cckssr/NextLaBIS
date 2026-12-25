@@ -65,24 +65,30 @@ export function TopNav({
 }: TopNavProps) {
   return (
     <AppShell.Header p="xs">
-      <Flex justify="flex-start" align="center" h="100%">
+      <Flex justify="flex-start" align="center" h="100%" wrap="nowrap">
         <Burger
           opened={isNavigationOpen}
           onClick={toggleNavigation}
           size="md"
-          mx="md"
+          mx={{ base: "xs", sm: "md" }}
           aria-label="Toggle navigation"
           aria-expanded={isNavigationOpen}
         />
 
         {/* Logo and title */}
-        <IconNotebook size={25} stroke={1.5} />
-        <Text fw={600} size="h1" ml="xs">
-          OpenBIS ELN-LIMS
-        </Text>
+        <Group gap="xs" wrap="nowrap" visibleFrom="sm">
+          <IconNotebook size={25} stroke={1.5} />
+          <Text fw={600} size="h1" style={{ whiteSpace: "nowrap" }}>
+            OpenBIS ELN-LIMS
+          </Text>
+        </Group>
 
         {/* Navigation buttons */}
-        <Group ml="xl" gap={8}>
+        <Group
+          ml={{ base: 0, sm: "xl" }}
+          gap={8}
+          wrap="nowrap"
+        >
           <NavigationButton
             href="/dashboard"
             currentView={currentView}
@@ -121,7 +127,7 @@ export function TopNav({
         </Group>
 
         {/* User info */}
-        <Group ml="auto" mr="md">
+        <Group ml="auto" mr={{ base: 0, sm: "md" }} wrap="nowrap">
           <Text size="sm" c="dimmed" visibleFrom="lg">
             Dr. Johnson • Physics Lab
           </Text>
@@ -186,7 +192,7 @@ function NavigationButton({
         variant={isActive ? "light" : "subtle"}
         aria-current={isActive ? "page" : undefined}
         aria-label={label}
-        size="xl"
+        size="lg"
         onClick={onClick}
         renderRoot={renderLink}
         hiddenFrom="md"

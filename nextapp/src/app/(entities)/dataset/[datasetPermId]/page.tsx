@@ -5,6 +5,7 @@ import { EntityHeader } from "@/components/entities/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/EntityIdentification.client";
 import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
+import { EntityStickyHeader } from "@/components/entities/EntityStickyHeader.client";
 import { EntityTable } from "@/components/entities/EntityTable.client";
 import { FileTable } from "@/components/entities/FileTable.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
@@ -51,15 +52,19 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   const { dataset, assignments, referenceObjects, draftKey } = overview;
   const { parents, children, containers, components, files } = overview;
 
+  const name = getEntityName(assignments, dataset.properties);
+
   return (
     <EntityPageEditProvider entity={dataset}>
       <EntityPageLayout
         kind="DATASET"
         breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-        header={
-          <EntityHeader
+        header={<EntityHeader entity={dataset} name={name} />}
+        stickyHeader={
+          <EntityStickyHeader
             entity={dataset}
-            name={getEntityName(assignments, dataset.properties)}
+            name={name}
+            actions={assignments.length > 0 && <EntityEditButton secondary />}
           />
         }
         identification={<EntityIdentification entity={dataset} />}

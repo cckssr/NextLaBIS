@@ -2,17 +2,21 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useRef } from "react";
 import { expect, fn } from "storybook/test";
 
-import { EntityEditButton } from "./EntityEditButton.client";
+import {
+  EntityEditButton,
+  type EntityEditButtonProps,
+} from "./EntityEditButton.client";
 import {
   EntityEditContext,
   type EntityEditContextValue,
 } from "./entityEditContext";
 
-type State = Pick<EntityEditContextValue, "mode" | "frozen" | "locked">;
+type State = Pick<EntityEditContextValue, "mode" | "frozen" | "locked"> &
+  EntityEditButtonProps;
 
 const startEditing = fn();
 
-function ButtonInState(state: State) {
+function ButtonInState({ secondary, ...state }: State) {
   const editButtonRef = useRef<HTMLButtonElement>(null);
   return (
     <EntityEditContext
@@ -25,7 +29,7 @@ function ButtonInState(state: State) {
         removePart: () => {},
       }}
     >
-      <EntityEditButton />
+      <EntityEditButton secondary={secondary} />
     </EntityEditContext>
   );
 }
@@ -51,6 +55,17 @@ export const Default: Story = {
 export const Locked: Story = { args: { locked: true } };
 
 export const Frozen: Story = { args: { frozen: true } };
+
+/** In the header that stays while scrolling. */
+export const Secondary: Story = { args: { secondary: true } };
+
+/** The note stands next to the first button already. */
+export const SecondaryFrozen: Story = {
+  args: { secondary: true, frozen: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText(/^Frozen/)).toBeNull();
+  },
+};
 
 /** In edit mode the bar at the bottom takes over. */
 export const InEditMode: Story = {
