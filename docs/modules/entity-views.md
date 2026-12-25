@@ -108,4 +108,4 @@ To make another entity kind editable, add its save function to `EntityPageEditPr
 | `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights; links to the space page |
 | `ActivitiesOverviewCard` | Recent activities                                                      |
 
-Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
+New views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
