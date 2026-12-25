@@ -18,7 +18,10 @@ describe("getBreadcrumbsMock", () => {
     expect(getBreadcrumbsMock("OBJECT", objectInCollection.permId)).toEqual([
       expect.objectContaining({ label: "SPACE_ONE", href: "/space/SPACE_ONE" }),
       expect.objectContaining({ label: "QD_CHAR_2024" }),
-      expect.objectContaining({ label: "QD_BATCH_001" }),
+      expect.objectContaining({
+        label: "CdSe/ZnS core-shell series 2024",
+        code: "QD_BATCH_001",
+      }),
       expect.objectContaining({ label: "QD_B1_001" }),
     ]);
   });

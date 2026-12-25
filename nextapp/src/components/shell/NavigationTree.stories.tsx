@@ -410,3 +410,16 @@ export const DrawerClosesWithTree: Story = {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 };
+
+/** Pages opened last stay above the tree, but make room for matches. */
+export const RecentPages: Story = {
+  args: {
+    currentPath: navigationPathMock,
+    recent: { nodes: navigationShortPathMock, count: 4 },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("region", { name: "Recently opened" });
+    await userEvent.type(canvas.getByRole("searchbox"), "toluene");
+    await waitFor(() => expect(canvas.queryByRole("region")).toBeNull());
+  },
+};

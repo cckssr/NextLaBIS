@@ -20,6 +20,11 @@ export interface BreadcrumbsProps {
   crumbs: Crumb[];
 }
 
+/** Tooltip, if the code is not shown already. */
+function codeOf({ label, code }: Crumb): string | undefined {
+  return label === code ? undefined : code;
+}
+
 /**
  * Breadcrumb trail of an entity page (Space → Project → Collection → Object →
  * Dataset).
@@ -65,12 +70,17 @@ export function Breadcrumbs({
             href={c.href}
             underline="hover"
             c="dimmed"
+            title={codeOf(c)}
           >
             {c.label}
           </Anchor>
         ))}
         {/* The page itself. */}
-        <Text key={`${current.kind}:${current.id}`} aria-current="page">
+        <Text
+          key={`${current.kind}:${current.id}`}
+          aria-current="page"
+          title={codeOf(current)}
+        >
           {current.label}
         </Text>
       </MantineBreadcrumbs>

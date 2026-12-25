@@ -1,14 +1,25 @@
 "use client";
 
-import { AppShell } from "@mantine/core";
+import { AppShell, useAppShellResize } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 
-import { writeNavigationOpen } from "@/lib/navigation/navigationState";
+import {
+  NAVIGATION_WIDTH,
+  writeNavigationOpen,
+  writeNavigationWidth,
+} from "@/lib/navigation/navigationState";
 import classes from "./AppShellContent.module.css";
 import { SideNav, type SideNavProps } from "./SideNav.client";
 import { TopNav } from "./TopNav.client";
+import { useRecentPages } from "./useRecentPages";
+
+const RESIZE_OPTIONS = {
+  min: NAVIGATION_WIDTH.min,
+  max: NAVIGATION_WIDTH.max,
+  label: "Resize side navigation",
+};
 
 /** Top nav view of each route that has its own nav button. */
 const VIEW_BY_SEGMENT: Record<string, string> = {
@@ -32,9 +43,14 @@ function getViewType(pathname: string): string {
  */
 export interface AppShellContentProps {
   /** Functions that load the side navigation; keep them stable. */
-  navigation: Pick<SideNavProps, "loadChildren" | "loadPath"> & {
+  navigation: Pick<
+    SideNavProps,
+    "loadChildren" | "loadPath" | "loadEntities"
+  > & {
     /** Open at the start on wide screens. */
     defaultOpen?: boolean;
+    /** Width at the start on wide screens, in pixels. */
+    defaultWidth?: number;
   };
   children: React.ReactNode;
 }
@@ -61,7 +77,9 @@ export default function AppShellContent({
 }: AppShellContentProps) {
   const pathname = usePathname();
   const navigationId = useId();
-  const { defaultOpen = false, ...loaders } = navigation;
+  const { defaultOpen = false, defaultWidth, ...loaders } = navigation;
+  // Also while the navigation is closed: every page counts.
+  const recentPages = useRecentPages(pathname);
   // On small screens the navigation covers the page, so it starts closed.
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
@@ -73,6 +91,15 @@ export default function AppShellContent({
   if (isOpen && !wasOpened) setWasOpened(true);
   const isBrowser = useMounted();
 
+  const [initialSizes] = useState({ navbar: defaultWidth });
+  const resize = useAppShellResize({
+    navbar: RESIZE_OPTIONS,
+    initialSizes,
+    // Without a size after a double click, which resets it.
+    onResizeEnd: ({ navbar = NAVIGATION_WIDTH.default }) =>
+      writeNavigationWidth(navbar),
+  });
+
   function toggleDesktop() {
     setDesktopOpen(!desktopOpen);
     writeNavigationOpen(!desktopOpen);
@@ -82,8 +109,9 @@ export default function AppShellContent({
     <AppShell
       padding="md"
       header={{ height: 60 }}
+      resize={resize}
       navbar={{
-        width: 300,
+        width: NAVIGATION_WIDTH.default,
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
       }}
@@ -110,6 +138,7 @@ export default function AppShellContent({
         {wasOpened && isBrowser && (
           <SideNav
             {...loaders}
+            recentPages={recentPages}
             isVisible={isOpen}
             onOpenPage={() => setMobileOpen(false)}
           />
@@ -117,8 +146,8 @@ export default function AppShellContent({
       </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main maw={1200} ml={desktopOpen ? "md" : "auto"} mr="auto">
-        {children}
+      <AppShell.Main>
+        <div className={classes.page}>{children}</div>
       </AppShell.Main>
     </AppShell>
   );

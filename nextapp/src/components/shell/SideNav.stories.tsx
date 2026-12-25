@@ -1,18 +1,19 @@
 import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { datasetOfObjectInCollection } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import {
   getNavigationChildrenMock,
+  getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
 import {
   readNavigationState,
   writeNavigationState,
 } from "@/lib/navigation/navigationState";
-import { entityHref } from "@/lib/utils/entityHref";
+import { entityHref, type EntityPageId } from "@/lib/utils/entityHref";
 
 import { SideNav } from "./SideNav.client";
 
@@ -34,11 +35,14 @@ const meta = {
   args: {
     loadChildren: async (query) => getNavigationChildrenMock(query),
     loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+    loadEntities: async (pages) => getNavigationEntitiesMock(pages),
+    recentPages: [],
     onOpenPage: fn(),
   },
   argTypes: {
     loadChildren: { control: false },
     loadPath: { control: false },
+    loadEntities: { control: false },
   },
   // Without what an earlier story stored.
   beforeEach: () =>
@@ -115,6 +119,23 @@ export const Remembered: Story = {
       sort: { by: "name", direction: "desc" },
       expanded: { "#INVENTORY": true },
     });
+  },
+};
+
+const RECENT_PAGES: EntityPageId[] = [
+  { kind: "DATASET", id: datasetOfObjectInCollection.permId },
+  { kind: "OBJECT", id: "deleted" },
+  { kind: "SPACE", id: "LAB" },
+];
+
+/** The pages opened last. One that does not exist any more is left out. */
+export const RecentPages: Story = {
+  args: { recentPages: RECENT_PAGES },
+  play: async ({ canvas }) => {
+    const recent = within(
+      await canvas.findByRole("region", { name: "Recently opened" }),
+    );
+    await waitFor(() => expect(recent.getAllByRole("link")).toHaveLength(2));
   },
 };
 

@@ -1,0 +1,79 @@
+/* Same rows as in the tree, but one line each */
+.root {
+  --row-height: 26px;
+
+  flex-shrink: 0;
+}
+
+.title {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding-inline-start: 3px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  margin-inline-end: 3px;
+  color: var(--mantine-color-dimmed);
+  transition: transform 100ms ease;
+
+  &[data-open] {
+    transform: rotate(90deg);
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  height: var(--row-height);
+  padding-inline: 24px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+}
+
+@media (hover: hover) {
+  .title:hover,
+  a.link:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .root {
+    --row-height: 36px;
+  }
+
+  .title {
+    height: 36px;
+  }
+}
+
+/* Too low for both, e.g. a phone on its side: the tree is more important. */
+@media (max-height: 500px) {
+  .root {
+    display: none;
+  }
+}

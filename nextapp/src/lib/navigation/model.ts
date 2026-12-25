@@ -2,6 +2,7 @@ import type {
   OpenbisEntityKind,
   OpenbisPermId,
 } from "@/lib/model/OpenBISModel";
+import type { EntityPageId } from "@/lib/utils/entityHref";
 
 /**
  * Part of the navigation a space belongs to. openBIS itself does not know it;
@@ -68,6 +69,11 @@ export type LoadNavigationChildren = (
 export type LoadNavigationPath = (
   kind: OpenbisEntityKind,
   id: string,
+) => Promise<NavigationNode[]>;
+
+/** In the same order; without those that are unknown or not readable. */
+export type LoadNavigationEntities = (
+  pages: EntityPageId[],
 ) => Promise<NavigationNode[]>;
 
 export function navigationLabel(

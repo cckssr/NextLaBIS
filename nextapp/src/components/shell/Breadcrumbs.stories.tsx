@@ -8,6 +8,7 @@ import {
 } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { qdCharCollections, qdCharProject } from "@/lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import { datasetsMock } from "@/lib/mocks/mockDatasets";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 
@@ -51,8 +52,10 @@ export const Default: Story = {
     await expect(links.map((link) => link.textContent)).toEqual([
       space.code,
       project.code,
-      collection.code,
+      withMockName(collection).name,
     ]);
+    // The name is shown, the code is in the tooltip.
+    await expect(links[2]).toHaveAttribute("title", collection.code);
     await expect(links.map((link) => link.getAttribute("href"))).toEqual([
       `/space/${space.code}`,
       `/project/${project.permId}`,
@@ -119,10 +122,9 @@ export const DatasetLevel: Story = {
   args: { crumbs: datasetTrail },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")).toHaveLength(4);
-    await expect(canvas.getByText(dataset.code)).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(
+      canvas.getByText(withMockName(dataset).name ?? dataset.code),
+    ).toHaveAttribute("aria-current", "page");
   },
 };
 
@@ -134,7 +136,7 @@ export const Empty: Story = {
   },
 };
 
-/** Long codes on every level: the trail must wrap instead of overflowing. */
+/** Long names or codes on every level: the trail must wrap instead of overflowing. */
 export const LongSegments: Story = {
   args: {
     crumbs: [
@@ -145,6 +147,7 @@ export const LongSegments: Story = {
     ].map((label, i) => ({
       ...objectTrail[i],
       label,
+      code: label,
     })),
   },
   decorators: [

@@ -5,6 +5,7 @@ import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import {
   getNavigationChildrenMock,
+  getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
 
@@ -31,6 +32,7 @@ const meta = {
     navigation: {
       loadChildren: async (query) => getNavigationChildrenMock(query),
       loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+      loadEntities: async (pages) => getNavigationEntitiesMock(pages),
     },
     children: (
       <Stack>

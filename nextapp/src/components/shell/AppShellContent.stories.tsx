@@ -8,6 +8,7 @@ import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import {
   getNavigationChildrenMock,
+  getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
 
@@ -44,6 +45,7 @@ const meta = {
     navigation: {
       loadChildren: async (query) => getNavigationChildrenMock(query),
       loadPath: async (kind, id) => getNavigationPathMock(kind, id),
+      loadEntities: async (pages) => getNavigationEntitiesMock(pages),
     },
     children: <PageContent />,
   },
@@ -114,6 +116,45 @@ export const NavigationOpenAtStart: Story = {
     await expect(
       await canvas.findByRole("searchbox", { name: "Filter navigation" }),
     ).toBeVisible();
+  },
+};
+
+/** The width of the last visit; the edge can be dragged or moved with keys. */
+export const NavigationResized: Story = {
+  args: {
+    navigation: {
+      ...meta.args.navigation,
+      defaultOpen: true,
+      defaultWidth: 420,
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const width = () =>
+      canvas
+        .getByRole("navigation", { name: "Side navigation" })
+        .getBoundingClientRect().width;
+    await expect(width()).toBe(420);
+    canvas.getByRole("separator", { name: "Resize side navigation" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(width()).toBe(430));
+  },
+};
+
+/** The page moves only as far as the navigation needs the space. */
+export const PageBesideNavigation: Story = {
+  args: { navigation: { ...meta.args.navigation, defaultOpen: true } },
+  play: async ({ canvas }) => {
+    const navigation = canvas.getByRole("navigation", {
+      name: "Side navigation",
+    });
+    const page = canvas.getByRole("heading", { name: space.code });
+    const { right } = navigation.getBoundingClientRect();
+    const { left } = page.getBoundingClientRect();
+    const centered = (window.innerWidth - 1168) / 2;
+    // The scrollbar can take a few pixels.
+    await expect(Math.abs(left - Math.max(right + 16, centered))).toBeLessThan(
+      10,
+    );
   },
 };
 
