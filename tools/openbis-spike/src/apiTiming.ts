@@ -11,14 +11,18 @@
  *   npm run api-timing            # OPENBIS_TARGET=20.10 for the 20.10 stack
  *   npm run api-timing -- --keep  # keep the collection for eln-timing; run --clean afterwards
  *   npm run api-timing -- --clean # only delete the collection
+ *   npm run api-timing -- --history-only # needs a kept collection: new history object, replaces only the history results
  */
-import { RpcClient, errorText, loadEnv } from "./rpc.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { CAPTURES_DIR, RpcClient, SPIKE_ROOT, TARGET, errorText, loadEnv } from "./rpc.js";
 
 type Dto = Record<string, unknown>;
 const c = new RpcClient(loadEnv());
 const t = (type: string, fields: Dto = {}): Dto => ({ "@type": `as.dto.${type}`, ...fields });
 const keep = process.argv.includes("--keep");
 const cleanOnly = process.argv.includes("--clean");
+const historyOnly = process.argv.includes("--history-only");
 
 const PROJECT = "/SPIKE_A/SPIKE_PROJ_A";
 const COLLECTION = `${PROJECT}/SPIKE_TIMING`;
@@ -60,7 +64,9 @@ const page = {
   children: objectFo({ properties, type: plainType }),
   dataSets: t("dataset.fetchoptions.DataSetFetchOptions"),
 };
-const allHistory = Object.fromEntries(["properties", "space", "project", "experiment", "parents", "children", "dataSets"].map((k) => [`${k}History`, history]));
+// 20.10 has one `history` for everything and silently ignores `propertiesHistory` and the others
+const propertiesHistory = TARGET === "20.10" ? { history } : { propertiesHistory: history };
+const allHistory = TARGET === "20.10" ? { history } : Object.fromEntries(["properties", "space", "project", "experiment", "parents", "children", "dataSets"].map((k) => [`${k}History`, history]));
 const sortBy = (field: string) => t("sample.fetchoptions.SampleSortOptions", { sortings: [t("common.fetchoptions.Sorting", { field, order: t("common.fetchoptions.SortOrder", { asc: true }), parameters: null })] });
 
 // Measuring --------------------------------------------------------------------------------------
@@ -145,15 +151,45 @@ async function cleanup(): Promise<void> {
   console.log("deleted the collection");
 }
 
+/** Saves build up the history; three properties change per save. Returns the number of saves. */
+async function measureHistory(): Promise<number> {
+  let version = 0;
+  for (const steps of HISTORY_STEPS) {
+    const samples: Sample[] = [];
+    while (version < steps) {
+      await update(HISTORY_OBJECT, `version ${++version}`);
+      samples.push(last());
+    }
+    record(`save 3 properties (versions up to ${steps})`, samples);
+    await measure(`history after ${steps} saves: properties`, () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo(propertiesHistory)]));
+    await measure(`history after ${steps} saves: everything`, () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo({ properties, type: typeWithAssignments, ...allHistory })]));
+  }
+  return version;
+}
+
+/** Measures the history again with a new object and replaces these results in the existing api.json. */
+async function remeasureHistory(): Promise<void> {
+  await deleteObjects([objectId(HISTORY_OBJECT)]);
+  await c.call("createSamples", [[creation(HISTORY_OBJECT)]]);
+  await measureHistory();
+  const old = JSON.parse(readFileSync(join(SPIKE_ROOT, CAPTURES_DIR, "timing", "api.json"), "utf8")) as { results: typeof results; notes: typeof notes };
+  for (const [label, r] of Object.entries(results)) if (label.startsWith("history after")) old.results[label] = r;
+  old.notes.historyRemeasured = { at: new Date().toISOString(), baselineTtfbMs: baselineTtfb };
+  c.writeCapture({ pkg: "timing", name: "api" }, old);
+}
+
 await c.login();
 try {
   if (!cleanOnly) {
-    await cleanup();
+    if (!historyOnly) await cleanup();
     await measure("baseline: getMajorVersion", () => c.raw("getMajorVersion", []), 30);
     const base = results["baseline: getMajorVersion"];
     if ("error" in base) throw new Error(base.error);
     baselineTtfb = base.ttfbMs;
     base.serverMs = 0;
+  }
+  if (historyOnly) await remeasureHistory();
+  else if (!cleanOnly) {
 
     await c.call("createExperiments", [[t("experiment.create.ExperimentCreation", { typeId: t("entitytype.id.EntityTypePermId", { permId: "COLLECTION", entityKind: "EXPERIMENT" }), code: "SPIKE_TIMING", projectId: t("project.id.ProjectIdentifier", { identifier: PROJECT }) })]]);
 
@@ -176,18 +212,7 @@ try {
     await measure("open object: properties only", () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo({ properties })]));
     await measure("open object: everything a page needs", () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo(page)]));
 
-    // Saves build up the history; three properties change per save
-    let version = 0;
-    for (const steps of HISTORY_STEPS) {
-      const samples: Sample[] = [];
-      while (version < steps) {
-        await update(HISTORY_OBJECT, `version ${++version}`);
-        samples.push(last());
-      }
-      record(`save 3 properties (versions up to ${steps})`, samples);
-      await measure(`history after ${steps} saves: properties`, () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo({ propertiesHistory: history })]));
-      await measure(`history after ${steps} saves: everything`, () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo({ properties, type: typeWithAssignments, ...allHistory })]));
-    }
+    const version = await measureHistory();
     await measure(`open object with ${version} old versions, no history fetched`, () => c.call("getSamples", [[objectId(HISTORY_OBJECT)], objectFo(page)]));
     const saveSequence: Sample[] = [];
     for (let i = 0; i < 11; i++) {
@@ -255,6 +280,6 @@ try {
     console.log(JSON.stringify(notes));
   }
 } finally {
-  if (!keep) await cleanup();
+  if (!keep && !historyOnly) await cleanup();
   await c.logout();
 }

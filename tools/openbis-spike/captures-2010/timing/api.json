@@ -1,0 +1,406 @@
+{
+  "measuredAt": "2026-12-25T03:37:17.153Z",
+  "baselineTtfbMs": 39,
+  "results": {
+    "baseline: getMajorVersion": {
+      "firstMs": 40,
+      "medianMs": 39,
+      "maxMs": 121,
+      "ttfbMs": 39,
+      "serverMs": 0,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 30
+    },
+    "login + new session": {
+      "firstMs": 64,
+      "medianMs": 61,
+      "maxMs": 144,
+      "ttfbMs": 61,
+      "serverMs": 22,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 5
+    },
+    "session check: getSessionInformation": {
+      "firstMs": 118,
+      "medianMs": 56,
+      "maxMs": 154,
+      "ttfbMs": 55,
+      "serverMs": 16,
+      "transferMs": 1,
+      "kib": 1,
+      "calls": 10
+    },
+    "all object types with assignments and vocabularies": {
+      "firstMs": 223,
+      "medianMs": 89,
+      "maxMs": 171,
+      "ttfbMs": 84,
+      "serverMs": 45,
+      "transferMs": 4,
+      "kib": 121,
+      "calls": 5
+    },
+    "navigation: spaces with projects and collections": {
+      "firstMs": 167,
+      "medianMs": 73,
+      "maxMs": 86,
+      "ttfbMs": 67,
+      "serverMs": 28,
+      "transferMs": 4,
+      "kib": 33,
+      "calls": 5
+    },
+    "create one object": {
+      "firstMs": 1529,
+      "medianMs": 1327,
+      "maxMs": 1918,
+      "ttfbMs": 1327,
+      "serverMs": 1288,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 10
+    },
+    "open object: properties only": {
+      "firstMs": 87,
+      "medianMs": 56,
+      "maxMs": 97,
+      "ttfbMs": 56,
+      "serverMs": 17,
+      "transferMs": 0,
+      "kib": 2,
+      "calls": 10
+    },
+    "open object: everything a page needs": {
+      "firstMs": 131,
+      "medianMs": 82,
+      "maxMs": 156,
+      "ttfbMs": 79,
+      "serverMs": 40,
+      "transferMs": 1,
+      "kib": 33,
+      "calls": 10
+    },
+    "save 3 properties (versions up to 10)": {
+      "firstMs": 828,
+      "medianMs": 139,
+      "maxMs": 761,
+      "ttfbMs": 138,
+      "serverMs": 99,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 9
+    },
+    "history after 10 saves: properties": {
+      "firstMs": 72,
+      "medianMs": 64,
+      "maxMs": 101,
+      "ttfbMs": 64,
+      "serverMs": 26,
+      "transferMs": 1,
+      "kib": 13,
+      "calls": 10
+    },
+    "history after 10 saves: everything": {
+      "firstMs": 80,
+      "medianMs": 94,
+      "maxMs": 167,
+      "ttfbMs": 93,
+      "serverMs": 55,
+      "transferMs": 1,
+      "kib": 39,
+      "calls": 10
+    },
+    "save 3 properties (versions up to 50)": {
+      "firstMs": 180,
+      "medianMs": 126,
+      "maxMs": 924,
+      "ttfbMs": 126,
+      "serverMs": 87,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 39
+    },
+    "history after 50 saves: properties": {
+      "firstMs": 67,
+      "medianMs": 66,
+      "maxMs": 143,
+      "ttfbMs": 65,
+      "serverMs": 27,
+      "transferMs": 1,
+      "kib": 41,
+      "calls": 10
+    },
+    "history after 50 saves: everything": {
+      "firstMs": 80,
+      "medianMs": 87,
+      "maxMs": 110,
+      "ttfbMs": 86,
+      "serverMs": 48,
+      "transferMs": 1,
+      "kib": 67,
+      "calls": 10
+    },
+    "save 3 properties (versions up to 200)": {
+      "firstMs": 111,
+      "medianMs": 103,
+      "maxMs": 1054,
+      "ttfbMs": 103,
+      "serverMs": 64,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 149
+    },
+    "history after 200 saves: properties": {
+      "firstMs": 70,
+      "medianMs": 67,
+      "maxMs": 145,
+      "ttfbMs": 64,
+      "serverMs": 26,
+      "transferMs": 3,
+      "kib": 148,
+      "calls": 10
+    },
+    "history after 200 saves: everything": {
+      "firstMs": 85,
+      "medianMs": 84,
+      "maxMs": 100,
+      "ttfbMs": 81,
+      "serverMs": 43,
+      "transferMs": 4,
+      "kib": 175,
+      "calls": 10
+    },
+    "open object with 200 old versions, no history fetched": {
+      "firstMs": 77,
+      "medianMs": 76,
+      "maxMs": 147,
+      "ttfbMs": 75,
+      "serverMs": 36,
+      "transferMs": 1,
+      "kib": 33,
+      "calls": 10
+    },
+    "NextLaBIS save: compare, write, reload (3 calls)": {
+      "firstMs": 206,
+      "medianMs": 248,
+      "maxMs": 300,
+      "ttfbMs": 247,
+      "serverMs": 130,
+      "transferMs": 2,
+      "kib": 36,
+      "calls": 10
+    },
+    "create 200 objects in one call (up to 1000)": {
+      "firstMs": 4340,
+      "medianMs": 4832,
+      "maxMs": 5210,
+      "ttfbMs": 4831,
+      "serverMs": 4792,
+      "transferMs": 1,
+      "kib": 17,
+      "calls": 4
+    },
+    "collection of 1000: table, 50 rows sorted by code": {
+      "firstMs": 113,
+      "medianMs": 102,
+      "maxMs": 125,
+      "ttfbMs": 101,
+      "serverMs": 62,
+      "transferMs": 1,
+      "kib": 76,
+      "calls": 10
+    },
+    "collection of 1000: table, 50 rows sorted by property": {
+      "firstMs": 111,
+      "medianMs": 101,
+      "maxMs": 214,
+      "ttfbMs": 101,
+      "serverMs": 62,
+      "transferMs": 1,
+      "kib": 76,
+      "calls": 10
+    },
+    "collection of 1000: table, last 50 rows": {
+      "firstMs": 83,
+      "medianMs": 85,
+      "maxMs": 142,
+      "ttfbMs": 84,
+      "serverMs": 45,
+      "transferMs": 1,
+      "kib": 74,
+      "calls": 10
+    },
+    "collection of 1000: filter by text, 50 rows": {
+      "firstMs": 94,
+      "medianMs": 64,
+      "maxMs": 151,
+      "ttfbMs": 64,
+      "serverMs": 25,
+      "transferMs": 0,
+      "kib": 18,
+      "calls": 10
+    },
+    "collection of 1000: count only": {
+      "firstMs": 43,
+      "medianMs": 43,
+      "maxMs": 103,
+      "ttfbMs": 43,
+      "serverMs": 4,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 10
+    },
+    "collection of 1000: all rows at once": {
+      "firstMs": 222,
+      "medianMs": 240,
+      "maxMs": 278,
+      "ttfbMs": 224,
+      "serverMs": 185,
+      "transferMs": 16,
+      "kib": 1504,
+      "calls": 3
+    },
+    "collection of 1000: global search, 20 hits": {
+      "firstMs": 223,
+      "medianMs": 120,
+      "maxMs": 173,
+      "ttfbMs": 115,
+      "serverMs": 76,
+      "transferMs": 1,
+      "kib": 42,
+      "calls": 5
+    },
+    "collection of 1000: save 3 properties": {
+      "firstMs": 188,
+      "medianMs": 110,
+      "maxMs": 176,
+      "ttfbMs": 110,
+      "serverMs": 71,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 10
+    },
+    "create 200 objects in one call (up to 4000)": {
+      "firstMs": 5133,
+      "medianMs": 3667,
+      "maxMs": 5585,
+      "ttfbMs": 3667,
+      "serverMs": 3628,
+      "transferMs": 1,
+      "kib": 17,
+      "calls": 14
+    },
+    "collection of 4000: table, 50 rows sorted by code": {
+      "firstMs": 142,
+      "medianMs": 166,
+      "maxMs": 212,
+      "ttfbMs": 165,
+      "serverMs": 126,
+      "transferMs": 1,
+      "kib": 76,
+      "calls": 10
+    },
+    "collection of 4000: table, 50 rows sorted by property": {
+      "firstMs": 175,
+      "medianMs": 167,
+      "maxMs": 220,
+      "ttfbMs": 166,
+      "serverMs": 127,
+      "transferMs": 2,
+      "kib": 76,
+      "calls": 10
+    },
+    "collection of 4000: table, last 50 rows": {
+      "firstMs": 202,
+      "medianMs": 141,
+      "maxMs": 226,
+      "ttfbMs": 138,
+      "serverMs": 99,
+      "transferMs": 1,
+      "kib": 74,
+      "calls": 10
+    },
+    "collection of 4000: filter by text, 50 rows": {
+      "firstMs": 129,
+      "medianMs": 117,
+      "maxMs": 183,
+      "ttfbMs": 116,
+      "serverMs": 77,
+      "transferMs": 1,
+      "kib": 18,
+      "calls": 10
+    },
+    "collection of 4000: count only": {
+      "firstMs": 51,
+      "medianMs": 58,
+      "maxMs": 148,
+      "ttfbMs": 58,
+      "serverMs": 19,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 10
+    },
+    "collection of 4000: all rows at once": {
+      "firstMs": 910,
+      "medianMs": 981,
+      "maxMs": 1006,
+      "ttfbMs": 950,
+      "serverMs": 911,
+      "transferMs": 47,
+      "kib": 5971,
+      "calls": 3
+    },
+    "collection of 4000: global search, 20 hits": {
+      "firstMs": 169,
+      "medianMs": 176,
+      "maxMs": 187,
+      "ttfbMs": 175,
+      "serverMs": 136,
+      "transferMs": 1,
+      "kib": 42,
+      "calls": 5
+    },
+    "collection of 4000: save 3 properties": {
+      "firstMs": 705,
+      "medianMs": 101,
+      "maxMs": 594,
+      "ttfbMs": 101,
+      "serverMs": 62,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 10
+    },
+    "delete one object: move to trash": {
+      "firstMs": 694,
+      "medianMs": 521,
+      "maxMs": 643,
+      "ttfbMs": 521,
+      "serverMs": 482,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 5
+    },
+    "delete one object: delete permanently": {
+      "firstMs": 204,
+      "medianMs": 115,
+      "maxMs": 202,
+      "ttfbMs": 115,
+      "serverMs": 76,
+      "transferMs": 0,
+      "kib": 0,
+      "calls": 5
+    }
+  },
+  "notes": {
+    "eightObjectPages": {
+      "sequentialMs": 813,
+      "parallelMs": 211
+    },
+    "historyRemeasured": {
+      "at": "2026-12-25T03:39:27.802Z",
+      "baselineTtfbMs": 38
+    }
+  }
+}

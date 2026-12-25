@@ -1,0 +1,6150 @@
+{
+  "measuredAt": "2026-12-25T03:33:14.009Z",
+  "runs": 5,
+  "results": {
+    "start the ELN, empty cache": {
+      "runs": [
+        {
+          "usableMs": 6790,
+          "usableApiMs": 4946,
+          "usableNoRequestMs": 603,
+          "settledMs": 6886,
+          "apiMs": 5042,
+          "anyRequestMs": 6283,
+          "noRequestMs": 603,
+          "scriptMs": 442,
+          "mainThreadMs": 696,
+          "apiCalls": 56,
+          "otherRequests": 49,
+          "apiKib": 57,
+          "calls": [
+            {
+              "name": "getServerPublicInformation",
+              "startMs": 1589,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 1634,
+              "ms": 35,
+              "kib": 0
+            },
+            {
+              "name": "loginAsAnonymousUser",
+              "startMs": 1655,
+              "ms": 34,
+              "kib": 0
+            },
+            {
+              "name": "listDataStores",
+              "startMs": 1671,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "listSampleTypes",
+              "startMs": 1720,
+              "ms": 106,
+              "kib": 6
+            },
+            {
+              "name": "searchDataStores",
+              "startMs": 1832,
+              "ms": 42,
+              "kib": 1
+            },
+            {
+              "name": "getUserDisplaySettings",
+              "startMs": 1880,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "listExperimentTypes",
+              "startMs": 1920,
+              "ms": 49,
+              "kib": 2
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 1969,
+              "ms": 54,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 2034,
+              "ms": 61,
+              "kib": 7
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2105,
+              "ms": 43,
+              "kib": 2
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2151,
+              "ms": 44,
+              "kib": 2
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2207,
+              "ms": 136,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2355,
+              "ms": 43,
+              "kib": 1
+            },
+            {
+              "name": "listAvailableSearchDomains",
+              "startMs": 2404,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api getDirectLinkURL",
+              "startMs": 2451,
+              "ms": 416,
+              "kib": 1
+            },
+            {
+              "name": "listPersons",
+              "startMs": 2868,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 dropbox-monitor-api",
+              "startMs": 2915,
+              "ms": 477,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getUserManagementMaintenanceTaskConfig",
+              "startMs": 3399,
+              "ms": 378,
+              "kib": 0
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 3784,
+              "ms": 131,
+              "kib": 1
+            },
+            {
+              "name": "getServerInformation",
+              "startMs": 3922,
+              "ms": 46,
+              "kib": 3
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getCustomImportDefinitions",
+              "startMs": 3979,
+              "ms": 517,
+              "kib": 0
+            },
+            {
+              "name": "getSessionInformation",
+              "startMs": 4503,
+              "ms": 44,
+              "kib": 2
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api isFileAuthUser",
+              "startMs": 4554,
+              "ms": 934,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5495,
+              "ms": 73,
+              "kib": 1
+            },
+            {
+              "name": "searchProcessingServices",
+              "startMs": 5581,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 5637,
+              "ms": 57,
+              "kib": 6
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5703,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "getWebAppSettings",
+              "startMs": 5767,
+              "ms": 44,
+              "kib": 3
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5841,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5837,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5845,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "executeCustomASService ro-crate-examples isEnabled",
+              "startMs": 5846,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5845,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5845,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5895,
+              "ms": 116,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5899,
+              "ms": 112,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5898,
+              "ms": 213,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5900,
+              "ms": 211,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5917,
+              "ms": 194,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6021,
+              "ms": 94,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5918,
+              "ms": 203,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5920,
+              "ms": 212,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5928,
+              "ms": 215,
+              "kib": 0
+            },
+            {
+              "name": "getPersons",
+              "startMs": 6126,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6126,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 6186,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api doSpacesBelongToDisabledUsers",
+              "startMs": 6186,
+              "ms": 368,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6565,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6626,
+              "ms": 49,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6624,
+              "ms": 58,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6698,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6697,
+              "ms": 66,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6771,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6774,
+              "ms": 99,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6784,
+              "ms": 102,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 6388,
+          "usableApiMs": 4579,
+          "usableNoRequestMs": 626,
+          "settledMs": 6486,
+          "apiMs": 4677,
+          "anyRequestMs": 5860,
+          "noRequestMs": 626,
+          "scriptMs": 453,
+          "mainThreadMs": 687,
+          "apiCalls": 56,
+          "otherRequests": 49,
+          "apiKib": 57,
+          "calls": [
+            {
+              "name": "getServerPublicInformation",
+              "startMs": 1539,
+              "ms": 52,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 1590,
+              "ms": 36,
+              "kib": 0
+            },
+            {
+              "name": "loginAsAnonymousUser",
+              "startMs": 1615,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "listDataStores",
+              "startMs": 1627,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "listSampleTypes",
+              "startMs": 1674,
+              "ms": 105,
+              "kib": 6
+            },
+            {
+              "name": "searchDataStores",
+              "startMs": 1784,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "getUserDisplaySettings",
+              "startMs": 1840,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "listExperimentTypes",
+              "startMs": 1886,
+              "ms": 127,
+              "kib": 2
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 2015,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 2078,
+              "ms": 64,
+              "kib": 7
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2152,
+              "ms": 45,
+              "kib": 2
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2199,
+              "ms": 41,
+              "kib": 2
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2252,
+              "ms": 42,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2306,
+              "ms": 43,
+              "kib": 1
+            },
+            {
+              "name": "listAvailableSearchDomains",
+              "startMs": 2357,
+              "ms": 49,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api getDirectLinkURL",
+              "startMs": 2408,
+              "ms": 369,
+              "kib": 1
+            },
+            {
+              "name": "listPersons",
+              "startMs": 2779,
+              "ms": 53,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 dropbox-monitor-api",
+              "startMs": 2833,
+              "ms": 306,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getUserManagementMaintenanceTaskConfig",
+              "startMs": 3147,
+              "ms": 441,
+              "kib": 0
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 3595,
+              "ms": 59,
+              "kib": 1
+            },
+            {
+              "name": "getServerInformation",
+              "startMs": 3660,
+              "ms": 44,
+              "kib": 3
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getCustomImportDefinitions",
+              "startMs": 3715,
+              "ms": 394,
+              "kib": 0
+            },
+            {
+              "name": "getSessionInformation",
+              "startMs": 4117,
+              "ms": 38,
+              "kib": 2
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api isFileAuthUser",
+              "startMs": 4162,
+              "ms": 786,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 4955,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "searchProcessingServices",
+              "startMs": 5012,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 5073,
+              "ms": 136,
+              "kib": 6
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5218,
+              "ms": 76,
+              "kib": 1
+            },
+            {
+              "name": "getWebAppSettings",
+              "startMs": 5303,
+              "ms": 41,
+              "kib": 3
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5368,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5372,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "executeCustomASService ro-crate-examples isEnabled",
+              "startMs": 5377,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5377,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5377,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5377,
+              "ms": 54,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5425,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5459,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5435,
+              "ms": 86,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5435,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5438,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5439,
+              "ms": 108,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5453,
+              "ms": 102,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5514,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5459,
+              "ms": 104,
+              "kib": 0
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5573,
+              "ms": 111,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5573,
+              "ms": 112,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5696,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api doSpacesBelongToDisabledUsers",
+              "startMs": 5696,
+              "ms": 393,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6102,
+              "ms": 107,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6223,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6222,
+              "ms": 59,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6296,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6295,
+              "ms": 64,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6368,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6370,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6390,
+              "ms": 96,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 6530,
+          "usableApiMs": 4647,
+          "usableNoRequestMs": 593,
+          "settledMs": 6657,
+          "apiMs": 4774,
+          "anyRequestMs": 6064,
+          "noRequestMs": 593,
+          "scriptMs": 443,
+          "mainThreadMs": 671,
+          "apiCalls": 56,
+          "otherRequests": 49,
+          "apiKib": 57,
+          "calls": [
+            {
+              "name": "getServerPublicInformation",
+              "startMs": 1615,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 1653,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "loginAsAnonymousUser",
+              "startMs": 1676,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "listDataStores",
+              "startMs": 1692,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "listSampleTypes",
+              "startMs": 1745,
+              "ms": 84,
+              "kib": 6
+            },
+            {
+              "name": "searchDataStores",
+              "startMs": 1835,
+              "ms": 63,
+              "kib": 1
+            },
+            {
+              "name": "getUserDisplaySettings",
+              "startMs": 1904,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "listExperimentTypes",
+              "startMs": 1942,
+              "ms": 49,
+              "kib": 2
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 1991,
+              "ms": 103,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 2108,
+              "ms": 64,
+              "kib": 7
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2182,
+              "ms": 41,
+              "kib": 2
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2225,
+              "ms": 43,
+              "kib": 2
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2281,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2338,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "listAvailableSearchDomains",
+              "startMs": 2390,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api getDirectLinkURL",
+              "startMs": 2440,
+              "ms": 372,
+              "kib": 1
+            },
+            {
+              "name": "listPersons",
+              "startMs": 2813,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 dropbox-monitor-api",
+              "startMs": 2859,
+              "ms": 304,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getUserManagementMaintenanceTaskConfig",
+              "startMs": 3171,
+              "ms": 350,
+              "kib": 0
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 3528,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "getServerInformation",
+              "startMs": 3580,
+              "ms": 130,
+              "kib": 3
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getCustomImportDefinitions",
+              "startMs": 3721,
+              "ms": 356,
+              "kib": 0
+            },
+            {
+              "name": "getSessionInformation",
+              "startMs": 4084,
+              "ms": 107,
+              "kib": 2
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api isFileAuthUser",
+              "startMs": 4197,
+              "ms": 906,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5110,
+              "ms": 128,
+              "kib": 1
+            },
+            {
+              "name": "searchProcessingServices",
+              "startMs": 5251,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 5310,
+              "ms": 57,
+              "kib": 6
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5378,
+              "ms": 54,
+              "kib": 1
+            },
+            {
+              "name": "getWebAppSettings",
+              "startMs": 5438,
+              "ms": 38,
+              "kib": 3
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5501,
+              "ms": 49,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5506,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "executeCustomASService ro-crate-examples isEnabled",
+              "startMs": 5510,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5510,
+              "ms": 62,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5510,
+              "ms": 62,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5510,
+              "ms": 65,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5561,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5603,
+              "ms": 54,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5579,
+              "ms": 183,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5581,
+              "ms": 181,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5582,
+              "ms": 180,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5596,
+              "ms": 166,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5597,
+              "ms": 166,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5604,
+              "ms": 159,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5667,
+              "ms": 96,
+              "kib": 0
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5773,
+              "ms": 40,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5774,
+              "ms": 40,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5824,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api doSpacesBelongToDisabledUsers",
+              "startMs": 5824,
+              "ms": 360,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6197,
+              "ms": 129,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6341,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6340,
+              "ms": 65,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6420,
+              "ms": 52,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6419,
+              "ms": 79,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6508,
+              "ms": 100,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6513,
+              "ms": 109,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6532,
+              "ms": 125,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 6386,
+          "usableApiMs": 4738,
+          "usableNoRequestMs": 609,
+          "settledMs": 6483,
+          "apiMs": 4835,
+          "anyRequestMs": 5875,
+          "noRequestMs": 608,
+          "scriptMs": 468,
+          "mainThreadMs": 723,
+          "apiCalls": 56,
+          "otherRequests": 49,
+          "apiKib": 57,
+          "calls": [
+            {
+              "name": "getServerPublicInformation",
+              "startMs": 1385,
+              "ms": 124,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 1512,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "loginAsAnonymousUser",
+              "startMs": 1544,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "listDataStores",
+              "startMs": 1550,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "listSampleTypes",
+              "startMs": 1593,
+              "ms": 101,
+              "kib": 6
+            },
+            {
+              "name": "searchDataStores",
+              "startMs": 1699,
+              "ms": 42,
+              "kib": 1
+            },
+            {
+              "name": "getUserDisplaySettings",
+              "startMs": 1747,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "listExperimentTypes",
+              "startMs": 1787,
+              "ms": 45,
+              "kib": 2
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 1832,
+              "ms": 47,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 1888,
+              "ms": 136,
+              "kib": 7
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2036,
+              "ms": 41,
+              "kib": 2
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2080,
+              "ms": 44,
+              "kib": 2
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2136,
+              "ms": 58,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2205,
+              "ms": 43,
+              "kib": 1
+            },
+            {
+              "name": "listAvailableSearchDomains",
+              "startMs": 2254,
+              "ms": 45,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api getDirectLinkURL",
+              "startMs": 2301,
+              "ms": 391,
+              "kib": 1
+            },
+            {
+              "name": "listPersons",
+              "startMs": 2694,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 dropbox-monitor-api",
+              "startMs": 2739,
+              "ms": 353,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getUserManagementMaintenanceTaskConfig",
+              "startMs": 3100,
+              "ms": 391,
+              "kib": 0
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 3499,
+              "ms": 100,
+              "kib": 1
+            },
+            {
+              "name": "getServerInformation",
+              "startMs": 3605,
+              "ms": 46,
+              "kib": 3
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getCustomImportDefinitions",
+              "startMs": 3662,
+              "ms": 370,
+              "kib": 0
+            },
+            {
+              "name": "getSessionInformation",
+              "startMs": 4039,
+              "ms": 112,
+              "kib": 2
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api isFileAuthUser",
+              "startMs": 4158,
+              "ms": 896,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5061,
+              "ms": 109,
+              "kib": 1
+            },
+            {
+              "name": "searchProcessingServices",
+              "startMs": 5184,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 5240,
+              "ms": 58,
+              "kib": 6
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5309,
+              "ms": 54,
+              "kib": 1
+            },
+            {
+              "name": "getWebAppSettings",
+              "startMs": 5372,
+              "ms": 38,
+              "kib": 3
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5434,
+              "ms": 38,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5439,
+              "ms": 39,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5442,
+              "ms": 38,
+              "kib": 1
+            },
+            {
+              "name": "executeCustomASService ro-crate-examples isEnabled",
+              "startMs": 5443,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5443,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5443,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5480,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5489,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5542,
+              "ms": 36,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5496,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5497,
+              "ms": 100,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5499,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5513,
+              "ms": 182,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5513,
+              "ms": 181,
+              "kib": 0
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5588,
+              "ms": 107,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5588,
+              "ms": 107,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5519,
+              "ms": 175,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5705,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api doSpacesBelongToDisabledUsers",
+              "startMs": 5706,
+              "ms": 363,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6080,
+              "ms": 43,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6141,
+              "ms": 114,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6139,
+              "ms": 134,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6288,
+              "ms": 47,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6288,
+              "ms": 69,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6365,
+              "ms": 91,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6368,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6388,
+              "ms": 95,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 6491,
+          "usableApiMs": 4772,
+          "usableNoRequestMs": 594,
+          "settledMs": 6587,
+          "apiMs": 4868,
+          "anyRequestMs": 5992,
+          "noRequestMs": 595,
+          "scriptMs": 459,
+          "mainThreadMs": 713,
+          "apiCalls": 56,
+          "otherRequests": 49,
+          "apiKib": 57,
+          "calls": [
+            {
+              "name": "getServerPublicInformation",
+              "startMs": 1474,
+              "ms": 109,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 1587,
+              "ms": 31,
+              "kib": 0
+            },
+            {
+              "name": "loginAsAnonymousUser",
+              "startMs": 1618,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "listDataStores",
+              "startMs": 1620,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "listSampleTypes",
+              "startMs": 1663,
+              "ms": 79,
+              "kib": 6
+            },
+            {
+              "name": "searchDataStores",
+              "startMs": 1748,
+              "ms": 44,
+              "kib": 1
+            },
+            {
+              "name": "getUserDisplaySettings",
+              "startMs": 1798,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "listExperimentTypes",
+              "startMs": 1838,
+              "ms": 47,
+              "kib": 2
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 1885,
+              "ms": 41,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 1935,
+              "ms": 52,
+              "kib": 7
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 1994,
+              "ms": 106,
+              "kib": 2
+            },
+            {
+              "name": "listVocabularies",
+              "startMs": 2102,
+              "ms": 44,
+              "kib": 2
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2159,
+              "ms": 39,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 2211,
+              "ms": 41,
+              "kib": 1
+            },
+            {
+              "name": "listAvailableSearchDomains",
+              "startMs": 2259,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api getDirectLinkURL",
+              "startMs": 2308,
+              "ms": 394,
+              "kib": 1
+            },
+            {
+              "name": "listPersons",
+              "startMs": 2705,
+              "ms": 49,
+              "kib": 1
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 dropbox-monitor-api",
+              "startMs": 2755,
+              "ms": 393,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getUserManagementMaintenanceTaskConfig",
+              "startMs": 3157,
+              "ms": 350,
+              "kib": 0
+            },
+            {
+              "name": "listDataSetTypes",
+              "startMs": 3513,
+              "ms": 46,
+              "kib": 1
+            },
+            {
+              "name": "getServerInformation",
+              "startMs": 3567,
+              "ms": 108,
+              "kib": 3
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api getCustomImportDefinitions",
+              "startMs": 3686,
+              "ms": 401,
+              "kib": 0
+            },
+            {
+              "name": "getSessionInformation",
+              "startMs": 4092,
+              "ms": 106,
+              "kib": 2
+            },
+            {
+              "name": "createReportFromAggregationService DSS1 eln-lims-api isFileAuthUser",
+              "startMs": 4205,
+              "ms": 855,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5067,
+              "ms": 58,
+              "kib": 1
+            },
+            {
+              "name": "searchProcessingServices",
+              "startMs": 5137,
+              "ms": 109,
+              "kib": 1
+            },
+            {
+              "name": "searchPropertyTypes",
+              "startMs": 5257,
+              "ms": 56,
+              "kib": 6
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5323,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "getWebAppSettings",
+              "startMs": 5387,
+              "ms": 39,
+              "kib": 3
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5452,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5460,
+              "ms": 48,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5456,
+              "ms": 56,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5461,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5461,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "executeCustomASService ro-crate-examples isEnabled",
+              "startMs": 5461,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5510,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5519,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5522,
+              "ms": 98,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5576,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5522,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5525,
+              "ms": 110,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5525,
+              "ms": 118,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5542,
+              "ms": 111,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 5547,
+              "ms": 115,
+              "kib": 0
+            },
+            {
+              "name": "getPersons",
+              "startMs": 5636,
+              "ms": 41,
+              "kib": 1
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 5636,
+              "ms": 132,
+              "kib": 1
+            },
+            {
+              "name": "getSpaces",
+              "startMs": 5687,
+              "ms": 125,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api doSpacesBelongToDisabledUsers",
+              "startMs": 5779,
+              "ms": 381,
+              "kib": 0
+            },
+            {
+              "name": "searchSpaces",
+              "startMs": 6172,
+              "ms": 122,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6308,
+              "ms": 47,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6307,
+              "ms": 61,
+              "kib": 1
+            },
+            {
+              "name": "searchProjects",
+              "startMs": 6382,
+              "ms": 68,
+              "kib": 1
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 6382,
+              "ms": 85,
+              "kib": 1
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6475,
+              "ms": 94,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6477,
+              "ms": 95,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 6492,
+              "ms": 94,
+              "kib": 0
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 6491,
+        "usableApiMs": 4738,
+        "usableNoRequestMs": 603,
+        "settledMs": 6587,
+        "apiMs": 4835,
+        "anyRequestMs": 5992,
+        "noRequestMs": 603,
+        "scriptMs": 453,
+        "mainThreadMs": 696,
+        "apiCalls": 56,
+        "otherRequests": 49,
+        "apiKib": 57
+      }
+    },
+    "open an object": {
+      "runs": [
+        {
+          "usableMs": 439,
+          "usableApiMs": 349,
+          "usableNoRequestMs": 89,
+          "settledMs": 1895,
+          "apiMs": 1645,
+          "anyRequestMs": 1647,
+          "noRequestMs": 248,
+          "scriptMs": 117,
+          "mainThreadMs": 213,
+          "apiCalls": 14,
+          "otherRequests": 1,
+          "apiKib": 12,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 9,
+              "ms": 83,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 120,
+              "ms": 47,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 178,
+              "ms": 60,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 247,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 308,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 361,
+              "ms": 53,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 440,
+              "ms": 1157,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 440,
+              "ms": 1158,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 1757,
+              "ms": 36,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 1765,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 1797,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 1808,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1840,
+              "ms": 51,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1851,
+              "ms": 44,
+              "kib": 2
+            }
+          ]
+        },
+        {
+          "usableMs": 475,
+          "usableApiMs": 402,
+          "usableNoRequestMs": 73,
+          "settledMs": 1543,
+          "apiMs": 1468,
+          "anyRequestMs": 1468,
+          "noRequestMs": 75,
+          "scriptMs": 47,
+          "mainThreadMs": 214,
+          "apiCalls": 14,
+          "otherRequests": 0,
+          "apiKib": 12,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 7,
+              "ms": 134,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 168,
+              "ms": 43,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 222,
+              "ms": 62,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 290,
+              "ms": 49,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 346,
+              "ms": 59,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 408,
+              "ms": 55,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 483,
+              "ms": 124,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 484,
+              "ms": 122,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 613,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 613,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 662,
+              "ms": 44,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 662,
+              "ms": 49,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 477,
+              "ms": 1059,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 477,
+              "ms": 1066,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 521,
+          "usableApiMs": 445,
+          "usableNoRequestMs": 76,
+          "settledMs": 1597,
+          "apiMs": 1519,
+          "anyRequestMs": 1519,
+          "noRequestMs": 78,
+          "scriptMs": 49,
+          "mainThreadMs": 227,
+          "apiCalls": 14,
+          "otherRequests": 0,
+          "apiKib": 12,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 9,
+              "ms": 73,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 110,
+              "ms": 42,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 163,
+              "ms": 85,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 256,
+              "ms": 129,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 392,
+              "ms": 61,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 455,
+              "ms": 54,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 529,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 531,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 575,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 576,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 622,
+              "ms": 45,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 622,
+              "ms": 50,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 523,
+              "ms": 1058,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 523,
+              "ms": 1074,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 493,
+          "usableApiMs": 419,
+          "usableNoRequestMs": 74,
+          "settledMs": 1553,
+          "apiMs": 1477,
+          "anyRequestMs": 1477,
+          "noRequestMs": 76,
+          "scriptMs": 45,
+          "mainThreadMs": 208,
+          "apiCalls": 15,
+          "otherRequests": 0,
+          "apiKib": 12,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 9,
+              "ms": 154,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 194,
+              "ms": 46,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 251,
+              "ms": 64,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 322,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 379,
+              "ms": 53,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 433,
+              "ms": 50,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 503,
+              "ms": 35,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 501,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 543,
+              "ms": 35,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 544,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "isSessionActive",
+              "startMs": 568,
+              "ms": 122,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 584,
+              "ms": 107,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 591,
+              "ms": 101,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 495,
+              "ms": 1058,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 494,
+              "ms": 1059,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 539,
+          "usableApiMs": 466,
+          "usableNoRequestMs": 73,
+          "settledMs": 1684,
+          "apiMs": 1609,
+          "anyRequestMs": 1609,
+          "noRequestMs": 75,
+          "scriptMs": 48,
+          "mainThreadMs": 268,
+          "apiCalls": 14,
+          "otherRequests": 0,
+          "apiKib": 12,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 9,
+              "ms": 77,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 114,
+              "ms": 43,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 167,
+              "ms": 178,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 353,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 410,
+              "ms": 61,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 472,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 548,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 549,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 599,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 595,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 648,
+              "ms": 128,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 651,
+              "ms": 126,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 541,
+              "ms": 1068,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 541,
+              "ms": 1143,
+              "kib": 0
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 493,
+        "usableApiMs": 419,
+        "usableNoRequestMs": 74,
+        "settledMs": 1597,
+        "apiMs": 1519,
+        "anyRequestMs": 1519,
+        "noRequestMs": 76,
+        "scriptMs": 48,
+        "mainThreadMs": 214,
+        "apiCalls": 14,
+        "otherRequests": 0,
+        "apiKib": 12
+      }
+    },
+    "switch to the edit form": {
+      "runs": [
+        {
+          "usableMs": 730,
+          "usableApiMs": 504,
+          "usableNoRequestMs": 226,
+          "settledMs": 1776,
+          "apiMs": 1548,
+          "anyRequestMs": 1548,
+          "noRequestMs": 228,
+          "scriptMs": 56,
+          "mainThreadMs": 206,
+          "apiCalls": 11,
+          "otherRequests": 0,
+          "apiKib": 10,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 153,
+              "ms": 69,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 232,
+              "ms": 65,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 328,
+              "ms": 45,
+              "kib": 3
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 327,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 327,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 384,
+              "ms": 80,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 471,
+              "ms": 133,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 610,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 662,
+              "ms": 50,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 733,
+              "ms": 1026,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 732,
+              "ms": 1043,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 881,
+          "usableApiMs": 666,
+          "usableNoRequestMs": 215,
+          "settledMs": 2042,
+          "apiMs": 1825,
+          "anyRequestMs": 1825,
+          "noRequestMs": 217,
+          "scriptMs": 51,
+          "mainThreadMs": 231,
+          "apiCalls": 11,
+          "otherRequests": 0,
+          "apiKib": 10,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 145,
+              "ms": 61,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 216,
+              "ms": 67,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 315,
+              "ms": 50,
+              "kib": 3
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 314,
+              "ms": 154,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 315,
+              "ms": 155,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 376,
+              "ms": 146,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 529,
+              "ms": 128,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 664,
+              "ms": 62,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 727,
+              "ms": 140,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 884,
+              "ms": 1158,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 883,
+              "ms": 1159,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 726,
+          "usableApiMs": 504,
+          "usableNoRequestMs": 222,
+          "settledMs": 2056,
+          "apiMs": 1831,
+          "anyRequestMs": 1831,
+          "noRequestMs": 225,
+          "scriptMs": 54,
+          "mainThreadMs": 278,
+          "apiCalls": 11,
+          "otherRequests": 0,
+          "apiKib": 10,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 150,
+              "ms": 87,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 249,
+              "ms": 72,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 356,
+              "ms": 50,
+              "kib": 3
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 354,
+              "ms": 91,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 355,
+              "ms": 90,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 417,
+              "ms": 59,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 483,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 539,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 595,
+              "ms": 115,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 730,
+              "ms": 1170,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 729,
+              "ms": 1328,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 728,
+          "usableApiMs": 508,
+          "usableNoRequestMs": 220,
+          "settledMs": 2111,
+          "apiMs": 1888,
+          "anyRequestMs": 1888,
+          "noRequestMs": 223,
+          "scriptMs": 54,
+          "mainThreadMs": 275,
+          "apiCalls": 11,
+          "otherRequests": 0,
+          "apiKib": 10,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 156,
+              "ms": 65,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 231,
+              "ms": 69,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 328,
+              "ms": 48,
+              "kib": 3
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 327,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 328,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 386,
+              "ms": 152,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 544,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 601,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 656,
+              "ms": 59,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 731,
+              "ms": 1227,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 731,
+              "ms": 1380,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 769,
+          "usableApiMs": 538,
+          "usableNoRequestMs": 231,
+          "settledMs": 2040,
+          "apiMs": 1809,
+          "anyRequestMs": 1809,
+          "noRequestMs": 231,
+          "scriptMs": 63,
+          "mainThreadMs": 336,
+          "apiCalls": 11,
+          "otherRequests": 0,
+          "apiKib": 10,
+          "calls": [
+            {
+              "name": "getSamples",
+              "startMs": 164,
+              "ms": 68,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 242,
+              "ms": 63,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 338,
+              "ms": 131,
+              "kib": 3
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 337,
+              "ms": 133,
+              "kib": 0
+            },
+            {
+              "name": "setWebAppSettings",
+              "startMs": 337,
+              "ms": 181,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 482,
+              "ms": 59,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 548,
+              "ms": 50,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 604,
+              "ms": 54,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 659,
+              "ms": 95,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 768,
+              "ms": 1077,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 765,
+              "ms": 1274,
+              "kib": 0
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 730,
+        "usableApiMs": 508,
+        "usableNoRequestMs": 222,
+        "settledMs": 2042,
+        "apiMs": 1825,
+        "anyRequestMs": 1825,
+        "noRequestMs": 225,
+        "scriptMs": 54,
+        "mainThreadMs": 275,
+        "apiCalls": 11,
+        "otherRequests": 0,
+        "apiKib": 10
+      }
+    },
+    "save one changed property": {
+      "runs": [
+        {
+          "usableMs": 6133,
+          "usableApiMs": 3745,
+          "usableNoRequestMs": 2280,
+          "settledMs": 7215,
+          "apiMs": 4826,
+          "anyRequestMs": 4934,
+          "noRequestMs": 2281,
+          "scriptMs": 153,
+          "mainThreadMs": 653,
+          "apiCalls": 19,
+          "otherRequests": 1,
+          "apiKib": 14,
+          "calls": [
+            {
+              "name": "setWebAppSettings",
+              "startMs": 50,
+              "ms": 159,
+              "kib": 0
+            },
+            {
+              "name": "executeOperations",
+              "startMs": 52,
+              "ms": 1550,
+              "kib": 0
+            },
+            {
+              "name": "updateSamples",
+              "startMs": 1614,
+              "ms": 1163,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api trashStorageSamples",
+              "startMs": 2789,
+              "ms": 398,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5415,
+              "ms": 63,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5493,
+              "ms": 63,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 5588,
+              "ms": 49,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5647,
+              "ms": 53,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 5707,
+              "ms": 216,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 5931,
+              "ms": 55,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 5987,
+              "ms": 133,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 6140,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 6142,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 6188,
+              "ms": 35,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 6196,
+              "ms": 33,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6234,
+              "ms": 40,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6228,
+              "ms": 49,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 6134,
+              "ms": 1074,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 6134,
+              "ms": 1081,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 8022,
+          "usableApiMs": 5632,
+          "usableNoRequestMs": 2390,
+          "settledMs": 9243,
+          "apiMs": 6851,
+          "anyRequestMs": 6851,
+          "noRequestMs": 2392,
+          "scriptMs": 202,
+          "mainThreadMs": 941,
+          "apiCalls": 19,
+          "otherRequests": 0,
+          "apiKib": 14,
+          "calls": [
+            {
+              "name": "setWebAppSettings",
+              "startMs": 55,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "executeOperations",
+              "startMs": 55,
+              "ms": 2736,
+              "kib": 0
+            },
+            {
+              "name": "updateSamples",
+              "startMs": 2803,
+              "ms": 1854,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api trashStorageSamples",
+              "startMs": 4669,
+              "ms": 453,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7349,
+              "ms": 68,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7434,
+              "ms": 60,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 7524,
+              "ms": 41,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7576,
+              "ms": 97,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 7681,
+              "ms": 127,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 7814,
+              "ms": 61,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 7876,
+              "ms": 133,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 8030,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 8033,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 8077,
+              "ms": 122,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 8080,
+              "ms": 119,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 8205,
+              "ms": 52,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 8204,
+              "ms": 54,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 8024,
+              "ms": 1054,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 8024,
+              "ms": 1220,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 7491,
+          "usableApiMs": 5106,
+          "usableNoRequestMs": 2385,
+          "settledMs": 8579,
+          "apiMs": 6194,
+          "anyRequestMs": 6194,
+          "noRequestMs": 2385,
+          "scriptMs": 200,
+          "mainThreadMs": 961,
+          "apiCalls": 19,
+          "otherRequests": 0,
+          "apiKib": 14,
+          "calls": [
+            {
+              "name": "setWebAppSettings",
+              "startMs": 54,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "executeOperations",
+              "startMs": 54,
+              "ms": 2396,
+              "kib": 0
+            },
+            {
+              "name": "updateSamples",
+              "startMs": 2463,
+              "ms": 1585,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api trashStorageSamples",
+              "startMs": 4061,
+              "ms": 415,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6700,
+              "ms": 110,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6825,
+              "ms": 77,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 6932,
+              "ms": 46,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6988,
+              "ms": 63,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 7057,
+              "ms": 132,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 7195,
+              "ms": 137,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 7333,
+              "ms": 143,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 7497,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 7499,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 7543,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 7550,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7588,
+              "ms": 42,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7595,
+              "ms": 49,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 7490,
+              "ms": 1045,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 7490,
+              "ms": 1089,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 7237,
+          "usableApiMs": 4843,
+          "usableNoRequestMs": 2394,
+          "settledMs": 8257,
+          "apiMs": 5861,
+          "anyRequestMs": 5861,
+          "noRequestMs": 2396,
+          "scriptMs": 193,
+          "mainThreadMs": 965,
+          "apiCalls": 19,
+          "otherRequests": 0,
+          "apiKib": 14,
+          "calls": [
+            {
+              "name": "setWebAppSettings",
+              "startMs": 59,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "executeOperations",
+              "startMs": 59,
+              "ms": 2387,
+              "kib": 0
+            },
+            {
+              "name": "updateSamples",
+              "startMs": 2460,
+              "ms": 1590,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api trashStorageSamples",
+              "startMs": 4059,
+              "ms": 359,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6643,
+              "ms": 69,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6725,
+              "ms": 66,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 6825,
+              "ms": 55,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6891,
+              "ms": 89,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 6989,
+              "ms": 58,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 7054,
+              "ms": 113,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 7169,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 7246,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 7250,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 7290,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 7295,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7338,
+              "ms": 46,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 7342,
+              "ms": 48,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 7239,
+              "ms": 1009,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 7239,
+              "ms": 1018,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 6280,
+          "usableApiMs": 3878,
+          "usableNoRequestMs": 2402,
+          "settledMs": 7500,
+          "apiMs": 5097,
+          "anyRequestMs": 5097,
+          "noRequestMs": 2403,
+          "scriptMs": 217,
+          "mainThreadMs": 1050,
+          "apiCalls": 19,
+          "otherRequests": 0,
+          "apiKib": 14,
+          "calls": [
+            {
+              "name": "setWebAppSettings",
+              "startMs": 64,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "executeOperations",
+              "startMs": 64,
+              "ms": 2420,
+              "kib": 0
+            },
+            {
+              "name": "updateSamples",
+              "startMs": 2498,
+              "ms": 516,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService as-eln-lims-api trashStorageSamples",
+              "startMs": 3025,
+              "ms": 467,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5717,
+              "ms": 70,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5803,
+              "ms": 67,
+              "kib": 2
+            },
+            {
+              "name": "getSampleTypes",
+              "startMs": 5903,
+              "ms": 45,
+              "kib": 3
+            },
+            {
+              "name": "getSamples",
+              "startMs": 5958,
+              "ms": 60,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 6025,
+              "ms": 123,
+              "kib": 1
+            },
+            {
+              "name": "searchForSamples",
+              "startMs": 6154,
+              "ms": 51,
+              "kib": 1
+            },
+            {
+              "name": "listDataSetsForSample",
+              "startMs": 6207,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 6288,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getDataSets",
+              "startMs": 6289,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 6339,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getExperiments",
+              "startMs": 6339,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6386,
+              "ms": 43,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 6386,
+              "ms": 48,
+              "kib": 2
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 6282,
+              "ms": 1069,
+              "kib": 0
+            },
+            {
+              "name": "executeCustomASService exports-api isSciCatEnabled",
+              "startMs": 6282,
+              "ms": 1218,
+              "kib": 0
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 7237,
+        "usableApiMs": 4843,
+        "usableNoRequestMs": 2390,
+        "settledMs": 8257,
+        "apiMs": 5861,
+        "anyRequestMs": 5861,
+        "noRequestMs": 2392,
+        "scriptMs": 200,
+        "mainThreadMs": 961,
+        "apiCalls": 19,
+        "otherRequests": 0,
+        "apiKib": 14
+      }
+    },
+    "show the history": {
+      "runs": [
+        {
+          "usableMs": 193,
+          "usableApiMs": 85,
+          "usableNoRequestMs": 108,
+          "settledMs": 193,
+          "apiMs": 85,
+          "anyRequestMs": 85,
+          "noRequestMs": 108,
+          "scriptMs": 43,
+          "mainThreadMs": 144,
+          "apiCalls": 1,
+          "otherRequests": 0,
+          "apiKib": 11,
+          "calls": [
+            {
+              "name": "searchSamples",
+              "startMs": 54,
+              "ms": 85,
+              "kib": 11
+            }
+          ]
+        },
+        {
+          "usableMs": 187,
+          "usableApiMs": 94,
+          "usableNoRequestMs": 93,
+          "settledMs": 187,
+          "apiMs": 94,
+          "anyRequestMs": 94,
+          "noRequestMs": 93,
+          "scriptMs": 37,
+          "mainThreadMs": 156,
+          "apiCalls": 1,
+          "otherRequests": 0,
+          "apiKib": 11,
+          "calls": [
+            {
+              "name": "searchSamples",
+              "startMs": 48,
+              "ms": 94,
+              "kib": 11
+            }
+          ]
+        },
+        {
+          "usableMs": 185,
+          "usableApiMs": 87,
+          "usableNoRequestMs": 98,
+          "settledMs": 185,
+          "apiMs": 87,
+          "anyRequestMs": 87,
+          "noRequestMs": 98,
+          "scriptMs": 38,
+          "mainThreadMs": 153,
+          "apiCalls": 1,
+          "otherRequests": 0,
+          "apiKib": 11,
+          "calls": [
+            {
+              "name": "searchSamples",
+              "startMs": 50,
+              "ms": 87,
+              "kib": 11
+            }
+          ]
+        },
+        {
+          "usableMs": 259,
+          "usableApiMs": 157,
+          "usableNoRequestMs": 102,
+          "settledMs": 259,
+          "apiMs": 157,
+          "anyRequestMs": 157,
+          "noRequestMs": 102,
+          "scriptMs": 45,
+          "mainThreadMs": 176,
+          "apiCalls": 1,
+          "otherRequests": 0,
+          "apiKib": 11,
+          "calls": [
+            {
+              "name": "searchSamples",
+              "startMs": 50,
+              "ms": 157,
+              "kib": 11
+            }
+          ]
+        },
+        {
+          "usableMs": 180,
+          "usableApiMs": 90,
+          "usableNoRequestMs": 90,
+          "settledMs": 180,
+          "apiMs": 90,
+          "anyRequestMs": 90,
+          "noRequestMs": 90,
+          "scriptMs": 42,
+          "mainThreadMs": 180,
+          "apiCalls": 1,
+          "otherRequests": 0,
+          "apiKib": 11,
+          "calls": [
+            {
+              "name": "searchSamples",
+              "startMs": 43,
+              "ms": 90,
+              "kib": 11
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 187,
+        "usableApiMs": 90,
+        "usableNoRequestMs": 98,
+        "settledMs": 187,
+        "apiMs": 90,
+        "anyRequestMs": 90,
+        "noRequestMs": 98,
+        "scriptMs": 42,
+        "mainThreadMs": 156,
+        "apiCalls": 1,
+        "otherRequests": 0,
+        "apiKib": 11
+      }
+    },
+    "open a collection of 4000 objects": {
+      "runs": [
+        {
+          "usableMs": 673,
+          "usableApiMs": 615,
+          "usableNoRequestMs": 58,
+          "settledMs": 1399,
+          "apiMs": 919,
+          "anyRequestMs": 919,
+          "noRequestMs": 480,
+          "scriptMs": 89,
+          "mainThreadMs": 401,
+          "apiCalls": 84,
+          "otherRequests": 0,
+          "apiKib": 5,
+          "calls": [
+            {
+              "name": "listExperiments",
+              "startMs": 5,
+              "ms": 514,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 548,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 561,
+              "ms": 73,
+              "kib": 2
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 660,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 660,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 676,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 678,
+              "ms": 50,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 676,
+              "ms": 54,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 677,
+              "ms": 55,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 678,
+              "ms": 54,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 676,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 678,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 70,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 72,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 661,
+              "ms": 92,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 676,
+              "ms": 77,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 76,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 77,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 677,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 662,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 678,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 679,
+              "ms": 84,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 661,
+              "ms": 112,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 660,
+              "ms": 114,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 663,
+              "ms": 118,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 663,
+              "ms": 131,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 662,
+              "ms": 132,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 662,
+              "ms": 134,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 680,
+              "ms": 123,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 827,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 53,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 53,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 815,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 827,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 62,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 63,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 66,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 828,
+              "ms": 70,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 816,
+              "ms": 82,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 830,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 818,
+              "ms": 87,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 829,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 820,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 819,
+              "ms": 96,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 819,
+              "ms": 96,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 817,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 820,
+              "ms": 99,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 818,
+              "ms": 108,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 817,
+              "ms": 119,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1342,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1342,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1343,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1342,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1342,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 50,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1344,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1345,
+              "ms": 51,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 771,
+          "usableApiMs": 717,
+          "usableNoRequestMs": 54,
+          "settledMs": 1489,
+          "apiMs": 1004,
+          "anyRequestMs": 1004,
+          "noRequestMs": 485,
+          "scriptMs": 81,
+          "mainThreadMs": 404,
+          "apiCalls": 84,
+          "otherRequests": 0,
+          "apiKib": 5,
+          "calls": [
+            {
+              "name": "listExperiments",
+              "startMs": 4,
+              "ms": 614,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 648,
+              "ms": 50,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 652,
+              "ms": 85,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 760,
+              "ms": 66,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 758,
+              "ms": 73,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 55,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 55,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 57,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 775,
+              "ms": 63,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 63,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 758,
+              "ms": 84,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 66,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 759,
+              "ms": 87,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 77,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 77,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 759,
+              "ms": 96,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 79,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 760,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 778,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 84,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 759,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 777,
+              "ms": 87,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 761,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 762,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 761,
+              "ms": 110,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 778,
+              "ms": 117,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 919,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 908,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 921,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 907,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 914,
+              "ms": 54,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 914,
+              "ms": 62,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 915,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 914,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 914,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 919,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 912,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 914,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 910,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 911,
+              "ms": 76,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 919,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 921,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 73,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 73,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 921,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 920,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 912,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 909,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 910,
+              "ms": 98,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 909,
+              "ms": 102,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 911,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1432,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1431,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1432,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1430,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1432,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1430,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1431,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1430,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1437,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1437,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1436,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1437,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1439,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1438,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1439,
+              "ms": 47,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 736,
+          "usableApiMs": 697,
+          "usableNoRequestMs": 39,
+          "settledMs": 1327,
+          "apiMs": 915,
+          "anyRequestMs": 915,
+          "noRequestMs": 412,
+          "scriptMs": 79,
+          "mainThreadMs": 381,
+          "apiCalls": 84,
+          "otherRequests": 0,
+          "apiKib": 5,
+          "calls": [
+            {
+              "name": "listExperiments",
+              "startMs": 4,
+              "ms": 513,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 545,
+              "ms": 119,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 550,
+              "ms": 151,
+              "kib": 2
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 642,
+              "ms": 74,
+              "kib": 2
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 723,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 739,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 724,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 722,
+              "ms": 77,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 739,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 743,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 62,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 725,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 740,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 740,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 740,
+              "ms": 70,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 67,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 739,
+              "ms": 72,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 743,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 71,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 78,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 740,
+              "ms": 80,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 740,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 726,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 91,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 742,
+              "ms": 91,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 743,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 753,
+              "ms": 87,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 723,
+              "ms": 118,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 743,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 86,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 724,
+              "ms": 121,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 91,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 753,
+              "ms": 102,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 98,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 98,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 754,
+              "ms": 105,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 749,
+              "ms": 110,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 102,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 757,
+              "ms": 103,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 113,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 754,
+              "ms": 118,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 115,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 115,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 758,
+              "ms": 116,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 759,
+              "ms": 117,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 748,
+              "ms": 128,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 724,
+              "ms": 153,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 725,
+              "ms": 155,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 751,
+              "ms": 133,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 726,
+              "ms": 159,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 752,
+              "ms": 136,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 750,
+              "ms": 141,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 750,
+              "ms": 143,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 752,
+              "ms": 146,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 750,
+              "ms": 147,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 749,
+              "ms": 150,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 751,
+              "ms": 149,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1270,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1269,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1270,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1270,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1276,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1270,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1276,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1271,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1276,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1277,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1277,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1277,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 44,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1278,
+              "ms": 45,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 682,
+          "usableApiMs": 624,
+          "usableNoRequestMs": 58,
+          "settledMs": 1478,
+          "apiMs": 984,
+          "anyRequestMs": 984,
+          "noRequestMs": 494,
+          "scriptMs": 92,
+          "mainThreadMs": 467,
+          "apiCalls": 84,
+          "otherRequests": 0,
+          "apiKib": 5,
+          "calls": [
+            {
+              "name": "listExperiments",
+              "startMs": 4,
+              "ms": 532,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 565,
+              "ms": 38,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 570,
+              "ms": 73,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 108,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 685,
+              "ms": 115,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 686,
+              "ms": 114,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 114,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 686,
+              "ms": 122,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 686,
+              "ms": 129,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 134,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 685,
+              "ms": 137,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 667,
+              "ms": 155,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 686,
+              "ms": 136,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 685,
+              "ms": 138,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 140,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 686,
+              "ms": 143,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 145,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 145,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 146,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 148,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 148,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 148,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 688,
+              "ms": 150,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 669,
+              "ms": 170,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 689,
+              "ms": 150,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 671,
+              "ms": 169,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 670,
+              "ms": 175,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 670,
+              "ms": 185,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 668,
+              "ms": 196,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 669,
+              "ms": 206,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 670,
+              "ms": 205,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 668,
+              "ms": 208,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 671,
+              "ms": 207,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 694,
+              "ms": 189,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 52,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 60,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 896,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 897,
+              "ms": 76,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 912,
+              "ms": 66,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 912,
+              "ms": 66,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 900,
+              "ms": 79,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 72,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 910,
+              "ms": 73,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 900,
+              "ms": 86,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 912,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 912,
+              "ms": 76,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 901,
+              "ms": 89,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 911,
+              "ms": 79,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 899,
+              "ms": 97,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 897,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 902,
+              "ms": 96,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 902,
+              "ms": 99,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 901,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 36,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 37,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 40,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1425,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 41,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1424,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 45,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1427,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1426,
+              "ms": 49,
+              "kib": 0
+            }
+          ]
+        },
+        {
+          "usableMs": 765,
+          "usableApiMs": 729,
+          "usableNoRequestMs": 36,
+          "settledMs": 1435,
+          "apiMs": 1005,
+          "anyRequestMs": 1005,
+          "noRequestMs": 430,
+          "scriptMs": 93,
+          "mainThreadMs": 427,
+          "apiCalls": 84,
+          "otherRequests": 0,
+          "apiKib": 5,
+          "calls": [
+            {
+              "name": "listExperiments",
+              "startMs": 4,
+              "ms": 526,
+              "kib": 1
+            },
+            {
+              "name": "getRights",
+              "startMs": 562,
+              "ms": 46,
+              "kib": 0
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 567,
+              "ms": 152,
+              "kib": 2
+            },
+            {
+              "name": "searchSamples",
+              "startMs": 656,
+              "ms": 174,
+              "kib": 2
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 65,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 69,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 773,
+              "ms": 68,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 770,
+              "ms": 73,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 770,
+              "ms": 79,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 79,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 82,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 770,
+              "ms": 86,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 86,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 88,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 770,
+              "ms": 93,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 92,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 92,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 769,
+              "ms": 101,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 773,
+              "ms": 100,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 100,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 772,
+              "ms": 104,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 752,
+              "ms": 136,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 751,
+              "ms": 141,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 750,
+              "ms": 148,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 749,
+              "ms": 149,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 752,
+              "ms": 146,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 749,
+              "ms": 151,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 53,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 753,
+              "ms": 159,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 750,
+              "ms": 165,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 62,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 61,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 846,
+              "ms": 74,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 62,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 64,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 748,
+              "ms": 177,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 70,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 858,
+              "ms": 72,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 75,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 81,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 83,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 84,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 858,
+              "ms": 85,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 88,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 753,
+              "ms": 192,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 88,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 857,
+              "ms": 88,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 94,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 843,
+              "ms": 106,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 856,
+              "ms": 102,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 858,
+              "ms": 100,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 842,
+              "ms": 116,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 845,
+              "ms": 117,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 845,
+              "ms": 126,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 847,
+              "ms": 124,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 848,
+              "ms": 127,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 844,
+              "ms": 135,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 846,
+              "ms": 135,
+              "kib": 0
+            },
+            {
+              "name": "searchForDataSets",
+              "startMs": 847,
+              "ms": 134,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1372,
+              "ms": 39,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1371,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 42,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 43,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 47,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1371,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1372,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 49,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 48,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 51,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 52,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 53,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 57,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 57,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 56,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1373,
+              "ms": 58,
+              "kib": 0
+            },
+            {
+              "name": "getSamples",
+              "startMs": 1374,
+              "ms": 57,
+              "kib": 0
+            }
+          ]
+        }
+      ],
+      "median": {
+        "usableMs": 736,
+        "usableApiMs": 697,
+        "usableNoRequestMs": 54,
+        "settledMs": 1435,
+        "apiMs": 984,
+        "anyRequestMs": 984,
+        "noRequestMs": 480,
+        "scriptMs": 89,
+        "mainThreadMs": 404,
+        "apiCalls": 84,
+        "otherRequests": 0,
+        "apiKib": 5
+      }
+    }
+  }
+}

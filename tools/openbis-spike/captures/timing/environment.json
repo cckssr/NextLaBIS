@@ -1,0 +1,203 @@
+{
+  "measuredOn": "2026-12-25",
+  "vm": {
+    "machineType": "e2-standard-4",
+    "zone": "europe-west6-a",
+    "cpus": 4,
+    "cpuModel": "Intel Xeon 2.20 GHz",
+    "memoryMiB": 15985,
+    "disk": "pd-balanced, 50 GB",
+    "swapMiB": 0
+  },
+  "containers": {
+    "beforeMeasuring7.1": {
+      "memoryUsedMiB": 2175,
+      "app": "1.48 GiB, 1.9 % CPU",
+      "db": "92 MiB",
+      "ingress": "31 MiB",
+      "stack20.10": "stopped"
+    },
+    "beforeMeasuring20.10": {
+      "memoryUsedMiB": 5523,
+      "app20.10": "1.55 GiB, 0.7 % CPU",
+      "db20.10": "62 MiB",
+      "app7.1": "2.39 GiB, 1.3 % CPU (idle, kept running)",
+      "db7.1": "962 MiB"
+    }
+  },
+  "objectsInInstance": {
+    "7.1": 22,
+    "20.10": 22,
+    "note": "before the timing data (about 4000 objects) was created"
+  },
+  "clientLatency": {
+    "path": "Mac -> IAP tunnel -> VM",
+    "getMajorVersionMs": {
+      "min": 34,
+      "median": 41,
+      "secondHighestOf30": 126
+    }
+  },
+  "transport": "The 7.1 ELN runs through the HTTPS ingress, the 20.10 ELN directly over HTTP on the application server port. ELN start times of the two versions are therefore not comparable.",
+  "notes": [
+    "7.1 was measured about 6 minutes after the VM started; the first writes (create one object, first saves) are inflated. The direct createSamples below ran on the warm server.",
+    "Write times vary between about 0.1 s and 3 s with identical requests, also directly on the VM. A pause before the write does not explain it (see writesAfterPauseOnVm); the cause is not known."
+  ],
+  "directOnVm7.1": {
+    "getMajorVersion": {
+      "firstMs": 3.0,
+      "medianMs": 1.5,
+      "minMs": 1.3,
+      "maxMs": 2.0,
+      "ttfbMedianMs": 1.5,
+      "kib": 0,
+      "calls": 10
+    },
+    "getSamples SPIKE_TIMING_HISTORY, all history": {
+      "firstMs": 49.7,
+      "medianMs": 38.9,
+      "minMs": 34.0,
+      "maxMs": 56.4,
+      "ttfbMedianMs": 38.7,
+      "kib": 159,
+      "calls": 10
+    },
+    "updateSamples, one property": {
+      "firstMs": 2647.7,
+      "medianMs": 332.9,
+      "minMs": 123.2,
+      "maxMs": 2440.8,
+      "ttfbMedianMs": 332.9,
+      "kib": 0,
+      "calls": 10
+    },
+    "createSamples, one object (server warm)": {
+      "firstMs": 121.9,
+      "medianMs": 127.0,
+      "minMs": 110.3,
+      "maxMs": 141.5,
+      "ttfbMedianMs": 127.0,
+      "kib": 0,
+      "calls": 10
+    }
+  },
+  "writesAfterPauseOnVm": {
+    "description": "updateSamples of one property (writeMs) after a pause; readMs = getSamples with all history right before it, single values in order",
+    "7.1": {
+      "pause 0 s": {
+        "readMs": [
+          49,
+          34,
+          34,
+          35,
+          43,
+          45,
+          43,
+          44
+        ],
+        "writeMs": [
+          223,
+          214,
+          241,
+          163,
+          136,
+          135,
+          122,
+          139
+        ]
+      },
+      "pause 2 s": {
+        "readMs": [
+          42,
+          43,
+          39,
+          42,
+          45,
+          53
+        ],
+        "writeMs": [
+          2238,
+          1446,
+          1254,
+          1227,
+          602,
+          733
+        ]
+      },
+      "pause 8 s": {
+        "readMs": [
+          48,
+          40,
+          39,
+          48,
+          40
+        ],
+        "writeMs": [
+          579,
+          563,
+          255,
+          129,
+          141
+        ]
+      }
+    },
+    "20.10": {
+      "pause 0 s": {
+        "readMs": [
+          28,
+          30,
+          28,
+          35,
+          29,
+          33,
+          27,
+          27
+        ],
+        "writeMs": [
+          969,
+          62,
+          51,
+          725,
+          678,
+          499,
+          454,
+          60
+        ]
+      },
+      "pause 2 s": {
+        "readMs": [
+          29,
+          31,
+          30,
+          28,
+          29,
+          28
+        ],
+        "writeMs": [
+          56,
+          57,
+          61,
+          54,
+          53,
+          62
+        ]
+      },
+      "pause 8 s": {
+        "readMs": [
+          32,
+          32,
+          27,
+          29,
+          28
+        ],
+        "writeMs": [
+          58,
+          62,
+          53,
+          58,
+          52
+        ]
+      }
+    }
+  }
+}
