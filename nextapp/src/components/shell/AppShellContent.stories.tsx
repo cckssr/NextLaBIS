@@ -230,6 +230,22 @@ export const OpenPages: Story = {
   },
 };
 
+/** Keyboard users get past the navigation and the tabs in one step. */
+export const SkipToContent: Story = {
+  ...OpenPages,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const link = canvas.getByRole("link", { name: "Skip to content" });
+    await expect(link).toHaveFocus();
+    await waitFor(() =>
+      expect(link.getBoundingClientRect().top).toBeGreaterThanOrEqual(0),
+    );
+    await expect(link.getAttribute("href")).toBe(
+      `#${canvas.getByRole("main").id}`,
+    );
+  },
+};
+
 /** Closing asks nothing: unsaved changes are kept, and the tab can come back. */
 export const CloseTabWithChanges: Story = {
   ...OpenPages,

@@ -37,6 +37,7 @@ export interface EntityTabsProps {
  * - A tab in italics is a preview: the next page that is opened takes its
  *   place. The pin keeps it, and so does the first unsaved change.
  * - A dot marks unsaved changes.
+ * - After closing a tab the focus moves to the one that is shown next.
  * - Tabs that do not fit scroll sideways; the current one is always in view.
  *
  * Links in a list, not Mantine `Tabs`: each tab is a page with its own URL,
@@ -55,12 +56,29 @@ export function EntityTabs({
   const activeRef = useRef<HTMLLIElement>(null);
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [activeHref, tabs.length]);
+    // Names that arrive later make the tabs wider.
+  }, [activeHref, tabs.length, nodes]);
+
+  // The button that has the focus disappears; keep the focus in the row.
+  const listRef = useRef<HTMLUListElement>(null);
+  function focusTab(href: string) {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(href)}"]`)
+      ?.focus({ preventScroll: true });
+  }
+  function handlePin(href: string) {
+    focusTab(href);
+    onPin(href);
+  }
+  function handleClose(tab: EntityTab) {
+    focusTab(hrefAfterClosing(tabs, tab.href));
+    onClose(tab);
+  }
 
   return (
     <nav aria-label="Open pages" className={classes.root}>
       <Scroller controlSize={36} draggable={false} h="100%">
-        <ul className={classes.list}>
+        <ul className={classes.list} ref={listRef}>
           {tabs.map((tab) => {
             const { href, pinned, hasDraft } = tab;
             const page = parseEntityHref(href);
@@ -70,10 +88,10 @@ export function EntityTabs({
             const Icon = ENTITY_KIND_ICONS[page.kind];
             const isActive = href === activeHref;
             const closeProps = {
-              className: classes.close,
+              className: `${classes.action} ${classes.close}`,
               variant: "subtle",
               color: "gray",
-              size: "sm",
+              size: 24,
               "aria-label": `Close ${label}`,
               title: "Close",
             };
@@ -89,6 +107,7 @@ export function EntityTabs({
                 <UnstyledButton
                   component={Link}
                   href={href}
+                  data-tab={href}
                   // The page opens where the user left it.
                   scroll={false}
                   className={classes.link}
@@ -119,10 +138,11 @@ export function EntityTabs({
                   <ActionIcon
                     variant="subtle"
                     color="gray"
-                    size="sm"
+                    size={24}
+                    className={classes.action}
                     aria-label={`Keep ${label} open`}
-                    title="Keep open"
-                    onClick={() => onPin(href)}
+                    title="Keep open. Otherwise, the next page replaces this tab."
+                    onClick={() => handlePin(href)}
                   >
                     <IconPin size={14} aria-hidden />
                   </ActionIcon>
@@ -137,13 +157,13 @@ export function EntityTabs({
                     scroll={false}
                     onNavigate={() => {
                       onSelect(hrefAfterClosing(tabs, href));
-                      onClose(tab);
+                      handleClose(tab);
                     }}
                   >
                     <IconX size={14} aria-hidden />
                   </ActionIcon>
                 ) : (
-                  <ActionIcon {...closeProps} onClick={() => onClose(tab)}>
+                  <ActionIcon {...closeProps} onClick={() => handleClose(tab)}>
                     <IconX size={14} aria-hidden />
                   </ActionIcon>
                 )}

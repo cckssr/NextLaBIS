@@ -7,6 +7,13 @@
   );
 }
 
+/* Too low for the sticky header, e.g. a phone on its side; it is hidden. */
+@media (max-height: 500px) {
+  .page {
+    --entity-sticky-header-height: 0px;
+  }
+}
+
 /*
  * The columns follow the width of the page area, not of the window: the open
  * side navigation takes 300px of it.

@@ -63,12 +63,13 @@ function useTabNodes(
 }
 
 /**
- * Remembers how far each page is scrolled. Returns a function that announces
- * a tab, whose page is then shown where the user left it.
+ * Remembers how far each page is scrolled. A page that is announced is shown
+ * where the user left it; `target` is its path until then.
  */
-function useTabScroll(pathname: string): (href: string) => void {
+function useAnnouncedTab(pathname: string) {
   const positions = useRef(new Map<string, number>());
   const announced = useRef<string | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
   useLayoutEffect(() => {
     const href = toTabHref(pathname);
     if (href !== null && href === announced.current) {
@@ -78,14 +79,21 @@ function useTabScroll(pathname: string): (href: string) => void {
       });
     }
     announced.current = null;
+    setTarget(null);
     if (href === null) return;
     const remember = () => void positions.current.set(href, window.scrollY);
     window.addEventListener("scroll", remember, { passive: true });
     return () => window.removeEventListener("scroll", remember);
   }, [pathname]);
-  return useCallback((href) => {
-    announced.current = href;
-  }, []);
+  const announce = useCallback(
+    (href: string) => {
+      announced.current = href;
+      // Nothing would reset it if the page is already open.
+      setTarget(href === pathname ? null : href);
+    },
+    [pathname],
+  );
+  return { announce, target };
 }
 
 /**
@@ -94,6 +102,7 @@ function useTabScroll(pathname: string): (href: string) => void {
  */
 export function useEntityTabs(pathname: string, load: LoadNavigationEntities) {
   const activeHref = toTabHref(pathname);
+  const { announce, target } = useAnnouncedTab(pathname);
   // `null` until the browser has said which tabs it remembers.
   const [stored, setStored] = useState<EntityTab[] | null>(null);
   // Before painting, so that the tab does not appear after its page.
@@ -131,13 +140,17 @@ export function useEntityTabs(pathname: string, load: LoadNavigationEntities) {
   return {
     tabs,
     nodes: useTabNodes(tabs, load),
-    activeHref,
+    /**
+     * Already the next tab while its page loads: the click shows at once, and
+     * closing several tabs in a row leads past those that are gone.
+     */
+    activeHref: target === null ? activeHref : toTabHref(target),
     /** Whether `tabs` includes those of before the page was loaded. */
     isLoaded: stored !== null,
     /** For the pages, see `useEntityTab`. */
     context,
     /** Call it before the link of a tab opens its page. */
-    announce: useTabScroll(pathname),
+    announce,
     pin: (href: string) => update((current) => pinTab(current, href)),
     close: (href: string) => update((current) => closeTab(current, href)),
     restore: (tab: EntityTab, index: number) =>

@@ -98,6 +98,7 @@ export default function AppShellContent({
 }: AppShellContentProps) {
   const pathname = usePathname();
   const navigationId = useId();
+  const mainId = useId();
   const {
     defaultOpen = false,
     defaultWidth,
@@ -138,6 +139,8 @@ export default function AppShellContent({
   function handleCloseTab(tab: EntityTab) {
     const index = entityTabs.tabs.indexOf(tab);
     entityTabs.close(tab.href);
+    // With the last tab the row disappears, and the focus with it.
+    if (entityTabs.tabs.length === 1) document.getElementById(mainId)?.focus();
     if (!tab.hasDraft) return;
     const id = `closed-tab-${tab.href}`;
     notifications.show({
@@ -178,6 +181,11 @@ export default function AppShellContent({
         collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
       }}
     >
+      {/* First stop of the Tab key: past the navigation and the open tabs. */}
+      <a href={`#${mainId}`} className={classes.skipLink}>
+        Skip to content
+      </a>
+
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
@@ -220,7 +228,7 @@ export default function AppShellContent({
       </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main>
+      <AppShell.Main id={mainId} tabIndex={-1} className={classes.main}>
         <div className={classes.page}>
           <EntityTabsContext value={entityTabs.context}>
             {children}

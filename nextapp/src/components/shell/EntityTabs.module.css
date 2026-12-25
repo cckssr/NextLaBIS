@@ -76,7 +76,17 @@
   }
 }
 
-/* Room for a finger; the other tabs would be closed by accident. */
+/* Room for a finger */
+@media (pointer: coarse) {
+  .tab .action {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}
+
+/* The other tabs would be closed by accident. */
 @media (hover: none) {
   .tab:not([data-active]) .close {
     display: none;

@@ -25,7 +25,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
-| `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away |
+| `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |

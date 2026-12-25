@@ -79,6 +79,26 @@ export const Preview: Story = {
   },
 };
 
+/**
+ * The pin and the closed tab disappear; the focus stays in the row, so that
+ * keyboard users do not start over at the top of the page.
+ */
+export const KeepsFocus: Story = {
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole("button", { name: /^Keep .* open$/ }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(
+      canvas.getByRole("link", { name: labelOf(hrefs[2]) }),
+    ).toHaveFocus();
+    canvas.getByRole("button", { name: `Close ${labelOf(hrefs[1])}` }).focus();
+    await userEvent.keyboard("{Enter}");
+    // The tab that takes its place.
+    await expect(
+      canvas.getByRole("link", { name: labelOf(hrefs[2]) }),
+    ).toHaveFocus();
+  },
+};
+
 /** Closing the current page leads to the next one. */
 export const CloseCurrent: Story = {
   play: async ({ canvas }) => {
