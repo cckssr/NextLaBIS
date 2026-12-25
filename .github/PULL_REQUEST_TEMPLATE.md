@@ -14,6 +14,6 @@ Keep the description short; delete these comments and empty sections.
 
 ## Stories
 
-<!-- UI changes only: stories to review, e.g. Properties/JsonPropertyField → Invalid. Delete otherwise. -->
+<!-- UI changes only: stories to review, e.g. Properties/Fields/JsonPropertyField → Invalid. Delete otherwise. -->
 
 Closes #
