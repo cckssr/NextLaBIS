@@ -18,7 +18,8 @@ import {
   type EntityPatch,
   type EntitySaveResult,
   type SaveEntity,
-} from "../../../lib/entities/entityPatch";
+} from "@/lib/entities/entityPatch";
+import { formatCount } from "@/lib/utils/pluralize";
 import { EntityEditBar } from "./EntityEditBar.client";
 import {
   EntityEditContext,
@@ -26,7 +27,6 @@ import {
   type EntityEditContextValue,
   type EntityEditPart,
 } from "./entityEditContext";
-import { countLabel } from "./entityEditText";
 import { EntityLeaveGuard } from "./EntityLeaveGuard.client";
 
 export const ENTITY_EDIT_ERRORS = {
@@ -202,7 +202,7 @@ export function EntityEditProvider({
           id: savedId,
           icon: <IconCheck size={18} aria-hidden />,
           color: "success",
-          message: `${countLabel(changeCount, "change", "changes")} saved`,
+          message: `${formatCount(changeCount, "change")} saved`,
         });
       }
       return;
@@ -240,9 +240,7 @@ export function EntityEditProvider({
       autoClose: UNDO_TIME_MS,
       message: (
         <Group justify="space-between" wrap="nowrap">
-          <Text size="sm">
-            {countLabel(changeCount, "change", "changes")} discarded
-          </Text>
+          <Text size="sm">{formatCount(changeCount, "change")} discarded</Text>
           <Button size="compact-sm" variant="default" onClick={handleUndo}>
             Undo
           </Button>

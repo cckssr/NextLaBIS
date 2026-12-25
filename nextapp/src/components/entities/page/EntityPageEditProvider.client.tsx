@@ -2,18 +2,19 @@
 
 import type { ReactNode } from "react";
 
-import { saveCollection } from "../../../lib/collections/saveCollection";
-import { saveDataset } from "../../../lib/datasets/saveDataset";
-import type { SaveEntity } from "../../../lib/entities/entityPatch";
+import { saveCollection } from "@/lib/collections/saveCollection";
+import { saveDataset } from "@/lib/datasets/saveDataset";
+import type { SaveEntity } from "@/lib/entities/entityPatch";
 import type {
   OpenbisCollection,
   OpenbisDataset,
   OpenbisObject,
-} from "../../../lib/model/OpenBISModel";
-import { saveObject } from "../../../lib/objects/saveObject";
-import { EntityEditProvider } from "../../shared/EntityEdit/EntityEditProvider.client";
+} from "@/lib/model/OpenBISModel";
+import { saveObject } from "@/lib/objects/saveObject";
+import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 
-type EditableEntity = OpenbisCollection | OpenbisObject | OpenbisDataset;
+/** An entity of a kind that has properties. */
+export type EditableEntity = OpenbisCollection | OpenbisObject | OpenbisDataset;
 
 const SAVE: Record<
   EditableEntity["kind"],

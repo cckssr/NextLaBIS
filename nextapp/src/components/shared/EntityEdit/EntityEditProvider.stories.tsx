@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useMemo, useRef, useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
-import type { EntitySaveResult } from "../../../lib/entities/entityPatch";
+import type { EntitySaveResult } from "@/lib/entities/entityPatch";
 import { EntityEditButton } from "./EntityEditButton.client";
 import {
   ENTITY_EDIT_ERRORS,

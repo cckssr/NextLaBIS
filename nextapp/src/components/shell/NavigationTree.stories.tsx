@@ -6,7 +6,7 @@ import {
   loadNavigationChildrenMock,
   navigationPathMock,
   navigationShortPathMock,
-} from "../../lib/mocks/mockNavigation";
+} from "@/lib/mocks/mockNavigation";
 
 import { NavigationTree } from "./NavigationTree.client";
 

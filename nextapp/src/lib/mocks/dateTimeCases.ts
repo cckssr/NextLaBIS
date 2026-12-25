@@ -10,7 +10,7 @@ import {
   parseRawTimestamp,
   parseTimestampText,
   serializeTimestamp,
-} from "../properties/format/dateTime";
+} from "@/lib/properties/format/dateTime";
 
 export interface ParsingCase {
   /** What the user types. */

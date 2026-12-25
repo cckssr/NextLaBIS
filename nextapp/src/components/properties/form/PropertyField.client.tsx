@@ -2,18 +2,18 @@
 
 import { memo } from "react";
 
-import { formatRawList } from "../../../lib/properties/format/formatRawList";
-import type { InvalidStoredValue } from "../../../lib/properties/form/formValues";
-import type { MaterialReference } from "../../../lib/properties/codecs/materialCodecs";
+import { formatRawList } from "@/lib/properties/format/formatRawList";
+import type { InvalidStoredValue } from "@/lib/properties/form/formValues";
+import type { MaterialReference } from "@/lib/properties/codecs/materialCodecs";
 import type {
   PropertyAssignment,
   RawPropertyValue,
-} from "../../../lib/properties/model";
-import type { ObjectReferenceOption } from "../../../lib/properties/codecs/objectCodecs";
+} from "@/lib/properties/model";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import {
   getPropertyLock,
   PROPERTY_LOCK_TEXT,
-} from "../../../lib/properties/form/propertyAccess";
+} from "@/lib/properties/form/propertyAccess";
 import { MaterialPropertyField } from "../reference/MaterialPropertyField";
 import { ObjectPropertyField } from "../reference/ObjectPropertyField.client";
 import { VocabularyPropertyField } from "../reference/VocabularyPropertyField.client";

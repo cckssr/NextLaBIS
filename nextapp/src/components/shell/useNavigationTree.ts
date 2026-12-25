@@ -7,7 +7,7 @@ import type {
   NavigationNode,
   NavigationSection,
   NavigationSort,
-} from "../../lib/navigation/model";
+} from "@/lib/navigation/model";
 import { buildNavigationTree, navigationValue } from "./buildNavigationTree";
 import {
   useNavigationChildren,

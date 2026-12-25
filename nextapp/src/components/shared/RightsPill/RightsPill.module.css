@@ -1,8 +1,4 @@
 /* RightsPill styles CSS for conforming with Mantine components Styles API */
-.rightsPill {
-  border: 1px solid var(--mantine-color-primary-7);
-  background-color: transparent;
-}
 /* FIXME: text is not vertically centered */
 /* Admin role - Red/Error color */
 .admin {

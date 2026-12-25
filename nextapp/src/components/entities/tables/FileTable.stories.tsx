@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
-import { afsFiles } from "../../../lib/mocks/entityShapes/entityShapeCases";
+import { afsFiles } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { FileTable } from "./FileTable.client";
 
 const files = afsFiles.filter(({ directory }) => !directory);

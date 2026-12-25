@@ -92,7 +92,7 @@ export function scanXml(text: string): XmlScanResult {
 
   /** Checks `&…;` references in text or an attribute value. */
   function checkEntities(from: number, to: number) {
-    for (let at = text.indexOf("&", from); at !== -1 && at < to; ) {
+    for (let at = text.indexOf("&", from); at !== -1 && at < to;) {
       const reference = matchAt(ENTITY, text, at);
       if (!reference || at + reference.length > to) {
         fail("'&' must be written as &amp;", at);

@@ -21,9 +21,9 @@ import {
   navigationLabel,
   type NavigationNode,
   type NavigationSort,
-} from "../../lib/navigation/model";
-import { entityHref } from "../../lib/utils/entityHref";
-import { ENTITY_KIND_ICONS } from "../shared/entityKindIcons";
+} from "@/lib/navigation/model";
+import { entityHref } from "@/lib/utils/entityHref";
+import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 import type { NavigationRow } from "./buildNavigationTree";
 import classes from "./NavigationRows.module.css";
 import type { NavigationTreeController } from "./useNavigationTree";

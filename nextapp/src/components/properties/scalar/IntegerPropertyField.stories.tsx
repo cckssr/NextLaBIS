@@ -3,11 +3,11 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { integerCases } from "../../../lib/mocks/fieldCases/integerCases";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { NUMBER_ERRORS } from "../../../lib/properties/format/numberFormat";
-import { integerCodec } from "../../../lib/properties/codecs/numericCodecs";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { integerCases } from "@/lib/mocks/fieldCases/integerCases";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { NUMBER_ERRORS } from "@/lib/properties/format/numberFormat";
+import { integerCodec } from "@/lib/properties/codecs/numericCodecs";
 import {
   IntegerPropertyField,
   type IntegerPropertyFieldProps,

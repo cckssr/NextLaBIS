@@ -12,13 +12,12 @@ export default async function DashboardPage() {
     <Stack>
       <Header />
       <SearchCard />
+      {/* Spaces on the left, activities on the right. */}
       <Grid mt="md" gap="md">
-        {/* Spaces Card */}
         <GridCol span={8}>
           <SpacesOverviewCard maxSpaceCount={4} spaces={spaces} />
         </GridCol>
         <GridCol span={4}>
-          {/* Recent Activities Card */}
           <ActivitiesOverviewCard />
         </GridCol>
       </Grid>

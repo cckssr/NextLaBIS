@@ -12,7 +12,7 @@ import {
 import { IconInfoCircle, IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import { PropertyCopyButton } from "./PropertyCopyButton.client";
+import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import classes from "./PropertyFieldShell.module.css";
 import type { PropertyFieldMode } from "./PropertyFieldProps";
 import { propertyFieldIds } from "./propertyFieldIds";
@@ -197,7 +197,7 @@ export function PropertyFieldShell({
                     : undefined
                 }
               >
-                <PropertyCopyButton value={copyText} label={`Copy ${label}`} />
+                <CopyTextButton value={copyText} label={`Copy ${label}`} />
               </Box>
             )}
           </Group>

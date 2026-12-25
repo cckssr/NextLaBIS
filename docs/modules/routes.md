@@ -33,5 +33,5 @@ Folders in parentheses group routes without appearing in the URL.
 1. Create the domain function and its mock provider ([Data layer](data-layer.md)).
 2. Build the components in Storybook.
 3. In the page, await `params`, load data and breadcrumbs with `Promise.all`, and pass the results as props. Call `notFound()` if there is no entity.
-4. Arrange the page with [`EntityPageLayout`](entity-views.md#frame-of-entity-pages). The object page is the example.
+4. Arrange the page with [`EditableEntityPage`](entity-views.md#frame-of-entity-pages) if the entity has properties, otherwise with `EntityPageLayout`. The object page and the space page are the examples.
 5. Export `generateMetadata`, so the browser tab shows the name or code. The domain functions are cached per request, so calling one again costs nothing.

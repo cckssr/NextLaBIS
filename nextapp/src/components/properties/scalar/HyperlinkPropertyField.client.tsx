@@ -9,7 +9,7 @@ import {
 } from "@mantine/core";
 import { IconExternalLink } from "@tabler/icons-react";
 
-import { parseHyperlinkInput } from "../../../lib/properties/codecs/hyperlinkCodecs";
+import { parseHyperlinkInput } from "@/lib/properties/codecs/hyperlinkCodecs";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useDraftPropertyField } from "../base/useDraftPropertyField";
@@ -17,10 +17,11 @@ import { useDraftPropertyField } from "../base/useDraftPropertyField";
 export type HyperlinkPropertyFieldProps = PropertyFieldProps<string>;
 
 /**
- * Field for `HYPERLINK` properties. Accepts `http://`, `https://` and `ftp://` links.
- * View mode shows the URL as a link that opens in a new tab, on one line and cut off with an ellipsis where the width runs out; a tooltip shows the full URL; a stored
- * value that is not a valid link is shown as plain text with its error,
- * never as a link.
+ * Field for `HYPERLINK` properties. Accepts `http://`, `https://` and
+ * `ftp://` links. View mode shows the URL as a link that opens in a new tab,
+ * on one line and cut off with an ellipsis where the width runs out; a
+ * tooltip shows the full URL. A stored value that is not a valid link is
+ * shown as plain text with its error, never as a link.
  *
  * Parse with `hyperlinkCodec`. Draft behaviour of `useDraftPropertyField`:
  * valid text goes to `onChange` at once, an error shows from the first blur
@@ -51,6 +52,7 @@ export function HyperlinkPropertyField(props: HyperlinkPropertyFieldProps) {
 function HyperlinkView({ url }: { url: string }) {
   return (
     <Group gap={4} wrap="nowrap" maw="100%" miw={0}>
+      {/* The link, with the full URL in a tooltip. */}
       <Tooltip
         label={url}
         multiline
@@ -71,6 +73,7 @@ function HyperlinkView({ url }: { url: string }) {
           <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
         </Anchor>
       </Tooltip>
+      {/* Sign that it opens in a new tab. */}
       <IconExternalLink size={12} aria-hidden style={{ flexShrink: 0 }} />
     </Group>
   );

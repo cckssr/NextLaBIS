@@ -4,7 +4,7 @@ import type {
   LoadNavigationChildren,
   NavigationChildren,
   NavigationQuery,
-} from "../../lib/navigation/model";
+} from "@/lib/navigation/model";
 
 type StoredResult =
   ({ status: "ready" } & NavigationChildren) | { status: "error" };

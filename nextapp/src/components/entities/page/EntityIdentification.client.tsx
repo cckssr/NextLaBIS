@@ -3,19 +3,20 @@
 import { DataList, Group, Text } from "@mantine/core";
 import { Fragment, useId, type ReactNode } from "react";
 
-import type { OpenbisEntity, PersonRef } from "../../../lib/model/OpenBISModel";
-import { formatTimestampForDisplay } from "../../../lib/properties/format/dateTime";
-import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
-import { useDisplayTimeZone } from "../../../lib/properties/format/displayTimeZoneContext";
-import { formatUserName } from "../../../lib/utils/userFunctions";
-import { PropertyCopyButton } from "../../properties/base/PropertyCopyButton.client";
-import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
+import type { OpenbisEntity, PersonRef } from "@/lib/model/OpenBISModel";
+import { formatTimestampForDisplay } from "@/lib/properties/format/dateTime";
+import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import { formatUserName } from "@/lib/utils/userFunctions";
+import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
+import { CollapsibleSection } from "@/components/shared/CollapsibleSection/CollapsibleSection.client";
 import classes from "./EntityIdentification.module.css";
 
 export interface EntityIdentificationProps {
   entity: OpenbisEntity;
 }
 
+/** One label with its value. */
 function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DataList.Item>
@@ -25,6 +26,7 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** A value to paste elsewhere, with a copy button. */
 function CopyableItem({
   label,
   value,
@@ -46,12 +48,13 @@ function CopyableItem({
             </Fragment>
           ))}
         </Text>
-        <PropertyCopyButton value={value} label={copyLabel} />
+        <CopyTextButton value={value} label={copyLabel} />
       </Group>
     </Item>
   );
 }
 
+/** When something happened to the entity, and who did it. */
 function EventItem({
   label,
   date,

@@ -26,7 +26,14 @@ export function PropertyDatePopover({
 }: PropertyDatePopoverProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <Popover opened={opened} onChange={setOpened} withArrow shadow="md" trapFocus>
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      withArrow
+      shadow="md"
+      trapFocus
+    >
+      {/* Button inside the date input. */}
       <Popover.Target>
         <ActionIcon
           variant="subtle"
@@ -37,6 +44,7 @@ export function PropertyDatePopover({
           <IconCalendar size={16} aria-hidden />
         </ActionIcon>
       </Popover.Target>
+      {/* Calendar; closes after a pick. */}
       <Popover.Dropdown>
         <DatePicker
           value={value}

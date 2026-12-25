@@ -3,18 +3,15 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, screen } from "storybook/test";
 
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
 import {
   fieldCaseArgs,
   type PropertyFieldCase,
-} from "../../../lib/mocks/fieldCases/fieldCase";
-import { objectCases } from "../../../lib/mocks/fieldCases/objectCases";
-import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { objectCodec } from "../../../lib/properties/codecs/objectCodecs";
+} from "@/lib/mocks/fieldCases/fieldCase";
+import { objectCases } from "@/lib/mocks/fieldCases/objectCases";
+import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { objectCodec } from "@/lib/properties/codecs/objectCodecs";
 import {
   ObjectPropertyField,
   type ObjectPropertyFieldProps,

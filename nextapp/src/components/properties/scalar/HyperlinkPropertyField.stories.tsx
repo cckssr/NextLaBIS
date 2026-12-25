@@ -6,10 +6,10 @@ import { expect, fn, within } from "storybook/test";
 import {
   HYPERLINK_ERRORS,
   hyperlinkCodec,
-} from "../../../lib/properties/codecs/hyperlinkCodecs";
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { hyperlinkCases } from "../../../lib/mocks/fieldCases/hyperlinkCases";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+} from "@/lib/properties/codecs/hyperlinkCodecs";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { hyperlinkCases } from "@/lib/mocks/fieldCases/hyperlinkCases";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import {
   HyperlinkPropertyField,
   type HyperlinkPropertyFieldProps,

@@ -3,13 +3,13 @@
  * lab stock that properties point to, and the special shapes of
  * `entityShapes/`. Pages, breadcrumbs and links all read from here.
  */
-import type { ServerCapabilities } from "../model/ServerCapabilities";
+import type { ServerCapabilities } from "@/lib/model/ServerCapabilities";
 import type {
   OpenbisCollection,
   OpenbisDataset,
   OpenbisFile,
   OpenbisObject,
-} from "../model/OpenBISModel";
+} from "@/lib/model/OpenBISModel";
 import {
   afsFiles,
   allDatasetShapes,

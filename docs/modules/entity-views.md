@@ -16,12 +16,13 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## Frame of entity pages
 
-`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). The page passes breadcrumbs, header, identification and its sections by id; the layout puts them in order.
+`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). It takes breadcrumbs, header, identification, and the sections by id, and puts them in order. Pages of collections, objects, and datasets use it through `EditableEntityPage`, which adds what these three have in common: the headers, the identification, the edit mode, and the *Properties* section. Their routes pass only breadcrumbs, name, and the sections that are special about their kind. Spaces and projects have no properties and use the layout directly.
 
 | Part | Role |
 | --- | --- |
 | `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
 | `EntityPageLayout` | Regions of the page; order of the sections |
+| `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away |
@@ -37,10 +38,9 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
 - **Two headers cover the top of the window**, the app header and the sticky one. `--entity-page-top` in `EntityPageLayout.module.css` is where the visible area begins; anchors, focused fields, and the links next to the sections keep clear of it.
 - **Sections open and close with their heading** (`CollapsibleSection`), also the identification and the sections of the property form. All are open at first, except the identification on small screens. A closed section stays mounted, so its input is not lost and is still saved. Before code focuses or scrolls to something on the page, it calls `revealInSections`, which opens the sections around it. Empty and failed sections do not close.
-- **Properties without a value are left out in view mode**, with their headings and links. The page passes the values to `propertySectionLinks`, so the links are right before hydration.
+- **Properties without a value are left out in view mode**, with their headings and links. `EditableEntityPage` passes the values to `propertySectionLinks`, so the links are right before hydration.
 - **An empty section is only its heading with *(0)***. It passes `emptyText` only to say more than that, e.g. which objects a project would list.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
-
 - **A section can have its own `title`** if the usual one would promise more than the list holds, e.g. *Objects without project* on the space page.
 
 To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it in `ENTITY_SECTIONS`.
@@ -51,7 +51,7 @@ To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it i
 
 - **Columns appear only if a row has a value for them**: name, type and description. The page asks for the object or collection the rows belong to with `ownerColumns`, because in most lists it would be the same in every row.
 - **The name comes with the row** (`WithName`), because it is a property and openBIS returns properties only on request.
-- **The search appears only for longer lists.** Short ones are read faster than searched.
+- **The search appears only for longer lists** (`ROWS_WITHOUT_SEARCH`). Short ones are read faster than searched.
 - **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 - **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
@@ -96,7 +96,7 @@ sequenceDiagram
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 
-To make another entity kind editable, add its save function to `EntityPageEditProvider`. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
+To make another entity kind editable, add its save function to `EntityPageEditProvider` and use `EditableEntityPage` in its route. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
 ## Dashboard
 

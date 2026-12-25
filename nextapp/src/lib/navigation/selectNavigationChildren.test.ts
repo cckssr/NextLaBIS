@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { OpenbisEntityKind, OpenbisPermId } from "../model/OpenBISModel";
+import type {
+  OpenbisEntityKind,
+  OpenbisPermId,
+} from "@/lib/model/OpenBISModel";
 import type { NavigationNode } from "./model";
 import { selectNavigationChildren } from "./selectNavigationChildren";
 

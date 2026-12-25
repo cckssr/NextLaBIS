@@ -5,7 +5,7 @@ import {
   type NavigationNode,
   type NavigationQuery,
   type NavigationSort,
-} from "../../lib/navigation/model";
+} from "@/lib/navigation/model";
 import {
   getNavigationResult,
   type NavigationResults,

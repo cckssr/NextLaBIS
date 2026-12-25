@@ -16,70 +16,37 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 
-import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
-import { useDisplayTimeZone } from "../../../lib/properties/format/displayTimeZoneContext";
-import {
-  getFieldSpans,
-  MAX_PROPERTY_COLUMNS,
-  type FieldContent,
-} from "../../../lib/properties/form/fieldSpans";
-import {
-  formatPropertyText,
-  formatPropertyValue,
-} from "../../../lib/properties/format/formatPropertyValue";
 import {
   groupBySection,
   propertySectionId,
   withValue,
-} from "../../../lib/properties/form/formSections";
-import {
-  codeFromFieldKey,
-  propertyFieldKey,
-} from "../../../lib/properties/form/formValues";
-import {
-  PROPERTY_LAYOUT,
-  type PropertyAssignment,
-  type RawPropertyValues,
-} from "../../../lib/properties/model";
-import type { ObjectReferenceOption } from "../../../lib/properties/codecs/objectCodecs";
-import { getPropertyLock } from "../../../lib/properties/form/propertyAccess";
-import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
-import {
-  announceSectionToggle,
-  revealInSections,
-} from "../../shared/CollapsibleSection/sectionEvents";
+} from "@/lib/properties/form/formSections";
+import { propertyFieldKey } from "@/lib/properties/form/formValues";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "@/lib/properties/model";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
+import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
+import { CollapsibleSection } from "@/components/shared/CollapsibleSection/CollapsibleSection.client";
+import { announceSectionToggle } from "@/components/shared/CollapsibleSection/sectionEvents";
 import {
   useEntityEdit,
   useEntityEditPart,
-} from "../../shared/EntityEdit/entityEditContext";
-import { countLabel } from "../../shared/EntityEdit/entityEditText";
+} from "@/components/shared/EntityEdit/entityEditContext";
+import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./EntityPropertyFields.module.css";
-import { PropertyChangeNote } from "./PropertyChangeNote.client";
 import {
   PropertyDraftNotice,
   UnrestorableChanges,
 } from "./PropertyDraftNotice.client";
-import { PropertyField } from "./PropertyField.client";
+import { PropertyFieldGrid } from "./PropertyFieldGrid.client";
 import { useFieldLeave } from "./useFieldLeave";
+import { usePropertyFocus } from "./usePropertyFocus";
 import { usePropertyForm } from "./usePropertyForm";
-
-/**
- * Per field, its columns in a form with 2, 3 and 4 columns. The stylesheet
- * picks the one that fits, so the layout is also right before hydration.
- */
-function toSpanStyles(contents: readonly FieldContent[]): CSSProperties[] {
-  const styles: Record<string, number>[] = contents.map(() => ({}));
-  for (let columns = 2; columns <= MAX_PROPERTY_COLUMNS; columns++) {
-    getFieldSpans(contents, columns).forEach((span, index) => {
-      styles[index][`--span-${columns}`] = span;
-    });
-  }
-  return styles;
-}
 
 export interface EntityPropertyFieldsProps {
   /** Property assignments of the entity's type; keep the reference stable. */
@@ -127,9 +94,6 @@ function PropertyGroup({
   );
 }
 
-/** First control of a field, skipping hidden inputs. */
-const CONTROL = "input:not([type=hidden]), textarea";
-
 /**
  * All properties of an entity (object, collection or dataset), as a part of
  * the page's edit mode
@@ -169,12 +133,10 @@ export function EntityPropertyFields({
   const rootRef = useRef<HTMLDivElement>(null);
   const { mode, frozen, saving, startEditing } = useEntityEdit();
   const form = usePropertyForm({ assignments, properties, draftKey, frozen });
-  const { foundDraft } = form;
+  const { foundDraft, storedRaw, errors, changedKeys } = form;
   const trackLeaving = useFieldLeave(form.leaveField);
-  const locale = useDisplayLocale();
-  const timeZone = useDisplayTimeZone();
+  const { focusForm, focusFirstError, focusField } = usePropertyFocus(rootRef);
 
-  const { storedRaw } = form;
   const [emptyShown, setEmptyShown] = useState(false);
   const filled = useMemo(
     () => withValue(assignments, storedRaw),
@@ -194,32 +156,7 @@ export function EntityPropertyFields({
   // The navigation of the page lists the headings.
   useEffect(announceSectionToggle, [sections]);
 
-  /** Columns of each field, per property code. */
-  const spanStyles = useMemo(
-    () =>
-      new Map(
-        sections.flatMap(({ assignments: group }) => {
-          const styles = toSpanStyles(
-            group.map(({ propertyType }) => ({
-              layout: PROPERTY_LAYOUT[propertyType.dataType],
-              text: formatPropertyText(
-                propertyType,
-                storedRaw[propertyType.code],
-                { locale, timeZone, objects },
-              ),
-            })),
-          );
-          return group.map(
-            ({ propertyType }, index) =>
-              [propertyType.code, styles[index]] as const,
-          );
-        }),
-      ),
-    [sections, storedRaw, locale, timeZone, objects],
-  );
-
   /** What the bar lists, in form order. */
-  const { errors, changedKeys } = form;
   const editFields = useMemo(
     () =>
       sections
@@ -237,28 +174,6 @@ export function EntityPropertyFields({
     [sections, changedKeys, errors],
   );
 
-  function focus() {
-    if (!rootRef.current) return;
-    revealInSections(rootRef.current);
-    rootRef.current.focus({ preventScroll: true });
-  }
-
-  /** Focuses the first field that matches; `false` if there is none. */
-  function focusMatch(selector: string): boolean {
-    const field = rootRef.current?.querySelector(selector);
-    if (!field) return false;
-    revealInSections(field);
-    field.querySelector<HTMLElement>(CONTROL)?.focus({ preventScroll: true });
-    field.scrollIntoView({ block: "nearest" });
-    return true;
-  }
-
-  const focusFirstError = () =>
-    focusMatch("[data-invalid]") || focusMatch("[data-conflict]");
-
-  const focusField = (key: string) =>
-    focusMatch(`[data-property="${CSS.escape(codeFromFieldKey(key))}"]`);
-
   function handleUseStored(code: string) {
     form.takeStoredValue(code);
     // The button is gone and the field starts over; keep the focus there.
@@ -275,7 +190,7 @@ export function EntityPropertyFields({
       prepare: form.prepare,
       applyResult: form.applyResult,
       discard: form.discard,
-      focus,
+      focus: focusForm,
       focusFirstError,
       focusField,
     },
@@ -285,12 +200,12 @@ export function EntityPropertyFields({
     if (!foundDraft) return;
     form.restoreDraft(foundDraft.plan);
     startEditing();
-    focus();
+    focusForm();
   }
 
   function handleDiscardFound() {
     form.discardFoundDraft();
-    focus();
+    focusForm();
   }
 
   /** Labels in form order. */
@@ -299,15 +214,6 @@ export function EntityPropertyFields({
       .flatMap((section) => section.assignments)
       .filter((a) => codes.includes(a.propertyType.code))
       .map((a) => a.propertyType.label);
-  }
-
-  /** Value in openBIS, for comparison with the one in the field. */
-  function storedText({ propertyType }: PropertyAssignment): string | null {
-    return formatPropertyValue(
-      propertyType,
-      form.storedRaw[propertyType.code],
-      { locale, timeZone, objects },
-    );
   }
 
   if (assignments.length === 0) {
@@ -354,6 +260,7 @@ export function EntityPropertyFields({
           disabled={saving || foundDraft !== null}
         >
           <Stack gap="lg">
+            {/* Nothing to show or edit. */}
             {sections.length === 0 && (
               <Text size="sm" c="dimmed">
                 {mode === "view"
@@ -361,6 +268,7 @@ export function EntityPropertyFields({
                   : "No property can be edited here."}
               </Text>
             )}
+            {/* One group per section, separated by a line. */}
             {sections.map(({ title, assignments: group }, index) => {
               const headingId =
                 anchorPrefix !== undefined && title !== null
@@ -370,54 +278,15 @@ export function EntityPropertyFields({
                 <Fragment key={title ?? ""}>
                   {index > 0 && <Divider />}
                   <PropertyGroup title={title} headingId={headingId}>
-                    <div className={classes.container}>
-                      <div className={classes.grid}>
-                        {/* One field, with its old value below while it is changed. */}
-                        {group.map((assignment) => {
-                          const { code } = assignment.propertyType;
-                          const key = propertyFieldKey(code);
-                          const error = errors[key] ?? null;
-                          const conflict = form.hasConflict(code);
-                          const changed =
-                            mode === "edit" && changedKeys.has(key);
-                          return (
-                            <div
-                              key={`${key}-${form.getRevision(key)}`}
-                              className={classes.field}
-                              style={spanStyles.get(code)}
-                              data-property={code}
-                              data-invalid={error !== null || undefined}
-                              data-conflict={conflict || undefined}
-                              data-changed={changed || undefined}
-                              {...(mode === "edit" && trackLeaving(key))}
-                            >
-                              <PropertyField
-                                assignment={assignment}
-                                fieldKey={key}
-                                id={`${formId}-${key}`}
-                                value={form.values[key] ?? null}
-                                invalid={form.invalid[key]}
-                                raw={form.storedRaw[code]}
-                                mode={mode}
-                                error={error}
-                                objects={objects}
-                                onChange={form.setValue}
-                                onValidationChange={form.setInputError}
-                                onInvalidInput={form.setInputText}
-                              />
-                              {(conflict || changed) && (
-                                <PropertyChangeNote
-                                  label={assignment.propertyType.label}
-                                  storedText={storedText(assignment)}
-                                  conflict={conflict}
-                                  onUseStored={() => handleUseStored(code)}
-                                />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
+                    <PropertyFieldGrid
+                      assignments={group}
+                      form={form}
+                      mode={mode}
+                      objects={objects}
+                      idPrefix={formId}
+                      trackLeaving={trackLeaving}
+                      onUseStored={handleUseStored}
+                    />
                   </PropertyGroup>
                 </Fragment>
               );
@@ -437,7 +306,7 @@ export function EntityPropertyFields({
           >
             {emptyShown
               ? "Hide empty fields"
-              : `Show ${countLabel(emptyCount, "empty field", "empty fields")}`}
+              : `Show ${formatCount(emptyCount, "empty field")}`}
           </Button>
         )}
       </Stack>

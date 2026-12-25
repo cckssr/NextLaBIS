@@ -3,7 +3,7 @@
 import { ActionIcon, CopyButton, Tooltip } from "@mantine/core";
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 
-export interface PropertyCopyButtonProps {
+export interface CopyTextButtonProps {
   /** The text to copy, in full. Empty or `null` disables the button. */
   value: string | null | undefined;
   /** Accessible name, e.g. `Copy JSON`. @default "Copy" */
@@ -14,15 +14,11 @@ export interface PropertyCopyButtonProps {
 const COPIED_TIMEOUT = 1500;
 
 /**
- * Copies a property's whole value to the clipboard, for fields whose value
- * is a document (JSON, XML), where selecting all of it by hand is tedious.
- * Sits in the top-right corner of the input (edit) or of the value (view).
- * Shows a check mark and "Copied" for a moment after a click.
+ * Copies a text to the clipboard: a property value, a code, or a whole
+ * document such as JSON, where selecting all of it by hand is tedious. Shows
+ * a check mark and "Copied" for a moment after a click.
  */
-export function PropertyCopyButton({
-  value,
-  label = "Copy",
-}: PropertyCopyButtonProps) {
+export function CopyTextButton({ value, label = "Copy" }: CopyTextButtonProps) {
   const disabled = !value;
   return (
     <CopyButton value={value ?? ""} timeout={COPIED_TIMEOUT}>

@@ -1,4 +1,4 @@
-import type { RawPropertyValues } from "../properties/model";
+import type { RawPropertyValues } from "@/lib/properties/model";
 
 /** Valid but extreme HYPERLINK values: very long, no natural break points. */
 export const hyperlinkEdgeCaseValues: RawPropertyValues = {

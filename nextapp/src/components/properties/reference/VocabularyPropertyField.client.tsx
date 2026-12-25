@@ -1,21 +1,25 @@
 "use client";
 
-import { Badge, Group, Select, Stack, Text } from "@mantine/core";
-import type {
-  ComboboxItem,
-  ComboboxLikeRenderOptionInput,
+import {
+  Badge,
+  Group,
+  Select,
+  Stack,
+  Text,
+  type ComboboxItem,
 } from "@mantine/core";
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 
-import type { VocabularyTerm } from "../../../lib/properties/model";
+import type { VocabularyTerm } from "@/lib/properties/model";
 import {
   findVocabularyTerm,
   vocabularyTermValidator,
-} from "../../../lib/properties/codecs/vocabularyCodecs";
+} from "@/lib/properties/codecs/vocabularyCodecs";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyInputProps } from "../base/propertyFieldIds";
 import { usePropertySelect } from "../base/usePropertySelect";
+import { usePropertyShellProps } from "../base/usePropertyShellProps";
 
 export interface VocabularyPropertyFieldProps extends PropertyFieldProps<string> {
   /** The terms of the property type's vocabulary, in display order. */
@@ -28,6 +32,30 @@ function UnofficialBadge() {
     <Badge size="xs" variant="outline" color="gray" tt="none" flex="none">
       Unofficial
     </Badge>
+  );
+}
+
+/**
+ * One entry of the list. `term` is missing for a stored code that is no term
+ * (any more): only its text is shown.
+ */
+function TermOption({ label, term }: { label: string; term?: VocabularyTerm }) {
+  return (
+    <Stack gap={0} miw={0} flex={1}>
+      {/* Label, and a badge for an unofficial term. */}
+      <Group gap="xs" wrap="nowrap" justify="space-between" align="flex-start">
+        <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+          {label}
+        </Text>
+        {term?.official === false && <UnofficialBadge />}
+      </Group>
+      {/* What the term means. */}
+      {term?.description && (
+        <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+          {term.description}
+        </Text>
+      )}
+    </Stack>
   );
 }
 
@@ -53,27 +81,21 @@ function termSearchText(item: ComboboxItem): string {
  * Decisions: Storybook page "Properties/Introduction", section
  * CONTROLLEDVOCABULARY.
  */
-export function VocabularyPropertyField({
-  code,
-  label,
-  description,
-  value,
-  onChange,
-  onFocus,
-  onBlur,
-  mode = "view",
-  mandatory = false,
-  readOnly = false,
-  readOnlyReason,
-  error,
-  placeholder,
-  hint,
-  invalidValue,
-  id,
-  terms,
-}: VocabularyPropertyFieldProps) {
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+export function VocabularyPropertyField(props: VocabularyPropertyFieldProps) {
+  const {
+    code,
+    value,
+    onChange,
+    onFocus,
+    onBlur,
+    mandatory = false,
+    error,
+    placeholder,
+    hint,
+    invalidValue,
+    terms,
+  } = props;
+  const shellProps = usePropertyShellProps(props);
 
   const term = value === null ? undefined : findVocabularyTerm(terms, value);
   const shownError =
@@ -98,32 +120,6 @@ export function VocabularyPropertyField({
     [terms],
   );
 
-  function renderOption({
-    option,
-  }: ComboboxLikeRenderOptionInput<ComboboxItem>) {
-    const optionTerm = termsByCode.get(option.value);
-    return (
-      <Stack gap={0} miw={0} flex={1}>
-        <Group
-          gap="xs"
-          wrap="nowrap"
-          justify="space-between"
-          align="flex-start"
-        >
-          <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-            {option.label}
-          </Text>
-          {optionTerm?.official === false && <UnofficialBadge />}
-        </Group>
-        {optionTerm?.description && (
-          <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-            {optionTerm.description}
-          </Text>
-        )}
-      </Stack>
-    );
-  }
-
   const viewValue =
     invalidValue ??
     (term !== undefined ? (
@@ -137,28 +133,30 @@ export function VocabularyPropertyField({
 
   return (
     <PropertyFieldShell
-      inputId={inputId}
-      label={label}
-      description={description}
-      mandatory={mandatory}
-      mode={mode}
-      readOnly={readOnly}
-      readOnlyReason={readOnlyReason}
-      isEmpty={value === null && invalidValue === undefined}
+      {...shellProps}
       viewValue={viewValue}
       copyText={invalidValue === undefined ? term?.code : undefined}
       error={shownError}
     >
       {/* Picker that finds terms by label and code. */}
       <Select
-        {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
+        {...propertyInputProps(shellProps.inputId, {
+          hint,
+          error: shownError,
+          mandatory,
+        })}
         {...select}
         name={code}
         placeholder={
           placeholder ?? (terms.length === 0 ? "No terms" : "Select a term")
         }
         nothingFoundMessage="No matching term"
-        renderOption={renderOption}
+        renderOption={({ option }: { option: ComboboxItem }) => (
+          <TermOption
+            label={option.label}
+            term={termsByCode.get(option.value)}
+          />
+        )}
         comboboxProps={{ transitionProps: { duration: 0 } }}
       />
     </PropertyFieldShell>

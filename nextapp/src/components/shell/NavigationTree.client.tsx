@@ -23,8 +23,8 @@ import {
   type NavigationNode,
   type NavigationSection,
   type NavigationSort,
-} from "../../lib/navigation/model";
-import { entityHref } from "../../lib/utils/entityHref";
+} from "@/lib/navigation/model";
+import { entityHref } from "@/lib/utils/entityHref";
 import { navigationValue } from "./buildNavigationTree";
 import { NavigationFilter } from "./NavigationFilter.client";
 import { NavigationList } from "./NavigationList.client";

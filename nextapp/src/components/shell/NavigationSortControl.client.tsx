@@ -3,7 +3,7 @@
 import { Group, SegmentedControl, Text } from "@mantine/core";
 import { useId } from "react";
 
-import type { NavigationSort } from "../../lib/navigation/model";
+import type { NavigationSort } from "@/lib/navigation/model";
 
 const OPTIONS: { value: NavigationSort; label: string }[] = [
   { value: "changed", label: "Changed" },

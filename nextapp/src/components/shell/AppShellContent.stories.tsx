@@ -2,10 +2,10 @@ import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
-import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
-import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
-import { shellRoutesMock } from "../../lib/mocks/mockShellRoutes";
-import { mockSpaceContents } from "../../lib/mocks/mockSpace";
+import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";

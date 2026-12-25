@@ -2,7 +2,8 @@
  * Checks the documentation against the repository:
  *
  * - relative links lead to an existing file and heading,
- * - repository paths in backticks exist,
+ * - repository paths in backticks exist, also in the .mdx pages of Storybook,
+ * - links to Storybook pages lead to an existing component or page,
  * - every module folder is covered by a page (`covers` in the front matter),
  * - pages are written impersonally (no "you", "we", "our"),
  * - time-dependent statements are only on the status page,
@@ -124,6 +125,39 @@ function checkPaths(page) {
     if (/[<>*…]|NNNN/.test(match[1])) continue;
     if (!exists(match[1]))
       report(page, match.index, `path does not exist: ${match[1]}`);
+  }
+}
+
+/** Pages of Storybook name files relative to nextapp/src. */
+function checkStorybookPaths(page) {
+  for (const match of page.text.matchAll(/`((?:app|components|lib)\/[^`\s]*)`/g)) {
+    if (/[<>*…]/.test(match[1])) continue;
+    if (!exists(`nextapp/src/${match[1]}`))
+      report(page, match.index, `path does not exist: nextapp/src/${match[1]}`);
+  }
+}
+
+/** Ids of all components and pages, derived from their title as Storybook does. */
+function readStorybookIds(files) {
+  const ids = new Set();
+  for (const file of files) {
+    const pattern = file.endsWith(".mdx")
+      ? /<Meta\s+title="([^"]+)"/
+      : /^  title: "([^"]+)"/m;
+    const title = fs.readFileSync(inRepo(file), "utf8").match(pattern)?.[1];
+    if (title)
+      ids.add(title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+  }
+  return ids;
+}
+
+/** Links such as `?path=/docs/shared-tagpill--docs`, in pages and in code. */
+function checkStorybookLinks(file, ids) {
+  const source = fs.readFileSync(inRepo(file), "utf8");
+  for (const match of source.matchAll(/\?path=\/(?:docs|story)\/([a-z0-9-]+?)--/g)) {
+    if (ids.has(match[1])) continue;
+    const line = source.slice(0, match.index).split("\n").length;
+    errors.push(`${file}:${line}: link to missing Storybook page ${match[1]}`);
   }
 }
 
@@ -306,6 +340,16 @@ for (const page of pages) {
   checkLinks(page);
   checkPaths(page);
 }
+const appFiles = walk("nextapp/src").filter((file) => /\.(tsx?|mdx)$/.test(file));
+appFiles
+  .filter((file) => file.endsWith(".mdx"))
+  .map(readPage)
+  .forEach(checkStorybookPaths);
+const storybookIds = readStorybookIds(
+  appFiles.filter((file) => /\.(stories\.tsx|mdx)$/.test(file)),
+);
+for (const file of [...appFiles, ...pages.map((page) => page.file)])
+  checkStorybookLinks(file, storybookIds);
 docs.forEach(checkStyle);
 docs.forEach(checkTimeless);
 checkKnownGaps();

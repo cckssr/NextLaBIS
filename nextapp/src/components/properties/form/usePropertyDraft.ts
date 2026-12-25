@@ -6,7 +6,7 @@ import {
   readDraft,
   writeDraft,
   writeDraftOnLeave,
-} from "../../../lib/drafts/draftStore";
+} from "@/lib/drafts/draftStore";
 import {
   isExpiredDraft,
   parsePropertyDraft,
@@ -14,7 +14,7 @@ import {
   type PropertyDraft,
   type PropertyDraftEntries,
   type PropertyDraftPlan,
-} from "../../../lib/properties/form/propertyDraft";
+} from "@/lib/properties/form/propertyDraft";
 
 /** Pause in typing after which the draft is written. */
 const WRITE_DELAY_MS = 1000;

@@ -1,4 +1,4 @@
-import { OPENBIS_TIMESTAMP_PERMID_REGEX } from "../../model/OpenBISModel";
+import { OPENBIS_TIMESTAMP_PERMID_REGEX } from "@/lib/model/OpenBISModel";
 import type {
   PropertyCodec,
   PropertyValidator,
@@ -104,9 +104,4 @@ export function objectReferenceValidator(
       );
     return null;
   };
-}
-
-/** Route of an object's page. */
-export function objectHref(object: ObjectReferenceOption): string {
-  return `/object/${encodeURIComponent(object.permId)}`;
 }

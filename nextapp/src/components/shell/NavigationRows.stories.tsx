@@ -5,11 +5,11 @@ import { expect, fn, waitFor } from "storybook/test";
 import {
   loadNavigationChildrenMock,
   navigationPathMock,
-} from "../../lib/mocks/mockNavigation";
+} from "@/lib/mocks/mockNavigation";
 import type {
   LoadNavigationChildren,
   NavigationNode,
-} from "../../lib/navigation/model";
+} from "@/lib/navigation/model";
 
 import {
   NavigationRows,

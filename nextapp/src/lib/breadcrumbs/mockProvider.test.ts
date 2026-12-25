@@ -7,7 +7,7 @@ import {
   objectInSpaceOnly,
   objectWithoutCollection,
   sharedObject,
-} from "../mocks/entityShapes/entityShapeCases";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
 import { getBreadcrumbsMock } from "./mockProvider";
 
 const kinds = (...args: Parameters<typeof getBreadcrumbsMock>) =>

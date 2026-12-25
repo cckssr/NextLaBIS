@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   objectInCollection,
   projectNoLeader,
-} from "../mocks/entityShapes/entityShapeCases";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
 import { getFreezeState } from "./freezeState";
 
 describe("getFreezeState", () => {

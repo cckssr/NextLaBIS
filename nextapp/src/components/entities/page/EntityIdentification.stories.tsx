@@ -2,18 +2,15 @@ import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
 
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
 import {
   componentObject,
   objectRelationsNotLoaded,
   sharedObject,
-} from "../../../lib/mocks/entityShapes/entityShapeCases";
-import { qd_batch_001_objects } from "../../../lib/mocks/mockCollectionObjects";
-import { datasetsMock } from "../../../lib/mocks/mockDatasets";
-import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { datasetsMock } from "@/lib/mocks/mockDatasets";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import { EntityIdentification } from "./EntityIdentification.client";
 
 const meta = {

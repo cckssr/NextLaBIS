@@ -1,13 +1,13 @@
 import { Text } from "@mantine/core";
-import { useId } from "react";
 
 import {
   formatMaterialReference,
   type MaterialReference,
-} from "../../../lib/properties/codecs/materialCodecs";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
+} from "@/lib/properties/codecs/materialCodecs";
+import { PROPERTY_LOCK_TEXT } from "@/lib/properties/form/propertyAccess";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { usePropertyShellProps } from "../base/usePropertyShellProps";
 
 export type MaterialPropertyFieldProps = PropertyFieldProps<MaterialReference>;
 
@@ -24,30 +24,15 @@ export type MaterialPropertyFieldProps = PropertyFieldProps<MaterialReference>;
  * Decisions: Storybook page "Properties/Introduction", section
  * MATERIAL.
  */
-export function MaterialPropertyField({
-  code,
-  label,
-  description,
-  value,
-  mode = "view",
-  mandatory = false,
-  error,
-  invalidValue,
-  id,
-}: MaterialPropertyFieldProps) {
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+export function MaterialPropertyField(props: MaterialPropertyFieldProps) {
+  const { value, invalidValue } = props;
+  const shellProps = usePropertyShellProps(props);
 
   return (
     <PropertyFieldShell
-      inputId={inputId}
-      label={label}
-      description={description}
-      mandatory={mandatory}
-      mode={mode}
+      {...shellProps}
       readOnly
       readOnlyReason={PROPERTY_LOCK_TEXT.legacy}
-      isEmpty={value === null && invalidValue === undefined}
       viewValue={
         invalidValue ??
         (value && (
@@ -64,7 +49,6 @@ export function MaterialPropertyField({
           ? formatMaterialReference(value)
           : undefined
       }
-      error={error}
     />
   );
 }

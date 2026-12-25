@@ -1,4 +1,4 @@
-import type { OpenbisEntity } from "../model/OpenBISModel";
+import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 
 /** What each `frozenFor…` flag locks, in the order it is listed. */
 const LOCKED_BY_FLAG = {

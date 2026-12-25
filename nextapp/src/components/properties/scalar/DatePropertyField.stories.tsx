@@ -3,12 +3,12 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { DATE_ERRORS } from "../../../lib/properties/format/dateTime";
-import { runDateCases } from "../../../lib/mocks/dateTimeCases";
-import { dateCases } from "../../../lib/mocks/fieldCases/dateCases";
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { dateCodec } from "../../../lib/properties/codecs/dateTimeCodecs";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { DATE_ERRORS } from "@/lib/properties/format/dateTime";
+import { runDateCases } from "@/lib/mocks/dateTimeCases";
+import { dateCases } from "@/lib/mocks/fieldCases/dateCases";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { dateCodec } from "@/lib/properties/codecs/dateTimeCodecs";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import {
   DatePropertyField,
   type DatePropertyFieldProps,

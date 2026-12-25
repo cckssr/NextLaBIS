@@ -10,9 +10,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The card does not render activities yet (`activities` and
- * `maxActivityCount` are ignored), so the header with an empty list is its
- * only state.
- */
+/** The card renders no activities yet, so an empty list is its only state. */
 export const Default: Story = {};

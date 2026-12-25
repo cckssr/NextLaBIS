@@ -13,6 +13,7 @@ import { IconSearch } from "@tabler/icons-react";
 /** Search for all entities, on the dashboard. */
 export const SearchCard = () => (
   <Card withBorder={true} p="lg" shadow="md" radius="lg">
+    {/* Heading, and what the search covers. */}
     <Group gap="md" align="center" mb="xs">
       <IconSearch size={20} />
       <Title order={4}>Quick Search</Title>

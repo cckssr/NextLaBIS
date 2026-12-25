@@ -7,7 +7,7 @@ import {
   type LoadNavigationChildren,
   type NavigationNode,
   type NavigationSort,
-} from "../../lib/navigation/model";
+} from "@/lib/navigation/model";
 import { NavigationFilter } from "./NavigationFilter.client";
 import classes from "./NavigationList.module.css";
 import { NavigationRows } from "./NavigationRows.client";

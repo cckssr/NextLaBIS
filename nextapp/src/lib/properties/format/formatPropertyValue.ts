@@ -3,7 +3,7 @@ import { getPropertyCodec } from "../codecs/codecRegistry";
 import { formatDateForDisplay, formatTimestampForDisplay } from "./dateTime";
 import { formatRawList } from "./formatRawList";
 import type { PropertyTypeDefinition, RawPropertyValue } from "../model";
-import { findJsonSyntaxError, formatJson } from "../codecs/jsonCodecs";
+import { findJsonSyntaxError, formatJson } from "../codecs/jsonSyntax";
 import {
   formatIntegerForDisplay,
   formatNumberForDisplay,

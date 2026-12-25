@@ -5,7 +5,7 @@ import { expect, fn, waitFor } from "storybook/test";
 import {
   loadNavigationChildrenMock,
   navigationPathMock,
-} from "../../lib/mocks/mockNavigation";
+} from "@/lib/mocks/mockNavigation";
 
 import { NavigationList } from "./NavigationList.client";
 

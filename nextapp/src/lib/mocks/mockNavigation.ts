@@ -2,12 +2,12 @@
  * Entities for the side navigation: a teaching lab with short lists and long,
  * similar names, a research project with hundreds of samples, and an inventory.
  */
-import type { OpenbisEntityKind } from "../model/OpenBISModel";
+import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import type {
   LoadNavigationChildren,
   NavigationNode,
-} from "../navigation/model";
-import { selectNavigationChildren } from "../navigation/selectNavigationChildren";
+} from "@/lib/navigation/model";
+import { selectNavigationChildren } from "@/lib/navigation/selectNavigationChildren";
 import { permId } from "./entityBuilders";
 
 const LAST_CHANGE = Date.UTC(2026, 1, 27, 15);

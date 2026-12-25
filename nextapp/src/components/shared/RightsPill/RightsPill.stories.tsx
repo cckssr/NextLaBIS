@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
-import RightsPill from "./RightsPill";
+import { RightsPill } from "./RightsPill";
 
 const meta = {
   title: "Shared/RightsPill",
