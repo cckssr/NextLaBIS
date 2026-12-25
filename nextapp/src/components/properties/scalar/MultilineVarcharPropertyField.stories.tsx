@@ -3,10 +3,10 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { multilineVarcharCases } from "../../../lib/mocks/fieldCases/multilineVarcharCases";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { multilineVarcharCodec } from "../../../lib/properties/codecs/textCodecs";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { multilineVarcharCases } from "@/lib/mocks/fieldCases/multilineVarcharCases";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { multilineVarcharCodec } from "@/lib/properties/codecs/textCodecs";
 import {
   MultilineVarcharPropertyField,
   type MultilineVarcharPropertyFieldProps,
@@ -277,6 +277,9 @@ export const ReadOnly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.getByText(/high voltage on/)).toBeVisible();
+    await expect(
+      canvas.getByText(/^Not editable: a script in openBIS/),
+    ).toBeInTheDocument();
   },
 };
 

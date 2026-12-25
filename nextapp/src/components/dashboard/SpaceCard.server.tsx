@@ -15,34 +15,19 @@ import {
   IconFolder,
   IconUser,
 } from "@tabler/icons-react";
-import TagPill from "../shared/TagPill/TagPill";
-import type { OpenbisRole } from "@/lib/model/OpenBISModel";
-import RightsPill from "../shared/RightsPill/RightsPill";
+import { TagPill } from "@/components/shared/TagPill/TagPill";
+import type { SpaceDisplayData } from "@/types/openbis";
+import { RightsPill } from "@/components/shared/RightsPill/RightsPill";
 import Link from "next/link";
 
 import { formatRelativeTime } from "@/lib/utils/datetimeFunctions";
+import { entityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 
 /** Number of tags shown in the card header before collapsing the rest into a "+N" pill. */
 export const MAX_VISIBLE_TAGS = 3;
 
-/**
- * Props for SpaceCard component.
- * TODO: Replace with Space model type
- */
-interface SpaceCardProps {
-  code: string;
-  modificationDate: Date;
-  modifiedBy: string;
-  numberOfProjects?: number;
-  numberOfCollections?: number;
-  description?: string;
-  tags?: string[]; // TODO: Replace with proper Tag type
-  spaceRights?: OpenbisRole;
-}
-/**
- * SpaceCard component shows information about a single space.
- */
+/** One space on the dashboard; the whole card links to its page. */
 export function SpaceCard({
   code,
   modificationDate,
@@ -52,7 +37,7 @@ export function SpaceCard({
   description = "",
   tags = [],
   spaceRights = "OBSERVER",
-}: SpaceCardProps) {
+}: SpaceDisplayData) {
   const formattedCode =
     code.charAt(0).toUpperCase() + code.slice(1).toLowerCase(); // TODO:: Replace with proper formatting logic
   const gridSpan = { md: "content" as const, sm: 6, xs: 12 };
@@ -60,7 +45,7 @@ export function SpaceCard({
   const hiddenTags = tags.slice(MAX_VISIBLE_TAGS);
   return (
     <Link
-      href={`/space/${encodeURIComponent(code)}`}
+      href={entityHref("SPACE", code)}
       style={{ textDecoration: "none", display: "block" }}
     >
       <Card withBorder={true} p="lg" shadow="md" radius="lg">

@@ -1,7 +1,7 @@
 import type {
   PropertyAssignment,
   RawPropertyValues,
-} from "../properties/model";
+} from "@/lib/properties/model";
 import { getInternalProperty } from "./internalProperty";
 
 /**

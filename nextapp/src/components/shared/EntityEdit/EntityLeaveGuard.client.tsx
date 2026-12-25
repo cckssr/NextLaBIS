@@ -2,8 +2,8 @@
 
 import { Button, Group, Modal, Text } from "@mantine/core";
 
+import { formatCount } from "@/lib/utils/pluralize";
 import type { EntityEditBackup } from "./entityEditContext";
-import { countLabel } from "./entityEditText";
 import { useLeaveGuard } from "./useLeaveGuard";
 
 export interface EntityLeaveGuardProps {
@@ -39,10 +39,12 @@ export function EntityLeaveGuard({
       centered
       closeButtonProps={{ "aria-label": "Stay on this page" }}
     >
+      {/* What would be lost, and whether it could be restored. */}
       <Text size="sm">
-        You have {countLabel(changeCount, "unsaved change", "unsaved changes")}.
+        You have {formatCount(changeCount, "unsaved change")}.
         {BACKUP_TEXT[backup]}
       </Text>
+      {/* Staying is the default. */}
       <Group justify="flex-end" mt="lg">
         <Button variant="default" onClick={leave}>
           Leave

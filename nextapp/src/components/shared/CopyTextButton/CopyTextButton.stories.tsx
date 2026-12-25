@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
-import { PropertyCopyButton } from "./PropertyCopyButton.client";
+import { CopyTextButton } from "./CopyTextButton.client";
 
 const meta = {
-  title: "Properties/Building blocks/PropertyCopyButton",
-  component: PropertyCopyButton,
+  title: "Shared/CopyTextButton",
+  component: CopyTextButton,
   args: {
     value: '{"excitationNm": 405}',
     label: "Copy JSON",
   },
-} satisfies Meta<typeof PropertyCopyButton>;
+} satisfies Meta<typeof CopyTextButton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -20,11 +20,12 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
-| `base/`       | What all fields use: contract, frame, ids, copy button, and the two hooks below             |
-| `form/`       | `EntityPropertyFields` and `EntityPropertyForm`, their hooks for state and local draft, the draft notice, and the mapping from property type to field |
+| `base/`       | What several fields use: contract, frame, ids, the hooks below, and the collapsing of long values on small screens |
+| `form/`       | `EntityPropertyFields` and `EntityPropertyForm`, their hooks for state, focus, and local draft, the grid of a section, the notes about drafts and changes, and the mapping from property type to field |
 
-Two hooks carry the shared behaviour. Use them instead of writing the logic again:
+Three hooks carry the shared behaviour. Use them instead of writing the logic again:
 
+- `usePropertyShellProps`: the props that every field passes on to `PropertyFieldShell` unchanged, such as label, mode, and the reason for a lock.
 - `useDraftPropertyField`: text inputs whose text is not always a valid value while typing.
 - `usePropertySelect`: pickers that choose from a list.
 
@@ -40,7 +41,7 @@ Two hooks carry the shared behaviour. Use them instead of writing the logic agai
 
 ## Codecs
 
-`<type>Codecs.ts` contains codec and validator of a data type. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown, `displayTimeZoneContext.ts` in which time zone timestamps are shown and read; stored values are never localized.
+`<type>Codecs.ts` contains codec and validator of a data type. The syntax checks of the two document types are in `xmlSyntax.ts` and `jsonSyntax.ts`. `rawToFieldState` turns a raw value into what a field needs, including values that do not parse. `displayLocale.ts` decides how numbers and dates are shown, `displayTimeZoneContext.ts` in which time zone timestamps are shown and read; stored values are never localized.
 
 ## Form logic
 
@@ -69,7 +70,7 @@ The concept is described in [Property fields and the form](../architecture/prope
 ## Adding a data type
 
 1. Write codec and validator in `nextapp/src/lib/properties/codecs/`. The codec accepts the string and the native JSON form.
-2. Build the field with `PropertyFieldShell` and one of the hooks, in the folder that matches its behaviour.
+2. Build the field around `PropertyFieldShell`, in the folder that matches its behaviour. For typed text, `useDraftPropertyField` returns the props of the shell and the input. Other fields use `usePropertyShellProps`, and pickers `usePropertySelect` as well.
 3. Write the stories from the checklist in *Properties/Introduction*.
 4. Register the codec in `nextapp/src/lib/properties/codecs/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
 5. Add a section with the type's decisions and a row in the status table there.

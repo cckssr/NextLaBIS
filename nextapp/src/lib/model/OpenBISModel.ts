@@ -1,4 +1,4 @@
-import type { RawPropertyValues } from "../properties/model";
+import type { RawPropertyValues } from "@/lib/properties/model";
 
 /**
  * Entities of openBIS, as pages and components see them. One model for
@@ -168,12 +168,7 @@ export type OpenbisDatasetDetail = OpenbisDataset & WithProperties;
 
 /** `ETL_SERVER` and `DISABLED` are technical roles. */
 export type OpenbisRole =
-  | "ADMIN"
-  | "POWER_USER"
-  | "USER"
-  | "OBSERVER"
-  | "ETL_SERVER"
-  | "DISABLED";
+  "ADMIN" | "POWER_USER" | "USER" | "OBSERVER" | "ETL_SERVER" | "DISABLED";
 
 export type OpenbisRoleLevel = "INSTANCE" | "SPACE" | "PROJECT";
 

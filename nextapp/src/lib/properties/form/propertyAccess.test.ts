@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   objectDetailAssignments,
   specialCaseAssignments,
-} from "../../mocks/mockObjectDetail";
+} from "@/lib/mocks/mockObjectDetail";
 import type { PropertyAssignment } from "../model";
 import { getPropertyLock } from "./propertyAccess";
 

@@ -2,7 +2,7 @@
  * The collections of the project QD_CHAR_2024 in SPACE_ONE. Their objects are
  * in `mockCollectionObjects.ts`, their properties in `collectionTypes/`.
  */
-import type { OpenbisCollection } from "../model/OpenBISModel";
+import type { OpenbisCollection } from "@/lib/model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { mockCollection, permId } from "./entityBuilders";
 import { mockSpaceContents } from "./mockSpace";

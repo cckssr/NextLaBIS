@@ -1,4 +1,4 @@
-import type { PersonRef } from "../model/OpenBISModel";
+import type { PersonRef } from "@/lib/model/OpenBISModel";
 
 /**
  * Format user name for display.

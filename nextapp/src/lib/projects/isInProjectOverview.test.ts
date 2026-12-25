@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   objectInCollection,
   objectWithoutCollection,
-} from "../mocks/entityShapes/entityShapeCases";
-import { elnEntry2010Type } from "../mocks/objectTypes/elnEntry2010";
-import type { PropertyAssignment } from "../properties/model";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
+import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
+import type { PropertyAssignment } from "@/lib/properties/model";
 import { isInProjectOverview } from "./isInProjectOverview";
 
 const { assignments: assignments2010, values } = elnEntry2010Type;

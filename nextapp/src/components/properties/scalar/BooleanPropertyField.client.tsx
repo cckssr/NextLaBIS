@@ -12,7 +12,7 @@ import {
 import { IconCheck, IconX } from "@tabler/icons-react";
 import { useEffect } from "react";
 
-import { BOOLEAN_LABELS } from "../../../lib/properties/codecs/booleanCodecs";
+import { BOOLEAN_LABELS } from "@/lib/properties/codecs/booleanCodecs";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useBooleanPropertyField } from "./useBooleanPropertyField";
@@ -61,7 +61,7 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
           mih={36}
           style={{ alignItems: "center" }}
         >
-          {/* Yes, No, or Not set. */}
+          {/* The chip: Yes, No, or Not set. */}
           <Chip
             {...inputProps}
             onChange={field.toggle}
@@ -107,9 +107,9 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
         {field.shownError ? (
           <Input.Error id={field.ids.error}>{field.shownError}</Input.Error>
         ) : (
-          field.hint && (
+          field.shownHint && (
             <Input.Description id={field.ids.hint}>
-              {field.hint}
+              {field.shownHint}
             </Input.Description>
           )
         )}

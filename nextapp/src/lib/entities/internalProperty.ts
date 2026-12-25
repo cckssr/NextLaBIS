@@ -2,7 +2,7 @@ import type {
   PropertyAssignment,
   RawPropertyValue,
   RawPropertyValues,
-} from "../properties/model";
+} from "@/lib/properties/model";
 
 /**
  * The value of a property that openBIS itself defines. Its code starts with

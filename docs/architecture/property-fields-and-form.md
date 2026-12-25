@@ -73,6 +73,7 @@ flowchart LR
 | --- | --- |
 | `PropertyFieldProps<T>` | The controlled contract of all fields: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, … [2] |
 | `PropertyFieldShell` | Label, required marker, description, and the value in view and read-only state |
+| `usePropertyShellProps` | The props of the frame that are the same for every data type |
 | `useDraftPropertyField` | Draft text, parsing on change, error timing, canonical form on blur [28] |
 | `usePropertySelect` | Search, selection and unresolved references of pickers [30] |
 
@@ -141,9 +142,11 @@ Two rules apply on the way back:
 
 | Part | Responsibility |
 | --- | --- |
-| `EntityPropertyFields` | Sections, grid, errors at the fields; an editable part of an entity page |
+| `EntityPropertyFields` | Sections, draft notice, empty fields; an editable part of an entity page |
+| `PropertyFieldGrid` | Fields of one section: columns, errors, and the stored value below a changed field |
 | `EntityPropertyForm` | The same as a form of its own, with button and bar, e.g. to create an entity |
 | `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
+| `usePropertyFocus` | Leads to a field, e.g. to the first error, and opens its section [35, 50] |
 | `usePropertyDraft` | Writes, finds and deletes the local draft of the form [40] |
 | `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
 

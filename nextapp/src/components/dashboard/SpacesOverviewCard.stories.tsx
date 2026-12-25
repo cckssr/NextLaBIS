@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { spaceDisplayDataMock } from "../../lib/mocks/mockSpaceDisplayData";
+import { spaceDisplayDataMock } from "@/lib/mocks/mockSpaceDisplayData";
 import { SpacesOverviewCard } from "./SpacesOverviewCard.server";
 
 const meta = {

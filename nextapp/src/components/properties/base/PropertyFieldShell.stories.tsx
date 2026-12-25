@@ -5,19 +5,13 @@ import { expect, screen } from "storybook/test";
 import {
   fieldCaseArgs,
   type PropertyFieldCase,
-} from "../../../lib/mocks/fieldCases/fieldCase";
-import {
-  shellCases,
-  shellGridCases,
-} from "../../../lib/mocks/fieldCases/shellCases";
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { realCodec } from "../../../lib/properties/codecs/numericCodecs";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
-import { varcharCodec } from "../../../lib/properties/codecs/textCodecs";
+} from "@/lib/mocks/fieldCases/fieldCase";
+import { shellCases, shellGridCases } from "@/lib/mocks/fieldCases/shellCases";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { realCodec } from "@/lib/properties/codecs/numericCodecs";
+import { PROPERTY_LOCK_TEXT } from "@/lib/properties/form/propertyAccess";
+import { varcharCodec } from "@/lib/properties/codecs/textCodecs";
 import {
   PropertyFieldShell,
   type PropertyFieldShellProps,

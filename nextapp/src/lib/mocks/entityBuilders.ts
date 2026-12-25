@@ -12,7 +12,7 @@ import type {
   OpenbisPermId,
   OpenbisProject,
   OpenbisSpace,
-} from "../model/OpenBISModel";
+} from "@/lib/model/OpenBISModel";
 
 /** Marks a text as permId. */
 export const permId = (id: string) => id as OpenbisPermId;
@@ -33,11 +33,7 @@ export function refTo<K extends OpenbisEntityKind>(entity: {
 type Filled<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 type SpaceDefaults =
-  | "kind"
-  | "permId"
-  | "frozen"
-  | "frozenForProjects"
-  | "frozenForObjects";
+  "kind" | "permId" | "frozen" | "frozenForProjects" | "frozenForObjects";
 
 export function mockSpace(
   fields: Filled<OpenbisSpace, SpaceDefaults>,

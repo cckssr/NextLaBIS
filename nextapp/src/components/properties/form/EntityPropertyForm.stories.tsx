@@ -2,48 +2,44 @@ import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 
-import {
-  deleteDraft,
-  readDraft,
-  writeDraft,
-} from "../../../lib/drafts/draftStore";
+import { deleteDraft, readDraft, writeDraft } from "@/lib/drafts/draftStore";
 import {
   manyPropertiesMock,
   objectDetailAssignments,
   objectDetailInvalidMock,
   objectDetailMock,
-} from "../../../lib/mocks/mockObjectDetail";
-import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
+} from "@/lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
 import {
   propertyEdgeCaseValues,
   quantumDotValuesNew,
   quantumDotValuesPartial,
-} from "../../../lib/mocks/mockPropertyTypes";
-import type { MockObjectType } from "../../../lib/mocks/objectTypes/MockObjectType";
-import { elnEntry2010Type } from "../../../lib/mocks/objectTypes/elnEntry2010";
-import { electricalCharacterizationType } from "../../../lib/mocks/objectTypes/electricalCharacterization";
-import { instrumentsType } from "../../../lib/mocks/objectTypes/instruments";
-import { magnetometryType } from "../../../lib/mocks/objectTypes/magnetometry";
-import { microscopyType } from "../../../lib/mocks/objectTypes/microscopy";
-import { allMockReferenceObjects } from "../../../lib/mocks/objectTypes/mockObjectTypes";
-import { opticalSpectroscopyType } from "../../../lib/mocks/objectTypes/opticalSpectroscopy";
-import { referenceSampleType } from "../../../lib/mocks/objectTypes/referenceSample";
-import { scintillationType } from "../../../lib/mocks/objectTypes/scintillation";
-import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
-import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnalysis";
-import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
-import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import { NUMBER_ERRORS } from "../../../lib/properties/format/numberFormat";
+} from "@/lib/mocks/mockPropertyTypes";
+import type { MockObjectType } from "@/lib/mocks/objectTypes/MockObjectType";
+import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
+import { electricalCharacterizationType } from "@/lib/mocks/objectTypes/electricalCharacterization";
+import { instrumentsType } from "@/lib/mocks/objectTypes/instruments";
+import { magnetometryType } from "@/lib/mocks/objectTypes/magnetometry";
+import { microscopyType } from "@/lib/mocks/objectTypes/microscopy";
+import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
+import { opticalSpectroscopyType } from "@/lib/mocks/objectTypes/opticalSpectroscopy";
+import { referenceSampleType } from "@/lib/mocks/objectTypes/referenceSample";
+import { scintillationType } from "@/lib/mocks/objectTypes/scintillation";
+import { tensileTestType } from "@/lib/mocks/objectTypes/tensileTest";
+import { thermalAnalysisType } from "@/lib/mocks/objectTypes/thermalAnalysis";
+import { thermographyType } from "@/lib/mocks/objectTypes/thermography";
+import { xrayDiffractionType } from "@/lib/mocks/objectTypes/xrayDiffraction";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { NUMBER_ERRORS } from "@/lib/properties/format/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
   PROPERTY_DRAFT_VERSION,
   type PropertyDraft,
   type PropertyDraftEntries,
-} from "../../../lib/properties/form/propertyDraft";
-import { PROPERTY_LOCK_TEXT } from "../../../lib/properties/form/propertyAccess";
-import type { PropertySaveResult } from "../../../lib/properties/form/propertySave";
-import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
+} from "@/lib/properties/form/propertyDraft";
+import { PROPERTY_LOCK_TEXT } from "@/lib/properties/form/propertyAccess";
+import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
+import { ENTITY_EDIT_ERRORS } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
 
@@ -426,16 +422,14 @@ export const UndoDiscard: Story = {
 export const ServerErrors: Story = {
   args: {
     initialMode: "edit",
-    onSave: fn(
-      async (): Promise<PropertySaveResult> => ({
-        ok: false,
-        formError: "Validation script: expiry must be after synthesis.",
-        propertyErrors: {
-          "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "Must be unique.",
-          "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": "Script failed.",
-        },
-      }),
-    ),
+    onSave: fn(async (): Promise<PropertySaveResult> => ({
+      ok: false,
+      formError: "Validation script: expiry must be after synthesis.",
+      propertyErrors: {
+        "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "Must be unique.",
+        "QUANTUM_DOT_SAMPLE.BAND_GAP_EV": "Script failed.",
+      },
+    })),
   },
   play: async ({ canvas, userEvent }) => {
     const batch = canvas.getByLabelText(/^Batch number/);

@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import type { OpenbisPermId } from "../model/OpenBISModel";
+import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getDatasetOverviewMock } from "./mockProvider";
 import type { DatasetOverview } from "./model";
 

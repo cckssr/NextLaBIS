@@ -1,4 +1,4 @@
-import type { RawPropertyValues } from "../properties/model";
+import type { RawPropertyValues } from "@/lib/properties/model";
 
 /**
  * Raw DATE and TIMESTAMP values beyond the happy path of `quantumDotValues`

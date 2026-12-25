@@ -2,8 +2,8 @@ import { Box, Button, Stack, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
 
-import { qd_batch_001_objects } from "../../../lib/mocks/mockCollectionObjects";
-import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import { EntityStickyHeader } from "./EntityStickyHeader.client";
 
 const meta = {

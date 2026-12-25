@@ -6,8 +6,8 @@ import {
   ENTITY_SECTIONS,
   type EntitySectionId,
   type EntitySectionIdOf,
-} from "../../../lib/entities/entitySections";
-import type { OpenbisEntityKind } from "../../../lib/model/OpenBISModel";
+} from "@/lib/entities/entitySections";
+import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import classes from "./EntityPageLayout.module.css";
 import { EntityPageNav, type EntityPageNavItem } from "./EntityPageNav.client";
 import { EntitySection } from "./EntitySection.server";

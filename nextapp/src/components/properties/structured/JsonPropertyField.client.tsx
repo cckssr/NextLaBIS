@@ -12,12 +12,12 @@ import {
 import { IconIndentIncrease } from "@tabler/icons-react";
 import { useMemo } from "react";
 
+import { parseJsonInput } from "@/lib/properties/codecs/jsonCodecs";
 import {
   findJsonSyntaxError,
   formatJson,
-  parseJsonInput,
-} from "../../../lib/properties/codecs/jsonCodecs";
-import { PropertyCopyButton } from "../base/PropertyCopyButton.client";
+} from "@/lib/properties/codecs/jsonSyntax";
+import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useDraftPropertyField } from "../base/useDraftPropertyField";
@@ -109,7 +109,7 @@ export function JsonPropertyField(props: JsonPropertyFieldProps) {
         minRows={MIN_ROWS}
         rightSection={
           <Group gap={2} wrap="nowrap">
-            <PropertyCopyButton value={draft} label="Copy JSON" />
+            <CopyTextButton value={draft} label="Copy JSON" />
             {formatButton}
           </Group>
         }
@@ -148,7 +148,7 @@ function JsonView({ text }: { text: string }) {
       </Spoiler>
       {/* Copy button in the corner of the code block. */}
       <Box pos="absolute" top={8} right={6}>
-        <PropertyCopyButton value={text} label="Copy JSON" />
+        <CopyTextButton value={text} label="Copy JSON" />
       </Box>
     </Box>
   );

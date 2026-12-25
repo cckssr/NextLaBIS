@@ -1,4 +1,4 @@
-import type { OpenbisEntityKind } from "../model/OpenBISModel";
+import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 
 /** Headings of the sections an entity page can have. */
 export const ENTITY_SECTION_TITLES = {

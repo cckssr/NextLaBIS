@@ -1,14 +1,14 @@
 "use client";
 
-import { Box, Code, Spoiler, Textarea, useMantineTheme } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { Box, Code, Textarea } from "@mantine/core";
 import { useMemo } from "react";
 
-import { validateXml } from "../../../lib/properties/codecs/xmlCodecs";
-import { scanXml } from "../../../lib/properties/codecs/xmlSyntax";
-import { PropertyCopyButton } from "../base/PropertyCopyButton.client";
+import { validateXml } from "@/lib/properties/codecs/xmlCodecs";
+import { scanXml } from "@/lib/properties/codecs/xmlSyntax";
+import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
+import { SmallScreenSpoiler } from "../base/SmallScreenSpoiler.client";
 import { useDraftPropertyField } from "../base/useDraftPropertyField";
 import classes from "./XmlPropertyField.module.css";
 
@@ -16,9 +16,6 @@ export type XmlPropertyFieldProps = PropertyFieldProps<string>;
 
 /** Rows of an empty input, as for MULTILINE_VARCHAR. */
 const MIN_ROWS = 3;
-
-/** Height after which long XML collapses on small screens (about 8 lines). */
-const COLLAPSED_HEIGHT = 160;
 
 /**
  * Longer sources are shown without colors: one element per token would
@@ -55,7 +52,7 @@ function XmlSource({ text }: { text: string }) {
       </Code>
       {/* Copy button in the corner of the code block. */}
       <Box pos="absolute" top={8} right={6}>
-        <PropertyCopyButton value={text} label={COPY_LABEL} />
+        <CopyTextButton value={text} label={COPY_LABEL} />
       </Box>
     </Box>
   );
@@ -89,8 +86,6 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
     display: (value) => <XmlSource text={value} />,
     placeholder: () => "",
   });
-  const theme = useMantineTheme();
-  const isSmallScreen = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
 
   const { viewValue } = shellProps;
   // An invalid stored value arrives as text; it is shown with colors too.
@@ -101,19 +96,7 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
     <PropertyFieldShell
       {...shellProps}
       multiline
-      viewValue={
-        isSmallScreen && source ? (
-          <Spoiler
-            maxHeight={COLLAPSED_HEIGHT}
-            showLabel="Show more"
-            hideLabel="Show less"
-          >
-            {source}
-          </Spoiler>
-        ) : (
-          source
-        )
-      }
+      viewValue={source && <SmallScreenSpoiler>{source}</SmallScreenSpoiler>}
     >
       {/* Text area with a copy button in its corner. */}
       <Textarea
@@ -123,7 +106,7 @@ export function XmlPropertyField(props: XmlPropertyFieldProps) {
         minRows={MIN_ROWS}
         classNames={{ input: classes.input }}
         rightSection={
-          <PropertyCopyButton value={inputProps.value} label={COPY_LABEL} />
+          <CopyTextButton value={inputProps.value} label={COPY_LABEL} />
         }
         rightSectionPointerEvents="all"
         rightSectionProps={{ className: classes.copySection }}

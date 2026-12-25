@@ -1,9 +1,9 @@
-import { formatNumberForInput } from "../../../lib/properties/format/numberFormat";
-import { decimalSeparator } from "../../../lib/properties/format/displayLocale";
+import { formatNumberForInput } from "@/lib/properties/format/numberFormat";
+import { decimalSeparator } from "@/lib/properties/format/displayLocale";
 import type {
   PropertyCodec,
   PropertyParseResult,
-} from "../../../lib/properties/model";
+} from "@/lib/properties/model";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useDraftPropertyField } from "../base/useDraftPropertyField";
 

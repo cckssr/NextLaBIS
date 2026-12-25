@@ -7,10 +7,7 @@ import {
   type RefObject,
 } from "react";
 
-import type {
-  EntityPatch,
-  EntitySaveResult,
-} from "../../../lib/entities/entityPatch";
+import type { EntityPatch, EntitySaveResult } from "@/lib/entities/entityPatch";
 
 /** Tells whether a crash would lose the changes. */
 export type EntityEditBackup = "none" | "kept" | "failed";

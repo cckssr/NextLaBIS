@@ -3,8 +3,8 @@
 import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { IconHistory } from "@tabler/icons-react";
 
-import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
-import type { UnrestorableChange } from "../../../lib/properties/form/propertyDraft";
+import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import type { UnrestorableChange } from "@/lib/properties/form/propertyDraft";
 
 export interface PropertyDraftNoticeProps {
   /** When the draft was written, epoch ms. */

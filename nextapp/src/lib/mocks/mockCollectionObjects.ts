@@ -4,7 +4,7 @@
  * These objects are tied to collections from mockCollection.ts
  */
 
-import type { EntityRef, OpenbisObject } from "../model/OpenBISModel";
+import type { EntityRef, OpenbisObject } from "@/lib/model/OpenBISModel";
 import { mockObject, permId } from "./entityBuilders";
 import { commonUsers } from "./commonUsers";
 import { qdCharProject, findMockCollection } from "./mockCollection";

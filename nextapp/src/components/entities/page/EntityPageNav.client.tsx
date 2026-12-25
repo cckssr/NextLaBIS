@@ -7,7 +7,7 @@ import {
   COLLAPSED_CONTENT,
   onSectionToggle,
   revealInSections,
-} from "../../shared/CollapsibleSection/sectionEvents";
+} from "@/components/shared/CollapsibleSection/sectionEvents";
 
 export interface EntityPageNavItem {
   /** Id of the heading on the page. */
@@ -54,9 +54,11 @@ export function EntityPageNav({ items }: EntityPageNavProps) {
 
   return (
     <nav aria-label="On this page">
+      {/* Caption; the landmark has the same name. */}
       <Text size="sm" fw={500} mb="xs" aria-hidden>
         On this page
       </Text>
+      {/* One link per section, and per heading within a section. */}
       <TableOfContents
         variant="light"
         size="sm"

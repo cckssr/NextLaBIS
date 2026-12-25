@@ -2,18 +2,18 @@ import { Box, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor, within } from "storybook/test";
 
-import { getBreadcrumbsMock } from "../../../lib/breadcrumbs/mockProvider";
-import { deleteDraft } from "../../../lib/drafts/draftStore";
+import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
+import { deleteDraft } from "@/lib/drafts/draftStore";
 import {
   objectDetailAssignments,
   objectDetailMock,
-} from "../../../lib/mocks/mockObjectDetail";
-import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
-import { propertySectionLinks } from "../../../lib/properties/form/formSections";
-import { EntityPropertyFields } from "../../properties/form/EntityPropertyFields.client";
-import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
-import { EntityEditProvider } from "../../shared/EntityEdit/EntityEditProvider.client";
-import { Breadcrumbs } from "../../shell/Breadcrumbs.client";
+} from "@/lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import { propertySectionLinks } from "@/lib/properties/form/formSections";
+import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
+import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
+import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { EntityHeader } from "./EntityHeader.client";
 import { EntityIdentification } from "./EntityIdentification.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";

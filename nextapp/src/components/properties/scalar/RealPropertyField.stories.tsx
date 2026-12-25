@@ -3,19 +3,16 @@ import { Box, Code, Table } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { realCases } from "../../../lib/mocks/fieldCases/realCases";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { realCases } from "@/lib/mocks/fieldCases/realCases";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import {
   NUMBER_ERRORS,
   formatNumberForDisplay,
   parseNumberInput,
-} from "../../../lib/properties/format/numberFormat";
-import { realCodec } from "../../../lib/properties/codecs/numericCodecs";
+} from "@/lib/properties/format/numberFormat";
+import { realCodec } from "@/lib/properties/codecs/numericCodecs";
 import {
   RealPropertyField,
   type RealPropertyFieldProps,

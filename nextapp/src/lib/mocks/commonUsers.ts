@@ -3,7 +3,7 @@
  * Ensures consistency in user attribution throughout the hierarchy
  */
 
-import type { PersonRef } from "../model/OpenBISModel";
+import type { PersonRef } from "@/lib/model/OpenBISModel";
 
 export const commonUsers = {
   johnDoe: {

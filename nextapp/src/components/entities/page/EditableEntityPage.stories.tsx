@@ -1,0 +1,99 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, within } from "storybook/test";
+
+import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
+import { deleteDraft } from "@/lib/drafts/draftStore";
+import {
+  objectDetailAssignments,
+  objectDetailFrozenMock,
+  objectDetailMock,
+} from "@/lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { EntityTable } from "../tables/EntityTable.client";
+import { EditableEntityPage } from "./EditableEntityPage.server";
+
+const DRAFT_KEY = "story:editable-entity-page";
+
+const meta = {
+  title: "Entities/Page/EditableEntityPage",
+  component: EditableEntityPage<typeof objectDetailMock>,
+  // The stories use the real section anchors, which are unique per page.
+  parameters: { docs: { story: { inline: false, height: "600px" } } },
+  args: {
+    entity: objectDetailMock,
+    name: null,
+    properties: {
+      assignments: objectDetailAssignments,
+      referenceObjects: mockReferenceObjects,
+      draftKey: DRAFT_KEY,
+    },
+    breadcrumbs: (
+      <Breadcrumbs
+        crumbs={getBreadcrumbsMock("OBJECT", objectDetailMock.permId)}
+      />
+    ),
+    sections: {
+      parents: { count: 0, content: <EntityTable rows={[]} /> },
+      children: {
+        count: 1,
+        content: <EntityTable rows={[objectDetailFrozenMock]} />,
+      },
+    },
+  },
+  beforeEach: () => deleteDraft(DRAFT_KEY),
+} satisfies Meta<typeof EditableEntityPage<typeof objectDetailMock>>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** *Properties* comes first, then the sections of the route. */
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    const headings = canvas
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    await expect(headings).toEqual([
+      "Identification",
+      "Properties",
+      "Parents (0)",
+      "Children (1)",
+    ]);
+    // The navigation of the page lists the sections of the properties, too.
+    const nav = canvas.getByRole("navigation", { name: "On this page" });
+    await expect(
+      within(nav).getByRole("link", { name: "Storage" }),
+    ).toBeVisible();
+  },
+};
+
+/** The whole page has one edit mode. */
+export const Edit: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(canvas.getByLabelText(/^Sample name/)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
+  },
+};
+
+/** openBIS rejects every change of a frozen entity. */
+export const Frozen: Story = {
+  args: { entity: objectDetailFrozenMock },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
+  },
+};
+
+/** The type of the entity has no properties, so there is nothing to edit. */
+export const NoProperties: Story = {
+  args: {
+    properties: { assignments: [], referenceObjects: [], draftKey: DRAFT_KEY },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(
+      canvas.getByText("This type has no properties."),
+    ).toBeVisible();
+  },
+};

@@ -5,10 +5,10 @@ import {
   objectDetailAssignments,
   objectDetailFrozenMock,
   objectDetailMock,
-} from "../../../lib/mocks/mockObjectDetail";
-import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
-import { EntityPropertyFields } from "../../properties/form/EntityPropertyFields.client";
-import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
+} from "@/lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { EntityPageEditProvider } from "./EntityPageEditProvider.client";
 
 const meta = {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import TagPill from "./TagPill";
+import { TagPill } from "./TagPill";
 
 const meta = {
   title: "Shared/TagPill",
