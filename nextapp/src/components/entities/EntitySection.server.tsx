@@ -1,4 +1,4 @@
-import { Alert, Stack, Text, Title } from "@mantine/core";
+import { Alert, Group, Stack, Text, Title } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
@@ -12,6 +12,8 @@ export interface EntitySectionProps {
   emptyText?: string;
   /** The content could not be loaded: shown instead of it, never as empty. */
   error?: string;
+  /** Next to the heading, e.g. the button that starts editing. */
+  actions?: ReactNode;
   children?: ReactNode;
 }
 
@@ -26,24 +28,28 @@ export function EntitySection({
   count,
   emptyText = "None",
   error,
+  actions,
   children,
 }: EntitySectionProps) {
   return (
     <Stack component="section" gap="md" aria-labelledby={id}>
-      <Title order={2} size="h3" id={id}>
-        {title}
-        {count !== undefined && !error && (
-          <>
-            {" "}
-            <Text span inherit c="dimmed">
-              {`(${count})`}
-            </Text>
-          </>
-        )}
-      </Title>
+      <Group justify="space-between" gap="sm" mih={actions ? 36 : undefined}>
+        <Title order={2} size="h3" id={id}>
+          {title}
+          {count !== undefined && !error && (
+            <>
+              {" "}
+              <Text span inherit c="dimmed">
+                {`(${count})`}
+              </Text>
+            </>
+          )}
+        </Title>
+        {actions}
+      </Group>
       {error ? (
         <Alert
-          color="red"
+          color="danger"
           icon={<IconAlertCircle aria-hidden />}
           title="Could not be loaded"
           style={{ overflowWrap: "anywhere" }}

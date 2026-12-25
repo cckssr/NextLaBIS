@@ -35,6 +35,43 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it in `ENTITY_SECTIONS`.
 
+## Edit mode of entity pages
+
+A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). `EntityEditProvider` holds it and wraps the page; everything editable inside registers as a part.
+
+| Part | Role |
+| --- | --- |
+| `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
+| `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
+| `EntityEditBar` | Number of changes and errors, *Discard* and *Save* |
+| `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
+| `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant E as EntityEditProvider
+  participant P as Every part
+  participant S as save function
+  U->>E: Save
+  E->>P: prepare()
+  P-->>E: changes, or null after showing errors
+  alt a part returned null
+    E->>P: focusFirstError()
+    Note over E,S: Nothing is sent
+  else
+    E->>S: one EntityPatch
+    S-->>E: result
+    E->>P: applyResult(result)
+  end
+```
+
+- **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`.
+- **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
+- **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
+
+To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
+
 ## Dashboard
 
 | Component                | Role                                                                   |
@@ -57,4 +94,4 @@ Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the
 
 ## Object page
 
-`ObjectProperties` connects the [entity form](../architecture/property-fields-and-form.md#parts-of-the-form) to `saveObjectProperties`. Its `key` contains the permId and the modification date, so the form starts over for another object or a newer version. The page renders code and type itself, and passes the sections of the form as `headings` for the links.
+`ObjectEditProvider` connects the edit mode to `saveObject`. Its `key` contains the permId and the modification date, so the page starts over for another object or a newer version. The page renders code and type itself, shows the properties with `EntityPropertyFields`, and passes their sections as `headings` for the links.

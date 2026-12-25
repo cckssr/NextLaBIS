@@ -176,10 +176,11 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Draft conflict**: a property that was changed in a local draft and afterwards also in openBIS.
 - **Commit**: passing a parsed draft to `onChange`. Typed fields commit on every valid change and rewrite an edited draft in canonical form on blur. Text fields commit the normalized text on every change. Leaving a field without an edit commits nothing, so an invalid stored value stays as stored.
 - **Text normalization** (`normalizeTextInput`): what a text field does to typed text before committing it: Unicode NFC (composed characters, so visually equal texts compare equal), edges trimmed, whitespace-only → unset. Stored text is never normalized on read.
-- **Layout span** (`PropertyLayoutSpan`): preferred width of a field in a form grid: `narrow`, `medium`, `wide`, `full`; one per data type (`PROPERTY_LAYOUT_SPAN`). The grid decides the actual width.
-- **Minimum width** (`PROPERTY_LAYOUT_MIN_WIDTH`): the width each span must still render at without overflow.
-- **Form assembly** (`EntityPropertyForm`): renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation. State in `usePropertyForm`.
-- **Save result** (`PropertySaveResult`): outcome of saving a property patch: success, or errors per property and for the whole entity.
+- **Layout span** (`PropertyLayoutSpan`): how much of a form row a field takes: one `column`, or the `full` width for text blocks and code; one per data type (`PROPERTY_LAYOUT_SPAN`).
+- **Minimum width** (`PROPERTY_FIELD_MIN_WIDTH`): the smallest width of a form column; every field must render at it without overflow.
+- **Form assembly** (`EntityPropertyFields`): renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation. State in `usePropertyForm`.
+- **Save result** (`PropertySaveResult`): outcome of saving a property patch: success, or errors and conflicts per property and errors for the whole entity.
+- **Entity patch** (`EntityPatch`): changes of one entity from all editable parts of its page, sent in one update.
 
 ## Storybook and testing
 

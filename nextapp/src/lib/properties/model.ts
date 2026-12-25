@@ -203,38 +203,37 @@ export interface PropertyCodec<TValue> {
 export type PropertyValidator<TValue> = (value: TValue | null) => string | null;
 
 /**
- * How much room a field prefers in a form grid. The grid decides the actual
- * width; a field must render without overflow at its minimum width.
+ * How much of a form row a field takes: one of the equally wide columns, or
+ * the full width for text blocks and code.
  */
-export type PropertyLayoutSpan = "narrow" | "medium" | "wide" | "full";
+export type PropertyLayoutSpan = "column" | "full";
 
-/** Minimum width in px each span must still render correctly at. */
-export const PROPERTY_LAYOUT_MIN_WIDTH: Record<PropertyLayoutSpan, number> = {
-  narrow: 160,
-  medium: 240,
-  wide: 360,
-  full: 360,
-};
+/**
+ * Smallest width in px of a column in the property form. Every field must
+ * render at it without overflow. A TIMESTAMP input still shows its whole value
+ * and most labels stay on one line.
+ */
+export const PROPERTY_FIELD_MIN_WIDTH = 280;
 
-/** Preferred span of each data type. */
+/** Span of each data type. */
 export const PROPERTY_LAYOUT_SPAN: Record<
   PropertyDataType,
   PropertyLayoutSpan
 > = {
-  INTEGER: "narrow",
-  REAL: "narrow",
-  BOOLEAN: "narrow",
-  DATE: "narrow",
-  TIMESTAMP: "medium",
-  VARCHAR: "medium",
-  CONTROLLEDVOCABULARY: "medium",
-  MATERIAL: "medium",
-  HYPERLINK: "wide",
-  OBJECT: "wide",
-  ARRAY_INTEGER: "wide",
-  ARRAY_REAL: "wide",
-  ARRAY_STRING: "wide",
-  ARRAY_TIMESTAMP: "wide",
+  INTEGER: "column",
+  REAL: "column",
+  BOOLEAN: "column",
+  DATE: "column",
+  TIMESTAMP: "column",
+  VARCHAR: "column",
+  CONTROLLEDVOCABULARY: "column",
+  MATERIAL: "column",
+  HYPERLINK: "column",
+  OBJECT: "column",
+  ARRAY_INTEGER: "column",
+  ARRAY_REAL: "column",
+  ARRAY_STRING: "column",
+  ARRAY_TIMESTAMP: "column",
   MULTILINE_VARCHAR: "full",
   XML: "full",
   JSON: "full",

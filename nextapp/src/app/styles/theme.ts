@@ -47,6 +47,32 @@ export const theme = createTheme({
       "#01000b",
       "#000007",
     ],
+
+    // Colours by meaning. Components use these names, not `red` or `yellow`.
+    danger: [
+      "#ffeaec",
+      "#fcd4d7",
+      "#f4a7ac",
+      "#ec777e",
+      "#e64f57",
+      "#e3353f",
+      "#e22732",
+      "#c91a25",
+      "#b41220",
+      "#9e0419",
+    ],
+    warning: [
+      "#fff4e1",
+      "#ffe8cc",
+      "#fed09b",
+      "#fdb766",
+      "#fca13a",
+      "#fc931d",
+      "#fc8a08",
+      "#e17800",
+      "#c86a00",
+      "#af5a00",
+    ],
   },
 
   radius: {
@@ -73,6 +99,14 @@ export const theme = createTheme({
   defaultRadius: "lg",
 
   components: {
+    // The primary grey is too light for text, and its darkest shade is black
+    // in dark mode, too; the underline marks the link.
+    Anchor: {
+      defaultProps: {
+        c: "var(--mantine-color-text)",
+        underline: "always",
+      },
+    },
     Autocomplete: { styles: readableOptionHighlight },
     Combobox: { styles: readableOptionHighlight },
     MultiSelect: { styles: readableOptionHighlight },

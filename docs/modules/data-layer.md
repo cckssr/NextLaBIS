@@ -32,7 +32,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------- | ----------------------- | ------------------------------------ |
 | `spaces`      | `getSpaceOverview`      | Space page                           |
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
-| `objects`     | `getObjectOverview`, `saveObjectProperties` | Object page              |
+| `objects`     | `getObjectOverview`, `saveObject` | Object page              |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview` | Collection page                      |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |

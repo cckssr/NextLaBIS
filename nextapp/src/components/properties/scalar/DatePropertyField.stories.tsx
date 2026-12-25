@@ -8,7 +8,7 @@ import { runDateCases } from "../../../lib/mocks/dateTimeCases";
 import { dateCases } from "../../../lib/mocks/fieldCases/dateCases";
 import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
 import { dateCodec } from "../../../lib/properties/dateTimeCodecs";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   DatePropertyField,
   type DatePropertyFieldProps,
@@ -244,12 +244,12 @@ export const LongLabel: Story = {
   args: args("longLabel"),
 };
 
-/** The smallest width a DATE field ("narrow") must support. */
+/** The smallest width a DATE field must support. */
 export const NarrowContainer: Story = {
   args: { ...args("mandatoryMissing"), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),

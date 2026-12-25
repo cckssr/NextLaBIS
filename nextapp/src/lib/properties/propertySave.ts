@@ -12,6 +12,11 @@ export type PropertySaveResult =
       formError?: string;
       /** Messages by property code. */
       propertyErrors?: Record<string, string>;
+      /**
+       * Properties someone else changed in the meantime, with their value in
+       * openBIS now. The user compares both values and decides.
+       */
+      propertyConflicts?: RawPropertyValues;
     };
 
 /** Saves the changed properties of an entity (see `toPropertyPatch`). */

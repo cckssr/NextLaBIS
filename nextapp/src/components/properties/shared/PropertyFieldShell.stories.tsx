@@ -14,7 +14,7 @@ import {
   clipboardWriteText,
   stubClipboard,
 } from "../../../lib/mocks/clipboardStub";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { realCodec } from "../../../lib/properties/numericCodecs";
 import { varcharCodec } from "../../../lib/properties/textCodecs";
 import {
@@ -207,13 +207,13 @@ export const LongValueInView: Story = {
   args: { ...shellArgs(shellCases.longValue), mode: "view" },
 };
 
-/** The smallest width a "narrow" field must support (160 px). */
+/** The smallest width a field must support. */
 export const NarrowContainer: Story = {
   args: { ...shellArgs(shellCases.mandatory), hint: "e.g. 1.5e-3" },
   decorators: [
     (Story) => (
       <Box
-        w={PROPERTY_LAYOUT_MIN_WIDTH.narrow}
+        w={PROPERTY_FIELD_MIN_WIDTH}
         style={{ outline: "1px dashed var(--mantine-color-gray-4)" }}
       >
         <Story />
@@ -223,9 +223,9 @@ export const NarrowContainer: Story = {
 };
 
 /**
- * Several shells in an auto-fill grid (column min width = narrow min width).
- * Switch `mode` to compare: labels and values stay in place. The final grid
- * with spans per data type is built in #221.
+ * Several shells in a grid. Switch `mode` to compare: labels and values stay
+ * in place. The grid of the property form is in
+ * [EntityPropertyForm](?path=/docs/properties-entitypropertyform--docs).
  */
 export const InGrid: Story = {
   decorators: [
@@ -236,7 +236,7 @@ export const InGrid: Story = {
     ),
   ],
   render: (args) => (
-    <SimpleGrid minColWidth={PROPERTY_LAYOUT_MIN_WIDTH.narrow} spacing="lg">
+    <SimpleGrid minColWidth={PROPERTY_FIELD_MIN_WIDTH} spacing="lg">
       {shellGridCases.map((gridCase) => {
         const field = shellArgs(gridCase);
         return (

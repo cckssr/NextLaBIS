@@ -2,7 +2,9 @@ import { Text, Title } from "@mantine/core";
 import { notFound } from "next/navigation";
 
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
-import { ObjectProperties } from "@/components/objects/ObjectProperties.client";
+import { ObjectEditProvider } from "@/components/objects/ObjectEditProvider.client";
+import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
@@ -31,34 +33,43 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   ]);
   if (!overview) notFound();
 
-  const { object, assignments } = overview;
+  const { object, assignments, referenceObjects, draftKey } = overview;
 
   return (
-    <EntityPageLayout
-      kind="OBJECT"
-      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-      header={
-        <div>
-          <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
-            {object.code}
-          </Title>
-          <Text size="sm" c="dimmed">
-            {object.type.code}
-          </Text>
-        </div>
-      }
-      sections={{
-        properties: {
-          content: (
-            <ObjectProperties overview={overview} anchorPrefix="properties" />
-          ),
-          headings: groupBySection(assignments).flatMap(({ title }) =>
-            title === null
-              ? []
-              : [{ id: propertySectionId("properties", title), title }],
-          ),
-        },
-      }}
-    />
+    <ObjectEditProvider object={object}>
+      <EntityPageLayout
+        kind="OBJECT"
+        breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+        header={
+          <div>
+            <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+              {object.code}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {object.type.code}
+            </Text>
+          </div>
+        }
+        sections={{
+          properties: {
+            actions: assignments.length > 0 && <EntityEditButton />,
+            content: (
+              <EntityPropertyFields
+                assignments={assignments}
+                properties={object.properties}
+                objects={referenceObjects}
+                draftKey={draftKey}
+                anchorPrefix="properties"
+              />
+            ),
+            headings: groupBySection(assignments).flatMap(({ title }) =>
+              title === null
+                ? []
+                : [{ id: propertySectionId("properties", title), title }],
+            ),
+          },
+        }}
+      />
+    </ObjectEditProvider>
   );
 }

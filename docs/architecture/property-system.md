@@ -13,7 +13,7 @@ In openBIS, administrators define which properties an entity type has. NextLaBIS
 
 1. **Domain model** (`nextapp/src/lib/properties/`): data types, assignments, raw values. Every data type has a **codec** (raw value ⇄ typed value) and a **validator**, both pure functions.
 2. **Field components** (`nextapp/src/components/properties/`): one per data type, all with the same props (`PropertyFieldProps<T>`) and the same frame (`PropertyFieldShell`).
-3. **Form** (`nextapp/src/components/properties/form/`): `EntityPropertyForm` renders the field of each assignment, groups by section and orders by ordinal, sets the mode and validates what concerns the whole entity. Its rules for state, locked properties and saving are in `nextapp/src/lib/properties/`.
+3. **Form** (`nextapp/src/components/properties/form/`): `EntityPropertyFields` renders the field of each assignment, groups by section and orders by ordinal, sets the mode and validates what concerns the whole entity. Its rules for state, locked properties and saving are in `nextapp/src/lib/properties/`.
 
 ```mermaid
 flowchart TB

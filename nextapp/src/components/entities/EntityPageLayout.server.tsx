@@ -1,5 +1,5 @@
-import { Stack } from "@mantine/core";
-import type { ReactNode } from "react";
+import { Divider, Stack } from "@mantine/core";
+import { Fragment, type ReactNode } from "react";
 
 import {
   ENTITY_SECTION_TITLES,
@@ -20,6 +20,8 @@ export interface EntityPageSection {
   emptyText?: string;
   /** Shown instead of the content when it could not be loaded. */
   error?: string;
+  /** Next to the heading, e.g. the button that starts editing. */
+  actions?: ReactNode;
   /** Headings within the content that the page navigation lists too. */
   headings?: EntityPageNavItem["children"];
 }
@@ -68,18 +70,21 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
       {header}
       <div className={classes.root}>
         <div className={classes.columns}>
-          <Stack gap="xl" className={classes.sections}>
-            {present.map(({ id, title, section }) => (
-              <EntitySection
-                key={id}
-                id={id}
-                title={title}
-                count={section.count}
-                emptyText={section.emptyText}
-                error={section.error}
-              >
-                {section.content}
-              </EntitySection>
+          <Stack gap="lg" className={classes.sections}>
+            {present.map(({ id, title, section }, index) => (
+              <Fragment key={id}>
+                {index > 0 && <Divider />}
+                <EntitySection
+                  id={id}
+                  title={title}
+                  count={section.count}
+                  emptyText={section.emptyText}
+                  error={section.error}
+                  actions={section.actions}
+                >
+                  {section.content}
+                </EntitySection>
+              </Fragment>
             ))}
           </Stack>
           {linkCount > 1 && (

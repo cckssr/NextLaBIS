@@ -14,6 +14,19 @@ Styles come from three sources, in this order of preference:
 
 [Decision 3](../decisions/0003-use-mantine-as-the-only-ui-library.md) explains why there is no other CSS framework.
 
+## Colours by meaning
+
+Components name what a colour means, not the hue:
+
+| Name | Use |
+| --- | --- |
+| `danger` | Errors and failed actions, e.g. `<Alert color="danger">` |
+| `warning` | Something the user has to decide or should know |
+| `dimmed`, `error` | Mantine's text colours for secondary text and errors |
+| `gray` | Neutral icon buttons |
+
+Colours that distinguish categories, such as roles in `RightsPill` or the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
+
 ## Pitfalls
 
 - The theme must use plain objects, because a server layout imports it. Functions such as `cssVariablesResolver` go into `ThemeProvider`, a Client Component. See [Rendering and data flow](rendering-and-data-flow.md#server-and-client).

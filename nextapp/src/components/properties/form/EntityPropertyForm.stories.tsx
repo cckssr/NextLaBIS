@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 
 import {
   deleteDraft,
@@ -33,6 +33,7 @@ import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
 import { thermalAnalysisType } from "../../../lib/mocks/objectTypes/thermalAnalysis";
 import { thermographyType } from "../../../lib/mocks/objectTypes/thermography";
 import { xrayDiffractionType } from "../../../lib/mocks/objectTypes/xrayDiffraction";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import { NUMBER_ERRORS } from "../../../lib/properties/numberFormat";
 import {
   PROPERTY_DRAFT_MAX_AGE_MS,
@@ -41,6 +42,7 @@ import {
   type PropertyDraftEntries,
 } from "../../../lib/properties/propertyDraft";
 import type { PropertySaveResult } from "../../../lib/properties/propertySave";
+import { ENTITY_EDIT_ERRORS } from "../../shared/EntityEdit/EntityEditProvider.client";
 import { EntityPropertyForm } from "./EntityPropertyForm.client";
 import { PROPERTY_FORM_ERRORS } from "./usePropertyForm";
 
@@ -68,7 +70,9 @@ type Story = StoryObj<typeof meta>;
 /** Sections in the order of their first property; every property is shown. */
 export const View: Story = {
   play: async ({ canvas, canvasElement }) => {
-    const headings = canvas.getAllByRole("heading").map((h) => h.textContent);
+    const headings = canvas
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.textContent);
     await expect(headings).toEqual([
       "General",
       "Composition",
@@ -194,6 +198,69 @@ export const MandatoryMissing: Story = {
   },
 };
 
+/** Emptying a mandatory property shows the error when leaving the field. */
+export const MandatoryEmptied: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByLabelText(/^Sample name/);
+    await userEvent.clear(name);
+    await expect(canvas.queryByText(PROPERTY_FORM_ERRORS.required)).toBeNull();
+    await userEvent.tab();
+    await expect(
+      await canvas.findByText(PROPERTY_FORM_ERRORS.required),
+    ).toBeVisible();
+    await expect(name).toHaveAccessibleDescription(
+      PROPERTY_FORM_ERRORS.required,
+    );
+
+    // It goes away as soon as there is a value again.
+    await userEvent.type(name, "Q");
+    await expect(canvas.queryByText(PROPERTY_FORM_ERRORS.required)).toBeNull();
+  },
+};
+
+/** The same for a mandatory property that was never set. */
+export const MandatorySkipped: Story = {
+  args: { properties: quantumDotValuesNew, initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByLabelText(/^Sample name/));
+    await userEvent.tab();
+    // Only the field that was left, not the ones still ahead.
+    await expect(
+      await canvas.findAllByText(PROPERTY_FORM_ERRORS.required),
+    ).toHaveLength(1);
+  },
+};
+
+/** Opening the calendar of a date does not leave its field. */
+export const MandatoryDateFromCalendar: Story = {
+  args: {
+    assignments: xrayDiffractionType.assignments,
+    properties: {},
+    initialMode: "edit",
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const field = canvasElement.querySelector<HTMLElement>(
+      '[data-property="XRD.MEASUREMENT_DATE"]',
+    )!;
+    const input = canvas.getByLabelText(/^Measurement date/);
+    await userEvent.click(input);
+    await userEvent.click(field.querySelector("button[aria-haspopup]")!);
+    const calendar = await screen.findByRole("dialog");
+    await waitFor(() =>
+      expect(calendar).toContainElement(document.activeElement as HTMLElement),
+    );
+    await expect(field).not.toHaveTextContent(PROPERTY_FORM_ERRORS.required);
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(input);
+    await userEvent.tab({ shift: true });
+    await waitFor(() =>
+      expect(field).toHaveTextContent(PROPERTY_FORM_ERRORS.required),
+    );
+  },
+};
+
 /** Stored values that do not parse are shown, and do not block a save. */
 export const InvalidStoredValues: Story = {
   args: {
@@ -287,6 +354,42 @@ export const ServerErrors: Story = {
   },
 };
 
+/**
+ * Someone else changed a property while it was edited: both values are
+ * shown, and saving again overwrites the one in openBIS.
+ */
+export const SaveConflict: Story = {
+  args: { initialMode: "edit", onSave: fn() },
+  beforeEach: ({ args }) => {
+    mocked(args.onSave)
+      .mockResolvedValue({ ok: true })
+      .mockResolvedValueOnce({
+        ok: false,
+        propertyConflicts: { "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_009" },
+      });
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const batch = canvas.getByLabelText(/^Batch number/);
+    await userEvent.type(batch, "2");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      PROPERTY_FORM_ERRORS.conflict,
+    );
+    await expect(batch).toHaveValue("BATCH_0012");
+    await expect(canvas.getByText("BATCH_009")).toBeVisible();
+    await waitFor(() => expect(batch).toHaveFocus());
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledTimes(2);
+    await expect(args.onSave).toHaveBeenLastCalledWith({
+      "QUANTUM_DOT_SAMPLE.BATCH_NUMBER": "BATCH_0012",
+    });
+    await expect(
+      await canvas.findByRole("button", { name: "Edit" }),
+    ).toBeVisible();
+  },
+};
+
 /** The request itself fails, e.g. no connection: nothing typed is lost. */
 export const SaveFails: Story = {
   args: {
@@ -300,7 +403,7 @@ export const SaveFails: Story = {
     await userEvent.type(name, "X");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      PROPERTY_FORM_ERRORS.saveFailed,
+      ENTITY_EDIT_ERRORS.saveFailed,
     );
     await expect(name).toHaveValue("QD_B1_001X");
   },
@@ -344,7 +447,50 @@ async function expectNoOverflow(canvasElement: HTMLElement) {
   await expect(box?.scrollWidth).toBeLessThanOrEqual(box?.clientWidth ?? 0);
 }
 
-/** In a panel: one or two columns, whatever the window's width is. */
+/**
+ * All fields are equally wide, and their edges line up across sections. Only
+ * text blocks and code take the full width. The number of columns follows the
+ * width of the form, not of the window.
+ */
+export const Columns: Story = {
+  args: { initialMode: "edit" },
+  decorators: [
+    (Story) => (
+      <Box data-testid="container">
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const container = canvas.getByTestId("container");
+    const lefts = () =>
+      new Set(
+        [...canvasElement.querySelectorAll("[data-span]")].map((field) =>
+          Math.round(field.getBoundingClientRect().left),
+        ),
+      ).size;
+    const widths = () =>
+      new Set(
+        [...canvasElement.querySelectorAll('[data-span="column"]')].map(
+          (field) => Math.round(field.getBoundingClientRect().width),
+        ),
+      ).size;
+    for (const [width, columns] of [
+      [360, 1],
+      [600, 2],
+      [936, 3],
+      [1225, 4],
+      [1900, 4],
+    ]) {
+      container.style.width = `${width}px`;
+      await expect(lefts()).toBe(columns);
+      await expect(widths()).toBe(1);
+    }
+    container.style.width = "";
+  },
+};
+
+/** In a panel: one column, whatever the window's width is. */
 export const NarrowContainer: Story = {
   args: {
     initialMode: "edit",
@@ -364,6 +510,37 @@ export const NarrowContainer: Story = {
 export const NarrowContainerInView: Story = {
   ...NarrowContainer,
   args: { ...NarrowContainer.args, initialMode: "view" },
+};
+
+/**
+ * Inputs line up below the label with the most lines, and the info icon stays
+ * with the last word of its label.
+ */
+export const LabelWithTwoLines: Story = {
+  args: { initialMode: "edit" },
+  decorators: [
+    (Story) => (
+      <Box w={2 * PROPERTY_FIELD_MIN_WIDTH + 16}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const label = canvas.getByText(/^Photoluminescence quantum yield/);
+    const single = canvas.getByText(/^Carrier mobility/);
+    await expect(label.offsetHeight).toBeGreaterThan(single.offsetHeight);
+    await expect(
+      canvas.getByLabelText(/^Photoluminescence/).getBoundingClientRect().top,
+    ).toBe(
+      canvas.getByLabelText(/^Carrier mobility/).getBoundingClientRect().top,
+    );
+    const icon = canvas
+      .getByRole("button", { name: /^About Photoluminescence/ })
+      .getBoundingClientRect();
+    const lastLine = [...label.getClientRects()].at(-1);
+    await expect(icon.left - (lastLine?.right ?? 0)).toBeLessThan(8);
+    await expect(icon.top).toBeGreaterThanOrEqual((lastLine?.top ?? 0) - 4);
+  },
 };
 
 /** 104 properties: typing only renders the edited field. */
@@ -456,7 +633,7 @@ export const DraftFound: Story = {
     await expect(
       await canvas.findByText(/^Unsaved changes from Feb 28, 2026/),
     ).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Edit" })).toBeDisabled();
   },
 };
 

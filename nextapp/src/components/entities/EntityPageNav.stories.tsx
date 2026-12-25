@@ -1,5 +1,6 @@
-import { Box } from "@mantine/core";
+import { Box, Group } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Fragment } from "react";
 import { expect, waitFor } from "storybook/test";
 
 import { EntityPageNav } from "./EntityPageNav.client";
@@ -14,13 +15,29 @@ const meta = {
       { id: "nav-datasets", title: "Datasets", count: 14 },
     ],
   },
-  decorators: [
-    (Story) => (
-      <Box w={200}>
-        <Story />
+  // The component reads the headings from the page.
+  render: (args) => (
+    <Group align="flex-start" wrap="nowrap" gap="xl">
+      <Box w={200} pos="sticky" top={0} style={{ flexShrink: 0 }}>
+        <EntityPageNav {...args} />
       </Box>
-    ),
-  ],
+      <div>
+        {args.items.map((item) => (
+          <Fragment key={item.id}>
+            <h2 id={item.id}>
+              {item.title}
+              {item.count !== undefined && ` (${item.count})`}
+            </h2>
+            {item.children?.map(({ id, title }) => (
+              <h3 key={id} id={id}>
+                {title}
+              </h3>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    </Group>
+  ),
 } satisfies Meta<typeof EntityPageNav>;
 
 export default meta;
@@ -48,6 +65,15 @@ export const Nested: Story = {
       },
       { id: "nested-datasets", title: "Datasets", count: 14 },
     ],
+  },
+  play: async ({ canvas }) => {
+    const paddingOf = (name: string) =>
+      parseFloat(
+        getComputedStyle(canvas.getByRole("link", { name })).paddingInlineStart,
+      );
+    await expect(paddingOf("Synthesis")).toBeGreaterThan(
+      paddingOf("Properties"),
+    );
   },
 };
 
@@ -79,20 +105,20 @@ export const LongTitles: Story = {
 
 /** The section at the top of the window is marked. */
 export const MarksCurrentSection: Story = {
-  decorators: [
-    (Story, { args }) => (
-      <>
-        <Box pos="sticky" top={0} bg="var(--mantine-color-body)">
-          <Story />
-        </Box>
-        {args.items.map(({ id, title }) => (
+  render: ({ items }) => (
+    <Group align="flex-start" wrap="nowrap" gap="xl">
+      <Box w={200} pos="sticky" top={0} style={{ flexShrink: 0 }}>
+        <EntityPageNav items={items} />
+      </Box>
+      <div>
+        {items.map(({ id, title }) => (
           <Box key={id} h={900}>
             <h2 id={id}>{title}</h2>
           </Box>
         ))}
-      </>
-    ),
-  ],
+      </div>
+    </Group>
+  ),
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: /^Children/ });
     canvas.getByRole("heading", { name: "Children" }).scrollIntoView();

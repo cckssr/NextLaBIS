@@ -13,21 +13,22 @@ import {
   groupBySection,
   propertySectionId,
 } from "../../lib/properties/formSections";
-import { ObjectProperties } from "../objects/ObjectProperties.client";
+import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.client";
+import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
+import { EntityEditProvider } from "../shared/EntityEdit/EntityEditProvider.client";
 import { Breadcrumbs } from "../shell/Breadcrumbs.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";
 
 const DRAFT_KEY = "story:entity-page-layout";
 
 const properties = {
+  actions: <EntityEditButton />,
   content: (
-    <ObjectProperties
-      overview={{
-        object: objectDetailMock,
-        assignments: objectDetailAssignments,
-        referenceObjects: mockReferenceObjects,
-        draftKey: DRAFT_KEY,
-      }}
+    <EntityPropertyFields
+      assignments={objectDetailAssignments}
+      properties={objectDetailMock.properties}
+      objects={mockReferenceObjects}
+      draftKey={DRAFT_KEY}
       anchorPrefix="properties"
     />
   ),
@@ -62,6 +63,13 @@ const meta = {
     ),
     sections: {},
   },
+  decorators: [
+    (Story) => (
+      <EntityEditProvider onSave={async () => ({ ok: true })}>
+        <Story />
+      </EntityEditProvider>
+    ),
+  ],
   beforeEach: () => deleteDraft(DRAFT_KEY),
 } satisfies Meta<typeof EntityPageLayout<"OBJECT">>;
 

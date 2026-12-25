@@ -141,12 +141,13 @@ Two rules apply on the way back:
 
 | Part | Responsibility |
 | --- | --- |
-| `EntityPropertyForm` | Sections, grid, switch between view and edit mode, save and discard |
+| `EntityPropertyFields` | Sections, grid, errors at the fields; an editable part of an entity page |
+| `EntityPropertyForm` | The same as a form of its own, with button and bar, e.g. to create an entity |
 | `usePropertyForm` | State of the form: typed values, invalid stored values, errors, patch [34] |
 | `usePropertyDraft` | Writes, finds and deletes the local draft of the form [40] |
 | `PropertyField` | The only mapping from property type to field component. Widgets are selected here [29] |
 
-`EntityPropertyForm` receives assignments, raw values and the callback `onSave`. It does not depend on an entity kind, so objects, collections and datasets can use it. A wrapper per entity kind connects it to the domain function, e.g. `ObjectProperties`.
+`EntityPropertyFields` receives assignments and raw values. It does not depend on an entity kind, so objects, collections and datasets can use it. Mode, *Save* and *Discard* belong to the [edit mode of the page](../modules/entity-views.md#edit-mode-of-entity-pages), which saves the properties together with the other parts.
 
 ### Input sequence
 
@@ -166,11 +167,11 @@ sequenceDiagram
   Note over F: From here on errors are shown,<br/>valid text is rewritten<br/>in canonical form
 ```
 
-`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28].
+`onValidationChange` reports an error immediately, so the form can block saving. The field displays the error after the first blur and then updates it on every change [28]. The form does the same for a missing mandatory value: it shows as soon as the user leaves the field [45].
 
 ### Save sequence
 
-`usePropertyForm` runs the sequence; the rules are in `nextapp/src/lib/properties/formValues.ts`.
+`EntityEditProvider` runs the sequence, `usePropertyForm` contributes validation and patch; the rules are in `nextapp/src/lib/properties/formValues.ts`.
 
 ```mermaid
 flowchart TB
@@ -195,7 +196,7 @@ The update contains only changed properties [25]. Consequences:
 
 - Invalid stored values remain unchanged unless edited, and do not block saving.
 - Locked properties are never written [33].
-- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32].
+- Concurrent changes to different properties do not overwrite each other. For the same property the last write wins, because openBIS updates carry no expected version. `isSamePropertyValue` provides the comparison for a check before saving [32]. A save function that detects such a change returns `propertyConflicts`; the field then shows both values, as for a [local draft](#local-drafts).
 
 ### Local drafts
 

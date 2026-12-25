@@ -53,7 +53,8 @@ Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606]
 | `lib/properties/propertySave.ts`                             | Result of a save, with errors per property and for the entity                              |
 | `components/properties/form/PropertyField.client.tsx`        | The one mapping from property type to field component                                      |
 | `components/properties/form/usePropertyForm.ts`              | Central state of an entity form (decision 34)                                              |
-| `components/properties/form/EntityPropertyForm.client.tsx`   | Sections, grid, view/edit switch, save and discard                                         |
+| `components/properties/form/EntityPropertyFields.client.tsx` | Sections, grid, errors at the fields; a part of the page's edit mode                       |
+| `components/properties/form/EntityPropertyForm.client.tsx`   | The fields as a form of its own, with button and bar                                       |
 | `lib/properties/propertyDraft.ts`                            | Content of a local draft, and what of it can be restored                                   |
 | `lib/drafts/draftKey.ts`, `draftStore.ts`                    | Key and storage (IndexedDB) of local drafts                                                |
 | `components/properties/form/usePropertyDraft.ts`             | Writes, finds and deletes the draft of a form (decision 40)                                |
@@ -113,7 +114,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Validation
 
-12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
+12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks (decision 45) and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The validator is the same pure function in the field and in the form.
 13. **OpenBIS-side validation enforced server side.** For example `pattern` + `patternType` on the assignment, `unique`. openBIS 7 documents the pattern types `NONE`, `PATTERN` (regular expression), `RANGES` and `VALUES`; the API types them as plain strings.
 
 ### Raw values
@@ -122,8 +123,8 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Layout
 
-15. **Field span is decided by grid.** `PROPERTY_LAYOUT_SPAN` maps each data type to `narrow`, `medium`, `wide` or `full`; `PROPERTY_LAYOUT_MIN_WIDTH` gives the width each span must still render at without overflow (narrow 160 px, medium 240 px, wide and full 360 px). Every field has a `NarrowContainer` story at its minimum.
-16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. The grid of `EntityPropertyForm` has 1, 2, 4 or 6 columns, depending on its own width (container queries); each step starts where every span reaches its minimum width. Fields are never reordered to fill gaps, so reading and tab order stay the configured one.
+15. **All fields are equally wide.** The form has equal columns, so edges line up across rows and sections. `PROPERTY_LAYOUT_SPAN` gives every data type one `column`; only `MULTILINE_VARCHAR`, `XML` and `JSON` take the `full` width. A width per data type or per value was rejected: the first one gives every row other edges, the second one moves fields between view and edit mode. The price is that short values such as numbers get an input wider than they need.
+16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. `EntityPropertyFields` shows as many columns as fit into its own width, one to four, each at least `PROPERTY_FIELD_MIN_WIDTH` (280 px) wide. Every field renders at that width without overflow and has a `NarrowContainer` story for it. Fields are never reordered to fill gaps, so reading and tab order stay the configured one. Fields next to each other share their rows (`subgrid`), so their values line up even if one label needs several lines.
 
 ### Accessibility
 
@@ -155,10 +156,11 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 34. **`usePropertyForm` owns the state, `@mantine/form` only stores it** ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). Values and errors live in `@mantine/form` (`controlled` mode, because fields take `value`); parsing, patch, locks and mandatory checks stay pure functions in `lib/properties`. Text that does not parse exists only inside its field, so fields are remounted on discard and after a save (`revision` in their `key`).
 35. **Only what the user can fix blocks saving**: a missing mandatory value in an editable property, and input that does not parse. An untouched invalid stored value does not block, also in a mandatory property. A blocked save focuses the first such field. Without changes, nothing is written.
-36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept.
+36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept. If someone else changed a property in the meantime (`propertyConflicts`), the field shows both values and saving again overwrites the one in openBIS.
 37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
 38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
 39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
+45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached yet stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
 
 ### Local drafts
 
@@ -174,7 +176,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### INTEGER and REAL
 
-Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Integer](?path=/docs/properties-integerpropertyfield--docs), [Real](?path=/docs/properties-realpropertyfield--docs) · Span: narrow.
+Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Integer](?path=/docs/properties-integerpropertyfield--docs), [Real](?path=/docs/properties-realpropertyfield--docs).
 
 - **Input is a `TextInput`, not Mantine's `NumberInput`.** `NumberInput` cannot take scientific notation or both decimal separators. The text keyboard is used on purpose: numeric keypads on iOS lack "-" and "e".
 - **Decimal separator: "." or ","**, never both in one number ("1.234,5" is an error), never twice. Because digit groups are separated only by spaces, "," is never a thousands separator, so "1,234" is always 1.234: no ambiguity.
@@ -190,7 +192,7 @@ Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Intege
 
 ### BOOLEAN
 
-Issue [#214](https://github.com/cckssr/NextLaBIS/issues/214) · Stories: [Boolean](?path=/docs/properties-booleanpropertyfield--docs) · Span: narrow.
+Issue [#214](https://github.com/cckssr/NextLaBIS/issues/214) · Stories: [Boolean](?path=/docs/properties-booleanpropertyfield--docs).
 
 - **Three states: Yes, No, unset.** openBIS keeps an absent property apart from `false`, so unset is a state of its own, never shown as "No".
 - **One chip that names its state**: tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset ("Not set"). The × to clear sits inside the chip on the right. Chosen over a checkbox with an indeterminate state: an empty box reads as unset, and "indeterminate" conventionally means "partly selected", not "no value".
@@ -204,7 +206,7 @@ Issue [#214](https://github.com/cckssr/NextLaBIS/issues/214) · Stories: [Boolea
 
 ### VARCHAR
 
-Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varchar](?path=/docs/properties-varcharpropertyfield--docs) · Span: medium.
+Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varchar](?path=/docs/properties-varcharpropertyfield--docs).
 
 - **Mantine `TextInput`**, no spell check and no browser autocomplete: VARCHAR values are mostly names and codes, where red underlines and suggestions from other forms are noise.
 - **What the user types is normalized before it becomes the value**: edges trimmed, Unicode NFC (text pasted from PDFs often has decomposed accents; NFC looks the same but compares and searches correctly), whitespace-only means unset. Inner spaces are kept. The normalized text is committed on every change, so trailing spaces never reach `onChange`; on blur the input shows it.
@@ -217,7 +219,7 @@ Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varcha
 
 ### MULTILINE_VARCHAR
 
-Issue [#210](https://github.com/cckssr/NextLaBIS/issues/210) · Stories: [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs) · Span: full. Builds on VARCHAR: same state hook (`useTextPropertyField` with `multiline`) and codec (`multilineVarcharCodec` is `varcharCodec`).
+Issue [#210](https://github.com/cckssr/NextLaBIS/issues/210) · Stories: [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs) · Full width. Builds on VARCHAR: same state hook (`useTextPropertyField` with `multiline`) and codec (`multilineVarcharCodec` is `varcharCodec`).
 
 In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length limit) and in allowing line breaks. Rich text is not part of the data type: it comes from the `Word Processor` custom widget, which stores HTML in the same text. This field is the **plain basis field**; rich text becomes a widget on top of it ([#211](https://github.com/cckssr/NextLaBIS/issues/211), decision 29).
 
@@ -235,7 +237,7 @@ In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length
 
 ### HYPERLINK
 
-Issue [#216](https://github.com/cckssr/NextLaBIS/issues/216) · Stories: [Hyperlink](?path=/docs/properties-hyperlinkpropertyfield--docs) · Span: wide.
+Issue [#216](https://github.com/cckssr/NextLaBIS/issues/216) · Stories: [Hyperlink](?path=/docs/properties-hyperlinkpropertyfield--docs).
 
 - **Only `http://`, `https://` and `ftp://` links**, the schemes openBIS accepts. Everything else (`javascript:`, `data:`, `file:`, `mailto:`) is rejected on input, and a stored value with another scheme is never rendered as a link, only as text with the error. Rendering `javascript:` URLs as `href` is an XSS risk. Browsers do not open `ftp://` themselves but hand the link to the operating system.
 - **The scheme is optional on input.** `www.example.org/x` and `example.org` are accepted and stored as `https://…`; the input shows the prefixed text after blur. `https` is assumed because most sites redirect to it; a site that only serves `http` needs the explicit `http://`. The host must contain a dot (or be `localhost`), so "see wiki" or "foo" are errors; `host:8080` is not mistaken for a scheme.
@@ -257,7 +259,6 @@ Issue [#212](https://github.com/cckssr/NextLaBIS/issues/212) · Stories: [Date](
 | View (en-US)  | `Feb 12, 2026`      | `Sep 30, 2026, 2:30 PM +02:00` |
 | View (de-DE)  | `12.02.2026`        | `30.09.2026, 14:30 +02:00`     |
 | Raw (openBIS) | `2026-02-12`        | `2026-09-30 12:30:00 +0000`    |
-| Layout span   | narrow (160 px)     | medium (240 px)                |
 
 #### What you can type
 
@@ -313,7 +314,7 @@ Besides the usual state stories, each field has a generated `ParsingMatrix` stor
 
 ### CONTROLLEDVOCABULARY
 
-Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213) · Stories: [Vocabulary](?path=/docs/properties-vocabularypropertyfield--docs) · Span: medium.
+Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213) · Stories: [Vocabulary](?path=/docs/properties-vocabularypropertyfield--docs).
 
 - **Picker as in decision 30.** It shows the term `label` and stores the term `code`, which is what openBIS keeps as the property value. Search matches label and code (users know codes like `CDSE` from the ELN).
 - **The vocabulary is a prop (`terms`)**, not part of the field contract. A form passes `propertyType.vocabularyTerms`. Terms keep their given order (openBIS orders by `ordinal`); the field does not sort.
@@ -329,7 +330,7 @@ Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213) · Stories: [Vocabu
 
 ### OBJECT
 
-Issue [#217](https://github.com/cckssr/NextLaBIS/issues/217) · Stories: [Object](?path=/docs/properties-objectpropertyfield--docs) · Span: wide.
+Issue [#217](https://github.com/cckssr/NextLaBIS/issues/217) · Stories: [Object](?path=/docs/properties-objectpropertyfield--docs).
 
 - **The value is the reference as text**: a permId (what the V3 API returns, `SamplePermId`) or an identifier (older data, the mocks). Both parse; the field resolves them against its `objects` prop. The picker always writes a permId, because identifiers change when an object moves.
 - **No separate native raw form.** The API sends a reference as a string either way; numbers, booleans and lists are invalid stored values.
@@ -343,7 +344,7 @@ Issue [#217](https://github.com/cckssr/NextLaBIS/issues/217) · Stories: [Object
 
 ### MATERIAL (legacy)
 
-Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Material](?path=/docs/properties-materialpropertyfield--docs) · Span: medium.
+Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Material](?path=/docs/properties-materialpropertyfield--docs).
 
 **What it was.** Materials were global records outside the space hierarchy, identified by code plus material type (`MaterialPermId(code, typeCode)`), mainly used by the screening (HCS) installations for genes, compounds and oligos. A `MATERIAL` property referenced one material, optionally restricted to a material type (`materialType` on the property type). openBIS writes the reference as `CODE (TYPE)` (dynamic property scripts build it with `material(code, typeCode)`).
 
@@ -359,7 +360,7 @@ Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Materi
 
 ### XML
 
-Issue [#220](https://github.com/cckssr/NextLaBIS/issues/220) · Stories: [Xml](?path=/docs/properties-xmlpropertyfield--docs) · Span: full.
+Issue [#220](https://github.com/cckssr/NextLaBIS/issues/220) · Stories: [Xml](?path=/docs/properties-xmlpropertyfield--docs) · Full width.
 
 In openBIS `XML` is a text property that the server checks for well-formedness (and against the property type's `schema`, if set). In the ELN it mostly holds data of the `Spreadsheet` widget (base64 JSON inside `<DATA>`), sometimes exported instrument settings. This field is the **plain basis field**: it shows and edits the XML source. The `Spreadsheet` widget comes on top ([#396](https://github.com/cckssr/NextLaBIS/issues/396), decision 29); until then such values are shown raw.
 
@@ -376,7 +377,7 @@ In openBIS `XML` is a text property that the server checks for well-formedness (
 
 ### JSON
 
-Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](?path=/docs/properties-jsonpropertyfield--docs) · Span: full. openBIS 7 only.
+Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](?path=/docs/properties-jsonpropertyfield--docs) · Full width. openBIS 7 only.
 
 - **The value is the JSON text, not a parsed object.** `JSON.parse` followed by `JSON.stringify` changes the data: `1.0` becomes `1`, `5e2` becomes `500`, integers beyond 2^53 are rounded, duplicate keys are dropped. So the text is only checked and stored exactly as typed.
 - **Mantine `JsonInput`** (monospace, `autosize`, at least 4 rows, no maximum, like MULTILINE_VARCHAR). Its own validation and `formatOnBlur` are not used: its check replaces the error message with a bare red border, and `formatOnBlur` round-trips through `JSON.parse` (see above).

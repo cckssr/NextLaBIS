@@ -327,9 +327,6 @@ export function SortableTable<
               href={String(row[col.linkKey])}
               inherit
               fw={500}
-              // As in ObjectPropertyField: the theme's grey is too light.
-              c="var(--mantine-color-text)"
-              underline="always"
             >
               {formatCell(row[col.key])}
             </Anchor>

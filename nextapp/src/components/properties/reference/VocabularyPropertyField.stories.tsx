@@ -8,7 +8,7 @@ import {
   fieldCaseArgs,
   type PropertyFieldCase,
 } from "../../../lib/mocks/fieldCases/fieldCase";
-import { PROPERTY_LAYOUT_MIN_WIDTH } from "../../../lib/properties/model";
+import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
 import {
   clipboardWriteText,
   stubClipboard,
@@ -326,12 +326,12 @@ export const NoTerms: Story = {
   args: { ...caseArgs(vocabularyCases.empty), terms: [] },
 };
 
-/** The smallest width a CONTROLLEDVOCABULARY field ("medium") must support. */
+/** The smallest width a CONTROLLEDVOCABULARY field must support. */
 export const NarrowContainer: Story = {
   args: { ...caseArgs(vocabularyCases.partlyFilled), error: "Required" },
   decorators: [
     (Story) => (
-      <Box w={PROPERTY_LAYOUT_MIN_WIDTH.medium}>
+      <Box w={PROPERTY_FIELD_MIN_WIDTH}>
         <Story />
       </Box>
     ),
