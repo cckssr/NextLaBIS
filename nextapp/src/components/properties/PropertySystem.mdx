@@ -123,7 +123,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Layout
 
-15. **All fields are equally wide.** The form has equal columns, so edges line up across rows and sections. `PROPERTY_LAYOUT_SPAN` gives every data type one `column`; only `MULTILINE_VARCHAR`, `XML` and `JSON` take the `full` width. A width per data type or per value was rejected: the first one gives every row other edges, the second one moves fields between view and edit mode. The price is that short values such as numbers get an input wider than they need.
+15. **Equal columns, filled rows.** The form has equal columns, so edges line up across rows and sections. A field takes one column. `MULTILINE_VARCHAR`, `XML`, and `JSON` take as few columns as they need to stay within 8 lines, so a low block fits next to other fields, and a high one gets the full width. Columns left at the end of a row go to the value that wraps most, else to a block. A row with only short values keeps its gap: a wider number is not easier to read. The stored value decides (`getFieldSpans`), so a field keeps its width on _Edit_ and while typing. The price is that objects of one type can differ in their layout. A width per data type was rejected, because it gives every row other edges.
 16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. `EntityPropertyFields` shows as many columns as fit into its own width, one to four, each at least `PROPERTY_FIELD_MIN_WIDTH` (280 px) wide. Every field renders at that width without overflow and has a `NarrowContainer` story for it. Fields are never reordered to fill gaps, so reading and tab order stay the configured one. Fields next to each other share their rows (`subgrid`), so their values line up even if one label needs several lines.
 
 ### Accessibility
@@ -227,7 +227,7 @@ Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varcha
 
 ### MULTILINE_VARCHAR
 
-Issue [#210](https://github.com/cckssr/NextLaBIS/issues/210) · Stories: [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs) · Full width. Builds on VARCHAR: same state hook (`useTextPropertyField` with `multiline`) and codec (`multilineVarcharCodec` is `varcharCodec`).
+Issue [#210](https://github.com/cckssr/NextLaBIS/issues/210) · Stories: [Multiline](?path=/docs/properties-multilinevarcharpropertyfield--docs) · Block (decision 15). Builds on VARCHAR: same state hook (`useTextPropertyField` with `multiline`) and codec (`multilineVarcharCodec` is `varcharCodec`).
 
 In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length limit) and in allowing line breaks. Rich text is not part of the data type: it comes from the `Word Processor` custom widget, which stores HTML in the same text. This field is the **plain basis field**; rich text becomes a widget on top of it ([#211](https://github.com/cckssr/NextLaBIS/issues/211), decision 29).
 
@@ -368,7 +368,7 @@ Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Materi
 
 ### XML
 
-Issue [#220](https://github.com/cckssr/NextLaBIS/issues/220) · Stories: [Xml](?path=/docs/properties-xmlpropertyfield--docs) · Full width.
+Issue [#220](https://github.com/cckssr/NextLaBIS/issues/220) · Stories: [Xml](?path=/docs/properties-xmlpropertyfield--docs) · Block (decision 15).
 
 In openBIS `XML` is a text property that the server checks for well-formedness (and against the property type's `schema`, if set). In the ELN it mostly holds data of the `Spreadsheet` widget (base64 JSON inside `<DATA>`), sometimes exported instrument settings. This field is the **plain basis field**: it shows and edits the XML source. The `Spreadsheet` widget comes on top ([#396](https://github.com/cckssr/NextLaBIS/issues/396), decision 29); until then such values are shown raw.
 
@@ -385,7 +385,7 @@ In openBIS `XML` is a text property that the server checks for well-formedness (
 
 ### JSON
 
-Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](?path=/docs/properties-jsonpropertyfield--docs) · Full width. openBIS 7 only.
+Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](?path=/docs/properties-jsonpropertyfield--docs) · Block (decision 15). openBIS 7 only.
 
 - **The value is the JSON text, not a parsed object.** `JSON.parse` followed by `JSON.stringify` changes the data: `1.0` becomes `1`, `5e2` becomes `500`, integers beyond 2^53 are rounded, duplicate keys are dropped. So the text is only checked and stored exactly as typed.
 - **Mantine `JsonInput`** (monospace, `autosize`, at least 4 rows, no maximum, like MULTILINE_VARCHAR). Its own validation and `formatOnBlur` are not used: its check replaces the error message with a bare red border, and `formatOnBlur` round-trips through `JSON.parse` (see above).

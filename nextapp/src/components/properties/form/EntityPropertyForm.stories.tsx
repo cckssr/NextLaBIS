@@ -549,9 +549,9 @@ async function expectNoOverflow(canvasElement: HTMLElement) {
 }
 
 /**
- * All fields are equally wide, and their edges line up across sections. Only
- * text blocks and code take the full width. The number of columns follows the
- * width of the form, not of the window.
+ * All fields start at one of a few equal columns, so their edges line up across
+ * sections. The number of columns follows the width of the form, not of the
+ * window.
  */
 export const Columns: Story = {
   args: { initialMode: "edit" },
@@ -566,14 +566,8 @@ export const Columns: Story = {
     const container = canvas.getByTestId("container");
     const lefts = () =>
       new Set(
-        [...canvasElement.querySelectorAll("[data-span]")].map((field) =>
+        [...canvasElement.querySelectorAll("[data-property]")].map((field) =>
           Math.round(field.getBoundingClientRect().left),
-        ),
-      ).size;
-    const widths = () =>
-      new Set(
-        [...canvasElement.querySelectorAll('[data-span="column"]')].map(
-          (field) => Math.round(field.getBoundingClientRect().width),
         ),
       ).size;
     for (const [width, columns] of [
@@ -585,7 +579,6 @@ export const Columns: Story = {
     ]) {
       container.style.width = `${width}px`;
       await expect(lefts()).toBe(columns);
-      await expect(widths()).toBe(1);
     }
     container.style.width = "";
   },

@@ -3,6 +3,7 @@ import { getPropertyCodec } from "./codecRegistry";
 import { formatDateForDisplay, formatTimestampForDisplay } from "./dateTime";
 import { formatRawList } from "./formatRawList";
 import type { PropertyTypeDefinition, RawPropertyValue } from "./model";
+import { findJsonSyntaxError, formatJson } from "./jsonCodecs";
 import {
   formatIntegerForDisplay,
   formatNumberForDisplay,
@@ -50,4 +51,21 @@ export function formatPropertyValue(
     default:
       return text;
   }
+}
+
+/**
+ * Like `formatPropertyValue`, with the line breaks the field shows: formatted
+ * JSON instead of the stored text.
+ */
+export function formatPropertyText(
+  propertyType: PropertyTypeDefinition,
+  raw: RawPropertyValue | undefined,
+  format: PropertyValueFormat,
+): string | null {
+  const text = formatPropertyValue(propertyType, raw, format);
+  return propertyType.dataType === "JSON" &&
+    text !== null &&
+    findJsonSyntaxError(text) === null
+    ? formatJson(text)
+    : text;
 }

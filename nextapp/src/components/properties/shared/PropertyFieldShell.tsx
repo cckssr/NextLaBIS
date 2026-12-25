@@ -161,12 +161,7 @@ export function PropertyFieldShell({
                 <VisuallyHidden>Not set</VisuallyHidden>
               </>
             ) : (
-              <Text
-                component="div"
-                size="sm"
-                miw={0}
-                style={{ overflowWrap: "anywhere" }}
-              >
+              <Text component="div" size="sm" miw={0} className={classes.value}>
                 {viewValue}
               </Text>
             )}

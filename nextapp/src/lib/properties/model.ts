@@ -203,10 +203,10 @@ export interface PropertyCodec<TValue> {
 export type PropertyValidator<TValue> = (value: TValue | null) => string | null;
 
 /**
- * How much of a form row a field takes: one of the equally wide columns, or
- * the full width for text blocks and code.
+ * How a value takes space in the form: on one line where possible, as a block
+ * of text, or as a block of code.
  */
-export type PropertyLayoutSpan = "column" | "full";
+export type PropertyLayout = "line" | "text" | "code";
 
 /**
  * Smallest width in px of a column in the property form. Every field must
@@ -215,26 +215,23 @@ export type PropertyLayoutSpan = "column" | "full";
  */
 export const PROPERTY_FIELD_MIN_WIDTH = 280;
 
-/** Span of each data type. */
-export const PROPERTY_LAYOUT_SPAN: Record<
-  PropertyDataType,
-  PropertyLayoutSpan
-> = {
-  INTEGER: "column",
-  REAL: "column",
-  BOOLEAN: "column",
-  DATE: "column",
-  TIMESTAMP: "column",
-  VARCHAR: "column",
-  CONTROLLEDVOCABULARY: "column",
-  MATERIAL: "column",
-  HYPERLINK: "column",
-  OBJECT: "column",
-  ARRAY_INTEGER: "column",
-  ARRAY_REAL: "column",
-  ARRAY_STRING: "column",
-  ARRAY_TIMESTAMP: "column",
-  MULTILINE_VARCHAR: "full",
-  XML: "full",
-  JSON: "full",
+/** Layout of each data type; `getFieldSpans` turns it into columns. */
+export const PROPERTY_LAYOUT: Record<PropertyDataType, PropertyLayout> = {
+  INTEGER: "line",
+  REAL: "line",
+  BOOLEAN: "line",
+  DATE: "line",
+  TIMESTAMP: "line",
+  VARCHAR: "line",
+  CONTROLLEDVOCABULARY: "line",
+  MATERIAL: "line",
+  HYPERLINK: "line",
+  OBJECT: "line",
+  ARRAY_INTEGER: "line",
+  ARRAY_REAL: "line",
+  ARRAY_STRING: "line",
+  ARRAY_TIMESTAMP: "line",
+  MULTILINE_VARCHAR: "text",
+  XML: "code",
+  JSON: "code",
 };
