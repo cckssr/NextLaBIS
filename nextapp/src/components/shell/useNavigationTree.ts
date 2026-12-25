@@ -54,6 +54,8 @@ export interface NavigationTreeOptions {
   currentPath: readonly NavigationNode[];
   /** Filter at the start. */
   defaultFilter?: string;
+  /** Levels and sections opened or closed at the start, by their value. */
+  defaultExpanded?: Record<string, boolean>;
 }
 
 /** State of a navigation tree: filter, open levels and their lengths. */
@@ -63,6 +65,7 @@ export function useNavigationTree({
   rootPath,
   currentPath,
   defaultFilter = "",
+  defaultExpanded,
 }: NavigationTreeOptions) {
   const [filter, setFilterValue] = useState(defaultFilter);
   const [delayedFilter] = useDebouncedValue(filter, FILTER_DELAY);
@@ -72,7 +75,7 @@ export function useNavigationTree({
   // The tree looks as before when the filter is cleared.
   const [allLevels, setAllLevels] = useState<LevelsState>(() => ({
     ...UNCHANGED,
-    expanded: openedForPath(currentPath),
+    expanded: { ...defaultExpanded, ...openedForPath(currentPath) },
   }));
   const [foundLevels, setFoundLevels] = useState(UNCHANGED);
   const { expanded, shown } = text ? foundLevels : allLevels;
@@ -151,6 +154,8 @@ export function useNavigationTree({
     retry,
     isSectionOpen,
     setSectionOpen,
+    /** Without what the filter opened. */
+    expanded: allLevels.expanded,
   };
 }
 

@@ -28,6 +28,8 @@ export interface NavigationListProps {
   onShowAll: (path: NavigationNode[], filter: string) => void;
   /** Called when the page of an entity is opened. */
   onOpenPage?: () => void;
+  /** As in `NavigationRows`. */
+  currentIsOwner?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export function NavigationList({
   defaultFilter = "",
   onShowAll,
   onOpenPage,
+  currentIsOwner,
 }: NavigationListProps) {
   const label = navigationLabel(path[path.length - 1]);
   const controller = useNavigationTree({
@@ -73,6 +76,7 @@ export function NavigationList({
           detailsDate={sort === "created" ? "created" : "changed"}
           onShowAll={onShowAll}
           onOpenPage={onOpenPage}
+          currentIsOwner={currentIsOwner}
         />
       </ScrollArea>
     </Stack>

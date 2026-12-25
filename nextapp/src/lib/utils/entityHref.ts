@@ -18,3 +18,19 @@ const ROUTE_SEGMENT: Record<OpenbisEntityKind, string> = {
 export function entityHref(kind: OpenbisEntityKind, id: string): string {
   return `/${ROUTE_SEGMENT[kind]}/${encodeURIComponent(id)}`;
 }
+
+/** The entity of a pathname, or `null` if it is no entity page. */
+export function parseEntityHref(
+  pathname: string,
+): { kind: OpenbisEntityKind; id: string } | null {
+  const [, segment, id] = pathname.split("/");
+  const kind = (Object.keys(ROUTE_SEGMENT) as OpenbisEntityKind[]).find(
+    (key) => ROUTE_SEGMENT[key] === segment,
+  );
+  if (!kind || !id) return null;
+  try {
+    return { kind, id: decodeURIComponent(id) };
+  } catch {
+    return null;
+  }
+}

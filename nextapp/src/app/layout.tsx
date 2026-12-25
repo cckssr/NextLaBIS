@@ -5,6 +5,8 @@ import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
 import AppShellLayout from "@/components/shell/AppShellLayout.server";
+import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
+import { getNavigationPath } from "@/lib/navigation/getNavigationPath";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
@@ -26,7 +28,14 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <AppShellLayout>{children}</AppShellLayout>
+          <AppShellLayout
+            navigation={{
+              loadChildren: getNavigationChildren,
+              loadPath: getNavigationPath,
+            }}
+          >
+            {children}
+          </AppShellLayout>
           <Notifications />
         </ThemeProvider>
       </body>

@@ -43,6 +43,8 @@ export interface NavigationRowsProps {
   onShowAll?: (path: NavigationNode[], filter: string) => void;
   /** Called when the page of an entity is opened. */
   onOpenPage?: () => void;
+  /** The current page is something of the marked entity that has no row. */
+  currentIsOwner?: boolean;
 }
 
 /** The same rule as in `selectNavigationChildren`. */
@@ -85,6 +87,7 @@ export function NavigationRows({
   detailsDate,
   onShowAll,
   onOpenPage,
+  currentIsOwner = false,
 }: NavigationRowsProps) {
   const { model, tree, currentId, text, setLength, retry } = controller;
 
@@ -132,7 +135,13 @@ export function NavigationRows({
           className={classes.link}
           tabIndex={-1}
           title={label === node.code ? label : `${label} (${node.code})`}
-          aria-current={node.permId === currentId ? "page" : undefined}
+          aria-current={
+            node.permId === currentId
+              ? currentIsOwner
+                ? "true"
+                : "page"
+              : undefined
+          }
           onClick={onOpenPage}
           data-row-action
         >

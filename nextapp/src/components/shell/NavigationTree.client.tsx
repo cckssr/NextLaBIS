@@ -24,6 +24,7 @@ import {
   type NavigationSection,
   type NavigationSort,
 } from "@/lib/navigation/model";
+import type { NavigationState } from "@/lib/navigation/navigationState";
 import { entityHref } from "@/lib/utils/entityHref";
 import { navigationValue } from "./buildNavigationTree";
 import { NavigationFilter } from "./NavigationFilter.client";
@@ -42,8 +43,19 @@ export interface NavigationTreeProps {
    * array stable between renders.
    */
   currentPath?: readonly NavigationNode[];
+  /**
+   * The current page is a dataset of the last entity in `currentPath`: marks
+   * that entity, but less than its own page.
+   */
+  currentIsOwner?: boolean;
   /** @default "changed" */
   defaultSort?: NavigationSort;
+  /** `expanded` of an earlier `onStateChange`. */
+  defaultExpanded?: Record<string, boolean>;
+  /** Called with the state to remember, whenever it changes. */
+  onStateChange?: (state: NavigationState) => void;
+  /** Called when the page of an entity is opened, in the tree or the drawer. */
+  onOpenPage?: () => void;
 }
 
 const SECTION_TITLES: Record<NavigationSection, string> = {
@@ -74,7 +86,11 @@ const NO_PATH: NavigationNode[] = [];
 export function NavigationTree({
   loadChildren,
   currentPath = NO_PATH,
+  currentIsOwner,
   defaultSort = "changed",
+  defaultExpanded,
+  onStateChange,
+  onOpenPage,
 }: NavigationTreeProps) {
   const [sort, setSort] = useState(defaultSort);
   const controller = useNavigationTree({
@@ -82,7 +98,13 @@ export function NavigationTree({
     sort,
     rootPath: NO_PATH,
     currentPath,
+    defaultExpanded,
   });
+  const { expanded } = controller;
+  useEffect(() => {
+    onStateChange?.({ sort, expanded });
+  }, [onStateChange, sort, expanded]);
+
   /** Kept after closing, for the transition. */
   const [list, setList] = useState<{
     path: NavigationNode[];
@@ -96,6 +118,10 @@ export function NavigationTree({
     setListOpened(true);
   }
   const closeList = () => setListOpened(false);
+  function openPageFromList() {
+    closeList();
+    onOpenPage?.();
+  }
 
   const sectionElements = useRef<
     Partial<Record<NavigationSection, HTMLElement | null>>
@@ -140,7 +166,12 @@ export function NavigationTree({
     };
   }, [data, rows]);
 
-  const rowProps = { controller, onShowAll: showAll };
+  const rowProps = {
+    controller,
+    onShowAll: showAll,
+    onOpenPage,
+    currentIsOwner,
+  };
   return (
     <Stack gap="xs" h="100%">
       {/* Above the scrolling part, so always in view. */}
@@ -236,7 +267,7 @@ export function NavigationTree({
               <Anchor
                 component={Link}
                 href={entityHref(listNode.kind, listNode.permId)}
-                onClick={closeList}
+                onClick={openPageFromList}
                 c="inherit"
                 fw={600}
                 className={classes.title}
@@ -257,7 +288,8 @@ export function NavigationTree({
             onSortChange={setSort}
             defaultFilter={list.filter}
             onShowAll={showAll}
-            onOpenPage={closeList}
+            onOpenPage={openPageFromList}
+            currentIsOwner={currentIsOwner}
           />
         )}
       </Drawer>

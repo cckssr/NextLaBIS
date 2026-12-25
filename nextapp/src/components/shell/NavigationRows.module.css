@@ -40,7 +40,7 @@
     scroll-margin-block: 80px;
   }
 
-  &[aria-current] .label {
+  &[aria-current="page"] .label {
     font-weight: 600;
   }
 }

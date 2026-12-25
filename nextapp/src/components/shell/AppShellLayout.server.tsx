@@ -1,14 +1,7 @@
 import React from "react";
-import AppShellContent from "./AppShellContent.client";
-
-/**
- * Props for AppShellLayout component.
- *
- * @property {React.ReactNode} children - The main content of the application
- */
-interface AppShellLayoutProps {
-  children: React.ReactNode;
-}
+import AppShellContent, {
+  type AppShellContentProps,
+} from "./AppShellContent.client";
 
 /**
  * Server Component: Root layout for the application shell.
@@ -29,11 +22,12 @@ interface AppShellLayoutProps {
  * Note: Breadcrumbs are not part of the shell; entity pages render them
  * with a trail from lib/breadcrumbs/getBreadcrumbs.ts.
  *
- * @param {AppShellLayoutProps} props - Component props
+ * @param {AppShellContentProps} props - Component props
  * @returns {React.ReactElement} Rendered app shell
  */
 export default function AppShellLayout({
+  navigation,
   children,
-}: AppShellLayoutProps): React.ReactElement {
-  return <AppShellContent>{children}</AppShellContent>;
+}: AppShellContentProps): React.ReactElement {
+  return <AppShellContent navigation={navigation}>{children}</AppShellContent>;
 }

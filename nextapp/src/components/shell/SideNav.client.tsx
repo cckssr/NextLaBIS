@@ -1,16 +1,49 @@
 "use client";
 
 import { AppShell } from "@mantine/core";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+import type {
+  LoadNavigationChildren,
+  LoadNavigationPath,
+} from "@/lib/navigation/model";
+import {
+  readNavigationState,
+  writeNavigationState,
+} from "@/lib/navigation/navigationState";
+import { NavigationTree } from "./NavigationTree.client";
+import { useNavigationPath } from "./useNavigationPath";
+
+export interface SideNavProps {
+  loadChildren: LoadNavigationChildren;
+  loadPath: LoadNavigationPath;
+  /** Called when the page of an entity is opened. */
+  onOpenPage?: () => void;
+}
 
 /**
- * Side navigation bar shown on all application pages.
+ * Side navigation of all pages: the tree, with the current page marked.
+ * Remembers open levels and sort order in this browser. Render it only in the
+ * browser, because it reads them at once.
  *
- * Placeholder: the real section navigation and tree browser are tracked in
- * epic #62 (2.2 Side Menu / Tree Browser).
- *
- * Server/Client:
- * - Client Component: AppShell.Navbar reads the AppShell context
+ * Client Component: follows the pathname.
  */
-export function Navbar() {
-  return <AppShell.Navbar>Navbar</AppShell.Navbar>;
+export function SideNav({ loadChildren, loadPath, onOpenPage }: SideNavProps) {
+  const { path, isOwner } = useNavigationPath(usePathname(), loadPath);
+  const [initialState] = useState(readNavigationState);
+
+  return (
+    <AppShell.Section grow mih={0}>
+      <NavigationTree
+        loadChildren={loadChildren}
+        currentPath={path}
+        currentIsOwner={isOwner}
+        defaultSort={initialState.sort}
+        defaultExpanded={initialState.expanded}
+        onStateChange={writeNavigationState}
+        onOpenPage={onOpenPage}
+      />
+    </AppShell.Section>
+  );
 }
