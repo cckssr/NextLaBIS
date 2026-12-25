@@ -1,28 +1,28 @@
 import { useForm } from "@mantine/form";
 import { useCallback, useMemo, useState } from "react";
 
-import { getPropertyCodec } from "../../../lib/properties/codecs/codecRegistry";
-import { rawToFieldState } from "../../../lib/properties/form/fieldState";
+import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
+import { rawToFieldState } from "@/lib/properties/form/fieldState";
 import {
   findMissingMandatory,
   propertyFieldKey,
   toFormState,
   toPropertyPatch,
   type InvalidStoredValue,
-} from "../../../lib/properties/form/formValues";
+} from "@/lib/properties/form/formValues";
 import type {
   PropertyAssignment,
   RawPropertyValues,
-} from "../../../lib/properties/model";
-import { getPropertyLock } from "../../../lib/properties/form/propertyAccess";
+} from "@/lib/properties/model";
+import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import {
   planDraftRestore,
   toDraftEntries,
   type PropertyDraftPlan,
   type UnrestorableChange,
-} from "../../../lib/properties/form/propertyDraft";
-import type { EntityPatch } from "../../../lib/entities/entityPatch";
-import type { PropertySaveResult } from "../../../lib/properties/form/propertySave";
+} from "@/lib/properties/form/propertyDraft";
+import type { EntityPatch } from "@/lib/entities/entityPatch";
+import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
 import { usePropertyDraft } from "./usePropertyDraft";
 
 export const PROPERTY_FORM_ERRORS = {

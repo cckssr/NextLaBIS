@@ -3,7 +3,7 @@
  * Object hierarchy. Minimal: enough for the dataset page and its breadcrumbs.
  * Further cases (other owners and kinds): `entityShapes/`.
  */
-import type { OpenbisDataset, OpenbisFile } from "../model/OpenBISModel";
+import type { OpenbisDataset, OpenbisFile } from "@/lib/model/OpenBISModel";
 import { commonUsers } from "./commonUsers";
 import { mockDataset, permId, refTo } from "./entityBuilders";
 import {

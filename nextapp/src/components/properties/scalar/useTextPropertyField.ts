@@ -1,13 +1,14 @@
-import { useId, useState, type ChangeEvent, type ClipboardEvent } from "react";
+import { useState, type ChangeEvent, type ClipboardEvent } from "react";
 
 import {
   normalizeMultilineTextInput,
   normalizeTextInput,
   toSingleLine,
-} from "../../../lib/properties/codecs/textCodecs";
+} from "@/lib/properties/codecs/textCodecs";
 import type { PropertyFieldShellProps } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyInputProps } from "../base/propertyFieldIds";
+import { usePropertyShellProps } from "../base/usePropertyShellProps";
 
 /**
  * Shared state of text fields.
@@ -36,23 +37,17 @@ export function useTextPropertyField(
     : normalizeTextInput;
   const {
     code,
-    label,
-    description,
     value,
     onChange,
     onFocus,
     onBlur,
-    mode = "view",
     mandatory = false,
-    readOnly = false,
     error,
     hint,
     invalidValue,
     placeholder,
-    id,
   } = props;
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+  const commonShellProps = usePropertyShellProps(props);
 
   const [draft, setDraft] = useState(() => invalidValue ?? value ?? "");
   const [syncedValue, setSyncedValue] = useState(value);
@@ -108,20 +103,17 @@ export function useTextPropertyField(
   }
 
   const shellProps: PropertyFieldShellProps = {
-    inputId,
-    label,
-    description,
-    mandatory,
-    mode,
-    readOnly,
-    isEmpty: value === null && invalidValue === undefined,
+    ...commonShellProps,
     viewValue: invalidValue ?? value ?? undefined,
-    error,
     copyText: invalidValue === undefined ? (value ?? undefined) : undefined,
   };
 
   const inputProps = {
-    ...propertyInputProps(inputId, { hint, error, mandatory }),
+    ...propertyInputProps(commonShellProps.inputId, {
+      hint,
+      error,
+      mandatory,
+    }),
     name: code,
     value: draft,
     onChange: handleChange,

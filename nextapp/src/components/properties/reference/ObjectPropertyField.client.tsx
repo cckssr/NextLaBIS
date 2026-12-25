@@ -2,18 +2,19 @@
 
 import { Anchor, Select, Stack, Text, type ComboboxItem } from "@mantine/core";
 import Link from "next/link";
-import { useCallback, useId, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
   findObjectReference,
-  objectHref,
   objectReferenceValidator,
   type ObjectReferenceOption,
-} from "../../../lib/properties/codecs/objectCodecs";
+} from "@/lib/properties/codecs/objectCodecs";
+import { entityHref } from "@/lib/utils/entityHref";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyInputProps } from "../base/propertyFieldIds";
 import { usePropertySelect } from "../base/usePropertySelect";
+import { usePropertyShellProps } from "../base/usePropertyShellProps";
 
 /** Options shown at once; typing narrows the list. */
 const OPTION_LIMIT = 50;
@@ -51,7 +52,12 @@ function ObjectSummary({
       <Text component="div" size="sm" style={{ overflowWrap: "anywhere" }}>
         {/* Code, linked in view mode, and name. */}
         {link ? (
-          <Anchor component={Link} href={objectHref(object)} size="sm" fw={500}>
+          <Anchor
+            component={Link}
+            href={entityHref("OBJECT", object.permId)}
+            size="sm"
+            fw={500}
+          >
             {object.code}
           </Anchor>
         ) : (
@@ -91,28 +97,22 @@ function ObjectSummary({
  * Decisions: Storybook page "Properties/Introduction", section
  * OBJECT.
  */
-export function ObjectPropertyField({
-  code,
-  label,
-  description,
-  value,
-  onChange,
-  onFocus,
-  onBlur,
-  mode = "view",
-  mandatory = false,
-  readOnly = false,
-  readOnlyReason,
-  error,
-  placeholder,
-  hint,
-  invalidValue,
-  id,
-  objects,
-  objectTypeCode,
-}: ObjectPropertyFieldProps) {
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
+  const {
+    code,
+    value,
+    onChange,
+    onFocus,
+    onBlur,
+    mandatory = false,
+    error,
+    placeholder,
+    hint,
+    invalidValue,
+    objects,
+    objectTypeCode,
+  } = props;
+  const shellProps = usePropertyShellProps(props);
 
   const resolved =
     value === null ? undefined : findObjectReference(value, objects);
@@ -164,14 +164,7 @@ export function ObjectPropertyField({
 
   return (
     <PropertyFieldShell
-      inputId={inputId}
-      label={label}
-      description={description}
-      mandatory={mandatory}
-      mode={mode}
-      readOnly={readOnly}
-      readOnlyReason={readOnlyReason}
-      isEmpty={value === null && invalidValue === undefined}
+      {...shellProps}
       viewValue={
         invalidValue ??
         (resolved ? (
@@ -186,7 +179,11 @@ export function ObjectPropertyField({
     >
       {/* Picker that finds objects by code, name, identifier, and permId. */}
       <Select
-        {...propertyInputProps(inputId, { hint, error: shownError, mandatory })}
+        {...propertyInputProps(shellProps.inputId, {
+          hint,
+          error: shownError,
+          mandatory,
+        })}
         {...select}
         name={code}
         limit={OPTION_LIMIT}

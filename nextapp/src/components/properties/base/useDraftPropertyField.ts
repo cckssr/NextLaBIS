@@ -1,11 +1,12 @@
-import { useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { useState, type ChangeEvent, type ReactNode } from "react";
 
-import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
-import type { PropertyParseResult } from "../../../lib/properties/model";
+import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import type { PropertyParseResult } from "@/lib/properties/model";
 import { afterPointerPress } from "./afterPointerPress";
 import type { PropertyFieldShellProps } from "./PropertyFieldShell";
 import type { PropertyFieldProps } from "./PropertyFieldProps";
 import { propertyInputProps } from "./propertyFieldIds";
+import { usePropertyShellProps } from "./usePropertyShellProps";
 
 /** What a typed input field tells the shared draft hook about its type. */
 export interface DraftFieldConfig<TValue> {
@@ -47,26 +48,19 @@ export function useDraftPropertyField<TValue>(
 ) {
   const {
     code,
-    label,
-    description,
     value,
     onChange,
     onFocus,
     onBlur,
     onValidationChange,
     onInvalidInput,
-    mode = "view",
     mandatory = false,
-    readOnly = false,
-    readOnlyReason,
     error,
     hint,
     invalidValue,
     placeholder,
-    id,
   } = props;
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+  const commonShellProps = usePropertyShellProps(props);
   const locale = useDisplayLocale();
   const toText = (next: TValue | null, inLocale: string) =>
     next === null ? "" : config.format(next, inLocale);
@@ -158,18 +152,10 @@ export function useDraftPropertyField<TValue>(
   const shownError = (touched && fieldError) || error;
 
   const shellProps: PropertyFieldShellProps = {
-    inputId,
-    label,
-    description,
-    mandatory,
-    mode,
-    readOnly,
-    readOnlyReason,
-    isEmpty: value === null && invalidValue === undefined,
+    ...commonShellProps,
     viewValue:
       invalidValue ??
       (value === null ? undefined : config.display(value, locale)),
-    error,
     copyText:
       invalidValue === undefined && value !== null
         ? config.toCopyText?.(value)
@@ -177,7 +163,11 @@ export function useDraftPropertyField<TValue>(
   };
 
   const inputProps = {
-    ...propertyInputProps(inputId, { hint, error: shownError, mandatory }),
+    ...propertyInputProps(commonShellProps.inputId, {
+      hint,
+      error: shownError,
+      mandatory,
+    }),
     name: code,
     value: draft,
     onChange: handleChange,

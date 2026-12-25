@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Box } from "@mantine/core";
 import { expect } from "storybook/test";
 
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { materialCases } from "../../../lib/mocks/fieldCases/materialCases";
-import { materialCodec } from "../../../lib/properties/codecs/materialCodecs";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { materialCases } from "@/lib/mocks/fieldCases/materialCases";
+import { materialCodec } from "@/lib/properties/codecs/materialCodecs";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import { MaterialPropertyField } from "./MaterialPropertyField";
 
 const meta = {

@@ -1,5 +1,5 @@
-import type { RawPropertyValues } from "../properties/model";
-import type { PropertySaveResult } from "../properties/form/propertySave";
+import type { RawPropertyValues } from "@/lib/properties/model";
+import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
 
 /**
  * Changes to one entity, sent in one update. Every editable part of the page

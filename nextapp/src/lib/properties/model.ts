@@ -172,18 +172,14 @@ export type RawPropertyScalar = string | number | boolean;
  * accepts both the string and the native form.
  */
 export type RawPropertyValue =
-  | RawPropertyScalar
-  | RawPropertyScalar[]
-  | RawPropertyScalar[][]
-  | null;
+  RawPropertyScalar | RawPropertyScalar[] | RawPropertyScalar[][] | null;
 
 /** Property values of one entity, keyed by property code. */
 export type RawPropertyValues = Record<string, RawPropertyValue | undefined>;
 
 /** Result of parsing a raw value into the value a field edits. */
 export type PropertyParseResult<TValue> =
-  | { ok: true; value: TValue | null }
-  | { ok: false; error: string };
+  { ok: true; value: TValue | null } | { ok: false; error: string };
 
 /**
  * Converts between the raw openBIS value and the typed value of one data

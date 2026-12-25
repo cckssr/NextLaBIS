@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { elnEntry2010Type } from "../mocks/objectTypes/elnEntry2010";
-import { instrumentsType } from "../mocks/objectTypes/instruments";
-import { quantumDotType } from "../mocks/objectTypes/quantumDot";
+import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
+import { instrumentsType } from "@/lib/mocks/objectTypes/instruments";
+import { quantumDotType } from "@/lib/mocks/objectTypes/quantumDot";
 import { getEntityName } from "./getEntityName";
 
 describe("getEntityName", () => {

@@ -4,11 +4,11 @@ import { Badge, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import { ENTITY_KIND_LABELS } from "../../../lib/entities/entityKindLabels";
-import { getFreezeState } from "../../../lib/entities/freezeState";
-import type { OpenbisEntity } from "../../../lib/model/OpenBISModel";
-import { PropertyCopyButton } from "../../properties/base/PropertyCopyButton.client";
-import TagPill from "../../shared/TagPill/TagPill";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import { getFreezeState } from "@/lib/entities/freezeState";
+import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
+import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
+import { TagPill } from "@/components/shared/TagPill/TagPill";
 import { ENTITY_KIND_ICONS } from "./entityKindIcons";
 
 export interface EntityHeaderProps {
@@ -67,7 +67,7 @@ export function EntityHeader({ entity, name }: EntityHeaderProps) {
   const type = "type" in entity ? entity.type.code : undefined;
   const tags = "tags" in entity ? (entity.tags ?? []) : [];
 
-  const copyCode = <PropertyCopyButton value={entity.code} label="Copy code" />;
+  const copyCode = <CopyTextButton value={entity.code} label="Copy code" />;
 
   return (
     <Stack component="header" gap={4}>

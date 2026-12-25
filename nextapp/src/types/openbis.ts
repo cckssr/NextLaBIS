@@ -7,6 +7,7 @@ import type { OpenbisRole } from "@/lib/model/OpenBISModel";
 /**
  * Space data for display in cards and lists.
  * This is a simplified view model for Phase 1 UI development.
+ * TODO: Replace with the space model.
  */
 export interface SpaceDisplayData {
   code: string;
@@ -15,6 +16,6 @@ export interface SpaceDisplayData {
   numberOfProjects?: number;
   numberOfCollections?: number;
   description?: string;
-  tags?: string[];
+  tags?: string[]; // TODO: Replace with proper Tag type
   spaceRights?: OpenbisRole;
 }

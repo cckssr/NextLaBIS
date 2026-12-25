@@ -1,22 +1,11 @@
 import { Pill } from "@mantine/core";
-import styles from "./tagPill.module.css";
+import classes from "./TagPill.module.css";
 
-/**
- * Props for TagPill component.
- *
- * @param label - The text label to display inside the tag pill.
- */
-interface TagPillProps {
+export interface TagPillProps {
   label: string;
 }
 
-/**
- * Custom global TagPill component to display tags in a pill style.
- */
-export default function TagPill({ label }: TagPillProps) {
-  return (
-    <Pill key={label} className={styles.tagPill}>
-      {label}
-    </Pill>
-  );
+/** One tag of an entity. */
+export function TagPill({ label }: TagPillProps) {
+  return <Pill className={classes.tagPill}>{label}</Pill>;
 }

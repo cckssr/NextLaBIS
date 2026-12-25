@@ -1,10 +1,10 @@
-import { getInternalProperty } from "../entities/internalProperty";
-import type { OpenbisObject } from "../model/OpenBISModel";
-import { booleanCodec } from "../properties/codecs/booleanCodecs";
+import { getInternalProperty } from "@/lib/entities/internalProperty";
+import type { OpenbisObject } from "@/lib/model/OpenBISModel";
+import { booleanCodec } from "@/lib/properties/codecs/booleanCodecs";
 import type {
   PropertyAssignment,
   RawPropertyValues,
-} from "../properties/model";
+} from "@/lib/properties/model";
 
 /**
  * Whether the page of a project lists this object of the project:

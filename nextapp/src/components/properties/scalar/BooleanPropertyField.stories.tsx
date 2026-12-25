@@ -3,10 +3,10 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import { booleanCases } from "../../../lib/mocks/fieldCases/booleanCases";
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { booleanCodec } from "../../../lib/properties/codecs/booleanCodecs";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { booleanCases } from "@/lib/mocks/fieldCases/booleanCases";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { booleanCodec } from "@/lib/properties/codecs/booleanCodecs";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import {
   BooleanPropertyField,
   type BooleanPropertyFieldProps,
@@ -194,6 +194,9 @@ export const ReadOnly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("checkbox")).toBeNull();
     await expect(canvas.getByText("Yes")).toBeVisible();
+    await expect(
+      canvas.getByText(/^Not editable: openBIS computes/),
+    ).toBeInTheDocument();
   },
 };
 

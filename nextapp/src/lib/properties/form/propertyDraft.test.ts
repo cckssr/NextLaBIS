@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   objectDetailAssignments as assignments,
   objectDetailMock,
-} from "../../mocks/mockObjectDetail";
+} from "@/lib/mocks/mockObjectDetail";
 import { propertyFieldKey } from "./formValues";
 import {
   isExpiredDraft,

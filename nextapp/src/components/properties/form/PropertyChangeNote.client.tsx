@@ -30,6 +30,7 @@ export function PropertyChangeNote({
       align={conflict ? "flex-start" : "center"}
       wrap={conflict ? "wrap" : "nowrap"}
     >
+      {/* The value in openBIS. */}
       <Text
         size="xs"
         c={conflict ? "warning" : "dimmed"}
@@ -39,6 +40,7 @@ export function PropertyChangeNote({
         {conflict ? "Changed in openBIS since: " : "Was: "}
         <b>{storedText ?? (conflict ? "not set" : "empty")}</b>
       </Text>
+      {/* Puts it back into the field. */}
       <Button
         size="compact-xs"
         // A long value is cut off, never the button.

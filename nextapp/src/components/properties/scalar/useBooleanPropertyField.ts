@@ -1,9 +1,10 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
-import { formatBooleanForDisplay } from "../../../lib/properties/codecs/booleanCodecs";
+import { formatBooleanForDisplay } from "@/lib/properties/codecs/booleanCodecs";
 import type { PropertyFieldShellProps } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyFieldIds } from "../base/propertyFieldIds";
+import { usePropertyShellProps } from "../base/usePropertyShellProps";
 
 /**
  * State of `BooleanPropertyField`, kept apart from its markup.
@@ -22,22 +23,17 @@ import { propertyFieldIds } from "../base/propertyFieldIds";
 export function useBooleanPropertyField(props: PropertyFieldProps<boolean>) {
   const {
     code,
-    label,
-    description,
     value,
     onChange,
     onFocus,
     onBlur,
-    mode = "view",
     mandatory = false,
-    readOnly = false,
     error,
     hint,
     invalidValue,
-    id,
   } = props;
-  const generatedId = useId();
-  const inputId = id ?? `${code}-${generatedId}`;
+  const commonShellProps = usePropertyShellProps(props);
+  const { inputId } = commonShellProps;
   const ids = propertyFieldIds(inputId);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -78,36 +74,25 @@ export function useBooleanPropertyField(props: PropertyFieldProps<boolean>) {
   // `error` usually already carries the codec's message (`rawToFieldState`).
   const shownError =
     error ?? (storedInvalid ? invalidValueError(pendingInvalid) : undefined);
-  const describedBy =
-    [shownError ? ids.error : hint ? ids.hint : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  // The error replaces the hint.
+  const shownHint = shownError ? undefined : hint;
 
   const shellProps: PropertyFieldShellProps = {
-    inputId,
-    label,
-    description,
-    mandatory,
-    mode,
-    readOnly,
-    isEmpty: value === null && invalidValue === undefined,
+    ...commonShellProps,
     viewValue:
       invalidValue ??
       (value === null ? undefined : formatBooleanForDisplay(value)),
-    error,
     copyText:
       invalidValue === undefined && value !== null ? String(value) : undefined,
   };
 
   return {
     ids,
-    inputId,
     inputRef,
     shellProps,
-    stateText: formatBooleanForDisplay(value),
     canClear: value !== null || storedInvalid,
     shownError,
-    hint: shownError ? undefined : hint,
+    shownHint,
     toggle,
     clear,
     /** Props for the native checkbox input under the chip. */
@@ -122,7 +107,11 @@ export function useBooleanPropertyField(props: PropertyFieldProps<boolean>) {
       onKeyDown: handleKeyDown,
       onFocus,
       onBlur,
-      "aria-describedby": describedBy,
+      "aria-describedby": shownError
+        ? ids.error
+        : shownHint
+          ? ids.hint
+          : undefined,
       "aria-invalid": shownError ? true : undefined,
       "aria-required": mandatory || undefined,
     },

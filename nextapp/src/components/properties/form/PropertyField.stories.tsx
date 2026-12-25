@@ -6,17 +6,18 @@ import {
   objectDetailAssignments,
   objectDetailInvalidMock,
   objectDetailMock,
-} from "../../../lib/mocks/mockObjectDetail";
-import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
+} from "@/lib/mocks/mockObjectDetail";
+import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
 import {
   propertyFieldKey,
   toFormState,
-} from "../../../lib/properties/form/formValues";
-import { tensileTestType } from "../../../lib/mocks/objectTypes/tensileTest";
+} from "@/lib/properties/form/formValues";
+import { PROPERTY_LOCK_TEXT } from "@/lib/properties/form/propertyAccess";
+import { tensileTestType } from "@/lib/mocks/objectTypes/tensileTest";
 import type {
   PropertyAssignment,
   RawPropertyValues,
-} from "../../../lib/properties/model";
+} from "@/lib/properties/model";
 import {
   PropertyField,
   type PropertyFieldComponentProps,
@@ -104,6 +105,38 @@ export const Computed: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.queryByText("*")).toBeNull();
+  },
+};
+
+/** Every data type says at its lock why the property is not editable. */
+export const LockedEveryDataType: Story = {
+  render: (args) => (
+    <Stack>
+      {objectDetailAssignments.map((assignment) => {
+        const { code } = assignment.propertyType;
+        return (
+          <PropertyField
+            key={code}
+            {...args}
+            {...propsOf(code)}
+            assignment={{
+              ...assignment,
+              plugin: { name: "story", type: "MANAGED_PROPERTY" },
+            }}
+          />
+        );
+      })}
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getAllByText(`Not editable: ${PROPERTY_LOCK_TEXT.managed}`),
+    ).toHaveLength(
+      // The lock of a material always names its own reason.
+      objectDetailAssignments.filter(
+        ({ propertyType }) => propertyType.dataType !== "MATERIAL",
+      ).length,
+    );
   },
 };
 

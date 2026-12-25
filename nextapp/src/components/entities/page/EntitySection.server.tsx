@@ -2,7 +2,7 @@ import { Alert, Text } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
+import { CollapsibleSection } from "@/components/shared/CollapsibleSection/CollapsibleSection.client";
 
 export interface EntitySectionProps {
   /** Id of the heading and anchor of the section; unique on the page. */

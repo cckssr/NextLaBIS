@@ -3,20 +3,17 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
-import { vocabularyCases } from "../../../lib/mocks/fieldCases/vocabularyCases";
+import { vocabularyCases } from "@/lib/mocks/fieldCases/vocabularyCases";
 import {
   fieldCaseArgs,
   type PropertyFieldCase,
-} from "../../../lib/mocks/fieldCases/fieldCase";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
+} from "@/lib/mocks/fieldCases/fieldCase";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
 import {
   vocabularyCodec,
   vocabularyTermValidator,
-} from "../../../lib/properties/codecs/vocabularyCodecs";
+} from "@/lib/properties/codecs/vocabularyCodecs";
 import {
   VocabularyPropertyField,
   type VocabularyPropertyFieldProps,

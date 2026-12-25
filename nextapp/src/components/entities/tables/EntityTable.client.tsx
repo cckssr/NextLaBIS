@@ -7,15 +7,16 @@ import type {
   EntityTypeRef,
   OpenbisEntityBase,
   Rel,
-} from "../../../lib/model/OpenBISModel";
-import { useDisplayLocale } from "../../../lib/properties/format/displayLocaleContext";
-import { useDisplayTimeZone } from "../../../lib/properties/format/displayTimeZoneContext";
-import { formatDay } from "../../../lib/utils/datetimeFunctions";
-import { entityHref } from "../../../lib/utils/entityHref";
+} from "@/lib/model/OpenBISModel";
+import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import { formatDay } from "@/lib/utils/datetimeFunctions";
+import { entityHref } from "@/lib/utils/entityHref";
 import {
   SortableTable,
   type ColumnDef,
-} from "../../shared/SortableTable/SortableTable.client";
+} from "@/components/shared/SortableTable/SortableTable.client";
+import { ROWS_WITHOUT_SEARCH } from "./searchThreshold";
 
 export interface EntityTableRow extends Pick<
   OpenbisEntityBase,
@@ -43,9 +44,6 @@ export interface EntityTableProps {
    */
   ownerColumns?: readonly OwnerColumn[];
 }
-
-/** Rows a user can take in without searching. */
-const ROWS_WITHOUT_SEARCH = 10;
 
 const COLUMNS: ColumnDef[] = [
   { key: "code", label: "Code", linkKey: "href" },

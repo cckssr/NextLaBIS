@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
-import { qdCharCollections } from "../../../lib/mocks/mockCollection";
-import { qd_batch_001_objects } from "../../../lib/mocks/mockCollectionObjects";
-import { objectWithoutCollection } from "../../../lib/mocks/entityShapes/entityShapeCases";
-import { allMockDatasets } from "../../../lib/mocks/mockEntities";
-import { withMockName } from "../../../lib/mocks/mockEntityProperties";
-import { elnEntry2010Type } from "../../../lib/mocks/objectTypes/elnEntry2010";
-import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
+import { qdCharCollections } from "@/lib/mocks/mockCollection";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { objectWithoutCollection } from "@/lib/mocks/entityShapes/entityShapeCases";
+import { allMockDatasets } from "@/lib/mocks/mockEntities";
+import { withMockName } from "@/lib/mocks/mockEntityProperties";
+import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import { EntityTable } from "./EntityTable.client";
 
 const { projects } = mockSpaceContents[0];

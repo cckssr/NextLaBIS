@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
-import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
-import { EntityPageEditProvider } from "@/components/entities/page/EntityPageEditProvider.client";
-import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
-import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
+import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
-import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
-import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { propertySectionLinks } from "@/lib/properties/form/formSections";
 
 /**
  * Props for the CollectionPage component.
@@ -51,63 +44,27 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
-  const {
-    collection,
-    assignments,
-    referenceObjects,
-    draftKey,
-    objects,
-    datasets,
-    files,
-  } = overview;
-
-  const name = getEntityName(assignments, collection.properties);
+  const { collection, objects, datasets, files } = overview;
 
   return (
-    <EntityPageEditProvider entity={collection}>
-      <EntityPageLayout
-        kind="COLLECTION"
-        breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-        header={<EntityHeader entity={collection} name={name} />}
-        stickyHeader={
-          <EntityStickyHeader
-            entity={collection}
-            name={name}
-            actions={assignments.length > 0 && <EntityEditButton secondary />}
-          />
-        }
-        identification={<EntityIdentification entity={collection} />}
-        sections={{
-          properties: {
-            actions: assignments.length > 0 && <EntityEditButton />,
-            content: (
-              <EntityPropertyFields
-                assignments={assignments}
-                properties={collection.properties}
-                objects={referenceObjects}
-                draftKey={draftKey}
-                anchorPrefix="properties"
-              />
-            ),
-            headings: propertySectionLinks(
-              "properties",
-              assignments,
-              collection.properties,
-            ),
-          },
-          objects: {
-            count: objects.length,
-            content: <EntityTable rows={objects} />,
-          },
-          datasets: {
-            count: datasets.length,
-            content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
-          },
-          files: files
-            ? { count: files.length, content: <FileTable files={files} /> }
-            : undefined,
-        }}
-      />
-    </EntityPageEditProvider>
+    <EditableEntityPage
+      entity={collection}
+      name={getEntityName(overview.assignments, collection.properties)}
+      properties={overview}
+      breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      sections={{
+        objects: {
+          count: objects.length,
+          content: <EntityTable rows={objects} />,
+        },
+        datasets: {
+          count: datasets.length,
+          content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
+        },
+        files: files
+          ? { count: files.length, content: <FileTable files={files} /> }
+          : undefined,
+      }}
+    />
   );
 }

@@ -2,22 +2,19 @@ import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor } from "storybook/test";
 
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
 import {
   datasetContainer,
   datasetLink,
   projectNoLeader,
   sharedObject,
-} from "../../../lib/mocks/entityShapes/entityShapeCases";
-import { qdCharCollections } from "../../../lib/mocks/mockCollection";
-import { qd_batch_001_objects } from "../../../lib/mocks/mockCollectionObjects";
-import { datasetsMock } from "../../../lib/mocks/mockDatasets";
-import { mockSpaceContents } from "../../../lib/mocks/mockSpace";
-import { elnEntry2010Type } from "../../../lib/mocks/objectTypes/elnEntry2010";
-import { instrumentObjects } from "../../../lib/mocks/objectTypes/instruments";
+} from "@/lib/mocks/entityShapes/entityShapeCases";
+import { qdCharCollections } from "@/lib/mocks/mockCollection";
+import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { datasetsMock } from "@/lib/mocks/mockDatasets";
+import { mockSpaceContents } from "@/lib/mocks/mockSpace";
+import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
+import { instrumentObjects } from "@/lib/mocks/objectTypes/instruments";
 import { EntityHeader } from "./EntityHeader.client";
 
 const [plainObject, partlyFrozenObject] = qd_batch_001_objects;

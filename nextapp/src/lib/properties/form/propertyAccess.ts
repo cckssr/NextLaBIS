@@ -11,11 +11,7 @@ import type { PropertyAssignment } from "../model";
  * - `unsupported`: NextLaBIS has no editor that keeps the value intact yet.
  */
 export type PropertyLockReason =
-  | "computed"
-  | "managed"
-  | "hidden"
-  | "legacy"
-  | "unsupported";
+  "computed" | "managed" | "hidden" | "legacy" | "unsupported";
 
 /** Completes "Not editable: …" for the user. */
 export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {

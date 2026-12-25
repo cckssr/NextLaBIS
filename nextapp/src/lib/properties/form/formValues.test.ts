@@ -4,7 +4,7 @@ import {
   objectDetailAssignments as assignments,
   objectDetailInvalidMock,
   objectDetailMock,
-} from "../../mocks/mockObjectDetail";
+} from "@/lib/mocks/mockObjectDetail";
 import {
   codeFromFieldKey,
   findMissingMandatory,

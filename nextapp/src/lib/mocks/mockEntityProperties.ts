@@ -1,13 +1,13 @@
 /** Properties of the mock objects, collections and datasets, found by type. */
-import { toDraftKey } from "../drafts/draftKey";
-import { getEntityName } from "../entities/getEntityName";
-import type { PropertiesOverview, WithName } from "../entities/model";
+import { toDraftKey } from "@/lib/drafts/draftKey";
+import { getEntityName } from "@/lib/entities/getEntityName";
+import type { PropertiesOverview, WithName } from "@/lib/entities/model";
 import type {
   OpenbisCollection,
   OpenbisDataset,
   OpenbisObject,
   WithProperties,
-} from "../model/OpenBISModel";
+} from "@/lib/model/OpenBISModel";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
 import { commonUsers } from "./commonUsers";

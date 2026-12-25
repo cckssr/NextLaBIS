@@ -5,8 +5,8 @@ import { TextInput } from "@mantine/core";
 import {
   formatNumberForDisplay,
   parseNumberInput,
-} from "../../../lib/properties/format/numberFormat";
-import { realCodec } from "../../../lib/properties/codecs/numericCodecs";
+} from "@/lib/properties/format/numberFormat";
+import { realCodec } from "@/lib/properties/codecs/numericCodecs";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { useNumericPropertyField } from "./useNumericPropertyField";

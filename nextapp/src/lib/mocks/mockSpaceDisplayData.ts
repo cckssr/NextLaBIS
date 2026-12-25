@@ -6,7 +6,7 @@
  */
 
 import { SpaceDisplayData } from "@/types/openbis";
-import { formatUserName } from "../utils/userFunctions";
+import { formatUserName } from "@/lib/utils/userFunctions";
 import { allMockCollections } from "./mockEntities";
 import { mockSpaceContents } from "./mockSpace";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { objectDetailAssignments } from "../../mocks/mockObjectDetail";
+import { objectDetailAssignments } from "@/lib/mocks/mockObjectDetail";
 import {
   groupBySection,
   propertySectionId,

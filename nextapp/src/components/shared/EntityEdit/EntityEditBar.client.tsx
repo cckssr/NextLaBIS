@@ -22,7 +22,7 @@ import { useId, useRef, useState } from "react";
 
 import classes from "./EntityEditBar.module.css";
 import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
-import { countLabel } from "./entityEditText";
+import { formatCount } from "@/lib/utils/pluralize";
 
 export interface EntityEditBarProps {
   /** Fields that are changed or need attention, in the order of the page. */
@@ -162,7 +162,7 @@ export function EntityEditBar({
                 c="danger"
                 onClick={showNextError}
               >
-                {countLabel(errors.length, "field needs", "fields need")}{" "}
+                {formatCount(errors.length, "field needs", "fields need")}{" "}
                 attention
               </Anchor>
             </Tooltip>
@@ -185,7 +185,7 @@ export function EntityEditBar({
                 aria-controls={listId}
                 onClick={() => setListOpened((opened) => !opened)}
               >
-                {`${countLabel(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
+                {`${formatCount(changeCount, "unsaved change")}${BACKUP_HINT[backup]}`}
                 {listOpened ? (
                   <IconChevronDown size={14} className={classes.chevron} />
                 ) : (

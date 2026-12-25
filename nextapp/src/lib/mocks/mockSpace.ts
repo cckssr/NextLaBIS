@@ -1,4 +1,4 @@
-import type { OpenbisProject, OpenbisSpace } from "../model/OpenBISModel";
+import type { OpenbisProject, OpenbisSpace } from "@/lib/model/OpenBISModel";
 import { mockProject, mockSpace, permId } from "./entityBuilders";
 import { commonUsers } from "./commonUsers";
 

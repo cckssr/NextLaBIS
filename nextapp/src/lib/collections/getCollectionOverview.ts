@@ -2,7 +2,7 @@ import { cache } from "react";
 
 import { getCollectionOverviewMock } from "./mockProvider";
 import { CollectionOverview } from "./model";
-import { OpenbisPermId } from "../model/OpenBISModel";
+import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
  * Fetch the collection page data: the collection with its properties, objects,

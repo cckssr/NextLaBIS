@@ -3,16 +3,13 @@ import { Box } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
-import { TIMESTAMP_ERRORS } from "../../../lib/properties/format/dateTime";
-import { runTimestampCases } from "../../../lib/mocks/dateTimeCases";
-import {
-  clipboardWriteText,
-  stubClipboard,
-} from "../../../lib/mocks/clipboardStub";
-import { timestampCodec } from "../../../lib/properties/codecs/dateTimeCodecs";
-import { fieldCaseArgs } from "../../../lib/mocks/fieldCases/fieldCase";
-import { timestampCases } from "../../../lib/mocks/fieldCases/timestampCases";
-import { PROPERTY_FIELD_MIN_WIDTH } from "../../../lib/properties/model";
+import { TIMESTAMP_ERRORS } from "@/lib/properties/format/dateTime";
+import { runTimestampCases } from "@/lib/mocks/dateTimeCases";
+import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
+import { timestampCodec } from "@/lib/properties/codecs/dateTimeCodecs";
+import { fieldCaseArgs } from "@/lib/mocks/fieldCases/fieldCase";
+import { timestampCases } from "@/lib/mocks/fieldCases/timestampCases";
+import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import {
   TimestampPropertyField,
   type TimestampPropertyFieldProps,

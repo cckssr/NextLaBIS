@@ -1,0 +1,155 @@
+"use client";
+
+import { useMemo, type CSSProperties } from "react";
+
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
+import {
+  getFieldSpans,
+  MAX_PROPERTY_COLUMNS,
+  type FieldContent,
+} from "@/lib/properties/form/fieldSpans";
+import { propertyFieldKey } from "@/lib/properties/form/formValues";
+import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import {
+  formatPropertyText,
+  formatPropertyValue,
+} from "@/lib/properties/format/formatPropertyValue";
+import {
+  PROPERTY_LAYOUT,
+  type PropertyAssignment,
+} from "@/lib/properties/model";
+import type { PropertyFieldMode } from "../base/PropertyFieldProps";
+import { PropertyChangeNote } from "./PropertyChangeNote.client";
+import { PropertyField } from "./PropertyField.client";
+import classes from "./PropertyFieldGrid.module.css";
+import type { useFieldLeave } from "./useFieldLeave";
+import type { usePropertyForm } from "./usePropertyForm";
+
+/**
+ * Per field, its columns in a form with 2, 3 and 4 columns. The stylesheet
+ * picks the one that fits, so the layout is also right before hydration.
+ */
+function toSpanStyles(contents: readonly FieldContent[]): CSSProperties[] {
+  const styles: Record<string, number>[] = contents.map(() => ({}));
+  for (let columns = 2; columns <= MAX_PROPERTY_COLUMNS; columns++) {
+    getFieldSpans(contents, columns).forEach((span, index) => {
+      styles[index][`--span-${columns}`] = span;
+    });
+  }
+  return styles;
+}
+
+export interface PropertyFieldGridProps {
+  /** The properties to show, in this order; keep the reference stable. */
+  assignments: readonly PropertyAssignment[];
+  /** State of the form the properties belong to. */
+  form: ReturnType<typeof usePropertyForm>;
+  mode: PropertyFieldMode;
+  /** Objects that OBJECT properties can resolve and offer. */
+  objects: readonly ObjectReferenceOption[];
+  /** Starts the ids of the inputs; unique per page. */
+  idPrefix: string;
+  /** Handlers that tell the form when the user has left a field. */
+  trackLeaving: ReturnType<typeof useFieldLeave>;
+  /** Puts the value in openBIS back into the field of this property code. */
+  onUseStored: (code: string) => void;
+}
+
+/**
+ * The fields of one section of a property form, in as many equal columns as
+ * fit. Long values take the columns that a row has left (`getFieldSpans`);
+ * the stored value decides, so a field keeps its width while typing.
+ *
+ * A changed field is marked and shows the value in openBIS below. The
+ * attributes `data-property`, `data-invalid`, and `data-conflict` are how
+ * `usePropertyFocus` finds a field.
+ */
+export function PropertyFieldGrid({
+  assignments,
+  form,
+  mode,
+  objects,
+  idPrefix,
+  trackLeaving,
+  onUseStored,
+}: PropertyFieldGridProps) {
+  const locale = useDisplayLocale();
+  const timeZone = useDisplayTimeZone();
+  const { storedRaw, errors, changedKeys } = form;
+
+  const spanStyles = useMemo(
+    () =>
+      toSpanStyles(
+        assignments.map(({ propertyType }) => ({
+          layout: PROPERTY_LAYOUT[propertyType.dataType],
+          text: formatPropertyText(propertyType, storedRaw[propertyType.code], {
+            locale,
+            timeZone,
+            objects,
+          }),
+        })),
+      ),
+    [assignments, storedRaw, locale, timeZone, objects],
+  );
+
+  /** Value in openBIS, for comparison with the one in the field. */
+  function storedText({ propertyType }: PropertyAssignment): string | null {
+    return formatPropertyValue(propertyType, storedRaw[propertyType.code], {
+      locale,
+      timeZone,
+      objects,
+    });
+  }
+
+  return (
+    <div className={classes.container}>
+      <div className={classes.grid}>
+        {assignments.map((assignment, index) => {
+          const { code, label } = assignment.propertyType;
+          const key = propertyFieldKey(code);
+          const error = errors[key] ?? null;
+          const conflict = form.hasConflict(code);
+          const changed = mode === "edit" && changedKeys.has(key);
+          return (
+            <div
+              key={`${key}-${form.getRevision(key)}`}
+              className={classes.field}
+              style={spanStyles[index]}
+              data-property={code}
+              data-invalid={error !== null || undefined}
+              data-conflict={conflict || undefined}
+              data-changed={changed || undefined}
+              {...(mode === "edit" && trackLeaving(key))}
+            >
+              {/* The field that fits the data type. */}
+              <PropertyField
+                assignment={assignment}
+                fieldKey={key}
+                id={`${idPrefix}-${key}`}
+                value={form.values[key] ?? null}
+                invalid={form.invalid[key]}
+                raw={storedRaw[code]}
+                mode={mode}
+                error={error}
+                objects={objects}
+                onChange={form.setValue}
+                onValidationChange={form.setInputError}
+                onInvalidInput={form.setInputText}
+              />
+              {/* The value in openBIS, while the field has another one. */}
+              {(conflict || changed) && (
+                <PropertyChangeNote
+                  label={label}
+                  storedText={storedText(assignment)}
+                  conflict={conflict}
+                  onUseStored={() => onUseStored(code)}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
