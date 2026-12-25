@@ -1,7 +1,7 @@
 "use client";
 
 import { DataList, Group, Text } from "@mantine/core";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 
 import type { OpenbisEntity, PersonRef } from "../../lib/model/OpenBISModel";
 import { formatTimestampForDisplay } from "../../lib/properties/dateTime";
@@ -9,6 +9,7 @@ import { useDisplayLocale } from "../../lib/properties/displayLocaleContext";
 import { useDisplayTimeZone } from "../../lib/properties/displayTimeZoneContext";
 import { formatUserName } from "../../lib/utils/userFunctions";
 import { PropertyCopyButton } from "../properties/shared/PropertyCopyButton.client";
+import { CollapsibleSection } from "../shared/CollapsibleSection/CollapsibleSection.client";
 import classes from "./EntityIdentification.module.css";
 
 export interface EntityIdentificationProps {
@@ -82,36 +83,47 @@ function EventItem({
 /**
  * How openBIS identifies the entity, and who registered and modified it when.
  * Items the entity does not have are left out: spaces and datasets have no
- * identifier, and their permId is the code in the header.
+ * identifier, and their permId is the code in the header. Collapsed at first on
+ * phones, where it would push the properties off the screen.
  */
 export function EntityIdentification({ entity }: EntityIdentificationProps) {
+  const headingId = useId();
   const permIdIsCode = (entity.permId as string) === entity.code;
   return (
-    <DataList orientation="vertical" className={classes.root}>
-      {"identifier" in entity && (
-        <CopyableItem
-          label="Identifier"
-          value={entity.identifier}
-          copyLabel="Copy identifier (changes when moved)"
+    <CollapsibleSection
+      id={headingId}
+      title="Identification"
+      order={2}
+      size="h5"
+      gap="xs"
+      collapsedOnPhone
+    >
+      <DataList orientation="vertical" className={classes.root}>
+        {"identifier" in entity && (
+          <CopyableItem
+            label="Identifier"
+            value={entity.identifier}
+            copyLabel="Copy identifier (changes when moved)"
+          />
+        )}
+        {!permIdIsCode && (
+          <CopyableItem
+            label="PermId"
+            value={entity.permId}
+            copyLabel="Copy permId (never changes)"
+          />
+        )}
+        <EventItem
+          label="Registered"
+          date={entity.registrationDate}
+          person={entity.registrator}
         />
-      )}
-      {!permIdIsCode && (
-        <CopyableItem
-          label="PermId"
-          value={entity.permId}
-          copyLabel="Copy permId (never changes)"
+        <EventItem
+          label="Modified"
+          date={entity.modificationDate}
+          person={"modifier" in entity ? entity.modifier : undefined}
         />
-      )}
-      <EventItem
-        label="Registered"
-        date={entity.registrationDate}
-        person={entity.registrator}
-      />
-      <EventItem
-        label="Modified"
-        date={entity.modificationDate}
-        person={"modifier" in entity ? entity.modifier : undefined}
-      />
-    </DataList>
+      </DataList>
+    </CollapsibleSection>
   );
 }

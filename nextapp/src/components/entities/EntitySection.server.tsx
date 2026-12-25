@@ -1,6 +1,8 @@
-import { Alert, Group, Stack, Text, Title } from "@mantine/core";
+import { Alert, Text } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+
+import { CollapsibleSection } from "../shared/CollapsibleSection/CollapsibleSection.client";
 
 export interface EntitySectionProps {
   /** Id of the heading and anchor of the section; unique on the page. */
@@ -20,7 +22,8 @@ export interface EntitySectionProps {
 /**
  * One section of an entity page: heading with the number of entries, and the
  * content or the reason why there is none. Every section goes through it, so
- * empty and failed sections look the same on all pages.
+ * empty and failed sections look the same on all pages. The heading opens and
+ * closes the content.
  */
 export function EntitySection({
   id,
@@ -32,9 +35,12 @@ export function EntitySection({
   children,
 }: EntitySectionProps) {
   return (
-    <Stack component="section" gap="md" aria-labelledby={id}>
-      <Group justify="space-between" gap="sm" mih={actions ? 36 : undefined}>
-        <Title order={2} size="h3" id={id}>
+    <CollapsibleSection
+      id={id}
+      order={2}
+      size="h3"
+      title={
+        <>
           {title}
           {count !== undefined && !error && (
             <>
@@ -44,9 +50,12 @@ export function EntitySection({
               </Text>
             </>
           )}
-        </Title>
-        {actions}
-      </Group>
+        </>
+      }
+      actions={actions}
+      // An error has to be seen, and an empty section is only its heading.
+      collapsible={!error && count !== 0}
+    >
       {error ? (
         <Alert
           color="danger"
@@ -65,6 +74,6 @@ export function EntitySection({
       ) : (
         children
       )}
-    </Stack>
+    </CollapsibleSection>
   );
 }

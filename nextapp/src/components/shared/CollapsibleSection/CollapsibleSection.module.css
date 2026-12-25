@@ -1,0 +1,37 @@
+.toggle {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+
+/* Follows the last word of the heading. */
+.chevron {
+  margin-inline-start: var(--mantine-spacing-xs);
+  vertical-align: middle;
+  color: var(--mantine-color-dimmed);
+}
+
+.toggle[aria-expanded="false"] .chevron {
+  transform: rotate(-90deg);
+}
+
+.toggle:hover .chevron {
+  color: var(--mantine-color-text);
+}
+
+/* No gap below the heading of a section without content. */
+.content:empty {
+  display: none;
+}
+
+/* `theme.breakpoints.sm`, as in the component. */
+@media (max-width: 48em) {
+  .root[data-collapsed-on-phone] > .content {
+    display: none;
+  }
+
+  .root[data-collapsed-on-phone] .chevron {
+    transform: rotate(-90deg);
+  }
+}
