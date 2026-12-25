@@ -32,7 +32,11 @@ const properties = {
       anchorPrefix="properties"
     />
   ),
-  headings: propertySectionLinks("properties", objectDetailAssignments),
+  headings: propertySectionLinks(
+    "properties",
+    objectDetailAssignments,
+    objectDetailMock.properties,
+  ),
 };
 
 const list = (...codes: string[]) => ({
@@ -74,6 +78,49 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const withoutStorage = {
+  ...objectDetailMock.properties,
+  "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT": null,
+  "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": null,
+  "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": null,
+};
+
+/** A property section without values has a link only while it is shown. */
+export const EmptyPropertySection: Story = {
+  args: {
+    sections: {
+      properties: {
+        content: (
+          <EntityPropertyFields
+            assignments={objectDetailAssignments}
+            properties={withoutStorage}
+            objects={mockReferenceObjects}
+            anchorPrefix="properties"
+          />
+        ),
+        headings: propertySectionLinks(
+          "properties",
+          objectDetailAssignments,
+          withoutStorage,
+        ),
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const link = () => canvas.queryByRole("link", { name: "Storage" });
+    await expect(canvas.getByRole("link", { name: "Notes" })).toBeVisible();
+    await expect(link()).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show 3 empty fields" }),
+    );
+    await waitFor(() => expect(link()).toBeVisible());
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hide empty fields" }),
+    );
+    await waitFor(() => expect(link()).toBeNull());
+  },
+};
 
 /** Sections follow the order of the entity kind, not of the page's code. */
 export const Default: Story = {

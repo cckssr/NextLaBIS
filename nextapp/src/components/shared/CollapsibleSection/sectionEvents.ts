@@ -1,7 +1,7 @@
 /** Asks every collapsed section around an element to open. */
 const REVEAL_EVENT = "nextlabis:reveal";
 
-/** A section was opened or closed. */
+/** A section was opened or closed, or its headings changed. */
 const TOGGLE_EVENT = "nextlabis:section-toggle";
 
 /** On everything inside a collapsed section. */

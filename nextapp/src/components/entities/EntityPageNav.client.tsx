@@ -14,6 +14,8 @@ export interface EntityPageNavItem {
   id: string;
   title: string;
   count?: number;
+  /** Not on the page at first; gets its link once the heading is there. */
+  hidden?: boolean;
   /** Headings within the section, e.g. of the property form. */
   children?: readonly Omit<EntityPageNavItem, "children">[];
 }
@@ -36,14 +38,13 @@ function label({ title, count }: EntityPageNavItem): string {
  * Links to the sections of an entity page. Marks the section at the top of
  * the window. The links are anchors, so they work before the page is
  * interactive and can be copied. A link opens its section if it is collapsed;
- * the headings inside a collapsed section are left out.
+ * headings that are not on the page or inside a collapsed section are left out.
  */
 export function EntityPageNav({ items }: EntityPageNavProps) {
   const headings = items.flatMap((item) => [
-    { id: item.id, value: label(item), depth: SECTION_DEPTH },
+    { ...item, depth: SECTION_DEPTH },
     ...(item.children ?? []).map((child) => ({
-      id: child.id,
-      value: label(child),
+      ...child,
       depth: SECTION_DEPTH + 1,
     })),
   ]);
@@ -63,7 +64,13 @@ export function EntityPageNav({ items }: EntityPageNavProps) {
         depthOffset={28}
         reinitializeRef={reinitializeRef}
         // Until the headings are read from the page, also on the server.
-        initialData={headings}
+        initialData={headings
+          .filter((heading) => !heading.hidden)
+          .map((heading) => ({
+            id: heading.id,
+            value: label(heading),
+            depth: heading.depth,
+          }))}
         scrollSpyOptions={{
           selector: headings
             // A hidden heading has no position to compare.

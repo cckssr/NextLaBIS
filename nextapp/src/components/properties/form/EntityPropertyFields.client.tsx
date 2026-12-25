@@ -1,11 +1,21 @@
 "use client";
 
-import { Alert, Box, Divider, Fieldset, Stack, Text } from "@mantine/core";
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  Fieldset,
+  Stack,
+  Text,
+} from "@mantine/core";
 import {
   Fragment,
+  useEffect,
   useId,
   useMemo,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -24,6 +34,7 @@ import {
 import {
   groupBySection,
   propertySectionId,
+  withValue,
 } from "../../../lib/properties/formSections";
 import {
   codeFromFieldKey,
@@ -37,11 +48,15 @@ import {
 import type { ObjectReferenceOption } from "../../../lib/properties/objectCodecs";
 import { getPropertyLock } from "../../../lib/properties/propertyAccess";
 import { CollapsibleSection } from "../../shared/CollapsibleSection/CollapsibleSection.client";
-import { revealInSections } from "../../shared/CollapsibleSection/sectionEvents";
+import {
+  announceSectionToggle,
+  revealInSections,
+} from "../../shared/CollapsibleSection/sectionEvents";
 import {
   useEntityEdit,
   useEntityEditPart,
 } from "../../shared/EntityEdit/entityEditContext";
+import { countLabel } from "../../shared/EntityEdit/entityEditText";
 import classes from "./EntityPropertyFields.module.css";
 import { PropertyChangeNote } from "./PropertyChangeNote.client";
 import {
@@ -126,6 +141,8 @@ const CONTROL = "input:not([type=hidden]), textarea";
  * - The columns adapt to the form's own width. Long values take the columns
  *   that a row has left. The stored value decides, so a field keeps its width
  *   on *Edit* and while typing.
+ * - View mode leaves out properties without a value, and sections without any
+ *   field; a button below the form shows them.
  * - Properties hidden in edit forms only show in view mode; other locked
  *   ones are read-only.
  * - Checks each property when the user leaves its field: a missing mandatory
@@ -157,18 +174,27 @@ export function EntityPropertyFields({
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
 
-  const sections = useMemo(
-    () =>
-      groupBySection(
-        mode === "edit"
-          ? assignments.filter((a) => getPropertyLock(a) !== "hidden")
-          : assignments,
-      ),
-    [assignments, mode],
+  const { storedRaw } = form;
+  const [emptyShown, setEmptyShown] = useState(false);
+  const filled = useMemo(
+    () => withValue(assignments, storedRaw),
+    [assignments, storedRaw],
   );
+  const emptyCount = assignments.length - filled.length;
+
+  const sections = useMemo(() => {
+    if (mode === "edit") {
+      return groupBySection(
+        assignments.filter((a) => getPropertyLock(a) !== "hidden"),
+      );
+    }
+    return groupBySection(emptyShown ? assignments : filled);
+  }, [assignments, filled, mode, emptyShown]);
+
+  // The navigation of the page lists the headings.
+  useEffect(announceSectionToggle, [sections]);
 
   /** Columns of each field, per property code. */
-  const { storedRaw } = form;
   const spanStyles = useMemo(
     () =>
       new Map(
@@ -325,6 +351,13 @@ export function EntityPropertyFields({
           disabled={saving || foundDraft !== null}
         >
           <Stack gap="lg">
+            {sections.length === 0 && (
+              <Text size="sm" c="dimmed">
+                {mode === "view"
+                  ? "No property has a value."
+                  : "No property can be edited here."}
+              </Text>
+            )}
             {sections.map(({ title, assignments: group }, index) => {
               const headingId =
                 anchorPrefix !== undefined && title !== null
@@ -387,6 +420,21 @@ export function EntityPropertyFields({
             })}
           </Stack>
         </Fieldset>
+
+        {mode === "view" && emptyCount > 0 && (
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            // The text starts where the fields do.
+            ml={-8}
+            style={{ alignSelf: "flex-start" }}
+            onClick={() => setEmptyShown((shown) => !shown)}
+          >
+            {emptyShown
+              ? "Hide empty fields"
+              : `Show ${countLabel(emptyCount, "empty field", "empty fields")}`}
+          </Button>
+        )}
       </Stack>
     </Box>
   );

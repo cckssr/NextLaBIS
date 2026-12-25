@@ -105,7 +105,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 
 ### Look of a field
 
-6. **Label always sits above input.** View and edit share one layout, so switching modes moves nothing; floating labels hide the placeholder and are harder to scan in dense forms.
+6. **Label always sits above input.** View and edit share one layout, so a field looks the same in both; floating labels hide the placeholder and are harder to scan in dense forms.
 7. **Empty edit state (creation) shows placeholder.** Label on top, an example value as placeholder (`e.g. 595`), the hint below the input, the required asterisk next to the label. Placeholders never carry essential information: they vanish on input. Pickers (vocabulary, object) say what to do instead (`Select a term`, `Search PRECURSOR_SOLUTION objects`); text fields have none by default (see VARCHAR).
 8. **Property description is tooltip.** Next to the label (hover, focus, touch) is a question-mark icon for the description. openBIS descriptions can be long; inline text would make rows uneven.
 9. **Error replaces hint.** So a field does not grow when it becomes invalid. Errors also show in view mode, e.g. for a stored value that does not parse.
@@ -177,6 +177,7 @@ openBIS update map (raw)  ◀──codec.serialize──  typed value  ◀──
 48. **Discarding asks nothing but can be undone** for ten seconds, including input that does not parse. A question before every discard would only be clicked away. Editing again gives up the discarded changes.
 49. **Leaving the page with unsaved changes asks first**, although the browser keeps them (decision 40): a draft is easily forgotten. The dialog says whether there is a backup.
 50. **Sections can be collapsed, without effect on saving.** A changed field in a collapsed section is saved like any other, and one with an error blocks saving. The bar counts both, and its links open the section. All sections are open at first.
+51. **View mode leaves out empty fields**, and sections with nothing else, as the ELN does. Types often have many optional properties, and a page of dashes hides the values. _Show n empty fields_ below the form shows them, so a missing value can still be found. Edit mode always has all fields. The price is that fields move on _Edit_. The choice is not remembered.
 
 ## Story checklist for every field
 

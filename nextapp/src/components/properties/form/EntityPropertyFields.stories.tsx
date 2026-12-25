@@ -9,6 +9,7 @@ import {
 import { mockReferenceObjects } from "../../../lib/mocks/mockObjectReferences";
 import { propertySectionId } from "../../../lib/properties/formSections";
 import { EntityEditProvider } from "../../shared/EntityEdit/EntityEditProvider.client";
+import { EntityEditButton } from "../../shared/EntityEdit/EntityEditButton.client";
 import { EntityPropertyFields } from "./EntityPropertyFields.client";
 
 /**
@@ -117,6 +118,64 @@ export const LongNotes: Story = {
     await expect(
       Math.round(fieldBox(canvasElement, "PROTOCOL_URL").right),
     ).toBe(Math.round(notes.right));
+  },
+};
+
+/**
+ * View mode leaves out empty fields, and sections with nothing else. A button
+ * shows them. Edit mode always has all fields.
+ */
+export const EmptyFields: Story = {
+  args: {
+    properties: {
+      ...objectDetailMock.properties,
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE": null,
+      "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT": null,
+      "QUANTUM_DOT_SAMPLE.STORAGE_TEMPERATURE": "",
+      "QUANTUM_DOT_SAMPLE.EXPIRATION_DATE": undefined,
+    },
+  },
+  render: (args) => (
+    <>
+      <EntityEditButton />
+      <EntityPropertyFields {...args} />
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const storage = () => canvas.queryByRole("heading", { name: "Storage" });
+    const score = () => canvas.queryByText("Quality score");
+    await expect(storage()).toBeNull();
+    await expect(score()).toBeNull();
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show 4 empty fields" }),
+    );
+    await expect(storage()).toBeVisible();
+    await expect(score()).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hide empty fields" }),
+    );
+    await expect(storage()).toBeNull();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(storage()).toBeVisible();
+    await expect(canvas.getByLabelText(/^Quality score/)).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: /empty field/ }),
+    ).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(storage()).toBeNull();
+  },
+};
+
+/** A new object, or one whose type got its properties later. */
+export const NoValues: Story = {
+  args: { properties: {} },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("No property has a value.")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: /^Show \d+ empty fields$/ }),
+    ).toBeVisible();
   },
 };
 

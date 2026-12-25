@@ -89,7 +89,11 @@ export default async function CollectionOverviewPage({
                 anchorPrefix="properties"
               />
             ),
-            headings: propertySectionLinks("properties", assignments),
+            headings: propertySectionLinks(
+              "properties",
+              assignments,
+              collection.properties,
+            ),
           },
           objects: {
             count: objects.length,

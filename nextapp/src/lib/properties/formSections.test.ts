@@ -88,12 +88,23 @@ describe("propertySectionId", () => {
 describe("propertySectionLinks", () => {
   it("has a link per heading, none for properties without a section", () => {
     expect(
-      propertySectionLinks("properties", [
-        assignment("A", 1, "Optical properties"),
-        assignment("B", 2),
-      ]),
+      propertySectionLinks(
+        "properties",
+        [
+          assignment("A", 1, "Optical properties"),
+          assignment("B", 2),
+          assignment("C", 3, "Storage"),
+          assignment("D", 4, "Storage"),
+        ],
+        { A: "", B: "x", D: "x" },
+      ),
     ).toEqual([
-      { id: "properties-Optical-properties", title: "Optical properties" },
+      {
+        id: "properties-Optical-properties",
+        title: "Optical properties",
+        hidden: true,
+      },
+      { id: "properties-Storage", title: "Storage", hidden: false },
     ]);
   });
 });
