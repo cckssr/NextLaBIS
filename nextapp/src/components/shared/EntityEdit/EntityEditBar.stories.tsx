@@ -102,7 +102,9 @@ export const FieldsNeedAttention: Story = {
       name: "2 fields need attention",
     });
     await expect(errors).toHaveStyle({
-      color: getComputedStyle(errors).getPropertyValue("--mantine-color-error"),
+      color: getComputedStyle(errors).getPropertyValue(
+        "--mantine-color-danger-text",
+      ),
     });
     for (const label of ["Sample name", "Synthesis date", "Sample name"]) {
       await userEvent.click(errors);

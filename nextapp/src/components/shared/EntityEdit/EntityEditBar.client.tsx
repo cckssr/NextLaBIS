@@ -51,8 +51,6 @@ const BACKUP_HINT: Record<EntityEditBackup, string> = {
   failed: ", no local backup available",
 };
 
-const ERROR_COLOR = "var(--mantine-color-error)";
-
 /**
  * State of the unsaved changes, with the buttons to save or discard them.
  *
@@ -132,7 +130,7 @@ export function EntityEditBar({
                 component="button"
                 type="button"
                 size="sm"
-                c={hasError ? ERROR_COLOR : undefined}
+                c={hasError ? "danger" : undefined}
                 onClick={() => onShowField(key)}
               >
                 {label}
@@ -158,7 +156,7 @@ export function EntityEditBar({
                 type="button"
                 size="sm"
                 ta="start"
-                c={ERROR_COLOR}
+                c="danger"
                 onClick={showNextError}
               >
                 {countLabel(errors.length, "field needs", "fields need")}{" "}

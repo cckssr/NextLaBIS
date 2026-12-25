@@ -30,7 +30,17 @@ export const Changed: Story = {
 export const WasEmpty: Story = { args: { storedText: null } };
 
 /** Someone else changed the value while it was edited. */
-export const Conflict: Story = { args: { conflict: true } };
+export const Conflict: Story = {
+  args: { conflict: true },
+  play: async ({ canvas }) => {
+    const note = canvas.getByText(/^Changed in openBIS since/);
+    await expect(note).toHaveStyle({
+      color: getComputedStyle(note).getPropertyValue(
+        "--mantine-color-warning-text",
+      ),
+    });
+  },
+};
 
 export const ConflictUnset: Story = {
   args: { conflict: true, storedText: null },

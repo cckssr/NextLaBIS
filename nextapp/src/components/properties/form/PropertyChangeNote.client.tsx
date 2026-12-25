@@ -32,7 +32,7 @@ export function PropertyChangeNote({
     >
       <Text
         size="xs"
-        c={conflict ? undefined : "dimmed"}
+        c={conflict ? "warning" : "dimmed"}
         lineClamp={conflict ? 3 : 1}
         style={{ overflowWrap: "anywhere" }}
       >
