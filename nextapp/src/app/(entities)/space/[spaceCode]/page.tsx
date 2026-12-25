@@ -40,7 +40,7 @@ export default async function SpaceOverviewPage({
     getBreadcrumbs("SPACE", spaceCode),
   ]);
   if (!overview) notFound();
-  const { space, projects } = overview;
+  const { space, projects, objects } = overview;
 
   return (
     <EntityPageLayout
@@ -57,6 +57,15 @@ export default async function SpaceOverviewPage({
           emptyText: "No projects",
           content: <EntityTable rows={projects} />,
         },
+        // Rare, so an empty section would only be noise.
+        objects:
+          objects.length > 0
+            ? {
+                title: "Objects without project",
+                count: objects.length,
+                content: <EntityTable rows={objects} />,
+              }
+            : undefined,
       }}
     />
   );

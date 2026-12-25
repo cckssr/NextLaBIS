@@ -17,3 +17,18 @@ export function formatRelativeTime(date: Date): string {
   }
   return `${Math.floor(Math.abs(diffInDays))} days ago`;
 }
+
+/**
+ * The day of a point in time where the user is, e.g. "Dec 10, 2024" (en-US)
+ * or "10.12.2024" (de-DE). For tables, where the time would only add noise.
+ */
+export function formatDay(
+  date: Date,
+  locale: string,
+  timeZone: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone,
+  }).format(date);
+}

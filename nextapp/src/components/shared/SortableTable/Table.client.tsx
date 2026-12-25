@@ -27,7 +27,8 @@ import classes from "./Table.module.css";
  * @property {string} label - The display label shown in the table header
  * @property {boolean} [sortable] - Whether this column is sortable (default: true)
  * @property {string | number} [width] - Optional CSS width for the column (e.g., '200px', '20%'). If not provided, width adjusts automatically to content
- * @property {string} [linkKey] - Data key of a URL; the cell then links to it
+ * @property {string} [linkKey] - Data key of a URL; the cell then links to it, unless the URL is empty
+ * @property {string} [displayKey] - Data key of the text to show and search, when `key` holds a value that only sorts well (e.g. an ISO date)
  * @property {string | number} [minWidth] - Minimum width to prevent icons from wrapping (default: '120px'). Prevents sort icons from breaking to a new line
  */
 export interface ColumnDef {
@@ -35,6 +36,7 @@ export interface ColumnDef {
   label: string;
   sortable?: boolean;
   linkKey?: string;
+  displayKey?: string;
   width?: string | number;
   minWidth?: string | number;
 }
@@ -135,6 +137,14 @@ function formatCell(value: string | number | boolean) {
   return value;
 }
 
+/** What a cell shows, and the search finds. */
+function cellText(
+  row: Record<string, string | number | boolean>,
+  { key, displayKey = key }: ColumnDef,
+) {
+  return formatCell(row[displayKey]);
+}
+
 /**
  * Filters table data based on a search query.
  * Searches across all specified columns and returns only rows where any column
@@ -155,10 +165,9 @@ function filterData<T extends Record<string, string | number | boolean>>(
   if (!query) return data;
 
   return data.filter((item) =>
-    columns.some((col) => {
-      const value = item[col.key];
-      return String(formatCell(value)).toLowerCase().includes(query);
-    }),
+    columns.some((col) =>
+      String(cellText(item, col)).toLowerCase().includes(query),
+    ),
   );
 }
 
@@ -321,17 +330,17 @@ export function SortableTable<
             minWidth: col.minWidth || "120px",
           }}
         >
-          {col.linkKey ? (
+          {col.linkKey && row[col.linkKey] ? (
             <Anchor
               component={Link}
               href={String(row[col.linkKey])}
               inherit
               fw={500}
             >
-              {formatCell(row[col.key])}
+              {cellText(row, col)}
             </Anchor>
           ) : (
-            formatCell(row[col.key])
+            cellText(row, col)
           )}
         </Table.Td>
       ))}
@@ -345,6 +354,7 @@ export function SortableTable<
       ) : showSearch ? (
         <TextInput
           placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
           mb="md"
           leftSection={<IconSearch size={16} stroke={1.5} />}
           value={currentSearch}

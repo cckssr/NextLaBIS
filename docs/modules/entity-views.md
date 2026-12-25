@@ -1,19 +1,18 @@
 ---
 title: Entity views
-description: The shared frame of entity pages, and the components of the dashboard and the object page.
+description: The shared frame of entity pages, their tables and edit mode, and the components of the dashboard.
 sidebar:
   order: 3
 covers:
   - nextapp/src/components/entities
   - nextapp/src/components/dashboard
-  - nextapp/src/components/objects
 ---
 
-Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`, `nextapp/src/components/objects/`
+Code: `nextapp/src/components/entities/`, `nextapp/src/components/dashboard/`
 
-Each view has its own folder, named after the view. Its components are Server Components unless they need interaction.
+All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
-Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Entities*, *Dashboard* and *Objects*.
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Entities* and *Dashboard*.
 
 ## Frame of entity pages
 
@@ -28,7 +27,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
-| `EntityTable` | Entities listed in a section; the code links to their page |
+| `EntityTable` | Entities listed in a section, see [Tables](#tables) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
@@ -36,7 +35,18 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The links stand next to the sections if the page area is at least 860px wide**, otherwise they are hidden. The width of the area counts, not that of the window, because the side navigation takes part of it.
 - **A failed section passes `error`**, so it is not mistaken for an empty one.
 
+- **A section can have its own `title`** if the usual one would promise more than the list holds, e.g. *Objects without project* on the space page.
+
 To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it in `ENTITY_SECTIONS`.
+
+## Tables
+
+`EntityTable` shows entities of any kind; its rows are the entities themselves. The code links to the page of the entity.
+
+- **Columns appear only if a row has a value for them**: name, type, description, and the object a dataset belongs to.
+- **The name comes with the row** (`WithName`), because it is a property and openBIS returns properties only on request.
+- **The search appears only for longer lists.** Short ones are read faster than searched.
+- **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
 
 ## Edit mode of entity pages
 
@@ -45,6 +55,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | Part | Role |
 | --- | --- |
 | `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
+| `EntityPageEditProvider` | Connects the edit mode of a page to the save function of the entity kind |
 | `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
 | `EntityEditBar` | Number of changes and errors, *Discard* and *Save* |
 | `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
@@ -69,11 +80,11 @@ sequenceDiagram
   end
 ```
 
-- **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`.
+- **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 
-To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
+To make another entity kind editable, add its save function to `EntityPageEditProvider`. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
 ## Dashboard
 
@@ -86,7 +97,3 @@ To make another part of a page editable, add its field to `EntityPatch` and `mer
 | `ActivitiesOverviewCard` | Recent activities; `ActivitiesCard` shows one activity |
 
 Views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
-
-## Object page
-
-`ObjectEditProvider` connects the edit mode to `saveObject`. Its `key` contains the permId and the modification date, so the page starts over for another object or a newer version. The page shows the properties with `EntityPropertyFields`, and passes their sections as `headings` for the links.

@@ -14,11 +14,12 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Area | State |
 | --- | --- |
 | Property fields | One field per data type, except `ARRAY_*`, multi-value and rich text |
-| Entity form | Built, used on the object page; unsaved changes are kept in the browser |
+| Entity form | Built, used on the object and collection pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
 | Object page | Properties, mock data; saving stores nothing |
-| Project and collection pages | Collections of the project and objects of the collection, mock data; most projects have none |
-| Dataset page | Header and identification, mock data; not linked from other pages |
+| Collection page | Properties, objects and datasets, mock data; saving stores nothing |
+| Project page | Collections, mock data; most projects have none |
+| Dataset page | Header and identification, mock data |
 | Dashboard | Spaces, mock data |
 | Inventory, search, create, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |

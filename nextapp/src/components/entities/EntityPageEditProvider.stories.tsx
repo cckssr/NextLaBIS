@@ -9,13 +9,13 @@ import {
 import { mockReferenceObjects } from "../../lib/mocks/mockObjectReferences";
 import { EntityPropertyFields } from "../properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "../shared/EntityEdit/EntityEditButton.client";
-import { ObjectEditProvider } from "./ObjectEditProvider.client";
+import { EntityPageEditProvider } from "./EntityPageEditProvider.client";
 
 const meta = {
-  title: "Objects/ObjectEditProvider",
-  component: ObjectEditProvider,
+  title: "Entities/EntityPageEditProvider",
+  component: EntityPageEditProvider,
   args: {
-    object: objectDetailMock,
+    entity: objectDetailMock,
     children: (
       <>
         <div>
@@ -30,7 +30,7 @@ const meta = {
     ),
   },
   argTypes: { children: { control: false } },
-} satisfies Meta<typeof ObjectEditProvider>;
+} satisfies Meta<typeof EntityPageEditProvider>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -46,7 +46,7 @@ export const Default: Story = {
 };
 
 export const Frozen: Story = {
-  args: { object: objectDetailFrozenMock },
+  args: { entity: objectDetailFrozenMock },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
   },

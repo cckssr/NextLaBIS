@@ -3,7 +3,6 @@
  * lab stock that properties point to, and the special shapes of
  * `entityShapes/`. Pages, breadcrumbs and links all read from here.
  */
-import type { SpaceOverview } from "@/lib/spaces/model";
 import type {
   OpenbisCollection,
   OpenbisDataset,
@@ -12,19 +11,19 @@ import type {
 import {
   allDatasetShapes,
   allObjectShapes,
-  archiveOverview,
+  archiveContent,
   collectionOldRuns,
 } from "./entityShapes/entityShapeCases";
-import { collectionOverviewMock } from "./mockCollection";
+import { qdCharCollections } from "./mockCollection";
 import { allObjectsFlat } from "./mockCollectionObjects";
 import { datasetsMock } from "./mockDatasets";
-import { labStockObjects, labStockOverview } from "./mockLabStock";
-import { spaceOverviewMock } from "./mockSpace";
+import { labStockObjects, labStockContent } from "./mockLabStock";
+import { mockSpaceContents, type MockSpaceContent } from "./mockSpace";
 
-export const allMockSpaces: SpaceOverview[] = [
-  ...spaceOverviewMock,
-  labStockOverview,
-  archiveOverview,
+export const allMockSpaces: MockSpaceContent[] = [
+  ...mockSpaceContents,
+  labStockContent,
+  archiveContent,
 ];
 
 export const allMockProjects = allMockSpaces.flatMap(
@@ -32,7 +31,7 @@ export const allMockProjects = allMockSpaces.flatMap(
 );
 
 export const allMockCollections: OpenbisCollection[] = [
-  ...collectionOverviewMock.collections,
+  ...qdCharCollections,
   collectionOldRuns,
 ];
 

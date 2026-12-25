@@ -5,12 +5,12 @@ import { expect } from "storybook/test";
 import { getBreadcrumbsMock } from "../../lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { shellRoutesMock } from "../../lib/mocks/mockShellRoutes";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
 
-const { space } = spaceOverviewMock[0];
+const { space } = mockSpaceContents[0];
 
 /** Placeholder page rendered inside the shell's main area. */
 function PageContent({ sections = 1 }: { sections?: number }) {

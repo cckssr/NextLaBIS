@@ -221,6 +221,29 @@ export const LinkColumn: Story = {
 };
 
 /**
+ * `displayKey` names the field with the text to show and search, when another
+ * value sorts better.
+ */
+export const DisplayColumn: Story = {
+  args: {
+    data: [
+      { id: 1, day: "2024-12-10", shown: "10.12.2024" },
+      { id: 2, day: "2023-12-24", shown: "24.12.2023" },
+    ],
+    columns: [{ key: "day", label: "Day", displayKey: "shown" }],
+    rowKey: "id",
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Day" }));
+    await expect(
+      canvas.getAllByRole("cell").map((cell) => cell.textContent),
+    ).toEqual(["24.12.2023", "10.12.2024"]);
+    await userEvent.type(canvas.getByRole("textbox"), "24.12");
+    await expect(canvas.getAllByRole("cell")).toHaveLength(1);
+  },
+};
+
+/**
  * Empty state demonstration.
  */
 export const EmptyState: Story = {

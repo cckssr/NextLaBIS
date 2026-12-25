@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { objectDetailAssignments } from "../mocks/mockObjectDetail";
-import { groupBySection, propertySectionId } from "./formSections";
+import {
+  groupBySection,
+  propertySectionId,
+  propertySectionLinks,
+} from "./formSections";
 import type { PropertyAssignment } from "./model";
 
 function assignment(
@@ -78,5 +82,18 @@ describe("propertySectionId", () => {
     expect(propertySectionId("properties", "Optical  properties")).toBe(
       "properties-Optical-properties",
     );
+  });
+});
+
+describe("propertySectionLinks", () => {
+  it("has a link per heading, none for properties without a section", () => {
+    expect(
+      propertySectionLinks("properties", [
+        assignment("A", 1, "Optical properties"),
+        assignment("B", 2),
+      ]),
+    ).toEqual([
+      { id: "properties-Optical-properties", title: "Optical properties" },
+    ]);
   });
 });

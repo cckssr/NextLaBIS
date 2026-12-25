@@ -12,10 +12,10 @@ import {
   projectNoLeader,
   sharedObject,
 } from "../../lib/mocks/entityShapes/entityShapeCases";
-import { collectionOverviewMock } from "../../lib/mocks/mockCollection";
+import { qdCharCollections } from "../../lib/mocks/mockCollection";
 import { qd_batch_001_objects } from "../../lib/mocks/mockCollectionObjects";
 import { datasetsMock } from "../../lib/mocks/mockDatasets";
-import { spaceOverviewMock } from "../../lib/mocks/mockSpace";
+import { mockSpaceContents } from "../../lib/mocks/mockSpace";
 import { elnEntry2010Type } from "../../lib/mocks/objectTypes/elnEntry2010";
 import { instrumentObjects } from "../../lib/mocks/objectTypes/instruments";
 import { EntityHeader } from "./EntityHeader.client";
@@ -84,11 +84,11 @@ export const SharedObject: Story = {
 
 /** Spaces and projects have no type, name or tags: only the title. */
 export const Space: Story = {
-  args: { entity: spaceOverviewMock[0].space, name: undefined },
+  args: { entity: mockSpaceContents[0].space, name: undefined },
 };
 
 export const Collection: Story = {
-  args: { entity: collectionOverviewMock.collections[0], name: undefined },
+  args: { entity: qdCharCollections[0], name: undefined },
 };
 
 export const Dataset: Story = {
