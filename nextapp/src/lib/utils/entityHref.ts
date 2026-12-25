@@ -19,10 +19,15 @@ export function entityHref(kind: OpenbisEntityKind, id: string): string {
   return `/${ROUTE_SEGMENT[kind]}/${encodeURIComponent(id)}`;
 }
 
+/** What an entity page is about, as in its URL. */
+export interface EntityPageId {
+  kind: OpenbisEntityKind;
+  /** Space code for a space, permId for every other kind. */
+  id: string;
+}
+
 /** The entity of a pathname, or `null` if it is no entity page. */
-export function parseEntityHref(
-  pathname: string,
-): { kind: OpenbisEntityKind; id: string } | null {
+export function parseEntityHref(pathname: string): EntityPageId | null {
   const [, segment, id] = pathname.split("/");
   const kind = (Object.keys(ROUTE_SEGMENT) as OpenbisEntityKind[]).find(
     (key) => ROUTE_SEGMENT[key] === segment,

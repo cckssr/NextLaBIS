@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseNavigationState } from "./navigationState";
+import { parseNavigationState, parseNavigationWidth } from "./navigationState";
 
 describe("parseNavigationState", () => {
   it("reads what was stored", () => {
@@ -19,6 +19,15 @@ describe("parseNavigationState", () => {
     ).toEqual({ expanded: { a: true } });
     for (const json of [null, "", "{", "3", "null", "[]"]) {
       expect(parseNavigationState(json)).toEqual({});
+    }
+  });
+});
+
+describe("parseNavigationWidth", () => {
+  it("accepts only widths the user can set", () => {
+    expect(parseNavigationWidth("420")).toBe(420);
+    for (const value of [undefined, "", "wide", "20", "5000"]) {
+      expect(parseNavigationWidth(value)).toBeUndefined();
     }
   });
 });

@@ -9,6 +9,7 @@ import {
 import { allMockObjects } from "@/lib/mocks/mockEntities";
 import {
   getNavigationChildrenMock,
+  getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "./mockProvider";
 import type { NavigationNode } from "./model";
@@ -78,5 +79,21 @@ describe("navigation mock", () => {
     expect(pathOf(objectInSpaceOnly.permId)).toHaveLength(2);
     expect(pathOf(sharedObject.permId)).toEqual([]);
     expect(pathOf("unknown")).toEqual([]);
+  });
+
+  it("finds entities by id, in order and without unknown ones", () => {
+    const dataset = {
+      kind: "DATASET",
+      id: datasetOfObjectOnly.permId,
+    } as const;
+    const space = { kind: "SPACE", id: "LAB" } as const;
+    expect(
+      getNavigationEntitiesMock([
+        dataset,
+        { kind: "OBJECT", id: "unknown" },
+        { kind: "PROJECT", id: "LAB" },
+        space,
+      ]).map(({ kind, permId }) => ({ kind, id: permId })),
+    ).toEqual([dataset, space]);
   });
 });

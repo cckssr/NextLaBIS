@@ -31,7 +31,7 @@ function openedForPath(path: readonly NavigationNode[]) {
 }
 
 /** Key of a section among the open levels. */
-function sectionValue(section: NavigationSection) {
+function sectionValue(section: NavigationSection | "RECENT") {
   return `#${section}`;
 }
 
@@ -154,10 +154,12 @@ export function useNavigationTree({
     ),
   });
 
-  const isSectionOpen = (section: NavigationSection) =>
+  const isSectionOpen = (section: NavigationSection | "RECENT") =>
     expanded[sectionValue(section)] ?? true;
-  const setSectionOpen = (section: NavigationSection, open: boolean) =>
-    setOpen(sectionValue(section), open);
+  const setSectionOpen = (
+    section: NavigationSection | "RECENT",
+    open: boolean,
+  ) => setOpen(sectionValue(section), open);
 
   return {
     model,

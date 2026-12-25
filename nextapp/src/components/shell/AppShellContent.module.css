@@ -15,3 +15,21 @@
     visibility: hidden;
   }
 }
+
+/*
+ * Centered in the window, not in the space beside the navigation: opening it
+ * moves the page only if it needs the space. 100% is the space beside the
+ * navigation, so the window is wider by the offset.
+ */
+.page {
+  --page-width: 1168px;
+
+  max-width: var(--page-width);
+  margin-inline-start: max(
+    0px,
+    (100% - var(--app-shell-navbar-offset, 0px) - var(--page-width)) / 2
+  );
+  /* Together with the padding that Mantine animates */
+  transition: margin-inline-start var(--app-shell-transition-duration)
+    var(--app-shell-transition-timing-function);
+}

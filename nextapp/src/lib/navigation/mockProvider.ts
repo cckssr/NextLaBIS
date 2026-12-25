@@ -12,6 +12,7 @@ import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import { labStockContent } from "@/lib/mocks/mockLabStock";
 import type {
   OpenbisCollection,
+  OpenbisDataset,
   OpenbisEntityKind,
   OpenbisObject,
   OpenbisPermId,
@@ -23,10 +24,15 @@ import type {
   NavigationNode,
   NavigationQuery,
 } from "./model";
+import type { EntityPageId } from "@/lib/utils/entityHref";
 import { selectNavigationChildren } from "./selectNavigationChildren";
 
 type NavigationEntity =
-  OpenbisSpace | OpenbisProject | OpenbisCollection | OpenbisObject;
+  | OpenbisSpace
+  | OpenbisProject
+  | OpenbisCollection
+  | OpenbisObject
+  | OpenbisDataset;
 
 /** Stands for the setting "Inventory Spaces" of the ELN. */
 const INVENTORY_SPACES = [labStockContent.space.code];
@@ -36,6 +42,7 @@ const entities: NavigationEntity[] = [
   ...allMockProjects,
   ...allMockCollections,
   ...allMockObjects,
+  ...allMockDatasets,
 ];
 
 /** The collection, project or space an object is in. */
@@ -47,11 +54,12 @@ function placeOf(object: OpenbisObject): OpenbisPermId | undefined {
  * The entities above this one in the tree. An object stands below its parents
  * in the same place, otherwise directly in its place. A parent somewhere else,
  * e.g. a chemical, would get every object that used it. Empty for spaces, and
- * for shared objects, which are not in the tree.
+ * for shared objects and datasets, which are not in the tree.
  */
 function parentIdsOf(entity: NavigationEntity): OpenbisPermId[] {
   switch (entity.kind) {
     case "SPACE":
+    case "DATASET":
       return [];
     case "PROJECT":
       return entity.space ? [entity.space.permId] : [];
@@ -81,9 +89,9 @@ function toNode(entity: NavigationEntity): NavigationNode {
     permId,
     code,
     name:
-      entity.kind === "COLLECTION" || entity.kind === "OBJECT"
-        ? withMockName(entity).name
-        : null,
+      entity.kind === "SPACE" || entity.kind === "PROJECT"
+        ? null
+        : withMockName(entity).name,
     registrationDate,
     modificationDate: entity.modificationDate ?? registrationDate,
     hasChildren: [...parentIds.values()].some((ids) => ids.includes(permId)),
@@ -143,4 +151,16 @@ export function getNavigationPathMock(
   }
   // Shared objects are not in the tree.
   return path[0]?.kind === "SPACE" ? path : [];
+}
+
+/** Entities by their id, see `getNavigationEntities`. */
+export function getNavigationEntitiesMock(
+  pages: EntityPageId[],
+): NavigationNode[] {
+  return pages
+    .map(({ kind, id }) => {
+      const node = nodes.get(id as OpenbisPermId);
+      return node?.kind === kind ? node : undefined;
+    })
+    .filter((node) => node !== undefined);
 }

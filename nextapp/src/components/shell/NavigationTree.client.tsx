@@ -30,6 +30,7 @@ import { entityHref } from "@/lib/utils/entityHref";
 import { navigationValue } from "./buildNavigationTree";
 import { NavigationFilter } from "./NavigationFilter.client";
 import { NavigationList } from "./NavigationList.client";
+import { NavigationRecent } from "./NavigationRecent.client";
 import { NavigationRows } from "./NavigationRows.client";
 import { NavigationSortControl } from "./NavigationSortControl.client";
 import classes from "./NavigationTree.module.css";
@@ -49,6 +50,11 @@ export interface NavigationTreeProps {
    * that entity, but less than its own page.
    */
   currentIsOwner?: boolean;
+  /**
+   * Pages opened before, the last one first; `nodes` is `undefined` while
+   * loading `count` of them.
+   */
+  recent?: { nodes: NavigationNode[] | undefined; count: number };
   /** @default changed, newest first */
   defaultSort?: NavigationSort;
   /** `expanded` of an earlier `onStateChange`. */
@@ -84,6 +90,7 @@ const NO_PATH: NavigationNode[] = [];
  *   titles of the sections; a click on one opens it and scrolls there.
  * - Sections can be closed with their arrow. The current page and matches of
  *   the filter open them again.
+ * - The pages opened last stay above the tree, except while filtering.
  * - The filter leaves the matches of all levels, with their parents.
  * - A long level shows the first entries. "Show more" makes it longer, "Show
  *   all" opens the whole level in a drawer next to the tree.
@@ -98,6 +105,7 @@ export function NavigationTree({
   loadChildren,
   currentPath = NO_PATH,
   currentIsOwner,
+  recent,
   defaultSort = CHANGED_NEWEST_FIRST,
   defaultExpanded,
   onStateChange,
@@ -209,6 +217,16 @@ export function NavigationTree({
         </ActionIcon>
       </Group>
       <NavigationSortControl value={sort} onChange={setSort} />
+      {/* Pages opened last. Filter and sort order are not about them. */}
+      {recent && !text && (
+        <NavigationRecent
+          nodes={recent.nodes}
+          expectedCount={recent.count}
+          opened={controller.isSectionOpen("RECENT")}
+          onOpenedChange={(open) => controller.setSectionOpen("RECENT", open)}
+          onOpenPage={onOpenPage}
+        />
+      )}
       <ScrollArea
         classNames={{ root: classes.sections, viewport: classes.viewport }}
         viewportRef={viewport}

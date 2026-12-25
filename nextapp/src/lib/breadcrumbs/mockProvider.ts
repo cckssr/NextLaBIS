@@ -8,13 +8,27 @@ import {
   allMockProjects,
   allMockSpaces,
 } from "@/lib/mocks/mockEntities";
+import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import type {
   EntityRef,
   OpenbisEntityKind,
+  OpenbisPermId,
   Rel,
 } from "@/lib/model/OpenBISModel";
 import { entityHref } from "@/lib/utils/entityHref";
 import type { Crumb } from "./model";
+
+const named = new Map(
+  [...allMockCollections, ...allMockObjects, ...allMockDatasets].map(
+    (entity) => [entity.permId, entity],
+  ),
+);
+
+/** Spaces and projects have no name. */
+function nameOf(permId: OpenbisPermId): string | null {
+  const entity = named.get(permId);
+  return entity ? withMockName(entity).name : null;
+}
 
 /** One crumb per entity, from the top; levels an entity lacks are skipped. */
 function trail(...refs: Rel<EntityRef>[]): Crumb[] {
@@ -23,7 +37,8 @@ function trail(...refs: Rel<EntityRef>[]): Crumb[] {
     .map(({ kind, permId, code }) => ({
       kind,
       id: permId,
-      label: code,
+      label: nameOf(permId) ?? code,
+      code,
       href: entityHref(kind, permId),
     }));
 }

@@ -67,5 +67,29 @@ export function writeNavigationState(state: NavigationState): void {
 
 /** Only for wide screens; on small ones it always starts closed. */
 export function writeNavigationOpen(open: boolean): void {
-  document.cookie = `${NAVIGATION_OPEN_COOKIE}=${open}; path=/; max-age=31536000; samesite=lax`;
+  writeCookie(NAVIGATION_OPEN_COOKIE, String(open));
+}
+
+/** Also a cookie, for the same reason. */
+export const NAVIGATION_WIDTH_COOKIE = "nextlabis-navigation-width";
+
+/** In pixels. The narrowest fits the sort control, the widest leaves room on tablets. */
+export const NAVIGATION_WIDTH = { default: 300, min: 260, max: 500 };
+
+/** `undefined` if nothing valid was stored. */
+export function parseNavigationWidth(
+  value: string | undefined,
+): number | undefined {
+  const width = Number(value);
+  return width >= NAVIGATION_WIDTH.min && width <= NAVIGATION_WIDTH.max
+    ? width
+    : undefined;
+}
+
+export function writeNavigationWidth(width: number): void {
+  writeCookie(NAVIGATION_WIDTH_COOKIE, String(Math.round(width)));
+}
+
+function writeCookie(name: string, value: string): void {
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 }
