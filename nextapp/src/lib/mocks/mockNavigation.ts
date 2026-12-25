@@ -1,0 +1,128 @@
+/**
+ * Entities for the side navigation: a teaching lab with short lists and long,
+ * similar names, and a research project with hundreds of samples.
+ */
+import type { OpenbisEntityKind } from "../model/OpenBISModel";
+import type {
+  LoadNavigationChildren,
+  NavigationNode,
+} from "../navigation/model";
+import { selectNavigationChildren } from "../navigation/selectNavigationChildren";
+import { permId } from "./entityBuilders";
+
+const LAST_CHANGE = Date.UTC(2026, 1, 27, 15);
+const DAY = 24 * 60 * 60 * 1000;
+
+const childrenOf = new Map<string, NavigationNode[]>();
+let counter = 0;
+
+function add(
+  parent: NavigationNode | null,
+  kind: OpenbisEntityKind,
+  code: string,
+  name: string | null,
+  daysAgo = 30,
+): NavigationNode {
+  counter += 1;
+  const node: NavigationNode = {
+    kind,
+    permId: permId(
+      kind === "SPACE" ? code : `20260101120000000-${9000 + counter}`,
+    ),
+    code,
+    name,
+    registrationDate: new Date(LAST_CHANGE - (daysAgo + 14) * DAY),
+    modificationDate: new Date(LAST_CHANGE - daysAgo * DAY),
+    hasChildren: kind === "OBJECT" ? false : undefined,
+  };
+  const key = parent?.permId ?? "";
+  childrenOf.set(key, [...(childrenOf.get(key) ?? []), node]);
+  if (parent) parent.hasChildren = true;
+  return node;
+}
+
+const teaching = add(null, "SPACE", "TEACHING", null);
+const labCourse = add(teaching, "PROJECT", "BASIC_LAB_COURSE", null);
+for (const [index, name] of [
+  "TK 47 Radioactivity",
+  "TK 9 Heat pump",
+  "TK 28 Magnetic circuits",
+  "Gamma spectroscopy",
+  "TK 16 Air density and vapour pressure",
+].entries()) {
+  add(labCourse, "COLLECTION", `BASIC_LAB_COURSE_EXP_${index + 2}`, name);
+}
+const interferometer = add(
+  labCourse,
+  "COLLECTION",
+  "BASIC_LAB_COURSE_EXP_1",
+  "Michelson interferometer",
+);
+const interferometerEntries = [
+  "42c Manual measurement",
+  "42a Setup",
+  "Michelson interferometer for the thermal expansion of metal rods",
+  "42b Preliminary tests",
+  "Michelson interferometer fine adjustment",
+  "42e LED interference",
+  "42d Spectrometer",
+  "Michelson interferometer setup",
+  "Interferometer with motorised mirror",
+].map((name, index) =>
+  add(interferometer, "OBJECT", `ENTRY${index + 1}`, name, index * 3),
+);
+add(interferometerEntries[0], "OBJECT", "ENTRY10", "Raw fringe counts", 1);
+add(interferometerEntries[0], "OBJECT", "ENTRY11", "Evaluation", 1);
+add(labCourse, "OBJECT", "ENTRY12", "Safety briefing", 60);
+
+const optics = add(null, "SPACE", "QUANTUM_OPTICS", null);
+const dots = add(optics, "PROJECT", "QUANTUM_DOTS_2026", null);
+const batch = add(
+  dots,
+  "COLLECTION",
+  "QUANTUM_DOTS_2026_EXP_1",
+  "Batch 1, CdSe with ZnS shell",
+);
+const VARIANTS = [
+  "oleic acid ligand",
+  "annealed at 120 °C",
+  "reference without shell",
+  "second synthesis with slow cooling",
+];
+const samples = Array.from({ length: 340 }, (_, index) =>
+  add(
+    batch,
+    "OBJECT",
+    `QDS${index + 1}`,
+    `QD sample ${index + 1}, ${VARIANTS[index % VARIANTS.length]}`,
+    // Not in the order of the numbers, as after re-measuring old samples
+    (index * 37) % 340,
+  ),
+);
+add(dots, "COLLECTION", "QUANTUM_DOTS_2026_EXP_2", "Batch 2, planned");
+add(optics, "PROJECT", "LASER_SPECTROSCOPY", null);
+add(null, "SPACE", "MATERIALS", null);
+
+/** From the space down to a sample far behind the first ones of its batch. */
+export const navigationPathMock: NavigationNode[] = [
+  optics,
+  dots,
+  batch,
+  samples[336],
+];
+
+/** From the space down to an entry of a short list. */
+export const navigationShortPathMock: NavigationNode[] = [
+  teaching,
+  labCourse,
+  interferometer,
+  interferometerEntries[0],
+];
+
+export const loadNavigationChildrenMock: LoadNavigationChildren = async (
+  query,
+) =>
+  selectNavigationChildren(
+    childrenOf.get(query.parent?.permId ?? "") ?? [],
+    query,
+  );
