@@ -27,7 +27,8 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------------------ | -------------------------------------------------------------------------- |
 | `model.ts`               | The shape a page gets, e.g. `SpaceOverview`                                |
 | `get<Entity>Overview.ts` | Async function the page calls; returns `null` if the entity does not exist|
-| `mockProvider.ts`        | Mock source, reads fixtures from `nextapp/src/lib/mocks/`               |
+| `save<Entity>.ts`        | Async function that saves an `EntityPatch`; only domains whose entities can be edited |
+| `mockProvider.ts`        | Mock source, reads fixtures from `nextapp/src/lib/mocks/`                  |
 
 | Domain        | Function                | Used by                              |
 | ------------- | ----------------------- | ------------------------------------ |
@@ -36,7 +37,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `objects`     | `getObjectOverview`, `saveObject` | Object page              |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview`, `saveCollection` | Collection page    |
-| `datasets`    | `getDatasetOverview`    | Dataset page                         |
+| `datasets`    | `getDatasetOverview`, `saveDataset` | Dataset page             |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -71,10 +72,10 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
 | `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |
 | `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
-| `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `properties/propertyValueCases.test.ts`. |
+| `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `nextapp/src/lib/properties/codecs/propertyValueCases.test.ts`. |
 
 The tensile test and thermography types adapt property codes and labels from [bam-masterdata](https://github.com/BAMresearch/bam-masterdata) (datamodel CC BY 4.0, © BAM); their files carry the attribution.
 
 ## Helpers
 
-`nextapp/src/lib/utils/` holds small pure functions for dates, user names and entity links. Formatting of property values does not belong there but in `nextapp/src/lib/properties/`.
+`nextapp/src/lib/utils/` holds small pure functions for dates, user names, file sizes, counts with their noun (`formatCount`), entity links (`entityHref`), and the search and sorting of tables (`tableRows.ts`). Formatting of property values does not belong there but in `nextapp/src/lib/properties/`.

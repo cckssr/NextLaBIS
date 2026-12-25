@@ -83,7 +83,8 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 `npm run check-docs` in `docs-site/` fails when
 
 - a link leads to a missing file or heading,
-- a page names a path that does not exist,
+- a page names a path that does not exist, also an `.mdx` page of Storybook (there relative to `nextapp/src/`),
+- a link to Storybook, in a page or in the code, leads to a component or page that does not exist,
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
 - a Mermaid diagram has a syntax error, an unknown role or its own colours,
 - a page contains "you", "we" or "our",

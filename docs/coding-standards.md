@@ -10,7 +10,7 @@ These rules apply to all code in `nextapp/`. Rules marked with **CI** are checke
 - Strict mode stays on. Fix type errors instead of suppressing them (**CI**).
 - No `any`; use `unknown` or generics.
 - Add TSDoc to exported functions, hooks, components and their props. Storybook shows it.
-- Import from `src/` with the alias `@/`.
+- Import from other folders of `src/` with the alias `@/`. Within an area (`components/<area>`, `lib/<domain>`), relative paths such as `../base/PropertyFieldShell` show that a file belongs to the same part.
 
 ## File names
 
@@ -31,7 +31,9 @@ Checked by `npm run check-naming` (**CI**).
 
 - Server Components by default; see [Rendering and data flow](architecture/rendering-and-data-flow.md#server-and-client).
 - Components get data as props and do not fetch it.
-- Keep components small. Logic without UI goes into hooks or helpers in `.ts` files.
+- Keep components small. Logic without UI goes into hooks or helpers in `.ts` files, pure functions into `nextapp/src/lib/`, where they get unit tests.
+- Export components and their props by name, not as default; only the files Next.js calls need a default export.
+- Write a rule, a label, or a limit once. If two components need it, both import it.
 - Use local state first. Introduce shared state only when several components need the same data.
 - Use `useMemo` and `useCallback` only for a measured problem.
 
@@ -60,3 +62,12 @@ Use the current openBIS terms Object, Collection and Dataset, never Sample or Ex
 ## Comments
 
 Explain why, not what. If a comment explains a decision that affects other modules, write a [decision record](decisions/index.md) instead.
+
+One exception makes long markup readable: in the JSX of a component with several parts, a short comment above each part says what it shows or why it is there. `EntityEditBar.client.tsx` is the example:
+
+```tsx
+{/* List of the changed fields. */}
+<Collapse expanded={listOpened}>
+```
+
+A component with a single part needs none.
