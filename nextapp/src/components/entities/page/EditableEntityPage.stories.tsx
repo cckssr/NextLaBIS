@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, screen, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { deleteDraft, writeDraft } from "@/lib/drafts/draftStore";
@@ -120,6 +120,29 @@ export const BackInTab: Story = {
     await expect(reportDraft).not.toHaveBeenCalledWith(objectPath, false);
     await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
     await expect(reportDraft).toHaveBeenLastCalledWith(objectPath, false);
+  },
+};
+
+/**
+ * Only entity pages have a tab. Any other page with an edit mode, e.g. to
+ * create an object, asks before the user leaves unsaved changes.
+ */
+export const PageWithoutTab: Story = {
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: "/create" } },
+  },
+  decorators: BackInTab.decorators,
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    reportDraft.mockClear();
+    await Edit.play?.(context);
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "X");
+    const trail = canvas.getByRole("navigation", { name: "Breadcrumb" });
+    await userEvent.click(within(trail).getAllByRole("link")[0]);
+    await expect(
+      await screen.findByRole("dialog", { name: "Leave without saving?" }),
+    ).toBeInTheDocument();
+    await expect(reportDraft).not.toHaveBeenCalled();
   },
 };
 

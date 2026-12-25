@@ -1,6 +1,8 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useState } from "react";
 
+import { parseEntityHref } from "@/lib/utils/entityHref";
+
 /** What a page tells the tabs of the app, and asks them. */
 export interface EntityTabsContextValue {
   /** Whether the user left this page with unsaved changes, in its tab. */
@@ -14,7 +16,10 @@ export const EntityTabsContext = createContext<EntityTabsContextValue | null>(
   null,
 );
 
-/** The tab of the page that calls this, or `null` without tabs. */
+/**
+ * The tab of the page that calls this. `null` without tabs, and for a page
+ * that gets none, e.g. to create an entity: nothing brings its changes back.
+ */
 export function useEntityTab() {
   const tabs = useContext(EntityTabsContext);
   // Its own path: the page can still be mounted when the next one opens.
@@ -25,5 +30,6 @@ export function useEntityTab() {
     (hasDraft: boolean) => report?.(pathname, hasDraft),
     [report, pathname],
   );
-  return tabs && { hasDraft: tabs.hasDraft(pathname), reportDraft };
+  if (!tabs || !parseEntityHref(pathname)) return null;
+  return { hasDraft: tabs.hasDraft(pathname), reportDraft };
 }
