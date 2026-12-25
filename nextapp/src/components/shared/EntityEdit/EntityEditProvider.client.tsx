@@ -201,6 +201,7 @@ export function EntityEditProvider({
         notifications.show({
           id: savedId,
           icon: <IconCheck size={18} aria-hidden />,
+          color: "success",
           message: `${countLabel(changeCount, "change", "changes")} saved`,
         });
       }
@@ -235,6 +236,7 @@ export function EntityEditProvider({
     }
     notifications.show({
       id: undoId,
+      color: "warning",
       autoClose: UNDO_TIME_MS,
       message: (
         <Group justify="space-between" wrap="nowrap">
