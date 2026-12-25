@@ -5,6 +5,7 @@ import {
   Anchor,
   Divider,
   Drawer,
+  Group,
   ScrollArea,
   Stack,
   Text,
@@ -12,7 +13,7 @@ import {
   type TreeNodeData,
 } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import { IconChevronRight } from "@tabler/icons-react";
+import { IconChevronRight, IconCopyMinus } from "@tabler/icons-react";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -54,6 +55,11 @@ export interface NavigationTreeProps {
   defaultExpanded?: Record<string, boolean>;
   /** Called with the state to remember, whenever it changes. */
   onStateChange?: (state: NavigationState) => void;
+  /**
+   * Whether the tree is in view. The drawer closes with it.
+   * @default true
+   */
+  isVisible?: boolean;
   /** Called when the page of an entity is opened, in the tree or the drawer. */
   onOpenPage?: () => void;
 }
@@ -83,6 +89,7 @@ const NO_PATH: NavigationNode[] = [];
  *   all" opens the whole level in a drawer next to the tree.
  * - The sort order applies to every level, with collections before the objects
  *   next to them.
+ * - "Close all levels" leaves only the way to the current page open.
  * - Only levels that are open are loaded.
  *
  * Client Component: open levels, filters and sort order are state.
@@ -94,6 +101,7 @@ export function NavigationTree({
   defaultSort = CHANGED_NEWEST_FIRST,
   defaultExpanded,
   onStateChange,
+  isVisible = true,
   onOpenPage,
 }: NavigationTreeProps) {
   const [sort, setSort] = useState(defaultSort);
@@ -122,6 +130,7 @@ export function NavigationTree({
     setListOpened(true);
   }
   const closeList = () => setListOpened(false);
+  if (listOpened && !isVisible) closeList();
   function openPageFromList() {
     closeList();
     onOpenPage?.();
@@ -179,11 +188,26 @@ export function NavigationTree({
   return (
     <Stack gap="xs" h="100%">
       {/* Above the scrolling part, so always in view. */}
-      <NavigationFilter
-        aria-label="Filter navigation"
-        value={controller.filter}
-        onChange={controller.setFilter}
-      />
+      <Group gap="xs" wrap="nowrap">
+        <NavigationFilter
+          aria-label="Filter navigation"
+          value={controller.filter}
+          onChange={controller.setFilter}
+          entriesRef={viewport}
+          flex={1}
+        />
+        {/* Closes everything that was opened on the way. */}
+        <ActionIcon
+          variant="default"
+          size="md"
+          aria-label="Close all levels"
+          title="Close all levels"
+          disabled={!controller.canCloseAll}
+          onClick={controller.closeAll}
+        >
+          <IconCopyMinus size={16} />
+        </ActionIcon>
+      </Group>
       <NavigationSortControl value={sort} onChange={setSort} />
       <ScrollArea
         classNames={{ root: classes.sections, viewport: classes.viewport }}
@@ -200,6 +224,7 @@ export function NavigationTree({
               <div className={classes.sectionTitle}>
                 {/* Closes and opens the section. */}
                 <ActionIcon
+                  className={classes.sectionToggle}
                   variant="transparent"
                   c="dimmed"
                   size={20}

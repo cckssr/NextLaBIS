@@ -1,6 +1,6 @@
 import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { TopNav } from "./TopNav.client";
 
@@ -20,12 +20,8 @@ const meta = {
   ],
   args: {
     currentView: { type: "dashboard" },
-    isNavigationOpen: false,
-    toggleNavigation: fn(),
-    navigateToInventory: fn(),
-    navigateToSearch: fn(),
-    navigateToCreateObject: fn(),
-    navigateToSettings: fn(),
+    isNavigationOpen: { mobile: false, desktop: false },
+    toggleNavigation: { mobile: fn(), desktop: fn() },
   },
 } satisfies Meta<typeof TopNav>;
 
@@ -58,7 +54,7 @@ export const NoActiveView: Story = {
 
 /** Sidebar open: the burger shows its close state. */
 export const NavigationOpen: Story = {
-  args: { isNavigationOpen: true },
+  args: { isNavigationOpen: { mobile: false, desktop: true } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("button", { name: "Toggle navigation" }),
@@ -67,15 +63,16 @@ export const NavigationOpen: Story = {
 };
 
 /**
- * Below the `md` breakpoint the nav buttons collapse to icon-only buttons.
+ * Below the `md` breakpoint the links collapse to icons.
  * All of them fit into the header, or they would cover the page below it.
  */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: "Toggle navigation" }),
-    ).toHaveAttribute("aria-expanded", "false");
+  play: async ({ canvas, args, userEvent }) => {
+    const burger = canvas.getByRole("button", { name: "Toggle navigation" });
+    await userEvent.click(burger);
+    await expect(args.toggleNavigation.mobile).toHaveBeenCalledOnce();
+    await expect(args.toggleNavigation.desktop).not.toHaveBeenCalled();
     for (const name of [
       "Dashboard",
       "Inventory",
@@ -83,9 +80,8 @@ export const Mobile: Story = {
       "Create",
       "Settings",
     ]) {
-      // The icon-only button: it has no text, so the name is its aria-label.
-      const role = name === "Dashboard" ? "link" : "button";
-      const button = canvas.getByRole(role, { name });
+      // The icon-only link: it has no text, so the name is its aria-label.
+      const button = canvas.getByRole("link", { name });
       await expect(button).toHaveAttribute("aria-label", name);
       const { right, bottom } = button.getBoundingClientRect();
       await expect(right).toBeLessThanOrEqual(window.innerWidth);
@@ -94,27 +90,25 @@ export const Mobile: Story = {
   },
 };
 
-/**
- * Burger and nav buttons call their handlers; the dashboard is a link, so it
- * also opens in a new tab.
- */
+/** The main pages are links, so they also open in a new tab. */
 export const Interactions: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-
+  play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole("button", { name: "Toggle navigation" }),
     );
-    await expect(args.toggleNavigation).toHaveBeenCalledOnce();
+    await expect(args.toggleNavigation.desktop).toHaveBeenCalledOnce();
 
-    await expect(
-      canvas.getByRole("link", { name: "Dashboard" }),
-    ).toHaveAttribute("href", "/dashboard");
-
-    await userEvent.click(canvas.getByRole("button", { name: "Inventory" }));
-    await expect(args.navigateToInventory).toHaveBeenCalledOnce();
-
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-    await expect(args.navigateToSettings).toHaveBeenCalledOnce();
+    for (const [name, href] of [
+      ["Dashboard", "/dashboard"],
+      ["Inventory", "/inventory"],
+      ["Search", "/search"],
+      ["Create", "/create"],
+      ["Settings", "/settings"],
+    ]) {
+      await expect(canvas.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
   },
 };

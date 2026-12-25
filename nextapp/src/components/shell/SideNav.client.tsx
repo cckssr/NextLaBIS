@@ -18,6 +18,8 @@ import { useNavigationPath } from "./useNavigationPath";
 export interface SideNavProps {
   loadChildren: LoadNavigationChildren;
   loadPath: LoadNavigationPath;
+  /** Whether the navigation is open. @default true */
+  isVisible?: boolean;
   /** Called when the page of an entity is opened. */
   onOpenPage?: () => void;
 }
@@ -29,7 +31,12 @@ export interface SideNavProps {
  *
  * Client Component: follows the pathname.
  */
-export function SideNav({ loadChildren, loadPath, onOpenPage }: SideNavProps) {
+export function SideNav({
+  loadChildren,
+  loadPath,
+  isVisible,
+  onOpenPage,
+}: SideNavProps) {
   const { path, isOwner } = useNavigationPath(usePathname(), loadPath);
   const [initialState] = useState(readNavigationState);
 
@@ -42,6 +49,7 @@ export function SideNav({ loadChildren, loadPath, onOpenPage }: SideNavProps) {
         defaultSort={initialState.sort}
         defaultExpanded={initialState.expanded}
         onStateChange={writeNavigationState}
+        isVisible={isVisible}
         onOpenPage={onOpenPage}
       />
     </AppShell.Section>

@@ -68,3 +68,24 @@
     background-color: var(--mantine-color-default-hover);
   }
 }
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .sections {
+    --section-title-height: 36px;
+  }
+
+  .sectionLink {
+    padding-block: 8px;
+  }
+
+  .sectionToggle {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset: -8px -4px;
+      content: "";
+    }
+  }
+}

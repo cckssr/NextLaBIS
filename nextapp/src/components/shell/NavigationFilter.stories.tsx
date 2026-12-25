@@ -42,3 +42,12 @@ export const Default: Story = {
 };
 
 export const Filled: Story = { args: { value: "sample 33" } };
+
+export const EscapeClears: Story = {
+  args: { value: "sample 33" },
+  play: async ({ canvas, userEvent }) => {
+    const filter = canvas.getByRole("searchbox");
+    await userEvent.type(filter, "{Escape}");
+    await expect(filter).toHaveValue("");
+  },
+};

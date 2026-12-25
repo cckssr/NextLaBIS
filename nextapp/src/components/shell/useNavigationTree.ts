@@ -124,6 +124,22 @@ export function useNavigationTree({
     setFoundLevels(UNCHANGED);
   }
 
+  // Sections are not levels: closing them would leave nothing to see.
+  const opened = Object.keys(allLevels.expanded).filter(
+    (value) => allLevels.expanded[value] && !value.startsWith("#"),
+  );
+  const pathLevels = openedForPath(currentPath);
+  const canCloseAll = !text && opened.some((value) => !pathLevels[value]);
+  function closeAll() {
+    const sections = Object.entries(allLevels.expanded).filter(([value]) =>
+      value.startsWith("#"),
+    );
+    setAllLevels({
+      ...UNCHANGED,
+      expanded: { ...Object.fromEntries(sections), ...pathLevels },
+    });
+  }
+
   const currentId = currentPath.at(-1)?.permId;
   const tree = useTree({
     expandedState: model.expanded,
@@ -154,6 +170,10 @@ export function useNavigationTree({
     retry,
     isSectionOpen,
     setSectionOpen,
+    /** Not while filtering, which opens levels by itself. */
+    canCloseAll,
+    /** Closes all levels except those above the current page. */
+    closeAll,
     /** Without what the filter opened. */
     expanded: allLevels.expanded,
   };

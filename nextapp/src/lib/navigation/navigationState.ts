@@ -8,7 +8,12 @@ export interface NavigationState {
 }
 
 const STATE_KEY = "nextlabis-navigation";
-const OPEN_KEY = "nextlabis-navigation-open";
+
+/**
+ * A cookie, so that the server renders the page beside the open navigation.
+ * With `localStorage` the page would jump after loading.
+ */
+export const NAVIGATION_OPEN_COOKIE = "nextlabis-navigation-open";
 
 function isSort(value: unknown): value is NavigationSort {
   if (typeof value !== "object" || value === null) return false;
@@ -44,35 +49,23 @@ export function parseNavigationState(
 }
 
 /** Storage can be blocked or full; the navigation then starts as new. */
-function read(key: string): string | null {
+export function readNavigationState(): Partial<NavigationState> {
   try {
-    return localStorage.getItem(key);
+    return parseNavigationState(localStorage.getItem(STATE_KEY));
   } catch {
-    return null;
+    return {};
   }
 }
 
-function write(key: string, value: string): void {
+export function writeNavigationState(state: NavigationState): void {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
   } catch {
     // Not remembered.
   }
 }
 
-export function readNavigationState(): Partial<NavigationState> {
-  return parseNavigationState(read(STATE_KEY));
-}
-
-export function writeNavigationState(state: NavigationState): void {
-  write(STATE_KEY, JSON.stringify(state));
-}
-
-/** Whether the side navigation was open. */
-export function readNavigationOpen(): boolean {
-  return read(OPEN_KEY) === "true";
-}
-
+/** Only for wide screens; on small ones it always starts closed. */
 export function writeNavigationOpen(open: boolean): void {
-  write(OPEN_KEY, String(open));
+  document.cookie = `${NAVIGATION_OPEN_COOKIE}=${open}; path=/; max-age=31536000; samesite=lax`;
 }

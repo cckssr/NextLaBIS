@@ -20,34 +20,53 @@ import {
   Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import type { ComponentProps } from "react";
 
-/**
- * Props for TopNav component.
- *
- * @param currentView - The current view of the application.
- * @param isNavigationOpen - Whether the navigation sidebar is open.
- * @param toggleNavigation - Function to toggle the navigation sidebar.
- * @param navigateToInventory - Function to navigate to the inventory view.
- * @param navigateToSearch - Function to navigate to the search view.
- * @param navigateToCreateObject - Function to navigate to the create object view.
- * @param navigateToSettings - Function to navigate to the settings view.
- */
-interface TopNavProps {
+export interface TopNavProps {
+  /** Page with its own button; any other value marks none. */
   currentView: { type: string };
-  isNavigationOpen: boolean;
-  toggleNavigation: () => void;
-  navigateToInventory: () => void;
-  navigateToSearch: () => void;
-  navigateToCreateObject: () => void;
-  navigateToSettings: () => void;
+  /** `id` of the side navigation. */
+  navigationId?: string;
+  /**
+   * On small screens the side navigation covers the page, so it is opened
+   * there independently of wide screens.
+   */
+  isNavigationOpen: { mobile: boolean; desktop: boolean };
+  toggleNavigation: { mobile: () => void; desktop: () => void };
 }
+
+const VIEWS = [
+  {
+    href: "/dashboard",
+    icon: IconDashboard,
+    label: "Dashboard",
+    viewType: "dashboard",
+  },
+  {
+    href: "/inventory",
+    icon: IconPackage,
+    label: "Inventory",
+    viewType: "inventory",
+  },
+  { href: "/search", icon: IconSearch, label: "Search", viewType: "search" },
+  {
+    href: "/create",
+    icon: IconSquareRoundedPlus,
+    label: "Create",
+    viewType: "create-object",
+  },
+  {
+    href: "/settings",
+    icon: IconSettings,
+    label: "Settings",
+    viewType: "settings",
+  },
+];
 
 /**
  * Top navigation bar shown on all application pages.
  *
  * Responsibilities:
- * - Global navigation actions
+ * - Links to the main pages
  * - Toggle sidebar navigation
  * - Display user identity
  *
@@ -56,24 +75,34 @@ interface TopNavProps {
  */
 export function TopNav({
   currentView,
+  navigationId,
   isNavigationOpen,
   toggleNavigation,
-  navigateToInventory,
-  navigateToSearch,
-  navigateToCreateObject,
-  navigateToSettings,
 }: TopNavProps) {
+  const burgerProps = {
+    size: "md",
+    "aria-label": "Toggle navigation",
+    "aria-controls": navigationId,
+  };
   return (
     <AppShell.Header p="xs">
       <Flex justify="flex-start" align="center" h="100%" wrap="nowrap">
-        {/* Opens and closes the side navigation. */}
+        {/* Opens and closes the side navigation, one button per screen size. */}
         <Burger
-          opened={isNavigationOpen}
-          onClick={toggleNavigation}
-          size="md"
-          mx={{ base: "xs", sm: "md" }}
-          aria-label="Toggle navigation"
-          aria-expanded={isNavigationOpen}
+          {...burgerProps}
+          opened={isNavigationOpen.mobile}
+          onClick={toggleNavigation.mobile}
+          mx="xs"
+          aria-expanded={isNavigationOpen.mobile}
+          hiddenFrom="sm"
+        />
+        <Burger
+          {...burgerProps}
+          opened={isNavigationOpen.desktop}
+          onClick={toggleNavigation.desktop}
+          mx="md"
+          aria-expanded={isNavigationOpen.desktop}
+          visibleFrom="sm"
         />
 
         {/* Logo and title */}
@@ -84,43 +113,15 @@ export function TopNav({
           </Text>
         </Group>
 
-        {/* Navigation buttons */}
+        {/* Main pages */}
         <Group ml={{ base: 0, sm: "xl" }} gap={8} wrap="nowrap">
-          <NavigationButton
-            href="/dashboard"
-            currentView={currentView}
-            icon={IconDashboard}
-            label="Dashboard"
-            viewType="dashboard"
-          />
-          <NavigationButton
-            onClick={navigateToInventory}
-            currentView={currentView}
-            icon={IconPackage}
-            label="Inventory"
-            viewType="inventory"
-          />
-          <NavigationButton
-            onClick={navigateToSearch}
-            currentView={currentView}
-            icon={IconSearch}
-            label="Search"
-            viewType="search"
-          />
-          <NavigationButton
-            onClick={navigateToCreateObject}
-            currentView={currentView}
-            icon={IconSquareRoundedPlus}
-            label="Create"
-            viewType="create-object"
-          />
-          <NavigationButton
-            onClick={navigateToSettings}
-            currentView={currentView}
-            icon={IconSettings}
-            label="Settings"
-            viewType="settings"
-          />
+          {VIEWS.map((view) => (
+            <NavigationButton
+              key={view.viewType}
+              {...view}
+              isActive={currentView.type === view.viewType}
+            />
+          ))}
         </Group>
 
         {/* User info */}
@@ -136,66 +137,50 @@ export function TopNav({
 }
 
 interface NavigationButtonProps {
-  /** Pages that exist are links, so unsaved changes can stop them. */
-  href?: string;
-  onClick?: () => void;
-  currentView: { type: string };
+  href: string;
   icon: Icon;
   label: string;
-  viewType: string;
+  isActive: boolean;
 }
 
 /**
- * Navigation button used inside TopNav.
- *
- * Renders:
- * - Button (icon + label) on desktop
- * - ActionIcon (icon-only) on mobile
- *
- * Active state is derived from currentView.
+ * Link to a main page: icon and label on wide screens, only the icon on small
+ * ones. A link, so unsaved changes can stop it.
  */
 function NavigationButton({
   href,
-  onClick,
-  currentView,
   icon: IconComponent,
   label,
-  viewType,
+  isActive,
 }: NavigationButtonProps) {
-  const isActive = currentView.type === viewType;
-  const renderLink =
-    href === undefined
-      ? undefined
-      : (props: Omit<ComponentProps<typeof Link>, "href">) => (
-          <Link {...props} href={href} />
-        );
+  const linkProps = {
+    component: Link,
+    href,
+    variant: isActive ? "light" : "subtle",
+    "aria-current": isActive ? ("page" as const) : undefined,
+  };
 
   return (
-    <Group>
-      {/* Desktop: Icon + Button*/}
+    <>
+      {/* Wide screens: icon and label. */}
       <Button
-        variant={isActive ? "light" : "subtle"}
-        aria-current={isActive ? "page" : undefined}
+        {...linkProps}
         size="sm"
-        onClick={onClick}
-        renderRoot={renderLink}
         leftSection={<IconComponent stroke={1.5} />}
         visibleFrom="md"
       >
         <Text>{label}</Text>
       </Button>
-      {/* Mobile: Icon only */}
+      {/* Small screens: icon only. */}
       <ActionIcon
-        variant={isActive ? "light" : "subtle"}
-        aria-current={isActive ? "page" : undefined}
+        {...linkProps}
         aria-label={label}
+        title={label}
         size="lg"
-        onClick={onClick}
-        renderRoot={renderLink}
         hiddenFrom="md"
       >
         <IconComponent stroke={1.5} />
       </ActionIcon>
-    </Group>
+    </>
   );
 }

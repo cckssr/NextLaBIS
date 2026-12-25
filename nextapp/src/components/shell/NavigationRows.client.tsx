@@ -112,6 +112,7 @@ export function NavigationRows({
         {/* Arrow, opens and closes the children. */}
         {hasChildren ? (
           <ActionIcon
+            className={classes.toggle}
             variant="transparent"
             c="dimmed"
             size={20}

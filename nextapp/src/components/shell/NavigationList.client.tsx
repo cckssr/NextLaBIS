@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollArea, Stack } from "@mantine/core";
+import { useRef } from "react";
 
 import {
   navigationLabel,
@@ -58,6 +59,8 @@ export function NavigationList({
     defaultFilter,
   });
 
+  const viewport = useRef<HTMLDivElement>(null);
+
   return (
     <Stack gap="xs" h="100%">
       {/* Above the scrolling part, so always in view. */}
@@ -65,11 +68,16 @@ export function NavigationList({
         aria-label={`Filter ${label}`}
         value={controller.filter}
         onChange={controller.setFilter}
+        entriesRef={viewport}
         data-autofocus
       />
       <NavigationSortControl value={sort} onChange={onSortChange} />
       {/* Entries of the level. */}
-      <ScrollArea className={classes.entries} offsetScrollbars="present">
+      <ScrollArea
+        className={classes.entries}
+        viewportRef={viewport}
+        offsetScrollbars="present"
+      >
         <NavigationRows
           controller={controller}
           aria-label={label}

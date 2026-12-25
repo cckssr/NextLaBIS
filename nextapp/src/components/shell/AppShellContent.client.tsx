@@ -1,13 +1,12 @@
 "use client";
 
-import { AppShell, useMantineTheme } from "@mantine/core";
+import { AppShell } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 
-import {
-  readNavigationOpen,
-  writeNavigationOpen,
-} from "@/lib/navigation/navigationState";
+import { writeNavigationOpen } from "@/lib/navigation/navigationState";
+import classes from "./AppShellContent.module.css";
 import { SideNav, type SideNavProps } from "./SideNav.client";
 import { TopNav } from "./TopNav.client";
 
@@ -28,12 +27,15 @@ function getViewType(pathname: string): string {
 /**
  * Props for AppShellContent component.
  *
- * @property navigation - Functions that load the side navigation
+ * @property navigation - How the side navigation loads and starts
  * @property {React.ReactNode} children - The main content of the application
  */
 export interface AppShellContentProps {
-  /** Load the side navigation. Keep them stable between renders. */
-  navigation: Pick<SideNavProps, "loadChildren" | "loadPath">;
+  /** Functions that load the side navigation; keep them stable. */
+  navigation: Pick<SideNavProps, "loadChildren" | "loadPath"> & {
+    /** Open at the start on wide screens. */
+    defaultOpen?: boolean;
+  };
   children: React.ReactNode;
 }
 
@@ -58,28 +60,22 @@ export default function AppShellContent({
   children,
 }: AppShellContentProps) {
   const pathname = usePathname();
-  const { breakpoints } = useMantineTheme();
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  /** Stays true, so that closing the navigation keeps its state. */
-  const [navigationLoaded, setNavigationLoaded] = useState(false);
+  const navigationId = useId();
+  const { defaultOpen = false, ...loaders } = navigation;
+  // On small screens the navigation covers the page, so it starts closed.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
+  const isOpen = mobileOpen || desktopOpen;
 
-  /** The navigation covers the page on small screens. */
-  const coversPage = () =>
-    !window.matchMedia(`(min-width: ${breakpoints.sm})`).matches;
+  // Rendered from the first opening on, so that closing keeps its state. Not
+  // on the server, which does not know what this browser remembers.
+  const [wasOpened, setWasOpened] = useState(defaultOpen);
+  if (isOpen && !wasOpened) setWasOpened(true);
+  const isBrowser = useMounted();
 
-  function openNavigation(open: boolean) {
-    setNavigationOpen(open);
-    if (open) setNavigationLoaded(true);
-  }
-
-  // Not while rendering: the server does not know what this browser stored.
-  useEffect(() => {
-    if (readNavigationOpen() && !coversPage()) openNavigation(true);
-  }, []);
-
-  function toggleNavigation() {
-    openNavigation(!navigationOpen);
-    if (!coversPage()) writeNavigationOpen(!navigationOpen);
+  function toggleDesktop() {
+    setDesktopOpen(!desktopOpen);
+    writeNavigationOpen(!desktopOpen);
   }
 
   return (
@@ -89,34 +85,39 @@ export default function AppShellContent({
       navbar={{
         width: 300,
         breakpoint: "sm",
-        collapsed: { mobile: !navigationOpen, desktop: !navigationOpen },
+        collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
       }}
     >
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
-        isNavigationOpen={navigationOpen}
-        toggleNavigation={toggleNavigation}
-        navigateToInventory={() => {}}
-        navigateToSearch={() => {}}
-        navigateToCreateObject={() => {}}
-        navigateToSettings={() => {}}
+        navigationId={navigationId}
+        isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
+        toggleNavigation={{
+          mobile: () => setMobileOpen(!mobileOpen),
+          desktop: toggleDesktop,
+        }}
       />
 
       {/* Side navigation, opened by the menu button. */}
-      <AppShell.Navbar p="xs">
-        {navigationLoaded && (
+      <AppShell.Navbar
+        p="xs"
+        id={navigationId}
+        aria-label="Side navigation"
+        className={classes.navbar}
+        mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
+      >
+        {wasOpened && isBrowser && (
           <SideNav
-            {...navigation}
-            onOpenPage={() => {
-              if (coversPage()) openNavigation(false);
-            }}
+            {...loaders}
+            isVisible={isOpen}
+            onOpenPage={() => setMobileOpen(false)}
           />
         )}
       </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main maw={1200} ml={navigationOpen ? "md" : "auto"} mr="auto">
+      <AppShell.Main maw={1200} ml={desktopOpen ? "md" : "auto"} mr="auto">
         {children}
       </AppShell.Main>
     </AppShell>

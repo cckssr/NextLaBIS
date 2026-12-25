@@ -10,7 +10,6 @@ import {
   getNavigationChildrenMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
-import { writeNavigationOpen } from "@/lib/navigation/navigationState";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
@@ -41,8 +40,6 @@ const meta = {
       navigation: { pathname: shellRoutesMock.dashboard },
     },
   },
-  // An earlier story may have stored that it was open.
-  beforeEach: () => writeNavigationOpen(false),
   args: {
     navigation: {
       loadChildren: async (query) => getNavigationChildrenMock(query),
@@ -72,12 +69,11 @@ function route(pathname: string, activeLabel: string | null): Story {
     play: async ({ canvas }) => {
       const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
       for (const name of labels) {
-        const role = name === "Dashboard" ? "link" : "button";
-        const button = canvas.getByRole(role, { name });
+        const link = canvas.getByRole("link", { name });
         if (name === activeLabel) {
-          await expect(button).toHaveAttribute("aria-current", "page");
+          await expect(link).toHaveAttribute("aria-current", "page");
         } else {
-          await expect(button).not.toHaveAttribute("aria-current");
+          await expect(link).not.toHaveAttribute("aria-current");
         }
       }
     },
@@ -111,13 +107,28 @@ export const NavigationOpen: Story = {
   },
 };
 
-/** An open navigation is open again after a reload. */
-export const NavigationRemembered: Story = {
-  beforeEach: () => writeNavigationOpen(true),
+/** The server knows from a cookie that the navigation was open. */
+export const NavigationOpenAtStart: Story = {
+  args: { navigation: { ...meta.args.navigation, defaultOpen: true } },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("searchbox", { name: "Filter navigation" }),
     ).toBeVisible();
+  },
+};
+
+/** Closed, its links can neither get the focus nor be read out. */
+export const NavigationClosedAgain: Story = {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await openNavigation(context);
+    await canvas.findByRole("link", { name: "LAB" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Toggle navigation" }),
+    );
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { name: "LAB" })).toBeNull(),
+    );
   },
 };
 

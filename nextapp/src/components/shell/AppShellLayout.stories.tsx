@@ -7,7 +7,6 @@ import {
   getNavigationChildrenMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
-import { writeNavigationOpen } from "@/lib/navigation/navigationState";
 
 import AppShellLayout from "./AppShellLayout.server";
 
@@ -28,8 +27,6 @@ const meta = {
       navigation: { pathname: shellRoutesMock.dashboard },
     },
   },
-  // An earlier story may have stored that it was open.
-  beforeEach: () => writeNavigationOpen(false),
   args: {
     navigation: {
       loadChildren: async (query) => getNavigationChildrenMock(query),

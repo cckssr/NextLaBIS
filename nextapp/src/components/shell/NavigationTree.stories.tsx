@@ -1,5 +1,6 @@
 import { AppShell, Paper, Skeleton, Stack, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import {
@@ -12,9 +13,9 @@ import { NavigationTree } from "./NavigationTree.client";
 
 /**
  * Side navigation from the spaces down to the objects
- * ([#103](https://github.com/cckssr/NextLaBIS/issues/103)). Not connected to
- * [Shell/SideNav](?path=/docs/shell-sidenav--docs) yet; the page next to it
- * is a placeholder.
+ * ([#103](https://github.com/cckssr/NextLaBIS/issues/103)). In the app,
+ * [Shell/SideNav](?path=/docs/shell-sidenav--docs) connects it to the page; the
+ * page next to it here is a placeholder.
  */
 const meta = {
   title: "Shell/NavigationTree",
@@ -351,5 +352,61 @@ export const Mobile: Story = {
     );
     const dialog = await screen.findByRole("dialog");
     await waitFor(() => expect(dialog).toBeVisible());
+  },
+};
+
+/** Levels opened on the way stay open, until all are closed at once. */
+export const CloseAllLevels: Story = {
+  args: { currentPath: navigationShortPathMock },
+  play: async ({ canvas, userEvent }) => {
+    const closeAll = canvas.getByRole("button", { name: "Close all levels" });
+    await canvas.findByRole("link", { current: "page" });
+    await expect(closeAll).toBeDisabled();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open QUANTUM_OPTICS" }),
+    );
+    await canvas.findByRole("link", { name: "QUANTUM_DOTS_2026" });
+    await userEvent.click(closeAll);
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("link", { name: "QUANTUM_DOTS_2026" }),
+      ).toBeNull(),
+    );
+    // The way to the current page stays open.
+    await expect(canvas.getByRole("link", { current: "page" })).toBeVisible();
+  },
+};
+
+/** From the filter to the entries without the controls between them. */
+export const FilterWithKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const filter = canvas.getByRole("searchbox");
+    await userEvent.type(filter, "toluene");
+    await canvas.findByRole("link", { name: "Toluene" });
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(document.activeElement).toHaveAttribute("role", "treeitem");
+  },
+};
+
+/** The drawer closes with the navigation it belongs to. */
+export const DrawerClosesWithTree: Story = {
+  args: { currentPath: navigationPathMock },
+  render: function Render(args) {
+    const [isVisible, setIsVisible] = useState(true);
+    return (
+      <>
+        <button type="button" onClick={() => setIsVisible(false)}>
+          Close navigation
+        </button>
+        <NavigationTree {...args} isVisible={isVisible} />
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    (await canvas.findByRole("button", { name: "Show all 340" })).click();
+    await screen.findByRole("dialog");
+    // Not the pointer: the drawer covers the button in this story.
+    canvas.getByText("Close navigation").click();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 };
