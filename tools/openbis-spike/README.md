@@ -40,6 +40,7 @@ Nothing here is imported by `nextapp/`. This folder has its own `package.json`; 
 | `src/afsFiles.ts` | AP9: write/list/read/delete a file of an object via the AFS facade in Chromium → `captures/afs/_files.json` |
 | `analysis/search-and-cost.md` | AP7: criteria, sorting, paging, global search, cost and rules of thumb |
 | `analysis/eln-conventions.md` | AP8: what the ELN writes; "NextLaBIS must write like the ELN" |
+| `analysis/timing.md` | Time per action of the API and the ELN, consequences for loading states |
 | `analysis/files-afs.md` | AP9: files of an object in AFS |
 | `src/datasetOwnership.ts` | B6: datasets of kind CONTAINER, LINK and PHYSICAL (DSS upload) on a collection, an object or both, read back → `captures/b6/` |
 | `src/collectionCompare.ts` | Open point A: collection through the ELN aggregation service vs V3 `createExperiments`, compared and deleted → `captures*/collection/` |
