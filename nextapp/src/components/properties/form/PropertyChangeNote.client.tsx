@@ -41,6 +41,8 @@ export function PropertyChangeNote({
       </Text>
       <Button
         size="compact-xs"
+        // A long value is cut off, never the button.
+        flex="none"
         variant={conflict ? "default" : "subtle"}
         // Tab leads from field to field; the shown value can be typed as well.
         tabIndex={conflict ? undefined : -1}

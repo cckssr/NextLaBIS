@@ -36,7 +36,7 @@ export const ConflictUnset: Story = {
   args: { conflict: true, storedText: null },
 };
 
-/** One line is enough to recognize the old value. */
+/** One line is enough to recognize the old value. It never squeezes the button. */
 export const LongValue: Story = {
   args: {
     storedText:
@@ -49,4 +49,10 @@ export const LongValue: Story = {
       </Box>
     ),
   ],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button");
+    const label = canvas.getByText("Reset");
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+  },
 };
