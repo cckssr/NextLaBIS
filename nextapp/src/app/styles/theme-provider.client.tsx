@@ -11,11 +11,11 @@ import { theme } from "./theme";
  * light grey surfaces, also at small sizes. Mantine's defaults (dimmed:
  * gray-6, error: red-6 in light, red-8 in dark) reach 3.3 to 3.4 : 1.
  *
- * | Text colour | Light               | Dark               |
- * | ----------- | ------------------- | ------------------ |
- * | dimmed      | #666e76 (5.2 : 1)   | #a6a6a6 (6.4 : 1)  |
- * | danger      | danger-7 (5.7 : 1)  | danger-3 (5.5 : 1) |
- * | warning     | warning-9 (4.9 : 1) | warning-4 (7.7 : 1) |
+ * | Text colour | Light               | Dark                |
+ * | ----------- | ------------------- | ------------------- |
+ * | dimmed      | #666e76 (5.2 : 1)   | #a6a6a6 (6.4 : 1)   |
+ * | danger      | danger-7 (5.7 : 1)  | danger-3 (5.5 : 1)  |
+ * | warning     | warning-9 (4.9 : 1) | warning-4 (7.6 : 1) |
  *
  * Mantine shows the errors of its inputs in `error`, which is `danger` here.
  *
