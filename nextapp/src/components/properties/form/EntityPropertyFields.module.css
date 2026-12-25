@@ -2,7 +2,18 @@
   outline: none;
 }
 
+.container {
+  container: property-grid / inline-size;
+}
+
+/*
+ * As many equal columns as fit, each at least PROPERTY_FIELD_MIN_WIDTH (280px)
+ * wide, with gaps of 16px. `--span` is set per column count on each field.
+ */
 .grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  column-gap: 16px;
   /* The space below the last fields. */
   margin-bottom: -16px;
 }
@@ -13,6 +24,7 @@
  */
 .field {
   display: grid;
+  grid-column: span var(--span, 1);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
   grid-row: span 3;
@@ -40,6 +52,32 @@
   background-color: var(--mantine-color-warning-filled);
 }
 
-.field[data-span="full"] {
-  grid-column: 1 / -1;
+@container property-grid (min-width: 576px) {
+  .grid {
+    --columns: 2;
+  }
+
+  .field {
+    --span: var(--span-2);
+  }
+}
+
+@container property-grid (min-width: 872px) {
+  .grid {
+    --columns: 3;
+  }
+
+  .field {
+    --span: var(--span-3);
+  }
+}
+
+@container property-grid (min-width: 1168px) {
+  .grid {
+    --columns: 4;
+  }
+
+  .field {
+    --span: var(--span-4);
+  }
 }

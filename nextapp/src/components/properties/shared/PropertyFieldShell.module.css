@@ -34,6 +34,15 @@
   vertical-align: text-bottom;
 }
 
+.value {
+  overflow-wrap: anywhere;
+}
+
+/* A code block fills its field, so its edges line up with other fields. */
+.value:has(pre) {
+  flex: 1;
+}
+
 /*
  * Lock icon, centered on a line of text. The empty character gives the box a
  * text baseline, so `align-items: baseline` puts it next to the first line of

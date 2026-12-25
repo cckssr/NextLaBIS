@@ -1,19 +1,26 @@
 "use client";
 
+import { Alert, Box, Divider, Fieldset, Stack, Text } from "@mantine/core";
 import {
-  Alert,
-  Box,
-  Divider,
-  Fieldset,
-  SimpleGrid,
-  Stack,
-  Text,
-} from "@mantine/core";
-import { Fragment, useId, useMemo, useRef, type ReactNode } from "react";
+  Fragment,
+  useId,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { useDisplayLocale } from "../../../lib/properties/displayLocaleContext";
 import { useDisplayTimeZone } from "../../../lib/properties/displayTimeZoneContext";
-import { formatPropertyValue } from "../../../lib/properties/formatPropertyValue";
+import {
+  getFieldSpans,
+  MAX_PROPERTY_COLUMNS,
+  type FieldContent,
+} from "../../../lib/properties/fieldSpans";
+import {
+  formatPropertyText,
+  formatPropertyValue,
+} from "../../../lib/properties/formatPropertyValue";
 import {
   groupBySection,
   propertySectionId,
@@ -23,8 +30,7 @@ import {
   propertyFieldKey,
 } from "../../../lib/properties/formValues";
 import {
-  PROPERTY_FIELD_MIN_WIDTH,
-  PROPERTY_LAYOUT_SPAN,
+  PROPERTY_LAYOUT,
   type PropertyAssignment,
   type RawPropertyValues,
 } from "../../../lib/properties/model";
@@ -47,10 +53,18 @@ import { useFieldLeave } from "./useFieldLeave";
 import { usePropertyForm } from "./usePropertyForm";
 
 /**
- * As many equal columns as fit into the form, at most four: a fifth would need
- * columns narrower than 20 %.
+ * Per field, its columns in a form with 2, 3 and 4 columns. The stylesheet
+ * picks the one that fits, so the layout is also right before hydration.
  */
-const COLUMN_WIDTH = `max(${PROPERTY_FIELD_MIN_WIDTH}px, 20%)`;
+function toSpanStyles(contents: readonly FieldContent[]): CSSProperties[] {
+  const styles: Record<string, number>[] = contents.map(() => ({}));
+  for (let columns = 2; columns <= MAX_PROPERTY_COLUMNS; columns++) {
+    getFieldSpans(contents, columns).forEach((span, index) => {
+      styles[index][`--span-${columns}`] = span;
+    });
+  }
+  return styles;
+}
 
 export interface EntityPropertyFieldsProps {
   /** Property assignments of the entity's type; keep the reference stable. */
@@ -107,8 +121,11 @@ const CONTROL = "input:not([type=hidden]), textarea";
  * ([Shared/EntityEditProvider](?path=/docs/shared-entityeditprovider--docs)).
  *
  * - Sections are headings that open and close them, properties follow their
- *   `ordinal`. The grid adapts to the form's own width. A field in a collapsed
- *   section is still saved, and its section opens when the bar leads to it.
+ *   `ordinal`. A field in a collapsed section is still saved, and its section
+ *   opens when the bar leads to it.
+ * - The columns adapt to the form's own width. Long values take the columns
+ *   that a row has left. The stored value decides, so a field keeps its width
+ *   on *Edit* and while typing.
  * - Properties hidden in edit forms only show in view mode; other locked
  *   ones are read-only.
  * - Checks each property when the user leaves its field: a missing mandatory
@@ -148,6 +165,31 @@ export function EntityPropertyFields({
           : assignments,
       ),
     [assignments, mode],
+  );
+
+  /** Columns of each field, per property code. */
+  const { storedRaw } = form;
+  const spanStyles = useMemo(
+    () =>
+      new Map(
+        sections.flatMap(({ assignments: group }) => {
+          const styles = toSpanStyles(
+            group.map(({ propertyType }) => ({
+              layout: PROPERTY_LAYOUT[propertyType.dataType],
+              text: formatPropertyText(
+                propertyType,
+                storedRaw[propertyType.code],
+                { locale, timeZone, objects },
+              ),
+            })),
+          );
+          return group.map(
+            ({ propertyType }, index) =>
+              [propertyType.code, styles[index]] as const,
+          );
+        }),
+      ),
+    [sections, storedRaw, locale, timeZone, objects],
   );
 
   /** What the bar lists, in form order. */
@@ -292,55 +334,53 @@ export function EntityPropertyFields({
                 <Fragment key={title ?? ""}>
                   {index > 0 && <Divider />}
                   <PropertyGroup title={title} headingId={headingId}>
-                    <SimpleGrid
-                      minColWidth={COLUMN_WIDTH}
-                      spacing="md"
-                      verticalSpacing={0}
-                      className={classes.grid}
-                    >
-                      {group.map((assignment) => {
-                        const { code, dataType } = assignment.propertyType;
-                        const key = propertyFieldKey(code);
-                        const error = errors[key] ?? null;
-                        const conflict = form.hasConflict(code);
-                        const changed = mode === "edit" && changedKeys.has(key);
-                        return (
-                          <div
-                            key={`${key}-${form.getRevision(key)}`}
-                            className={classes.field}
-                            data-span={PROPERTY_LAYOUT_SPAN[dataType]}
-                            data-property={code}
-                            data-invalid={error !== null || undefined}
-                            data-conflict={conflict || undefined}
-                            data-changed={changed || undefined}
-                            {...(mode === "edit" && trackLeaving(key))}
-                          >
-                            <PropertyField
-                              assignment={assignment}
-                              fieldKey={key}
-                              id={`${formId}-${key}`}
-                              value={form.values[key] ?? null}
-                              invalid={form.invalid[key]}
-                              raw={form.storedRaw[code]}
-                              mode={mode}
-                              error={error}
-                              objects={objects}
-                              onChange={form.setValue}
-                              onValidationChange={form.setInputError}
-                              onInvalidInput={form.setInputText}
-                            />
-                            {(conflict || changed) && (
-                              <PropertyChangeNote
-                                label={assignment.propertyType.label}
-                                storedText={storedText(assignment)}
-                                conflict={conflict}
-                                onUseStored={() => handleUseStored(code)}
+                    <div className={classes.container}>
+                      <div className={classes.grid}>
+                        {group.map((assignment) => {
+                          const { code } = assignment.propertyType;
+                          const key = propertyFieldKey(code);
+                          const error = errors[key] ?? null;
+                          const conflict = form.hasConflict(code);
+                          const changed =
+                            mode === "edit" && changedKeys.has(key);
+                          return (
+                            <div
+                              key={`${key}-${form.getRevision(key)}`}
+                              className={classes.field}
+                              style={spanStyles.get(code)}
+                              data-property={code}
+                              data-invalid={error !== null || undefined}
+                              data-conflict={conflict || undefined}
+                              data-changed={changed || undefined}
+                              {...(mode === "edit" && trackLeaving(key))}
+                            >
+                              <PropertyField
+                                assignment={assignment}
+                                fieldKey={key}
+                                id={`${formId}-${key}`}
+                                value={form.values[key] ?? null}
+                                invalid={form.invalid[key]}
+                                raw={form.storedRaw[code]}
+                                mode={mode}
+                                error={error}
+                                objects={objects}
+                                onChange={form.setValue}
+                                onValidationChange={form.setInputError}
+                                onInvalidInput={form.setInputText}
                               />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </SimpleGrid>
+                              {(conflict || changed) && (
+                                <PropertyChangeNote
+                                  label={assignment.propertyType.label}
+                                  storedText={storedText(assignment)}
+                                  conflict={conflict}
+                                  onUseStored={() => handleUseStored(code)}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </PropertyGroup>
                 </Fragment>
               );
