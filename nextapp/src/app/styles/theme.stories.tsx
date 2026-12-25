@@ -30,6 +30,15 @@ function ColourSamples() {
       <Alert color="warning" title="warning">
         Something the user has to decide or should know
       </Alert>
+      <Alert color="success" title="success">
+        Something the user started has worked
+      </Alert>
+      <Text c="danger" size="xs">
+        Danger text, e.g. a field that needs attention
+      </Text>
+      <Text c="warning" size="xs">
+        Warning text, e.g. a value that someone else changed
+      </Text>
       <Text size="sm">
         A <Anchor href="#link">link</Anchor> in a text
       </Text>
@@ -64,6 +73,13 @@ export const TextColours: Story = {
     await expect(getComputedStyle(error).color).toBe(
       dark ? "rgb(236, 119, 126)" : "rgb(201, 26, 37)",
     );
+    await expect(getComputedStyle(canvas.getByText(/^Danger text/)).color).toBe(
+      getComputedStyle(error).color,
+    );
+    // warning-9 / warning-4
+    await expect(
+      getComputedStyle(canvas.getByText(/^Warning text/)).color,
+    ).toBe(dark ? "rgb(252, 161, 58)" : "rgb(175, 90, 0)");
   },
 };
 

@@ -35,6 +35,11 @@
   background-color: var(--mantine-color-text);
 }
 
+/* Someone else changed the value, too: the user has to decide. */
+.field[data-conflict]::before {
+  background-color: var(--mantine-color-warning-filled);
+}
+
 .field[data-span="full"] {
   grid-column: 1 / -1;
 }

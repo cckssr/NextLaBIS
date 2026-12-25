@@ -88,6 +88,18 @@ export const theme = createTheme({
       "#c86a00",
       "#af5a00",
     ],
+    success: [
+      "#effde7",
+      "#e1f8d4",
+      "#c3efab",
+      "#a2e67e",
+      "#87de58",
+      "#75d93f",
+      "#6bd731",
+      "#59be23",
+      "#4da91b",
+      "#3d920d",
+    ],
   },
 
   radius: {

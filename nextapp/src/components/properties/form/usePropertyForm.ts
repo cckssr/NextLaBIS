@@ -263,10 +263,30 @@ export function usePropertyForm({
     setRevision((current) => current + 1);
   }
 
-  function discard() {
+  /** Returns a function that brings the discarded changes back. */
+  function discard(): () => void {
+    // The fields start over and get their unparsed text as invalid value.
+    const discardedInputs = Object.fromEntries(
+      Object.entries(inputErrors).map(([key, error]) => [
+        key,
+        { text: inputTexts[key] ?? "", error },
+      ]),
+    );
     form.setValues(stored.values);
     setInvalid(stored.invalid);
     resetStatus();
+    return () => {
+      form.setValues(form.values);
+      form.setErrors(serverErrors);
+      setInvalid({ ...invalid, ...discardedInputs });
+      setInputErrors(inputErrors);
+      setInputTexts(inputTexts);
+      setConflictBases(conflictBases);
+      setUnrestorable(unrestorable);
+      setLeftFields(leftFields);
+      setSaveBlocked(saveBlocked);
+      setRevision((current) => current + 1);
+    };
   }
 
   /** Validates; returns the changes, or `null` if an error blocks saving. */

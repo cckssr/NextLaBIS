@@ -63,6 +63,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | `EntityPageEditProvider` | Connects the edit mode of a page to the save function of the entity kind |
 | `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
 | `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
+| `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
 | `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
 | `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |
 
@@ -86,6 +87,8 @@ sequenceDiagram
 ```
 
 - **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
+- **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
+- **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 

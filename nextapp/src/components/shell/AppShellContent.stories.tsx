@@ -52,7 +52,7 @@ const openNavigation: Story["play"] = async ({ canvas, userEvent }) => {
 };
 
 /**
- * Story for a route: asserts that the named top nav button, and no other one,
+ * Story for a route: asserts that the named top nav entry, and no other one,
  * is marked as the current page (#598).
  */
 function route(pathname: string, activeLabel: string | null): Story {
@@ -61,7 +61,8 @@ function route(pathname: string, activeLabel: string | null): Story {
     play: async ({ canvas }) => {
       const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
       for (const name of labels) {
-        const button = canvas.getByRole("button", { name });
+        const role = name === "Dashboard" ? "link" : "button";
+        const button = canvas.getByRole(role, { name });
         if (name === activeLabel) {
           await expect(button).toHaveAttribute("aria-current", "page");
         } else {

@@ -14,7 +14,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`
 | ----------------- | -------------------------------------------------------------------------- |
 | `AppShellLayout`  | Server entry point, used by the root layout. Synchronous, fetches nothing. |
 | `AppShellContent` | Holds the open/closed state of the navigation and arranges the parts       |
-| `TopNav`          | Header with the main navigation buttons and the user                       |
+| `TopNav`          | Header with the main navigation and the user                               |
 | `SideNav`         | Side navigation, container of the tree browser                             |
 | `Breadcrumbs`     | Trail from the space down to the current entity                            |
 

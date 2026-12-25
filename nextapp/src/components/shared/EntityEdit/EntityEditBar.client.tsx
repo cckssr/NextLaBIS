@@ -10,6 +10,7 @@ import {
   Text,
   Tooltip,
   VisuallyHidden,
+  Kbd,
 } from "@mantine/core";
 import { useHotkeys, useOs } from "@mantine/hooks";
 import {
@@ -21,6 +22,7 @@ import { useId, useRef, useState } from "react";
 
 import classes from "./EntityEditBar.module.css";
 import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
+import { countLabel } from "./entityEditText";
 
 export interface EntityEditBarProps {
   /** Fields that are changed or need attention, in the order of the page. */
@@ -48,12 +50,6 @@ const BACKUP_HINT: Record<EntityEditBackup, string> = {
   kept: ", kept in this browser",
   failed: ", no local backup available",
 };
-
-const ERROR_COLOR = "var(--mantine-color-error)";
-
-function count(n: number, singular: string, plural: string): string {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
 
 /**
  * State of the unsaved changes, with the buttons to save or discard them.
@@ -134,7 +130,7 @@ export function EntityEditBar({
                 component="button"
                 type="button"
                 size="sm"
-                c={hasError ? ERROR_COLOR : undefined}
+                c={hasError ? "danger" : undefined}
                 onClick={() => onShowField(key)}
               >
                 {label}
@@ -146,38 +142,54 @@ export function EntityEditBar({
           ))}
         </Group>
       </Collapse>
+
       <Group justify="space-between" gap="sm">
         <Group gap="4px var(--mantine-spacing-md)" role="status">
+          {/* If there are errors, the fields are indicated. */}
           {errors.length > 0 && (
-            <Anchor
-              component="button"
-              type="button"
-              size="sm"
-              ta="start"
-              c={ERROR_COLOR}
-              onClick={showNextError}
+            <Tooltip
+              label="Click to go to the next field that needs attention"
+              withArrow
             >
-              {count(errors.length, "field needs", "fields need")} attention
-            </Anchor>
+              <Anchor
+                component="button"
+                type="button"
+                size="sm"
+                ta="start"
+                c="danger"
+                onClick={showNextError}
+              >
+                {countLabel(errors.length, "field needs", "fields need")}{" "}
+                attention
+              </Anchor>
+            </Tooltip>
           )}
+          {/* On change, list and links of fields are shown. */}
           {changeCount > 0 && (
-            <Anchor
-              component="button"
-              type="button"
-              size="sm"
-              ta="start"
-              c="dimmed"
-              aria-expanded={listOpened}
-              aria-controls={listId}
-              onClick={() => setListOpened((opened) => !opened)}
+            <Tooltip
+              label={`${backup === "kept" ? "Changed fields are kept in this browser, even if the page is closed or reloaded. " : ""}Toggle the list of changed fields to see which ones.`}
+              multiline
+              maw={310}
+              withArrow
             >
-              {`${count(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
-              {listOpened ? (
-                <IconChevronDown size={14} className={classes.chevron} />
-              ) : (
-                <IconChevronUp size={14} className={classes.chevron} />
-              )}
-            </Anchor>
+              <Anchor
+                component="button"
+                type="button"
+                size="sm"
+                ta="start"
+                c="dimmed"
+                aria-expanded={listOpened}
+                aria-controls={listId}
+                onClick={() => setListOpened((opened) => !opened)}
+              >
+                {`${countLabel(changeCount, "unsaved change", "unsaved changes")}${BACKUP_HINT[backup]}`}
+                {listOpened ? (
+                  <IconChevronDown size={14} className={classes.chevron} />
+                ) : (
+                  <IconChevronUp size={14} className={classes.chevron} />
+                )}
+              </Anchor>
+            </Tooltip>
           )}
           {fields.length === 0 && (
             <Text size="sm" c="dimmed">
@@ -187,19 +199,36 @@ export function EntityEditBar({
         </Group>
         <Group gap="sm">
           {(changeCount > 0 || !isNew) && (
-            <Button
-              variant="default"
-              onClick={onDiscard}
-              disabled={saving || locked}
+            <Tooltip
+              label="Discard all changes"
+              disabled={changeCount === 0}
+              withArrow
             >
-              {changeCount > 0 ? "Discard" : "Cancel"}
-            </Button>
+              <Button
+                variant="default"
+                onClick={onDiscard}
+                disabled={saving || locked}
+              >
+                {changeCount > 0 ? "Discard" : "Cancel"}
+              </Button>
+            </Tooltip>
           )}
           <Tooltip
-            label={os === "macos" || os === "ios" ? "⌘S" : "Ctrl+S"}
+            label={
+              os === "macos" || os === "ios" ? (
+                <div>
+                  <Kbd>⌘</Kbd> + <Kbd>S</Kbd>
+                </div>
+              ) : (
+                <div>
+                  <Kbd>Ctrl</Kbd> + <Kbd>S</Kbd>
+                </div>
+              )
+            }
             disabled={!canSave}
-            openDelay={500}
+            openDelay={200}
             withArrow
+            pb={10}
           >
             <Button
               onClick={onSave}
