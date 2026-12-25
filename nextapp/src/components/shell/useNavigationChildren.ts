@@ -6,13 +6,38 @@ import type {
   NavigationQuery,
 } from "../../lib/navigation/model";
 
+type StoredResult =
+  ({ status: "ready" } & NavigationChildren) | { status: "error" };
+
+/** Results by query, and the last ready one of each level by its parent. */
+export type NavigationResults = Record<string, StoredResult | undefined>;
+
 export type NavigationResult =
   | { status: "loading" }
   | { status: "error" }
-  | ({ status: "ready" } & NavigationChildren);
+  /** `isStale`: of an earlier query, until the current one is answered. */
+  | ({ status: "ready"; isStale: boolean } & NavigationChildren);
 
-function queryKey({ parent, sort, text, limit }: NavigationQuery): string {
-  return JSON.stringify([parent?.kind, parent?.permId, sort, text, limit]);
+function levelKey({ parent }: NavigationQuery): string {
+  return parent ? `${parent.kind}:${parent.permId}` : "";
+}
+
+function queryKey(query: NavigationQuery): string {
+  const { sort, text, limit } = query;
+  return JSON.stringify([levelKey(query), sort, text, limit]);
+}
+
+export function getNavigationResult(
+  results: NavigationResults,
+  query: NavigationQuery,
+): NavigationResult {
+  const result = results[queryKey(query)];
+  if (result?.status === "error") return result;
+  if (result) return { ...result, isStale: false };
+  const last = results[levelKey(query)];
+  return last?.status === "ready"
+    ? { ...last, isStale: true }
+    : { status: "loading" };
 }
 
 /**
@@ -24,11 +49,8 @@ function queryKey({ parent, sort, text, limit }: NavigationQuery): string {
  */
 export function useNavigationChildren<
   Model extends { queries: NavigationQuery[] },
->(
-  load: LoadNavigationChildren,
-  build: (results: Record<string, NavigationResult>) => Model,
-) {
-  const [results, setResults] = useState<Record<string, NavigationResult>>({});
+>(load: LoadNavigationChildren, build: (results: NavigationResults) => Model) {
+  const [results, setResults] = useState<NavigationResults>({});
   const requested = useRef(new Set<string>());
   const model = useMemo(() => build(results), [build, results]);
 
@@ -38,11 +60,14 @@ export function useNavigationChildren<
       if (requested.current.has(key)) continue;
       requested.current.add(key);
       load(query).then(
-        (children) =>
+        (children) => {
+          const result = { status: "ready" as const, ...children };
           setResults((all) => ({
             ...all,
-            [key]: { status: "ready", ...children },
-          })),
+            [key]: result,
+            [levelKey(query)]: result,
+          }));
+        },
         () => setResults((all) => ({ ...all, [key]: { status: "error" } })),
       );
     }
@@ -51,15 +76,8 @@ export function useNavigationChildren<
   const retry = useCallback((query: NavigationQuery) => {
     const key = queryKey(query);
     requested.current.delete(key);
-    setResults((all) => ({ ...all, [key]: { status: "loading" } }));
+    setResults((all) => ({ ...all, [key]: undefined }));
   }, []);
 
   return { model, retry };
-}
-
-export function getNavigationResult(
-  results: Record<string, NavigationResult>,
-  query: NavigationQuery,
-): NavigationResult {
-  return results[queryKey(query)] ?? { status: "loading" };
 }

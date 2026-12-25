@@ -3,6 +3,12 @@ import type {
   OpenbisPermId,
 } from "@/lib/model/OpenBISModel";
 
+/**
+ * Part of the navigation a space belongs to. openBIS itself does not know it;
+ * it is a setting of the ELN-LIMS UI.
+ */
+export type NavigationSection = "LAB_NOTEBOOK" | "INVENTORY";
+
 /** An entity in the side navigation. */
 export interface NavigationNode {
   kind: OpenbisEntityKind;
@@ -14,6 +20,8 @@ export interface NavigationNode {
   modificationDate: Date;
   /** `undefined` if only loading them can tell. */
   hasChildren?: boolean;
+  /** Only for spaces. */
+  section?: NavigationSection;
 }
 
 /** Order of objects. Spaces, projects and collections are always by name. */

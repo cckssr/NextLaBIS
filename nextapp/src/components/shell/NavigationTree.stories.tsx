@@ -1,23 +1,27 @@
-import { Box } from "@mantine/core";
+import {
+  AppShell,
+  Paper,
+  ScrollArea,
+  Skeleton,
+  Stack,
+  Title,
+} from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import {
   loadNavigationChildrenMock,
   navigationPathMock,
   navigationShortPathMock,
 } from "../../lib/mocks/mockNavigation";
-import type {
-  LoadNavigationChildren,
-  NavigationNode,
-} from "../../lib/navigation/model";
 
 import { NavigationTree } from "./NavigationTree.client";
 
 /**
  * Side navigation from the spaces down to the objects
  * ([#103](https://github.com/cckssr/NextLaBIS/issues/103)). Not connected to
- * [Shell/SideNav](?path=/docs/shell-sidenav--docs) yet.
+ * [Shell/SideNav](?path=/docs/shell-sidenav--docs) yet; the page next to it
+ * is a placeholder.
  */
 const meta = {
   title: "Shell/NavigationTree",
@@ -29,12 +33,39 @@ const meta = {
     loadChildren: { control: false },
     currentPath: { control: false },
   },
-  // Width of the side navigation without its padding
+  parameters: {
+    layout: "fullscreen",
+    docs: { story: { inline: false, height: "700px" } },
+  },
   decorators: [
     (Story) => (
-      <Box w={284}>
-        <Story />
-      </Box>
+      <AppShell
+        padding="xl"
+        header={{ height: 56 }}
+        navbar={{ width: 300, breakpoint: "sm" }}
+      >
+        <AppShell.Header />
+        <AppShell.Navbar p="xs">
+          <AppShell.Section
+            grow
+            component={ScrollArea}
+            type="auto"
+            offsetScrollbars="present"
+          >
+            <Story />
+          </AppShell.Section>
+        </AppShell.Navbar>
+        <AppShell.Main>
+          <Stack>
+            <Title order={2}>Page</Title>
+            {[1, 2, 3].map((key) => (
+              <Paper key={key} withBorder p="md">
+                <Skeleton h={90} animate={false} />
+              </Paper>
+            ))}
+          </Stack>
+        </AppShell.Main>
+      </AppShell>
     ),
   ],
 } satisfies Meta<typeof NavigationTree>;
@@ -42,20 +73,29 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** At the start only the spaces are loaded; each level follows when opened. */
+/**
+ * Lab notebook and inventory are separate trees. At the start only the spaces
+ * are loaded; each level follows when it is opened.
+ */
 export const Default: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await canvas.findByRole("link", { name: "TEACHING" });
+    const notebook = await canvas.findByRole("tree", { name: "Lab Notebook" });
+    const inventory = canvas.getByRole("tree", { name: "Inventory" });
+    await expect(
+      within(inventory).getByRole("link", { name: "MATERIALS" }),
+    ).toBeVisible();
     await expect(args.loadChildren).toHaveBeenCalledOnce();
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open TEACHING" }),
+      within(notebook).getByRole("button", { name: "Open TEACHING" }),
     );
     await userEvent.click(
       await canvas.findByRole("button", { name: "Open BASIC_LAB_COURSE" }),
     );
     // Collections first, and numbers in names in numeric order
     await canvas.findByRole("link", { name: "TK 9 Heat pump" });
-    const names = canvas.getAllByRole("link").map((link) => link.textContent);
+    const names = within(notebook)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
     await expect(names.indexOf("TK 9 Heat pump")).toBeLessThan(
       names.indexOf("TK 16 Air density and vapour pressure"),
     );
@@ -65,17 +105,15 @@ export const Default: Story = {
   },
 };
 
-/** Up to 12 entries are shown in full. Long names take two lines. */
-export const ShortList: Story = {
+/** Up to 12 entries are shown in full, without a filter. */
+export const ShortLevel: Story = {
   args: { currentPath: navigationShortPathMock },
   play: async ({ canvas, userEvent }) => {
     const current = await canvas.findByRole("link", {
       name: "42c Manual measurement",
     });
     await expect(current).toHaveAttribute("aria-current", "page");
-    await expect(
-      canvas.queryByRole("button", { name: /^Show all/ }),
-    ).toBeNull();
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
     // Objects can contain objects
     await userEvent.click(
       canvas.getByRole("button", { name: "Open 42c Manual measurement" }),
@@ -103,7 +141,7 @@ export const SortByName: Story = {
  * A level with 340 objects shows ten of them. The current page is added,
  * because it is not among them.
  */
-export const LongList: Story = {
+export const LongLevel: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas }) => {
     await canvas.findByRole("button", { name: "Show all 340" });
@@ -114,119 +152,94 @@ export const LongList: Story = {
   },
 };
 
-/** "Show all" replaces the tree with the full list. */
-export const FullList: Story = {
+/** The level is short again after it was closed. */
+export const ShowMore: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
+    const samples = () => canvas.getAllByRole("link", { name: /^QD sample/ });
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Show all 340" }),
+      await canvas.findByRole("button", { name: "Show 20 more" }),
     );
-    await expect(
-      canvas.getByRole("searchbox", { name: /^Filter Batch 1/ }),
-    ).toHaveFocus();
-    await canvas.findByRole("button", { name: "Load more (290 left)" });
+    await waitFor(() => expect(samples()).toHaveLength(31));
+    const batch = /^(Open|Close) Batch 1/;
+    await userEvent.click(canvas.getByRole("button", { name: batch }));
+    await userEvent.click(canvas.getByRole("button", { name: batch }));
+    await waitFor(() => expect(samples()).toHaveLength(11));
   },
 };
 
-export const FilterFullList: Story = {
+/** The filter finds entries that are not shown yet. */
+export const FilterLevel: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Show all 340" }),
-    );
-    const filter = canvas.getByRole("searchbox");
+    const filter = await canvas.findByRole("searchbox", {
+      name: /^Filter Batch 1/,
+    });
     await userEvent.type(filter, "sample 33");
     await waitFor(() =>
-      expect(canvas.getAllByRole("link", { name: /^QD sample/ })).toHaveLength(
-        11,
-      ),
+      expect(
+        canvas.getAllByRole("link", { name: /^QD sample 33/ }),
+      ).toHaveLength(11),
     );
-    await userEvent.type(filter, "x");
-    await expect(await canvas.findByText("Nothing found")).toBeVisible();
+    await expect(filter).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: /^Show/ })).toBeNull();
   },
 };
 
-/** Loading more keeps the entries; going back keeps the open levels. */
-export const LoadMoreAndGoBack: Story = {
+/** The whole level opens next to the tree and closes with a chosen page. */
+export const ShowAll: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Show all 340" }),
-    );
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Load more (290 left)" }),
-    );
-    await canvas.findByRole("button", { name: "Load more (240 left)" });
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Back to the tree" }),
-    );
-    await canvas.findByRole("button", { name: "Show all 340" });
+    const showAll = await canvas.findByRole("button", { name: "Show all 340" });
+    await userEvent.click(showAll);
+    const list = within(await screen.findByRole("dialog"));
+    await waitFor(() => expect(list.getByRole("searchbox")).toHaveFocus());
+    await list.findByRole("button", { name: "Show 50 more" });
     await expect(canvas.getByRole("link", { name: "TEACHING" })).toBeVisible();
   },
 };
 
-/** Arrow keys move, open and close; Enter follows the row. */
-export const Keyboard: Story = {
+/** Keyboard users continue where they opened the list. */
+export const CloseList: Story = {
   args: { currentPath: navigationPathMock },
   play: async ({ canvas, userEvent }) => {
     const showAll = await canvas.findByRole("button", { name: "Show all 340" });
-    const row = showAll.closest<HTMLElement>("[role=treeitem]");
-    canvas.getAllByRole("treeitem")[0].focus();
-    for (let i = 0; i < 40 && document.activeElement !== row; i++) {
-      await userEvent.keyboard("{ArrowDown}");
-    }
-    await expect(row).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(await canvas.findByRole("searchbox")).toHaveFocus();
+    await userEvent.click(showAll);
+    const list = within(await screen.findByRole("dialog"));
+    await userEvent.click(list.getByRole("button", { name: "Close list" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // Back at the row it was opened from
+    await waitFor(() =>
+      expect(document.activeElement).toContainElement(showAll),
+    );
   },
 };
 
-export const EmptyLevel: Story = {
+/** The list takes over the filter of the level. */
+export const ShowAllFiltered: Story = {
+  args: { currentPath: navigationPathMock },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      await canvas.findByRole("searchbox", { name: /^Filter Batch 1/ }),
+      "annealed",
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Show all 85" }),
+    );
+    const list = within(await screen.findByRole("dialog"));
+    await expect(list.getByRole("searchbox")).toHaveValue("annealed");
+  },
+};
+
+/** The navigation covers the page, and the list covers the navigation. */
+export const Mobile: Story = {
+  ...ShowAll,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Open MATERIALS" }),
+      await canvas.findByRole("button", { name: "Show all 340" }),
     );
-    await expect(await canvas.findByText("Empty")).toBeVisible();
-  },
-};
-
-export const Loading: Story = {
-  args: { loadChildren: fn(() => new Promise<never>(() => {})) },
-};
-
-/** One level fails; the rest of the tree keeps working. */
-export const LoadingFails: Story = {
-  args: {
-    loadChildren: fn(loadNavigationChildrenMock),
-  },
-  beforeEach: ({ args }) => {
-    let failed = false;
-    const load: LoadNavigationChildren = async (query) => {
-      if (query.parent?.permId === "TEACHING" && !failed) {
-        failed = true;
-        throw new Error("offline");
-      }
-      return loadNavigationChildrenMock(query);
-    };
-    (args.loadChildren as ReturnType<typeof fn>).mockImplementation(load);
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Open TEACHING" }),
-    );
-    await expect(await canvas.findByRole("alert")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
-    await canvas.findByRole("link", { name: "BASIC_LAB_COURSE" });
-  },
-};
-
-const longCode: NavigationNode = {
-  ...navigationPathMock[0],
-  code: "A_VERY_LONG_SPACE_CODE_WITHOUT_ANY_SPACES_".repeat(3),
-};
-
-export const LongCode: Story = {
-  args: {
-    loadChildren: fn(async () => ({ nodes: [longCode], total: 1 })),
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog).toBeVisible());
   },
 };

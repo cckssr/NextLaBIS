@@ -1,98 +1,63 @@
 "use client";
 
 import {
-  ActionIcon,
   Anchor,
-  Box,
-  Group,
-  Loader,
-  SegmentedControl,
+  Divider,
+  Drawer,
   Stack,
   Text,
-  TextInput,
-  Tree,
-  UnstyledButton,
-  useTree,
-  type RenderTreeNodePayload,
+  type TreeNodeData,
 } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
-import {
-  IconArrowLeft,
-  IconChevronRight,
-  IconFlask,
-  IconSearch,
-  IconStack2,
-} from "@tabler/icons-react";
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useMemo, useState } from "react";
 
 import {
   navigationLabel,
   type LoadNavigationChildren,
   type NavigationNode,
+  type NavigationSection,
   type NavigationSort,
 } from "../../lib/navigation/model";
 import { entityHref } from "../../lib/utils/entityHref";
-import {
-  buildNavigationTree,
-  LIST_PAGE_SIZE,
-  navigationValue,
-  type NavigationRow,
-} from "./buildNavigationTree";
+import { navigationValue } from "./buildNavigationTree";
+import { NavigationList } from "./NavigationList.client";
+import { NavigationRows } from "./NavigationRows.client";
+import { NavigationSortControl } from "./NavigationSortControl.client";
 import classes from "./NavigationTree.module.css";
-import { useNavigationChildren } from "./useNavigationChildren";
+import { useNavigationTree } from "./useNavigationTree";
 
 export interface NavigationTreeProps {
   /** Loads one level. Keep the function stable between renders. */
   loadChildren: LoadNavigationChildren;
   /**
    * From the space down to the current page. Its parents are opened, and it is
-   * shown even if it is not among the first entries of its level.
+   * shown even if it is not among the first entries of its level. Keep the
+   * array stable between renders.
    */
   currentPath?: readonly NavigationNode[];
   /** @default "changed" */
   defaultSort?: NavigationSort;
 }
 
-const SORT_OPTIONS: { value: NavigationSort; label: string }[] = [
-  { value: "changed", label: "Changed" },
-  { value: "created", label: "Created" },
-  { value: "name", label: "Name" },
-];
+const SECTION_TITLES: Record<NavigationSection, string> = {
+  LAB_NOTEBOOK: "Lab Notebook",
+  INVENTORY: "Inventory",
+};
+const SECTIONS: NavigationSection[] = ["LAB_NOTEBOOK", "INVENTORY"];
 
-const NO_PATH: readonly NavigationNode[] = [];
-
-/** Values of all parents on the path, so that its last node is visible. */
-function parentValues(path: readonly NavigationNode[]) {
-  return Object.fromEntries(
-    path
-      .slice(0, -1)
-      .map((_, i) => [navigationValue(path.slice(0, i + 1)), true]),
-  );
-}
-
-function isWithin(path: readonly NavigationNode[], list: NavigationNode[]) {
-  return navigationValue(path.slice(0, list.length)) === navigationValue(list);
-}
+const NO_PATH: NavigationNode[] = [];
 
 /**
- * Side navigation from the spaces down to the objects.
+ * Side navigation from the spaces down to the objects, with the lab notebook
+ * above the inventory.
  *
- * - A level with many entries shows the first ones and "Show all". That opens
- *   the full list in place of the tree, with a filter and more details.
+ * - A long level shows the first entries and a filter. "Show more" makes it
+ *   longer, "Show all" opens the whole level in a drawer next to the tree.
  * - The sort order applies to objects. Spaces, projects and collections stay
  *   sorted by name, so they keep their place.
  * - Only levels that are open are loaded.
  *
- * Client Component: open levels, filter and sort order are state.
+ * Client Component: open levels, filters and sort order are state.
  */
 export function NavigationTree({
   loadChildren,
@@ -100,293 +65,110 @@ export function NavigationTree({
   defaultSort = "changed",
 }: NavigationTreeProps) {
   const [sort, setSort] = useState(defaultSort);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
-    parentValues(currentPath),
-  );
-  /** Full lists that were opened, one inside the other. */
-  const [lists, setLists] = useState<NavigationNode[][]>([]);
-  const [filter, setFilter] = useState("");
-  const [debouncedFilter] = useDebouncedValue(filter.trim(), 200);
-  const [limit, setLimit] = useState(LIST_PAGE_SIZE);
-  const sortLabelId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef<HTMLInputElement>(null);
-
-  const listPath = useMemo(() => lists.at(-1) ?? [], [lists]);
-  const listNode = listPath.at(-1);
-  const currentId = currentPath.at(-1)?.permId;
-
-  // Another page was opened.
-  const currentValue = navigationValue(currentPath);
-  const [shownValue, setShownValue] = useState(currentValue);
-  if (shownValue !== currentValue) {
-    setShownValue(currentValue);
-    setExpanded({ ...expanded, ...parentValues(currentPath) });
-    if (!isWithin(currentPath, listPath)) setLists([]);
-  }
-
-  const text = filter.trim() === "" ? "" : debouncedFilter;
-  const build = useCallback(
-    (results: Parameters<typeof buildNavigationTree>[0]["results"]) =>
-      buildNavigationTree({
-        results,
-        expanded,
-        sort,
-        listPath,
-        text,
-        limit,
-        currentPath,
-      }),
-    [expanded, sort, listPath, text, limit, currentPath],
-  );
-  const { model, retry } = useNavigationChildren(loadChildren, build);
-
-  const tree = useTree({
-    expandedState: expanded,
-    // The tree reports only the nodes it shows; remember the others.
-    onExpandedStateChange: (next) =>
-      setExpanded((all) =>
-        Object.entries(next).some(([key, open]) => open !== (all[key] ?? false))
-          ? { ...all, ...next }
-          : all,
-      ),
-    selectedState: [...model.rows].flatMap(([value, row]) =>
-      row.type === "entity" && row.node.permId === currentId ? [value] : [],
-    ),
+  const controller = useNavigationTree({
+    loadChildren,
+    sort,
+    rootPath: NO_PATH,
+    currentPath,
   });
+  /** Kept after closing, for the transition. */
+  const [list, setList] = useState<{
+    path: NavigationNode[];
+    filter: string;
+  } | null>(null);
+  const [listOpened, setListOpened] = useState(false);
+  const listNode = list?.path.at(-1);
 
-  function showList(next: NavigationNode[][]) {
-    setLists(next);
-    setFilter("");
-    setLimit(LIST_PAGE_SIZE);
+  function showAll(path: NavigationNode[], filter: string) {
+    setList({ path, filter });
+    setListOpened(true);
   }
+  const closeList = () => setListOpened(false);
 
-  // The button that switched the view is gone afterwards; keep the focus here.
-  const previousDepth = useRef(lists.length);
-  useEffect(() => {
-    if (previousDepth.current === lists.length) return;
-    const opened = previousDepth.current < lists.length;
-    previousDepth.current = lists.length;
-    const { activeElement } = document;
-    const focusIsElsewhere =
-      activeElement !== document.body &&
-      !rootRef.current?.contains(activeElement);
-    if (focusIsElsewhere) return;
-    if (opened) filterRef.current?.focus();
-    else {
-      rootRef.current
-        ?.querySelector<HTMLElement>("[role=treeitem]")
-        ?.focus({ preventScroll: true });
-    }
-  }, [lists.length]);
-
-  function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
-    const item = event.target as HTMLElement;
-    if (event.key !== "Enter" || item.role !== "treeitem") return;
-    event.preventDefault();
-    item.querySelector<HTMLElement>("[data-row-action]")?.click();
-  }
-
-  function renderRow({
-    node,
-    expanded: open,
-    ...payload
-  }: RenderTreeNodePayload) {
-    const row = model.rows.get(node.value);
-    return (
-      <Box
-        {...payload.elementProps}
-        className={`${payload.elementProps.className} ${classes.row}`}
-      >
-        {row && renderContent(row, open, payload)}
-      </Box>
-    );
-  }
-
-  function renderContent(
-    row: NavigationRow,
-    open: boolean,
-    {
-      hasChildren,
-      level,
-      tree: { toggleExpanded },
-      elementProps,
-    }: Pick<
-      RenderTreeNodePayload,
-      "hasChildren" | "level" | "tree" | "elementProps"
-    >,
-  ) {
-    if (row.type === "entity") {
-      const { node } = row;
-      const label = navigationLabel(node);
-      const KindIcon =
-        node.kind === "OBJECT"
-          ? IconFlask
-          : node.kind === "COLLECTION"
-            ? IconStack2
-            : null;
-      return (
-        <>
-          {hasChildren ? (
-            <ActionIcon
-              variant="transparent"
-              c="dimmed"
-              size={20}
-              tabIndex={-1}
-              aria-label={`${open ? "Close" : "Open"} ${label}`}
-              onClick={() => toggleExpanded(elementProps["data-value"])}
-            >
-              <IconChevronRight
-                size={14}
-                className={classes.chevron}
-                data-open={open || undefined}
-              />
-            </ActionIcon>
-          ) : (
-            <span className={classes.noChevron} />
-          )}
-          <UnstyledButton
-            component={Link}
-            href={entityHref(node.kind, node.permId)}
-            className={classes.link}
-            tabIndex={-1}
-            title={label === node.code ? label : `${label} (${node.code})`}
-            aria-current={node.permId === currentId ? "page" : undefined}
-            data-row-action
-          >
-            {KindIcon && (
-              <KindIcon size={14} className={classes.icon} aria-hidden />
-            )}
-            <span className={classes.text}>
-              <span className={classes.label}>{label}</span>
-              {listNode && level === 1 && node.kind === "OBJECT" && (
-                <Text span size="xs" c="dimmed">
-                  {node.code} · {sort === "created" ? "created" : "changed"}{" "}
-                  {(sort === "created"
-                    ? node.registrationDate
-                    : node.modificationDate
-                  )
-                    .toISOString()
-                    .slice(0, 10)}
-                </Text>
-              )}
-            </span>
-          </UnstyledButton>
-        </>
-      );
-    }
-
-    if (row.type === "loading") {
-      return <Loader size={14} ml={24} my={5} aria-label="Loading" />;
-    }
-    if (row.type === "empty") {
-      return (
-        <Text size="sm" c="dimmed" pl={24}>
-          {row.text}
-        </Text>
-      );
-    }
-    const action = {
-      showAll: () => row.type === "showAll" && showList([...lists, row.path]),
-      loadMore: () => setLimit(limit + LIST_PAGE_SIZE),
-      error: () => row.type === "error" && retry(row.query),
-    }[row.type];
-    return (
-      <Group gap="xs" pl={24}>
-        {row.type === "error" && (
-          <Text size="sm" c="var(--mantine-color-error)" role="alert">
-            Could not be loaded.
-          </Text>
-        )}
-        <Anchor
-          component="button"
-          type="button"
-          size="sm"
-          c="dimmed"
-          underline="always"
-          tabIndex={-1}
-          onClick={action}
-          data-row-action
-        >
-          {row.type === "showAll"
-            ? `Show all ${row.total}`
-            : row.type === "loadMore"
-              ? `Load more (${row.remaining} left)`
-              : "Retry"}
-        </Anchor>
-      </Group>
-    );
-  }
-
-  const parentsLabel = listPath.slice(0, -1).map(navigationLabel).join(" / ");
+  const { data, rows } = controller.model;
+  // The tree resets itself for every new array.
+  const { sections, others } = useMemo(() => {
+    const sectionOf = ({ value }: TreeNodeData) => {
+      const row = rows.get(value);
+      return row?.type === "entity" ? row.node.section : undefined;
+    };
+    return {
+      sections: SECTIONS.map((section) => ({
+        title: SECTION_TITLES[section],
+        data: data.filter((node) => sectionOf(node) === section),
+      })).filter((section) => section.data.length > 0),
+      // Spaces without a section, and the states loading, empty and error
+      others: data.filter((node) => sectionOf(node) === undefined),
+    };
+  }, [data, rows]);
 
   return (
-    <Stack gap="xs" ref={rootRef}>
-      {listNode && (
-        <>
-          <Group gap={4} wrap="nowrap" align="flex-start">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label="Back to the tree"
-              onClick={() => showList(lists.slice(0, -1))}
-            >
-              <IconArrowLeft size={16} />
-            </ActionIcon>
-            <div className={classes.listTitle}>
-              <Text size="xs" c="dimmed" truncate title={parentsLabel}>
-                {parentsLabel}
+    <Stack gap="xs">
+      <NavigationSortControl value={sort} onChange={setSort} />
+      {sections.map((section) => (
+        <div key={section.title}>
+          <Divider label={section.title} labelPosition="left" mb={4} />
+          <NavigationRows
+            controller={controller}
+            data={section.data}
+            aria-label={section.title}
+            onShowAll={showAll}
+          />
+        </div>
+      ))}
+      {others.length > 0 && (
+        <NavigationRows
+          controller={controller}
+          data={others}
+          aria-label="Spaces"
+          onShowAll={showAll}
+        />
+      )}
+      <Drawer
+        opened={listOpened}
+        onClose={closeList}
+        size="sm"
+        // Next to the tree and below the header, which stay usable.
+        classNames={{ inner: classes.besideTree, overlay: classes.besideTree }}
+        overlayProps={{ backgroundOpacity: 0.2 }}
+        lockScroll={false}
+        transitionProps={{ transition: "fade" }}
+        closeButtonProps={{ "aria-label": "Close list" }}
+        title={
+          list &&
+          listNode && (
+            <>
+              <Text size="xs" c="dimmed" className={classes.title}>
+                {list.path.slice(0, -1).map(navigationLabel).join(" / ")}
               </Text>
               <Anchor
                 component={Link}
                 href={entityHref(listNode.kind, listNode.permId)}
+                onClick={closeList}
                 c="inherit"
                 fw={600}
+                className={classes.title}
               >
                 {navigationLabel(listNode)}
               </Anchor>
-            </div>
-          </Group>
-          <TextInput
-            ref={filterRef}
-            type="search"
-            size="xs"
-            aria-label={`Filter ${navigationLabel(listNode)}`}
-            placeholder="Filter by name or code"
-            leftSection={<IconSearch size={14} aria-hidden />}
-            value={filter}
-            onChange={(event) => {
-              setFilter(event.currentTarget.value);
-              setLimit(LIST_PAGE_SIZE);
-            }}
+            </>
+          )
+        }
+      >
+        {list && (
+          <NavigationList
+            key={`${navigationValue(list.path)} ${list.filter}`}
+            loadChildren={loadChildren}
+            path={list.path}
+            currentPath={currentPath}
+            sort={sort}
+            onSortChange={setSort}
+            defaultFilter={list.filter}
+            onShowAll={showAll}
+            onOpenPage={closeList}
           />
-        </>
-      )}
-      <Group gap="xs" wrap="nowrap">
-        <Text size="xs" c="dimmed" id={sortLabelId}>
-          Sort
-        </Text>
-        <SegmentedControl
-          size="xs"
-          fullWidth
-          flex={1}
-          aria-labelledby={sortLabelId}
-          data={SORT_OPTIONS}
-          value={sort}
-          onChange={(value) => setSort(value as NavigationSort)}
-        />
-      </Group>
-      <Tree
-        key={navigationValue(listPath)}
-        aria-label={listNode ? navigationLabel(listNode) : "Spaces"}
-        data={model.data}
-        tree={tree}
-        levelOffset={16}
-        expandOnClick={false}
-        allowRangeSelection={false}
-        renderNode={renderRow}
-        onKeyDown={handleKeyDown}
-      />
+        )}
+      </Drawer>
     </Stack>
   );
 }

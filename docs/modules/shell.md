@@ -18,6 +18,8 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 | `TopNav`          | Header with the main navigation buttons and the user                       |
 | `SideNav`         | Side navigation, container of the tree browser                             |
 | `NavigationTree`  | Tree from the spaces down to the objects                                   |
+| `NavigationList`  | One whole level of the tree, shown in the drawer                           |
+| `NavigationRows`  | Rows of the tree and the list: links, filter, "Show more", states          |
 | `Breadcrumbs`     | Trail from the space down to the current entity                            |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell*.
@@ -30,7 +32,9 @@ An entity URL contains only one id, so the parents cannot be read from the path.
 
 The tree keeps the nesting of openBIS, but no level can push the others out of view:
 
-- **Long levels are shortened.** A level with more than 12 entries shows the first ten and "Show all". That replaces the tree with the full list of this level, with a filter, codes and dates. The entity of the current page is always shown, even if it is further down.
+- **Long levels are shortened.** A level with more than 12 entries shows the first ten and a filter for this level. "Show 20 more" makes it longer in place; "Show all" opens the whole level in a drawer next to the tree, with codes and dates. The entity of the current page is always shown, even if it is further down.
+- **The drawer covers the page only while it is open.** It lies beside the navigation, so the page keeps its width, and it closes when an entry is opened.
+- **Lab notebook and inventory are separate sections.** openBIS has no such separation, so each space carries its section as data (`section` of `NavigationNode`). Spaces without one follow below.
 - **The sort order applies to objects only.** Spaces, projects and collections stay sorted by name, so they keep their place. Collections come before the objects next to them.
 - **Datasets are not in the tree.** They are listed on the page of their object or collection.
 

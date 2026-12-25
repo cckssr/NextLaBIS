@@ -1,40 +1,57 @@
 import type { TreeNodeData } from "@mantine/core";
 
-import type {
-  NavigationNode,
-  NavigationQuery,
-  NavigationSort,
+import {
+  navigationLabel,
+  type NavigationNode,
+  type NavigationQuery,
+  type NavigationSort,
 } from "../../lib/navigation/model";
-import { navigationLabel } from "../../lib/navigation/model";
 import {
   getNavigationResult,
-  type NavigationResult,
+  type NavigationResults,
 } from "./useNavigationChildren";
 
-/** Longer lists show only the first ones and a link to the full list. */
-const PREVIEW_SIZE = 10;
-/** Up to here the link would take as much space as the remaining entries. */
-const PREVIEW_LIMIT = 12;
-export const LIST_PAGE_SIZE = 50;
+/** Entries of a level at the start, and how many "Show more" adds. */
+const TREE_PAGE = { first: 10, step: 20 };
+const LIST_PAGE = { first: 50, step: 50 };
+/** So few remaining entries are shown instead of a button for them. */
+const SLACK = 2;
 
 export type NavigationRow =
   | { type: "entity"; node: NavigationNode }
-  /** Opens the full list of the last node in `path`. */
-  | { type: "showAll"; path: NavigationNode[]; total: number }
-  | { type: "loadMore"; remaining: number }
+  /** Filter of the level `level`. */
+  | { type: "filter"; level: string; label: string }
+  | {
+      type: "more";
+      level: string;
+      path: NavigationNode[];
+      /** Number of entries that "Show more" adds. */
+      step: number;
+      /** Length of the level after that. */
+      nextShown: number;
+      total: number;
+      /** Whether the whole level can open as a list of its own. */
+      canShowAll: boolean;
+    }
   | { type: "error"; query: NavigationQuery }
   | { type: "empty"; text: string }
   | { type: "loading" };
 
 export interface NavigationTreeState {
-  results: Record<string, NavigationResult>;
-  expanded: Record<string, boolean>;
+  results: NavigationResults;
   sort: NavigationSort;
-  /** From the space down to the node whose full list is shown; else empty. */
-  listPath: NavigationNode[];
-  /** Filter and length of the full list. */
-  text: string;
-  limit: number;
+  /**
+   * From the space down to the node whose children are the first level; empty
+   * for the spaces.
+   */
+  rootPath: NavigationNode[];
+  /** Open nodes, by their value. */
+  expanded: Record<string, boolean>;
+  /** Number of entries of levels that were made longer. */
+  shown: Record<string, number | undefined>;
+  /** Filter of each level as typed, and as loaded after a short pause. */
+  filters: Record<string, string>;
+  texts: Record<string, string>;
   /** From the space down to the current page. */
   currentPath: readonly NavigationNode[];
 }
@@ -48,8 +65,8 @@ export interface NavigationTreeModel {
 }
 
 /**
- * Identifies a node by its position, because an object with two parents
- * appears twice.
+ * Identifies a node, and the level of its children, by the position: an
+ * object with two parents appears twice.
  */
 export function navigationValue(path: readonly NavigationNode[]): string {
   return path.map(({ kind, permId }) => `${kind}:${permId}`).join(">");
@@ -57,11 +74,12 @@ export function navigationValue(path: readonly NavigationNode[]): string {
 
 export function buildNavigationTree({
   results,
-  expanded,
   sort,
-  listPath,
-  text,
-  limit,
+  rootPath,
+  expanded,
+  shown: shownByLevel,
+  filters,
+  texts,
   currentPath,
 }: NavigationTreeState): NavigationTreeModel {
   const rows: NavigationTreeModel["rows"] = new Map();
@@ -77,51 +95,68 @@ export function buildNavigationTree({
     path: NavigationNode[],
     nodes: NavigationNode[],
   ): NavigationNode[] {
-    if (currentPath.length <= path.length) return [];
-    const onPath = path.every(
-      ({ permId }, index) => permId === currentPath[index].permId,
-    );
     const current = currentPath[path.length];
-    return onPath && !nodes.some(({ permId }) => permId === current.permId)
+    const isBelow =
+      current !== undefined &&
+      path.every(({ permId }, i) => permId === currentPath[i].permId);
+    return isBelow && !nodes.some(({ permId }) => permId === current.permId)
       ? [current]
       : [];
   }
 
-  function buildLevel(path: NavigationNode[], isList: boolean): TreeNodeData[] {
-    const prefix = navigationValue(path);
+  function buildLevel(path: NavigationNode[]): TreeNodeData[] {
+    const isRoot = path.length === rootPath.length;
+    const level = navigationValue(path);
+    const page = isRoot ? LIST_PAGE : TREE_PAGE;
+    const shown = shownByLevel[level] ?? page.first;
+    const isFiltered = (filters[level] ?? "").trim() !== "";
     const query: NavigationQuery = {
       parent: path.at(-1) ?? null,
       sort,
-      text: isList ? text : "",
-      limit: isList ? limit : PREVIEW_LIMIT,
+      text: isFiltered ? (texts[level] ?? "") : "",
+      limit: shown + SLACK,
     };
     queries.push(query);
+    const result = getNavigationResult(results, query);
 
-    let result = getNavigationResult(results, query);
-    const isLoading = result.status === "loading";
-    // While more entries load, keep the ones that are there.
-    if (isLoading && isList && limit > LIST_PAGE_SIZE) {
-      const previous = { ...query, limit: limit - LIST_PAGE_SIZE };
-      result = getNavigationResult(results, previous);
-    }
+    // Stays while a filter is set, however few entries it leaves.
+    const isLong =
+      isFiltered ||
+      (result.status === "ready" && result.total > page.first + SLACK);
+    const parent = path.at(-1);
+    const filterRow =
+      parent && !isRoot && isLong
+        ? [
+            addRow(
+              `${level}#filter`,
+              { type: "filter", level, label: navigationLabel(parent) },
+              "Filter",
+            ),
+          ]
+        : [];
+
     if (result.status === "loading") {
-      return [addRow(`${prefix}#loading`, { type: "loading" }, "Loading")];
+      return [
+        ...filterRow,
+        addRow(`${level}#loading`, { type: "loading" }, "Loading"),
+      ];
     }
     if (result.status === "error") {
-      return [addRow(`${prefix}#error`, { type: "error", query }, "Error")];
+      return [
+        ...filterRow,
+        addRow(`${level}#error`, { type: "error", query }, "Error"),
+      ];
     }
 
     const { total } = result;
-    const isShortened = !isList && path.length > 0 && total > PREVIEW_LIMIT;
-    const listed = isShortened
-      ? result.nodes.slice(0, PREVIEW_SIZE)
-      : result.nodes;
+    const hasMore = total > shown + SLACK;
+    const listed = result.nodes.slice(0, hasMore ? shown : undefined);
     const nodes =
-      isShortened || (isList && query.text === "" && total > listed.length)
+      total > listed.length && !isFiltered
         ? [...listed, ...missingCurrentNode(path, listed)]
         : listed;
 
-    const level = nodes.map((node): TreeNodeData => {
+    const entries = nodes.map((node): TreeNodeData => {
       const childPath = [...path, node];
       const value = navigationValue(childPath);
       const hasChildren = node.hasChildren !== false;
@@ -129,30 +164,31 @@ export function buildNavigationTree({
         ...addRow(value, { type: "entity", node }, navigationLabel(node)),
         hasChildren,
         children:
-          hasChildren && expanded[value]
-            ? buildLevel(childPath, false)
-            : undefined,
+          hasChildren && expanded[value] ? buildLevel(childPath) : undefined,
       };
     });
 
-    if (total === 0) {
-      const empty = query.text === "" ? "Empty" : "Nothing found";
-      level.push(addRow(`${prefix}#empty`, { type: "empty", text: empty }, ""));
-    } else if (isShortened) {
-      level.push(
-        addRow(`${prefix}#all`, { type: "showAll", path, total }, "Show all"),
-      );
-    } else if (isLoading) {
-      level.push(addRow(`${prefix}#loading`, { type: "loading" }, "Loading"));
-    } else if (isList && total > listed.length) {
-      const remaining = total - listed.length;
-      level.push(
-        addRow(`${prefix}#more`, { type: "loadMore", remaining }, "Load more"),
+    const end: TreeNodeData[] = [];
+    if (result.isStale) {
+      end.push(addRow(`${level}#loading`, { type: "loading" }, "Loading"));
+    } else if (total === 0) {
+      const text = isFiltered ? "Nothing found" : "Empty";
+      end.push(addRow(`${level}#empty`, { type: "empty", text }, text));
+    } else if (hasMore) {
+      const step = Math.min(page.step, total - shown);
+      const nextShown = shown + page.step;
+      const canShowAll = !isRoot;
+      end.push(
+        addRow(
+          `${level}#more`,
+          { type: "more", level, path, step, nextShown, total, canShowAll },
+          "Show more",
+        ),
       );
     }
-    return level;
+    return [...filterRow, ...entries, ...end];
   }
 
-  const data = buildLevel(listPath, listPath.length > 0);
+  const data = buildLevel(rootPath);
   return { data, rows, queries };
 }

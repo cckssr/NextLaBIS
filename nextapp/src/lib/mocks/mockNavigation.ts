@@ -1,6 +1,6 @@
 /**
  * Entities for the side navigation: a teaching lab with short lists and long,
- * similar names, and a research project with hundreds of samples.
+ * similar names, a research project with hundreds of samples, and an inventory.
  */
 import type { OpenbisEntityKind } from "../model/OpenBISModel";
 import type {
@@ -101,7 +101,24 @@ const samples = Array.from({ length: 340 }, (_, index) =>
 );
 add(dots, "COLLECTION", "QUANTUM_DOTS_2026_EXP_2", "Batch 2, planned");
 add(optics, "PROJECT", "LASER_SPECTROSCOPY", null);
-add(null, "SPACE", "MATERIALS", null);
+
+/** Spaces of the inventory; all others belong to the lab notebook. */
+const materials = add(null, "SPACE", "MATERIALS", null);
+const chemicals = add(materials, "PROJECT", "CHEMICALS", null);
+const solvents = add(chemicals, "COLLECTION", "SOLVENTS", "Solvents");
+for (const [index, name] of [
+  "Toluene",
+  "Acetone",
+  "Isopropanol",
+  "1-Octadecene",
+].entries()) {
+  add(solvents, "OBJECT", `CHEM${index + 1}`, name, index * 20);
+}
+const methods = add(null, "SPACE", "METHODS", null);
+for (const space of childrenOf.get("") ?? []) {
+  space.section =
+    space === materials || space === methods ? "INVENTORY" : "LAB_NOTEBOOK";
+}
 
 /** From the space down to a sample far behind the first ones of its batch. */
 export const navigationPathMock: NavigationNode[] = [
