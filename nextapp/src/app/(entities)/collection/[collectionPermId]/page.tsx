@@ -6,6 +6,7 @@ import { EntityIdentification } from "@/components/entities/EntityIdentification
 import { EntityPageEditProvider } from "@/components/entities/EntityPageEditProvider.client";
 import { EntityPageLayout } from "@/components/entities/EntityPageLayout.server";
 import { EntityTable } from "@/components/entities/EntityTable.client";
+import { FileTable } from "@/components/entities/FileTable.client";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
@@ -56,6 +57,7 @@ export default async function CollectionOverviewPage({
     draftKey,
     objects,
     datasets,
+    files,
   } = overview;
 
   return (
@@ -92,6 +94,9 @@ export default async function CollectionOverviewPage({
             count: datasets.length,
             content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
           },
+          files: files
+            ? { count: files.length, content: <FileTable files={files} /> }
+            : undefined,
         }}
       />
     </EntityPageEditProvider>

@@ -7,9 +7,11 @@ import type { ServerCapabilities } from "../model/ServerCapabilities";
 import type {
   OpenbisCollection,
   OpenbisDataset,
+  OpenbisFile,
   OpenbisObject,
 } from "../model/OpenBISModel";
 import {
+  afsFiles,
   allDatasetShapes,
   allObjectShapes,
   archiveContent,
@@ -24,7 +26,7 @@ import { labStockObjects, labStockContent } from "./mockLabStock";
 import { mockSpaceContents, type MockSpaceContent } from "./mockSpace";
 
 /** The server the mock data stands for. */
-export const mockServer: ServerCapabilities = serverCapabilities.openbis7;
+const mockServer: ServerCapabilities = serverCapabilities.openbis7;
 
 export const allMockSpaces: MockSpaceContent[] = [
   ...mockSpaceContents,
@@ -71,3 +73,12 @@ export const allMockDatasets: OpenbisDataset[] = datasets.map((dataset) => ({
     .filter((d) => d.components?.some((c) => c.permId === dataset.permId))
     .map(refTo),
 }));
+
+/**
+ * Files stored directly on an object or collection, without folders; `null`
+ * if the server has no such files.
+ */
+export function getMockFiles(ownerPermId: string): OpenbisFile[] | null {
+  if (!mockServer.afs) return null;
+  return afsFiles.filter((f) => f.ownerPermId === ownerPermId && !f.directory);
+}
