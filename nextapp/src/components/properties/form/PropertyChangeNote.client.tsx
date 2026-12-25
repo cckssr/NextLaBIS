@@ -36,14 +36,14 @@ export function PropertyChangeNote({
         lineClamp={conflict ? 3 : 1}
         style={{ overflowWrap: "anywhere" }}
       >
-        {conflict ? "Changed in openBIS since: " : "Was "}
+        {conflict ? "Changed in openBIS since: " : "Was: "}
         <b>{storedText ?? (conflict ? "not set" : "empty")}</b>
       </Text>
       <Button
         size="compact-xs"
         // A long value is cut off, never the button.
         flex="none"
-        variant={conflict ? "default" : "subtle"}
+        variant={conflict ? "default" : "outline"}
         // Tab leads from field to field; the shown value can be typed as well.
         tabIndex={conflict ? undefined : -1}
         aria-label={
