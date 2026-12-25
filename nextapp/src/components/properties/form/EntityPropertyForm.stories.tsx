@@ -178,7 +178,7 @@ export const ChangedField: Story = {
   play: async ({ canvas, userEvent }) => {
     const batch = canvas.getByLabelText(/^Batch number/);
     await userEvent.type(batch, "2");
-    await expect(canvas.getByText(/^Was/)).toHaveTextContent("Was BATCH_001");
+    await expect(canvas.getByText(/^Was/)).toHaveTextContent("Was: BATCH_001");
     // Tab leads to the next field, not to the button.
     await userEvent.tab();
     await expect(document.activeElement).not.toHaveTextContent("Reset");

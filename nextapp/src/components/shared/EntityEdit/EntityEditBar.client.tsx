@@ -158,7 +158,7 @@ export function EntityEditBar({
                 type="button"
                 size="sm"
                 ta="start"
-                c="error"
+                c={ERROR_COLOR}
                 onClick={showNextError}
               >
                 {countLabel(errors.length, "field needs", "fields need")}{" "}
@@ -169,7 +169,7 @@ export function EntityEditBar({
           {/* On change, list and links of fields are shown. */}
           {changeCount > 0 && (
             <Tooltip
-              label="Changed fields are kept in this browser, even if the page is closed or reloaded. Toggle the list of changed fields to see which ones."
+              label={`${backup === "kept" ? "Changed fields are kept in this browser, even if the page is closed or reloaded. " : ""}Toggle the list of changed fields to see which ones.`}
               multiline
               maw={310}
               withArrow
@@ -201,7 +201,11 @@ export function EntityEditBar({
         </Group>
         <Group gap="sm">
           {(changeCount > 0 || !isNew) && (
-            <Tooltip label="Discard all changes" withArrow>
+            <Tooltip
+              label="Discard all changes"
+              disabled={changeCount === 0}
+              withArrow
+            >
               <Button
                 variant="default"
                 onClick={onDiscard}

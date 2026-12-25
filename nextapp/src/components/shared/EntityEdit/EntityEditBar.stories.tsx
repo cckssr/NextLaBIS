@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import { EntityEditBar } from "./EntityEditBar.client";
 import type { EntityEditField } from "./entityEditContext";
@@ -73,7 +73,18 @@ export const NoChangesOfNewEntity: Story = {
 export const KeptInBrowser: Story = { args: { backup: "kept" } };
 
 /** The browser refuses to store the changes, e.g. in private mode. */
-export const NoBackup: Story = { args: { backup: "failed" } };
+export const NoBackup: Story = {
+  args: { backup: "failed" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.hover(
+      canvas.getByRole("button", { name: /^2 unsaved changes/ }),
+    );
+    const tooltip = await within(canvasElement.ownerDocument.body).findByRole(
+      "tooltip",
+    );
+    await expect(tooltip).not.toHaveTextContent("kept in this browser");
+  },
+};
 
 /** Errors count from the moment a field shows them; a click leads to the next. */
 export const FieldsNeedAttention: Story = {
@@ -89,6 +100,9 @@ export const FieldsNeedAttention: Story = {
     await expect(canvas.getByText("2 unsaved changes")).toBeVisible();
     const errors = canvas.getByRole("button", {
       name: "2 fields need attention",
+    });
+    await expect(errors).toHaveStyle({
+      color: getComputedStyle(errors).getPropertyValue("--mantine-color-error"),
     });
     for (const label of ["Sample name", "Synthesis date", "Sample name"]) {
       await userEvent.click(errors);
