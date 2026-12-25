@@ -95,6 +95,18 @@ export function restoreTab(
   return closeTab(tabs, tab.href).toSpliced(index, 0, { ...tab, pinned: true });
 }
 
+/** Puts all closed tabs back, before those opened since. */
+export function restoreTabs(
+  tabs: EntityTab[],
+  closed: EntityTab[],
+): EntityTab[] {
+  const hrefs = new Set(closed.map((tab) => tab.href));
+  return [
+    ...closed.map((tab) => ({ ...tab, pinned: true })),
+    ...tabs.filter((tab) => !hrefs.has(tab.href)),
+  ];
+}
+
 /**
  * The tabs of this browser tab: another one has its own. Storage can be
  * blocked; there are no tabs then.

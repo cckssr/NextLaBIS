@@ -42,6 +42,7 @@ const meta = {
     onSelect: fn(),
     onPin: fn(),
     onClose: fn(),
+    onCloseAll: fn(),
   },
 } satisfies Meta<typeof EntityTabs>;
 

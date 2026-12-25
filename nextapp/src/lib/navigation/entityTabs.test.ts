@@ -7,6 +7,7 @@ import {
   parseEntityTabs,
   pinTab,
   restoreTab,
+  restoreTabs,
   setTabDraft,
   toTabHref,
   type EntityTab,
@@ -61,6 +62,15 @@ describe("entity tabs", () => {
     const closed = closeTab(tabs, "/object/2");
     expect(closed).toEqual([tab("1"), tab("3")]);
     expect(restoreTab(closed, tabs[1], 1)).toEqual(tabs);
+  });
+
+  it("brings all tabs back, next to one opened since", () => {
+    const closed = [tab("1", { hasDraft: true }), preview("2")];
+    expect(restoreTabs([preview("3"), preview("2")], closed)).toEqual([
+      tab("1", { hasDraft: true }),
+      tab("2"),
+      preview("3"),
+    ]);
   });
 
   it("reads stored tabs and leaves out everything else", () => {

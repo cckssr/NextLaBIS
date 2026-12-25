@@ -16,6 +16,7 @@ import { hrefAfterClosing, type EntityTab } from "@/lib/navigation/entityTabs";
 import { navigationLabel } from "@/lib/navigation/model";
 import { parseEntityHref } from "@/lib/utils/entityHref";
 import classes from "./EntityTabs.module.css";
+import { EntityTabsMenu } from "./EntityTabsMenu.client";
 import type { EntityTabNodes } from "./useEntityTabs";
 
 export interface EntityTabsProps {
@@ -28,6 +29,7 @@ export interface EntityTabsProps {
   onSelect: (href: string) => void;
   onPin: (href: string) => void;
   onClose: (tab: EntityTab) => void;
+  onCloseAll: () => void;
 }
 
 /**
@@ -39,6 +41,7 @@ export interface EntityTabsProps {
  * - A dot marks unsaved changes.
  * - After closing a tab the focus moves to the one that is shown next.
  * - Tabs that do not fit scroll sideways; the current one is always in view.
+ *   With two or more, a menu at the end lists and closes all of them.
  *
  * Links in a list, not Mantine `Tabs`: each tab is a page with its own URL,
  * and a tab of an ARIA tab list may not contain buttons.
@@ -52,6 +55,7 @@ export function EntityTabs({
   onSelect,
   onPin,
   onClose,
+  onCloseAll,
 }: EntityTabsProps) {
   const activeRef = useRef<HTMLLIElement>(null);
   useEffect(() => {
@@ -77,7 +81,7 @@ export function EntityTabs({
 
   return (
     <nav aria-label="Open pages" className={classes.root}>
-      <Scroller controlSize={36} draggable={false} h="100%">
+      <Scroller controlSize={36} draggable={false} h="100%" flex={1} miw={0}>
         <ul className={classes.list} ref={listRef}>
           {tabs.map((tab) => {
             const { href, pinned, hasDraft } = tab;
@@ -172,6 +176,16 @@ export function EntityTabs({
           })}
         </ul>
       </Scroller>
+      {/* All of them in a list, and "Close all". */}
+      {tabs.length > 1 && (
+        <EntityTabsMenu
+          tabs={tabs}
+          nodes={nodes}
+          activeHref={activeHref}
+          onSelect={onSelect}
+          onCloseAll={onCloseAll}
+        />
+      )}
     </nav>
   );
 }

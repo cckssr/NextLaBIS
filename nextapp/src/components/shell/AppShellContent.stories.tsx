@@ -264,6 +264,35 @@ export const CloseTabWithChanges: Story = {
   },
 };
 
+/**
+ * On a page without a tab. With unsaved changes the message stays until the
+ * user closes it.
+ */
+export const CloseAllTabs: Story = {
+  beforeEach: () => writeEntityTabs(openTabs),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "All open pages" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Close all" }),
+    );
+    await expect(
+      canvas.queryByRole("navigation", { name: "Open pages" }),
+    ).toBeNull();
+    const message = await screen.findByText(
+      "2 tabs closed. Unsaved changes in 1 of them are kept in this browser.",
+    );
+    await waitFor(() => expect(message).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Reopen" }));
+    await expect(
+      within(
+        canvas.getByRole("navigation", { name: "Open pages" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(2);
+  },
+};
+
 /** Content taller than the viewport scrolls below the fixed header. */
 export const LongContent: Story = {
   args: {

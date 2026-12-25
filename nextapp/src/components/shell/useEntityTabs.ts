@@ -14,6 +14,7 @@ import {
   pinTab,
   readEntityTabs,
   restoreTab,
+  restoreTabs,
   setTabDraft,
   toTabHref,
   writeEntityTabs,
@@ -155,5 +156,8 @@ export function useEntityTabs(pathname: string, load: LoadNavigationEntities) {
     close: (href: string) => update((current) => closeTab(current, href)),
     restore: (tab: EntityTab, index: number) =>
       update((current) => restoreTab(current, tab, index)),
+    closeAll: () => update(() => []),
+    restoreAll: (closed: EntityTab[]) =>
+      update((current) => restoreTabs(current, closed)),
   };
 }

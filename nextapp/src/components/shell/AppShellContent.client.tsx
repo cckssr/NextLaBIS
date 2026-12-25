@@ -20,6 +20,7 @@ import {
   writeNavigationOpen,
   writeNavigationWidth,
 } from "@/lib/navigation/navigationState";
+import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
 import { EntityTabs } from "./EntityTabs.client";
 import { SideNav, type SideNavProps } from "./SideNav.client";
@@ -135,39 +136,77 @@ export default function AppShellContent({
     writeNavigationOpen(!desktopOpen);
   }
 
-  /** Asks nothing: unsaved changes stay in the browser, and it can be undone. */
+  /**
+   * Closing asks nothing: unsaved changes stay in the browser, and it can be
+   * undone. `href` is the page to go back to, if it was open.
+   */
+  function offerReopening(
+    message: string,
+    { href, onReopen }: { href: string | null; onReopen: () => void },
+    autoClose: number | false = REOPEN_TIME_MS,
+  ) {
+    const id = `reopen-${message}-${href}`;
+    const handleReopen = () => {
+      notifications.hide(id);
+      onReopen();
+    };
+    const buttonProps = {
+      size: "compact-sm",
+      variant: "default",
+      flex: "none",
+      children: "Reopen",
+    };
+    notifications.show({
+      id,
+      color: "warning",
+      autoClose,
+      message: (
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="sm">{message}</Text>
+          {href === null ? (
+            <Button {...buttonProps} onClick={handleReopen} />
+          ) : (
+            <Button
+              {...buttonProps}
+              component={Link}
+              href={href}
+              onNavigate={handleReopen}
+            />
+          )}
+        </Group>
+      ),
+    });
+  }
+
   function handleCloseTab(tab: EntityTab) {
     const index = entityTabs.tabs.indexOf(tab);
     entityTabs.close(tab.href);
     // With the last tab the row disappears, and the focus with it.
     if (entityTabs.tabs.length === 1) document.getElementById(mainId)?.focus();
     if (!tab.hasDraft) return;
-    const id = `closed-tab-${tab.href}`;
-    notifications.show({
-      id,
-      color: "warning",
-      autoClose: REOPEN_TIME_MS,
-      message: (
-        <Group justify="space-between" wrap="nowrap">
-          <Text size="sm">
-            Tab closed. Its unsaved changes are kept in this browser.
-          </Text>
-          <Button
-            component={Link}
-            href={tab.href}
-            size="compact-sm"
-            variant="default"
-            flex="none"
-            onNavigate={() => {
-              notifications.hide(id);
-              entityTabs.restore(tab, index);
-            }}
-          >
-            Reopen
-          </Button>
-        </Group>
-      ),
-    });
+    offerReopening(
+      "Tab closed. Its unsaved changes are kept in this browser.",
+      {
+        href: tab.href,
+        onReopen: () => entityTabs.restore(tab, index),
+      },
+    );
+  }
+
+  function handleCloseAll() {
+    const { tabs, activeHref } = entityTabs;
+    const draftCount = tabs.filter((tab) => tab.hasDraft).length;
+    entityTabs.closeAll();
+    document.getElementById(mainId)?.focus();
+    const closed = `${formatCount(tabs.length, "tab")} closed.`;
+    offerReopening(
+      draftCount === 0
+        ? closed
+        : `${closed} Unsaved changes in ${draftCount} of them are kept in this browser.`,
+      { href: activeHref, onReopen: () => entityTabs.restoreAll(tabs) },
+      // Nobody should miss that something was not saved.
+      draftCount === 0 ? REOPEN_TIME_MS : false,
+    );
   }
 
   return (
@@ -205,6 +244,7 @@ export default function AppShellContent({
             onSelect={entityTabs.announce}
             onPin={entityTabs.pin}
             onClose={handleCloseTab}
+            onCloseAll={handleCloseAll}
           />
         )}
       </TopNav>
