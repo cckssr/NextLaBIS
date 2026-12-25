@@ -6,33 +6,59 @@ import {
 } from "@mantine/core";
 import { theme } from "./theme";
 
+/** The darkest shade of a palette, darker still. */
+const darkened = (color: string) =>
+  `color-mix(in srgb, var(--mantine-color-${color}-9) 75%, black)`;
+
 /**
- * Text colours that reach the WCAG AA contrast of 4.5 : 1 on the body and on
- * light grey surfaces, also at small sizes. Mantine's defaults (dimmed:
+ * Colours that reach the WCAG AA contrast of 4.5 : 1, also for small text.
+ *
+ * Text on the body and on light grey surfaces. Mantine's defaults (dimmed:
  * gray-6, error: red-6 in light, red-8 in dark) reach 3.3 to 3.4 : 1.
  *
  * | Text colour | Light               | Dark                |
  * | ----------- | ------------------- | ------------------- |
- * | dimmed      | #666e76 (5.2 : 1)   | #a6a6a6 (6.4 : 1)   |
+ * | dimmed      | #616971 (5.6 : 1)   | #a6a6a6 (6.4 : 1)   |
  * | danger      | danger-7 (5.7 : 1)  | danger-3 (5.5 : 1)  |
  * | warning     | warning-9 (4.9 : 1) | warning-4 (7.6 : 1) |
  *
  * Mantine shows the errors of its inputs in `error`, which is `danger` here.
  *
  * Contrast measured on the body colour (white, dark-7). Dimmed text keeps
- * 4.5 : 1 on the hover grey of both schemes (gray-0, dark-5).
+ * 4.5 : 1 on the highlighted option of a list (gray-2, dark-5).
+ *
+ * Variants of the colours that components use:
+ *
+ * - `light` (text on shade 1, on hover shade 2): shade 9 of warning, success,
+ *   and teal is too light there, so it is darkened.
+ * - `filled` with the primary colour: white text needs shade 7 instead of 6.
+ * - `outline` is text on the body, so it needs a darker shade as well, and
+ *   danger a lighter one in the dark scheme.
+ *
+ * The Storybook page App/Theme shows all colours with their contrast.
  */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
-    "--mantine-color-dimmed": "#666e76",
+    "--mantine-color-dimmed": "#616971",
     "--mantine-color-danger-text": "var(--mantine-color-danger-7)",
     "--mantine-color-warning-text": "var(--mantine-color-warning-9)",
     "--mantine-color-error": "var(--mantine-color-danger-text)",
+    "--mantine-color-warning-light-color": darkened("warning"),
+    "--mantine-color-success-light-color": darkened("success"),
+    "--mantine-color-teal-light-color": darkened("teal"),
+    "--mantine-color-primary-filled": "var(--mantine-color-primary-7)",
+    "--mantine-color-primary-filled-hover": "var(--mantine-color-primary-8)",
+    "--mantine-color-gray-outline": "var(--mantine-color-gray-7)",
+    "--mantine-color-primary-outline": "var(--mantine-color-primary-7)",
+    "--mantine-color-warning-outline": "var(--mantine-color-warning-text)",
+    "--mantine-color-success-outline": darkened("success"),
+    "--mantine-color-teal-outline": darkened("teal"),
   },
   dark: {
     "--mantine-color-dimmed": "#a6a6a6",
     "--mantine-color-danger-text": "var(--mantine-color-danger-3)",
+    "--mantine-color-danger-outline": "var(--mantine-color-danger-text)",
     "--mantine-color-error": "var(--mantine-color-danger-text)",
   },
 });

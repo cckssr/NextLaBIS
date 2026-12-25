@@ -5,6 +5,18 @@ import { DatePicker } from "@mantine/dates";
 import { IconCalendar } from "@tabler/icons-react";
 import { useState } from "react";
 
+import classes from "./PropertyDatePopover.module.css";
+
+/** Names of the arrow buttons in the calendar, which show only an icon. */
+const CALENDAR_LABELS = {
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  previousYear: "Previous year",
+  nextYear: "Next year",
+  previousDecade: "Previous decade",
+  nextDecade: "Next decade",
+};
+
 export interface PropertyDatePopoverProps {
   /** Selected date, `YYYY-MM-DD`; `null` opens at the current month. */
   value: string | null;
@@ -47,6 +59,8 @@ export function PropertyDatePopover({
       {/* Calendar; closes after a pick. */}
       <Popover.Dropdown>
         <DatePicker
+          classNames={{ day: classes.day }}
+          ariaLabels={CALENDAR_LABELS}
           value={value}
           defaultDate={value ?? undefined}
           onChange={(date) => {

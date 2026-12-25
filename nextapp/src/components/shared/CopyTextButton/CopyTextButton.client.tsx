@@ -30,7 +30,7 @@ export function CopyTextButton({ value, label = "Copy" }: CopyTextButtonProps) {
         >
           <ActionIcon
             variant="subtle"
-            color={copied ? "teal" : "gray"}
+            color={copied ? "success" : "gray"}
             size="sm"
             aria-label={copied ? "Copied" : label}
             disabled={disabled}

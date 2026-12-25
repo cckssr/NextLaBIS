@@ -22,7 +22,7 @@ const RULES = {
   },
   default: {
     pattern:
-      /^[a-z][a-z0-9_-]*(\.(server|client|stories|module))?\.(tsx?|jsx?|css)$/,
+      /^[a-z][a-z0-9_-]*(\.(server|client|stories|module))?\.(tsx?|jsx?|css|mdx)$/,
     description: "Files must be lowercase with hyphens or underscores",
   },
 };

@@ -36,8 +36,8 @@ export const Disabled: Story = { args: { role: "DISABLED" } };
 /**
  * The one story that proves the global CSS loaded: Mantine's stylesheet, the
  * theme and CSS modules. A story renders without them, so only a computed
- * style catches a broken preview. `.admin` uses var(--mantine-color-red-6),
- * which is #fa5252.
+ * style catches a broken preview. `.admin` uses var(--mantine-color-red-9),
+ * which is #c92a2a.
  */
 export const CssCheck: Story = {
   args: { role: "ADMIN" },
@@ -45,7 +45,7 @@ export const CssCheck: Story = {
     const pill = canvas.getByText("admin").closest(".mantine-Pill-root");
     await expect(pill).not.toBeNull();
     await expect(getComputedStyle(pill as Element).backgroundColor).toBe(
-      "rgb(250, 82, 82)",
+      "rgb(201, 42, 42)",
     );
   },
 };

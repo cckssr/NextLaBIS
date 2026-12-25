@@ -1,0 +1,49 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+
+import * as ThemeStories from "./theme.stories";
+
+<Meta of={ThemeStories} />
+
+# Theme
+
+All colours, fonts, and sizes of the app. The samples read the theme at runtime, so they show the values in use. The theme switch in the toolbar changes between the light and the dark scheme; colours by role, variants, and their contrast follow it.
+
+- `app/styles/theme.ts` defines palettes, sizes, and defaults of components.
+- `app/styles/theme-provider.client.tsx` sets the colours that differ between the light and the dark scheme.
+- [Styling and theme](https://github.com/cckssr/NextLaBIS/blob/develop/docs/architecture/styling-and-theme.md) explains which colour to use when.
+
+## Colours by role
+
+Text colours, backgrounds, and borders. Text needs a contrast of at least 4.5 : 1 (WCAG AA) on the background of the page.
+
+<Canvas of={ThemeStories.Roles} />
+
+## Palettes of the app
+
+Components name the palette, not a shade: `color="danger"`. Mantine picks the shade for the variant and the scheme.
+
+<Canvas of={ThemeStories.AppPalettes} />
+
+## Variants
+
+The same colour as a filled area, a light tint, and an outline, with the contrast of the text. Filled `warning`, `success`, `gray`, and `teal` are too light for white text and only colour areas.
+
+<Canvas of={ThemeStories.Variants} />
+
+## Colours in components
+
+<Canvas of={ThemeStories.TextColours} />
+
+## Fonts
+
+<Canvas of={ThemeStories.Fonts} />
+
+## Sizes
+
+<Canvas of={ThemeStories.Sizes} />
+
+## Palettes of Mantine
+
+For colours that distinguish categories, such as the roles in [RightsPill](?path=/docs/shared-rightspill--docs) or the syntax colours of XML.
+
+<Canvas of={ThemeStories.MantinePalettes} />

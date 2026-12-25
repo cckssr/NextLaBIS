@@ -1,21 +1,28 @@
 // Various date and time utility functions
 
-/**
- * Formats a date to a relative time string (e.g., "2 days ago").
- *
- * @param date - The date to format.
- * @returns A string representing the relative time.
- */
-export function formatRelativeTime(date: Date): string {
-  const now = new Date();
-  const diffInMs = date.getTime() - now.getTime();
-  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
-  const diffInHours = Math.round(diffInMs / (1000 * 60 * 60));
+import { formatCount } from "./pluralize";
 
-  if (Math.abs(diffInDays) < 1) {
-    return `${Math.floor(Math.abs(diffInHours))} hours ago`;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/**
+ * How long ago a point in time was, e.g. "1 hour ago" or "2 days ago", in
+ * full units: 47 hours are "1 day ago". Less than a minute is "just now", and
+ * so is a time in the future, which only a wrong clock can cause.
+ *
+ * @param now - Point in time to compare with, by default the current time.
+ */
+export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+  const elapsed = now.getTime() - date.getTime();
+  if (elapsed < MINUTE) return "just now";
+  if (elapsed < HOUR) {
+    return `${formatCount(Math.floor(elapsed / MINUTE), "minute")} ago`;
   }
-  return `${Math.floor(Math.abs(diffInDays))} days ago`;
+  if (elapsed < DAY) {
+    return `${formatCount(Math.floor(elapsed / HOUR), "hour")} ago`;
+  }
+  return `${formatCount(Math.floor(elapsed / DAY), "day")} ago`;
 }
 
 /**
