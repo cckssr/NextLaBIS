@@ -1,0 +1,184 @@
+[
+  {
+    "method": "createDataSets",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Data set can not be registered because it connected to a different experiment than its sample. (Context: [verifying (1/1) {\n  \"entity\" : {\n    \"class\" : \"DataPE\",\n    \"id\" : 10,\n    \"permId\" : \"SPIKE_B6_CONT_MISMATCH\",\n    \"identifier\" : \"SPIKE_B6_CONT_MISMATCH\"\n  }…",
+    "category": "server"
+  },
+  {
+    "method": "createDataSets",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Experiment id and sample id cannot be both null. (Context: [checking data (1/1) {\n  \"creation\" : {\n    \"@type\" : \"as.dto.dataset.create.DataSetCreation\",\n    \"@id\" : 1,\n    \"typeId\" : {\n      \"@type\" : \"as.dto.entitytype…",
+    "category": "server"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Object with SampleIdentifier = [/NO/SUCH/OBJECT] has not been found. (Context: [])",
+    "category": "notFound"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Sample space must be the same as experiment space. Sample: /SPIKE_B/SPIKE_OBJ_B (perm id: 20261223233948849-35), Experiment: /SPIKE_A/SPIKE_PROJ_A/SPIKE_COLL_A (perm id: 20261223233942980-31) (Context: [verifying (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 10,\n    \"permId\" : \"20261223233948849-35\",\n    \"identifier\" : \"/SPIKE_B/SPIKE_OBJ_B\"\n  }\n}…",
+    "category": "server"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "com.fasterxml.jackson.databind.JsonMappingException",
+    "message": "Could not deserialize object.\nAttempt of deserialization with type failed with: \ncom.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize instance of `java.lang.String` out of START_ARRAY token\n at [Source: UNKNOWN; line: -1, column: -1] (through reference chain: ch.ethz.sis.openbis.generic.asapi.v3.dto.sample.update.SampleUpdate[\"properties\"]->java.util.LinkedHashMap[\"SPIKE_VARCHAR_MULTI\"])\nAttempt of deserialization without type failed with: \ncom.fasterxml.jackson.databind.JsonMappingException: Already had POJO for id (java.lang.Integer) [[ObjectId: key=<MASKED>\"@id\"]) (through reference chain: java.util.ArrayList[0])",
+    "category": "server"
+  },
+  {
+    "method": "createSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Value of mandatory property 'SPIKE_MANDATORY' not specified. (Context: [verifying (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 22,\n    \"permId\" : \"20261223234138974-47\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/SPIKE…",
+    "category": "validation",
+    "propertyCode": "SPIKE_MANDATORY"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Property type with code 'SPIKE_ARRAY_INTEGER' does not exist! (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "server"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Vocabulary value 'NOT_A_TERM' is not valid. It must exist in 'SPIKE_VOCAB' controlled vocabulary [OFFICIAL_2, UNOFFICIAL_1, OFFICIAL_1] (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Date value '1798000000000' has improper format. It must be one of '[yyyy-MM-dd\nM/d/yy]'. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Hyperlink 'not a url' should start with one of the following protocols: '[http://, https://, ftp://]' (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Integer value '3.5' has improper format. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Double value '2,5' has improper format. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Unknown sample:  (Context: [update properties of type sample (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPI…",
+    "category": "notFound"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Unknown sample: /NOPE/NOPE/NOPE (Context: [update properties of type sample (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPI…",
+    "category": "notFound"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Date value '1798000000000' has improper format. It must be one of '[yyyy-MM-dd'T'HH:mm:ssXXX\nyyyy-MM-dd'T'HH:mm:ssX\nyyyy-MM-dd'T'HH:mm:ss\nyyyy-MM-dd'T'HH:mm\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss Z\nyyyy-MM-dd HH:mm:ss\nyyyy-MM-dd HH:mm\nyyyy-MM-dd\nM/d/yy h:mm a\nM/d/yy HH:mm\nM/d/yy]'. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Provided value:\n\n<root><a>\n\nisn't a well formed XML document. XML document structures must start and end within the same entity. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Provided value doesn't validate against schema of property type 'spike_xml_schema'. cvc-complex-type.2.4.a: Invalid content was found starting with element 'b'. One of '{a}' is expected. (Context: [updating properties (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 21,\n    \"permId\" : \"20261223234138564-46\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "validation",
+    "propertyCode": "SPIKE_XML_SCHEMA"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Access denied to object with SampleIdentifier = [/SPIKE_A/SPIKE_PROJ_A/SPIKE_PARENT_1]. (Context: [checking access (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"id\" : 8,\n    \"permId\" : \"20261223233947411-33\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PROJ_A/…",
+    "category": "permission"
+  },
+  {
+    "method": "searchSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Criterion of type NumberPropertySearchCriteria cannot be applied to the data type VARCHAR. [fieldName=SPIKE_VARCHAR, dataTypeByPropertyCode={PRODUCT.COMPANY=VARCHAR, PRODUCT.SIZE_OF_ITEM=VARCHAR, SUPPLIER.PREFERRED_ORDER_METHOD=CONTROLLEDVOCABULARY, PRODUCT.HAZARD_STATEMENT=VARCHAR, $STORAGE_POSITION.STORAGE_BOX_POSITION=VARCHAR, $PUBLICATION.ORGANIZATION=VARCHAR, $PUBLICATION.TYPE=VARCHAR, $PUBLICATION.URL=HYPERLINK, $STORAGE_POSITION.STORAGE_RACK_COLUMN=INTEGER, REQUEST.DEPARTMENT=VARCHAR, SPIKE_DATE=DATE, $SUPPLIER.COMPANY_EMAIL=VARCHAR, $SEARCH_QUERY.SEARCH_CRITERIA=XML, $SUPPLIER.CUSTOMER_NUMBER=VARCHAR, $ORDERING.ORDER_STATUS=CONTROLLEDVOCABULARY, SUPPLIER.URL=HYPERLINK, ORDER.PRICE_PAID=REAL, $ORDER.ORDER_STATE=VARCHAR, $DOCUMENT=MULTILINE_VARCHAR, $DEFAULT_OBJECT_TYPE=VARCHAR, $PRODUCT.PRICE_PER_UNIT=REAL, $PUBLICATION.IDENTIFIER=VARCHAR, SPIKE_VARCHAR=VARCHAR, $STORAGE_POSITION.STORAGE_RACK_ROW=INTEGER, $ORDER.ADDITIONAL_INFORMATION=VARCHAR, $ORDER.CONTACT_FAX=VARCHAR, $WELL.COLOR_ENCODED_ANNOTATION=CONTROLLEDVOCABULARY, SPIKE_VARCHAR_MULTI=VARCHAR, SPIKE_SAMPLE=SAMPLE, SPIKE_REAL=REAL, SPIKE_XML_SCHEMA=XML, $BARCODE=VARCHAR, $NAME=VARCHAR, SPIKE_HYPERLINK=HYPERLINK, $PUBLICATION.OPENBIS_RELATED_IDENTIFIERS=VARCHAR, SPIKE_CONTROLLEDVOCABULARY_MULTI=CONTROLLEDVOCABULARY, $STORAGE.ROW_NUM=INTEGER, REQUEST.BUYER=VARCHAR, SPIKE_XML=XML, $HISTORY_ID=VARCHAR, $ORDER.SHIP_ADDRESS=VARCHAR, ANNOTATION.REQUEST.QUANTITY_OF_ITEMS=INTEGER, PRODUCT.CATEGORY=VARCHAR, $STORAGE_POSITION.STORAGE_CODE=VARCHAR, $SUPPLIER.COMPANY_FAX=VARCHAR, REQUEST.PROJECT=VARCHAR, PRODUCT.DESCRIPTION=MULTILINE_VARCHAR, $STORAGE_POSITION.STORAGE_BOX_NAME=VARCHAR, $SUPPLIER.COMPANY_LANGUAGE=CONTROLLEDVOCABULARY, $SUPPLIER.COMPANY_PHONE=VARCHAR, $SEARCH_QUERY.CUSTOM_DATA=XML, SPIKE_SAMPLE_MULTI=SAMPLE, SPIKE_PATTERN=VARCHAR, $PRODUCT.CATALOG_NUM=VARCHAR, SPIKE_MANDATORY=VARCHAR, SPIKE_BOOLEAN=BOOLEAN, ANNOTATION.SYSTEM.COMMENTS=VARCHAR, SPIKE_CONTROLLEDVOCABULARY=CONTROLLEDVOCABULARY, $DEFAULT_COLLECTION_VIEW=CONTROLLEDVOCABULARY, NOTES=MULTILINE_VARCHAR, $STORAGE.BOX_NUM=INTEGER, DESCRIPTION=VARCHAR, $PRODUCT.CURRENCY=CONTROLLEDVOCABULARY, $ELN_SETTINGS=VARCHAR, SPIKE_UNIQUE=VARCHAR, $ORDER.SHIP_TO=VARCHAR, SUPPLIER.ADDITIONAL_INFORMATION=VARCHAR, $STORAGE.STORAGE_SPACE_WARNING=INTEGER, $PUBLICATION.DESCRIPTION=VARCHAR, SPIKE_DYNAMIC=VARCHAR, $ORDER.CONTACT_PHONE=VARCHAR, SPIKE_MULTILINE_VARCHAR=MULTILINE_VARCHAR, $SUPPLIER.COMPANY_ADDRESS_LINE_1=VARCHAR, $SUPPLIER.COMPANY_ADDRESS_LINE_2=VARCHAR, $STORAGE_POSITION.STORAGE_BOX_SIZE=CONTROLLEDVOCABULARY, $SEARCH_QUERY.FETCH_OPTIONS=XML, SUPPLIER.COMPANY_CONTACT_EMAIL=VARCHAR, $STORAGE.BOX_SPACE_WARNING=INTEGER, SPIKE_INTEGER=INTEGER, $XMLCOMMENTS=XML, $STORAGE.STORAGE_VALIDATION_LEVEL=CONTROLLEDVOCABULARY, $STORAGE_POSITION.STORAGE_USER=VARCHAR, SUPPLIER.COMPANY_CONTACT_NAME=VARCHAR, PRODUCT.PRODUCT_SECONDARY_NAMES=VARCHAR, SPIKE_TIMESTAMP=TIMESTAMP, $SHOW_IN_PROJECT_OVERVIEW=BOOLEAN, $STORAGE.COLUMN_NUM=INTEGER, $ORDER.BILL_TO=VARCHAR}] (Context: [])",
+    "category": "server"
+  },
+  {
+    "method": "searchSamples",
+    "exceptionTypeName": "java.lang.RuntimeException",
+    "message": "org.postgresql.util.PSQLException: ERROR: column t0.nope does not exist\n  Hint: Perhaps you meant to reference the column \"t0.code\".\n  Position: 46 (Context: [])",
+    "category": "server"
+  },
+  {
+    "method": "getSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.InvalidSessionException",
+    "message": "Session token 'spike_user-261223234225379x0123456789ABCDEF0123456789ABCDEF' is invalid: user is not logged in.",
+    "category": "session"
+  },
+  {
+    "method": "createSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Access denied to object with ExperimentIdentifier = [/SPIKE_B/SPIKE_PROJ_B/SPIKE_COLL_B]. (Context: [setting relation sample-experiment (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"permId\" : \"20261223234225379-61\",\n    \"identifier\" : \"/SPIKE_B/SPIKE_RI…",
+    "category": "permission"
+  },
+  {
+    "method": "createSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Authorization failure: ERROR: \"None of method roles '[SPACE_ETL_SERVER, INSTANCE_ETL_SERVER, INSTANCE_ADMIN, PROJECT_USER, PROJECT_POWER_USER, PROJECT_ADMIN, SPACE_ADMIN, SPACE_POWER_USER, SPACE_USER]' could be found in roles of user 'spike_observer'.\". (Context: [setting relation sample-experiment (1/1) {\n  \"entity\" : {\n    \"class\" : \"SamplePE\",\n    \"permId\" : \"20261223234225857-62\",\n    \"identifier\" : \"/SPIKE_A/SPIKE_PR…",
+    "category": "permission"
+  },
+  {
+    "method": "confirmDeletions",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Object with DeletionTechId = [3] has not been found. (Context: [])",
+    "category": "notFound"
+  },
+  {
+    "method": "deleteSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "ERROR: Operation DELETE SAMPLE is not allowed because experiment SPIKE_FROZEN_COLL is frozen.\n  Where: PL/pgSQL function raise_delete_from_experiment_exception() line 3 at RAISE (Context: [])",
+    "category": "conflict"
+  },
+  {
+    "method": "createSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "ERROR: Operation SET EXPERIMENT is not allowed because experiment SPIKE_FROZEN_COLL is frozen for sample SPIKE_DEL_NEW_IN_FROZEN.\n  Where: PL/pgSQL function raise_exception_frozen_experiment_relationship() line 14 at RAISE (Context: [])",
+    "category": "conflict"
+  },
+  {
+    "method": "deleteProjects",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Project 'SPIKE_DEL_PROJ' is being used. Delete all connected data  first. (Context: [])",
+    "category": "conflict"
+  },
+  {
+    "method": "deleteSpaces",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "Space 'SPIKE_DEL_SPACE' is being used. Delete all connected data  first. (Context: [])",
+    "category": "conflict"
+  },
+  {
+    "method": "updateSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "ERROR: Operation UPDATE PROPERTY is not allowed because sample SPIKE_FROZEN_PROPS is frozen.\n  Where: PL/pgSQL function raise_exception_frozen_sample() line 11 at RAISE (Context: [])",
+    "category": "conflict"
+  },
+  {
+    "method": "deleteSamples",
+    "exceptionTypeName": "ch.systemsx.cisd.common.exceptions.UserFailureException",
+    "message": "ERROR: Operation TRASH is not allowed because sample SPIKE_FROZEN is frozen.\n  Where: PL/pgSQL function raise_exception_frozen_entity_by_code() line 3 at RAISE (Context: [])",
+    "category": "conflict"
+  }
+]

@@ -42,6 +42,10 @@ const componentRules = [
     message: "Components get data as props; only stories import mocks.",
   },
   {
+    regex: srcFolder("lib/openbis"),
+    message: "Only domain functions in lib call openBIS.",
+  },
+  {
     regex: `${srcFolder("lib/[^/]+")}(get[A-Z][^/]*|mockProvider)$`,
     message:
       "Components never call a get… function or a mock provider; pages load the data.",

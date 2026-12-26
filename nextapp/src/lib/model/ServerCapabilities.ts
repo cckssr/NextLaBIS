@@ -9,8 +9,8 @@ export interface ServerCapabilities {
    * 6.x were early access versions of openBIS 7 and are not supported.
    */
   majorVersion: 3 | 7;
-  /** e.g. "7.1.0" or "20.10.13.1". */
-  release: string;
+  /** e.g. "7.1.0" or "20.10.13.1"; the server tells it only after login. */
+  release?: string;
   /** Data types `JSON` and `ARRAY_*`. */
   arrayAndJsonTypes: boolean;
   /** Property types that hold several values. */
