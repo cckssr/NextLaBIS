@@ -146,7 +146,8 @@ export const ToolbarByKeyboard: Story = {
 
     await userEvent.keyboard("{Control>}a{/Control}{Alt>}{F10}{/Alt}");
     await expect(style).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
+    // Past the lists and the quote.
+    await userEvent.keyboard("{ArrowRight>4/}");
     await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith(
@@ -156,6 +157,13 @@ export const ToolbarByKeyboard: Story = {
 
     await userEvent.keyboard("{Alt>}{F10}{/Alt}{Escape}");
     await waitFor(() => expect(text).toHaveFocus());
+
+    // Undo was used last and is now disabled, so another button gets the focus.
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await userEvent.keyboard("{Alt>}{F10}{/Alt}");
+    await expect(canvas.getByRole("toolbar")).toContainElement(
+      document.activeElement as HTMLElement,
+    );
   },
 };
 

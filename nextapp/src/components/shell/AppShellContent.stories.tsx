@@ -13,6 +13,7 @@ import {
 } from "@/lib/navigation/mockProvider";
 
 import { writeEntityTabs } from "@/lib/navigation/entityTabs";
+import { toPlainText } from "@/lib/richText/richTextValue";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
@@ -26,7 +27,7 @@ function PageContent({ sections = 1 }: { sections?: number }) {
       <Title order={2}>{space.code}</Title>
       {Array.from({ length: sections }, (_, i) => (
         <Paper key={i} withBorder p="md">
-          <Text>{space.description}</Text>
+          <Text>{toPlainText(space.description ?? "")}</Text>
         </Paper>
       ))}
     </Stack>

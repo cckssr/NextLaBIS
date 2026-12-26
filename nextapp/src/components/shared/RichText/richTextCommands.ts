@@ -1,3 +1,10 @@
+import {
+  IconAlignCenter,
+  IconAlignJustified,
+  IconAlignLeft,
+  IconAlignRight,
+  type Icon,
+} from "@tabler/icons-react";
 import type { Editor } from "@tiptap/react";
 
 /** A command of the editor, for a button of the toolbar or an item of a menu. */
@@ -8,6 +15,11 @@ export interface RichTextCommand {
   /** Whether the text at the cursor has this format. */
   isActive?: (editor: Editor) => boolean;
   run: (editor: Editor) => void;
+}
+
+/** A command that has a button, not only a menu item. */
+export interface ToolbarCommand extends RichTextCommand {
+  icon: Icon;
 }
 
 /** Paragraph styles, named like in the ELN. */
@@ -31,22 +43,45 @@ export const BLOCK_STYLES: readonly RichTextCommand[] = [
   })),
 ];
 
-export const ALIGNMENTS: readonly RichTextCommand[] = (
-  ["left", "center", "right"] as const
-).map((alignment) => ({
-  label: `Align ${alignment}`,
-  keys: `Mod+Shift+${{ left: "L", center: "E", right: "R" }[alignment]}`,
-  isActive: (editor) =>
-    alignment === "left"
-      ? !editor.isActive({ textAlign: "center" }) &&
-        !editor.isActive({ textAlign: "right" }) &&
-        !editor.isActive({ textAlign: "justify" })
-      : editor.isActive({ textAlign: alignment }),
-  run: (editor) =>
-    alignment === "left"
-      ? editor.chain().focus().unsetTextAlign().run()
-      : editor.chain().focus().setTextAlign(alignment).run(),
-}));
+const alignmentCommand = (
+  alignment: "center" | "right" | "justify",
+  command: Pick<ToolbarCommand, "label" | "keys" | "icon">,
+): ToolbarCommand => ({
+  ...command,
+  isActive: (editor) => editor.isActive({ textAlign: alignment }),
+  run: (editor) => editor.chain().focus().setTextAlign(alignment).run(),
+});
+
+const ALIGNED: readonly ToolbarCommand[] = [
+  alignmentCommand("center", {
+    label: "Align center",
+    keys: "Mod+Shift+E",
+    icon: IconAlignCenter,
+  }),
+  alignmentCommand("right", {
+    label: "Align right",
+    keys: "Mod+Shift+R",
+    icon: IconAlignRight,
+  }),
+  alignmentCommand("justify", {
+    label: "Justify",
+    keys: "Mod+Shift+J",
+    icon: IconAlignJustified,
+  }),
+];
+
+/** Left is the default and is not written to the text. */
+export const ALIGNMENTS: readonly ToolbarCommand[] = [
+  {
+    label: "Align left",
+    keys: "Mod+Shift+L",
+    icon: IconAlignLeft,
+    isActive: (editor) =>
+      !ALIGNED.some((command) => command.isActive?.(editor)),
+    run: (editor) => editor.chain().focus().unsetTextAlign().run(),
+  },
+  ...ALIGNED,
+];
 
 /** Rows and columns of a new table; more are added with the commands below. */
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true };

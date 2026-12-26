@@ -8,6 +8,7 @@ import {
   getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
+import { toPlainText } from "@/lib/richText/richTextValue";
 
 import AppShellLayout from "./AppShellLayout.server";
 
@@ -38,7 +39,7 @@ const meta = {
       <Stack>
         <Title order={2}>{space.code}</Title>
         <Paper withBorder p="md">
-          <Text>{space.description}</Text>
+          <Text>{toPlainText(space.description ?? "")}</Text>
         </Paper>
       </Stack>
     ),

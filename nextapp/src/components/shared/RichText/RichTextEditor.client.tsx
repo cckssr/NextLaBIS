@@ -56,7 +56,9 @@ export function RichTextEditor({
     onImagesRejected: showImagesRejected,
     onToolbarKey: () =>
       toolbarRef.current
-        ?.querySelector<HTMLElement>("[data-toolbar-toggle][tabindex='0']")
+        ?.querySelector<HTMLElement>(
+          "[data-toolbar-toggle][tabindex='0']:enabled",
+        )
         ?.focus(),
     onLinkKey: () =>
       toolbarRef.current

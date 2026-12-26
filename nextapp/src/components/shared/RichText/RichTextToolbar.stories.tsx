@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { RichTextEditor as MantineEditor } from "@mantine/tiptap";
+import { Box } from "@mantine/core";
 import { expect, screen, waitFor } from "storybook/test";
 
 import { RichTextToolbar } from "./RichTextToolbar.client";
@@ -97,5 +98,68 @@ export const MoreFormatting: Story = {
     await expect(storedText()).toBe(
       "<ul><li>one<ul><li>two</li></ul></li></ul>",
     );
+  },
+};
+
+/** Highlights with one click, in the marker the ELN offers first. */
+export const HighlightText: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await clickIntoText(userEvent, await canvas.findByText("Second run"));
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await userEvent.click(canvas.getByRole("button", { name: "Highlight" }));
+    await expect(storedText()).toBe(
+      '<p><mark class="marker-yellow">Second run</mark></p>',
+    );
+  },
+};
+
+/** Without room for all buttons, the alignments are in the menu. */
+export const MediumWidth: Story = {
+  decorators: [
+    (Story) => (
+      <Box w={700}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("button", { name: "Underline" });
+    await waitFor(() =>
+      expect(canvas.queryByRole("button", { name: "Justify" })).toBeNull(),
+    );
+    await clickIntoText(userEvent, canvas.getByText("Second run"));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "More formatting" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: /Justify/ }),
+    );
+    await expect(storedText()).toBe(
+      '<p style="text-align: justify;">Second run</p>',
+    );
+  },
+};
+
+/** In a narrow container, less used formats are in the menu as well. */
+export const NarrowWidth: Story = {
+  decorators: [
+    (Story) => (
+      <Box w={360}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("button", { name: "Highlight" });
+    await waitFor(() =>
+      expect(canvas.queryByRole("button", { name: "Underline" })).toBeNull(),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "More formatting" }),
+    );
+    const underline = await screen.findByRole("menuitemcheckbox", {
+      name: /Underline/,
+    });
+    await waitFor(() => expect(underline).toBeVisible());
   },
 };
