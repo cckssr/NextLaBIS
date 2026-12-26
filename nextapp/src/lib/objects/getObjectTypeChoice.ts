@@ -1,3 +1,4 @@
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { ObjectTypeChoice } from "./model";
 import { getObjectTypeChoiceMock } from "./newObjectProvider";
 
@@ -13,5 +14,6 @@ export async function getObjectTypeChoice(
   placeId?: string,
 ): Promise<ObjectTypeChoice> {
   // Phase 1: Use mock data
+  assertMockData();
   return getObjectTypeChoiceMock(placeId);
 }

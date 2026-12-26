@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
+import { commonUsers } from "@/lib/mocks/commonUsers";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
@@ -118,6 +119,24 @@ export const NavigationOpenAtStart: Story = {
     await expect(
       await canvas.findByRole("searchbox", { name: "Filter navigation" }),
     ).toBeVisible();
+  },
+};
+
+/** Signed in to openBIS while the tree has only mock data. */
+export const NavigationNotConnected: Story = {
+  args: {
+    navigation: {
+      ...meta.args.navigation,
+      defaultOpen: true,
+      isConnected: false,
+    },
+    user: commonUsers.mariaGarcia,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("The navigation is not connected to openBIS yet."),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
   },
 };
 

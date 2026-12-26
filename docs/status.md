@@ -24,8 +24,9 @@ The project is in **Phase 1**: all pages show mock data ([decision 2](decisions/
 | New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version and an object, for openBIS 7 and 20.10; no page uses it |
-| Authentication, `/app/api/*` routes | Not started |
+| API adapter | Reads the server version, the user, and an object, for openBIS 7 and 20.10; no entity page uses it |
+| Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages then show a notice, because none is connected yet |
+| `/app/api/*` routes | Only the login |
 
 ## Known gaps
 
@@ -42,7 +43,7 @@ A gap is removed from this list in the PR that closes it.
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
-| The user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
+| Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows renamed and new entities only after a reload, and loads several open levels one after the other, because it uses server functions instead of API routes ([decision 21](decisions/0021-browser-requests-use-api-routes.md)) | no issue yet |
 | The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
 | Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
@@ -54,7 +55,7 @@ A gap is removed from this list in the PR that closes it.
 | Only objects can be created, and only in a project or a collection, not directly in a space | [#129](https://github.com/cckssr/NextLaBIS/issues/129), [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
 | A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
+| No `loading.tsx`, and one `error.tsx` for all pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 
 ## Open decisions

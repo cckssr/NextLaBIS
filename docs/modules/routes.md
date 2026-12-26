@@ -18,15 +18,17 @@ Folders in parentheses group routes without appearing in the URL.
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
 | `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/settings`, `/user` |
 
+Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/not-connected` is no address of its own: `nextapp/src/proxy.ts` shows it in place of pages without real data ([Authentication](auth.md)). `/api/session` signs in and out.
+
 `/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of `/create/object` (`type`, `in`, `from`, `another`) are written by `newObjectHref` in `nextapp/src/lib/utils/entityHref.ts`.
 
-`nextapp/src/app/(entities)/not-found.tsx` is shown when an entity page calls `notFound()`. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
+`nextapp/src/app/(app)/not-found.tsx` is shown when a page calls `notFound()`, and for addresses without a page. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
 
 ## Conventions
 
 - **Entities are addressed by permId**, because identifiers change when an entity is moved. Spaces are the exception: their code is their permId.
 - **Build links with `entityHref(kind, id)`** from `nextapp/src/lib/utils/entityHref.ts`, so the route structure is defined in one place.
-- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles, wraps every page in `ThemeProvider` (theme and text colours, see [Styling and theme](../architecture/styling-and-theme.md)) and in the [app shell](shell.md). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
+- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles, wraps every page in `ThemeProvider` (theme and text colours, see [Styling and theme](../architecture/styling-and-theme.md)). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
 
 ## Adding an entity page
 

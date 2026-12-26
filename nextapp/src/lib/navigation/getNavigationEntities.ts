@@ -1,5 +1,6 @@
 "use server";
 
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { EntityPageId } from "@/lib/utils/entityHref";
 import { getNavigationEntitiesMock } from "./mockProvider";
 import type { NavigationNode } from "./model";
@@ -14,6 +15,8 @@ import type { NavigationNode } from "./model";
 export async function getNavigationEntities(
   pages: EntityPageId[],
 ): Promise<NavigationNode[]> {
+  // The open tabs work without names, so this is no error.
+  if (getOpenbisServer()) return [];
   // Phase 1: Use mock data
   return getNavigationEntitiesMock(pages);
 }
