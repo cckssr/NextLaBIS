@@ -37,7 +37,7 @@ A gap is removed from this list in the PR that closes it.
 | The description of spaces and projects cannot be edited, and is shown as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
-| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last have no user in their key either | no issue yet |
+| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | The user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |

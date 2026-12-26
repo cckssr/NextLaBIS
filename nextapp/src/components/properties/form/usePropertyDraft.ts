@@ -75,7 +75,8 @@ export function usePropertyDraft({
         }
         void deleteExpiredDrafts((d) => isExpiredDraft(d, now)).catch(() => {});
       } catch {
-        // No storage: the first write reports it.
+        // No storage. If writing works nevertheless, it says so.
+        setStatus("failed");
       }
       if (!cancelled) setLoaded(true);
     }
@@ -169,5 +170,16 @@ export function usePropertyDraft({
     setFound(null);
   }, [draftKey]);
 
-  return { found, status, acceptFound, discardFound };
+  return {
+    found,
+    /** Whether a draft may still be found. */
+    loading: draftKey !== undefined && !loaded,
+    // Leaving the page writes them, too.
+    status:
+      status === "none" && changes && draftKey && loaded && !found
+        ? ("pending" as const)
+        : status,
+    acceptFound,
+    discardFound,
+  };
 }

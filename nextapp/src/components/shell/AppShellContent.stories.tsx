@@ -1,6 +1,6 @@
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
@@ -11,6 +11,8 @@ import {
   getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
+
+import { writeEntityTabs } from "@/lib/navigation/entityTabs";
 
 import AppShellContent from "./AppShellContent.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
@@ -49,6 +51,8 @@ const meta = {
     },
     children: <PageContent />,
   },
+  // Stories share the storage of the browser tab.
+  beforeEach: () => writeEntityTabs([]),
 } satisfies Meta<typeof AppShellContent>;
 
 export default meta;
@@ -200,6 +204,90 @@ export const EntityPage: Story = {
     await expect(trail.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       header.getBoundingClientRect().bottom,
     );
+  },
+};
+
+const openTabs = [
+  { href: shellRoutesMock.collection, pinned: true, hasDraft: false },
+  { href: shellRoutesMock.object, pinned: true, hasDraft: true },
+];
+
+/** The page that opens gets a tab after those that are pinned. */
+export const OpenPages: Story = {
+  parameters: { nextjs: { navigation: { pathname: shellRoutesMock.space } } },
+  beforeEach: () => writeEntityTabs(openTabs),
+  play: async ({ canvas }) => {
+    const tabs = within(canvas.getByRole("navigation", { name: "Open pages" }));
+    await expect(tabs.getAllByRole("listitem")).toHaveLength(3);
+    await expect(
+      tabs.getByRole("link", { current: "page" }),
+    ).toHaveAttribute("href", shellRoutesMock.space);
+    await expect(
+      await tabs.findByRole("button", { name: /^Keep .* open$/ }),
+    ).toBeVisible();
+  },
+};
+
+/** Keyboard users get past the navigation and the tabs in one step. */
+export const SkipToContent: Story = {
+  ...OpenPages,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const link = canvas.getByRole("link", { name: "Skip to content" });
+    await expect(link).toHaveFocus();
+    await waitFor(() =>
+      expect(link.getBoundingClientRect().top).toBeGreaterThanOrEqual(0),
+    );
+    await expect(link.getAttribute("href")).toBe(
+      `#${canvas.getByRole("main").id}`,
+    );
+  },
+};
+
+/** Closing asks nothing: unsaved changes are kept, and the tab can come back. */
+export const CloseTabWithChanges: Story = {
+  ...OpenPages,
+  play: async ({ canvas, userEvent }) => {
+    const tabs = within(canvas.getByRole("navigation", { name: "Open pages" }));
+    const count = () => tabs.getAllByRole("listitem").length;
+    const changed = await tabs.findByRole("link", { name: /unsaved changes$/ });
+    const tab = changed.closest("li");
+    if (!tab) throw new Error("Tab not found");
+    await userEvent.click(within(tab).getByRole("button", { name: /^Close/ }));
+    await expect(count()).toBe(2);
+    // Only the link: the one of Storybook does not call `onNavigate`.
+    await expect(
+      await screen.findByRole("link", { name: "Reopen" }),
+    ).toHaveAttribute("href", shellRoutesMock.object);
+  },
+};
+
+/**
+ * On a page without a tab. With unsaved changes the message stays until the
+ * user closes it.
+ */
+export const CloseAllTabs: Story = {
+  beforeEach: () => writeEntityTabs(openTabs),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "All open pages" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Close all" }),
+    );
+    await expect(
+      canvas.queryByRole("navigation", { name: "Open pages" }),
+    ).toBeNull();
+    const message = await screen.findByText(
+      "2 tabs closed. Unsaved changes in 1 of them are kept in this browser.",
+    );
+    await waitFor(() => expect(message).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Reopen" }));
+    await expect(
+      within(
+        canvas.getByRole("navigation", { name: "Open pages" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(2);
   },
 };
 

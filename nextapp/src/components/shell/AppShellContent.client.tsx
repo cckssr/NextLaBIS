@@ -1,19 +1,39 @@
 "use client";
 
-import { AppShell, useAppShellResize } from "@mantine/core";
+import {
+  AppShell,
+  Button,
+  Group,
+  Text,
+  useAppShellResize,
+} from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 
+import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
+import type { EntityTab } from "@/lib/navigation/entityTabs";
 import {
   NAVIGATION_WIDTH,
   writeNavigationOpen,
   writeNavigationWidth,
 } from "@/lib/navigation/navigationState";
+import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
+import { EntityTabs } from "./EntityTabs.client";
 import { SideNav, type SideNavProps } from "./SideNav.client";
 import { TopNav } from "./TopNav.client";
+import { useEntityTabs } from "./useEntityTabs";
 import { useRecentPages } from "./useRecentPages";
+
+/** Of the main navigation, and of the tabs below it. */
+const HEADER_HEIGHT = 60;
+const TABS_HEIGHT = 36;
+
+/** Time to reopen a tab with unsaved changes, as for undoing *Discard*. */
+const REOPEN_TIME_MS = 10_000;
 
 const RESIZE_OPTIONS = {
   min: NAVIGATION_WIDTH.min,
@@ -50,6 +70,8 @@ export interface AppShellContentProps {
     defaultOpen?: boolean;
     /** Width at the start on wide screens, in pixels. */
     defaultWidth?: number;
+    /** Leaves room for tabs until the browser has said which are open. */
+    defaultHasTabs?: boolean;
   };
   children: React.ReactNode;
 }
@@ -60,7 +82,7 @@ export interface AppShellContentProps {
  * This component:
  * - Manages sidebar navigation state
  * - Handles navigation button interactions
- * - Renders header, sidebar, and main content
+ * - Renders header, tabs, sidebar, and main content
  * - Breadcrumbs are rendered by the entity pages, which resolve the trail
  *   on the server (see lib/breadcrumbs/getBreadcrumbs.ts)
  *
@@ -76,9 +98,18 @@ export default function AppShellContent({
 }: AppShellContentProps) {
   const pathname = usePathname();
   const navigationId = useId();
-  const { defaultOpen = false, defaultWidth, ...loaders } = navigation;
+  const mainId = useId();
+  const {
+    defaultOpen = false,
+    defaultWidth,
+    defaultHasTabs = false,
+    ...loaders
+  } = navigation;
   // Also while the navigation is closed: every page counts.
   const recentPages = useRecentPages(pathname);
+  const entityTabs = useEntityTabs(pathname, loaders.loadEntities);
+  const hasTabs =
+    entityTabs.tabs.length > 0 || (!entityTabs.isLoaded && defaultHasTabs);
   // On small screens the navigation covers the page, so it starts closed.
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
@@ -104,10 +135,83 @@ export default function AppShellContent({
     writeNavigationOpen(!desktopOpen);
   }
 
+  /**
+   * Closing asks nothing: unsaved changes stay in the browser, and it can be
+   * undone. `href` is the page to go back to, if it was open.
+   */
+  function offerReopening(
+    message: string,
+    { href, onReopen }: { href: string | null; onReopen: () => void },
+    autoClose: number | false = REOPEN_TIME_MS,
+  ) {
+    const id = `reopen-${message}-${href}`;
+    const handleReopen = () => {
+      notifications.hide(id);
+      onReopen();
+    };
+    const buttonProps = {
+      size: "compact-sm",
+      variant: "default",
+      flex: "none",
+      children: "Reopen",
+    };
+    notifications.show({
+      id,
+      color: "warning",
+      autoClose,
+      message: (
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="sm">{message}</Text>
+          {href === null ? (
+            <Button {...buttonProps} onClick={handleReopen} />
+          ) : (
+            <Button
+              {...buttonProps}
+              component={Link}
+              href={href}
+              onNavigate={handleReopen}
+            />
+          )}
+        </Group>
+      ),
+    });
+  }
+
+  function handleCloseTab(tab: EntityTab) {
+    const index = entityTabs.tabs.indexOf(tab);
+    entityTabs.close(tab.href);
+    // With the last tab the row disappears, and the focus with it.
+    if (entityTabs.tabs.length === 1) document.getElementById(mainId)?.focus();
+    if (!tab.hasDraft) return;
+    offerReopening(
+      "Tab closed. Its unsaved changes are kept in this browser.",
+      {
+        href: tab.href,
+        onReopen: () => entityTabs.restore(tab, index),
+      },
+    );
+  }
+
+  function handleCloseAll() {
+    const { tabs, activeHref } = entityTabs;
+    const draftCount = tabs.filter((tab) => tab.hasDraft).length;
+    entityTabs.closeAll();
+    document.getElementById(mainId)?.focus();
+    const closed = `${formatCount(tabs.length, "tab")} closed.`;
+    offerReopening(
+      draftCount === 0
+        ? closed
+        : `${closed} Unsaved changes in ${draftCount} of them are kept in this browser.`,
+      { href: activeHref, onReopen: () => entityTabs.restoreAll(tabs) },
+      // Nobody should miss that something was not saved.
+      draftCount === 0 ? REOPEN_TIME_MS : false,
+    );
+  }
+
   return (
     <AppShell
       padding="md"
-      header={{ height: 60 }}
+      header={{ height: HEADER_HEIGHT + (hasTabs ? TABS_HEIGHT : 0) }}
       resize={resize}
       navbar={{
         width: NAVIGATION_WIDTH.default,
@@ -115,6 +219,11 @@ export default function AppShellContent({
         collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
       }}
     >
+      {/* First stop of the Tab key: past the navigation and the open tabs. */}
+      <a href={`#${mainId}`} className={classes.skipLink}>
+        Skip to content
+      </a>
+
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         currentView={{ type: getViewType(pathname) }}
@@ -124,7 +233,21 @@ export default function AppShellContent({
           mobile: () => setMobileOpen(!mobileOpen),
           desktop: toggleDesktop,
         }}
-      />
+      >
+        {/* The entity pages that are open. */}
+        {entityTabs.tabs.length > 0 && (
+          <EntityTabs
+            tabs={entityTabs.tabs}
+            nodes={entityTabs.nodes}
+            activeHref={entityTabs.activeHref}
+            onSelect={entityTabs.announce}
+            onPin={entityTabs.pin}
+            onMove={entityTabs.move}
+            onClose={handleCloseTab}
+            onCloseAll={handleCloseAll}
+          />
+        )}
+      </TopNav>
 
       {/* Side navigation, opened by the menu button. */}
       <AppShell.Navbar
@@ -145,8 +268,12 @@ export default function AppShellContent({
       </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main>
-        <div className={classes.page}>{children}</div>
+      <AppShell.Main id={mainId} tabIndex={-1} className={classes.main}>
+        <div className={classes.page}>
+          <EntityTabsContext value={entityTabs.context}>
+            {children}
+          </EntityTabsContext>
+        </div>
       </AppShell.Main>
     </AppShell>
   );
