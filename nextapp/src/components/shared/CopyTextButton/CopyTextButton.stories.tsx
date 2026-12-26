@@ -50,6 +50,23 @@ export const WithFormatting: Story = {
   },
 };
 
+/** The browser refuses, e.g. on a page without https: the button says so. */
+export const Refused: Story = {
+  beforeEach: () => {
+    const restore = stubClipboard();
+    clipboardWriteText.mockRejectedValueOnce(new Error("Not allowed"));
+    return restore;
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
+    await expect(
+      await canvas.findByRole("button", {
+        name: "The browser does not allow copying",
+      }),
+    ).toBeVisible();
+  },
+};
+
 /** Nothing to copy: the button is disabled. */
 export const Empty: Story = {
   args: { value: null },

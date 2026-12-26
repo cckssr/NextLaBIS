@@ -19,12 +19,17 @@ const args = (name: keyof typeof richTextCases) =>
 /** Holds the value like a form would, and forwards to the spies. */
 function ControlledField(args: RichTextPropertyFieldProps) {
   const [value, setValue] = useState(args.value);
+  const [edited, setEdited] = useState(false);
+  // An edit replaces an invalid stored value, so its error is gone.
+  const isReplaced = edited && args.invalidValue !== undefined;
   return (
     <RichTextPropertyField
       {...args}
+      {...(isReplaced && { invalidValue: undefined, error: undefined })}
       value={value}
       onChange={(next) => {
         setValue(next);
+        setEdited(true);
         args.onChange?.(next);
       }}
     />
@@ -189,7 +194,7 @@ export const ErrorInView: Story = {
   },
 };
 
-/** Leaving the field without typing commits nothing. */
+/** Leaving the field without typing commits nothing; an edit ends the error. */
 export const EditInvalidStored: Story = {
   args: args("invalid"),
   play: async ({ canvas, userEvent, args }) => {
@@ -198,6 +203,10 @@ export const EditInvalidStored: Story = {
     await userEvent.click(text);
     await userEvent.tab();
     await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(canvas.getByText(/is a list/)).toBeVisible();
+    await userEvent.click(text);
+    await userEvent.keyboard("x");
+    await expect(canvas.queryByText(/is a list/)).toBeNull();
   },
 };
 
