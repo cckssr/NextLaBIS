@@ -6,7 +6,8 @@
  * - links to Storybook pages lead to an existing component or page,
  * - every module folder is covered by a page (`covers` in the front matter),
  * - pages are written impersonally (no "you", "we", "our"),
- * - time-dependent statements are only on the status page,
+ * - time-dependent statements are only on the status page, also not in the
+ *   .mdx pages of Storybook,
  * - Mermaid diagrams parse and use only the roles of diagrams.css,
  * - decision records are complete, uniquely numbered and listed,
  * - every feature in the feature list links to an issue or says there is none,
@@ -341,17 +342,17 @@ for (const page of pages) {
   checkPaths(page);
 }
 const appFiles = walk("nextapp/src").filter((file) => /\.(tsx?|mdx)$/.test(file));
-appFiles
+const storybookPages = appFiles
   .filter((file) => file.endsWith(".mdx"))
-  .map(readPage)
-  .forEach(checkStorybookPaths);
+  .map(readPage);
+storybookPages.forEach(checkStorybookPaths);
 const storybookIds = readStorybookIds(
   appFiles.filter((file) => /\.(stories\.tsx|mdx)$/.test(file)),
 );
 for (const file of [...appFiles, ...pages.map((page) => page.file)])
   checkStorybookLinks(file, storybookIds);
 docs.forEach(checkStyle);
-docs.forEach(checkTimeless);
+[...docs, ...storybookPages].forEach(checkTimeless);
 checkKnownGaps();
 let diagramCount = 0;
 for (const page of docs) diagramCount += await checkDiagrams(page);

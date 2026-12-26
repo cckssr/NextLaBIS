@@ -73,4 +73,4 @@ The concept is described in [Property fields and the form](../architecture/prope
 2. Build the field around `PropertyFieldShell`, in the folder that matches its behaviour. For typed text, `useDraftPropertyField` returns the props of the shell and the input. Other fields use `usePropertyShellProps`, and pickers `usePropertySelect` as well.
 3. Write the stories from the checklist in *Properties/Introduction*.
 4. Register the codec in `nextapp/src/lib/properties/codecs/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
-5. Add a section with the type's decisions and a row in the status table there.
+5. Add a section with the type's decisions and a row in its table *Fields*. Remove the gap from [Project status](../status.md).
