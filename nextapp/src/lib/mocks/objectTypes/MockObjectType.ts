@@ -14,6 +14,8 @@ export interface MockObjectType {
   /** Object type code, e.g. `XRD`; property codes carry it as namespace, e.g. `XRD.WAVELENGTH`. */
   code: string;
   description: string;
+  /** Start of generated codes; without one, the first letters of the code. */
+  generatedCodePrefix?: string;
   /** Field of physics the type stands for, for docs and stories. */
   field: string;
   /** Property assignments, by ordinal. */

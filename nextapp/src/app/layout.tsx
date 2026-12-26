@@ -10,6 +10,7 @@ import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
 import { getNavigationEntities } from "@/lib/navigation/getNavigationEntities";
 import { getNavigationPath } from "@/lib/navigation/getNavigationPath";
 import {
+  HAS_TABS_COOKIE,
   NAVIGATION_OPEN_COOKIE,
   NAVIGATION_WIDTH_COOKIE,
   parseNavigationWidth,
@@ -47,6 +48,8 @@ export default async function RootLayout({
               defaultWidth: parseNavigationWidth(
                 cookieStore.get(NAVIGATION_WIDTH_COOKIE)?.value,
               ),
+              defaultHasTabs:
+                cookieStore.get(HAS_TABS_COOKIE)?.value === "true",
             }}
           >
             {children}

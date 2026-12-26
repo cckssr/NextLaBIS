@@ -56,5 +56,5 @@ A domain function returns `null` for an unknown entity, and the page then calls 
 ## Access to openBIS
 
 - openBIS is called on the server only, never from the browser.
-- Client Components that need to write or search call the app's own `/app/api/*` routes.
+- Client Components that need to write or search call the app's own `/app/api/*` routes ([decision 21](../decisions/0021-browser-requests-use-api-routes.md)).
 - openBIS DTOs stop at the adapter in `src/lib/openbis/`. It returns the NextLaBIS model and translates the legacy names ([decision 4](../decisions/0004-use-current-openbis-terms.md)).

@@ -4,10 +4,11 @@
 import {
   allMockCollections,
   allMockDatasets,
-  allMockObjects,
   allMockProjects,
   allMockSpaces,
+  getMockObjects,
 } from "@/lib/mocks/mockEntities";
+import { createdObjects } from "@/lib/mocks/createdObjects";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import { labStockContent } from "@/lib/mocks/mockLabStock";
 import type {
@@ -37,11 +38,11 @@ type NavigationEntity =
 /** Stands for the setting "Inventory Spaces" of the ELN. */
 const INVENTORY_SPACES = [labStockContent.space.code];
 
-const entities: NavigationEntity[] = [
+const loadEntities = (): NavigationEntity[] => [
   ...allMockSpaces.map(({ space }) => space),
   ...allMockProjects,
   ...allMockCollections,
-  ...allMockObjects,
+  ...getMockObjects(),
   ...allMockDatasets,
 ];
 
@@ -68,7 +69,7 @@ function parentIdsOf(entity: NavigationEntity): OpenbisPermId[] {
     case "OBJECT": {
       const place = placeOf(entity);
       if (!place) return [];
-      const parents = allMockObjects.filter(
+      const parents = getMockObjects().filter(
         (object) =>
           placeOf(object) === place &&
           entity.parents?.some(({ permId }) => permId === object.permId),
@@ -78,11 +79,7 @@ function parentIdsOf(entity: NavigationEntity): OpenbisPermId[] {
   }
 }
 
-const parentIds = new Map(
-  entities.map((entity) => [entity.permId, parentIdsOf(entity)]),
-);
-
-function toNode(entity: NavigationEntity): NavigationNode {
+function toNode(entity: NavigationEntity, isParent: boolean): NavigationNode {
   const { kind, permId, code, registrationDate } = entity;
   const node: NavigationNode = {
     kind,
@@ -94,7 +91,7 @@ function toNode(entity: NavigationEntity): NavigationNode {
         : withMockName(entity).name,
     registrationDate,
     modificationDate: entity.modificationDate ?? registrationDate,
-    hasChildren: [...parentIds.values()].some((ids) => ids.includes(permId)),
+    hasChildren: isParent,
   };
   if (kind === "SPACE") {
     node.section = INVENTORY_SPACES.includes(code)
@@ -104,28 +101,49 @@ function toNode(entity: NavigationEntity): NavigationNode {
   return node;
 }
 
-const nodes = new Map(
-  entities.map((entity) => [entity.permId, toNode(entity)]),
-);
-
-const spaces = [...nodes.values()].filter(({ kind }) => kind === "SPACE");
-
-const childrenOf = new Map<OpenbisPermId, NavigationNode[]>();
-for (const [permId, parents] of parentIds) {
-  const node = nodes.get(permId);
-  if (!node) continue;
-  for (const parent of parents) {
-    childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), node]);
+function buildTree() {
+  const entities = loadEntities();
+  const parentIds = new Map(
+    entities.map((entity) => [entity.permId, parentIdsOf(entity)]),
+  );
+  const withChildren = new Set([...parentIds.values()].flat());
+  const nodes = new Map(
+    entities.map((entity) => [
+      entity.permId,
+      toNode(entity, withChildren.has(entity.permId)),
+    ]),
+  );
+  const childrenOf = new Map<OpenbisPermId, NavigationNode[]>();
+  for (const [permId, parents] of parentIds) {
+    const node = nodes.get(permId);
+    if (!node) continue;
+    for (const parent of parents) {
+      childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), node]);
+    }
   }
+  return { parentIds, nodes, childrenOf };
+}
+
+let tree = buildTree();
+let builtWith = createdObjects.length;
+
+/** The tree, built again after the user created an object. */
+function getTree() {
+  if (builtWith !== createdObjects.length) {
+    tree = buildTree();
+    builtWith = createdObjects.length;
+  }
+  return tree;
 }
 
 /** One level of the tree, see `getNavigationChildren`. */
 export function getNavigationChildrenMock(
   query: NavigationQuery,
 ): NavigationChildren {
+  const { nodes, childrenOf } = getTree();
   const children = query.parent
     ? (childrenOf.get(query.parent.permId) ?? [])
-    : spaces;
+    : [...nodes.values()].filter(({ kind }) => kind === "SPACE");
   return selectNavigationChildren(
     children,
     query,
@@ -138,6 +156,7 @@ export function getNavigationPathMock(
   kind: OpenbisEntityKind,
   id: string,
 ): NavigationNode[] {
+  const { nodes, parentIds } = getTree();
   let permId: string | undefined = id;
   if (kind === "DATASET") {
     const dataset = allMockDatasets.find((d) => d.permId === id);
@@ -157,6 +176,7 @@ export function getNavigationPathMock(
 export function getNavigationEntitiesMock(
   pages: EntityPageId[],
 ): NavigationNode[] {
+  const { nodes } = getTree();
   return pages
     .map(({ kind, id }) => {
       const node = nodes.get(id as OpenbisPermId);

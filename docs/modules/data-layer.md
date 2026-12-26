@@ -28,6 +28,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `model.ts`               | The shape a page gets, e.g. `SpaceOverview`                                |
 | `get<Entity>Overview.ts` | Async function the page calls; returns `null` if the entity does not exist|
 | `save<Entity>.ts`        | Async function that saves an `EntityPatch`; only domains whose entities can be edited |
+| `create<Entity>.ts`      | Server function that creates an entity, called by the browser              |
 | `mockProvider.ts`        | Mock source, reads fixtures from `nextapp/src/lib/mocks/`                  |
 
 | Domain        | Function                | Used by                              |
@@ -35,6 +36,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `spaces`      | `getSpaceOverview`      | Space page                           |
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
 | `objects`     | `getObjectOverview`, `saveObject` | Object page              |
+| `objects`     | `getObjectTypeChoice`, `getNewObject`, `createObject` | Page for a new object |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview`, `saveCollection` | Collection page    |
 | `datasets`    | `getDatasetOverview`, `saveDataset` | Dataset page             |
@@ -68,8 +70,12 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/mockEntityProperties.ts` | Finds the assignments and values of a mock entity by its type; the mock providers read properties and names through it. |
 | `mocks/objectTypes/mockObjectTypes.test.ts` | Checks that every stored value of object, collection and dataset types parses and resolves, and that the object types together cover every data type and assignment variant (patterns, plugins, multi-value, hidden, internal, widgets, sections). |
 | `mocks/fieldCases/` | Field cases for the property field stories: `fieldCase(type, code, value)` picks one property of a mock object type with one stored value, `fieldCaseArgs` turns it into field props. One file per data type, named by state (`longLabel`, `locked`, `invalid`, …). |
+| `mocks/mockPropertyTypes.ts` | All data types with assignments in sections, and raw value sets, including invalid stored values. |
+| `mocks/mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts`, `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts` | Special values of single data types. |
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
 | `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
+| `mocks/createdObjects.ts` | Objects the user created. `getMockObjects` in `mockEntities.ts` returns them with the others; every provider reads objects through it. |
+| `mocks/creatableTypes.ts` | The object types a new object can have, including those of the lab stock, which have only a name. |
 | `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |
 | `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
 | `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `nextapp/src/lib/properties/codecs/propertyValueCases.test.ts`. |

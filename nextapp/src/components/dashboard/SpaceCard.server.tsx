@@ -8,12 +8,14 @@ import {
   Grid,
   GridCol,
   Pill,
+  type GroupProps,
 } from "@mantine/core";
 import {
   IconClock,
   IconFlask,
   IconFolder,
   IconUser,
+  type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { toPlainText } from "@/lib/richText/richTextValue";
 import { TagPill } from "@/components/shared/TagPill/TagPill";
@@ -27,6 +29,27 @@ import { formatCount } from "@/lib/utils/pluralize";
 
 /** Number of tags shown in the card header before collapsing the rest into a "+N" pill. */
 export const MAX_VISIBLE_TAGS = 3;
+
+/** Small icon with a value next to it, e.g. the number of projects. */
+function Metric({
+  icon: Icon,
+  children,
+  ...others
+}: GroupProps & { icon: TablerIcon }) {
+  return (
+    <Group gap={0} align="left" {...others}>
+      <Icon
+        size={16}
+        stroke={1.5}
+        color="var(--mantine-color-dimmed)"
+        aria-hidden
+      />
+      <Text size="xs" ml="xs" mr="lg" c="dimmed">
+        {children}
+      </Text>
+    </Group>
+  );
+}
 
 /** One space on the dashboard; the whole card links to its page. */
 export function SpaceCard({
@@ -84,59 +107,25 @@ export function SpaceCard({
         {/* Number of projects and collections, last change. */}
         <Grid mt="xs" gap={0}>
           <GridCol span={gridSpan}>
-            <Group gap={0} align="left">
-              <IconFlask
-                size={16}
-                stroke={1.5}
-                color="var(--mantine-color-dimmed)"
-                aria-hidden
-              />
-              <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                {formatCount(numberOfProjects, "project")}
-              </Text>
-            </Group>
+            <Metric icon={IconFlask}>
+              {formatCount(numberOfProjects, "project")}
+            </Metric>
           </GridCol>
           <GridCol span={gridSpan}>
-            <Group gap={0} align="left">
-              <IconFolder
-                size={16}
-                stroke={1.5}
-                color="var(--mantine-color-dimmed)"
-                aria-hidden
-              />
-              <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                {formatCount(numberOfCollections, "collection")}
-              </Text>
-            </Group>
+            <Metric icon={IconFolder}>
+              {formatCount(numberOfCollections, "collection")}
+            </Metric>
           </GridCol>
           <GridCol span={gridSpan}>
             <Tooltip label="Last modified by">
-              <Group gap={0} align="left">
-                <IconUser
-                  size={16}
-                  stroke={1.5}
-                  color="var(--mantine-color-dimmed)"
-                  aria-hidden
-                />
-                <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                  {modifiedBy}
-                </Text>
-              </Group>
+              <Metric icon={IconUser}>{modifiedBy}</Metric>
             </Tooltip>
           </GridCol>
           <GridCol span={gridSpan}>
             <Tooltip label="Last modification date">
-              <Group gap={0} align="left">
-                <IconClock
-                  size={16}
-                  stroke={1.5}
-                  color="var(--mantine-color-dimmed)"
-                  aria-hidden
-                />
-                <Text size="xs" ml="xs" mr="lg" c="dimmed">
-                  {formatRelativeTime(modificationDate)}
-                </Text>
-              </Group>
+              <Metric icon={IconClock}>
+                {formatRelativeTime(modificationDate)}
+              </Metric>
             </Tooltip>
           </GridCol>
         </Grid>

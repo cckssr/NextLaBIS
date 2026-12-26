@@ -11,7 +11,12 @@ export interface EntityPatch {
 }
 
 /** Outcome of the update: everything was saved, or nothing. */
-export type EntitySaveResult = PropertySaveResult;
+export type EntitySaveResult =
+  | { ok: true }
+  | (Extract<PropertySaveResult, { ok: false }> & {
+      /** Concerns the code of a new entity, e.g. because it is taken. */
+      codeError?: string;
+    });
 
 /** Saves the changes of an entity. */
 export type SaveEntity = (patch: EntityPatch) => Promise<EntitySaveResult>;

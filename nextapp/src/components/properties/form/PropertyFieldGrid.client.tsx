@@ -17,6 +17,7 @@ import {
   formatPropertyValue,
 } from "@/lib/properties/format/formatPropertyValue";
 import type { PropertyAssignment } from "@/lib/properties/model";
+import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import type { PropertyFieldMode } from "../base/PropertyFieldProps";
 import { PropertyChangeNote } from "./PropertyChangeNote.client";
 import { PropertyField } from "./PropertyField.client";
@@ -52,6 +53,11 @@ export interface PropertyFieldGridProps {
   trackLeaving: ReturnType<typeof useFieldLeave>;
   /** Puts the value in openBIS back into the field of this property code. */
   onUseStored: (code: string) => void;
+  /**
+   * The entity does not exist yet. Filling in an empty field is then no
+   * change worth a mark; only values to start with can be changed.
+   */
+  isNew?: boolean;
 }
 
 /**
@@ -71,6 +77,7 @@ export function PropertyFieldGrid({
   idPrefix,
   trackLeaving,
   onUseStored,
+  isNew = false,
 }: PropertyFieldGridProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
@@ -108,7 +115,10 @@ export function PropertyFieldGrid({
           const key = propertyFieldKey(code);
           const error = errors[key] ?? null;
           const conflict = form.hasConflict(code);
-          const changed = mode === "edit" && changedKeys.has(key);
+          const changed =
+            mode === "edit" &&
+            changedKeys.has(key) &&
+            !(isNew && isEmptyRawValue(storedRaw[code]));
           return (
             <div
               key={`${key}-${form.getRevision(key)}`}

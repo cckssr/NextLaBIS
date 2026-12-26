@@ -3,7 +3,7 @@
 
 import {
   allMockDatasets,
-  allMockObjects,
+  getMockObjects,
   getMockFiles,
 } from "@/lib/mocks/mockEntities";
 import {
@@ -16,7 +16,9 @@ import type { ObjectOverview } from "./model";
 /** The objects behind references, in the order of the references. */
 const loadRefs = (refs: readonly EntityRef<"OBJECT">[] = []) =>
   refs.flatMap(({ permId }) =>
-    allMockObjects.filter((o) => o.permId === permId).map(withMockName),
+    getMockObjects()
+      .filter((o) => o.permId === permId)
+      .map(withMockName),
   );
 
 /**
@@ -29,7 +31,7 @@ const loadRefs = (refs: readonly EntityRef<"OBJECT">[] = []) =>
  * @returns The object overview or null if not found
  */
 export function getObjectOverviewMock(permId: string): ObjectOverview | null {
-  const object = allMockObjects.find((o) => o.permId === permId);
+  const object = getMockObjects().find((o) => o.permId === permId);
   if (!object) return null;
   const { properties, ...overview } = getMockProperties(object);
   const [container = null] = loadRefs(

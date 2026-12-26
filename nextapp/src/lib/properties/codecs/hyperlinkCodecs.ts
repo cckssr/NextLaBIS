@@ -5,7 +5,6 @@
 import type {
   PropertyCodec,
   PropertyParseResult,
-  PropertyValidator,
   RawPropertyValue,
 } from "../model";
 import { normalizeRawValue } from "../rawPropertyValue";
@@ -59,11 +58,4 @@ export const hyperlinkCodec: PropertyCodec<string> = {
     return parseHyperlinkInput(normalized);
   },
   serialize: (value) => value,
-};
-
-/** Field-level validation of a typed HYPERLINK value. */
-export const validateHyperlink: PropertyValidator<string> = (value) => {
-  if (value === null) return null;
-  const result = parseHyperlinkInput(value);
-  return result.ok ? null : result.error;
 };

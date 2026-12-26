@@ -1,6 +1,6 @@
 ---
 title: Styling and theme
-description: Where colours, spacing and styles come from, and the state of dark mode.
+description: Where colours, spacing and styles come from, and dark mode.
 sidebar:
   order: 5
 ---

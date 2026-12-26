@@ -3,7 +3,7 @@
 
 import {
   allMockCollections,
-  allMockObjects,
+  getMockObjects,
   allMockProjects,
 } from "@/lib/mocks/mockEntities";
 import {
@@ -32,7 +32,7 @@ export function getProjectOverviewMock(
     collections: allMockCollections
       .filter((c) => c.project?.permId === projectPermId)
       .map(withMockName),
-    objects: allMockObjects
+    objects: getMockObjects()
       .filter((object) => {
         if (object.project?.permId !== projectPermId) return false;
         const { assignments, properties } = getMockProperties(object);

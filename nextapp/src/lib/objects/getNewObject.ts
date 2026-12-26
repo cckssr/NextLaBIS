@@ -1,0 +1,16 @@
+import type { NewObject } from "./model";
+import { getNewObjectMock, type NewObjectQuery } from "./newObjectProvider";
+
+/**
+ * Fetch what the form for a new object needs. With a source, the form starts
+ * with its values (`copyableProperties`) and its place.
+ * In Phase 2, this will call the openBIS API instead of mock data.
+ *
+ * @returns `null` if there is no such type or source
+ */
+export async function getNewObject(
+  query: NewObjectQuery,
+): Promise<NewObject | null> {
+  // Phase 1: Use mock data
+  return getNewObjectMock(query);
+}

@@ -34,27 +34,6 @@ export type PropertyDataType =
   | "ARRAY_STRING"
   | "ARRAY_TIMESTAMP";
 
-/** Every data type, in the order the Storybook docs list them. */
-export const PROPERTY_DATA_TYPES: readonly PropertyDataType[] = [
-  "INTEGER",
-  "REAL",
-  "BOOLEAN",
-  "VARCHAR",
-  "MULTILINE_VARCHAR",
-  "HYPERLINK",
-  "DATE",
-  "TIMESTAMP",
-  "CONTROLLEDVOCABULARY",
-  "OBJECT",
-  "MATERIAL",
-  "XML",
-  "JSON",
-  "ARRAY_INTEGER",
-  "ARRAY_REAL",
-  "ARRAY_STRING",
-  "ARRAY_TIMESTAMP",
-];
-
 /** A term of a controlled vocabulary. */
 export interface VocabularyTerm {
   code: string;

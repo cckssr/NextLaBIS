@@ -28,6 +28,7 @@ import {
   type EntityEditPart,
 } from "./entityEditContext";
 import { EntityLeaveGuard } from "./EntityLeaveGuard.client";
+import { useEntityTab } from "./entityTabsContext";
 
 export const ENTITY_EDIT_ERRORS = {
   saveFailed: "Saving failed. Your changes are still here; try again.",
@@ -37,8 +38,23 @@ export const ENTITY_EDIT_ERRORS = {
 const UNDO_TIME_MS = 10_000;
 
 export interface EntityEditProviderProps {
-  /** Receives the changes of all parts at once. Not called without changes. */
+  /**
+   * Receives the changes of all parts at once. Without changes it is only
+   * called for a new entity (`initialMode="edit"`).
+   */
   onSave: SaveEntity;
+  /**
+   * Leaves the page after saving, e.g. for the page of a new entity. The form
+   * then stays locked until it is gone, and the caller confirms the save.
+   */
+  onSaved?: () => void;
+  /**
+   * What the button that saves says.
+   * @default "Save"
+   */
+  saveLabel?: string;
+  /** Choices about saving, next to the buttons of the bar. */
+  saveOptions?: ReactNode;
   /**
    * Mode at the start and after discarding; `edit` for a new entity.
    * @default "view"
@@ -56,9 +72,10 @@ function combineBackup(parts: readonly EntityEditPart[]): EntityEditBackup {
     part.fields.some((field) => field.changed),
   );
   if (changed.some((part) => part.backup === "failed")) return "failed";
-  return changed.length > 0 && changed.every((part) => part.backup === "kept")
-    ? "kept"
-    : "none";
+  if (changed.length === 0 || changed.some((part) => part.backup === "none")) {
+    return "none";
+  }
+  return changed.every((part) => part.backup === "kept") ? "kept" : "pending";
 }
 
 /**
@@ -74,19 +91,26 @@ function combineBackup(parts: readonly EntityEditPart[]): EntityEditBackup {
  * - A short notification confirms saving. Errors stay in the bar and at the
  *   fields until they are solved.
  * - Discarding asks nothing, but can be undone for ten seconds.
- * - Leaving the page with unsaved changes asks first.
+ * - Leaving the page with unsaved changes asks first, except inside the app
+ *   if the page has a tab: they are there again when the user comes back.
  * - State belongs to the provider, not to the app: several entities can be
  *   open next to each other. Give it a `key` that changes with the entity.
  */
 export function EntityEditProvider({
   onSave,
+  onSaved,
+  saveLabel,
+  saveOptions,
   initialMode = "view",
   frozen = false,
   children,
 }: EntityEditProviderProps) {
   const [requestedMode, setMode] = useState(initialMode);
   const mode = frozen ? "view" : requestedMode;
-  const [saving, setSaving] = useState(false);
+  const isNew = initialMode === "edit";
+  const [sending, setSending] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const saving = sending || leaving;
   const [error, setError] = useState<string | null>(null);
   const [failedSaves, setFailedSaves] = useState(0);
   const [partsById, setPartsById] = useState<Record<string, EntityEditPart>>(
@@ -100,6 +124,19 @@ export function EntityEditProvider({
   const changeCount = parts
     .flatMap((part) => part.fields)
     .filter((field) => field.changed).length;
+
+  // The tab marks unsaved changes, and brings them back.
+  const tab = useEntityTab();
+  const resume = tab?.hasDraft ?? false;
+  const reportDraft = tab?.reportDraft;
+  const isKept = backup === "kept" || backup === "pending";
+  const hasDraft = changeCount > 0 && isKept;
+  // Before that, changes of an earlier visit may still turn up.
+  const isSettled =
+    parts.length > 0 && !locked && !parts.some((part) => part.loading);
+  useEffect(() => {
+    if (isSettled) reportDraft?.(hasDraft);
+  }, [isSettled, hasDraft, reportDraft]);
 
   const reportPart = useCallback(
     (id: string, part: EntityEditPart) =>
@@ -134,12 +171,22 @@ export function EntityEditProvider({
       frozen,
       saving,
       locked,
+      resume,
       startEditing,
       editButtonRef,
       reportPart,
       removePart,
     }),
-    [mode, frozen, saving, locked, startEditing, reportPart, removePart],
+    [
+      mode,
+      frozen,
+      saving,
+      locked,
+      resume,
+      startEditing,
+      reportPart,
+      removePart,
+    ],
   );
 
   // The button that switched the mode is gone afterwards; keep the focus
@@ -167,6 +214,16 @@ export function EntityEditProvider({
   }, [hasChanges, undoId]);
   useEffect(() => () => void notifications.hide(undoId), [undoId]);
 
+  // Only now have the parts taken over the saved values and dropped their
+  // drafts; leaving earlier would keep a draft of what is saved.
+  const onSavedRef = useRef(onSaved);
+  useEffect(() => {
+    onSavedRef.current = onSaved;
+  });
+  useEffect(() => {
+    if (leaving) onSavedRef.current?.();
+  }, [leaving]);
+
   async function handleSave() {
     if (saving || locked) return;
     setError(null);
@@ -182,19 +239,23 @@ export function EntityEditProvider({
     const patch = mergeEntityPatches(patches);
 
     let result: EntitySaveResult = { ok: true };
-    if (Object.keys(patch).length > 0) {
-      setSaving(true);
+    if (Object.keys(patch).length > 0 || isNew) {
+      setSending(true);
       try {
         result = await onSave(patch);
       } catch {
         result = { ok: false };
       }
-      setSaving(false);
+      setSending(false);
     }
 
     const messages = parts.flatMap((part) =>
       part.actions.current.applyResult(result),
     );
+    if (result.ok && onSaved) {
+      setLeaving(true);
+      return;
+    }
     if (result.ok) {
       setMode("view");
       if (changeCount > 0) {
@@ -210,6 +271,7 @@ export function EntityEditProvider({
     if (result.formError) messages.unshift(result.formError);
     const explained =
       messages.length > 0 ||
+      result.codeError !== undefined ||
       Object.keys(result.propertyErrors ?? {}).length > 0;
     if (!explained) messages.push(ENTITY_EDIT_ERRORS.saveFailed);
     setError(messages.length > 0 ? messages.join("\n") : null);
@@ -262,14 +324,20 @@ export function EntityEditProvider({
             error={error}
             saving={saving}
             locked={locked}
-            isNew={initialMode === "edit"}
+            isNew={isNew}
+            saveLabel={saveLabel}
+            options={saveOptions}
             onShowField={handleShowField}
             onDiscard={handleDiscard}
             onSave={handleSave}
           />
         )}
         {/* Question before leaving the page with unsaved changes. */}
-        <EntityLeaveGuard changeCount={changeCount} backup={backup} />
+        <EntityLeaveGuard
+          changeCount={changeCount}
+          backup={backup}
+          comesBack={tab !== null && isKept}
+        />
       </Stack>
     </EntityEditContext>
   );

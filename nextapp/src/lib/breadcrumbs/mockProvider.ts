@@ -4,7 +4,7 @@
 import {
   allMockCollections,
   allMockDatasets,
-  allMockObjects,
+  getMockObjects,
   allMockProjects,
   allMockSpaces,
 } from "@/lib/mocks/mockEntities";
@@ -18,15 +18,14 @@ import type {
 import { entityHref } from "@/lib/utils/entityHref";
 import type { Crumb } from "./model";
 
-const named = new Map(
-  [...allMockCollections, ...allMockObjects, ...allMockDatasets].map(
-    (entity) => [entity.permId, entity],
-  ),
-);
+const findNamed = (id: OpenbisPermId) =>
+  [...allMockCollections, ...getMockObjects(), ...allMockDatasets].find(
+    ({ permId }) => permId === id,
+  );
 
 /** Spaces and projects have no name. */
 function nameOf(permId: OpenbisPermId): string | null {
-  const entity = named.get(permId);
+  const entity = findNamed(permId);
   return entity ? withMockName(entity).name : null;
 }
 
@@ -63,7 +62,7 @@ function collectionTrail(permId: string): Crumb[] {
 
 /** Objects can lack a collection, a project or even a space. */
 function objectTrail(permId: string): Crumb[] {
-  const object = allMockObjects.find((o) => o.permId === permId);
+  const object = getMockObjects().find((o) => o.permId === permId);
   return trail(object?.space, object?.project, object?.collection, object);
 }
 

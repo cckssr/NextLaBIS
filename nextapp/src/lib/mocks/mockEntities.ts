@@ -18,6 +18,7 @@ import {
   collectionOldRuns,
   serverCapabilities,
 } from "./entityShapes/entityShapeCases";
+import { createdObjects } from "./createdObjects";
 import { refTo } from "./entityBuilders";
 import { qdCharCollections } from "./mockCollection";
 import { allObjectsFlat } from "./mockCollectionObjects";
@@ -60,6 +61,11 @@ export const allMockObjects: OpenbisObject[] = objects.map((object) => ({
     .filter((o) => o.container?.permId === object.permId)
     .map(refTo),
 }));
+
+/** The mock objects and those the user created since the server started. */
+export function getMockObjects(): OpenbisObject[] {
+  return [...allMockObjects, ...createdObjects];
+}
 
 const datasets = [...datasetsMock, ...allDatasetShapes];
 

@@ -1,4 +1,4 @@
-import { Box } from "@mantine/core";
+import { Box, Button } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor } from "storybook/test";
 
@@ -123,5 +123,19 @@ export const LongText: Story = {
   play: async ({ canvas }) => {
     const box = canvas.getByTestId("container");
     await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  },
+};
+
+/** Actions stand at the end of the title; next to a long one they wrap. */
+export const Actions: Story = {
+  args: {
+    entity: plainObject,
+    name: "CdSe/ZnS core-shell batch, first series",
+    actions: <Button variant="default">Duplicate</Button>,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Duplicate" }),
+    ).toBeVisible();
   },
 };

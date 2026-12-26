@@ -9,8 +9,11 @@ import {
 
 import type { EntityPatch, EntitySaveResult } from "@/lib/entities/entityPatch";
 
-/** Tells whether a crash would lose the changes. */
-export type EntityEditBackup = "none" | "kept" | "failed";
+/**
+ * Tells whether a crash would lose the changes. `pending`: they are stored in
+ * a moment, or when the page is left.
+ */
+export type EntityEditBackup = "none" | "pending" | "kept" | "failed";
 
 /** A field the bar can name and lead to. */
 export interface EntityEditField {
@@ -33,6 +36,8 @@ export interface EntityEditPartStatus {
   /** The user has to decide something first, e.g. about a found draft. */
   locked: boolean;
   backup: EntityEditBackup;
+  /** Still looks for changes of an earlier visit. @default false */
+  loading?: boolean;
 }
 
 /** What the page asks of a part. */
@@ -65,6 +70,11 @@ export interface EntityEditContextValue {
   saving: boolean;
   /** A part waits for a decision of the user; editing cannot start. */
   locked: boolean;
+  /**
+   * The user comes back to a tab with unsaved changes: a part takes them over
+   * without asking.
+   */
+  resume: boolean;
   startEditing: () => void;
   /** Gets the focus back when edit mode ends. */
   editButtonRef: RefObject<HTMLButtonElement | null>;
@@ -88,7 +98,7 @@ export function useEntityEdit(): EntityEditContextValue {
  * discarded together with the other parts.
  */
 export function useEntityEditPart(
-  { fields, locked, backup }: EntityEditPartStatus,
+  { fields, locked, backup, loading = false }: EntityEditPartStatus,
   actions: EntityEditPartActions,
 ): EntityEditContextValue {
   const id = useId();
@@ -104,9 +114,10 @@ export function useEntityEditPart(
       fields,
       locked,
       backup,
+      loading,
       actions: actionsRef,
     });
-  }, [reportPart, id, fields, locked, backup]);
+  }, [reportPart, id, fields, locked, backup, loading]);
   useEffect(() => () => removePart(id), [removePart, id]);
 
   return edit;
