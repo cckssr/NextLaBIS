@@ -16,6 +16,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/components/properties/`  | One field per openBIS data type, and the form   | [Property fields](properties.md)          |
 | `nextapp/src/components/shared/`      | Components used by several areas                | [Shared components](shared-components.md) |
 | `nextapp/src/lib/`                    | Data access, model, codecs, mocks, helpers      | [Data layer](data-layer.md)               |
+| `nextapp/src/lib/openbis/`            | Calls of the openBIS API                        | [API adapter](openbis.md)                 |
 | `nextapp/src/types/`                  | Older view models, replaced by `src/lib/model/`        | [Data layer](data-layer.md)               |
 
 ## Import rules

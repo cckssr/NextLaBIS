@@ -63,7 +63,7 @@ app/page.tsx (Server)
 
 ### Phase 1 constraint
 
-**No real openBIS API calls.** All data comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The `src/lib/openbis/` directory is reserved but intentionally empty — do not create files there yet. No `/app/api/*` routes, no authentication.
+**Pages show mock data.** It comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The API adapter in `src/lib/openbis/` is built alongside (`docs/modules/openbis.md`); only domain functions may use it, and a page is connected to it only when its issue says so. `docs/status.md` says what is connected.
 
 The data-fetching functions `src/lib/<domain>/get<Entity>Overview.ts` (e.g. `lib/spaces/getSpaceOverview.ts`) are the single swap point for Phase 2 API integration; components must not change.
 

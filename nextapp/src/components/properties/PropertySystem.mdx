@@ -315,7 +315,7 @@ Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Materi
 **Decision: display only.**
 
 - `MaterialPropertyField` shows a stored reference as `CODE (TYPE)` and is **always read-only**, also in edit mode (lock icon), whatever `readOnly` says. No picker, no search: an installation still using materials edits them in the legacy UI or migrates them to objects. Without state it is not a `.client` component and renders in Server and Client Components alike.
-- `materialCodec` accepts only the `CODE (TYPE)` string; anything else is an invalid stored value, shown with its error. Whether the V3 API sends exactly this text is confirmed in Phase 2.
+- `materialCodec` accepts only the `CODE (TYPE)` string; anything else is an invalid stored value, shown with its error. The V3 API of 20.10.13.1 sends exactly this text.
 - No link: NextLaBIS has no material pages.
 - No `materialTypeCode` in the property type model: without editing nothing needs it.
 - This deviates from #218's design note ("editing with a simple search") on purpose: building a picker for a data type openBIS is removing is wasted work.
