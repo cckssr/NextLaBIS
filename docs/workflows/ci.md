@@ -30,7 +30,7 @@ That is one reason why `develop` is the default branch: `main` can lag behind fo
 
 ## Publishing
 
-A push to `develop` publishes to GitHub Pages: the documentation at `/NextLaBIS/`, Storybook at `/NextLaBIS/storybook/`.
+A push to `develop` publishes to GitHub Pages: the documentation at `/NextLaBIS/`, Storybook at `/NextLaBIS/storybook/`. A PR builds and tests both but publishes nothing.
 
 ```mermaid
 flowchart TB

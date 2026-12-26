@@ -11,11 +11,17 @@ export interface EntityLeaveGuardProps {
   changeCount: number;
   /** Whether the changes would still be there afterwards. */
   backup: EntityEditBackup;
+  /**
+   * The page has a tab that brings the changes back, so moving inside the app
+   * is free. @default false
+   */
+  comesBack?: boolean;
 }
 
 const BACKUP_TEXT: Record<EntityEditBackup, string> = {
   // The backup may follow a moment later, so nothing is promised.
   none: "",
+  pending: "",
   kept: " This browser keeps unsaved changes: you can restore them when you open this page again.",
   failed: " There is no local backup, so leaving loses what you changed.",
 };
@@ -28,8 +34,11 @@ const BACKUP_TEXT: Record<EntityEditBackup, string> = {
 export function EntityLeaveGuard({
   changeCount,
   backup,
+  comesBack = false,
 }: EntityLeaveGuardProps) {
-  const { asking, stay, leave } = useLeaveGuard(changeCount > 0);
+  const { asking, stay, leave } = useLeaveGuard(changeCount > 0, {
+    allowInsideApp: comesBack,
+  });
 
   return (
     <Modal

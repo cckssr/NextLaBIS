@@ -33,3 +33,24 @@
   transition: margin-inline-start var(--app-shell-transition-duration)
     var(--app-shell-transition-timing-function);
 }
+
+/* Only gets the focus from the skip link, or after closing the last tab. */
+.main:focus {
+  outline: none;
+}
+
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+  padding: 8px 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-text);
+  background-color: var(--mantine-color-body);
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}

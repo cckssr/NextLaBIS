@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen, waitFor } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import {
@@ -55,7 +55,10 @@ export const Default: Story = {
       withMockName(collection).name,
     ]);
     // The name is shown, the code is in the tooltip.
-    await expect(links[2]).toHaveAttribute("title", collection.code);
+    await expect(links[2]).toHaveAttribute(
+      "title",
+      `${withMockName(collection).name} (${collection.code})`,
+    );
     await expect(links.map((link) => link.getAttribute("href"))).toEqual([
       `/space/${space.code}`,
       `/project/${project.permId}`,
@@ -136,7 +139,7 @@ export const Empty: Story = {
   },
 };
 
-/** Long names or codes on every level: the trail must wrap instead of overflowing. */
+/** Long names end with "…", so the trail stays in one line. */
 export const LongSegments: Story = {
   args: {
     crumbs: [
@@ -150,15 +153,48 @@ export const LongSegments: Story = {
       code: label,
     })),
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: 480 }}>
-        <Story />
-      </div>
-    ),
-  ],
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+    await expect(nav.getBoundingClientRect().height).toBeLessThan(30);
+  },
+};
+
+/**
+ * On a phone, only what fits stays. The levels above are in the menu at the
+ * start, from the space down.
+ */
+export const Collapsed: Story = {
+  args: { crumbs: datasetTrail },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const name = withMockName(dataset).name ?? dataset.code;
+    // The first frames measure the trail and replace the button, which a click
+    // of the test can hit.
+    await waitFor(async () => {
+      if (!screen.queryByRole("menu")) {
+        await userEvent.click(
+          canvas.getByRole("button", { name: "Show levels above" }),
+        );
+      }
+      await expect(screen.getByRole("menu")).toBeVisible();
+    });
+    await expect(canvas.getByText(name)).toBeVisible();
+    const items = screen.getAllByRole("menuitem");
+    await expect(items[0]).toHaveTextContent(space.code);
+    await expect(items[0]).toHaveAttribute("href", `/space/${space.code}`);
+  },
+};
+
+/** Even the page alone is too long: its name is cut, the menu stays. */
+export const CollapsedLongSegments: Story = {
+  args: LongSegments.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, args }) => {
+    await expect(
+      await canvas.findByRole("button", { name: "Show levels above" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(args.crumbs[args.crumbs.length - 1].label),
+    ).toBeVisible();
   },
 };

@@ -13,8 +13,9 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 
 | Area | State |
 | --- | --- |
+| Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, mock data |
 | Property fields | One field per data type, except `ARRAY_*`, multi-value and rich text |
-| Entity form | Built, used on the object and collection pages; unsaved changes are kept in the browser |
+| Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
 | Object page | Built, mock data; saving stores nothing |
 | Collection page | Built, mock data; saving stores nothing |
@@ -22,7 +23,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Dataset page | Built, mock data; saving stores nothing |
 | New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
-| Inventory, search, settings, user pages | Placeholder |
+| Search, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
 
 ## Known gaps
@@ -32,12 +33,17 @@ A gap is removed from this list in the PR that closes it.
 | Gap | Issue |
 | --- | --- |
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
+| The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | The description of spaces and projects cannot be edited, and is shown as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
-| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last have no user in their key either | no issue yet |
+| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
+| *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
+| The user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
+| The tree shows renamed and new entities only after a reload, and loads several open levels one after the other, because it uses server functions instead of API routes ([decision 21](decisions/0021-browser-requests-use-api-routes.md)) | no issue yet |
+| Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |

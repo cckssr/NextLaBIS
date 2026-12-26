@@ -1,0 +1,120 @@
+.root {
+  display: flex;
+  flex: none;
+  height: 36px;
+  border-top: 1px solid var(--app-shell-border-color);
+}
+
+.list {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 240px;
+  height: 35px;
+  padding-inline-end: 4px;
+  border-inline-end: 1px solid var(--app-shell-border-color);
+  color: var(--mantine-color-dimmed);
+  /* Not below the buttons that scroll. */
+  scroll-margin-inline: 40px;
+
+  &[data-active] {
+    color: var(--mantine-color-text);
+    box-shadow: inset 0 -2px var(--mantine-primary-color-filled);
+  }
+}
+
+.menu {
+  flex: none;
+  border-inline-start: 1px solid var(--app-shell-border-color);
+}
+
+/* In its new place; the pointer carries a copy. */
+.tab[data-dragged] {
+  opacity: 0.4;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+/* No keyboard */
+@media (hover: none) {
+  .shortcutsDivider,
+  .shortcuts {
+    display: none;
+  }
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding-inline: 12px 4px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.icon {
+  flex: none;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* The next page takes its place. */
+  .tab:not([data-pinned]) & {
+    font-style: italic;
+  }
+}
+
+.draft {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--mantine-color-warning-filled);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  /* Keeps its place, so that the tab does not change its width. */
+  .tab:not([data-active], :hover, :focus-within) .close {
+    opacity: 0;
+  }
+}
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .tab .action {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}
+
+/* The other tabs would be closed by accident. */
+@media (hover: none) {
+  .tab:not([data-active]) .close {
+    display: none;
+  }
+}

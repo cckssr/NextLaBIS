@@ -19,6 +19,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import {
+  DEFAULT_SORT_DIRECTION,
   navigationLabel,
   type LoadNavigationChildren,
   type NavigationNode,
@@ -78,7 +79,7 @@ const SECTIONS: NavigationSection[] = ["LAB_NOTEBOOK", "INVENTORY"];
 
 const CHANGED_NEWEST_FIRST: NavigationSort = {
   by: "changed",
-  direction: "desc",
+  direction: DEFAULT_SORT_DIRECTION.changed,
 };
 const NO_PATH: NavigationNode[] = [];
 

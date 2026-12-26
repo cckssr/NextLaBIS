@@ -12,7 +12,6 @@ import {
 } from "@mantine/core";
 import {
   IconDashboard,
-  IconPackage,
   IconSearch,
   IconSquareRoundedPlus,
   IconSettings,
@@ -20,6 +19,7 @@ import {
   Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 export interface TopNavProps {
   /** Page with its own button; any other value marks none. */
@@ -32,6 +32,8 @@ export interface TopNavProps {
    */
   isNavigationOpen: { mobile: boolean; desktop: boolean };
   toggleNavigation: { mobile: () => void; desktop: () => void };
+  /** Second row of the header, e.g. `EntityTabs`. */
+  children?: ReactNode;
 }
 
 const VIEWS = [
@@ -40,12 +42,6 @@ const VIEWS = [
     icon: IconDashboard,
     label: "Dashboard",
     viewType: "dashboard",
-  },
-  {
-    href: "/inventory",
-    icon: IconPackage,
-    label: "Inventory",
-    viewType: "inventory",
   },
   { href: "/search", icon: IconSearch, label: "Search", viewType: "search" },
   {
@@ -78,6 +74,7 @@ export function TopNav({
   navigationId,
   isNavigationOpen,
   toggleNavigation,
+  children,
 }: TopNavProps) {
   const burgerProps = {
     size: "md",
@@ -85,8 +82,15 @@ export function TopNav({
     "aria-controls": navigationId,
   };
   return (
-    <AppShell.Header p="xs">
-      <Flex justify="flex-start" align="center" h="100%" wrap="nowrap">
+    <AppShell.Header display="flex" style={{ flexDirection: "column" }}>
+      <Flex
+        justify="flex-start"
+        align="center"
+        px="xs"
+        flex={1}
+        mih={0}
+        wrap="nowrap"
+      >
         {/* Opens and closes the side navigation, one button per screen size. */}
         <Burger
           {...burgerProps}
@@ -132,6 +136,8 @@ export function TopNav({
           <Avatar name="DJ" size="md" />
         </Group>
       </Flex>
+      {/* Second row */}
+      {children}
     </AppShell.Header>
   );
 }

@@ -88,7 +88,7 @@ Keep a diagram to one idea and about ten boxes, and prefer top to bottom for lon
 - a folder in `nextapp/src/components/`, `nextapp/src/lib/` or `nextapp/src/app/` is covered by no page,
 - a Mermaid diagram has a syntax error, an unknown role or its own colours,
 - a page contains "you", "we" or "our",
-- a page other than the project status contains a time-dependent expression, such as "yet", "currently" or "planned",
+- a page other than the project status, also an `.mdx` page of Storybook, contains a time-dependent expression, such as "yet", "currently" or "planned",
 - a known gap neither links to an issue nor says "no issue yet",
 - a decision record lacks its number, status, date or sections, or is missing from the list,
 - a feature in the [feature list](../ui-feature-list.md) neither links to an issue nor says "no issue yet",

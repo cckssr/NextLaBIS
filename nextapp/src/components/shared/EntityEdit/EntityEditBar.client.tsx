@@ -54,6 +54,7 @@ export interface EntityEditBarProps {
 
 const BACKUP_HINT: Record<EntityEditBackup, string> = {
   none: "",
+  pending: "",
   kept: ", kept in this browser",
   failed: ", no local backup available",
 };

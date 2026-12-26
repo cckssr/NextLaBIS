@@ -31,10 +31,6 @@ type Story = StoryObj<typeof meta>;
 /** Dashboard is the active view. */
 export const Default: Story = {};
 
-export const InventoryActive: Story = {
-  args: { currentView: { type: "inventory" } },
-};
-
 export const SearchActive: Story = {
   args: { currentView: { type: "search" } },
 };
@@ -73,13 +69,7 @@ export const Mobile: Story = {
     await userEvent.click(burger);
     await expect(args.toggleNavigation.mobile).toHaveBeenCalledOnce();
     await expect(args.toggleNavigation.desktop).not.toHaveBeenCalled();
-    for (const name of [
-      "Dashboard",
-      "Inventory",
-      "Search",
-      "Create",
-      "Settings",
-    ]) {
+    for (const name of ["Dashboard", "Search", "Create", "Settings"]) {
       // The icon-only link: it has no text, so the name is its aria-label.
       const button = canvas.getByRole("link", { name });
       await expect(button).toHaveAttribute("aria-label", name);
@@ -100,7 +90,6 @@ export const Interactions: Story = {
 
     for (const [name, href] of [
       ["Dashboard", "/dashboard"],
-      ["Inventory", "/inventory"],
       ["Search", "/search"],
       ["Create", "/create"],
       ["Settings", "/settings"],

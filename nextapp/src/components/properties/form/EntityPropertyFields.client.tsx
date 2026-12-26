@@ -12,6 +12,7 @@ import {
 import {
   Fragment,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -123,6 +124,7 @@ function PropertyGroup({
  * - A property someone else changed in the meantime shows both values.
  * - With a `draftKey`, unsaved changes survive a crash or a closed tab. The
  *   page cannot be edited until the user restores or discards a found draft.
+ *   Coming back to a tab with unsaved changes restores them without asking.
  * - Enter does not save: barcode scanners can send it after a value.
  *
  * Decisions: Storybook page "Properties/Introduction", section Entity form.
@@ -137,7 +139,7 @@ export function EntityPropertyFields({
 }: EntityPropertyFieldsProps) {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const { mode, frozen, saving, startEditing } = useEntityEdit();
+  const { mode, frozen, saving, resume, startEditing } = useEntityEdit();
   const form = usePropertyForm({ assignments, properties, draftKey, frozen });
   const { foundDraft, storedRaw, errors, changedKeys } = form;
   const trackLeaving = useFieldLeave(form.leaveField);
@@ -191,6 +193,7 @@ export function EntityPropertyFields({
       fields: editFields,
       locked: foundDraft !== null,
       backup: form.draftStatus,
+      loading: form.draftLoading,
     },
     {
       prepare: form.prepare,
@@ -208,6 +211,13 @@ export function EntityPropertyFields({
     startEditing();
     focusForm();
   }
+
+  // Coming back to the tab; Discard in the bar still drops the changes.
+  const resumeDraft = useEffectEvent(handleRestore);
+  const isResuming = resume && foundDraft !== null;
+  useEffect(() => {
+    if (isResuming) resumeDraft();
+  }, [isResuming]);
 
   function handleDiscardFound() {
     form.discardFoundDraft();
@@ -240,7 +250,7 @@ export function EntityPropertyFields({
     >
       <Stack gap="lg">
         {/* Unsaved changes of an earlier visit: restore or discard them first. */}
-        {foundDraft && (
+        {foundDraft && !isResuming && (
           <PropertyDraftNotice
             savedAt={foundDraft.savedAt}
             restorable={labelsOf(Object.keys(foundDraft.plan.restore))}

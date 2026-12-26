@@ -23,6 +23,7 @@ function ButtonInState({ secondary, ...state }: State) {
       value={{
         ...state,
         saving: false,
+        resume: false,
         startEditing,
         editButtonRef,
         reportPart: () => {},

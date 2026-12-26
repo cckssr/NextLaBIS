@@ -90,6 +90,21 @@ export function writeNavigationWidth(width: number): void {
   writeCookie(NAVIGATION_WIDTH_COOKIE, String(Math.round(width)));
 }
 
-function writeCookie(name: string, value: string): void {
-  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
+/**
+ * Whether tabs were open, so that the server leaves room for them. Ends with
+ * the browser session, like the tabs.
+ */
+export const HAS_TABS_COOKIE = "nextlabis-has-tabs";
+
+export function writeHasTabs(hasTabs: boolean): void {
+  writeCookie(HAS_TABS_COOKIE, String(hasTabs), "session");
+}
+
+function writeCookie(
+  name: string,
+  value: string,
+  lifetime: "year" | "session" = "year",
+): void {
+  const maxAge = lifetime === "year" ? "; max-age=31536000" : "";
+  document.cookie = `${name}=${value}; path=/${maxAge}; samesite=lax`;
 }

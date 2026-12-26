@@ -8,11 +8,7 @@
  * are dropped). So the text is only checked, never round-tripped, and
  * `formatJson` only moves whitespace.
  */
-import type {
-  PropertyCodec,
-  PropertyParseResult,
-  PropertyValidator,
-} from "../model";
+import type { PropertyCodec, PropertyParseResult } from "../model";
 import { normalizeRawValue } from "../rawPropertyValue";
 import { findJsonSyntaxError, jsonSyntaxErrorMessage } from "./jsonSyntax";
 
@@ -45,11 +41,4 @@ export const jsonCodec: PropertyCodec<string> = {
     return { ok: true, value: JSON.stringify(value) };
   },
   serialize: (value) => (value === null || value.trim() === "" ? null : value),
-};
-
-/** Field-level validation of JSON: the text must be valid JSON. */
-export const validateJson: PropertyValidator<string> = (value) => {
-  if (value === null) return null;
-  const result = parseJsonInput(value);
-  return result.ok ? null : result.error;
 };
