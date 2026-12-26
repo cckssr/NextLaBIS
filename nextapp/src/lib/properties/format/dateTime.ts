@@ -91,9 +91,6 @@ export const DATE_INPUT_PATTERNS: readonly DatePattern[] = [
 ];
 const TIME_AND_OFFSET =
   /^(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,]\d+)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
-const CANONICAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const CANONICAL_TIMESTAMP =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
 
 const pad = (n: number, width = 2) => String(n).padStart(width, "0");
 
@@ -247,9 +244,13 @@ export function parseTimestampText(
   return { ok: true, value: toTimeZone(`${wallTime}${offset}`, "UTC") };
 }
 
-/** Epoch ms → date in UTC (a raw number carries no zone). */
+/**
+ * Epoch ms → date and time in UTC (a raw number carries no zone), or `null`
+ * if it is not a point in time.
+ */
 function epochToUtcParts(ms: number) {
   const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return null;
   return {
     date: `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
     time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`,
@@ -264,10 +265,8 @@ export function parseRawDate(
   if (value === null) return { ok: true, value: null };
   const error = `Stored value "${String(value)}" is not a date`;
   if (typeof value === "number") {
-    if (!Number.isFinite(value) || Number.isNaN(new Date(value).getTime())) {
-      return { ok: false, error };
-    }
-    return { ok: true, value: epochToUtcParts(value).date };
+    const parts = epochToUtcParts(value);
+    return parts ? { ok: true, value: parts.date } : { ok: false, error };
   }
   if (typeof value !== "string") return { ok: false, error };
   const part = parseDatePart(value.trim());
@@ -290,11 +289,10 @@ export function parseRawTimestamp(
   if (value === null) return { ok: true, value: null };
   const error = `Stored value "${String(value)}" is not a timestamp`;
   if (typeof value === "number") {
-    if (!Number.isFinite(value) || Number.isNaN(new Date(value).getTime())) {
-      return { ok: false, error };
-    }
-    const { date, time } = epochToUtcParts(value);
-    return { ok: true, value: `${date}T${time}+00:00` };
+    const parts = epochToUtcParts(value);
+    return parts
+      ? { ok: true, value: `${parts.date}T${parts.time}+00:00` }
+      : { ok: false, error };
   }
   if (typeof value !== "string" || !ISO_DATE.test(value.trim().slice(0, 10))) {
     return { ok: false, error };
@@ -380,19 +378,4 @@ export function formatTimestampForDisplay(
     timeZone: "UTC",
   }).format(Date.UTC(year, month - 1, day, hour, minute, second));
   return `${text} ${local.slice(19)}`;
-}
-
-/** Field-level validation of a typed DATE value (canonical and real). */
-export function validateDate(value: string | null): string | null {
-  if (value === null) return null;
-  if (!CANONICAL_DATE.test(value)) return DATE_ERRORS.format;
-  return parseDatePart(value) === "invalid" ? DATE_ERRORS.invalid : null;
-}
-
-/** Field-level validation of a typed TIMESTAMP value. */
-export function validateTimestamp(value: string | null): string | null {
-  if (value === null) return null;
-  if (!CANONICAL_TIMESTAMP.test(value)) return TIMESTAMP_ERRORS.format;
-  const result = parseTimestampText(value, "UTC");
-  return result.ok ? null : result.error;
 }

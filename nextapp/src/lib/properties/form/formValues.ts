@@ -140,10 +140,6 @@ export function isSamePropertyValue(
   const parsedA = codec.parse(rawA);
   const parsedB = codec.parse(rawB);
   if (!parsedA.ok || !parsedB.ok) return false;
-  if (parsedA.value === null || parsedB.value === null) {
-    return parsedA.value === parsedB.value;
-  }
-
   return parsedA.value === parsedB.value;
 }
 

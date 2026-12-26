@@ -3,7 +3,7 @@
  * Decisions are logged in the Storybook page "Properties/Introduction",
  * sections VARCHAR and MULTILINE_VARCHAR.
  */
-import type { PropertyCodec, PropertyValidator } from "../model";
+import type { PropertyCodec } from "../model";
 import { normalizeRawValue } from "../rawPropertyValue";
 
 /**
@@ -51,19 +51,8 @@ export const varcharCodec: PropertyCodec<string> = {
 };
 
 /**
- * Field-level validation of VARCHAR: none yet. openBIS has no length or
- * format rule on the property type; the assignment's `pattern` is applied
- * once its pattern types are confirmed (decision 13).
- */
-export const validateVarchar: PropertyValidator<string> = () => null;
-
-/**
  * MULTILINE_VARCHAR: same rules as VARCHAR. openBIS differs only in storage
  * (no length limit) and in allowing line breaks, which the codec keeps
  * either way.
  */
 export const multilineVarcharCodec: PropertyCodec<string> = varcharCodec;
-
-/** Field-level validation of MULTILINE_VARCHAR: none (see `validateVarchar`). */
-export const validateMultilineVarchar: PropertyValidator<string> =
-  validateVarchar;
