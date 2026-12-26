@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { NewObjectButton } from "@/components/entities/create/NewObjectButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
@@ -55,6 +56,9 @@ export default async function CollectionOverviewPage({
       sections={{
         objects: {
           count: objects.length,
+          actions: !collection.frozenForObjects && (
+            <NewObjectButton placeId={collection.permId} />
+          ),
           content: <EntityTable rows={objects} />,
         },
         datasets: {

@@ -183,3 +183,27 @@ export const NoValues: Story = {
 export const NoProperties: Story = {
   args: { assignments: [], properties: {} },
 };
+
+/** Before the entity exists, only a value to start with counts as changed. */
+export const NewEntity: Story = {
+  args: {
+    isNew: true,
+    properties: { "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B1_001" },
+  },
+  decorators: [
+    (Story) => (
+      <EntityEditProvider
+        initialMode="edit"
+        onSave={async () => ({ ok: true })}
+      >
+        <Story />
+      </EntityEditProvider>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^Batch number/), "B2");
+    await expect(canvas.queryByText(/^Was/)).toBeNull();
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "b");
+    await expect(canvas.getByText(/^Was/)).toHaveTextContent("QD_B1_001");
+  },
+};

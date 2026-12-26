@@ -21,8 +21,9 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Collection page | Built, mock data; saving stores nothing |
 | Project page | Built, mock data |
 | Dataset page | Built, mock data; saving stores nothing |
+| New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
-| Search, create, settings, user pages | Placeholder |
+| Search, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
 
 ## Known gaps
@@ -42,12 +43,15 @@ A gap is removed from this list in the PR that closes it.
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | The user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows renamed and new entities only after a reload, and loads several open levels one after the other, because it uses server functions instead of API routes ([decision 21](decisions/0021-browser-requests-use-api-routes.md)) | no issue yet |
+| The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
 | Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Only objects can be created, and only in a project or a collection, not directly in a space | [#129](https://github.com/cckssr/NextLaBIS/issues/129), [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
+| A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |

@@ -18,7 +18,7 @@ import {
   IconChevronDown,
   IconChevronUp,
 } from "@tabler/icons-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import classes from "./EntityEditBar.module.css";
 import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
@@ -39,6 +39,13 @@ export interface EntityEditBarProps {
    * changes.
    */
   isNew: boolean;
+  /**
+   * What the button that saves says.
+   * @default "Save"
+   */
+  saveLabel?: string;
+  /** Choices about saving, next to the buttons. */
+  options?: ReactNode;
   onDiscard: () => void;
   onSave: () => void;
   /** Leads to a field, by its `key`. */
@@ -68,6 +75,8 @@ export function EntityEditBar({
   saving,
   locked,
   isNew,
+  saveLabel = "Save",
+  options,
   onDiscard,
   onSave,
   onShowField,
@@ -201,8 +210,9 @@ export function EntityEditBar({
             </Text>
           )}
         </Group>
-        {/* Right: discard or save the changes. */}
+        {/* Right: choices about saving; discard or save the changes. */}
         <Group gap="sm">
+          {options}
           {(changeCount > 0 || !isNew) && (
             <Tooltip
               label="Discard all changes"
@@ -241,7 +251,7 @@ export function EntityEditBar({
               disabled={!canSave && !saving}
               aria-keyshortcuts="Control+S Meta+S"
             >
-              Save
+              {saveLabel}
             </Button>
           </Tooltip>
         </Group>

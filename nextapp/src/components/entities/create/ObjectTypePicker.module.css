@@ -1,0 +1,16 @@
+.list {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  /* As many equal columns as fit; one on a phone. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type {
+  height: 100%;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  overflow-wrap: anywhere;
+}

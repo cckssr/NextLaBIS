@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { NewObjectButton } from "@/components/entities/create/NewObjectButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
@@ -52,6 +53,12 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
       name={getEntityName(overview.assignments, object.properties)}
       properties={overview}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      actions={
+        // A type without properties leaves nothing to take over.
+        overview.assignments.length > 0 && (
+          <NewObjectButton sourceId={object.permId} />
+        )
+      }
       sections={{
         parents: {
           count: parents.length,
