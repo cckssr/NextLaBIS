@@ -16,9 +16,9 @@ Folders in parentheses group routes without appearing in the URL.
 | Group        | Content                          | Routes |
 | ------------ | -------------------------------- | ------ |
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
-| `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/settings`, `/user` |
+| `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/create/collection`, `/create/project`, `/settings`, `/user` |
 
-`/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of `/create/object` (`type`, `in`, `from`, `another`) are written by `newObjectHref` in `nextapp/src/lib/utils/entityHref.ts`.
+`/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of the pages below `/create` (`type`, `in`, for objects also `from` and `another`) are written by `newEntityHref` in `nextapp/src/lib/utils/entityHref.ts`.
 
 `nextapp/src/app/(entities)/not-found.tsx` is shown when an entity page calls `notFound()`. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
 

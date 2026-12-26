@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
-import type { ObjectCreation, ObjectCreationResult } from "./model";
+import type {
+  EntityCreation,
+  EntityCreationResult,
+} from "@/lib/entities/newEntity";
 import { createObjectMock } from "./newObjectProvider";
 
 /**
@@ -13,8 +16,8 @@ import { createObjectMock } from "./newObjectProvider";
  * official UI does.
  */
 export async function createObject(
-  creation: ObjectCreation,
-): Promise<ObjectCreationResult> {
+  creation: EntityCreation,
+): Promise<EntityCreationResult> {
   const result = createObjectMock(creation);
   // Lists the browser has kept would miss it when the user goes back.
   if (result.ok) revalidatePath("/", "layout");

@@ -2,10 +2,10 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockCollections,
+  getMockCollections,
   allMockDatasets,
   getMockObjects,
-  allMockProjects,
+  getMockProjects,
   allMockSpaces,
 } from "@/lib/mocks/mockEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
@@ -19,7 +19,7 @@ import { entityHref } from "@/lib/utils/entityHref";
 import type { Crumb } from "./model";
 
 const findNamed = (id: OpenbisPermId) =>
-  [...allMockCollections, ...getMockObjects(), ...allMockDatasets].find(
+  [...getMockCollections(), ...getMockObjects(), ...allMockDatasets].find(
     ({ permId }) => permId === id,
   );
 
@@ -47,12 +47,12 @@ function spaceTrail(code: string): Crumb[] {
 }
 
 function projectTrail(permId: string): Crumb[] {
-  const project = allMockProjects.find((p) => p.permId === permId);
+  const project = getMockProjects().find((p) => p.permId === permId);
   return trail(project?.space, project);
 }
 
 function collectionTrail(permId: string): Crumb[] {
-  const collection = allMockCollections.find((c) => c.permId === permId);
+  const collection = getMockCollections().find((c) => c.permId === permId);
   if (!collection) return [];
   return [
     ...(collection.project ? projectTrail(collection.project.permId) : []),

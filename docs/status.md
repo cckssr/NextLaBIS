@@ -21,7 +21,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | Collection page | Built, mock data; saving stores nothing |
 | Project page | Built, mock data |
 | Dataset page | Built, mock data; saving stores nothing |
-| New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
+| New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
 | Search, settings, user pages | Placeholder |
 | API adapter, authentication | Not started |
@@ -35,7 +35,7 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
-| The description of spaces and projects cannot be edited, and is shown as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
+| The description of spaces and projects cannot be edited, and is shown, and for new projects entered, as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
@@ -47,10 +47,11 @@ A gap is removed from this list in the PR that closes it.
 | Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
+| The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
-| Only objects can be created, and only in a project or a collection, not directly in a space | [#129](https://github.com/cckssr/NextLaBIS/issues/129), [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
+| Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
 | A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | No `error.tsx` and `loading.tsx`; `not-found.tsx` only for entity pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |

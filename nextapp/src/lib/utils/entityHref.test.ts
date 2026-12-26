@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import { entityHref, parseEntityHref } from "./entityHref";
+import { entityHref, newEntityHref, parseEntityHref } from "./entityHref";
 
 describe("parseEntityHref", () => {
   it("reads what entityHref writes", () => {
@@ -23,5 +23,14 @@ describe("parseEntityHref", () => {
     for (const path of ["/", "/dashboard", "/object", "/object/%E0%A4%A"]) {
       expect(parseEntityHref(path)).toBeNull();
     }
+  });
+});
+
+describe("newEntityHref", () => {
+  it("contains only what is known", () => {
+    expect(newEntityHref("PROJECT")).toBe("/create/project");
+    expect(
+      newEntityHref("COLLECTION", { typeCode: "COLLECTION", placeId: "1-1" }),
+    ).toBe("/create/collection?type=COLLECTION&in=1-1");
   });
 });

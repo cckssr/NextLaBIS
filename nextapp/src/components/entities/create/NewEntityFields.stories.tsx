@@ -5,19 +5,22 @@ import { expect, fn, screen, waitFor } from "storybook/test";
 import type { EntitySaveResult } from "@/lib/entities/entityPatch";
 import { findMockCollection } from "@/lib/mocks/mockCollection";
 import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
+import { getNewProjectMock } from "@/lib/projects/newProjectProvider";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
-import { NewObjectFields } from "./NewObjectFields.client";
+import { NewEntityFields } from "./NewEntityFields.client";
 
 const collection = findMockCollection("QD_BATCH_001");
 const newObject = getNewObjectMock({ typeCode: "XRD" });
+const { spaces } = getNewProjectMock();
 const chosen = { placeId: collection.permId, code: "" };
 
 const onSave = fn(async (): Promise<EntitySaveResult> => ({ ok: true }));
 
 const meta = {
-  title: "Entities/Create/NewObjectFields",
-  component: NewObjectFields,
+  title: "Entities/Create/NewEntityFields",
+  component: NewEntityFields,
   args: {
+    kind: "OBJECT",
     places: newObject?.places ?? [],
     generatedCodePrefix: "XRD",
     initial: chosen,
@@ -28,11 +31,11 @@ const meta = {
     const [value, setValue] = useState(args.value);
     return (
       <EntityEditProvider initialMode="edit" saveLabel="Create" onSave={onSave}>
-        <NewObjectFields {...args} value={value} onChange={setValue} />
+        <NewEntityFields {...args} value={value} onChange={setValue} />
       </EntityEditProvider>
     );
   },
-} satisfies Meta<typeof NewObjectFields>;
+} satisfies Meta<typeof NewEntityFields>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -133,5 +136,27 @@ export const DiscardAndUndo: Story = {
     await expect(code).toHaveValue("");
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
     await expect(code).toHaveValue("A1");
+  },
+};
+
+/** openBIS generates no code for a project, so it is required. */
+export const ProjectCodeMissing: Story = {
+  args: {
+    kind: "PROJECT",
+    places: spaces,
+    generatedCodePrefix: undefined,
+    initial: { placeId: "SPACE_ONE", code: "" },
+    value: { placeId: "SPACE_ONE", code: "" },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("combobox", { name: /^Space/ })).toHaveValue(
+      "SPACE_ONE",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(await canvas.findByText("Required")).toBeVisible();
+    await expect(onSave).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(canvas.getByRole("textbox", { name: /^Code/ })).toHaveFocus(),
+    );
   },
 };

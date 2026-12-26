@@ -2,7 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockCollections,
+  getMockCollections,
   allMockDatasets,
   getMockObjects,
   getMockFiles,
@@ -25,7 +25,7 @@ import type { CollectionOverview } from "./model";
 export function getCollectionOverviewMock(
   collectionPermId: string,
 ): CollectionOverview | null {
-  const collection = allMockCollections.find(
+  const collection = getMockCollections().find(
     (c) => c.permId === collectionPermId,
   );
   if (!collection) return null;
