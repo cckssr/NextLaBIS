@@ -41,8 +41,8 @@ export type ObjectPlace = WithName<
 export interface ObjectTypeOption {
   code: string;
   description?: string;
-  /** Labels of its properties, so that the search finds the type by them. */
-  propertyLabels: string[];
+  /** Its properties, so that the search finds the type by them. */
+  properties: { code: string; label: string }[];
   /** How many objects of this type the chosen place has. */
   usedInPlace: number;
   /** The collection names it as its type (`DEFAULT_OBJECT_TYPE` of the ELN). */

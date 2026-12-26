@@ -91,7 +91,10 @@ export function getObjectTypeChoiceMock(placeId?: string): ObjectTypeChoice {
     types: creatableTypes.map(({ code, description, assignments }) => ({
       code,
       description,
-      propertyLabels: assignments.map((a) => a.propertyType.label),
+      properties: assignments.map(({ propertyType: { code, label } }) => ({
+        code,
+        label,
+      })),
       usedInPlace: typesInPlace.filter((used) => used === code).length,
       isDefault: code === defaultType,
     })),

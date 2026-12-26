@@ -69,6 +69,20 @@ export const SearchByField: Story = {
   },
 };
 
+/** Users who know openBIS search for the code of a property. */
+export const SearchByPropertyCode: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole("searchbox"),
+      "optical_spectroscopy.technique",
+    );
+    await expect(
+      canvas.getByRole("link", { name: /^OPTICAL_SPECTROSCOPY/ }),
+    ).toHaveTextContent("(OPTICAL_SPECTROSCOPY.TECHNIQUE)");
+    await expect(canvas.getByRole("status")).toHaveTextContent("1 type found");
+  },
+};
+
 /** Words of a code are found without the underscores. */
 export const SearchByWords: Story = {
   play: async ({ canvas, userEvent }) => {

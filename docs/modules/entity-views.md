@@ -111,7 +111,7 @@ A new object is made on a page of its own, `/create/object`, in two steps: its t
 | `NewObjectFields` | Place and code, a part of the edit mode like the properties |
 
 - **What fits the place comes first**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types it has already.
-- **The search finds a type by its fields, too**, for users who do not know the types.
+- **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
 - **The place is a project or a collection.** The collection decides the project and the space. Places that are frozen for objects are not offered.
 - **The code can stay empty.** Then the server gives the next one of the type, as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)).
 - **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.

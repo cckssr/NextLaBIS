@@ -51,7 +51,7 @@ function TypeList({
               label={<Text fw={500}>{type.code}</Text>}
               description={
                 matchedProperty
-                  ? `Has the field “${matchedProperty}”`
+                  ? `Has the field “${matchedProperty.label}”${matchedProperty.showCode ? ` (${matchedProperty.code})` : ""}`
                   : type.description
               }
               rightSection={
@@ -80,7 +80,7 @@ function TypeList({
  * First step of creating an object: which type.
  *
  * - The type the collection is meant for and those it has already come first.
- * - The search also finds a type by the fields it has, for users who do not
+ * - The search also finds a type by the labels and codes of its fields, for users who do not
  *   know the types. Enter opens the only one left.
  * - Each type is a link, so its form can be bookmarked or opened in a new tab.
  */
@@ -133,7 +133,7 @@ export function ObjectTypePicker({ place, types }: ObjectTypePickerProps) {
         ref={inputRef}
         type="search"
         label="Find a type"
-        placeholder="Name of a type or field, e.g. wavelength"
+        placeholder="Name or code of a type or field"
         leftSection={<IconSearch size={16} aria-hidden />}
         value={search}
         onChange={(event) => setSearch(event.currentTarget.value)}
