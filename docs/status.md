@@ -13,7 +13,7 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 
 | Area | State |
 | --- | --- |
-| Property fields | One field per data type, except `ARRAY_*`, multi-value and rich text |
+| Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object and collection pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data |
 | Object page | Built, mock data; saving stores nothing |
@@ -31,8 +31,8 @@ A gap is removed from this list in the PR that closes it.
 | Gap | Issue |
 | --- | --- |
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
-| No rich text editor for `MULTILINE_VARCHAR` | [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
-| The description of spaces and projects cannot be edited, and is shown as plain text. The openBIS ELN stores it as HTML, so it needs the rich text editor | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123), [#211](https://github.com/cckssr/NextLaBIS/issues/211) |
+| Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| The description of spaces and projects cannot be edited | [#116](https://github.com/cckssr/NextLaBIS/issues/116), [#123](https://github.com/cckssr/NextLaBIS/issues/123) |
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last have no user in their key either | no issue yet |

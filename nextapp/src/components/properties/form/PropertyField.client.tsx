@@ -1,7 +1,8 @@
 "use client";
 
-import { memo } from "react";
+import { lazy, memo, Suspense } from "react";
 
+import { isRichTextProperty } from "@/lib/richText/richTextValue";
 import { formatRawList } from "@/lib/properties/format/formatRawList";
 import type { InvalidStoredValue } from "@/lib/properties/form/formValues";
 import type { MaterialReference } from "@/lib/properties/codecs/materialCodecs";
@@ -30,6 +31,13 @@ import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
 
+/** Few types have rich text, so only their pages load what it needs. */
+const RichTextPropertyField = lazy(() =>
+  import("../scalar/RichTextPropertyField.client").then((module) => ({
+    default: module.RichTextPropertyField,
+  })),
+);
+
 export interface PropertyFieldComponentProps {
   assignment: PropertyAssignment;
   /** Key of the property in the form state; passed back to the callbacks. */
@@ -55,8 +63,9 @@ export interface PropertyFieldComponentProps {
 
 /**
  * Renders the field of one property: the single place that maps a property
- * type to its component (decision 29 in "Properties/Introduction"). Widgets
- * (`metaData.custom_widget`, units) will be chosen here before the data type.
+ * type to its component (decision 29 in "Properties/Introduction"). A widget
+ * (`metaData.custom_widget`) is chosen before the data type; one without a
+ * field here leaves the choice to the data type.
  *
  * Locked properties (`getPropertyLock`) are read-only and name the reason. Multi-value and
  * `ARRAY_*` properties have no field yet and show their stored values.
@@ -116,6 +125,14 @@ export const PropertyField = memo(function PropertyField({
     />
   );
   if (propertyType.multiValue) return list;
+
+  if (isRichTextProperty(propertyType)) {
+    return (
+      <Suspense fallback={null}>
+        <RichTextPropertyField {...common} value={text} />
+      </Suspense>
+    );
+  }
 
   switch (propertyType.dataType) {
     case "INTEGER":

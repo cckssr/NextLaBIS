@@ -10,6 +10,7 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import { toPlainText } from "@/lib/richText/richTextValue";
 import { formatDay } from "@/lib/utils/datetimeFunctions";
 import { entityHref } from "@/lib/utils/entityHref";
 import {
@@ -96,7 +97,7 @@ export function EntityTable({
         collectionHref: row.collection
           ? entityHref("COLLECTION", row.collection.permId)
           : "",
-        description: row.description ?? "",
+        description: toPlainText(row.description ?? ""),
         // Sorts correctly as text, unlike the day as shown.
         modified: row.modificationDate.toISOString(),
         modifiedDay: formatDay(row.modificationDate, locale, timeZone),

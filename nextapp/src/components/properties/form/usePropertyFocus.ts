@@ -3,8 +3,9 @@ import type { RefObject } from "react";
 import { codeFromFieldKey } from "@/lib/properties/form/formValues";
 import { revealInSections } from "@/components/shared/CollapsibleSection/sectionEvents";
 
-/** First control of a field, skipping hidden inputs. */
-const CONTROL = "input:not([type=hidden]), textarea";
+/** First control of a field, skipping hidden inputs; the last is rich text. */
+const CONTROL =
+  "input:not([type=hidden]), textarea, [contenteditable=true][role=textbox]";
 
 /**
  * Moves the focus within a property form, e.g. when the edit bar leads to a

@@ -3,6 +3,7 @@ import { getPropertyCodec } from "../codecs/codecRegistry";
 import { formatDateForDisplay, formatTimestampForDisplay } from "./dateTime";
 import { formatRawList } from "./formatRawList";
 import type { PropertyTypeDefinition, RawPropertyValue } from "../model";
+import { isRichTextProperty, toPlainText } from "@/lib/richText/richTextValue";
 import { findJsonSyntaxError, formatJson } from "../codecs/jsonSyntax";
 import {
   formatIntegerForDisplay,
@@ -35,6 +36,7 @@ export function formatPropertyValue(
   if (text === null || !parsed?.ok || parsed.value === null) return text;
   // The codec registry guarantees the type of the value per data type.
   const { value } = parsed;
+  if (isRichTextProperty(propertyType)) return toPlainText(value as string);
   switch (propertyType.dataType) {
     case "INTEGER":
       return formatIntegerForDisplay(value as bigint);

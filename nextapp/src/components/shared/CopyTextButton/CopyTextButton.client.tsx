@@ -8,6 +8,26 @@ export interface CopyTextButtonProps {
   value: string | null | undefined;
   /** Accessible name, e.g. `Copy JSON`. @default "Copy" */
   label?: string;
+  /**
+   * The same text with formatting. Programs such as Word take this one,
+   * a plain text field takes `value`.
+   */
+  html?: string;
+}
+
+/** Puts both forms on the clipboard; the program that pastes picks one. */
+async function copyFormatted(text: string, html: string) {
+  if (!("clipboard" in navigator) || typeof ClipboardItem === "undefined") {
+    return;
+  }
+  const asBlob = (content: string, type: string) =>
+    new Blob([content], { type });
+  await navigator.clipboard.write([
+    new ClipboardItem({
+      "text/plain": asBlob(text, "text/plain"),
+      "text/html": asBlob(html, "text/html"),
+    }),
+  ]);
 }
 
 /** How long the button shows "Copied" after a click, in ms. */
@@ -18,7 +38,11 @@ const COPIED_TIMEOUT = 1500;
  * document such as JSON, where selecting all of it by hand is tedious. Shows
  * a check mark and "Copied" for a moment after a click.
  */
-export function CopyTextButton({ value, label = "Copy" }: CopyTextButtonProps) {
+export function CopyTextButton({
+  value,
+  html,
+  label = "Copy",
+}: CopyTextButtonProps) {
   const disabled = !value;
   return (
     <CopyButton value={value ?? ""} timeout={COPIED_TIMEOUT}>
@@ -34,7 +58,11 @@ export function CopyTextButton({ value, label = "Copy" }: CopyTextButtonProps) {
             size="sm"
             aria-label={copied ? "Copied" : label}
             disabled={disabled}
-            onClick={copy}
+            onClick={() => {
+              copy();
+              // Replaces the plain text; if the browser refuses, that stays.
+              if (value && html) copyFormatted(value, html).catch(() => {});
+            }}
           >
             {copied ? (
               <IconCheck size={16} aria-hidden />

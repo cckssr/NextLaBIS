@@ -5,6 +5,7 @@ import { useMemo, type CSSProperties } from "react";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import {
   getFieldSpans,
+  getPropertyLayout,
   MAX_PROPERTY_COLUMNS,
   type FieldContent,
 } from "@/lib/properties/form/fieldSpans";
@@ -15,10 +16,7 @@ import {
   formatPropertyText,
   formatPropertyValue,
 } from "@/lib/properties/format/formatPropertyValue";
-import {
-  PROPERTY_LAYOUT,
-  type PropertyAssignment,
-} from "@/lib/properties/model";
+import type { PropertyAssignment } from "@/lib/properties/model";
 import type { PropertyFieldMode } from "../base/PropertyFieldProps";
 import { PropertyChangeNote } from "./PropertyChangeNote.client";
 import { PropertyField } from "./PropertyField.client";
@@ -82,7 +80,7 @@ export function PropertyFieldGrid({
     () =>
       toSpanStyles(
         assignments.map(({ propertyType }) => ({
-          layout: PROPERTY_LAYOUT[propertyType.dataType],
+          layout: getPropertyLayout(propertyType),
           text: formatPropertyText(propertyType, storedRaw[propertyType.code], {
             locale,
             timeZone,

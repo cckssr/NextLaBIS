@@ -1,0 +1,281 @@
+/*
+ * Look of a rich text, the same for reading and editing. The classes in
+ * `:global` are those the ELN editor (CKEditor 5) writes into the text.
+ */
+.text {
+  /* Contains images that float. */
+  display: flow-root;
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
+}
+
+.text > :last-child,
+.text :global(.ProseMirror) > :last-child,
+.text :is(li, td, th) > p:last-child {
+  margin-bottom: 0;
+}
+
+.text p {
+  margin-bottom: 0.5em;
+}
+
+/* Below the headings of the page and its sections. */
+.text :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.75em 0 0.25em;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.text :is(h1, h2) {
+  font-size: 1.125rem;
+}
+
+.text h3 {
+  font-size: 1rem;
+}
+
+.text > :is(h1, h2, h3, h4, h5, h6):first-child,
+.text :global(.ProseMirror) > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.text :is(ul, ol) {
+  margin-bottom: 0.5em;
+  padding-inline-start: 1.5em;
+}
+
+.text.text li :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.text blockquote {
+  margin: 0 0 0.5em;
+  padding: 0 0 0 1em;
+  border-inline-start: 3px solid var(--mantine-color-default-border);
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.text a {
+  color: var(--mantine-color-text);
+  text-decoration: underline;
+}
+
+/* Tables: as wide as needed; one that is too wide scrolls by itself. */
+.text figure {
+  margin: 0 0 0.5em;
+}
+
+.text :global(figure.table) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.text table {
+  width: auto;
+  min-width: 50%;
+  margin: 0;
+  border-collapse: collapse;
+  overflow: visible;
+  table-layout: auto;
+}
+
+/* A width set in the ELN is on the figure. */
+.text :global(figure.table[style*="width"]) table {
+  width: 100%;
+}
+
+.text :is(td, th) {
+  min-width: 3em;
+  padding: 4px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  font-size: inherit;
+  text-align: start;
+  vertical-align: top;
+}
+
+.text th {
+  background-color: var(--mantine-color-default-hover);
+  font-weight: 600;
+}
+
+/* Images */
+.text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.text :global(figure.image) {
+  display: table;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.text :global(figure.image_resized) {
+  display: block;
+}
+
+.text :global(figure.image_resized) img {
+  width: 100%;
+}
+
+.text :global(.image-style-side) {
+  float: right;
+  max-width: 50%;
+  margin-inline-start: 1.5em;
+}
+
+.text figcaption {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+}
+
+/* In the editor, embedded media are only an address. */
+.text oembed::before {
+  content: attr(url);
+  text-decoration: underline;
+}
+
+.text :global(.text-tiny) {
+  font-size: 0.7em;
+}
+
+.text :global(.text-small) {
+  font-size: 0.85em;
+}
+
+.text :global(.text-big) {
+  font-size: 1.4em;
+}
+
+.text :global(.text-huge) {
+  font-size: 1.8em;
+}
+
+/* Colours of the ELN's markers and pens; part of the text, not of the theme. */
+.text mark {
+  color: black;
+  background-color: hsl(60 97% 73%);
+}
+
+.text :global(.marker-green) {
+  background-color: hsl(120 93% 68%);
+}
+
+.text :global(.marker-pink) {
+  background-color: hsl(345 96% 73%);
+}
+
+.text :global(.marker-blue) {
+  background-color: hsl(201 97% 72%);
+}
+
+.text :global(.pen-red) {
+  color: hsl(0 85% 49%);
+  background: none;
+}
+
+.text :global(.pen-green) {
+  color: hsl(112 100% 27%);
+  background: none;
+}
+
+/* The editor: a frame like that of other inputs. */
+.frame {
+  container: rich-text / inline-size;
+  border: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-default);
+}
+
+.frame:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.frame[data-invalid] {
+  border-color: var(--mantine-color-error);
+}
+
+/* Stays in view while a long text scrolls, below the headers of the page. */
+.toolbar {
+  position: sticky;
+  top: calc(
+    var(--app-shell-header-offset, 0px) +
+      var(--entity-sticky-header-height, 0px)
+  );
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  border-radius: calc(var(--mantine-radius-default) - 1px)
+    calc(var(--mantine-radius-default) - 1px) 0 0;
+  background-color: var(--mantine-color-body);
+}
+
+.control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 30px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.divider {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin-inline: 2px;
+  background-color: var(--mantine-color-default-border);
+}
+
+/* Fingers, also in gloves, need larger targets. */
+@media (pointer: coarse) {
+  .control {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  /* Shortcuts help only with a keyboard. */
+  .keys {
+    display: none;
+  }
+}
+
+/* One line that scrolls: with the keyboard open, a phone has little height. */
+@container rich-text (max-width: 480px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.frame :global(.ProseMirror) {
+  min-height: 6.5em;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.frame :global(.ProseMirror-selectednode) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.frame :global(.selectedCell) {
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* The text while the editor loads, or when it is not opened. */
+.reading {
+  min-height: 6.5em;
+  padding: 8px 12px;
+}

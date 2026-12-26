@@ -32,6 +32,7 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [18](0018-reuse-one-server-session-per-user.md)               | Reuse one server session per user              | accepted |
 | [19](0019-key-local-drafts-by-server-and-user.md)             | Key local drafts by server, user and entity    | accepted |
 | [20](0020-files-are-a-separate-model.md)                      | Files are a separate model                     | accepted |
+| [23](0023-edit-rich-text-with-tiptap.md)                      | Edit rich text with Tiptap, write HTML of the ELN | accepted |
 
 Decisions about single property fields are not listed here. They are numbered separately in the Storybook page [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 

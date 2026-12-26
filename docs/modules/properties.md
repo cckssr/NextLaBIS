@@ -17,7 +17,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 
 | Folder        | Data types                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
+| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, rich text, HYPERLINK, DATE, TIMESTAMP |
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `base/`       | What several fields use: contract, frame, ids, the hooks below, and the collapsing of long values on small screens |
@@ -28,6 +28,10 @@ Three hooks carry the shared behaviour. Use them instead of writing the logic ag
 - `usePropertyShellProps`: the props that every field passes on to `PropertyFieldShell` unchanged, such as label, mode, and the reason for a lock.
 - `useDraftPropertyField`: text inputs whose text is not always a valid value while typing.
 - `usePropertySelect`: pickers that choose from a list.
+
+## Rich text
+
+`RichTextPropertyField` replaces `MultilineVarcharPropertyField` if the property type has the custom widget `Word Processor` (`isRichTextProperty`). View and editor are [shared components](shared-components.md#rich-text), because descriptions of spaces and projects are rich text as well.
 
 ## Property logic
 

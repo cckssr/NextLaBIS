@@ -3,6 +3,7 @@ import type { Decorator, Preview } from "@storybook/nextjs-vite";
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
+import "@mantine/tiptap/styles.css";
 import { notifications, Notifications } from "@mantine/notifications";
 import MockDate from "mockdate";
 import { createElement } from "react";
