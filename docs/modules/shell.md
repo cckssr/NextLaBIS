@@ -36,6 +36,8 @@ The page is centered in the window, not in the space beside the navigation. Open
 
 An entity URL contains only one id, so the parents cannot be read from the path. Each entity page calls `getBreadcrumbs(kind, id)` on the server and renders `Breadcrumbs` itself; the shell does not know the current entity. Each level shows its name, or its code without one, like the tree and the page title. An unknown entity gives an empty trail, not an error.
 
+The trail always takes one line. Levels that do not fit, e.g. on a phone, move into a menu at the start, the top ones first, because the level right above the page is needed most.
+
 ## Navigation tree
 
 The tree keeps the nesting of openBIS, but no level can push the others out of view:
