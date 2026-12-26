@@ -43,6 +43,7 @@ A gap is removed from this list in the PR that closes it.
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | The user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows renamed and new entities only after a reload, and loads several open levels one after the other, because it uses server functions instead of API routes ([decision 21](decisions/0021-browser-requests-use-api-routes.md)) | no issue yet |
+| The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
 | Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
