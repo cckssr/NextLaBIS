@@ -23,6 +23,7 @@ import {
   type NavigationSort,
 } from "@/lib/navigation/model";
 import { entityHref } from "@/lib/utils/entityHref";
+import { labelWithCode } from "@/lib/utils/labelWithCode";
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 import type { NavigationRow } from "./buildNavigationTree";
 import classes from "./NavigationRows.module.css";
@@ -135,7 +136,7 @@ export function NavigationRows({
           href={entityHref(node.kind, node.permId)}
           className={classes.link}
           tabIndex={-1}
-          title={label === node.code ? label : `${label} (${node.code})`}
+          title={labelWithCode(label, node.code)}
           aria-current={
             node.permId === currentId
               ? currentIsOwner

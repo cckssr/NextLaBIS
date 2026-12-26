@@ -12,7 +12,6 @@ import {
 } from "@mantine/core";
 import {
   IconDashboard,
-  IconPackage,
   IconSearch,
   IconSquareRoundedPlus,
   IconSettings,
@@ -43,12 +42,6 @@ const VIEWS = [
     icon: IconDashboard,
     label: "Dashboard",
     viewType: "dashboard",
-  },
-  {
-    href: "/inventory",
-    icon: IconPackage,
-    label: "Inventory",
-    viewType: "inventory",
   },
   { href: "/search", icon: IconSearch, label: "Search", viewType: "search" },
   {

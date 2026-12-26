@@ -73,7 +73,7 @@ function route(pathname: string, activeLabel: string | null): Story {
   return {
     parameters: { nextjs: { navigation: { pathname } } },
     play: async ({ canvas }) => {
-      const labels = ["Dashboard", "Inventory", "Search", "Create", "Settings"];
+      const labels = ["Dashboard", "Search", "Create", "Settings"];
       for (const name of labels) {
         const link = canvas.getByRole("link", { name });
         if (name === activeLabel) {
@@ -88,8 +88,6 @@ function route(pathname: string, activeLabel: string | null): Story {
 
 /** Dashboard route: navigation collapsed. */
 export const Default: Story = route(shellRoutesMock.dashboard, "Dashboard");
-
-export const InventoryRoute: Story = route("/inventory", "Inventory");
 
 export const SearchRoute: Story = route("/search", "Search");
 
