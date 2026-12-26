@@ -177,20 +177,27 @@ export function usePropertyForm({
     setInputTexts((current) => ({ ...current, [key]: text }));
   }, []);
 
+  /** Input that does not parse, by field key. */
+  const unparsedInputs = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(inputErrors).map(([key, error]) => [
+          key,
+          { text: inputTexts[key] ?? "", error },
+        ]),
+      ),
+    [inputErrors, inputTexts],
+  );
+
   const changes = useMemo(
     () =>
       toDraftEntries(
         assignments,
         { ...storedRaw, ...conflictBases },
         patch,
-        Object.fromEntries(
-          Object.entries(inputErrors).map(([key, error]) => [
-            key,
-            { text: inputTexts[key] ?? "", error },
-          ]),
-        ),
+        unparsedInputs,
       ),
-    [assignments, storedRaw, conflictBases, patch, inputErrors, inputTexts],
+    [assignments, storedRaw, conflictBases, patch, unparsedInputs],
   );
 
   const draft = usePropertyDraft({
@@ -265,20 +272,14 @@ export function usePropertyForm({
 
   /** Returns a function that brings the discarded changes back. */
   function discard(): () => void {
-    // The fields start over and get their unparsed text as invalid value.
-    const discardedInputs = Object.fromEntries(
-      Object.entries(inputErrors).map(([key, error]) => [
-        key,
-        { text: inputTexts[key] ?? "", error },
-      ]),
-    );
     form.setValues(stored.values);
     setInvalid(stored.invalid);
     resetStatus();
     return () => {
       form.setValues(form.values);
       form.setErrors(serverErrors);
-      setInvalid({ ...invalid, ...discardedInputs });
+      // The fields start over and get their unparsed text as invalid value.
+      setInvalid({ ...invalid, ...unparsedInputs });
       setInputErrors(inputErrors);
       setInputTexts(inputTexts);
       setConflictBases(conflictBases);
