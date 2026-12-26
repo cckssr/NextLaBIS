@@ -41,6 +41,17 @@ describe("formatPropertyValue", () => {
     expect(formatPropertyValue(vocabulary, "N2", format)).toBe("Nitrogen");
   });
 
+  it("shows rich text without its markup", () => {
+    const richText = type("MULTILINE_VARCHAR", {
+      metaData: { custom_widget: "Word Processor" },
+    });
+    const html = "<p>CO<sub>2</sub></p>";
+    expect(formatPropertyValue(richText, html, format)).toBe("CO2");
+    expect(formatPropertyValue(type("MULTILINE_VARCHAR"), html, format)).toBe(
+      html,
+    );
+  });
+
   it("returns a value that does not parse as stored", () => {
     expect(formatPropertyValue(type("REAL"), "4,2 nm", format)).toBe("4,2 nm");
   });

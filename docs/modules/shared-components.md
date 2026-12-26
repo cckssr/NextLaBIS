@@ -5,6 +5,7 @@ sidebar:
   order: 5
 covers:
   - nextapp/src/components/shared
+  - nextapp/src/lib/richText
 ---
 
 Code: `nextapp/src/components/shared/`
@@ -15,6 +16,7 @@ Code: `nextapp/src/components/shared/`
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
+| `RichText/`     | Formatted text of openBIS: `RichTextView` shows it, `RichTextInput` edits it, see [Rich text](#rich-text) |
 | `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |
 | `TagPill`       | One tag                                                                                         |
 
@@ -25,3 +27,20 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 Move a component to `shared` when a second area needs it, not in advance. A shared component knows nothing about a specific page, takes all data as props and lives in its own folder with styles and stories.
 
 `SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. A column with `linkKey` links its cells to the URL in that field. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`.
+
+## Rich text
+
+openBIS stores rich text as HTML, written by the ELN ([decision 23](../decisions/0023-edit-rich-text-with-tiptap.md)). Never put a stored text into the page yourself; use `RichTextView`, which cleans it, or `toPlainText` where only text fits, such as a table cell.
+
+`RichTextInput` loads the editor on demand. Its parts are only used by it. The functions behind it are in `nextapp/src/lib/richText/`:
+
+| File                    | Content                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `richTextValue.ts`      | Tells HTML from plain text, `toPlainText`; small, because every form uses it     |
+| `safeHtml.ts`           | Cleans stored HTML for display and for the editor                                |
+| `storedHtml.ts`         | Converts between the HTML of the ELN and that of the editor; cleans pasted text  |
+| `extensions.ts`         | What the editor knows: every element and style that it keeps                     |
+| `throughEditor.ts`      | What the editor would write for a text without a change                          |
+| `findLostFormatting.ts` | Names what an edit would remove from a text                                      |
+
+To support another element, add it to `extensions.ts` and to the allowed elements in `safeHtml.ts`, and check that the editor of the ELN keeps it. `richText.test.ts` holds HTML as the ELN writes it; every example must come out unchanged.

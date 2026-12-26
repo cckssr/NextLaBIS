@@ -1,5 +1,4 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { Text } from "@mantine/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NewObjectButton } from "@/components/entities/create/NewObjectButton.client";
@@ -8,6 +7,7 @@ import { EntityIdentification } from "@/components/entities/page/EntityIdentific
 import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
 import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
+import { RichTextView } from "@/components/shared/RichText/RichTextView";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getProjectOverview } from "@/lib/projects/getProjectOverview";
@@ -53,7 +53,7 @@ export default async function ProjectOverviewPage({
       identification={<EntityIdentification entity={project} />}
       sections={{
         description: project.description
-          ? { content: <Text>{project.description}</Text> }
+          ? { content: <RichTextView value={project.description} /> }
           : undefined,
         collections: {
           count: collections.length,

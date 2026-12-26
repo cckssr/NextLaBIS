@@ -3,6 +3,7 @@
  * program as JSON, negative start temperatures, a "VALUES" pattern on the
  * heating rate and HTML written with the Word Processor widget.
  */
+import { richTextReport } from "../mockRichText";
 import type { MockObjectType } from "./MockObjectType";
 
 export const thermalAtmosphereTerms = [
@@ -236,8 +237,7 @@ export const thermalAnalysisType: MockObjectType = {
       "THERMAL_ANALYSIS.ENTHALPY_J_G": "21.4",
       "THERMAL_ANALYSIS.MASS_LOSS_PERCENT": "0.4",
       "THERMAL_ANALYSIS.BASELINE_CORRECTED": "true",
-      "THERMAL_ANALYSIS.EVALUATION":
-        "<p>Melting of the <b>oleate ligand shell</b> near 10 °C.</p><ul><li>No glass transition above −80 °C</li><li>Mass loss below 0.5 % after the run</li></ul>",
+      "THERMAL_ANALYSIS.EVALUATION": richTextReport,
     },
     QD_TA_TGA_001: {
       "THERMAL_ANALYSIS.RUN_TITLE": "TGA of ligand decomposition",
@@ -262,6 +262,8 @@ export const thermalAnalysisType: MockObjectType = {
       "THERMAL_ANALYSIS.END_TEMPERATURE_C": "1000.0",
       "THERMAL_ANALYSIS.TEMPERATURE_PROGRAM":
         '{"segments":[{"rate":20,"target":1000.0,"hold":0}]}',
+      "THERMAL_ANALYSIS.EVALUATION":
+        "<p>Melting of the <b>oleate ligand shell</b> near 10 °C.</p><ul><li>No glass transition above −80 °C</li><li>Mass loss below 0.5 % after the run</li></ul>",
     },
   },
   invalidValues: {

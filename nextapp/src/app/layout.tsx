@@ -3,6 +3,7 @@
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
+import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
 import AppShellLayout from "@/components/shell/AppShellLayout.server";
 import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";

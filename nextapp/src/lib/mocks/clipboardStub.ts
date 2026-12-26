@@ -9,12 +9,18 @@ export const clipboardWriteText = fn<(text: string) => Promise<void>>(
   async () => {},
 );
 
+/** The same for values that are copied with their formatting. */
+export const clipboardWrite = fn<(items: ClipboardItem[]) => Promise<void>>(
+  async () => {},
+);
+
 export function stubClipboard() {
   clipboardWriteText.mockClear();
+  clipboardWrite.mockClear();
   const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
-    value: { writeText: clipboardWriteText },
+    value: { writeText: clipboardWriteText, write: clipboardWrite },
   });
   return () => {
     if (original) Object.defineProperty(navigator, "clipboard", original);

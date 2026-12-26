@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect } from "storybook/test";
 
+import {
+  clipboardWrite,
+  clipboardWriteText,
+  stubClipboard,
+} from "@/lib/mocks/clipboardStub";
 import { CopyTextButton } from "./CopyTextButton.client";
 
 const meta = {
@@ -15,29 +20,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Stands in for the clipboard, which headless test browsers deny. */
-const writeText = fn(async () => {});
-
 /** A click copies the whole value and shows "Copied" for a moment. */
 export const Default: Story = {
-  beforeEach: () => {
-    writeText.mockClear();
-    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText },
-    });
-    return () => {
-      if (original) Object.defineProperty(navigator, "clipboard", original);
-      else delete (navigator as { clipboard?: Clipboard }).clipboard;
-    };
-  },
+  beforeEach: stubClipboard,
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
     await expect(
       await canvas.findByRole("button", { name: "Copied" }),
     ).toBeVisible();
-    await expect(writeText).toHaveBeenCalledWith(args.value);
+    await expect(clipboardWriteText).toHaveBeenCalledWith(args.value);
+  },
+};
+
+/** Formatted text is copied with its formatting and as plain text. */
+export const WithFormatting: Story = {
+  args: {
+    value: "CO2",
+    html: "<p>CO<sub>2</sub></p>",
+    label: "Copy Evaluation",
+  },
+  beforeEach: stubClipboard,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Copy Evaluation" }),
+    );
+    await canvas.findByRole("button", { name: "Copied" });
+    const [item] = clipboardWrite.mock.calls[0][0];
+    await expect(item.types).toEqual(["text/plain", "text/html"]);
   },
 };
 

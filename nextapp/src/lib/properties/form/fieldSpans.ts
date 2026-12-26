@@ -1,4 +1,10 @@
-import { PROPERTY_FIELD_MIN_WIDTH, type PropertyLayout } from "../model";
+import { isRichTextProperty } from "../../richText/richTextValue";
+import {
+  PROPERTY_FIELD_MIN_WIDTH,
+  PROPERTY_LAYOUT,
+  type PropertyLayout,
+  type PropertyTypeDefinition,
+} from "../model";
 
 /** Most columns the property form shows. */
 export const MAX_PROPERTY_COLUMNS = 4;
@@ -7,7 +13,7 @@ export const MAX_PROPERTY_COLUMNS = 4;
 const COLUMN_GAP = 16;
 
 /** Mean width of a character in px: `sm` text, and `xs` monospace. */
-const CHARACTER_WIDTH = { line: 7, text: 7, code: 7.25 };
+const CHARACTER_WIDTH = { line: 7, text: 7, code: 7.25, document: 7 };
 
 /** Padding of a code block and its copy button, in px. */
 const CODE_PADDING = 52;
@@ -19,6 +25,15 @@ export interface FieldContent {
   layout: PropertyLayout;
   /** The stored value as its field shows it; `null` when unset. */
   text: string | null;
+}
+
+/** How the value of a property takes space in the form. */
+export function getPropertyLayout(
+  propertyType: PropertyTypeDefinition,
+): PropertyLayout {
+  return isRichTextProperty(propertyType)
+    ? "document"
+    : PROPERTY_LAYOUT[propertyType.dataType];
 }
 
 /** Lines of a value over so many columns, at their smallest width. */
@@ -44,6 +59,7 @@ function countWraps(content: FieldContent, span: number): number {
 
 function smallestSpan(content: FieldContent, columns: number): number {
   if (content.layout === "line") return 1;
+  if (content.layout === "document") return columns;
   for (let span = 1; span < columns; span++) {
     if (countLines(content, span) <= MAX_BLOCK_LINES) return span;
   }
@@ -77,6 +93,8 @@ function fillRow(
  *
  * - A text block or code takes as few columns as it needs to stay low, so that
  *   it fits next to other fields.
+ * - A document, i.e. rich text, takes the whole row: it can hold tables, and
+ *   its toolbar needs the room.
  * - Columns left at the end of a row go to the value that wraps most, else to
  *   a block. A row with only short values keeps its gap.
  */

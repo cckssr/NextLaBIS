@@ -17,7 +17,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 
 | Folder        | Data types                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, HYPERLINK, DATE, TIMESTAMP               |
+| `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, rich text, HYPERLINK, DATE, TIMESTAMP |
 | `structured/` | JSON, XML                                                                                   |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `base/`       | What several fields use, see [Shared by all fields](#shared-by-all-fields)                  |
@@ -56,6 +56,10 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | `usePropertyFocus.ts` | Leads to a field, e.g. to the first error, and opens its section [35, 50] |
 | `useFieldLeave.ts` | Tells when the user has left a field [45] |
 | `usePropertyDraft.ts` | Writes, finds, and deletes the local draft of the form [40] |
+
+## Rich text
+
+`RichTextPropertyField` replaces `MultilineVarcharPropertyField` if the property type has the custom widget `Word Processor` (`isRichTextProperty`). View and editor are [shared components](shared-components.md#rich-text), because descriptions of spaces and projects are rich text as well.
 
 ## Property logic
 
