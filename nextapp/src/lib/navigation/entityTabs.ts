@@ -76,6 +76,33 @@ export function setTabDraft(
   );
 }
 
+/** Moves a tab to a position; one beyond the ends means the end. */
+export function moveTab(
+  tabs: EntityTab[],
+  href: string,
+  index: number,
+): EntityTab[] {
+  const from = tabs.findIndex((tab) => tab.href === href);
+  const to = Math.min(Math.max(index, 0), tabs.length - 1);
+  if (from === -1 || from === to) return tabs;
+  return tabs.toSpliced(from, 1).toSpliced(to, 0, tabs[from]);
+}
+
+/**
+ * The tab next to the current page; after the last one comes the first.
+ * `null` if there is no other.
+ */
+export function neighbourHref(
+  tabs: EntityTab[],
+  activeHref: string | null,
+  step: 1 | -1,
+): string | null {
+  const active = tabs.findIndex((tab) => tab.href === activeHref);
+  const start = active === -1 && step === -1 ? 0 : active;
+  const next = tabs.at((start + step) % tabs.length);
+  return next && next.href !== activeHref ? next.href : null;
+}
+
 /** The page to show after closing the tab: the next one, or the one before. */
 export function hrefAfterClosing(tabs: EntityTab[], href: string): string {
   const index = tabs.findIndex((tab) => tab.href === href);

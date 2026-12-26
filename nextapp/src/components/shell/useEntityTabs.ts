@@ -10,6 +10,7 @@ import {
 import type { EntityTabsContextValue } from "@/components/shared/EntityEdit/entityTabsContext";
 import {
   closeTab,
+  moveTab,
   openTab,
   pinTab,
   readEntityTabs,
@@ -153,6 +154,8 @@ export function useEntityTabs(pathname: string, load: LoadNavigationEntities) {
     /** Call it before the link of a tab opens its page. */
     announce,
     pin: (href: string) => update((current) => pinTab(current, href)),
+    move: (href: string, index: number) =>
+      update((current) => moveTab(current, href, index)),
     close: (href: string) => update((current) => closeTab(current, href)),
     restore: (tab: EntityTab, index: number) =>
       update((current) => restoreTab(current, tab, index)),

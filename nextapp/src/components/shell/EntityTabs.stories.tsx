@@ -41,6 +41,7 @@ const meta = {
     activeHref: hrefs[0],
     onSelect: fn(),
     onPin: fn(),
+    onMove: fn(),
     onClose: fn(),
     onCloseAll: fn(),
   },
@@ -94,6 +95,28 @@ export const KeepsFocus: Story = {
     canvas.getByRole("button", { name: `Close ${labelOf(hrefs[1])}` }).focus();
     await userEvent.keyboard("{Enter}");
     // The tab that takes its place.
+    await expect(
+      canvas.getByRole("link", { name: labelOf(hrefs[2]) }),
+    ).toHaveFocus();
+  },
+};
+
+/** Ctrl+Alt+Shift+arrow moves the current tab, and keeps it open. */
+export const MoveWithKeys: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.keyboard("{Control>}{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}{/Control}");
+    await expect(args.onMove).toHaveBeenCalledWith(hrefs[0], 1);
+    await expect(args.onPin).toHaveBeenCalledWith(hrefs[0]);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Tab moved to position 2 of 3",
+    );
+  },
+};
+
+/** Ctrl+Alt+arrow opens the next tab; before the first comes the last. */
+export const SwitchWithKeys: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowLeft}{/Alt}{/Control}");
     await expect(
       canvas.getByRole("link", { name: labelOf(hrefs[2]) }),
     ).toHaveFocus();

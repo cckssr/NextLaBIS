@@ -42,6 +42,8 @@ Several entities can be open next to each other. Each one has a tab below the ma
 - **A tab shows its page where the user left it,** scrolled to the same place.
 - **The current tab changes with the click,** not when the page has loaded, so several tabs can be closed in a row on a slow server.
 - **The keyboard focus stays in the row** after pinning or closing. "Skip to content" is the first stop of every page and leads past the navigation and the tabs.
+- **Tabs are sorted by dragging** or with Ctrl+Alt+Shift+arrow. A tab is a link, so it can also be dragged out of the row to open the page in the browser.
+- **Ctrl+Alt+arrow opens the neighbouring tab,** also while typing. Browsers keep the shortcuts with Cmd and with digits for their own tabs; Alt with digits types brackets on many keyboards. The menu names the shortcuts.
 - **Every browser tab has its own tabs** (`sessionStorage`), which survive a reload. A cookie tells the server whether to leave room for them, so the page does not jump.
 
 The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` holds the state. A page talks to its tab only through `useEntityTab` in `components/shared/EntityEdit/`, because areas do not import each other. The browser stores only paths; names are loaded with `getNavigationEntities`.

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   closeTab,
   hrefAfterClosing,
+  moveTab,
+  neighbourHref,
   openTab,
   parseEntityTabs,
   pinTab,
@@ -62,6 +64,27 @@ describe("entity tabs", () => {
     const closed = closeTab(tabs, "/object/2");
     expect(closed).toEqual([tab("1"), tab("3")]);
     expect(restoreTab(closed, tabs[1], 1)).toEqual(tabs);
+  });
+
+  it("moves a tab, at most to the ends", () => {
+    const tabs = [tab("1"), preview("2"), tab("3")];
+    expect(moveTab(tabs, "/object/1", 2)).toEqual([tabs[1], tabs[2], tabs[0]]);
+    expect(moveTab(tabs, "/object/3", 0)).toEqual([tabs[2], tabs[0], tabs[1]]);
+    expect(moveTab(tabs, "/object/3", 9)).toBe(tabs);
+    expect(moveTab(tabs, "/object/1", -1)).toBe(tabs);
+    expect(moveTab(tabs, "/object/9", 0)).toBe(tabs);
+  });
+
+  it("goes round from the last tab to the first", () => {
+    const tabs = [tab("1"), tab("2"), tab("3")];
+    expect(neighbourHref(tabs, "/object/1", 1)).toBe("/object/2");
+    expect(neighbourHref(tabs, "/object/3", 1)).toBe("/object/1");
+    expect(neighbourHref(tabs, "/object/1", -1)).toBe("/object/3");
+    // From a page without a tab.
+    expect(neighbourHref(tabs, null, 1)).toBe("/object/1");
+    expect(neighbourHref(tabs, null, -1)).toBe("/object/3");
+    expect(neighbourHref([tab("1")], "/object/1", 1)).toBeNull();
+    expect(neighbourHref([], null, 1)).toBeNull();
   });
 
   it("brings all tabs back, next to one opened since", () => {

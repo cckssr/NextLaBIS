@@ -37,6 +37,26 @@
   border-inline-start: 1px solid var(--app-shell-border-color);
 }
 
+/* In its new place; the pointer carries a copy. */
+.tab[data-dragged] {
+  opacity: 0.4;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+/* No keyboard */
+@media (hover: none) {
+  .shortcutsDivider,
+  .shortcuts {
+    display: none;
+  }
+}
+
 .link {
   display: flex;
   flex: 1;

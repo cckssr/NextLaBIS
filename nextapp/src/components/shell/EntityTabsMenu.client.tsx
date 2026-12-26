@@ -1,6 +1,14 @@
 "use client";
 
-import { ActionIcon, Box, Menu, Text, VisuallyHidden } from "@mantine/core";
+import {
+  ActionIcon,
+  Box,
+  Kbd,
+  Menu,
+  Text,
+  VisuallyHidden,
+} from "@mantine/core";
+import { useOs } from "@mantine/hooks";
 import { IconChevronDown, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 
@@ -24,7 +32,7 @@ export interface EntityTabsMenuProps {
 
 /**
  * Lists the open pages below each other, for when they do not fit in the row,
- * and closes all of them. Part of
+ * closes all of them, and names the shortcuts. Part of
  * [Shell/EntityTabs](?path=/docs/shell-entitytabs--docs).
  *
  * Client Component: opens and closes.
@@ -36,6 +44,10 @@ export function EntityTabsMenu({
   onSelect,
   onCloseAll,
 }: EntityTabsMenuProps) {
+  const os = useOs();
+  const isApple = os === "macos" || os === "ios";
+  const keys = isApple ? "⌃ ⌥" : "Ctrl Alt";
+  const shift = isApple ? "⇧" : "Shift";
   const closeAllProps = {
     leftSection: <IconX size={14} aria-hidden />,
     children: "Close all",
@@ -108,6 +120,14 @@ export function EntityTabsMenu({
             onNavigate={onCloseAll}
           />
         )}
+        <Menu.Divider className={classes.shortcutsDivider} />
+        {/* Shortcuts, which nobody would find otherwise. */}
+        <Menu.Label className={classes.shortcuts}>
+          <span>Switch tab</span>
+          <Kbd size="xs">{`${keys} ← →`}</Kbd>
+          <span>Move tab</span>
+          <Kbd size="xs">{`${keys} ${shift} ← →`}</Kbd>
+        </Menu.Label>
       </Menu.Dropdown>
     </Menu>
   );

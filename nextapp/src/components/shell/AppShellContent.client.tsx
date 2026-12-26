@@ -242,6 +242,7 @@ export default function AppShellContent({
             activeHref={entityTabs.activeHref}
             onSelect={entityTabs.announce}
             onPin={entityTabs.pin}
+            onMove={entityTabs.move}
             onClose={handleCloseTab}
             onCloseAll={handleCloseAll}
           />
