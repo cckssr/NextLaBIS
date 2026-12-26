@@ -24,7 +24,6 @@ const RESIZE_OPTIONS = {
 /** Top nav view of each route that has its own nav button. */
 const VIEW_BY_SEGMENT: Record<string, string> = {
   dashboard: "dashboard",
-  inventory: "inventory",
   search: "search",
   create: "create-object",
   settings: "settings",
