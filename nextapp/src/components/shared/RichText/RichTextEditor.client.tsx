@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react";
 
 import classes from "./RichText.module.css";
 import type { RichTextInputProps } from "./RichTextInput.client";
+import { RichTextLinkBubble } from "./RichTextLinkBubble.client";
 import { RichTextToolbar } from "./RichTextToolbar.client";
 import { RichTextView } from "./RichTextView";
 import { useRichTextEditor } from "./useRichTextEditor";
@@ -48,6 +49,11 @@ export function RichTextEditor({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [acceptsLoss, setAcceptsLoss] = useState(false);
 
+  const openLinkForm = () =>
+    toolbarRef.current
+      ?.querySelector<HTMLElement>("[data-link-button]")
+      ?.click();
+
   const { editor, lost } = useRichTextEditor({
     value,
     onChange,
@@ -60,10 +66,7 @@ export function RichTextEditor({
           "[data-toolbar-toggle][tabindex='0']:enabled",
         )
         ?.focus(),
-    onLinkKey: () =>
-      toolbarRef.current
-        ?.querySelector<HTMLElement>("[data-link-button]")
-        ?.click(),
+    onLinkKey: openLinkForm,
     attributes: {
       id,
       "aria-labelledby": labelledBy,
@@ -112,6 +115,8 @@ export function RichTextEditor({
     >
       <RichTextToolbar ref={toolbarRef} editor={editor} label={label} />
       <MantineEditor.Content className={classes.text} />
+      {/* Address of the link at the cursor, with buttons for it. */}
+      <RichTextLinkBubble editor={editor} onEdit={openLinkForm} />
       {/* Keys that a screen reader user cannot guess. */}
       <VisuallyHidden id={keysId}>
         Alt+F10 opens the formatting toolbar. In a list or table, press Escape

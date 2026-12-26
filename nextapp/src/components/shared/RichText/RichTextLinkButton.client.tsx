@@ -4,10 +4,16 @@ import { Button, Group, Popover, Stack, TextInput } from "@mantine/core";
 import { RichTextEditor as MantineEditor } from "@mantine/tiptap";
 import { IconLink } from "@tabler/icons-react";
 import { useEditorState, type Editor } from "@tiptap/react";
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { parseHyperlinkInput } from "@/lib/properties/codecs/hyperlinkCodecs";
 import classes from "./RichText.module.css";
+import {
+  applyLink,
+  getLinkTarget,
+  removeLink,
+  type LinkTarget,
+} from "./richTextLink";
 
 export interface RichTextLinkButtonProps {
   editor: Editor;
@@ -16,12 +22,15 @@ export interface RichTextLinkButtonProps {
 }
 
 /**
- * Sets, changes, or removes the link of the selected text. Without a
- * selection, the address itself is inserted. Takes addresses like HYPERLINK
- * properties do, so `example.org` becomes `https://example.org`.
+ * Sets, changes, or removes a link: its text and its address. Applies to the
+ * link at the cursor or to the selected text; without either, a new link is
+ * inserted. Takes addresses like HYPERLINK properties do, so `example.org`
+ * becomes `https://example.org`.
  */
 export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
   const [opened, setOpened] = useState(false);
+  const [target, setTarget] = useState<LinkTarget | null>(null);
+  const [text, setText] = useState("");
   const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
   const isLink = useEditorState({
@@ -29,9 +38,15 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
     selector: ({ editor }) => editor.isActive("link"),
   });
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
   function open() {
-    const href: unknown = editor.getAttributes("link").href;
-    setAddress(typeof href === "string" ? href : "");
+    // On a phone the button can be scrolled out of the toolbar.
+    buttonRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const found = getLinkTarget(editor);
+    setTarget(found);
+    setText(found.text ?? "");
+    setAddress(found.href);
     setError(null);
     setOpened(true);
   }
@@ -42,31 +57,36 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
   }
 
   function remove() {
-    editor.chain().extendMarkRange("link").unsetLink().run();
+    if (target) removeLink(editor, target);
     close();
   }
 
   function apply() {
+    if (!target) return;
     // An address of the ELN itself, e.g. of another entry, stays as it is.
-    const isUnchanged = address === editor.getAttributes("link").href;
-    const parsed = parseHyperlinkInput(address);
-    if (isUnchanged) return close();
+    const isSameAddress = address !== "" && address === target.href;
+    const parsed = isSameAddress
+      ? { ok: true as const, value: address }
+      : parseHyperlinkInput(address);
     if (!parsed.ok) return setError(parsed.error);
-    if (parsed.value === null) return remove();
-    const href = parsed.value;
-    if (editor.state.selection.empty && !isLink) {
-      editor
-        .chain()
-        .insertContent({
-          type: "text",
-          text: address.trim(),
-          marks: [{ type: "link", attrs: { href } }],
-        })
-        .run();
-    } else {
-      editor.chain().extendMarkRange("link").setLink({ href }).run();
+    if (parsed.value === null) {
+      if (target.href !== "") return remove();
+      return setError("Enter a web address");
+    }
+    // Only spaces around a new text are a mistake.
+    const newText = text === target.text ? text : text.trim();
+    if (!isSameAddress || newText !== (target.text ?? "")) {
+      applyLink(editor, target, { text: newText, href: parsed.value });
     }
     close();
+  }
+
+  /** Enter applies the link, Escape closes the form. */
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") close();
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    apply();
   }
 
   return (
@@ -83,6 +103,7 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
         <MantineEditor.Control
           data-toolbar-toggle
           data-link-button
+          ref={buttonRef}
           className={classes.control}
           aria-label="Link"
           title={title}
@@ -97,7 +118,18 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
         onKeyDown={(event) => event.stopPropagation()}
       >
         <Stack gap="xs" w={260}>
-          {/* The address; Enter applies it. */}
+          {/* The text; not shown if it is more than one line of text. */}
+          {target?.text !== null && (
+            <TextInput
+              label="Text"
+              placeholder="Same as the address"
+              autoComplete="off"
+              value={text}
+              onChange={(event) => setText(event.currentTarget.value)}
+              onKeyDown={handleKeyDown}
+            />
+          )}
+          {/* The address. */}
           <TextInput
             label="Web address"
             placeholder="e.g. www.example.org"
@@ -110,18 +142,13 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
               setAddress(event.currentTarget.value);
               setError(null);
             }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") close();
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              apply();
-            }}
+            onKeyDown={handleKeyDown}
           />
           <Group gap="xs">
             <Button size="xs" onClick={apply}>
               Apply
             </Button>
-            {isLink && (
+            {target?.href && (
               <Button size="xs" variant="default" onClick={remove}>
                 Remove link
               </Button>

@@ -3,7 +3,7 @@ import { RichTextEditor as MantineEditor } from "@mantine/tiptap";
 import { expect, screen, waitFor } from "storybook/test";
 
 import { RichTextLinkButton } from "./RichTextLinkButton.client";
-import { storedText, useStoryEditor } from "./useStoryEditor";
+import { clickIntoText, storedText, useStoryEditor } from "./useStoryEditor";
 
 function LinkButtonWithText({ text }: { text: string }) {
   const editor = useStoryEditor(text, "Notes");
@@ -71,5 +71,65 @@ export const ExistingLink: Story = {
     ).toHaveValue("/openbis/webapp/eln-lims/?x=1");
     await userEvent.click(screen.getByRole("button", { name: "Remove link" }));
     await expect(storedText()).toBe("<p>see entry</p>");
+  },
+};
+
+/** Changes the text of a link; its address and formatting stay. */
+export const EditText: Story = {
+  args: {
+    text: '<p>see <strong><a href="https://example.org/dsc">entry</a></strong> here</p>',
+  },
+  play: async ({ canvas, userEvent }) => {
+    await clickIntoText(userEvent, await canvas.findByText("entry"));
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    const text = await screen.findByRole("textbox", { name: "Text" });
+    await expect(text).toHaveValue("entry");
+    await userEvent.clear(text);
+    await userEvent.type(text, "reference curve{Enter}");
+    await expect(storedText()).toMatch(
+      /^<p>see .*https:\/\/example\.org\/dsc.*reference curve.* here<\/p>$/,
+    );
+    await expect(storedText()).toContain("<strong>");
+  },
+};
+
+/** Changes the address; the text stays. */
+export const EditAddress: Story = {
+  args: { text: '<p><a href="https://example.org/dsc">entry</a></p>' },
+  play: async ({ canvas, userEvent }) => {
+    await clickIntoText(userEvent, await canvas.findByText("entry"));
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    const address = await screen.findByRole("textbox", { name: "Web address" });
+    await userEvent.clear(address);
+    await userEvent.type(address, "example.org/tga{Enter}");
+    await expect(storedText()).toBe(
+      '<p><a href="https://example.org/tga">entry</a></p>',
+    );
+  },
+};
+
+/** Without a selection, text and address are inserted. */
+export const NewLink: Story = {
+  args: { text: "" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("textbox", { name: "Notes" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Text" }),
+      "Reference",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Web address" }),
+      "www.example.org{Enter}",
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole("textbox", { name: "Notes" })).toHaveFocus(),
+    );
+    await userEvent.keyboard(" and more");
+    await expect(storedText()).toBe(
+      '<p><a href="https://www.example.org">Reference</a> and more</p>',
+    );
   },
 };

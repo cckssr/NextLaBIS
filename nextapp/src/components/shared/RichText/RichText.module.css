@@ -274,6 +274,12 @@
   background-color: var(--mantine-color-default-hover);
 }
 
+/* Address of the link at the cursor; above the text, below the toolbar. */
+.bubble {
+  z-index: 1;
+  max-width: 100%;
+}
+
 /* The text while the editor loads, or when it is not opened. */
 .reading {
   min-height: 6.5em;

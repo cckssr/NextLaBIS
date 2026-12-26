@@ -37,3 +37,12 @@ export async function clickIntoText(
   await userEvent.click(element);
   await editorUpdates();
 }
+
+/** Puts the cursor into the middle of a text, which a click cannot do. */
+export function placeCursorIn(text: string) {
+  current?.state.doc.descendants((node, position) => {
+    const index = node.text?.indexOf(text) ?? -1;
+    if (index < 0) return;
+    current?.commands.focus(position + index + Math.floor(text.length / 2));
+  });
+}
