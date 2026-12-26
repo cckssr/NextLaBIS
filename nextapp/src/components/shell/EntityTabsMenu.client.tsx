@@ -3,6 +3,7 @@
 import {
   ActionIcon,
   Box,
+  Group,
   Kbd,
   Menu,
   Text,
@@ -11,6 +12,7 @@ import {
 import { useOs } from "@mantine/hooks";
 import { IconChevronDown, IconX } from "@tabler/icons-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
 import { NO_TAB_HREF, type EntityTab } from "@/lib/navigation/entityTabs";
@@ -46,8 +48,12 @@ export function EntityTabsMenu({
 }: EntityTabsMenuProps) {
   const os = useOs();
   const isApple = os === "macos" || os === "ios";
-  const keys = isApple ? "⌃ ⌥" : "Ctrl Alt";
+  const modifiers = isApple ? ["⌃", "⌥"] : ["Ctrl", "Alt"];
   const shift = isApple ? "⇧" : "Shift";
+  const shortcuts = [
+    { label: "Switch tab", modifiers },
+    { label: "Move tab", modifiers: [...modifiers, shift] },
+  ];
   const closeAllProps = {
     leftSection: <IconX size={14} aria-hidden />,
     children: "Close all",
@@ -123,10 +129,28 @@ export function EntityTabsMenu({
         <Menu.Divider className={classes.shortcutsDivider} />
         {/* Shortcuts, which nobody would find otherwise. */}
         <Menu.Label className={classes.shortcuts}>
-          <span>Switch tab</span>
-          <Kbd size="xs">{`${keys} ← →`}</Kbd>
-          <span>Move tab</span>
-          <Kbd size="xs">{`${keys} ${shift} ← →`}</Kbd>
+          {shortcuts.map(({ label, modifiers }) => (
+            <Fragment key={label}>
+              <span>{label}</span>
+              <Group gap={2} justify="flex-end" wrap="nowrap">
+                {modifiers.map((key) => (
+                  <Fragment key={key}>
+                    <Kbd size="s" aria-label={key}>
+                      {key}
+                    </Kbd>
+                    <span>+</span>
+                  </Fragment>
+                ))}
+                <Kbd size="s" aria-label="Left arrow">
+                  ←
+                </Kbd>
+                <span>/</span>
+                <Kbd size="s" aria-label="Right arrow">
+                  →
+                </Kbd>
+              </Group>
+            </Fragment>
+          ))}
         </Menu.Label>
       </Menu.Dropdown>
     </Menu>

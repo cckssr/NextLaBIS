@@ -55,7 +55,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The current page is bold; a dot marks unsaved changes. */
-export const Default: Story = { args: { activeHref: hrefs[0] } };
+export const Default: Story = {
+  args: { activeHref: hrefs[0] },
+  play: async (context) => {
+    await meta.play(context);
+    // The longest shortcut stays within the menu.
+    const menu = screen.getByRole("menu");
+    await expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth);
+    for (const key of screen.getAllByText("Right")) {
+      await expect(key.getBoundingClientRect().right).toBeLessThanOrEqual(
+        menu.getBoundingClientRect().right,
+      );
+    }
+  },
+};
 
 /** On a page without a tab, e.g. the dashboard, *Close all* stays there. */
 export const CloseAll: Story = {
