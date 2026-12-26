@@ -11,9 +11,7 @@ export interface MaterialReference {
 
 /**
  * openBIS writes a material reference as `CODE (TYPE)`, e.g.
- * `CDSE (CHEMICAL)` (dynamic property scripts build it with
- * `material(code, typeCode)`). Whether the V3 JSON-RPC API sends exactly
- * this text is confirmed in Phase 2.
+ * `CDSE (CHEMICAL)`. Checked against openBIS 20.10.13.1.
  */
 const MATERIAL_REFERENCE_REGEX = /^([^\s()]+)\s*\(([^\s()]+)\)$/;
 

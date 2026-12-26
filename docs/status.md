@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**. Not part of it: openBIS calls, authentication and `/app/api/*` routes ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). There is no release.
+The project is in **Phase 1**: all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, is built alongside it. There is no release.
 
 ## Areas
 
@@ -24,7 +24,8 @@ The project is in **Phase 1**. Not part of it: openBIS calls, authentication and
 | New object | Built, mock data; new objects are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
 | Search, settings, user pages | Placeholder |
-| API adapter, authentication | Not started |
+| API adapter | Reads the server version and an object, for openBIS 7 and 20.10; no page uses it |
+| Authentication, `/app/api/*` routes | Not started |
 
 ## Known gaps
 
