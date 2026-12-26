@@ -62,7 +62,7 @@ export const Default: Story = {
     // The longest shortcut stays within the menu.
     const menu = screen.getByRole("menu");
     await expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth);
-    for (const key of screen.getAllByText("Right")) {
+    for (const key of screen.getAllByText("→")) {
       await expect(key.getBoundingClientRect().right).toBeLessThanOrEqual(
         menu.getBoundingClientRect().right,
       );

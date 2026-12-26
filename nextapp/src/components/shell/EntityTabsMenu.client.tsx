@@ -127,7 +127,8 @@ export function EntityTabsMenu({
           />
         )}
         <Menu.Divider className={classes.shortcutsDivider} />
-        {/* Shortcuts, which nobody would find otherwise. */}
+        {/* Shortcuts, which nobody would find otherwise. The arrows are named in
+            hidden text, because a menu must not contain an `aria-label` here. */}
         <Menu.Label className={classes.shortcuts}>
           {shortcuts.map(({ label, modifiers }) => (
             <Fragment key={label}>
@@ -135,18 +136,18 @@ export function EntityTabsMenu({
               <Group gap={2} justify="flex-end" wrap="nowrap">
                 {modifiers.map((key) => (
                   <Fragment key={key}>
-                    <Kbd size="s" aria-label={key}>
-                      {key}
-                    </Kbd>
+                    <Kbd size="sm">{key}</Kbd>
                     <span>+</span>
                   </Fragment>
                 ))}
-                <Kbd size="s" aria-label="Left arrow">
-                  ←
+                <Kbd size="sm">
+                  <span aria-hidden>←</span>
+                  <VisuallyHidden>Left arrow</VisuallyHidden>
                 </Kbd>
                 <span>/</span>
-                <Kbd size="s" aria-label="Right arrow">
-                  →
+                <Kbd size="sm">
+                  <span aria-hidden>→</span>
+                  <VisuallyHidden>Right arrow</VisuallyHidden>
                 </Kbd>
               </Group>
             </Fragment>
