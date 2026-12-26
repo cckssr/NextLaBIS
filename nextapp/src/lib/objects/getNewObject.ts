@@ -1,3 +1,4 @@
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { NewObject } from "./model";
 import { getNewObjectMock, type NewObjectQuery } from "./newObjectProvider";
 
@@ -12,5 +13,6 @@ export async function getNewObject(
   query: NewObjectQuery,
 ): Promise<NewObject | null> {
   // Phase 1: Use mock data
+  assertMockData();
   return getNewObjectMock(query);
 }

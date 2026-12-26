@@ -2,6 +2,7 @@ import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
+import { commonUsers } from "@/lib/mocks/commonUsers";
 import { TopNav } from "./TopNav.client";
 
 const meta = {
@@ -46,6 +47,17 @@ export const SettingsActive: Story = {
 /** A view without its own nav button (e.g. an entity page): none is active. */
 export const NoActiveView: Story = {
   args: { currentView: { type: "space" } },
+};
+
+/** Connected to openBIS: the user has a menu, see [Shell/UserMenu](?path=/docs/shell-usermenu--docs). */
+export const SignedIn: Story = {
+  args: { user: commonUsers.mariaGarcia },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Account of Dr. Garcia" }),
+    ).toBeVisible();
+    await expect(canvas.queryByText(/Dr. Johnson/)).toBeNull();
+  },
 };
 
 /** Sidebar open: the burger shows its close state. */

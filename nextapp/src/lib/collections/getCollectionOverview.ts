@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getCollectionOverviewMock } from "./mockProvider";
 import { CollectionOverview } from "./model";
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
@@ -18,6 +19,7 @@ export const getCollectionOverview = cache(
     collectionPermId: OpenbisPermId,
   ): Promise<CollectionOverview | null> => {
     // Phase 1: Use mock data
+    assertMockData();
     return getCollectionOverviewMock(collectionPermId);
   },
 );

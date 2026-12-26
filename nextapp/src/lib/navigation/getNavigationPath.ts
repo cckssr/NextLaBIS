@@ -1,5 +1,6 @@
 "use server";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { getNavigationPathMock } from "./mockProvider";
 import type { NavigationNode } from "./model";
@@ -19,5 +20,6 @@ export async function getNavigationPath(
   id: string,
 ): Promise<NavigationNode[]> {
   // Phase 1: Use mock data
+  assertMockData();
   return getNavigationPathMock(kind, id);
 }

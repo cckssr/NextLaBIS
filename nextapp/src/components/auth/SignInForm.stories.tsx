@@ -1,0 +1,78 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn } from "storybook/test";
+
+import { SignInForm, type SignInFormProps } from "./SignInForm.client";
+
+type OnSignIn = NonNullable<SignInFormProps["onSignIn"]>;
+
+const meta = {
+  title: "Auth/SignInForm",
+  component: SignInForm,
+  parameters: { layout: "fullscreen" },
+  args: {
+    serverName: "openbis.example.org",
+    returnPath: "/dashboard",
+    onSignIn: fn<OnSignIn>(async () => null),
+  },
+} satisfies Meta<typeof SignInForm>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+/** The button stays busy until the next page has loaded. */
+export const SigningIn: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^User/), " jane.doe ");
+    await userEvent.type(canvas.getByLabelText(/^Password/), " secret {Enter}");
+    await expect(args.onSignIn).toHaveBeenCalledOnce();
+    await expect(args.onSignIn).toHaveBeenCalledWith(
+      { userId: "jane.doe", password: " secret " },
+      "/dashboard",
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Sign in" }),
+    ).toHaveAttribute("data-loading");
+  },
+};
+
+/** The password is selected, so it can be typed again at once. */
+export const Rejected: Story = {
+  args: { onSignIn: fn<OnSignIn>(async () => "rejected") },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^User/), "jane.doe");
+    await userEvent.type(canvas.getByLabelText(/^Password/), "wrong{Enter}");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "User or password is wrong.",
+    );
+    await expect(canvas.getByLabelText(/^Password/)).toHaveFocus();
+    await expect(canvas.getByLabelText(/^User/)).toHaveValue("jane.doe");
+  },
+};
+
+/** openBIS is starting or cannot be reached. */
+export const Unavailable: Story = {
+  args: { onSignIn: fn<OnSignIn>(async () => "unavailable") },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^User/), "jane.doe");
+    await userEvent.type(canvas.getByLabelText(/^Password/), "secret{Enter}");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "openBIS does not answer",
+    );
+  },
+};
+
+/** The name of the server wraps. */
+export const LongServerName: Story = {
+  args: {
+    serverName:
+      "electronic-lab-notebook.department-of-materials.research.university.example.org:8443",
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async () => {
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+  },
+};

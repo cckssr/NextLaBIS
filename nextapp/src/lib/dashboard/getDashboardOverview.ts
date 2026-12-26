@@ -1,3 +1,4 @@
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { getDashboardOverviewMock } from "./mockProvider";
 import type { DashboardOverview } from "./model";
 
@@ -9,5 +10,6 @@ import type { DashboardOverview } from "./model";
  */
 export async function getDashboardOverview(): Promise<DashboardOverview> {
   // Phase 1: Use mock data
+  assertMockData();
   return getDashboardOverviewMock();
 }

@@ -9,7 +9,7 @@ const ROUTE_SEGMENT: Record<OpenbisEntityKind, string> = {
 };
 
 /**
- * Route of an entity page, matching `src/app/(entities)/<kind>/[id]`.
+ * Route of an entity page, matching `src/app/(app)/(entities)/<kind>/[id]`.
  *
  * @param kind - Entity kind
  * @param id - Space code for a space, permId for every other kind
@@ -30,7 +30,7 @@ export interface NewObjectStart {
   another?: boolean;
 }
 
-/** Address of the page for a new object, matching `src/app/(misc)/create/object`. */
+/** Address of the page for a new object, matching `src/app/(app)/(misc)/create/object`. */
 export function newObjectHref(start: NewObjectStart = {}): string {
   const { placeId, typeCode, sourceId, another } = start;
   const params = new URLSearchParams();

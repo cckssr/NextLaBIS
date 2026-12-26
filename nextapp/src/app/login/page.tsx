@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { SignInForm } from "@/components/auth/SignInForm.client";
+import { getSession } from "@/lib/auth/getSession";
+import { toReturnPath } from "@/lib/auth/returnPath";
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+/** What `loginHref` writes. */
+export interface LoginPageProps {
+  searchParams: Promise<{ from?: string | string[] }>;
+}
+
+/** Only with openBIS configured; mock data needs no login. */
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const returnPath = toReturnPath((await searchParams).from);
+  const server = getOpenbisServer();
+  if (!server || (await getSession())) redirect(returnPath);
+  return (
+    <SignInForm
+      serverName={new URL(server.baseUrl).host}
+      returnPath={returnPath}
+    />
+  );
+}

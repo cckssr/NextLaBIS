@@ -14,7 +14,7 @@ import AppShellLayout from "./AppShellLayout.server";
 const { space } = mockSpaceContents[0];
 
 /**
- * AppShellLayout is the server-side entry point used by the root layout; it
+ * AppShellLayout is the server-side entry point used by the layout of `(app)`; it
  * only forwards its props to AppShellContent. Interaction states (open
  * navigation, mobile) are covered in Shell/AppShellContent.
  */

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { ObjectCreation, ObjectCreationResult } from "./model";
 import { createObjectMock } from "./newObjectProvider";
 
@@ -15,6 +16,7 @@ import { createObjectMock } from "./newObjectProvider";
 export async function createObject(
   creation: ObjectCreation,
 ): Promise<ObjectCreationResult> {
+  assertMockData();
   const result = createObjectMock(creation);
   // Lists the browser has kept would miss it when the user goes back.
   if (result.ok) revalidatePath("/", "layout");
