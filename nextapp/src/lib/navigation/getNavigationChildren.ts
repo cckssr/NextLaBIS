@@ -1,5 +1,6 @@
 "use server";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { getNavigationChildrenMock } from "./mockProvider";
 import type { NavigationChildren, NavigationQuery } from "./model";
 
@@ -14,5 +15,6 @@ export async function getNavigationChildren(
   query: NavigationQuery,
 ): Promise<NavigationChildren> {
   // Phase 1: Use mock data
+  assertMockData();
   return getNavigationChildrenMock(query);
 }

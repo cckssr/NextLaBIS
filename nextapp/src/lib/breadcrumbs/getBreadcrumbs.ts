@@ -1,3 +1,4 @@
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { getBreadcrumbsMock } from "./mockProvider";
 import type { Crumb } from "./model";
@@ -17,5 +18,6 @@ export async function getBreadcrumbs(
   id: string,
 ): Promise<Crumb[]> {
   // Phase 1: Use mock data
+  assertMockData();
   return getBreadcrumbsMock(kind, id);
 }

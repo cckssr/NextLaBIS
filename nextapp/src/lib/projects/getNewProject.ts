@@ -1,3 +1,4 @@
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { NewProject } from "./model";
 import { getNewProjectMock } from "./newProjectProvider";
 
@@ -10,5 +11,6 @@ import { getNewProjectMock } from "./newProjectProvider";
  */
 export async function getNewProject(spaceId?: string): Promise<NewProject> {
   // Phase 1: Use mock data
+  assertMockData();
   return getNewProjectMock(spaceId);
 }

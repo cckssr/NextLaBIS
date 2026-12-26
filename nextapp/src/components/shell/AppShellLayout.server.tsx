@@ -26,8 +26,8 @@ import AppShellContent, {
  * @returns {React.ReactElement} Rendered app shell
  */
 export default function AppShellLayout({
-  navigation,
   children,
+  ...props
 }: AppShellContentProps): React.ReactElement {
-  return <AppShellContent navigation={navigation}>{children}</AppShellContent>;
+  return <AppShellContent {...props}>{children}</AppShellContent>;
 }

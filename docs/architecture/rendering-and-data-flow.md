@@ -7,7 +7,7 @@ sidebar:
 
 ## One request, step by step
 
-The space page (`nextapp/src/app/(entities)/space/[spaceCode]/page.tsx`) is the reference for every entity page:
+The space page (`nextapp/src/app/(app)/(entities)/space/[spaceCode]/page.tsx`) is the reference for every entity page:
 
 ```mermaid
 sequenceDiagram

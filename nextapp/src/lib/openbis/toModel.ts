@@ -69,7 +69,8 @@ function toRef<K extends OpenbisEntityKind>(
   };
 }
 
-function toPerson(
+/** `undefined` if the person is unknown or was not requested. */
+export function toPerson(
   reader: DtoReader,
   ref: Ref<PersonDto> | null,
 ): PersonRef | undefined {

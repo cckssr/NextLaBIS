@@ -146,7 +146,7 @@ The data type of a property type. Spelled as in the API (`as.dto.property.DataTy
 - **View model**: a shape made for one UI purpose (e.g. `SpaceDisplayData`), derived from the entity model.
 - **Server Component**: React component rendered on the server only (`.server.tsx`, or a page / layout). Default for pages and layouts; loads data.
 - **Client Component**: React component with `"use client"` (`.client.tsx`), for state, event handlers and browser APIs. Receives data as props.
-- **Entity route**: `app/(entities)/<entityType>/[permId]/page.tsx`; the permId is the route key.
+- **Entity route**: `app/(app)/(entities)/<entityType>/[permId]/page.tsx`; the permId is the route key.
 
 ## Property field system
 
