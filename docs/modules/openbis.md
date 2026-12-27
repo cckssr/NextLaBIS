@@ -39,4 +39,25 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `object-named-2.json` | Parent and container |
 | `object-shared.json` | No space, project, or collection |
 
+## Tests against a real server
+
+`npm run test-openbis` in `nextapp/` runs the adapter against a real openBIS server and compares it with the raw answers. CI has no such server, so it is run by hand: before a PR that changes the adapter, once with openBIS 7 and once with 20.10, and to check a new server.
+
+It needs three variables, in `nextapp/` in the file `.env.local`, which Git ignores, or in the shell:
+
+```bash
+OPENBIS_URL=http://localhost:8080
+OPENBIS_TEST_USER=…
+OPENBIS_TEST_PASSWORD=…
+```
+
+- **It changes no data.** The only write is one that openBIS must refuse, because its object does not exist.
+- **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, and the assignments of its type. The codecs must understand every value.
+- **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
+- **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
+
+The tests are in `nextapp/openbis-tests/`. Every function that is added to the adapter gets a test there, next to its recordings.
+
+## Update a recording
+
 When the fetch options of a request change, record its answers again on both versions. The repository is public: a recording must not contain passwords, session tokens, or real data.
