@@ -24,6 +24,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchOptions.ts` | Parts of requests that several functions share |
 | `searchCriteria.ts`, `searchObjects.ts` | Searches, for lists that belong to no single entity |
 | `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
+| `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
@@ -40,6 +41,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
+- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
 ## Tests with recordings

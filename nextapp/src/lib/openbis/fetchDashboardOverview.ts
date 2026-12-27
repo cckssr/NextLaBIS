@@ -4,6 +4,7 @@ import { formatUserName } from "@/lib/utils/userFunctions";
 import type { SearchResultDto, SpaceDto } from "./dto";
 import { createDtoReader, type DtoReader } from "./dtoReader";
 import { PERSON } from "./fetchOptions";
+import { fetchSpaceRoles } from "./fetchSpaceRoles";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { collections, projects, spaces, withCode } from "./searchCriteria";
 import { toProject, toSpace } from "./toModel";
@@ -57,11 +58,13 @@ export async function fetchDashboardOverview(
   session: OpenbisSession,
   maxSpaces: number,
 ): Promise<DashboardOverview> {
-  const result = await callOpenbis<SearchResultDto<SpaceDto>>(
-    session,
-    "searchSpaces",
-    [spaces(), SPACE],
-  );
+  const [result, roleIn] = await Promise.all([
+    callOpenbis<SearchResultDto<SpaceDto>>(session, "searchSpaces", [
+      spaces(),
+      SPACE,
+    ]),
+    fetchSpaceRoles(session),
+  ]);
   const reader = createDtoReader(result);
   const shown = result.objects
     .map((ref) => toDisplayData(reader, reader.read(ref)))
@@ -80,6 +83,7 @@ export async function fetchDashboardOverview(
     spaces: shown.map((space, i) => ({
       ...space,
       numberOfCollections: counts[i].totalCount,
+      spaceRights: roleIn(space.code),
     })),
   };
 }
