@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { metadata as appMetadata } from "@/app/layout";
 import { SignInForm } from "@/components/auth/SignInForm.client";
 import { getSession } from "@/lib/auth/getSession";
 import { toReturnPath } from "@/lib/auth/returnPath";
@@ -20,6 +21,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (!server || (await getSession())) redirect(returnPath);
   return (
     <SignInForm
+      title={appMetadata.title.default}
       serverName={new URL(server.baseUrl).host}
       returnPath={returnPath}
     />

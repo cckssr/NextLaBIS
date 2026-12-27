@@ -10,6 +10,7 @@ const meta = {
   component: SignInForm,
   parameters: { layout: "fullscreen" },
   args: {
+    title: "NextLaBIS",
     serverName: "openbis.example.org",
     returnPath: "/dashboard",
     onSignIn: fn<OnSignIn>(async () => null),

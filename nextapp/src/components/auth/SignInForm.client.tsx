@@ -12,7 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { IconNotebook } from "@tabler/icons-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 
 import {
   signIn,
@@ -26,6 +26,8 @@ const MESSAGES: Record<SignInFailure, string> = {
 };
 
 export interface SignInFormProps {
+  /** Name of the app, the heading of the page. */
+  title: string;
   /** Host of the openBIS server, so users see which account is meant. */
   serverName: string;
   /** Page to open afterwards. */
@@ -42,6 +44,7 @@ export interface SignInFormProps {
 
 /** Login with the account of the openBIS server. */
 export function SignInForm({
+  title,
   serverName,
   returnPath,
   onSignIn = signIn,
@@ -50,7 +53,7 @@ export function SignInForm({
   const [failure, setFailure] = useState<SignInFailure | null>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setIsPending(true);
@@ -78,7 +81,7 @@ export function SignInForm({
           {/* App and openBIS server. */}
           <Group gap="xs" wrap="nowrap">
             <IconNotebook size={25} stroke={1.5} aria-hidden />
-            <Title order={1}>NextLaBIS</Title>
+            <Title order={1}>{title}</Title>
           </Group>
           <Text c="dimmed" style={{ overflowWrap: "anywhere" }}>
             Sign in with your openBIS account on {serverName}.
