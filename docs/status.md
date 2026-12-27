@@ -60,7 +60,7 @@ A gap is removed from this list in the PR that closes it.
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
 | A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| No `loading.tsx`, and one `error.tsx` for all pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
+| Errors in the browser are not in the log of the server | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 
 ## Open decisions
