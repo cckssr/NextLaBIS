@@ -27,6 +27,8 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 Move a component to `shared` when a second area needs it, not in advance. A shared component knows nothing about a specific page, takes all data as props and lives in its own folder with styles and stories.
 
+`SortableTable` tells screen readers by which column it is sorted, and how many rows a search has found.
+
 `SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. A column with `linkKey` links its cells to the URL in that field. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`.
 
 ## Rich text

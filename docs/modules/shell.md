@@ -58,6 +58,10 @@ The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` 
 
 The page is centered in the window, not in the space beside the navigation. Opening or widening the navigation moves the page only as far as the space is needed; on wide screens it does not move at all. The rule is in `AppShellContent.module.css`; pages set no outer width themselves.
 
+**The headers never cover the focus.** `AppShellContent.module.css` gives everything on the page that can have the focus a scroll margin of the height of the header, plus `--entity-sticky-header-height` if the page has a sticky header. The bar for saving adds a scroll padding below. A new part that sticks to the window takes back both for its own buttons, or the page moves with every step of the Tab key.
+
+**After a link on the page was followed, the focus is on the new page.** The link is gone, so the browser would start over at the top of the window. A link in the header or the navigation keeps the focus.
+
 ## Navigation tree
 
 The tree keeps the nesting of openBIS, but no level can push the others out of view:
@@ -71,7 +75,7 @@ The tree keeps the nesting of openBIS, but no level can push the others out of v
 - **Datasets are not in the tree.** They are listed on the page of their object or collection, which the tree marks weakly while a dataset is open.
 - **The browser remembers the navigation.** Open levels and sort order survive a reload (`localStorage`). Whether the navigation is open and how wide it is are cookies, which the layout of `(app)` reads: the server renders the page beside the navigation, so it does not jump. Both are in `lib/navigation/navigationState.ts`. "Close all levels" leaves only the way to the current page open.
 - **The narrowest width shows all controls completely.** `NAVIGATION_WIDTH` has the limits; a story checks the narrowest one.
-- **Small screens open the navigation separately.** It covers the page there, so it starts closed and closes when a page is chosen.
+- **Small screens open the navigation separately.** It covers the page there, so it starts closed and closes when a page is chosen. As long as it is open, the page behind it cannot get the focus.
 - **The closed navigation is hidden, not only moved away.** Its links cannot get the focus.
 
 `NavigationTree` gets a function that loads one level (`LoadNavigationChildren` in `lib/navigation/model.ts`) and calls it when a level is opened. Sorting, filter and length are part of the query, because the browser does not have the complete level. With a filter, a level contains the matches and the nodes with a match below them (`hasMatchesBelow`), which the tree then opens. `selectNavigationChildren` answers such a query from a complete list.

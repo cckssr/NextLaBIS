@@ -107,6 +107,25 @@ export const Default: Story = {
   },
 };
 
+/** Screen readers learn the sorted column and the number of matches. */
+export const SortedAndSearched: Story = {
+  args: Default.args,
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByRole("columnheader", { name: "Name" });
+    await expect(name).not.toHaveAttribute("aria-sort");
+    await userEvent.click(canvas.getByRole("button", { name: "Name" }));
+    await expect(name).toHaveAttribute("aria-sort", "ascending");
+    await userEvent.click(canvas.getByRole("button", { name: "Name" }));
+    await expect(name).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(canvas.getByRole("button", { name: "Email" }));
+    await expect(name).not.toHaveAttribute("aria-sort");
+
+    await expect(canvas.getByRole("status")).toBeEmptyDOMElement();
+    await userEvent.type(canvas.getByRole("textbox"), "hotmail");
+    await expect(canvas.getByRole("status")).toHaveTextContent("2 rows found");
+  },
+};
+
 /**
  * Table without any search input visible.
  * Use this when you want to provide search from an external component.

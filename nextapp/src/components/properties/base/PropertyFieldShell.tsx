@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Box,
   Group,
   Input,
@@ -9,12 +8,13 @@ import {
   UnstyledButton,
   VisuallyHidden,
 } from "@mantine/core";
-import { IconInfoCircle, IconLock } from "@tabler/icons-react";
+import { IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import classes from "./PropertyFieldShell.module.css";
 import type { PropertyFieldMode } from "./PropertyFieldProps";
+import { PropertyDescription } from "./PropertyDescription.client";
 import { propertyFieldIds } from "./propertyFieldIds";
 
 /** Height of a Mantine `sm` input; read-only values keep it in edit mode. */
@@ -129,23 +129,11 @@ export function PropertyFieldShell({
           {label}
         </Input.Label>
         {description && (
-          <Tooltip
-            label={description}
-            multiline
-            w={280}
-            withArrow
-            events={{ hover: true, focus: true, touch: true }}
-          >
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="xs"
-              aria-label={`About ${label}`}
-              className={classes.info}
-            >
-              <IconInfoCircle size={14} aria-hidden />
-            </ActionIcon>
-          </Tooltip>
+          <PropertyDescription
+            label={label}
+            description={description}
+            inputId={isEditing ? inputId : undefined}
+          />
         )}
       </div>
 

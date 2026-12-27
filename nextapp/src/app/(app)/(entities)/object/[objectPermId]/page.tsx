@@ -29,7 +29,7 @@ export async function generateMetadata({
 }: ObjectPageProps): Promise<Metadata> {
   const { objectPermId } = await params;
   const overview = await getObjectOverview(objectPermId);
-  if (!overview) return {};
+  if (!overview) return { title: "Not found" };
   const { object, assignments } = overview;
   return {
     title: getEntityName(assignments, object.properties) ?? object.code,

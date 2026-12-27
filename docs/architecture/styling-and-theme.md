@@ -9,7 +9,7 @@ Styles come from three sources, in this order of preference:
 
 1. **Mantine components and props**, which read the theme.
 2. **The theme**, `nextapp/src/app/styles/theme.ts`: palettes, radii, font sizes, headings and component defaults. Changes that apply to all instances of a component belong here.
-   `ThemeProvider` in `nextapp/src/app/styles/theme-provider.client.tsx` passes the theme to Mantine and overrides Mantine CSS variables that the theme object cannot set. It sets the text colours `dimmed`, `danger`, and `warning`, and the text of the variants `filled`, `light`, and `outline`, to a contrast of at least 4.5 : 1 (WCAG AA). The root layout and the Storybook preview both use it.
+   `ThemeProvider` in `nextapp/src/app/styles/theme-provider.client.tsx` passes the theme to Mantine and overrides Mantine CSS variables that the theme object cannot set. It sets the text colours `dimmed`, `danger`, and `warning`, the colour of links, and the text of the variants `filled`, `light`, and `outline`, to a contrast of at least 4.5 : 1 (WCAG AA). The root layout and the Storybook preview both use it.
 3. **A CSS module** next to the component, e.g. `nextapp/src/components/properties/base/PropertyFieldShell.module.css`.
 
 [Decision 3](../decisions/0003-use-mantine-as-the-only-ui-library.md) explains why there is no other CSS framework.
@@ -25,7 +25,7 @@ Components name what a colour means, not the hue:
 | `danger` | Errors and failed actions, e.g. `<Alert color="danger">` or `<Text c="danger">` |
 | `warning` | Something the user has to decide or should know |
 | `success` | Something the user started has worked, e.g. `<Alert color="success">`; not with `c`, its contrast is too low |
-| `dimmed` | Secondary text |
+| `dimmed` | Secondary text; also the colour of placeholders |
 | `gray` | Neutral icon buttons |
 
 Use these names in `color` and `c`. Mantine does not know `c="error"`: the text would silently keep its default colour. In CSS modules, use `var(--mantine-color-danger-text)` for text and `var(--mantine-color-danger-filled)` for areas.
@@ -33,6 +33,8 @@ Use these names in `color` and `c`. Mantine does not know `c="error"`: the text 
 The filled variants of `warning`, `success`, `gray`, and `teal` are too light for white text; they only colour areas. Text on a colour uses the variant `light`.
 
 Colours that distinguish categories, such as roles in `RightsPill` or the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
+
+Borders of inputs use `--app-input-border`, and their focus ring `--app-input-focus`; both reach a contrast of 3 : 1. The theme sets them for every Mantine input (`nextapp/src/app/styles/inputs.module.css`). Only something that looks like an input without being one, such as the rich text editor, needs them itself.
 
 ## Pitfalls
 

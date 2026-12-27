@@ -1,5 +1,7 @@
 import { createTheme } from "@mantine/core";
 
+import inputClasses from "./inputs.module.css";
+
 /**
  * Mantine fills the keyboard-highlighted combobox option with the primary
  * colour and white text. The primary palette is grey, so dimmed secondary
@@ -18,7 +20,12 @@ const readableOptionHighlight = {
   },
 };
 
+const dialogHeader = { header: { role: "presentation" } };
+
 export const theme = createTheme({
+  // No animations for users who turned them off in their system.
+  respectReducedMotion: true,
+
   primaryColor: "primary",
   // https://mantine.dev/colors-generator/
   colors: {
@@ -135,7 +142,16 @@ export const theme = createTheme({
       },
     },
     Autocomplete: { styles: readableOptionHighlight },
+    Checkbox: { classNames: { input: inputClasses.checkbox } },
     Combobox: { styles: readableOptionHighlight },
+    // Their header would count as another header of the page.
+    Drawer: { defaultProps: { attributes: dialogHeader } },
+    Input: {
+      classNames: { wrapper: inputClasses.wrapper, input: inputClasses.input },
+    },
+    // An element in a menu that is no entry confuses screen readers.
+    Menu: { defaultProps: { withInitialFocusPlaceholder: false } },
+    Modal: { defaultProps: { attributes: dialogHeader } },
     MultiSelect: { styles: readableOptionHighlight },
     // Only what floats above the page has a shadow, also menus and pickers.
     Popover: { defaultProps: { shadow: "md" } },
@@ -146,6 +162,8 @@ export const theme = createTheme({
       defaultProps: {
         closeButtonProps: { "aria-label": "Close notification" },
       },
+      // Below a title, Mantine takes a grey that is too light.
+      styles: { description: { color: "var(--mantine-color-text)" } },
     },
     Button: {
       defaultProps: {

@@ -21,8 +21,10 @@ export function SpacesOverviewCard({
     <Card withBorder={true} p="lg" radius="lg">
       {/* Heading. */}
       <Group gap="md" align="center" mb="xs">
-        <IconFolder size={20} />
-        <Title order={4}>Your Spaces</Title>
+        <IconFolder size={20} aria-hidden />
+        <Title order={2} size="h4">
+          Your Spaces
+        </Title>
       </Group>
       <Text c="dimmed">Overview of your spaces with recent activity</Text>
       {/* The first spaces, one card each. */}
