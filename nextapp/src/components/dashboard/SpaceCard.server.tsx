@@ -17,6 +17,7 @@ import {
   IconUser,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
+import { toPlainText } from "@/lib/richText/richTextValue";
 import { TagPill } from "@/components/shared/TagPill/TagPill";
 import type { SpaceDisplayData } from "@/types/openbis";
 import { RightsPill } from "@/components/shared/RightsPill/RightsPill";
@@ -101,7 +102,7 @@ export function SpaceCard({
         </Flex>
         {/* Description. */}
         <Text c="dimmed" lineClamp={2}>
-          {description}
+          {toPlainText(description)}
         </Text>
         {/* Number of projects and collections, last change. */}
         <Grid mt="xs" gap={0}>

@@ -204,7 +204,7 @@ export function NavigationRows({
       case "error":
         return (
           <Group gap="xs">
-            <Text size="sm" c="var(--mantine-color-error)" role="alert">
+            <Text size="sm" c="danger" role="alert">
               Could not be loaded.
             </Text>
             {renderAction("Retry", () => retry(row.query))}

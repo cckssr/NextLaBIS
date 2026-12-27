@@ -1,11 +1,13 @@
 "use client";
 
-import { Textarea } from "@mantine/core";
-import { useMemo, useRef } from "react";
+import { Fieldset, Input } from "@mantine/core";
+import { useId, useMemo } from "react";
 
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
+import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
 
 export interface NewProjectDescriptionProps {
+  /** HTML as the openBIS ELN stores it; `""` for none. */
   value: string;
   onChange: (value: string) => void;
 }
@@ -15,7 +17,9 @@ export function NewProjectDescription({
   value,
   onChange,
 }: NewProjectDescriptionProps) {
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+  const labelId = `${id}-label`;
+  const focus = () => document.getElementById(id)?.focus();
   const changed = value !== "";
   const fields = useMemo(
     () =>
@@ -40,20 +44,24 @@ export function NewProjectDescription({
         onChange("");
         return () => onChange(value);
       },
-      focus: () => ref.current?.focus(),
+      focus,
       focusFirstError: () => false,
-      focusField: () => ref.current?.focus(),
+      focusField: focus,
     },
   );
   return (
-    <Textarea
-      ref={ref}
-      label="Description"
-      autosize
-      minRows={4}
-      disabled={saving}
-      value={value}
-      onChange={(event) => onChange(event.currentTarget.value)}
-    />
+    <Fieldset variant="unstyled" mx={0} miw={0} disabled={saving}>
+      {/* A `label` element cannot name an editable text, so a click does it. */}
+      <Input.Label id={labelId} labelElement="div" onClick={focus}>
+        Description
+      </Input.Label>
+      <RichTextInput
+        id={id}
+        label="Description"
+        labelledBy={labelId}
+        value={value}
+        onChange={(next) => onChange(next ?? "")}
+      />
+    </Fieldset>
   );
 }
