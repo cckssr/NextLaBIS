@@ -41,15 +41,19 @@ export const Default: Story = {
       canvas.getByRole("textbox", { name: /^Code/ }),
       "ald_2026",
     );
-    await userEvent.type(
-      canvas.getByRole("textbox", { name: "Description" }),
-      "Oxide films",
+    await userEvent.click(
+      await canvas.findByRole(
+        "textbox",
+        { name: "Description" },
+        { timeout: 5000 },
+      ),
     );
+    await userEvent.keyboard("Oxide films");
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await expect(args.onCreate).toHaveBeenCalledWith({
       spaceId: "NANO_LAB",
       code: "ALD_2026",
-      description: "Oxide films",
+      description: "<p>Oxide films</p>",
     });
     await waitFor(() =>
       expect(getRouter().push).toHaveBeenCalledWith(

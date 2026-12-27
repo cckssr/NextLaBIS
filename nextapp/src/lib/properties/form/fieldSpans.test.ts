@@ -38,6 +38,12 @@ describe("getFieldSpans", () => {
     expect(getFieldSpans([short, unsetNote], 3)).toEqual([1, 2]);
   });
 
+  it("gives a document the whole row, also a short one", () => {
+    const document = { layout: "document", text: "ok" } as const;
+    expect(getFieldSpans([short, document, short], 3)).toEqual([1, 3, 1]);
+    expect(getFieldSpans([document], 1)).toEqual([1]);
+  });
+
   it("has one column on a phone, and handles no fields", () => {
     expect(getFieldSpans([short, page, long], 1)).toEqual([1, 1, 1]);
     expect(getFieldSpans([], 3)).toEqual([]);

@@ -17,6 +17,8 @@ The technology choices reflect the goal of building a responsive, component-driv
 - **@tabler/icons-react** – Icon set used across layout and masterdata components.
 - **CSS Modules** – Scoped styles for components where Mantine is not enough, see [Styling and theme](architecture/styling-and-theme.md).
 - **@mantine/notifications** – Toasts for user feedback.
+- **Tiptap 3 with @mantine/tiptap** – Editor for rich text, see [decision 23](decisions/0023-edit-rich-text-with-tiptap.md).
+- **sanitize-html** – Cleans stored HTML before it is shown, on the server and in the browser.
 
 ## State & Data
 

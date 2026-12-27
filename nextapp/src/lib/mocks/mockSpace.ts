@@ -4,8 +4,9 @@ import { commonUsers } from "./commonUsers";
 
 const spaceOne = mockSpace({
   code: "SPACE_ONE",
+  // As the ELN stores it.
   description:
-    "Quantum mechanics and optics research facility for advanced physics experiments.",
+    "<p>Quantum mechanics and optics research facility for <strong>advanced physics experiments</strong>.</p>",
   registrator: commonUsers.johnDoe,
   registrationDate: new Date("2023-01-15T10:12:00Z"),
   modificationDate: new Date("2024-12-15T08:30:00Z"),
@@ -53,7 +54,7 @@ export const mockSpaceContents: MockSpaceContent[] = [
         code: "QD_CHAR_2024",
         permId: permId("20240110090000001-6001"),
         description:
-          "Optical and electronic characterization of semiconductor quantum dots.",
+          "<p>Optical and electronic characterization of semiconductor quantum dots.</p><ul><li>Sizes from 2 to 8 nm</li><li>Emission from 480 to 650 nm</li></ul>",
         registrator: commonUsers.johnDoe,
         modifier: commonUsers.janeDoe,
         registrationDate: new Date("2024-01-10T09:00:00Z"),

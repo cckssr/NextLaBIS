@@ -34,7 +34,9 @@ export default defineConfig({
         ],
         // Used by `.storybook/preview.ts`. Found only during the run, it would
         // reload the page and fail the tests that are running.
-        optimizeDeps: { include: ["@mantine/notifications"] },
+        optimizeDeps: {
+          include: ["@mantine/notifications", "@tiptap/react/menus"],
+        },
         test: {
           name: "storybook",
           browser: {

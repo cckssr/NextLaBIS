@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { NewProjectDescription } from "./NewProjectDescription.client";
@@ -29,13 +29,19 @@ type Story = StoryObj<typeof meta>;
 /** Discarding empties it, and can be undone. */
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
-    const description = canvas.getByRole("textbox", { name: "Description" });
-    await userEvent.type(description, "Growth of thin films");
+    const findText = () =>
+      canvas.findByRole("textbox", { name: "Description" }, { timeout: 5000 });
+    await userEvent.click(await findText());
+    await userEvent.keyboard("Growth of thin films");
     await expect(canvas.getByText("1 unsaved change")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
-    await expect(description).toHaveValue("");
-    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
-    await expect(description).toHaveValue("Growth of thin films");
+    await waitFor(async () => expect(await findText()).toHaveTextContent(/^$/));
+    // The toolbar has an Undo as well.
+    const discarded = within(await screen.findByRole("alert"));
+    await userEvent.click(discarded.getByRole("button", { name: "Undo" }));
+    await waitFor(async () =>
+      expect(await findText()).toHaveTextContent("Growth of thin films"),
+    );
   },
 };
 
@@ -44,7 +50,7 @@ export const LongText: Story = {
   args: {
     value: Array.from(
       { length: 8 },
-      (_, i) => `${i + 1}. Samples, methods, and people of this part.`,
-    ).join("\n"),
+      (_, i) => `<p>Part ${i + 1}: samples, methods, and people.</p>`,
+    ).join(""),
   },
 };
