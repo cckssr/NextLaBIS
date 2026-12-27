@@ -92,6 +92,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Multi-value** (`multiValue`, openBIS 7): the property holds a list of values of its data type instead of one value. Not the same as the `ARRAY_*` data types; a multi-value `ARRAY_*` property holds a list of lists.
 - **Metadata** (`metaData`): free key/value strings on property types, entity types and entities. openBIS uses `custom_widget` here; NextLaBIS reserves it for unit information.
 - **Custom widget**: `metaData.custom_widget` on a property type selects a special editor: `Word Processor` (rich text on `MULTILINE_VARCHAR`), `Spreadsheet` (table stored in `XML`).
+- **Rich text**: formatted text stored as HTML: `MULTILINE_VARCHAR` properties with the `Word Processor` widget, and the descriptions of spaces and projects.
 - **Vocabulary**: named list of terms, the value domain of a `CONTROLLEDVOCABULARY` property type.
 - **Vocabulary term**: one allowed value: `code` (stored as the property value), `label` (displayed), `description`, `ordinal`, `official` (false: added by a user, awaiting approval), `managedInternally`.
 - **Plugin**: server-side script attached to types or assignments. `PluginType`: `DYNAMIC_PROPERTY` (value computed by the server from other data; read-only in the UI), `MANAGED_PROPERTY` (value and UI controlled by a script), `ENTITY_VALIDATION` (script validating a whole entity on save).
@@ -176,7 +177,7 @@ Decisions in Storybook *Properties/Introduction* (`src/components/properties/Pro
 - **Draft conflict**: a property that was changed in a local draft and afterwards also in openBIS.
 - **Commit**: passing a parsed draft to `onChange`. Typed fields commit on every valid change and rewrite an edited draft in canonical form on blur. Text fields commit the normalized text on every change. Leaving a field without an edit commits nothing, so an invalid stored value stays as stored.
 - **Text normalization** (`normalizeTextInput`): what a text field does to typed text before committing it: Unicode NFC (composed characters, so visually equal texts compare equal), edges trimmed, whitespace-only → unset. Stored text is never normalized on read.
-- **Property layout** (`PropertyLayout`): how the value of a data type fills a form row: a `line`, a `text` block, or `code`; one per data type (`PROPERTY_LAYOUT`).
+- **Property layout** (`PropertyLayout`): how the value of a data type fills a form row: a `line`, a `text` block, `code`, or a `document` over the whole row; one per data type (`PROPERTY_LAYOUT`), `document` for rich text.
 - **Field span** (`getFieldSpans`): the columns a field takes in its row, from its layout and the length of its stored value.
 - **Minimum width** (`PROPERTY_FIELD_MIN_WIDTH`): the smallest width of a form column; every field must render at it without overflow.
 - **Form assembly** (`EntityPropertyFields`): renders an entity's fields from its type's property assignments: section, ordinal, span, mode, form-level validation. State in `usePropertyForm`.

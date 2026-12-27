@@ -62,4 +62,4 @@ An API route must not answer with the login page. It uses `getSession` and answe
 | Part | Now | To exchange it |
 | --- | --- | --- |
 | Way to sign in | User and password | Everything that gets an openBIS token, such as single sign-on, passes it to `startBrowserSession` |
-| Place of the sessions | Memory of the server ([decision 23](../decisions/0023-keep-browser-sessions-in-memory.md)) | Implement `SessionStore` and return it in `getSessionStore` |
+| Place of the sessions | Memory of the server ([decision 24](../decisions/0024-keep-browser-sessions-in-memory.md)) | Implement `SessionStore` and return it in `getSessionStore` |

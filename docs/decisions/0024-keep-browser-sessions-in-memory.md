@@ -1,10 +1,10 @@
 ---
-title: "23. Keep browser sessions in memory"
+title: "24. Keep browser sessions in memory"
 description: The NextLaBIS server remembers signed-in browsers in memory, behind an interface.
 date: 2026-12-26
 status: proposed
 sidebar:
-  order: 23
+  order: 24
 ---
 
 ## Context

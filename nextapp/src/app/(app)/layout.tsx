@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import AppShellLayout from "@/components/shell/AppShellLayout.server";
+import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getCurrentUser } from "@/lib/auth/getSession";
 import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
 import { getNavigationEntities } from "@/lib/navigation/getNavigationEntities";
@@ -23,7 +23,7 @@ export default async function AppLayout({
   const user = isOpenbis ? await getCurrentUser() : undefined;
   const cookieStore = await cookies();
   return (
-    <AppShellLayout
+    <AppShellContent
       user={user}
       navigation={{
         loadChildren: getNavigationChildren,
@@ -39,6 +39,6 @@ export default async function AppLayout({
       }}
     >
       {children}
-    </AppShellLayout>
+    </AppShellContent>
   );
 }

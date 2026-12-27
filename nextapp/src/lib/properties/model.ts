@@ -179,9 +179,9 @@ export type PropertyValidator<TValue> = (value: TValue | null) => string | null;
 
 /**
  * How a value takes space in the form: on one line where possible, as a block
- * of text, or as a block of code.
+ * of text, as a block of code, or as a document over the whole width.
  */
-export type PropertyLayout = "line" | "text" | "code";
+export type PropertyLayout = "line" | "text" | "code" | "document";
 
 /**
  * Smallest width in px of a column in the property form. Every field must
@@ -190,7 +190,7 @@ export type PropertyLayout = "line" | "text" | "code";
  */
 export const PROPERTY_FIELD_MIN_WIDTH = 280;
 
-/** Layout of each data type; `getFieldSpans` turns it into columns. */
+/** Layout of each data type; `getPropertyLayout` also looks at the widget. */
 export const PROPERTY_LAYOUT: Record<PropertyDataType, PropertyLayout> = {
   INTEGER: "line",
   REAL: "line",

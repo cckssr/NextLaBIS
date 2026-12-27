@@ -13,7 +13,6 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 
 | Component          | Role                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| `AppShellLayout`   | Server entry point, used by the layout of `(app)`. Synchronous, fetches nothing. |
 | `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
 | `TopNav`           | Header with the main navigation and the user                               |
 | `UserMenu`         | The user who is signed in, and "Sign out"                                  |

@@ -3,6 +3,7 @@
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
+import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";

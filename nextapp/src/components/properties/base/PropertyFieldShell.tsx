@@ -58,6 +58,13 @@ export interface PropertyFieldShellProps {
    * an empty string, for no button.
    */
   copyText?: string;
+  /** The same value with its formatting, for programs that can take it. */
+  copyHtml?: string;
+  /**
+   * For an input that a `<label>` cannot focus, i.e. one that is not a form
+   * control.
+   */
+  onLabelClick?: () => void;
   /**
    * The input, rendered in edit mode unless `readOnly`. Spread
    * `propertyInputProps(inputId, …)` onto it; it renders hint and error.
@@ -88,6 +95,8 @@ export function PropertyFieldShell({
   multiline = false,
   error,
   copyText,
+  copyHtml,
+  onLabelClick,
   children,
 }: PropertyFieldShellProps) {
   const ids = propertyFieldIds(inputId);
@@ -115,6 +124,7 @@ export function PropertyFieldShell({
           labelElement={isEditing ? "label" : "div"}
           required={mode === "edit" && mandatory}
           display="inline"
+          onClick={isEditing ? onLabelClick : undefined}
         >
           {label}
         </Input.Label>
@@ -197,7 +207,11 @@ export function PropertyFieldShell({
                     : undefined
                 }
               >
-                <CopyTextButton value={copyText} label={`Copy ${label}`} />
+                <CopyTextButton
+                  value={copyText}
+                  html={copyHtml}
+                  label={`Copy ${label}`}
+                />
               </Box>
             )}
           </Group>
