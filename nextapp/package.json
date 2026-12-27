@@ -14,6 +14,7 @@
     "build-storybook": "storybook build",
     "test-unit": "vitest run --project=unit",
     "test-openbis": "vitest run --project=openbis --disableConsoleIntercept --reporter=verbose",
+    "seed-openbis": "node scripts/seed-openbis.mjs",
     "test-storybook": "vitest run --project=storybook"
   },
   "dependencies": {

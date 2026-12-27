@@ -63,6 +63,26 @@ OPENBIS_TEST_PASSWORD=…
 
 The tests are in `nextapp/openbis-tests/`. Every function that is added to the adapter gets a test there, next to its recordings.
 
+## Mock data on a test server
+
+`npm run seed-openbis` in `nextapp/` compares a server with the mock data; with `-- --write` it creates what is missing. Real pages can then be compared with the mock ones, and the live tests get a value for nearly every data type. It uses the same variables as the live tests, and the user must be an administrator of the server.
+
+```bash
+npm run seed-openbis             # shows what is missing, changes nothing
+npm run seed-openbis -- --write  # creates it
+```
+
+:::caution
+Use it only on a test server. Its types, properties, and vocabularies are visible on the whole server, and there is no command to remove them.
+:::
+
+- **Everything it creates is marked with `NLB_`**: spaces, types, properties, vocabularies, scripts, tags, and datasets. Codes inside the spaces stay as in the mocks, e.g. `/NLB_SPACE_ONE/QD_CHAR_2024/QD_B1_001`. Properties that openBIS defines itself, such as `NAME`, are used as they are.
+- **It never changes or deletes existing entities.** After an interrupted run, start it again. If a mock changes, its entity on the server keeps the old values.
+- **Some things differ from the mocks**, and the output lists them: a mandatory property without a value gets the one of another entity, data types the version lacks are left out, and datasets are containers without files.
+- **openBIS decides on dates, permIds, and the user**, so these always differ.
+
+`planMockData.ts` in `nextapp/openbis-seed/` translates the mocks without a server, `seedOpenbis.ts` sends the requests. `npm run test-openbis` then also compares each of these objects with its mock. If the server refuses a new mock, correct the mock: it should have the form openBIS accepts.
+
 ## Update a recording
 
 When the fetch options of a request change, record its answers again on both versions. The repository is public: a recording must not contain passwords, session tokens, or real data.

@@ -16,6 +16,7 @@ import type {
   PropertyTypeDefinition,
   RawPropertyValues,
 } from "@/lib/properties/model";
+import { toSpreadsheetValue } from "./mockXmlValues";
 
 export const coreMaterialTerms = [
   { code: "CDSE", label: "CdSe", official: true },
@@ -358,8 +359,11 @@ export const quantumDotValues: RawPropertyValues = {
   ],
   "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS":
     '{"integrationTimeMs":200,"excitationNm":405,"filters":["LP450"]}',
-  "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE":
-    '<spectrum><point nm="590" counts="1204"/><point nm="595" counts="1588"/></spectrum>',
+  "QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE": toSpreadsheetValue([
+    ["nm", "counts"],
+    ["590", "1204"],
+    ["595", "1588"],
+  ]),
   "QUANTUM_DOT_SAMPLE.SYNONYMS": ["QD-595", "Orange batch 1"],
   "QUANTUM_DOT_SAMPLE.PROTOCOL_URL":
     "https://protocols.example.org/qd/cdse-zns-v3",
