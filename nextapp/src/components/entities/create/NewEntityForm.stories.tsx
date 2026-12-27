@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect, fn, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { deleteDraft, readDraft } from "@/lib/drafts/draftStore";
 import type { EntityCreationResult, NewEntity } from "@/lib/entities/newEntity";
@@ -8,10 +8,12 @@ import { getNewCollectionMock } from "@/lib/collections/newCollectionProvider";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { permId } from "@/lib/mocks/entityBuilders";
 import { allMockObjects } from "@/lib/mocks/mockEntities";
+import { searchObjectsMock } from "@/lib/objects/linkProvider";
 import {
   getNewObjectMock,
   type NewObjectQuery,
 } from "@/lib/objects/newObjectProvider";
+import { relationDraftKey } from "@/lib/objects/objectRelations";
 import { NewEntityForm } from "./NewEntityForm.client";
 
 const DRAFT_KEY = "story:new-object";
@@ -36,6 +38,10 @@ const reference = allMockObjects.find(
   (o) => o.type.code === "REFERENCE_SAMPLE",
 )!;
 
+const findObject = (code: string) =>
+  allMockObjects.find((o) => o.code === code)!;
+const withParents = findObject("QD_HS_002");
+
 const meta = {
   title: "Entities/Create/NewEntityForm",
   component: NewEntityForm,
@@ -45,12 +51,17 @@ const meta = {
       ok: true,
       ...CREATED,
     })),
+    onSearchObjects: async (query) => searchObjectsMock(query),
   },
   parameters: {
     nextjs: { appDirectory: true },
     docs: { story: { inline: false, height: "600px" } },
   },
-  beforeEach: () => deleteDraft(DRAFT_KEY),
+  beforeEach: async () => {
+    await deleteDraft(DRAFT_KEY);
+    await deleteDraft(relationDraftKey(DRAFT_KEY, "parents"));
+    await deleteDraft(relationDraftKey(DRAFT_KEY, "children"));
+  },
 } satisfies Meta<typeof NewEntityForm>;
 
 export default meta;
@@ -68,6 +79,8 @@ export const Default: Story = {
       placeId,
       code: undefined,
       properties: { NAME: "Zinc oleate" },
+      parents: [],
+      children: [],
     });
     await waitFor(() =>
       expect(getRouter().push).toHaveBeenCalledWith(
@@ -144,6 +157,35 @@ export const Duplicate: Story = {
   },
 };
 
+/**
+ * A duplicate starts with the parents of its source, which can be removed. Its
+ * children stay with the source.
+ */
+export const DuplicateWithParents: Story = {
+  args: { newEntity: load({ sourceId: withParents.permId }) },
+  play: async ({ canvas, userEvent, args }) => {
+    const parents = within(canvas.getByRole("region", { name: "Parents" }));
+    await expect(parents.getAllByRole("listitem")).toHaveLength(2);
+    await userEvent.click(
+      parents.getByRole("button", { name: "Remove QD_B1_001" }),
+    );
+    const children = within(canvas.getByRole("region", { name: "Children" }));
+    await userEvent.type(children.getByRole("combobox"), "QD_MO_TEM_001");
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^QD_MO_TEM_001/ }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(args.onCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          parents: [findObject("QD_HS_004").permId],
+          children: [findObject("QD_MO_TEM_001").permId],
+        }),
+      ),
+    );
+  },
+};
+
 /** Opened from the main navigation, with many properties. */
 export const ManyProperties: Story = {
   args: { newEntity: load({ typeCode: "QUANTUM_DOT_SAMPLE" }) },
@@ -189,6 +231,7 @@ export const Refused: Story = {
 export const Collection: Story = {
   args: {
     newEntity: loadCollection("SYNTHETIC_SAMPLE_BATCH", qdCharProject.permId),
+    onSearchObjects: undefined,
   },
   play: async ({ canvas, userEvent, args }) => {
     await expect(
@@ -220,7 +263,10 @@ export const Collection: Story = {
 
 /** A type without properties: only place and code are left. */
 export const CollectionWithoutProperties: Story = {
-  args: { newEntity: loadCollection("STABILITY_TEST") },
+  args: {
+    newEntity: loadCollection("STABILITY_TEST"),
+    onSearchObjects: undefined,
+  },
   play: async ({ canvas, userEvent, args }) => {
     await expect(
       canvas.queryByRole("heading", { name: "Properties" }),

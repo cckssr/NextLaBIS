@@ -31,12 +31,19 @@ import {
 import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
 import type {
   OpenbisCollection,
+  OpenbisObject,
   OpenbisProject,
 } from "@/lib/model/OpenBISModel";
+import { changeMockLinks } from "./linkProvider";
+import { loadMockRefs } from "./mockProvider";
 import {
   normalizeEntityCode,
   validateEntityCode,
 } from "@/lib/entities/entityCode";
+
+/** Without those openBIS would not link the duplicate to. */
+const copyableParents = (source: OpenbisObject) =>
+  loadMockRefs(source.parents).filter((parent) => !parent.frozenForChildren);
 
 type PlaceEntity = OpenbisProject | OpenbisCollection;
 
@@ -131,6 +138,7 @@ export function getNewObjectMock({
           name: withMockName(source).name,
         }
       : null,
+    parents: source ? copyableParents(source) : [],
     // Phase 2: server and user of the session
     draftKey: toDraftKey({
       instance: "mock",
@@ -195,5 +203,13 @@ export function createObjectMock(
   }
 
   createdObjects.push({ ...object, properties });
+  const linkError = changeMockLinks(object.permId, {
+    parents: { add: creation.parents ?? [], remove: [] },
+    children: { add: creation.children ?? [], remove: [] },
+  });
+  if (linkError) {
+    createdObjects.pop();
+    return { ok: false, formError: linkError };
+  }
   return { ok: true, permId: object.permId, code };
 }

@@ -16,14 +16,17 @@ import type {
 } from "@/lib/properties/model";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import {
+  parsePropertyDraft,
   planDraftRestore,
+  PROPERTY_DRAFT_VERSION,
   toDraftEntries,
+  type PropertyDraft,
   type PropertyDraftPlan,
   type UnrestorableChange,
 } from "@/lib/properties/form/propertyDraft";
 import type { EntityPatch } from "@/lib/entities/entityPatch";
 import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
-import { usePropertyDraft } from "./usePropertyDraft";
+import { useLocalDraft } from "@/components/shared/EntityEdit/useLocalDraft";
 
 export const PROPERTY_FORM_ERRORS = {
   required: "Required",
@@ -189,21 +192,26 @@ export function usePropertyForm({
     [inputErrors, inputTexts],
   );
 
-  const changes = useMemo(
-    () =>
-      toDraftEntries(
-        assignments,
-        { ...storedRaw, ...conflictBases },
-        patch,
-        unparsedInputs,
-      ),
-    [assignments, storedRaw, conflictBases, patch, unparsedInputs],
-  );
+  const changes = useMemo<Omit<PropertyDraft, "savedAt"> | null>(() => {
+    const entries = toDraftEntries(
+      assignments,
+      { ...storedRaw, ...conflictBases },
+      patch,
+      unparsedInputs,
+    );
+    return (
+      entries && {
+        version: PROPERTY_DRAFT_VERSION,
+        properties: entries,
+      }
+    );
+  }, [assignments, storedRaw, conflictBases, patch, unparsedInputs]);
 
-  const draft = usePropertyDraft({
+  const draft = useLocalDraft({
     draftKey,
     changes,
-    planRestore: (found) =>
+    parse: parsePropertyDraft,
+    planRestore: (found: PropertyDraft) =>
       planDraftRestore(assignments, properties, found, { frozen }),
   });
 

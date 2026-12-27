@@ -17,7 +17,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data; saving stores nothing |
-| Object page | Built; with `OPENBIS_URL` it shows real objects, read-only and without files; with mock data, saving stores nothing |
+| Object page | Built; with `OPENBIS_URL` it shows real objects, read-only and without files; with mock data, saving stores only parents and children, until the server restarts |
 | Collection page | Built, mock data; saving stores nothing |
 | Project page | Built, mock data; saving stores nothing |
 | Dataset page | Built, mock data; saving stores nothing |
@@ -54,9 +54,9 @@ A gap is removed from this list in the PR that closes it.
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
-| A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | No `loading.tsx`, and one `error.tsx` for all pages | [#29](https://github.com/cckssr/NextLaBIS/issues/29) |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |

@@ -68,8 +68,13 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
   actions,
   sections,
 }: EditableEntityPageProps<E>) {
-  // A type without properties leaves nothing to edit.
-  const hasEdit = canEdit && assignments.length > 0;
+  // A type without properties can leave nothing to edit.
+  const hasEdit =
+    canEdit &&
+    (assignments.length > 0 ||
+      Object.values<EntityPageSection | undefined>(sections).some(
+        (section) => section?.editable,
+      ));
 
   return (
     <EntityPageEditProvider entity={entity}>

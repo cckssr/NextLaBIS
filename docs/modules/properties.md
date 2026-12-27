@@ -55,7 +55,6 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | `usePropertyForm.ts` | State of the form: typed values, invalid stored values, errors, patch [34] |
 | `usePropertyFocus.ts` | Leads to a field, e.g. to the first error, and opens its section [35, 50] |
 | `useFieldLeave.ts` | Tells when the user has left a field [45] |
-| `usePropertyDraft.ts` | Writes, finds, and deletes the local draft of the form [40] |
 
 ## Rich text
 

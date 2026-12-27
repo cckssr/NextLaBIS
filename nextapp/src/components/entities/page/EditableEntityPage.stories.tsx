@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, screen, within } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { deleteDraft, writeDraft } from "@/lib/drafts/draftStore";
@@ -175,5 +175,22 @@ export const NoProperties: Story = {
     await expect(
       canvas.getByText("This type has no properties."),
     ).toBeVisible();
+  },
+};
+
+/** Without properties, an editable section is enough for *Edit*. */
+export const OnlyRelations: Story = {
+  args: {
+    ...NoProperties.args,
+    sections: {
+      parents: { count: 0, editable: true, content: "Search field" },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(canvas.getByText("Search field")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText("This type has no properties.")).toHaveFocus(),
+    );
   },
 };

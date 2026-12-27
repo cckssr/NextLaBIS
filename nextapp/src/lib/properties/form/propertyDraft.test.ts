@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { DRAFT_MAX_AGE_MS } from "@/lib/drafts/draftAge";
 import {
   objectDetailAssignments as assignments,
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
 import { propertyFieldKey } from "./formValues";
 import {
-  isExpiredDraft,
   parsePropertyDraft,
   planDraftRestore,
-  PROPERTY_DRAFT_MAX_AGE_MS,
   PROPERTY_DRAFT_VERSION,
   toDraftEntries,
   type PropertyDraft,
@@ -93,16 +92,9 @@ describe("parsePropertyDraft", () => {
     {},
     { ...draftOf({}), version: 99 },
     { ...draftOf({}), properties: null },
-    draftOf({}, NOW - PROPERTY_DRAFT_MAX_AGE_MS - 1),
+    draftOf({}, NOW - DRAFT_MAX_AGE_MS - 1),
   ])("ignores %j", (value) => {
     expect(parsePropertyDraft(value, NOW)).toBeNull();
-  });
-
-  it("expires by age only, whatever the version", () => {
-    const old = { version: 99, savedAt: NOW - PROPERTY_DRAFT_MAX_AGE_MS - 1 };
-    expect(isExpiredDraft(old, NOW)).toBe(true);
-    expect(isExpiredDraft({ ...old, savedAt: NOW }, NOW)).toBe(false);
-    expect(isExpiredDraft("unknown", NOW)).toBe(false);
   });
 });
 
