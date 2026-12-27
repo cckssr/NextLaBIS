@@ -19,26 +19,31 @@ export function entityHref(kind: OpenbisEntityKind, id: string): string {
   return `/${ROUTE_SEGMENT[kind]}/${encodeURIComponent(id)}`;
 }
 
-/** What is known about an object before it is created. */
-export interface NewObjectStart {
-  /** permId of the project or collection it will be in. */
+/** What is known about an entity before it is created. */
+export interface NewEntityStart {
+  /** permId of the space, project, or collection it will be in. */
   placeId?: string;
+  /** Not for projects, which have no type. */
   typeCode?: string;
   /** permId of the object to duplicate; it decides the type. */
   sourceId?: string;
-  /** Another one follows after it. */
+  /** Another object follows after it. */
   another?: boolean;
 }
 
-/** Address of the page for a new object, matching `src/app/(misc)/create/object`. */
-export function newObjectHref(start: NewObjectStart = {}): string {
-  const { placeId, typeCode, sourceId, another } = start;
+/** Address of the page for a new entity, matching `src/app/(misc)/create/<kind>`. */
+export function newEntityHref(
+  kind: "PROJECT" | "COLLECTION" | "OBJECT",
+  { placeId, typeCode, sourceId, another }: NewEntityStart = {},
+): string {
   const params = new URLSearchParams();
   if (typeCode) params.set("type", typeCode);
   if (sourceId) params.set("from", sourceId);
   if (placeId) params.set("in", placeId);
   if (another) params.set("another", "1");
-  return ["/create/object", params.toString()].filter(Boolean).join("?");
+  return [`/create/${ROUTE_SEGMENT[kind]}`, params.toString()]
+    .filter(Boolean)
+    .join("?");
 }
 
 /** What an entity page is about, as in its URL. */

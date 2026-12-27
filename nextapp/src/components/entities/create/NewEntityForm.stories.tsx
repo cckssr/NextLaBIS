@@ -3,22 +3,31 @@ import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { deleteDraft, readDraft } from "@/lib/drafts/draftStore";
-import { findMockCollection } from "@/lib/mocks/mockCollection";
+import type { EntityCreationResult, NewEntity } from "@/lib/entities/newEntity";
+import { getNewCollectionMock } from "@/lib/collections/newCollectionProvider";
+import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
+import { permId } from "@/lib/mocks/entityBuilders";
 import { allMockObjects } from "@/lib/mocks/mockEntities";
-import type { NewObject, ObjectCreationResult } from "@/lib/objects/model";
 import {
   getNewObjectMock,
   type NewObjectQuery,
 } from "@/lib/objects/newObjectProvider";
-import { NewObjectForm } from "./NewObjectForm.client";
+import { NewEntityForm } from "./NewEntityForm.client";
 
 const DRAFT_KEY = "story:new-object";
-const CREATED = { permId: "20260301120000000-900001", code: "PRE12" };
+const CREATED = { permId: permId("20260301120000000-900001"), code: "PRE12" };
 
-function load(query: NewObjectQuery): NewObject {
-  const newObject = getNewObjectMock(query);
-  if (!newObject) throw new Error("Invalid mock data");
-  return { ...newObject, draftKey: DRAFT_KEY };
+function withStoryDraft(newEntity: NewEntity | null): NewEntity {
+  if (!newEntity) throw new Error("Invalid mock data");
+  return { ...newEntity, draftKey: DRAFT_KEY };
+}
+
+function load(query: NewObjectQuery): NewEntity {
+  return withStoryDraft(getNewObjectMock(query));
+}
+
+function loadCollection(typeCode: string, projectId?: string): NewEntity {
+  return withStoryDraft(getNewCollectionMock({ typeCode, projectId }));
 }
 
 const { permId: placeId } = findMockCollection("QD_STABILITY_TEST");
@@ -28,11 +37,11 @@ const reference = allMockObjects.find(
 )!;
 
 const meta = {
-  title: "Entities/Create/NewObjectForm",
-  component: NewObjectForm,
+  title: "Entities/Create/NewEntityForm",
+  component: NewEntityForm,
   args: {
-    newObject: load({ typeCode: "PRECURSOR_SOLUTION", placeId }),
-    onCreate: fn(async (): Promise<ObjectCreationResult> => ({
+    newEntity: load({ typeCode: "PRECURSOR_SOLUTION", placeId }),
+    onCreate: fn(async (): Promise<EntityCreationResult> => ({
       ok: true,
       ...CREATED,
     })),
@@ -42,7 +51,7 @@ const meta = {
     docs: { story: { inline: false, height: "600px" } },
   },
   beforeEach: () => deleteDraft(DRAFT_KEY),
-} satisfies Meta<typeof NewObjectForm>;
+} satisfies Meta<typeof NewEntityForm>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -98,7 +107,7 @@ export const CreateAnother: Story = {
 
 /** The form after *Create another*: it says that the last one was created. */
 export const NextOfSeries: Story = {
-  args: { newObject: load({ sourceId: stock.permId }), another: true },
+  args: { newEntity: load({ sourceId: stock.permId }), another: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("checkbox")).toBeChecked();
     await expect(canvas.getByText(/created\./)).toBeVisible();
@@ -111,7 +120,7 @@ export const NextOfSeries: Story = {
  * unique. All values are sent, not only the changed ones.
  */
 export const Duplicate: Story = {
-  args: { newObject: load({ sourceId: reference.permId }) },
+  args: { newEntity: load({ sourceId: reference.permId }) },
   play: async ({ canvas, userEvent, args }) => {
     const name = canvas.getByLabelText(/^Name/);
     await waitFor(() => expect(name).toHaveFocus());
@@ -126,7 +135,7 @@ export const Duplicate: Story = {
     await expect(args.onCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
-          ...args.newObject.properties,
+          ...args.newEntity.properties,
           NAME: "Second flask",
           "REFERENCE_SAMPLE.LOT_NUMBER": "LOT-2",
         },
@@ -137,7 +146,7 @@ export const Duplicate: Story = {
 
 /** Opened from the main navigation, with many properties. */
 export const ManyProperties: Story = {
-  args: { newObject: load({ typeCode: "QUANTUM_DOT_SAMPLE" }) },
+  args: { newEntity: load({ typeCode: "QUANTUM_DOT_SAMPLE" }) },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await expect(args.onCreate).not.toHaveBeenCalled();
@@ -156,7 +165,7 @@ export const ManyProperties: Story = {
 /** openBIS refuses it: everything typed stays, and the errors are at the fields. */
 export const Refused: Story = {
   args: {
-    onCreate: fn(async (): Promise<ObjectCreationResult> => ({
+    onCreate: fn(async (): Promise<EntityCreationResult> => ({
       ok: false,
       formError: "The project is frozen.",
       propertyErrors: { NAME: "Has to be unique, but PRE1 has the same value" },
@@ -170,5 +179,62 @@ export const Refused: Story = {
     await expect(canvas.getByText(/^Has to be unique/)).toBeVisible();
     await expect(name).toHaveValue("Zinc oleate");
     await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * A collection. Its generated code starts with the one of the project, and
+ * there is no *Create another*.
+ */
+export const Collection: Story = {
+  args: {
+    newEntity: loadCollection("SYNTHETIC_SAMPLE_BATCH", qdCharProject.permId),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(
+      canvas.getByText(/starting with QD_CHAR_2024_EXP_\./),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("checkbox")).toBeNull();
+    await userEvent.type(canvas.getByLabelText(/^Name/), "InP series");
+    await userEvent.click(canvas.getByRole("combobox", { name: /^Status/ }));
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Planned" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreate).toHaveBeenCalledWith({
+      typeCode: "SYNTHETIC_SAMPLE_BATCH",
+      placeId: qdCharProject.permId,
+      code: undefined,
+      properties: {
+        NAME: "InP series",
+        "SYNTHETIC_SAMPLE_BATCH.STATUS": "PLANNED",
+      },
+    });
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith(
+        `/collection/${CREATED.permId}`,
+      ),
+    );
+  },
+};
+
+/** A type without properties: only place and code are left. */
+export const CollectionWithoutProperties: Story = {
+  args: { newEntity: loadCollection("STABILITY_TEST") },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(
+      canvas.queryByRole("heading", { name: "Properties" }),
+    ).toBeNull();
+    // Without a project, nobody knows how the code will start.
+    await expect(
+      canvas.getByText("Leave empty for the next free one."),
+    ).toBeVisible();
+    await userEvent.type(
+      canvas.getByRole("combobox", { name: /^Project/ }),
+      "plasmonics{Enter}",
+    );
+    await expect(canvas.getByText(/PLASMONICS_EXP_/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
   },
 };

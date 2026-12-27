@@ -4,39 +4,39 @@
 import { toDraftKey } from "@/lib/drafts/draftKey";
 import { copyableProperties } from "@/lib/entities/copyableProperties";
 import { getInternalProperty } from "@/lib/entities/internalProperty";
+import type {
+  EntityCreation,
+  EntityCreationResult,
+  EntityTypeChoice,
+  NewEntity,
+} from "@/lib/entities/newEntity";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { creatableTypes, findCreatableType } from "@/lib/mocks/creatableTypes";
-import { createdObjects } from "@/lib/mocks/createdObjects";
-import { mockObject, permId } from "@/lib/mocks/entityBuilders";
+import { createdObjects, nextPermId } from "@/lib/mocks/createdEntities";
+import { mockObject } from "@/lib/mocks/entityBuilders";
 import {
-  allMockCollections,
-  allMockProjects,
+  getMockCollections,
   getMockObjects,
+  getMockProjects,
 } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
   withMockName,
 } from "@/lib/mocks/mockEntityProperties";
+import {
+  findPropertyErrors,
+  toPlace,
+  toTypeOption,
+} from "@/lib/mocks/newEntityChecks";
 import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
 import type {
   OpenbisCollection,
   OpenbisProject,
 } from "@/lib/model/OpenBISModel";
 import {
-  codeFromFieldKey,
-  findMissingMandatory,
-  toFormState,
-} from "@/lib/properties/form/formValues";
-import type { RawPropertyValues } from "@/lib/properties/model";
-import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import type {
-  NewObject,
-  ObjectCreation,
-  ObjectCreationResult,
-  ObjectPlace,
-  ObjectTypeChoice,
-} from "./model";
-import { normalizeObjectCode, validateObjectCode } from "./objectCode";
+  normalizeEntityCode,
+  validateEntityCode,
+} from "@/lib/entities/entityCode";
 
 type PlaceEntity = OpenbisProject | OpenbisCollection;
 
@@ -44,29 +44,23 @@ type PlaceEntity = OpenbisProject | OpenbisCollection;
 function isOpen(place: PlaceEntity): boolean {
   if (place.frozenForObjects) return false;
   if (place.kind === "PROJECT") return true;
-  const project = allMockProjects.find(
+  const project = getMockProjects().find(
     (p) => p.permId === place.project?.permId,
   );
   return project ? isOpen(project) : true;
 }
 
 const openPlaces = (): PlaceEntity[] =>
-  [...allMockProjects, ...allMockCollections].filter(isOpen);
+  [...getMockProjects(), ...getMockCollections()].filter(isOpen);
 
 const findPlace = (id: string | undefined) =>
   openPlaces().find((place) => place.permId === id);
-
-function toPlace(place: PlaceEntity): ObjectPlace {
-  const { kind, permId, code, identifier } = place;
-  const name = place.kind === "COLLECTION" ? withMockName(place).name : null;
-  return { kind, permId, code, identifier, name };
-}
 
 const prefixOf = (type: { code: string; generatedCodePrefix?: string }) =>
   type.generatedCodePrefix ?? type.code.slice(0, 3);
 
 /** See `getObjectTypeChoice`. */
-export function getObjectTypeChoiceMock(placeId?: string): ObjectTypeChoice {
+export function getObjectTypeChoiceMock(placeId?: string): EntityTypeChoice {
   const place = findPlace(placeId);
   const typesInPlace = place
     ? getMockObjects()
@@ -87,17 +81,11 @@ export function getObjectTypeChoiceMock(placeId?: string): ObjectTypeChoice {
     );
   }
   return {
+    kind: "OBJECT",
     place: place ? toPlace(place) : null,
-    types: creatableTypes.map(({ code, description, assignments }) => ({
-      code,
-      description,
-      properties: assignments.map(({ propertyType: { code, label } }) => ({
-        code,
-        label,
-      })),
-      usedInPlace: typesInPlace.filter((used) => used === code).length,
-      isDefault: code === defaultType,
-    })),
+    types: creatableTypes.map((type) =>
+      toTypeOption(type, typesInPlace, type.code === defaultType),
+    ),
   };
 }
 
@@ -112,7 +100,7 @@ export function getNewObjectMock({
   typeCode,
   placeId,
   sourceId,
-}: NewObjectQuery): NewObject | null {
+}: NewObjectQuery): NewEntity | null {
   const source = getMockObjects().find((o) => o.permId === sourceId);
   // Without the source, the form would silently be empty.
   if (sourceId && !source) return null;
@@ -123,6 +111,7 @@ export function getNewObjectMock({
   const sourcePlace = source?.collection ?? source?.project;
   const place = findPlace(placeId ?? sourcePlace?.permId);
   return {
+    kind: "OBJECT",
     type: {
       code: type.code,
       description: type.description,
@@ -160,16 +149,10 @@ function nextCode(prefix: string): string {
   return `${prefix}${number}`;
 }
 
-/** `20260301120000000-9001` */
-function nextPermId(now: Date) {
-  const time = now.toISOString().replace(/\D/g, "");
-  return permId(`${time}-${900000 + createdObjects.length}`);
-}
-
 /** Checks what openBIS checks, then keeps the object, see `createObject`. */
 export function createObjectMock(
-  creation: ObjectCreation,
-): ObjectCreationResult {
+  creation: EntityCreation,
+): EntityCreationResult {
   const type = findCreatableType(creation.typeCode);
   if (!type) return { ok: false, formError: "Unknown object type." };
   const place = findPlace(creation.placeId);
@@ -181,7 +164,7 @@ export function createObjectMock(
   }
 
   const code =
-    normalizeObjectCode(creation.code ?? "") || nextCode(prefixOf(type));
+    normalizeEntityCode(creation.code ?? "") || nextCode(prefixOf(type));
   const object = mockObject(
     place.kind === "COLLECTION" ? { collection: place } : { project: place },
     {
@@ -196,31 +179,17 @@ export function createObjectMock(
   );
   const objects = getMockObjects();
   const codeError =
-    validateObjectCode(code) ??
+    validateEntityCode(code) ??
     (objects.some((o) => o.identifier === object.identifier)
       ? `There is already an object ${code} in this project`
       : undefined);
 
-  const { assignments } = type;
-  const properties: RawPropertyValues = creation.properties;
-  const propertyErrors: Record<string, string> = {};
-  const state = toFormState(assignments, properties);
-  for (const key of findMissingMandatory(assignments, state)) {
-    propertyErrors[codeFromFieldKey(key)] = "Required";
-  }
-  for (const { propertyType, unique } of assignments) {
-    const value = properties[propertyType.code];
-    if (!unique || isEmptyRawValue(value)) continue;
-    const other = objects.find(
-      (o) =>
-        o.type.code === type.code &&
-        getMockProperties(o).properties[propertyType.code] === value,
-    );
-    if (other) {
-      propertyErrors[propertyType.code] =
-        `Has to be unique, but ${other.code} has the same value`;
-    }
-  }
+  const { properties } = creation;
+  const propertyErrors = findPropertyErrors(
+    type.assignments,
+    properties,
+    objects.filter((o) => o.type.code === type.code),
+  );
   if (codeError || Object.keys(propertyErrors).length > 0) {
     return { ok: false, codeError, propertyErrors };
   }

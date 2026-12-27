@@ -37,6 +37,8 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
 | `objects`     | `getObjectOverview`, `saveObject` | Object page              |
 | `objects`     | `getObjectTypeChoice`, `getNewObject`, `createObject` | Page for a new object |
+| `projects`    | `getNewProject`, `createProject` | Page for a new project    |
+| `collections` | `getCollectionTypeChoice`, `getNewCollection`, `createCollection` | Page for a new collection |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview`, `saveCollection` | Collection page    |
 | `datasets`    | `getDatasetOverview`, `saveDataset` | Dataset page             |
@@ -54,7 +56,7 @@ Lists and tables use the base types. For detail pages there are `OpenbisObjectDe
 
 For spaces, the code is the permId.
 
-`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference and the key of the local draft.
+`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference and the key of the local draft. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
 
 ## Mocks
 
@@ -74,8 +76,9 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts`, `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts` | Special values of single data types. |
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
 | `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
-| `mocks/createdObjects.ts` | Objects the user created. `getMockObjects` in `mockEntities.ts` returns them with the others; every provider reads objects through it. |
-| `mocks/creatableTypes.ts` | The object types a new object can have, including those of the lab stock, which have only a name. |
+| `mocks/createdEntities.ts` | Projects, collections, and objects the user created. `getMockProjects`, `getMockCollections`, and `getMockObjects` in `mockEntities.ts` return them with the others; every provider reads through these. |
+| `mocks/newEntityChecks.ts` | What the mock providers for new entities share: places, types to choose from, and the checks of property values that openBIS does. |
+| `mocks/creatableTypes.ts` | The types a new object or collection can have, including those of the lab stock, which have only a name, and collection types without properties. |
 | `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |
 | `mocks/entityShapes/` | Entity shapes from real servers that are easy to forget: objects without collection, project or space, a moved object, components, relations by permId with "not loaded" vs "absent", datasets owned by an object, a collection or both, dataset kinds, roles with a level, AFS files, capabilities of openBIS 7 and 20.10. |
 | `mocks/propertyValueCases.ts` | Every raw form of a value per data type, with the result its codec gives; cases where the codec differs from openBIS are marked as `deviation`. Run by `nextapp/src/lib/properties/codecs/propertyValueCases.test.ts`. |

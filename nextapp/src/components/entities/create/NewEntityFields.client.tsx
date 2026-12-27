@@ -11,11 +11,11 @@ import {
 } from "@mantine/core";
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import type { ObjectPlace } from "@/lib/objects/model";
 import {
-  normalizeObjectCode,
-  validateObjectCode,
-} from "@/lib/objects/objectCode";
+  normalizeEntityCode,
+  validateEntityCode,
+} from "@/lib/entities/entityCode";
+import type { CreatableKind, EntityPlace } from "@/lib/entities/newEntity";
 import { useFieldLeave } from "@/components/properties/form/useFieldLeave";
 import { usePropertySelect } from "@/components/properties/base/usePropertySelect";
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
@@ -23,40 +23,52 @@ import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditCont
 /** Places shown at once; typing narrows the list. */
 const PLACE_LIMIT = 50;
 
-const PLACE_REQUIRED = "Choose a project or collection";
+/** What the place of each kind is called. */
+const PLACE_LABELS: Record<CreatableKind, string> = {
+  PROJECT: "Space",
+  COLLECTION: "Project",
+  OBJECT: "Project or collection",
+};
 
-/** Place and code of a new object. */
-export interface NewObjectIdentity {
-  /** permId of a project or a collection, `null` until one is chosen. */
+/** Place and code of a new entity. */
+export interface NewEntityIdentity {
+  /** permId of the place, `null` until one is chosen. */
   placeId: string | null;
   /** Empty if openBIS generates it. */
   code: string;
 }
 
-export interface NewObjectFieldsProps {
-  places: readonly ObjectPlace[];
-  /** Start of the codes openBIS generates for the type. */
-  generatedCodePrefix: string;
+export interface NewEntityFieldsProps {
+  kind: CreatableKind;
+  places: readonly EntityPlace[];
+  /**
+   * Start of the codes openBIS generates, if it is known already. Not for
+   * projects: they always need a code.
+   */
+  generatedCodePrefix?: string;
   /** Values at the start; discarding goes back to them. */
-  initial: NewObjectIdentity;
-  value: NewObjectIdentity;
-  onChange: (value: NewObjectIdentity) => void;
+  initial: NewEntityIdentity;
+  value: NewEntityIdentity;
+  onChange: (value: NewEntityIdentity) => void;
 }
 
 /**
- * What a new object needs besides its properties: the project or collection
- * it is in, and its code. A part of the edit mode, like the properties.
+ * What every new entity needs: the place it is in, and its code. A part of the edit mode, like the properties.
  *
  * - The place is found by name, code, and path.
- * - The code can stay empty; openBIS generates one then.
+ * - The code can stay empty, except for projects; openBIS generates one then.
  */
-export function NewObjectFields({
+export function NewEntityFields({
+  kind,
   places,
   generatedCodePrefix,
   initial,
   value,
   onChange,
-}: NewObjectFieldsProps) {
+}: NewEntityFieldsProps) {
+  const placeLabel = PLACE_LABELS[kind];
+  const placeRequired = `Choose a ${placeLabel.toLowerCase()}`;
+  const isCodeRequired = kind === "PROJECT";
   const placeRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -87,7 +99,7 @@ export function NewObjectFields({
       return `${name ?? ""} ${identifier ?? ""}`;
     },
     value: value.placeId,
-    nothingFound: "No matching project or collection",
+    nothingFound: `No matching ${placeLabel.toLowerCase()}`,
     onChange: setPlace,
   });
 
@@ -97,25 +109,33 @@ export function NewObjectFields({
     () =>
       [
         {
-          key: "new-object-place",
-          label: "Project or collection",
+          key: "new-entity-place",
+          label: placeLabel,
           changed: placeChanged,
           hasError: placeError !== null,
         },
         {
-          key: "new-object-code",
+          key: "new-entity-code",
           label: "Code",
           changed: codeChanged,
           hasError: codeError !== null,
         },
       ].filter((field) => field.changed || field.hasError),
-    [placeChanged, codeChanged, placeError, codeError],
+    [placeLabel, placeChanged, codeChanged, placeError, codeError],
+  );
+
+  const checkCode = useCallback(
+    (input: string) => {
+      const code = normalizeEntityCode(input);
+      return isCodeRequired && !code ? "Required" : validateEntityCode(code);
+    },
+    [isCodeRequired],
   );
 
   /** Shows errors of the code and place; `true` if there are any. */
   function check(): boolean {
-    const nextPlaceError = value.placeId === null ? PLACE_REQUIRED : null;
-    const nextCodeError = validateObjectCode(normalizeObjectCode(value.code));
+    const nextPlaceError = value.placeId === null ? placeRequired : null;
+    const nextCodeError = checkCode(value.code);
     setPlaceError(nextPlaceError);
     setCodeError(nextCodeError);
     return nextPlaceError !== null || nextCodeError !== null;
@@ -146,7 +166,7 @@ export function NewObjectFields({
         return input !== null;
       },
       focusField: (key) =>
-        (key === "new-object-place" ? placeRef : codeRef).current?.focus(),
+        (key === "new-entity-place" ? placeRef : codeRef).current?.focus(),
     },
   );
 
@@ -155,28 +175,29 @@ export function NewObjectFields({
     useCallback(
       (field: string) => {
         if (field === "place") {
-          setPlaceError(value.placeId === null ? PLACE_REQUIRED : null);
+          setPlaceError(value.placeId === null ? placeRequired : null);
         } else {
           // Keep what openBIS said about the same code.
-          setCodeError(
-            (current) =>
-              validateObjectCode(normalizeObjectCode(value.code)) ?? current,
-          );
+          setCodeError((current) => checkCode(value.code) ?? current);
         }
       },
-      [value],
+      [value, placeRequired, checkCode],
     ),
   );
+
+  const codeHint = isCodeRequired
+    ? "Letters, digits, “_”, “-”, and “.”. It cannot be changed later."
+    : `Leave empty for the next free one${generatedCodePrefix ? `, starting with ${generatedCodePrefix}` : ""}.`;
 
   return (
     <Fieldset variant="unstyled" mx={0} miw={0} disabled={saving}>
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
-        {/* Where the object will be. */}
+        {/* Where the entity will be. */}
         <div {...trackLeaving("place")}>
           <Select
             {...select}
             ref={placeRef}
-            label="Project or collection"
+            label={placeLabel}
             withAsterisk
             aria-required
             placeholder="Search by name or code"
@@ -189,21 +210,25 @@ export function NewObjectFields({
               return (
                 <Stack gap={0} miw={0} style={{ overflowWrap: "anywhere" }}>
                   <Text size="sm">{option.label}</Text>
-                  <Text size="xs" c="dimmed">
-                    {optionPlace?.identifier}
-                  </Text>
+                  {optionPlace?.identifier && (
+                    <Text size="xs" c="dimmed">
+                      {optionPlace.identifier}
+                    </Text>
+                  )}
                 </Stack>
               );
             }}
           />
         </div>
-        {/* Its code, if it should not be generated. */}
+        {/* Its code; empty if it should be generated. */}
         <div {...trackLeaving("code")}>
           <TextInput
             ref={codeRef}
             label="Code"
-            placeholder="Generated"
-            description={`Leave empty for the next free one, starting with ${generatedCodePrefix}.`}
+            withAsterisk={isCodeRequired}
+            aria-required={isCodeRequired}
+            placeholder={isCodeRequired ? undefined : "Generated"}
+            description={codeHint}
             inputWrapperOrder={["label", "input", "description", "error"]}
             error={codeError}
             value={value.code}
@@ -212,7 +237,7 @@ export function NewObjectFields({
               setCodeError(null);
             }}
             onBlur={() =>
-              onChange({ ...value, code: normalizeObjectCode(value.code) })
+              onChange({ ...value, code: normalizeEntityCode(value.code) })
             }
             autoComplete="off"
             autoCapitalize="characters"

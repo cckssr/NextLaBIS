@@ -8,7 +8,7 @@ covers:
   - nextapp/src/components/dashboard
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new objects), `nextapp/src/components/dashboard/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new entities), `nextapp/src/components/dashboard/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -99,25 +99,32 @@ sequenceDiagram
 
 To make another entity kind editable, add its save function to `EntityPageEditProvider` and use `EditableEntityPage` in its route. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
-## Creating objects
+## Creating entities
 
-A new object is made on a page of its own, `/create/object`, in two steps: its type, then the form of that type. Both are links with every choice in the address (`newObjectHref`), so the form of a type in a collection can be a bookmark.
+New objects, collections, and projects are made on pages of their own below `/create`. An object or a collection takes two steps: its type, then the form of that type. A project has no type, so it has only the form. Every choice is in the address (`newEntityHref`), so the form of a type in a collection can be a bookmark.
 
 | Part | Role |
 | --- | --- |
-| `NewObjectButton` | *New object* on the page of a project or collection, *Duplicate* on that of an object |
-| `ObjectTypePicker` | The types, each a link to its form |
-| `NewObjectForm` | The form; an `EntityEditProvider` that starts in edit mode |
-| `NewObjectFields` | Place and code, a part of the edit mode like the properties |
+| `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection, *Duplicate* on that of an object |
+| `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
+| `EntityTypePicker` | The types, each a link to its form |
+| `NewEntityForm` | The form for an object or a collection; an `EntityEditProvider` that starts in edit mode |
+| `NewProjectForm` | The same for a project, with `NewProjectDescription` instead of properties |
+| `NewEntityFields` | Place and code, a part of the edit mode like the properties |
 
-- **What fits the place comes first**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types it has already.
+For all of them:
+
+- **The place is the level above**: a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Places that are frozen for the new kind are not offered.
+- **The code can stay empty, except for projects.** The server gives the next one as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)): by type for objects, `<PROJECT>_EXP_<n>` for collections. It gives none to projects.
+- **What fits the place comes first in the type picker**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types the place has already.
 - **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
-- **The place is a project or a collection.** The collection decides the project and the space. Places that are frozen for objects are not offered.
-- **The code can stay empty.** Then the server gives the next one of the type, as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)).
+- **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a project do not.
+- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, because it is the reason why openBIS refuses the entity.
+
+Only for objects, because they come in series:
+
 - **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
 - **_Create another_ duplicates the object just created.** The address then names the source, so a local draft of the form stays valid after a reload. The form confirms the last object itself, because a notification would cover the bar.
-- **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes.
-- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, because it is the reason why openBIS refuses the object.
 
 ## Dashboard
 

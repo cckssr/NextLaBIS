@@ -9,6 +9,7 @@ import type {
   OpenbisDataset,
   OpenbisFile,
   OpenbisObject,
+  OpenbisProject,
 } from "@/lib/model/OpenBISModel";
 import {
   afsFiles,
@@ -18,7 +19,11 @@ import {
   collectionOldRuns,
   serverCapabilities,
 } from "./entityShapes/entityShapeCases";
-import { createdObjects } from "./createdObjects";
+import {
+  createdCollections,
+  createdObjects,
+  createdProjects,
+} from "./createdEntities";
 import { refTo } from "./entityBuilders";
 import { qdCharCollections } from "./mockCollection";
 import { allObjectsFlat } from "./mockCollectionObjects";
@@ -44,6 +49,16 @@ export const allMockCollections: OpenbisCollection[] = [
   collectionOldRuns,
 ];
 
+/** The mock projects and those the user created since the server started. */
+export function getMockProjects(): OpenbisProject[] {
+  return [...allMockProjects, ...createdProjects];
+}
+
+/** The same for collections. */
+export function getMockCollections(): OpenbisCollection[] {
+  return [...allMockCollections, ...createdCollections];
+}
+
 const objects = [
   ...new Set([...allObjectsFlat, ...allObjectShapes, ...labStockObjects]),
 ];
@@ -62,7 +77,7 @@ export const allMockObjects: OpenbisObject[] = objects.map((object) => ({
     .map(refTo),
 }));
 
-/** The mock objects and those the user created since the server started. */
+/** The same for objects. */
 export function getMockObjects(): OpenbisObject[] {
   return [...allMockObjects, ...createdObjects];
 }

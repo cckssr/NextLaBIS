@@ -14,23 +14,30 @@ import { IconSearch } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import type { ObjectTypeChoice } from "@/lib/objects/model";
-import { newObjectHref } from "@/lib/utils/entityHref";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import type {
+  EntityTypeChoice,
+  TypedCreatableKind,
+} from "@/lib/entities/newEntity";
+import { newEntityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
-import { filterObjectTypes, type FoundObjectType } from "./filterObjectTypes";
-import { NewObjectBackLink } from "./NewObjectBackLink.client";
-import classes from "./ObjectTypePicker.module.css";
+import { filterEntityTypes, type FoundEntityType } from "./filterEntityTypes";
+import { NewEntityBackLink } from "./NewEntityBackLink.client";
+import { NewEntityKindNav } from "./NewEntityKindNav.client";
+import classes from "./EntityTypePicker.module.css";
 
-export type ObjectTypePickerProps = ObjectTypeChoice;
+export type EntityTypePickerProps = EntityTypeChoice;
 
 /** Types under one heading, each a link to its form. */
 function TypeList({
+  kind,
   title,
   found,
   placeId,
 }: {
+  kind: TypedCreatableKind;
   title: string | null;
-  found: FoundObjectType[];
+  found: FoundEntityType[];
   placeId?: string;
 }) {
   if (found.length === 0) return null;
@@ -46,7 +53,7 @@ function TypeList({
           <li key={type.code}>
             <NavLink
               component={Link}
-              href={newObjectHref({ typeCode: type.code, placeId })}
+              href={newEntityHref(kind, { typeCode: type.code, placeId })}
               className={classes.type}
               label={<Text fw={500}>{type.code}</Text>}
               description={
@@ -63,7 +70,10 @@ function TypeList({
                   )}
                   {type.usedInPlace > 0 && (
                     <Text size="xs" c="dimmed">
-                      {formatCount(type.usedInPlace, "object")}
+                      {formatCount(
+                        type.usedInPlace,
+                        ENTITY_KIND_LABELS[kind].toLowerCase(),
+                      )}
                     </Text>
                   )}
                 </Group>
@@ -77,14 +87,19 @@ function TypeList({
 }
 
 /**
- * First step of creating an object: which type.
+ * First step of creating an object or a collection: which type.
  *
- * - The type the collection is meant for and those it has already come first.
+ * - The type the place is meant for and those it has already come first.
  * - The search also finds a type by the labels and codes of its fields, for users who do not
  *   know the types. Enter opens the only one left.
  * - Each type is a link, so its form can be bookmarked or opened in a new tab.
  */
-export function ObjectTypePicker({ place, types }: ObjectTypePickerProps) {
+export function EntityTypePicker({
+  kind,
+  place,
+  types,
+}: EntityTypePickerProps) {
+  const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
   const [search, setSearch] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -96,11 +111,11 @@ export function ObjectTypePicker({ place, types }: ObjectTypePickerProps) {
     }
   }, []);
 
-  const found = filterObjectTypes(
+  const found = filterEntityTypes(
     types.toSorted((a, b) => a.code.localeCompare(b.code)),
     search,
   );
-  const isLikely = ({ type }: FoundObjectType) =>
+  const isLikely = ({ type }: FoundEntityType) =>
     type.isDefault || type.usedInPlace > 0;
   const likely = found
     .filter(isLikely)
@@ -119,13 +134,18 @@ export function ObjectTypePicker({ place, types }: ObjectTypePickerProps) {
 
   return (
     <Stack gap="lg">
-      {place && <NewObjectBackLink entity={place} />}
+      {/* The way back, or what else can be created. */}
+      {place ? (
+        <NewEntityBackLink entity={place} />
+      ) : (
+        <NewEntityKindNav current={kind} />
+      )}
       <Stack gap={4}>
         <Title order={1} size="h2">
-          New object
+          New {kindLabel}
         </Title>
         <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-          Choose a type. It decides which fields the object has.
+          Choose a type. It decides which fields the {kindLabel} has.
         </Text>
       </Stack>
       {/* Search by code, description, and fields. */}
@@ -153,11 +173,13 @@ export function ObjectTypePicker({ place, types }: ObjectTypePickerProps) {
           </Text>
         )}
         <TypeList
+          kind={kind}
           title={`Used in ${place?.name ?? place?.code}`}
           found={likely}
           placeId={place?.permId}
         />
         <TypeList
+          kind={kind}
           title={likely.length > 0 ? "Other types" : null}
           found={others}
           placeId={place?.permId}
