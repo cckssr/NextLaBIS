@@ -52,6 +52,22 @@ export const Rejected: Story = {
   },
 };
 
+/** An installation can add a message and a contact. */
+export const WithContact: Story = {
+  args: {
+    info: {
+      message: "Use your university account.\nGuests get one from the library.",
+      contactEmail: "openbis-support@example.org",
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "openbis-support@example.org" }),
+    ).toHaveAttribute("href", "mailto:openbis-support@example.org");
+    await expect(canvas.getByText(/Use your university account/)).toBeVisible();
+  },
+};
+
 /** openBIS is starting or cannot be reached. */
 export const Unavailable: Story = {
   args: { onSignIn: fn<OnSignIn>(async () => "unavailable") },

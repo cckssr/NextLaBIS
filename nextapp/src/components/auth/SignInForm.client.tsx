@@ -2,6 +2,7 @@
 
 import {
   Alert,
+  Anchor,
   Button,
   Container,
   Group,
@@ -14,6 +15,7 @@ import {
 import { IconNotebook } from "@tabler/icons-react";
 import { useRef, useState, type SubmitEvent } from "react";
 
+import type { LoginInfo } from "@/lib/auth/model";
 import {
   signIn,
   type Credentials,
@@ -30,6 +32,8 @@ export interface SignInFormProps {
   title: string;
   /** Host of the openBIS server, so users see which account is meant. */
   serverName: string;
+  /** What this installation adds: a contact and a message. */
+  info?: LoginInfo;
   /** Page to open afterwards. */
   returnPath: string;
   /**
@@ -46,6 +50,7 @@ export interface SignInFormProps {
 export function SignInForm({
   title,
   serverName,
+  info = {},
   returnPath,
   onSignIn = signIn,
 }: SignInFormProps) {
@@ -87,6 +92,13 @@ export function SignInForm({
             Sign in with your openBIS account on {serverName}.
           </Text>
 
+          {/* Text of the installation, e.g. which account to use. */}
+          {info.message && (
+            <Text style={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
+              {info.message}
+            </Text>
+          )}
+
           {/* Why the last try failed. */}
           {failure && (
             <Alert color="danger" role="alert">
@@ -114,6 +126,16 @@ export function SignInForm({
           <Button type="submit" loading={isPending}>
             Sign in
           </Button>
+
+          {/* Who helps if the login does not work. */}
+          {info.contactEmail && (
+            <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+              Problems signing in? Contact{" "}
+              <Anchor href={`mailto:${info.contactEmail}`} underline="always">
+                {info.contactEmail}
+              </Anchor>
+            </Text>
+          )}
         </Stack>
       </form>
     </Container>

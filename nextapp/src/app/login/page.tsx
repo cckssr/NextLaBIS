@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { metadata as appMetadata } from "@/app/layout";
 import { SignInForm } from "@/components/auth/SignInForm.client";
+import { getLoginInfo } from "@/lib/auth/getLoginInfo";
 import { getSession } from "@/lib/auth/getSession";
 import { toReturnPath } from "@/lib/auth/returnPath";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
@@ -23,6 +24,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <SignInForm
       title={appMetadata.title.default}
       serverName={new URL(server.baseUrl).host}
+      info={getLoginInfo()}
       returnPath={returnPath}
     />
   );
