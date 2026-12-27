@@ -44,6 +44,7 @@ export function RichTextEditor({
   describedBy,
   invalid = false,
   required = false,
+  autoFocus = false,
 }: RichTextInputProps) {
   const keysId = useId();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ export function RichTextEditor({
 
   const { editor, lost } = useRichTextEditor({
     value,
+    autoFocus,
     onChange,
     onFocus,
     onBlur,

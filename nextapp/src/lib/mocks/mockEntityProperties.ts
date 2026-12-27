@@ -5,6 +5,7 @@ import type { PropertiesOverview, WithName } from "@/lib/entities/model";
 import type {
   OpenbisCollection,
   OpenbisDataset,
+  OpenbisEntity,
   OpenbisObject,
   WithProperties,
 } from "@/lib/model/OpenBISModel";
@@ -34,6 +35,20 @@ function findType(entity: EntityWithProperties) {
   );
 }
 
+/** Key of the unsaved changes of an entity. */
+export function getMockDraftKey({
+  kind,
+  permId,
+}: Pick<OpenbisEntity, "kind" | "permId">): string {
+  // Phase 2: server and user of the session
+  return toDraftKey({
+    instance: "mock",
+    userId: commonUsers.johnDoe.userId,
+    kind,
+    id: { permId },
+  });
+}
+
 /** What the page of an entity needs; without a mock type, no properties. */
 export function getMockProperties(
   entity: EntityWithProperties,
@@ -46,13 +61,7 @@ export function getMockProperties(
     properties: created?.properties ?? type?.values[entity.code] ?? {},
     assignments: type?.assignments ?? [],
     referenceObjects: type ? allMockReferenceObjects : [],
-    // Phase 2: server and user of the session
-    draftKey: toDraftKey({
-      instance: "mock",
-      userId: commonUsers.johnDoe.userId,
-      kind: entity.kind,
-      id: { permId: entity.permId },
-    }),
+    draftKey: getMockDraftKey(entity),
   };
 }
 
