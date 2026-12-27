@@ -17,8 +17,13 @@ type DescribedEntity = OpenbisSpace | OpenbisProject;
 
 export interface DescribedEntityPageProps<E extends DescribedEntity> {
   entity: E;
-  /** Key of the local draft of unsaved changes. */
-  draftKey: string;
+  /** Key of the local draft of unsaved changes; not needed without *Edit*. */
+  draftKey?: string;
+  /**
+   * Whether the user can edit the entity. Without it, the page has no *Edit*.
+   * @default true
+   */
+  canEdit?: boolean;
   breadcrumbs: ReactNode;
   /**
    * The sections besides *Description*, by id. A section that does not apply
@@ -40,6 +45,7 @@ export interface DescribedEntityPageProps<E extends DescribedEntity> {
 export function DescribedEntityPage<E extends DescribedEntity>({
   entity,
   draftKey,
+  canEdit = true,
   breadcrumbs,
   sections,
 }: DescribedEntityPageProps<E>) {
@@ -52,14 +58,14 @@ export function DescribedEntityPage<E extends DescribedEntity>({
         stickyHeader={
           <EntityStickyHeader
             entity={entity}
-            actions={<EntityEditButton secondary />}
+            actions={canEdit && <EntityEditButton secondary />}
           />
         }
         identification={<EntityIdentification entity={entity} />}
         sections={{
           ...sections,
           description: {
-            actions: <EntityEditButton />,
+            actions: canEdit && <EntityEditButton />,
             content: (
               <EntityDescription
                 description={entity.description}

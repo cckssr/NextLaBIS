@@ -41,7 +41,7 @@ export const Observer: Story = {
   args: { spaceRights: "OBSERVER" },
 };
 
-/** Only the required props: defaults apply for counts, tags and rights. */
+/** Only the required props: no role, no tags, and counts of 0. */
 export const Minimal: Story = {
   args: {
     numberOfProjects: undefined,
@@ -50,6 +50,15 @@ export const Minimal: Story = {
     tags: undefined,
     spaceRights: undefined,
   },
+  play: async ({ canvas }) => {
+    // A guessed role would be wrong for some users.
+    await expect(canvas.queryByText("observer")).toBeNull();
+  },
+};
+
+/** openBIS created the space itself, so there is no person. */
+export const NoPerson: Story = {
+  args: { modifiedBy: "" },
 };
 
 /** Reproduces issue #601: counts of one read "1 projects / 1 collections". */

@@ -31,6 +31,7 @@ export function getDatasetOverviewMock(permId: string): DatasetOverview | null {
   return {
     ...overview,
     dataset: { ...dataset, properties },
+    canEdit: true,
     parents: loadRefs(dataset.parents),
     children: loadRefs(dataset.children),
     containers: loadRefs(dataset.containers),

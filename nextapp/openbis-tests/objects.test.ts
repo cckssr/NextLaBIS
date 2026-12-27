@@ -7,7 +7,7 @@ import {
   fetchObjectOverview,
   type OpenbisObjectOverview,
 } from "@/lib/openbis/fetchObjectOverview";
-import { fetchObjectPath } from "@/lib/openbis/fetchObjectPath";
+import { fetchEntityPath } from "@/lib/openbis/fetchEntityPath";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
 import type { PropertyDataType } from "@/lib/properties/model";
@@ -218,7 +218,7 @@ it("reads every object as openBIS has it", async () => {
         );
 
     // The path has the same entities as the object.
-    const path = await fetchObjectPath(session, permId);
+    const path = await fetchEntityPath(session, "OBJECT", permId);
     const above = [expected.space, expected.project, expected.collection];
     const missing = [...above, permId].filter(
       (id) => id !== null && !path.some((entity) => entity.permId === id),
@@ -269,5 +269,7 @@ it("reads every object as openBIS has it", async () => {
 
 it("returns null for an unknown object", async () => {
   expect(await fetchObjectOverview(session, "NO-SUCH-OBJECT")).toBeNull();
-  expect(await fetchObjectPath(session, "NO-SUCH-OBJECT")).toEqual([]);
+  expect(await fetchEntityPath(session, "OBJECT", "NO-SUCH-OBJECT")).toEqual(
+    [],
+  );
 });

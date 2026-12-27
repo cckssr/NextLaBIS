@@ -8,6 +8,8 @@ import type {
 /** Everything the page of one dataset shows. */
 export interface DatasetOverview extends PropertiesOverview {
   dataset: OpenbisDatasetDetail;
+  /** Whether the page offers to edit the dataset. */
+  canEdit: boolean;
   /** The related datasets as lists show them; `dataset` has only references. */
   parents: WithName<OpenbisDataset>[];
   children: WithName<OpenbisDataset>[];
@@ -15,7 +17,7 @@ export interface DatasetOverview extends PropertiesOverview {
   components: WithName<OpenbisDataset>[];
   /**
    * Files of the dataset, without folders; `null` for the kinds `CONTAINER`
-   * and `LINK`, which have none in openBIS.
+   * and `LINK`, which have none in openBIS, or if they are not connected.
    */
   files: OpenbisFile[] | null;
 }

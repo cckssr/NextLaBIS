@@ -2,10 +2,13 @@
 import type {
   EntityRef,
   EntityTypeRef,
+  OpenbisCollection,
   OpenbisDataset,
   OpenbisEntityKind,
   OpenbisObject,
   OpenbisPermId,
+  OpenbisProject,
+  OpenbisSpace,
   PersonRef,
   Rel,
 } from "@/lib/model/OpenBISModel";
@@ -24,10 +27,12 @@ import type {
   EntityTypeDto,
   ExperimentDto,
   PersonDto,
+  ProjectDto,
   PropertyAssignmentDto,
   PropertyTypeDto,
   Ref,
   SampleDto,
+  SpaceDto,
   VocabularyTermDto,
 } from "./dto";
 import type { DtoReader } from "./dtoReader";
@@ -68,6 +73,21 @@ export function toRef<K extends OpenbisEntityKind>(
       identifier: reader.read(dto.identifier).identifier,
     }),
   };
+}
+
+/** One related entity; `undefined` if it was not requested. */
+function toRel<K extends OpenbisEntityKind, F extends string>(
+  reader: DtoReader,
+  dto: { fetchOptions: Ref<Record<string, unknown>> } & Record<
+    F,
+    Ref<ReferableDto> | null
+  >,
+  kind: K,
+  field: F,
+): Rel<EntityRef<K>> {
+  if (!isLoaded(reader, dto, field)) return undefined;
+  const ref = dto[field];
+  return ref === null ? null : toRef(reader, kind, ref);
 }
 
 /** `undefined` if the person is unknown or was not requested. */
@@ -185,16 +205,69 @@ export function toName(
   );
 }
 
-export function toObject(reader: DtoReader, dto: SampleDto): OpenbisObject {
-  /** One related entity; `undefined` if it was not requested. */
-  const one = <K extends OpenbisEntityKind>(
-    kind: K,
-    field: "space" | "project" | "experiment" | "container",
-  ): Rel<EntityRef<K>> => {
-    if (!isLoaded(reader, dto, field)) return undefined;
-    const ref = dto[field];
-    return ref === null ? null : toRef(reader, kind, ref);
+export function toSpace(reader: DtoReader, dto: SpaceDto): OpenbisSpace {
+  return {
+    kind: "SPACE",
+    permId: permIdOf(reader, dto),
+    code: dto.code,
+    description: text(dto.description),
+    registrationDate: new Date(dto.registrationDate),
+    modificationDate: new Date(dto.modificationDate),
+    registrator: toPerson(reader, dto.registrator),
+    frozen: dto.frozen,
+    frozenForProjects: dto.frozenForProjects,
+    frozenForObjects: dto.frozenForSamples,
   };
+}
+
+export function toProject(
+  reader: DtoReader,
+  ref: Ref<ProjectDto>,
+): OpenbisProject {
+  const dto = reader.read(ref);
+  return {
+    kind: "PROJECT",
+    permId: permIdOf(reader, dto),
+    code: dto.code,
+    identifier: reader.read(dto.identifier).identifier,
+    description: text(dto.description),
+    space: toRel(reader, dto, "SPACE", "space"),
+    leader: isLoaded(reader, dto, "leader")
+      ? (toPerson(reader, dto.leader) ?? null)
+      : undefined,
+    registrationDate: new Date(dto.registrationDate),
+    modificationDate: new Date(dto.modificationDate),
+    registrator: toPerson(reader, dto.registrator),
+    modifier: toPerson(reader, dto.modifier),
+    frozen: dto.frozen,
+    frozenForCollections: dto.frozenForExperiments,
+    frozenForObjects: dto.frozenForSamples,
+  };
+}
+
+export function toCollection(
+  reader: DtoReader,
+  dto: ExperimentDto,
+): OpenbisCollection {
+  return {
+    kind: "COLLECTION",
+    permId: permIdOf(reader, dto),
+    code: dto.code,
+    identifier: reader.read(dto.identifier).identifier,
+    type: toTypeRef(reader, dto.type),
+    project: toRel(reader, dto, "PROJECT", "project"),
+    tags: dto.tags?.map((tag) => reader.read(tag).code),
+    registrationDate: new Date(dto.registrationDate),
+    modificationDate: new Date(dto.modificationDate),
+    registrator: toPerson(reader, dto.registrator),
+    modifier: toPerson(reader, dto.modifier),
+    frozen: dto.frozen,
+    frozenForObjects: dto.frozenForSamples,
+    frozenForDatasets: dto.frozenForDataSets,
+  };
+}
+
+export function toObject(reader: DtoReader, dto: SampleDto): OpenbisObject {
   const objects = (field: "parents" | "children" | "components") =>
     dto[field]?.map((ref) => toRef(reader, "OBJECT", ref));
 
@@ -204,12 +277,12 @@ export function toObject(reader: DtoReader, dto: SampleDto): OpenbisObject {
     code: dto.code,
     identifier: reader.read(dto.identifier).identifier,
     type: toTypeRef(reader, dto.type),
-    space: one("SPACE", "space"),
-    project: one("PROJECT", "project"),
-    collection: one("COLLECTION", "experiment"),
+    space: toRel(reader, dto, "SPACE", "space"),
+    project: toRel(reader, dto, "PROJECT", "project"),
+    collection: toRel(reader, dto, "COLLECTION", "experiment"),
     parents: objects("parents"),
     children: objects("children"),
-    container: one("OBJECT", "container"),
+    container: toRel(reader, dto, "OBJECT", "container"),
     components: objects("components"),
     tags: dto.tags?.map((tag) => reader.read(tag).code),
     registrationDate: new Date(dto.registrationDate),
@@ -225,14 +298,9 @@ export function toObject(reader: DtoReader, dto: SampleDto): OpenbisObject {
 }
 
 export function toDataset(reader: DtoReader, dto: DataSetDto): OpenbisDataset {
-  const one = <K extends OpenbisEntityKind>(
-    kind: K,
-    field: "sample" | "experiment",
-  ): Rel<EntityRef<K>> => {
-    if (!isLoaded(reader, dto, field)) return undefined;
-    const ref = dto[field];
-    return ref === null ? null : toRef(reader, kind, ref);
-  };
+  const datasets = (
+    field: "parents" | "children" | "containers" | "components",
+  ) => dto[field]?.map((ref) => toRef(reader, "DATASET", ref));
   const date = (value: number | null) =>
     value === null ? undefined : new Date(value);
 
@@ -242,8 +310,12 @@ export function toDataset(reader: DtoReader, dto: DataSetDto): OpenbisDataset {
     permId: permIdOf(reader, dto),
     code: dto.code,
     type: toTypeRef(reader, dto.type),
-    object: one("OBJECT", "sample"),
-    collection: one("COLLECTION", "experiment"),
+    object: toRel(reader, dto, "OBJECT", "sample"),
+    collection: toRel(reader, dto, "COLLECTION", "experiment"),
+    parents: datasets("parents"),
+    children: datasets("children"),
+    containers: datasets("containers"),
+    components: datasets("components"),
     dataStoreCode:
       dto.dataStore === null ? undefined : reader.read(dto.dataStore).code,
     dataProducer: text(dto.dataProducer),
@@ -262,6 +334,15 @@ export function toDataset(reader: DtoReader, dto: DataSetDto): OpenbisDataset {
     frozenForComponents: dto.frozenForComponents,
     frozenForContainers: dto.frozenForContainers,
   };
+}
+
+/** A collection as lists show it. */
+export function toCollectionRow(
+  reader: DtoReader,
+  ref: Ref<ExperimentDto>,
+): WithName<OpenbisCollection> {
+  const dto = reader.read(ref);
+  return { ...toCollection(reader, dto), name: toName(reader, dto) };
 }
 
 /** An object as lists show it. */
@@ -285,7 +366,7 @@ export function toDatasetRow(
 /** The objects the OBJECT properties of an entity point to, each once. */
 export function toReferenceObjects(
   reader: DtoReader,
-  dto: SampleDto,
+  dto: Pick<SampleDto, "sampleProperties">,
 ): ObjectReferenceOption[] {
   const options = Object.values(dto.sampleProperties ?? {})
     .flat()

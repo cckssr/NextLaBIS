@@ -1,7 +1,7 @@
 import type { ObjectOverview } from "@/lib/objects/model";
 import type { SampleDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
-import { NAMED_TYPE, PROPERTIES } from "./fetchOptions";
+import { PAGE_TYPE, PERSON, PROPERTIES, ROW, TAG } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
   toAssignments,
@@ -12,52 +12,19 @@ import {
   toReferenceObjects,
 } from "./toModel";
 
-const PERSON = dto("person.fetchoptions.PersonFetchOptions");
-const COLLECTION = dto("experiment.fetchoptions.ExperimentFetchOptions");
-
-/** An object as lists show it. */
-const OBJECT_ROW = dto("sample.fetchoptions.SampleFetchOptions", {
-  type: NAMED_TYPE.OBJECT,
-  properties: PROPERTIES,
-  experiment: COLLECTION,
-});
-
-/** A dataset as lists show it. */
-const DATASET_ROW = dto("dataset.fetchoptions.DataSetFetchOptions", {
-  type: NAMED_TYPE.DATASET,
-  properties: PROPERTIES,
-  sample: dto("sample.fetchoptions.SampleFetchOptions"),
-  experiment: COLLECTION,
-});
-
-const OBJECT_TYPE = dto("sample.fetchoptions.SampleTypeFetchOptions", {
-  propertyAssignments: dto(
-    "property.fetchoptions.PropertyAssignmentFetchOptions",
-    {
-      propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions", {
-        vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
-          terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
-        }),
-        sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
-      }),
-      plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
-    },
-  ),
-});
-
 const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
-  type: OBJECT_TYPE,
+  type: PAGE_TYPE.OBJECT,
   properties: PROPERTIES,
-  sampleProperties: OBJECT_ROW,
+  sampleProperties: ROW.OBJECT,
   space: dto("space.fetchoptions.SpaceFetchOptions"),
   project: dto("project.fetchoptions.ProjectFetchOptions"),
-  experiment: COLLECTION,
-  parents: OBJECT_ROW,
-  children: OBJECT_ROW,
-  container: OBJECT_ROW,
-  components: OBJECT_ROW,
-  dataSets: DATASET_ROW,
-  tags: dto("tag.fetchoptions.TagFetchOptions"),
+  experiment: dto("experiment.fetchoptions.ExperimentFetchOptions"),
+  parents: ROW.OBJECT,
+  children: ROW.OBJECT,
+  container: ROW.OBJECT,
+  components: ROW.OBJECT,
+  dataSets: ROW.DATASET,
+  tags: TAG,
   registrator: PERSON,
   modifier: PERSON,
 });

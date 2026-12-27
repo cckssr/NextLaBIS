@@ -8,14 +8,7 @@ import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
  * Pages that can show only mock data. With openBIS configured, a notice takes
  * their place. Remove a page here when its domain function calls openBIS.
  */
-const MOCK_PAGES = [
-  "/dashboard",
-  "/create",
-  "/space",
-  "/project",
-  "/collection",
-  "/dataset",
-];
+const MOCK_PAGES = ["/create"];
 
 const isBelow = (pathname: string, page: string) =>
   pathname === page || pathname.startsWith(`${page}/`);

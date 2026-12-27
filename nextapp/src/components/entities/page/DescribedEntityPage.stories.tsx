@@ -125,3 +125,14 @@ export const Frozen: Story = {
     await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
   },
 };
+
+/** The user cannot change the entity: no *Edit*, everything else stays. */
+export const ReadOnly: Story = {
+  args: { canEdit: false, draftKey: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(
+      canvas.getByRole("heading", { level: 2, name: "Description" }),
+    ).toBeVisible();
+  },
+};
