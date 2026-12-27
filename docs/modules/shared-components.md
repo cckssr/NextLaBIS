@@ -15,6 +15,7 @@ Code: `nextapp/src/components/shared/`
 | `SortableTable` | Every table of entities: sorting, search, column definitions (`ColumnDef`)                      |
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
+| `LoadingPage` | Frame of the outline that a `loading.tsx` shows, see [Routes](routes.md#while-a-page-loads) |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
 | `RichText/`     | Formatted text of openBIS: `RichTextView` shows it, `RichTextInput` edits it, see [Rich text](#rich-text) |
 | `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |

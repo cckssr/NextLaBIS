@@ -18,11 +18,18 @@ Folders in parentheses group routes without appearing in the URL.
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
 | `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/create/collection`, `/create/project`, `/settings`, `/user` |
 
-Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/not-connected` is no address of its own: `nextapp/src/proxy.ts` shows it in place of pages without real data ([Authentication](auth.md)). `/api/session` signs in and out.
+Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/not-connected` is no address of its own: `nextapp/src/proxy.ts` shows it in place of pages without real data ([Authentication](auth.md)). `/api/session` signs in and out, and `/api/navigation/*` loads the [navigation tree](shell.md#navigation-tree).
 
 `/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of the pages below `/create` (`type`, `in`, for objects also `from` and `another`) are written by `newEntityHref` in `nextapp/src/lib/utils/entityHref.ts`.
 
-`nextapp/src/app/(app)/not-found.tsx` is shown when a page calls `notFound()`, and for addresses without a page. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
+`nextapp/src/app/(app)/not-found.tsx` is shown when a page calls `notFound()`, and for addresses without a page. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access. The `error.tsx` files are described in [Errors and logging](logging.md).
+
+## While a page loads
+
+Each page that loads data has a `loading.tsx`, which shows its outline at once: `EntityPageSkeleton`, `NewEntitySkeleton`, or `DashboardSkeleton`. They use the frame of the page itself, so its parts stay in place. All are wrapped in `LoadingPage`, which tells screen readers that the page loads.
+
+- **The status is always 200.** The answer starts before the page has its data, so a missing entity or an error cannot change the status any more. Monitoring must read the [log](logging.md), not the status.
+- **Pages that only redirect have none**, such as `/create`, because the redirect would come after the outline.
 
 ## Conventions
 
@@ -36,4 +43,5 @@ Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around t
 2. Build the components in Storybook.
 3. In the page, await `params`, load data and breadcrumbs with `Promise.all`, and pass the results as props. Call `notFound()` if there is no entity.
 4. Arrange the page with [`EditableEntityPage`](entity-views.md#frame-of-entity-pages) if the entity has properties, otherwise with `EntityPageLayout`. The object page and the space page are the examples.
-5. Export `generateMetadata`, so the browser tab shows the name or code. The domain functions are cached per request, so calling one again costs nothing.
+5. Add a `loading.tsx` with `EntityPageSkeleton`.
+6. Export `generateMetadata`, so the browser tab shows the name or code. The domain functions are cached per request, so calling one again costs nothing.

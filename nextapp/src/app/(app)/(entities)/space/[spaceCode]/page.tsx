@@ -38,17 +38,18 @@ export default async function SpaceOverviewPage({
     getBreadcrumbs("SPACE", spaceCode),
   ]);
   if (!overview) notFound();
-  const { space, projects, objects, draftKey } = overview;
+  const { space, projects, objects, draftKey, canEdit } = overview;
 
   return (
     <DescribedEntityPage
       entity={space}
       draftKey={draftKey}
+      canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       sections={{
         projects: {
           count: projects.length,
-          actions: !space.frozenForProjects && (
+          actions: canEdit && !space.frozenForProjects && (
             <NewEntityButton kind="PROJECT" placeId={space.permId} />
           ),
           content: <EntityTable rows={projects} />,

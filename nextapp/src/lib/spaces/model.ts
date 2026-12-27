@@ -8,9 +8,14 @@ import type {
 /** Data of the space page. */
 export interface SpaceOverview {
   space: OpenbisSpace;
-  /** Key of the local draft of unsaved changes, see `toDraftKey`. */
-  draftKey: string;
+  /** Whether the page offers to edit the space and to create something in it. */
+  canEdit: boolean;
+  /**
+   * Key of the local draft of unsaved changes (`toDraftKey`); missing if the
+   * space cannot be edited.
+   */
+  draftKey?: string;
   projects: OpenbisProject[];
-  /** Only the objects that belong to no project. */
+  /** Only the objects that belong to no project and no collection. */
   objects: WithName<OpenbisObject>[];
 }

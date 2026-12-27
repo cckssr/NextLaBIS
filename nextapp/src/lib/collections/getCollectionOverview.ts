@@ -1,25 +1,31 @@
 import { cache } from "react";
 
+import { runAsUser } from "@/lib/auth/getSession";
+import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getCollectionOverviewMock } from "./mockProvider";
 import { CollectionOverview } from "./model";
-import { assertMockData } from "@/lib/mocks/assertMockData";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
  * Fetch the collection page data: the collection with its properties, objects,
  * datasets and files.
  * Cached per request: the page and its title load it once.
- * In Phase 2, this will call the openBIS API instead of mock data.
+ * Without an openBIS server it returns mock data.
  *
  * @param collectionPermId The permId of the collection to fetch
- * @returns Collection overview data, or `null` if the collection does not exist
+ * @returns Collection overview data, or `null` if there is no such collection or
+ *   the user may not see it
  */
 export const getCollectionOverview = cache(
   async (
     collectionPermId: OpenbisPermId,
   ): Promise<CollectionOverview | null> => {
-    // Phase 1: Use mock data
-    assertMockData();
-    return getCollectionOverviewMock(collectionPermId);
+    if (!getOpenbisServer()) return getCollectionOverviewMock(collectionPermId);
+    const overview = await runAsUser((session) =>
+      fetchCollectionOverview(session, collectionPermId),
+    );
+    // Saving and files are not connected to openBIS yet.
+    return overview && { ...overview, canEdit: false, files: null };
   },
 );

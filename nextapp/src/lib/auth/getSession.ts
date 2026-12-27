@@ -26,21 +26,38 @@ export const getSession = cache(async (): Promise<OpenbisSession | null> => {
 });
 
 /**
+ * Runs an openBIS call as the user of the browser that sent the request.
+ *
+ * @throws OpenbisError `session` without a session, or if openBIS has ended it
+ */
+export async function runInSession<T>(
+  call: (session: OpenbisSession) => Promise<T>,
+): Promise<T> {
+  const session = await getSession();
+  if (!session) throw new OpenbisError("session", "Not signed in");
+  try {
+    return await call(session);
+  } catch (error) {
+    if (isSessionError(error))
+      await getSessionStore().removeByToken(session.token);
+    throw error;
+  }
+}
+
+const isSessionError = (error: unknown) =>
+  error instanceof OpenbisError && error.category === "session";
+
+/**
  * Runs an openBIS call of a page as its user. Without a session, or if openBIS
  * has ended it, the user gets the login page and then comes back.
  */
 export async function runAsUser<T>(
   call: (session: OpenbisSession) => Promise<T>,
 ): Promise<T> {
-  const session = await getSession();
-  if (session) {
-    try {
-      return await call(session);
-    } catch (error) {
-      if (!(error instanceof OpenbisError && error.category === "session"))
-        throw error;
-      await getSessionStore().removeByToken(session.token);
-    }
+  try {
+    return await runInSession(call);
+  } catch (error) {
+    if (!isSessionError(error)) throw error;
   }
   return redirect(loginHref((await headers()).get(PATH_HEADER)));
 }

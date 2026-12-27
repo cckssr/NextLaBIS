@@ -22,14 +22,26 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `dtoReader.ts` | Finds a DTO that openBIS sent only as a number |
 | `toModel.ts` | Translates DTOs into the model |
 | `fetchOptions.ts` | Parts of requests that several functions share |
-| `fetch<Entity>Overview.ts` | One request for everything a page shows |
-| `fetch<Entity>Path.ts` | The levels above an entity, for the breadcrumbs |
+| `searchCriteria.ts`, `searchObjects.ts` | Searches, for lists that belong to no single entity |
+| `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
+| `fetchSpaceRoles.ts` | The role of the user in each space |
+| `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
+| `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
+| `objectPlace.ts` | Collection, project, or space an object is directly in |
+| `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
 ## Rules of the API
 
 - **A repeated DTO is only a number.** openBIS writes each DTO once per answer and later only its `@id`. Such a field has the type `Ref` in `dto.ts`, so TypeScript demands `reader.read(…)`. Compare a `Ref` with `null`; a check for truth would also exclude the number 0.
 - **`null` has two meanings.** A field that was not requested looks like a relation that does not exist. The `fetchOptions` in each DTO tell them apart; `toModel.ts` turns them into `undefined` and `null` ([decision 14](../decisions/0014-link-entities-by-permid.md)).
 - **Hidden entities are missing without a hint.** An object the user may not see looks like an unknown one, and it is missing from the parents and children of others. A list of relations can therefore be incomplete, and must never be written back as a whole.
+- **Not every object of a collection has a project.** A 20.10 server can be set up without objects in projects. The project then comes from the collection.
+- **A space keeps its modification date** when something in it changes. The date of a project does change with new collections and objects in it, so the dashboard uses both.
+- **A permId is unique only within a kind.** On 20.10, a project and a collection can have the same one, as `/DEFAULT/DEFAULT` and its collection do. Compare the kind as well (`navigationKey`).
+- **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
+- **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
+- **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
+- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
 ## Tests with recordings
@@ -43,6 +55,13 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `object-named-2.json` | Parent and container |
 | `object-shared.json` | No space, project, or collection |
 | `object-path-named-1.json` | The levels above `object-named-1.json` |
+| `space.json`, `space-objects.json` | A space with projects, and its object without project |
+| `project.json`, `project-objects.json`, `project-marked-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
+| `collection.json` | Objects, and datasets that belong to them |
+| `dataset-container.json`, `dataset-child.json` | A dataset with components, and one with a parent |
+| `dataset-path.json` | All levels, from the space to the dataset |
+
+The recordings of objects are from the test data of the API spike, the others from the [mock data on a test server](#mock-data-on-a-test-server).
 
 ## Tests against a real server
 
@@ -58,6 +77,8 @@ OPENBIS_TEST_PASSWORD=…
 
 - **It changes no data.** The only write is one that openBIS must refuse, because its object does not exist.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
+- **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
+- **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
 

@@ -27,6 +27,7 @@ import type {
 } from "@/lib/navigation/model";
 import { writeHasTabs } from "@/lib/navigation/navigationState";
 import { entityHref, parseEntityHref } from "@/lib/utils/entityHref";
+import { trackScroll } from "./trackScroll";
 
 /** Entities by path; `null` if one is unknown or could not be loaded. */
 export type EntityTabNodes = Record<string, NavigationNode | null>;
@@ -74,18 +75,14 @@ function useAnnouncedTab(pathname: string) {
   const [target, setTarget] = useState<string | null>(null);
   useLayoutEffect(() => {
     const href = toTabHref(pathname);
-    if (href !== null && href === announced.current) {
-      window.scrollTo({
-        top: positions.current.get(href) ?? 0,
-        behavior: "instant",
-      });
-    }
+    const start =
+      href !== null && href === announced.current
+        ? (positions.current.get(href) ?? 0)
+        : null;
     announced.current = null;
     setTarget(null);
     if (href === null) return;
-    const remember = () => void positions.current.set(href, window.scrollY);
-    window.addEventListener("scroll", remember, { passive: true });
-    return () => window.removeEventListener("scroll", remember);
+    return trackScroll(start, (top) => void positions.current.set(href, top));
   }, [pathname]);
   const announce = useCallback(
     (href: string) => {

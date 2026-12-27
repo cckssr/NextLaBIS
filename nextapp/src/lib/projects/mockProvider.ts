@@ -30,6 +30,7 @@ export function getProjectOverviewMock(
   if (!project) return null;
   return {
     project,
+    canEdit: true,
     draftKey: getMockDraftKey(project),
     collections: getMockCollections()
       .filter((c) => c.project?.permId === projectPermId)

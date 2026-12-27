@@ -37,6 +37,11 @@ Checked by `npm run check-naming` (**CI**).
 - Use local state first. Introduce shared state only when several components need the same data.
 - Use `useMemo` and `useCallback` only for a measured problem.
 
+## Errors and log
+
+- Let an error pass if the code cannot do anything about it; Next.js shows the error page and logs it.
+- Log with `logger` on the server, never with `console`. See [Errors and logging](modules/logging.md).
+
 ## Styling
 
 - Use Mantine components and theme tokens; no other UI or CSS framework ([decision 3](decisions/0003-use-mantine-as-the-only-ui-library.md)).

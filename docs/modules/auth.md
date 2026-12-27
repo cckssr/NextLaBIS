@@ -50,7 +50,13 @@ return runAsUser((session) => fetchObjectOverview(session, permId));
 
 It shows the login page if there is no session, or if openBIS has ended it. `proxy.ts` only looks whether there is a cookie, to save a detour; it is no check. Do not rely on the layout either: Next.js does not render it again when the user moves to another page.
 
-An API route must not answer with the login page. It uses `getSession` and answers with status 401.
+An API route must not answer with the login page. Its domain function uses `runInSession` instead, which ends with an error of the category `session`. `answerWith` turns the categories of errors into a status, here 401, and the result into JSON:
+
+```ts
+return answerWith(() => getNavigationPath(page));
+```
+
+The function in the browser that calls the route then opens the login page.
 
 ## What can be exchanged
 

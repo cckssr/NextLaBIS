@@ -5,7 +5,11 @@ import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
-import { navigationLabel, type NavigationNode } from "@/lib/navigation/model";
+import {
+  navigationKey,
+  navigationLabel,
+  type NavigationNode,
+} from "@/lib/navigation/model";
 import { entityHref } from "@/lib/utils/entityHref";
 import { labelWithCode } from "@/lib/utils/labelWithCode";
 import classes from "./NavigationRecent.module.css";
@@ -62,7 +66,7 @@ export function NavigationRecent({
                 const Icon = ENTITY_KIND_ICONS[node.kind];
                 const label = navigationLabel(node);
                 return (
-                  <li key={`${node.kind}:${node.permId}`}>
+                  <li key={navigationKey(node)}>
                     <UnstyledButton
                       component={Link}
                       href={entityHref(node.kind, node.permId)}

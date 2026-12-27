@@ -55,6 +55,20 @@ describe("selectNavigationChildren", () => {
     ]);
   });
 
+  it("believes an entry that already knows whether something is below it", () => {
+    const [run] = children;
+    const known = [true, false].map((hasMatchesBelow, i) => ({
+      ...node("COLLECTION", `C${i}`, null, "2026-01-01"),
+      hasMatchesBelow,
+    }));
+    const { nodes } = selectNavigationChildren(
+      known,
+      { ...all, sort: byName, text: "run 10" },
+      () => [run],
+    );
+    expect(nodes.map(({ code }) => code)).toEqual(["C0"]);
+  });
+
   it("sorts numbers in names by value, and by code without a name", () => {
     expect(codes({ ...all, sort: byName })).toEqual([
       "EXP1",

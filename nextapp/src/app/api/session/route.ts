@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/browserSessions";
 import { SESSION_COOKIE } from "@/lib/auth/sessionCookie";
 import type { Credentials } from "@/lib/auth/sessionRequests";
+import { logger } from "@/lib/logging/logger";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { login } from "@/lib/openbis/session";
 
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     });
     return response;
   } catch (error) {
-    console.error("Login failed", error);
+    logger.error("Login failed", error);
     return answer(502);
   }
 }
@@ -60,7 +61,7 @@ export async function DELETE(request: NextRequest) {
   if (server && id) {
     await endBrowserSession(server, id).catch((error) =>
       // The openBIS session then ends by itself after a time without use.
-      console.error("openBIS logout failed", error),
+      logger.warn("openBIS logout failed", error),
     );
   }
   const response = answer(204);

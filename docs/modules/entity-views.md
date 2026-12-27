@@ -35,6 +35,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
 | `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
+| `EntityPageSkeleton` | Outline of the page while it loads |
 
 - **The breadcrumbs show where an entity is**, so the header does not repeat it. An object without a space has no levels above it and gets the badge *Shared*.
 - **The section id is also its anchor**, e.g. `/object/<permId>#parents`. Headings within a section, such as those of the property form, are passed as `headings` and need ids that are unique on the page.
@@ -117,6 +118,7 @@ New objects, collections, and projects are made on pages of their own below `/cr
 | --- | --- |
 | `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection, *Duplicate* on that of an object |
 | `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
+| `NewEntitySkeleton` | Outline of these pages while they load |
 | `EntityTypePicker` | The types, each a link to its form |
 | `NewEntityForm` | The form for an object or a collection; an `EntityEditProvider` that starts in edit mode |
 | `NewProjectForm` | The same for a project, with `NewProjectDescription` instead of properties |
@@ -141,9 +143,10 @@ Only for objects, because they come in series:
 | Component                | Role                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
 | `Header`                 | Title and create button                                                |
+| `DashboardSkeleton`      | The dashboard while its spaces load                                    |
 | `SearchCard`             | Search input                                                           |
 | `SpacesOverviewCard`     | List of spaces, limited by `maxSpaceCount`                             |
-| `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights; links to the space page |
+| `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights if known; links to the space page |
 | `ActivitiesOverviewCard` | Recent activities                                                      |
 
 New views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.
