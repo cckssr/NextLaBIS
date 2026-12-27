@@ -84,31 +84,27 @@ export function SignInForm({
       <form method="post" onSubmit={handleSubmit}>
         <Stack>
           {/* App and openBIS server. */}
-          <Group gap="xs" wrap="nowrap">
-            <IconNotebook size={25} stroke={1.5} aria-hidden />
+          <Group gap="xs" wrap="nowrap" justify="center">
+            <IconNotebook size={30} stroke={1.5} aria-hidden />
             <Title order={1}>{title}</Title>
           </Group>
-          <Text c="dimmed" style={{ overflowWrap: "anywhere" }}>
-            Sign in with your openBIS account on {serverName}.
-          </Text>
 
-          {/* Text of the installation, e.g. which account to use. */}
-          {info.message && (
-            <Text style={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
+          {/* Invitation message or standard message. */}
+          {info.message ? (
+            <Text
+              ta="center"
+              style={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }}
+            >
               {info.message}
             </Text>
+          ) : (
+            <Text c="dimmed" style={{ overflowWrap: "anywhere" }}>
+              Sign in with your openBIS account on {serverName}.
+            </Text>
           )}
-
-          {/* Why the last try failed. */}
-          {failure && (
-            <Alert color="danger" role="alert">
-              {MESSAGES[failure]}
-            </Alert>
-          )}
-
           {/* The names let password managers fill in the fields. */}
           <TextInput
-            label="User"
+            label="User-ID"
             name="username"
             autoComplete="username"
             autoCapitalize="none"
@@ -126,10 +122,21 @@ export function SignInForm({
           <Button type="submit" loading={isPending}>
             Sign in
           </Button>
+          {/* Why the last try failed. */}
+          {failure && (
+            <Alert color="danger" role="alert">
+              {MESSAGES[failure]}
+            </Alert>
+          )}
 
-          {/* Who helps if the login does not work. */}
+          {/* Contact information. */}
           {info.contactEmail && (
-            <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+            <Text
+              size="sm"
+              c="dimmed"
+              ta="center"
+              style={{ overflowWrap: "anywhere" }}
+            >
               Problems signing in? Contact{" "}
               <Anchor href={`mailto:${info.contactEmail}`} underline="always">
                 {info.contactEmail}
