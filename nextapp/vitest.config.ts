@@ -26,6 +26,18 @@ export default defineConfig({
         },
       },
       {
+        // The API adapter against a real openBIS server, see docs/modules/openbis.md
+        resolve: { alias: { "@": path.join(dirname, "src") } },
+        test: {
+          name: "openbis",
+          environment: "node",
+          include: ["openbis-tests/**/*.test.ts"],
+          // For servers with many objects.
+          testTimeout: 300_000,
+          hookTimeout: 60_000,
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
