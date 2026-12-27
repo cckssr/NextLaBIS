@@ -1,44 +1,25 @@
 /*
- * The more rights, the stronger the grey. No red or orange: they mean errors
- * and warnings. The text reaches a contrast of 4.5 : 1 on every grey.
+ * A soft tint per role, from the variant `light` of the theme, which also has
+ * readable text in both schemes. No red or orange: they mean errors and
+ * warnings.
  */
 /* FIXME: text is not vertically centered */
 .admin {
-  background-color: var(--mantine-color-gray-9);
-  color: var(--mantine-color-white);
-}
-
-:global([data-mantine-color-scheme="dark"]) .admin {
-  background-color: var(--mantine-color-gray-2);
-  color: var(--mantine-color-black);
+  background-color: var(--mantine-color-violet-light);
+  color: var(--mantine-color-violet-light-color);
 }
 
 .powerUser {
-  background-color: var(--mantine-color-gray-7);
-  color: var(--mantine-color-white);
-}
-
-:global([data-mantine-color-scheme="dark"]) .powerUser {
-  background-color: var(--mantine-color-gray-5);
-  color: var(--mantine-color-black);
+  background-color: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
 }
 
 .user {
-  background-color: var(--mantine-color-gray-4);
-  color: var(--mantine-color-black);
-}
-
-:global([data-mantine-color-scheme="dark"]) .user {
-  background-color: var(--mantine-color-dark-3);
-  color: var(--mantine-color-white);
+  background-color: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
 }
 
 .observer {
-  background-color: var(--mantine-color-gray-2);
-  color: var(--mantine-color-black);
-}
-
-:global([data-mantine-color-scheme="dark"]) .observer {
-  background-color: var(--mantine-color-dark-4);
-  color: var(--mantine-color-white);
+  background-color: var(--mantine-color-gray-light);
+  color: var(--mantine-color-gray-light-color);
 }

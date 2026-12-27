@@ -1,6 +1,6 @@
 import { Group } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen } from "storybook/test";
 
 import { RightsPill } from "./RightsPill";
 
@@ -34,6 +34,17 @@ export const EtlServer: Story = { args: { role: "ETL_SERVER" } };
 /** The user has no access at this level. */
 export const Disabled: Story = { args: { role: "DISABLED" } };
 
+/** The most important rights of the role. */
+export const Rights: Story = {
+  args: { role: "USER" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByText("user"));
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      /Cannot delete\.$/,
+    );
+  },
+};
+
 /** From the most rights to the fewest. */
 export const AllRoles: Story = {
   args: { role: "ADMIN" },
@@ -55,8 +66,8 @@ export const AllRolesDark: Story = {
 /**
  * The one story that proves the global CSS loaded: Mantine's stylesheet, the
  * theme and CSS modules. A story renders without them, so only a computed
- * style catches a broken preview. `.admin` uses var(--mantine-color-gray-9),
- * which is #212529.
+ * style catches a broken preview. `.admin` uses the light
+ * variant of violet, i.e. violet-1, which is #e5dbff.
  */
 export const CssCheck: Story = {
   args: { role: "ADMIN" },
@@ -64,7 +75,7 @@ export const CssCheck: Story = {
     const pill = canvas.getByText("admin").closest(".mantine-Pill-root");
     await expect(pill).not.toBeNull();
     await expect(getComputedStyle(pill as Element).backgroundColor).toBe(
-      "rgb(33, 37, 41)",
+      "rgb(229, 219, 255)",
     );
   },
 };

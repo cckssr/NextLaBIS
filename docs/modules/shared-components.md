@@ -17,7 +17,7 @@ Code: `nextapp/src/components/shared/`
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
 | `RichText/`     | Formatted text of openBIS: `RichTextView` shows it, `RichTextInput` edits it, see [Rich text](#rich-text) |
-| `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |
+| `RightsPill`    | The user's role in a space (admin, power user, user, observer), with its rights in a tooltip    |
 | `TagPill`       | One tag                                                                                         |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shared*.
