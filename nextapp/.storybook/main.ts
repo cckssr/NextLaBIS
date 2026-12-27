@@ -17,9 +17,10 @@ const config: StorybookConfig = {
       order: [
         "App",
         "Shell",
+        ["AppShellContent", "Header", "Tabs", "Navigation"],
         "Dashboard",
         "Entities",
-        ["Page", "Tables"],
+        ["Page", "Tables", "Create"],
         "Properties",
         ["Introduction", "Fields", "Form", "Building blocks"],
         "Shared",

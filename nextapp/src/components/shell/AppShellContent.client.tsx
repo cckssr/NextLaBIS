@@ -23,12 +23,12 @@ import {
 } from "@/lib/navigation/navigationState";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
-import { EntityTabs } from "./EntityTabs.client";
-import { EntityTabsMenu } from "./EntityTabsMenu.client";
-import { SideNav, type SideNavProps } from "./SideNav.client";
-import { TopNav } from "./TopNav.client";
-import { useEntityTabs } from "./useEntityTabs";
-import { useRecentPages } from "./useRecentPages";
+import { EntityTabs } from "./tabs/EntityTabs.client";
+import { EntityTabsMenu } from "./tabs/EntityTabsMenu.client";
+import { SideNav, type SideNavProps } from "./navigation/SideNav.client";
+import { TopNav } from "./header/TopNav.client";
+import { useEntityTabs } from "./tabs/useEntityTabs";
+import { useRecentPages } from "./navigation/useRecentPages";
 
 /** Of the main navigation, and of the tabs below it on wide screens. */
 const HEADER_HEIGHT = 60;

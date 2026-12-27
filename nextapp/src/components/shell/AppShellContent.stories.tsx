@@ -18,7 +18,7 @@ import { NAVIGATION_WIDTH } from "@/lib/navigation/navigationState";
 import { toPlainText } from "@/lib/richText/richTextValue";
 
 import AppShellContent from "./AppShellContent.client";
-import { Breadcrumbs } from "./Breadcrumbs.client";
+import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 
 const { space } = mockSpaceContents[0];
 

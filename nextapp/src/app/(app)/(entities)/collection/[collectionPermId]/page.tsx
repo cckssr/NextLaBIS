@@ -5,7 +5,7 @@ import { NewEntityButton } from "@/components/entities/create/NewEntityButton.cl
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
-import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 import { getEntityName } from "@/lib/entities/getEntityName";

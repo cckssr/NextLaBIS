@@ -1,5 +1,5 @@
 import { ActivitiesOverviewCard } from "@/components/dashboard/ActivitiesOverviewCard.server";
-import { Header } from "@/components/dashboard/Header.server";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader.server";
 import { SearchCard } from "@/components/dashboard/SearchCard.server";
 import { SpacesOverviewCard } from "@/components/dashboard/SpacesOverviewCard.server";
 import { Grid, GridCol, Stack } from "@mantine/core";
@@ -10,7 +10,7 @@ export default async function DashboardPage() {
 
   return (
     <Stack>
-      <Header />
+      <DashboardHeader />
       <SearchCard />
       {/* Spaces on the left, activities on the right. */}
       <Grid mt="md" gap="md">

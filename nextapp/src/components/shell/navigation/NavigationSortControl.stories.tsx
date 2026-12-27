@@ -23,7 +23,7 @@ function ControlledSort(args: NavigationSortControlProps) {
 }
 
 const meta = {
-  title: "Shell/NavigationSortControl",
+  title: "Shell/Navigation/NavigationSortControl",
   component: NavigationSortControl,
   args: { value: { by: "changed", direction: "desc" }, onChange: fn() },
   render: (args) => (

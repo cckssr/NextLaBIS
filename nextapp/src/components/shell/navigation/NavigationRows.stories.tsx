@@ -37,11 +37,11 @@ function RowsOfTree({ loadChildren, currentPath, ...rows }: RowsArgs) {
 }
 
 /**
- * The rows that [Shell/NavigationTree](?path=/docs/shell-navigationtree--docs)
- * and [Shell/NavigationList](?path=/docs/shell-navigationlist--docs) share.
+ * The rows that [Shell/Navigation/NavigationTree](?path=/docs/shell-navigation-navigationtree--docs)
+ * and [Shell/Navigation/NavigationList](?path=/docs/shell-navigation-navigationlist--docs) share.
  */
 const meta = {
-  title: "Shell/NavigationRows",
+  title: "Shell/Navigation/NavigationRows",
   component: RowsOfTree,
   args: {
     "aria-label": "Spaces",

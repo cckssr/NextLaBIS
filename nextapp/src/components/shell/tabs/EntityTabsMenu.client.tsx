@@ -48,7 +48,7 @@ export interface EntityTabsMenuProps {
 /**
  * Lists the open pages below each other, for when they do not fit in the row,
  * closes all of them, and names the shortcuts. Part of
- * [Shell/EntityTabs](?path=/docs/shell-entitytabs--docs).
+ * [Shell/Tabs/EntityTabs](?path=/docs/shell-tabs-entitytabs--docs).
  *
  * Client Component: opens and closes.
  */

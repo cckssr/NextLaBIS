@@ -23,7 +23,7 @@ const tabs = hrefs.map((href, index) => ({
 }));
 
 const meta = {
-  title: "Shell/EntityTabsMenu",
+  title: "Shell/Tabs/EntityTabsMenu",
   component: EntityTabsMenu,
   parameters: {
     nextjs: { appDirectory: true },

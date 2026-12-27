@@ -26,9 +26,9 @@ const tabOf = (href: string, more: Partial<EntityTab> = {}): EntityTab => ({
 });
 const labelOf = (href: string) => navigationLabel(nodes[href]);
 
-/** Second row of [Shell/TopNav](?path=/docs/shell-topnav--docs). */
+/** Second row of [Shell/Header/TopNav](?path=/docs/shell-header-topnav--docs). */
 const meta = {
-  title: "Shell/EntityTabs",
+  title: "Shell/Tabs/EntityTabs",
   component: EntityTabs,
   parameters: { layout: "fullscreen", nextjs: { appDirectory: true } },
   args: {
