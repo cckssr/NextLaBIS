@@ -89,6 +89,11 @@ function route(pathname: string, activeLabel: string | null): Story {
 /** Dashboard route: navigation collapsed. */
 export const Default: Story = route(shellRoutesMock.dashboard, "Dashboard");
 
+/** A page without content. */
+export const EmptyContent: Story = {
+  args: { children: null },
+};
+
 export const SearchRoute: Story = route("/search", "Search");
 
 export const CreateRoute: Story = route("/create", "Create");
