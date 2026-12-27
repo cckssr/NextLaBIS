@@ -5,7 +5,7 @@ import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
-import AppShellLayout from "@/components/shell/AppShellLayout.server";
+import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
 import { getNavigationEntities } from "@/lib/navigation/getNavigationEntities";
 import { getNavigationPath } from "@/lib/navigation/getNavigationPath";
@@ -38,7 +38,7 @@ export default async function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <AppShellLayout
+          <AppShellContent
             navigation={{
               loadChildren: getNavigationChildren,
               loadPath: getNavigationPath,
@@ -53,7 +53,7 @@ export default async function RootLayout({
             }}
           >
             {children}
-          </AppShellLayout>
+          </AppShellContent>
           <Notifications />
         </ThemeProvider>
       </body>
