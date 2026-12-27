@@ -201,7 +201,7 @@ export function SortableTable<T extends TableRow>({
   ));
 
   return (
-    <ScrollArea>
+    <div>
       {/* Search field: the table's own, or one passed in. */}
       {searchInput ? (
         searchInput
@@ -222,44 +222,46 @@ export function SortableTable<T extends TableRow>({
           ? formatCount(visibleRows.length, "row found", "rows found")
           : ""}
       </VisuallyHidden>
-      <Table
-        horizontalSpacing="md"
-        verticalSpacing="xs"
-        layout="auto"
-        {...tableProps}
-      >
-        {/* Column headings; a click sorts by the column. */}
-        <Table.Thead>
-          <Table.Tr>
-            {columns.map((col) => (
-              <Th
-                key={col.key}
-                sorted={sortBy === col.key}
-                reversed={reverseSortDirection}
-                sortable={col.sortable !== false}
-                onSort={() => setSorting(col.key)}
-                style={columnWidth(col)}
-              >
-                {col.label}
-              </Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
-        {/* Rows that match the search, or a message. */}
-        <Table.Tbody>
-          {rows.length > 0 ? (
-            rows
-          ) : (
+      <ScrollArea>
+        <Table
+          horizontalSpacing="md"
+          verticalSpacing="xs"
+          layout="auto"
+          {...tableProps}
+        >
+          {/* Column headings; a click sorts by the column. */}
+          <Table.Thead>
             <Table.Tr>
-              <Table.Td colSpan={columns.length}>
-                <Text fw={500} ta="center">
-                  {emptyMessage}
-                </Text>
-              </Table.Td>
+              {columns.map((col) => (
+                <Th
+                  key={col.key}
+                  sorted={sortBy === col.key}
+                  reversed={reverseSortDirection}
+                  sortable={col.sortable !== false}
+                  onSort={() => setSorting(col.key)}
+                  style={columnWidth(col)}
+                >
+                  {col.label}
+                </Th>
+              ))}
             </Table.Tr>
-          )}
-        </Table.Tbody>
-      </Table>
-    </ScrollArea>
+          </Table.Thead>
+          {/* Rows that match the search, or a message. */}
+          <Table.Tbody>
+            {rows.length > 0 ? (
+              rows
+            ) : (
+              <Table.Tr>
+                <Table.Td colSpan={columns.length}>
+                  <Text fw={500} ta="center">
+                    {emptyMessage}
+                  </Text>
+                </Table.Td>
+              </Table.Tr>
+            )}
+          </Table.Tbody>
+        </Table>
+      </ScrollArea>
+    </div>
   );
 }

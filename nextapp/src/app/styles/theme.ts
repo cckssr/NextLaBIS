@@ -1,5 +1,7 @@
 import { createTheme } from "@mantine/core";
 
+import inputClasses from "./inputs.module.css";
+
 /**
  * Mantine fills the keyboard-highlighted combobox option with the primary
  * colour and white text. The primary palette is grey, so dimmed secondary
@@ -140,9 +142,13 @@ export const theme = createTheme({
       },
     },
     Autocomplete: { styles: readableOptionHighlight },
+    Checkbox: { classNames: { input: inputClasses.checkbox } },
     Combobox: { styles: readableOptionHighlight },
     // Their header would count as another header of the page.
     Drawer: { defaultProps: { attributes: dialogHeader } },
+    Input: {
+      classNames: { wrapper: inputClasses.wrapper, input: inputClasses.input },
+    },
     // An element in a menu that is no entry confuses screen readers.
     Menu: { defaultProps: { withInitialFocusPlaceholder: false } },
     Modal: { defaultProps: { attributes: dialogHeader } },

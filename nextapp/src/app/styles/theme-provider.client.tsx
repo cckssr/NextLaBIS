@@ -40,6 +40,9 @@ const darkened = (color: string) =>
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
+    // 3.3 : 1 on white; WCAG asks for 3 : 1.
+    "--app-input-border": "var(--mantine-color-gray-6)",
+    "--app-input-focus": "var(--mantine-primary-color-filled)",
     // Links without `Anchor`, e.g. in the rich text editor.
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#616971",
@@ -58,6 +61,9 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--mantine-color-teal-outline": darkened("teal"),
   },
   dark: {
+    // 3.5 : 1 on an input, 4 : 1 on the body.
+    "--app-input-border": "var(--mantine-color-dark-2)",
+    "--app-input-focus": "var(--mantine-color-dark-0)",
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#a6a6a6",
     "--mantine-color-danger-text": "var(--mantine-color-danger-3)",

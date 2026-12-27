@@ -34,6 +34,8 @@ The filled variants of `warning`, `success`, `gray`, and `teal` are too light fo
 
 Colours that distinguish categories, such as roles in `RightsPill` or the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
 
+Borders of inputs use `--app-input-border`, and their focus ring `--app-input-focus`; both reach a contrast of 3 : 1. The theme sets them for every Mantine input (`nextapp/src/app/styles/inputs.module.css`). Only something that looks like an input without being one, such as the rich text editor, needs them itself.
+
 ## Pitfalls
 
 - The theme must use plain objects, because a server layout imports it. Functions such as `cssVariablesResolver` go into `ThemeProvider`, a Client Component. See [Rendering and data flow](rendering-and-data-flow.md#server-and-client).

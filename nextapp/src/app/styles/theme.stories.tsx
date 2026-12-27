@@ -211,6 +211,29 @@ export const TextColours: Story = {
   },
 };
 
+/** The border shows where an input is, and a ring which one has the focus. */
+export const InputBorders: Story = {
+  play: async ({ canvas, globals }) => {
+    const input = canvas.getByLabelText("Field with hint");
+    const invalid = canvas.getByLabelText("Field with error");
+    const dark = globals.theme === "dark";
+    // gray-6 / dark-2; an error keeps its colour.
+    await expect(getComputedStyle(input).borderColor).toBe(
+      dark ? "rgb(130, 130, 130)" : "rgb(134, 142, 150)",
+    );
+    await expect(getComputedStyle(invalid).borderColor).toBe(
+      dark ? "rgb(236, 119, 126)" : "rgb(201, 26, 37)",
+    );
+    input.focus();
+    await expect(getComputedStyle(input).outlineStyle).toBe("solid");
+  },
+};
+
+export const InputBordersDark: Story = {
+  ...InputBorders,
+  globals: { theme: "dark" },
+};
+
 /** Same samples in the dark scheme. */
 export const TextColoursDark: Story = {
   ...TextColours,
