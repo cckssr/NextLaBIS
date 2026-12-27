@@ -78,7 +78,7 @@ export function SignInForm({
   }
 
   return (
-    <Container component="main" size={400} py="xl">
+    <Container w="100%" size={400} py="xl">
       {/* `post`: sent before the page is ready, a form would otherwise write
           the password into the address. */}
       <form method="post" onSubmit={handleSubmit}>

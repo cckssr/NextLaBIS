@@ -22,7 +22,7 @@ Two more variables add something to the login page. Both are optional, and every
 | Variable | Shown as |
 | --- | --- |
 | `CONTACT_EMAIL` | Address for problems with the login |
-| `LOGIN_MESSAGE` | Plain text above the form, e.g. which account to use |
+| `LOGIN_MESSAGE` | Plain text above the form in place of the standard one, e.g. which account to use |
 
 ## Login step by step
 
