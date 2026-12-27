@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 
 import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getCurrentUser } from "@/lib/auth/getSession";
+import { getAppConfig } from "@/lib/config/getAppConfig";
 import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
 import { getNavigationEntities } from "@/lib/navigation/getNavigationEntities";
 import { getNavigationPath } from "@/lib/navigation/getNavigationPath";
@@ -21,9 +22,11 @@ export default async function AppLayout({
 }) {
   const isOpenbis = getOpenbisServer() !== null;
   const user = isOpenbis ? await getCurrentUser() : undefined;
+  const { title } = await getAppConfig();
   const cookieStore = await cookies();
   return (
     <AppShellContent
+      title={title}
       user={user}
       navigation={{
         loadChildren: getNavigationChildren,

@@ -14,6 +14,7 @@ import {
 } from "@/lib/navigation/mockProvider";
 
 import { writeEntityTabs } from "@/lib/navigation/entityTabs";
+import { NAVIGATION_WIDTH } from "@/lib/navigation/navigationState";
 import { toPlainText } from "@/lib/richText/richTextValue";
 
 import AppShellContent from "./AppShellContent.client";
@@ -46,6 +47,7 @@ const meta = {
     },
   },
   args: {
+    title: "NextLaBIS",
     navigation: {
       loadChildren: async (query) => getNavigationChildrenMock(query),
       loadPath: async (kind, id) => getNavigationPathMock(kind, id),
@@ -164,6 +166,32 @@ export const NavigationResized: Story = {
     canvas.getByRole("separator", { name: "Resize side navigation" }).focus();
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(width()).toBe(430));
+  },
+};
+
+/** At its narrowest, nothing in the filter and the sort control is cut off. */
+export const NavigationNarrowest: Story = {
+  args: {
+    navigation: {
+      ...meta.args.navigation,
+      defaultOpen: true,
+      defaultWidth: NAVIGATION_WIDTH.min,
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole("radio", { name: "Changed" });
+    const labels = canvasElement.querySelectorAll<HTMLElement>(
+      ".mantine-SegmentedControl-label",
+    );
+    await expect(labels).toHaveLength(3);
+    const range = document.createRange();
+    for (const label of labels) {
+      range.selectNodeContents(label);
+      // At least 8px on each side of the text
+      await expect(
+        label.clientWidth - range.getBoundingClientRect().width,
+      ).toBeGreaterThanOrEqual(16);
+    }
   },
 };
 
@@ -320,6 +348,45 @@ export const CloseAllTabs: Story = {
 export const LongContent: Story = {
   args: {
     children: <PageContent sections={20} />,
+  },
+};
+
+/**
+ * On phones the header stays one row high: the open pages are in a menu, with
+ * the actions of the current tab.
+ */
+export const MobileOpenPages: Story = {
+  ...OpenPages,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(
+      canvas.queryByRole("navigation", { name: "Open pages" }),
+    ).toBeNull();
+    await expect(
+      canvasElement.querySelector("header")?.getBoundingClientRect().height,
+    ).toBe(60);
+    const openMenu = async (count: number) => {
+      await userEvent.click(
+        canvas.getByRole("button", {
+          name: `Open pages: ${count}, unsaved changes`,
+        }),
+      );
+      await waitFor(() => expect(screen.getByRole("menu")).toBeVisible());
+    };
+    await openMenu(3);
+    // The current page is a preview until it is kept.
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Keep this page open" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await openMenu(3);
+    await expect(
+      screen.queryByRole("menuitem", { name: "Keep this page open" }),
+    ).toBeNull();
+    // Only the link: the one of Storybook does not call `onNavigate`.
+    await expect(
+      screen.getByRole("menuitem", { name: "Close this page" }),
+    ).toHaveAttribute("href", shellRoutesMock.object);
   },
 };
 

@@ -5,14 +5,20 @@ import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
+import { getAppConfig } from "@/lib/config/getAppConfig";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: { default: "NextLaBIS", template: "%s | NextLaBIS" },
-  description: "A modern ELN/LIMS interface for OpenBIS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await getAppConfig();
+  return {
+    title: { default: title, template: `%s | ${title}` },
+    applicationName: title,
+    description,
+  };
+}
 
 export default function RootLayout({
   children,

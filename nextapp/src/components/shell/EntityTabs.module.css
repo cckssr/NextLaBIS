@@ -37,6 +37,20 @@
   border-inline-start: 1px solid var(--app-shell-border-color);
 }
 
+/* Number of open pages, like the tab button of mobile browsers. */
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 4px;
+  border: 1.5px solid currentcolor;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
 /* In its new place; the pointer carries a copy. */
 .tab[data-dragged] {
   opacity: 0.4;

@@ -17,12 +17,7 @@ The environment variable `OPENBIS_URL` decides, e.g. `https://openbis.example.or
 - **Without it**, all pages show mock data and there is no login.
 - **With it**, every page needs a login, and mock data is never shown. A page that has only mock data shows a notice instead: `MOCK_PAGES` in `nextapp/src/proxy.ts` lists them. As a second barrier, domain functions call `assertMockData` before they return mock data. Remove both for a page when its domain function calls openBIS.
 
-Two more variables add something to the login page. Both are optional, and everyone who can open the page can read them:
-
-| Variable | Shown as |
-| --- | --- |
-| `CONTACT_EMAIL` | Address for problems with the login |
-| `LOGIN_MESSAGE` | Plain text above the form in place of the standard one, e.g. which account to use |
+A contact and a message on the login page are optional, see [Configuration](configuration.md).
 
 ## Login step by step
 

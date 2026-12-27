@@ -73,8 +73,8 @@ export function writeNavigationOpen(open: boolean): void {
 /** Also a cookie, for the same reason. */
 export const NAVIGATION_WIDTH_COOKIE = "nextlabis-navigation-width";
 
-/** In pixels. The narrowest fits the sort control, the widest leaves room on tablets. */
-export const NAVIGATION_WIDTH = { default: 300, min: 260, max: 500 };
+/** In pixels. The narrowest leaves the sort control some space, the widest leaves room on tablets. */
+export const NAVIGATION_WIDTH = { default: 340, min: 320, max: 500 };
 
 /** `undefined` if nothing valid was stored. */
 export function parseNavigationWidth(

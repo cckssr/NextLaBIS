@@ -4,18 +4,23 @@ import {
   ActionIcon,
   Box,
   Group,
+  Indicator,
   Kbd,
   Menu,
   Text,
   VisuallyHidden,
 } from "@mantine/core";
 import { useOs } from "@mantine/hooks";
-import { IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconChevronDown, IconPin, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
-import { NO_TAB_HREF, type EntityTab } from "@/lib/navigation/entityTabs";
+import {
+  hrefAfterClosing,
+  NO_TAB_HREF,
+  type EntityTab,
+} from "@/lib/navigation/entityTabs";
 import { navigationLabel } from "@/lib/navigation/model";
 import { parseEntityHref } from "@/lib/utils/entityHref";
 import classes from "./EntityTabs.module.css";
@@ -30,6 +35,14 @@ export interface EntityTabsMenuProps {
   /** Called before an entry opens its page. */
   onSelect: (href: string) => void;
   onCloseAll: () => void;
+  /**
+   * For small screens, where the menu takes the place of the tabs: the button
+   * shows how many pages are open, and the menu gets the actions of the
+   * current tab. They need `onPin` and `onClose`.
+   */
+  withCount?: boolean;
+  onPin?: (href: string) => void;
+  onClose?: (tab: EntityTab) => void;
 }
 
 /**
@@ -45,6 +58,9 @@ export function EntityTabsMenu({
   activeHref,
   onSelect,
   onCloseAll,
+  withCount,
+  onPin,
+  onClose,
 }: EntityTabsMenuProps) {
   const os = useOs();
   const isApple = os === "macos" || os === "ios";
@@ -54,6 +70,10 @@ export function EntityTabsMenu({
     { label: "Switch tab", modifiers },
     { label: "Move tab", modifiers: [...modifiers, shift] },
   ];
+  const hasDrafts = tabs.some((tab) => tab.hasDraft);
+  const activeTab = withCount
+    ? tabs.find((tab) => tab.href === activeHref)
+    : undefined;
   const closeAllProps = {
     leftSection: <IconX size={14} aria-hidden />,
     children: "Close all",
@@ -66,22 +86,34 @@ export function EntityTabsMenu({
       withInitialFocusPlaceholder={false}
     >
       <Menu.Target>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size={35}
-          radius={0}
-          className={classes.menu}
-          aria-label="All open pages"
-          title="All open pages"
-        >
-          <IconChevronDown size={16} aria-hidden />
-        </ActionIcon>
+        {withCount ? (
+          <ActionIcon
+            variant="subtle"
+            size="lg"
+            aria-label={`Open pages: ${tabs.length}${hasDrafts ? ", unsaved changes" : ""}`}
+          >
+            <Indicator color="warning" size={8} disabled={!hasDrafts}>
+              <span className={classes.count}>{tabs.length}</span>
+            </Indicator>
+          </ActionIcon>
+        ) : (
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size={35}
+            radius={0}
+            className={classes.menu}
+            aria-label="All open pages"
+            title="All open pages"
+          >
+            <IconChevronDown size={16} aria-hidden />
+          </ActionIcon>
+        )}
       </Menu.Target>
       <Menu.Dropdown>
         {/* The pages, in the order of their tabs. */}
         <Box mah="60vh" style={{ overflowY: "auto" }}>
-          {tabs.map(({ href, hasDraft }) => {
+          {tabs.map(({ href, hasDraft, pinned }) => {
             const page = parseEntityHref(href);
             if (!page) return null;
             const node = nodes[href];
@@ -107,7 +139,12 @@ export function EntityTabsMenu({
                 }
                 onNavigate={() => onSelect(href)}
               >
-                <Text size="sm" fw={isActive ? 600 : undefined} truncate>
+                <Text
+                  size="sm"
+                  fw={isActive ? 600 : undefined}
+                  fs={pinned ? undefined : "italic"}
+                  truncate
+                >
                   {label}
                 </Text>
               </Menu.Item>
@@ -115,6 +152,29 @@ export function EntityTabsMenu({
           })}
         </Box>
         <Menu.Divider />
+        {/* What the tab of the current page offers on wide screens. */}
+        {activeTab && !activeTab.pinned && (
+          <Menu.Item
+            leftSection={<IconPin size={14} aria-hidden />}
+            onClick={() => onPin?.(activeTab.href)}
+          >
+            Keep this page open
+          </Menu.Item>
+        )}
+        {activeTab && (
+          <Menu.Item
+            leftSection={<IconX size={14} aria-hidden />}
+            component={Link}
+            href={hrefAfterClosing(tabs, activeTab.href)}
+            scroll={false}
+            onNavigate={() => {
+              onSelect(hrefAfterClosing(tabs, activeTab.href));
+              onClose?.(activeTab);
+            }}
+          >
+            Close this page
+          </Menu.Item>
+        )}
         {/* Close all. On an entity page a link, as for closing one tab. */}
         {activeHref === null ? (
           <Menu.Item {...closeAllProps} onClick={onCloseAll} />

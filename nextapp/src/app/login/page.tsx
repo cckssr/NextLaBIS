@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { Center } from "@mantine/core";
 
-import { metadata as appMetadata } from "@/app/layout";
 import { SignInForm } from "@/components/auth/SignInForm.client";
-import { getLoginInfo } from "@/lib/auth/getLoginInfo";
 import { getSession } from "@/lib/auth/getSession";
 import { toReturnPath } from "@/lib/auth/returnPath";
+import { getAppConfig } from "@/lib/config/getAppConfig";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -22,12 +21,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const returnPath = toReturnPath((await searchParams).from);
   const server = getOpenbisServer();
   if (!server || (await getSession())) redirect(returnPath);
+  const { title, login } = await getAppConfig();
   return (
     <Center component="main" mih="100dvh">
       <SignInForm
-        title={appMetadata.title.default}
+        title={title}
         serverName={new URL(server.baseUrl).host}
-        info={getLoginInfo()}
+        info={login}
         returnPath={returnPath}
       />
     </Center>

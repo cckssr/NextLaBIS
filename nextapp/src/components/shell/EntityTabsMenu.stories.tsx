@@ -35,6 +35,8 @@ const meta = {
     activeHref: null,
     onSelect: fn(),
     onCloseAll: fn(),
+    onPin: fn(),
+    onClose: fn(),
   },
   decorators: [
     (Story) => (
@@ -67,6 +69,34 @@ export const Default: Story = {
         menu.getBoundingClientRect().right,
       );
     }
+  },
+};
+
+/**
+ * Takes the place of the tabs on small screens: shows their number, a dot for
+ * unsaved changes, and in the menu what the current tab offers.
+ */
+export const WithCount: Story = {
+  args: {
+    withCount: true,
+    activeHref: hrefs[0],
+    tabs: tabs.map((tab, index) => ({ ...tab, pinned: index !== 0 })),
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: `Open pages: ${tabs.length}, unsaved changes`,
+      }),
+    );
+    await waitFor(() => expect(screen.getByRole("menu")).toBeVisible());
+    await expect(
+      screen.getByRole("menuitem", { name: "Close this page" }),
+    ).toHaveAttribute("href", hrefs[1]);
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Keep this page open" }),
+    );
+    await expect(args.onPin).toHaveBeenCalledWith(hrefs[0]);
   },
 };
 

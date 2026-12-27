@@ -2,6 +2,7 @@
 
 import {
   AppShell,
+  Box,
   Group,
   Button,
   ActionIcon,
@@ -9,6 +10,7 @@ import {
   Text,
   Burger,
   Flex,
+  UnstyledButton,
 } from "@mantine/core";
 import {
   IconDashboard,
@@ -22,9 +24,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { PersonRef } from "@/lib/model/OpenBISModel";
+import classes from "./TopNav.module.css";
 import { UserMenu } from "./UserMenu.client";
 
 export interface TopNavProps {
+  /** Name of this installation; links to the dashboard. */
+  title: string;
   /** Page with its own button; any other value marks none. */
   currentView: { type: string };
   /** `id` of the side navigation. */
@@ -37,8 +42,10 @@ export interface TopNavProps {
   toggleNavigation: { mobile: () => void; desktop: () => void };
   /** Who is signed in. Mock data has no login and shows a made-up name. */
   user?: PersonRef;
-  /** Second row of the header, e.g. `EntityTabs`. */
+  /** Second row of the header on wide screens, e.g. `EntityTabs`. */
   children?: ReactNode;
+  /** Takes the place of the second row on small screens: a button. */
+  compactChildren?: ReactNode;
 }
 
 const VIEWS = [
@@ -67,20 +74,25 @@ const VIEWS = [
  * Top navigation bar shown on all application pages.
  *
  * Responsibilities:
- * - Links to the main pages
+ * - Links to the main pages; the title leads to the dashboard
  * - Toggle sidebar navigation
  * - Display user identity
+ *
+ * One row on small screens, two at most on wide ones. A title that is too long
+ * ends with "…"; nothing else gets smaller.
  *
  * Server/Client:
  * - Client Component (interactive)
  */
 export function TopNav({
+  title,
   currentView,
   navigationId,
   isNavigationOpen,
   toggleNavigation,
   user,
   children,
+  compactChildren,
 }: TopNavProps) {
   const burgerProps = {
     size: "md",
@@ -102,7 +114,7 @@ export function TopNav({
           {...burgerProps}
           opened={isNavigationOpen.mobile}
           onClick={toggleNavigation.mobile}
-          mx="xs"
+          mr="xs"
           aria-expanded={isNavigationOpen.mobile}
           hiddenFrom="sm"
         />
@@ -115,16 +127,30 @@ export function TopNav({
           visibleFrom="sm"
         />
 
-        {/* Logo and title */}
-        <Group gap="xs" wrap="nowrap" visibleFrom="sm">
-          <IconNotebook size={25} stroke={1.5} />
-          <Text fw={600} size="h1" style={{ whiteSpace: "nowrap" }}>
-            OpenBIS ELN-LIMS
-          </Text>
-        </Group>
+        {/* Logo and title, link to the dashboard. */}
+        <UnstyledButton
+          component={Link}
+          href="/dashboard"
+          className={classes.home}
+          title={title}
+          aria-label={`${title}, home`}
+          aria-current={currentView.type === "dashboard" ? "page" : undefined}
+        >
+          <IconNotebook size={25} stroke={1.5} className={classes.logo} />
+          <span className={classes.titleSpace}>
+            <Text span fw={600} truncate className={classes.title}>
+              {title}
+            </Text>
+          </span>
+        </UnstyledButton>
 
         {/* Main pages */}
-        <Group ml={{ base: 0, sm: "xl" }} gap={8} wrap="nowrap">
+        <Group
+          ml={{ base: "auto", sm: "xl" }}
+          className={classes.views}
+          wrap="nowrap"
+          flex="none"
+        >
           {VIEWS.map((view) => (
             <NavigationButton
               key={view.viewType}
@@ -135,7 +161,15 @@ export function TopNav({
         </Group>
 
         {/* User info */}
-        <Group ml="auto" mr={{ base: 0, sm: "md" }} wrap="nowrap">
+        <Group
+          ml={{ base: 0, sm: "auto" }}
+          mr={{ base: 0, sm: "md" }}
+          pl={{ base: 0, sm: "xs" }}
+          className={classes.user}
+          wrap="nowrap"
+          flex="none"
+        >
+          {compactChildren && <Box hiddenFrom="sm">{compactChildren}</Box>}
           {user ? (
             <UserMenu user={user} />
           ) : (
@@ -148,8 +182,8 @@ export function TopNav({
           )}
         </Group>
       </Flex>
-      {/* Second row */}
-      {children}
+      {/* Second row, only on wide screens. */}
+      {children && <Box visibleFrom="sm">{children}</Box>}
     </AppShell.Header>
   );
 }
@@ -163,7 +197,8 @@ interface NavigationButtonProps {
 
 /**
  * Link to a main page: icon and label on wide screens, only the icon on small
- * ones. A link, so unsaved changes can stop it.
+ * ones. A link, so unsaved changes can stop it. On phones the title replaces
+ * the one to the dashboard.
  */
 function NavigationButton({
   href,
@@ -196,6 +231,7 @@ function NavigationButton({
         title={label}
         size="lg"
         hiddenFrom="md"
+        visibleFrom={href === "/dashboard" ? "sm" : undefined}
       >
         <IconComponent stroke={1.5} />
       </ActionIcon>

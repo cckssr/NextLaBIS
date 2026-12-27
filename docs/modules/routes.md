@@ -28,7 +28,7 @@ Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around t
 
 - **Entities are addressed by permId**, because identifiers change when an entity is moved. Spaces are the exception: their code is their permId.
 - **Build links with `entityHref(kind, id)`** from `nextapp/src/lib/utils/entityHref.ts`, so the route structure is defined in one place.
-- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles, wraps every page in `ThemeProvider` (theme and text colours, see [Styling and theme](../architecture/styling-and-theme.md)). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
+- **The root layout** (`nextapp/src/app/layout.tsx`) loads the Mantine styles, wraps every page in `ThemeProvider` (theme and text colours, see [Styling and theme](../architecture/styling-and-theme.md)), and takes the title and the description of the site from the [configuration](configuration.md). Style imports added there must also be added to `nextapp/.storybook/preview.ts`.
 
 ## Adding an entity page
 
