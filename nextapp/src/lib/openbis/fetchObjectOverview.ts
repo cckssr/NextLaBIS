@@ -1,6 +1,7 @@
 import type { ObjectOverview } from "@/lib/objects/model";
 import type { SampleDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { NAMED_TYPE, PROPERTIES } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
   toAssignments,
@@ -11,30 +12,19 @@ import {
   toReferenceObjects,
 } from "./toModel";
 
-const PROPERTIES = dto("property.fetchoptions.PropertyFetchOptions");
 const PERSON = dto("person.fetchoptions.PersonFetchOptions");
 const COLLECTION = dto("experiment.fetchoptions.ExperimentFetchOptions");
 
-/** The assignments of a type as far as `getEntityName` needs them. */
-const NAME_ASSIGNMENTS = dto(
-  "property.fetchoptions.PropertyAssignmentFetchOptions",
-  { propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions") },
-);
-
 /** An object as lists show it. */
 const OBJECT_ROW = dto("sample.fetchoptions.SampleFetchOptions", {
-  type: dto("sample.fetchoptions.SampleTypeFetchOptions", {
-    propertyAssignments: NAME_ASSIGNMENTS,
-  }),
+  type: NAMED_TYPE.OBJECT,
   properties: PROPERTIES,
   experiment: COLLECTION,
 });
 
 /** A dataset as lists show it. */
 const DATASET_ROW = dto("dataset.fetchoptions.DataSetFetchOptions", {
-  type: dto("dataset.fetchoptions.DataSetTypeFetchOptions", {
-    propertyAssignments: NAME_ASSIGNMENTS,
-  }),
+  type: NAMED_TYPE.DATASET,
   properties: PROPERTIES,
   sample: dto("sample.fetchoptions.SampleFetchOptions"),
   experiment: COLLECTION,
@@ -73,8 +63,16 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
 });
 
 /**
- * Loads what the page of an object shows, except its files, which another
- * server has, and the key of the draft, which is no matter of openBIS.
+ * What openBIS knows of the page of an object. Its files are on another
+ * server, and editing is a matter of the app.
+ */
+export type OpenbisObjectOverview = Omit<
+  ObjectOverview,
+  "files" | "draftKey" | "canEdit"
+>;
+
+/**
+ * Loads what the page of an object shows.
  *
  * @returns `null` if the object does not exist or the user may not see it;
  *   openBIS does not tell which
@@ -82,7 +80,7 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
 export async function fetchObjectOverview(
   session: OpenbisSession,
   permId: string,
-): Promise<Omit<ObjectOverview, "files" | "draftKey"> | null> {
+): Promise<OpenbisObjectOverview | null> {
   const result = await callOpenbis<Record<string, SampleDto>>(
     session,
     "getSamples",

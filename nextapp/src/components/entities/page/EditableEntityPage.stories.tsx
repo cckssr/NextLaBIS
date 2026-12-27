@@ -155,6 +155,16 @@ export const Frozen: Story = {
   },
 };
 
+/** Everything can be read, but there is nothing to edit with. */
+export const ReadOnly: Story = {
+  args: { canEdit: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+    await expect(canvas.queryByText(/^Frozen in openBIS/)).toBeNull();
+    await expect(canvas.getAllByText("QD_B1_001")[0]).toBeVisible();
+  },
+};
+
 /** The type of the entity has no properties, so there is nothing to edit. */
 export const NoProperties: Story = {
   args: {

@@ -31,6 +31,11 @@ export interface EditableEntityPageProps<E extends EditableEntityDetail> {
   name: string | null;
   /** What the *Properties* section needs besides the entity. */
   properties: PropertiesOverview;
+  /**
+   * Whether the user can edit the entity. Without it, the page has no *Edit*.
+   * @default true
+   */
+  canEdit?: boolean;
   breadcrumbs: ReactNode;
   /** What can be done with the entity as a whole, in the header. */
   actions?: ReactNode;
@@ -58,12 +63,13 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
   entity,
   name,
   properties: { assignments, referenceObjects, draftKey },
+  canEdit = true,
   breadcrumbs,
   actions,
   sections,
 }: EditableEntityPageProps<E>) {
   // A type without properties leaves nothing to edit.
-  const hasProperties = assignments.length > 0;
+  const hasEdit = canEdit && assignments.length > 0;
 
   return (
     <EntityPageEditProvider entity={entity}>
@@ -75,14 +81,14 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
           <EntityStickyHeader
             entity={entity}
             name={name}
-            actions={hasProperties && <EntityEditButton secondary />}
+            actions={hasEdit && <EntityEditButton secondary />}
           />
         }
         identification={<EntityIdentification entity={entity} />}
         sections={{
           ...sections,
           properties: {
-            actions: hasProperties && <EntityEditButton />,
+            actions: hasEdit && <EntityEditButton />,
             content: (
               <EntityPropertyFields
                 assignments={assignments}

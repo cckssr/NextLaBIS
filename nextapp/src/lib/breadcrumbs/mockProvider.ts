@@ -15,8 +15,7 @@ import type {
   OpenbisPermId,
   Rel,
 } from "@/lib/model/OpenBISModel";
-import { entityHref } from "@/lib/utils/entityHref";
-import type { Crumb } from "./model";
+import { toCrumb, type Crumb } from "./model";
 
 const findNamed = (id: OpenbisPermId) =>
   [...getMockCollections(), ...getMockObjects(), ...allMockDatasets].find(
@@ -33,13 +32,7 @@ function nameOf(permId: OpenbisPermId): string | null {
 function trail(...refs: Rel<EntityRef>[]): Crumb[] {
   return refs
     .filter((ref) => ref != null)
-    .map(({ kind, permId, code }) => ({
-      kind,
-      id: permId,
-      label: nameOf(permId) ?? code,
-      code,
-      href: entityHref(kind, permId),
-    }));
+    .map((ref) => toCrumb({ ...ref, name: nameOf(ref.permId) }));
 }
 
 function spaceTrail(code: string): Crumb[] {

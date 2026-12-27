@@ -21,7 +21,9 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `dto.ts` | Types of the DTOs, with the fields NextLaBIS reads |
 | `dtoReader.ts` | Finds a DTO that openBIS sent only as a number |
 | `toModel.ts` | Translates DTOs into the model |
+| `fetchOptions.ts` | Parts of requests that several functions share |
 | `fetch<Entity>Overview.ts` | One request for everything a page shows |
+| `fetch<Entity>Path.ts` | The levels above an entity, for the breadcrumbs |
 
 ## Rules of the API
 
@@ -40,6 +42,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `object-named-1.json` | Name, restricted OBJECT property, child that is also a component, dataset, MATERIAL on 20.10 |
 | `object-named-2.json` | Parent and container |
 | `object-shared.json` | No space, project, or collection |
+| `object-path-named-1.json` | The levels above `object-named-1.json` |
 
 ## Tests against a real server
 
@@ -54,7 +57,7 @@ OPENBIS_TEST_PASSWORD=…
 ```
 
 - **It changes no data.** The only write is one that openBIS must refuse, because its object does not exist.
-- **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, and the assignments of its type. The codecs must understand every value.
+- **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
 

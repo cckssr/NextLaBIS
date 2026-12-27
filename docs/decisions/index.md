@@ -35,7 +35,7 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [21](0021-browser-requests-use-api-routes.md)                 | Browser requests use API routes                | accepted |
 | [22](0022-keep-tabs-as-links-and-drafts.md)                   | Tabs are links, drafts carry unsaved changes   | accepted |
 | [23](0023-edit-rich-text-with-tiptap.md)                      | Edit rich text with Tiptap, write HTML of the ELN | accepted |
-| [24](0024-keep-browser-sessions-in-memory.md)                 | Keep browser sessions in memory                | proposed |
+| [24](0024-keep-browser-sessions-in-memory.md)                 | Keep browser sessions in memory                | accepted |
 
 Decisions about single property fields are not listed here. They are numbered separately in the Storybook page [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).
 
