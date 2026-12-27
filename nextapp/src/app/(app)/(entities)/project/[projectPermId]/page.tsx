@@ -23,7 +23,7 @@ export async function generateMetadata({
 }: ProjectOverviewPageProps): Promise<Metadata> {
   const { projectPermId } = await params;
   const overview = await getProjectOverview(projectPermId);
-  return { title: overview?.project.code };
+  return { title: overview?.project.code ?? "Not found" };
 }
 
 /**

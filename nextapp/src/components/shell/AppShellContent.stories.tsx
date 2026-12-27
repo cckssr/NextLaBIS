@@ -272,9 +272,10 @@ export const OpenPages: Story = {
   play: async ({ canvas }) => {
     const tabs = within(canvas.getByRole("navigation", { name: "Open pages" }));
     await expect(tabs.getAllByRole("listitem")).toHaveLength(3);
-    await expect(
-      tabs.getByRole("link", { current: "page" }),
-    ).toHaveAttribute("href", shellRoutesMock.space);
+    await expect(tabs.getByRole("link", { current: "page" })).toHaveAttribute(
+      "href",
+      shellRoutesMock.space,
+    );
     await expect(
       await tabs.findByRole("button", { name: /^Keep .* open$/ }),
     ).toBeVisible();
@@ -351,6 +352,29 @@ export const LongContent: Story = {
   },
 };
 
+/** The header does not cover what gets the focus on the way back up. */
+export const FocusBelowHeader: Story = {
+  args: {
+    children: Array.from({ length: 60 }, (_, i) => (
+      <Text key={i}>
+        <a href={`#${i}`}>Link {i}</a>
+      </Text>
+    )),
+  },
+  play: async ({ canvas, canvasElement }) => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const link = canvas.getByRole("link", { name: "Link 5" });
+    link.focus();
+    const header = canvasElement.querySelector("header");
+    if (!header) throw new Error("AppShell header not found");
+    await waitFor(() =>
+      expect(link.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        header.getBoundingClientRect().bottom,
+      ),
+    );
+  },
+};
+
 /**
  * On phones the header stays one row high: the open pages are in a menu, with
  * the actions of the current tab.
@@ -394,10 +418,19 @@ export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/** On mobile the opened navigation covers the full width. */
+/**
+ * On mobile the opened navigation covers the full width. The page behind it
+ * cannot get the focus.
+ */
 export const MobileNavigationOpen: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
-  play: openNavigation,
+  play: async (context) => {
+    const { canvasElement } = context;
+    const main = canvasElement.querySelector("main");
+    await expect(main).not.toHaveAttribute("inert");
+    await openNavigation(context);
+    await expect(main).toHaveAttribute("inert");
+  },
 };
 
 /** It would hide the page that was chosen, so it closes. */

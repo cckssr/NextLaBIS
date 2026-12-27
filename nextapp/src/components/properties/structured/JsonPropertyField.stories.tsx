@@ -117,8 +117,8 @@ export const CopyInView: Story = {
     await expect(writeText).toHaveBeenCalledTimes(1);
     await expect(writeText).toHaveBeenCalledWith(jsonLongValue);
     await expect(
-      await canvas.findByRole("button", { name: "Copied" }),
-    ).toBeVisible();
+      await canvas.findByText("Copied", { selector: "[role=status]" }),
+    ).toBeInTheDocument();
   },
 };
 

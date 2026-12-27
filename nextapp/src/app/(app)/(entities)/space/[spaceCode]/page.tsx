@@ -23,7 +23,7 @@ export async function generateMetadata({
 }: SpaceOverviewPageProps): Promise<Metadata> {
   const { spaceCode } = await params;
   const overview = await getSpaceOverview(spaceCode);
-  return { title: overview?.space.code };
+  return { title: overview?.space.code ?? "Not found" };
 }
 
 /**

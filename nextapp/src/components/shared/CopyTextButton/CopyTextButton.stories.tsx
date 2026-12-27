@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen, waitFor } from "storybook/test";
 
 import {
   clipboardWrite,
@@ -20,14 +20,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A click copies the whole value and shows "Copied" for a moment. */
+/** A click copies the whole value, and shows and announces "Copied" for a moment. */
 export const Default: Story = {
   beforeEach: stubClipboard,
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
-    await expect(
-      await canvas.findByRole("button", { name: "Copied" }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Copied"),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Copied"),
+    );
     await expect(clipboardWriteText).toHaveBeenCalledWith(args.value);
   },
 };
@@ -44,7 +47,9 @@ export const WithFormatting: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Copy Evaluation" }),
     );
-    await canvas.findByRole("button", { name: "Copied" });
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Copied"),
+    );
     const [item] = clipboardWrite.mock.calls[0][0];
     await expect(item.types).toEqual(["text/plain", "text/html"]);
   },
@@ -60,10 +65,10 @@ export const Refused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy JSON" }));
     await expect(
-      await canvas.findByRole("button", {
-        name: "The browser does not allow copying",
+      await canvas.findByText("The browser does not allow copying", {
+        selector: "[role=status]",
       }),
-    ).toBeVisible();
+    ).toBeInTheDocument();
   },
 };
 

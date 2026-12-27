@@ -46,7 +46,11 @@ Checked by `npm run check-naming` (**CI**).
 ## Accessibility
 
 - Everything interactive works with the keyboard and has a visible focus.
+- Nothing that sticks to the window may cover what has the focus. The page keeps it below the headers and above the bar for saving; see [App shell](modules/shell.md#place-of-the-page).
 - Icon-only buttons have a label.
+- A change that only the eyes notice, such as the number of matches, is also written into an element with `role="status"`. The element is there from the start; only its text changes.
+- Every page has its own title (`metadata`) and one `h1`, and no heading level is skipped. Screen readers read the title when the page changes. To make a heading look smaller, set `size`, not `order`.
+- What a tooltip says is also in the page, visible or as `VisuallyHidden`, unless it repeats the label.
 - Use semantic elements, and let Mantine connect labels, hints and errors to inputs.
 - Do not lower the accessibility check level to silence a finding.
 

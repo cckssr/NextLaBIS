@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Tooltip } from "@mantine/core";
+import { ActionIcon, Tooltip, VisuallyHidden } from "@mantine/core";
 import { useTimeout } from "@mantine/hooks";
 import { IconCheck, IconCopy, IconX } from "@tabler/icons-react";
 import { useState } from "react";
@@ -68,7 +68,7 @@ export function CopyTextButton({
     RESULT_TIMEOUT,
   );
   const { color, Icon, ...result } = STATES[state];
-  const name = "message" in result ? result.message : label;
+  const message = "message" in result ? result.message : "";
 
   async function copy(text: string) {
     try {
@@ -81,17 +81,21 @@ export function CopyTextButton({
   }
 
   return (
-    <Tooltip label={name} withArrow disabled={!value}>
-      <ActionIcon
-        variant="subtle"
-        color={color}
-        size="sm"
-        aria-label={name}
-        disabled={!value}
-        onClick={() => value && void copy(value)}
-      >
-        <Icon size={16} aria-hidden />
-      </ActionIcon>
-    </Tooltip>
+    <>
+      <Tooltip label={message || label} withArrow disabled={!value}>
+        <ActionIcon
+          variant="subtle"
+          color={color}
+          size="sm"
+          aria-label={label}
+          disabled={!value}
+          onClick={() => value && void copy(value)}
+        >
+          <Icon size={16} aria-hidden />
+        </ActionIcon>
+      </Tooltip>
+      {/* The result, for screen readers. */}
+      <VisuallyHidden role="status">{message}</VisuallyHidden>
+    </>
   );
 }

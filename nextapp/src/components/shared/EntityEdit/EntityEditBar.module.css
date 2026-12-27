@@ -1,3 +1,16 @@
+/*
+ * Keeps the focus and the cursor above the bar, at the height it has on a
+ * phone. The bar itself is always in view: without the negative margin, the
+ * page would move with every step of the Tab key in it.
+ */
+:root:has(.bar) {
+  scroll-padding-bottom: 120px;
+}
+
+.bar :is(a, button, input) {
+  scroll-margin-block: 0 -120px;
+}
+
 .bar {
   position: sticky;
   bottom: 0;

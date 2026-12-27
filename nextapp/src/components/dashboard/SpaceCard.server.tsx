@@ -8,6 +8,7 @@ import {
   Grid,
   GridCol,
   Pill,
+  VisuallyHidden,
   type GroupProps,
 } from "@mantine/core";
 import {
@@ -30,12 +31,16 @@ import { formatCount } from "@/lib/utils/pluralize";
 /** Number of tags shown in the card header before collapsing the rest into a "+N" pill. */
 export const MAX_VISIBLE_TAGS = 3;
 
-/** Small icon with a value next to it, e.g. the number of projects. */
+/**
+ * Small icon with a value next to it, e.g. the number of projects. `label`
+ * says what the value is, if it does not say so itself.
+ */
 function Metric({
   icon: Icon,
+  label,
   children,
   ...others
-}: GroupProps & { icon: TablerIcon }) {
+}: GroupProps & { icon: TablerIcon; label?: string }) {
   return (
     <Group gap={0} align="left" {...others}>
       <Icon
@@ -45,6 +50,7 @@ function Metric({
         aria-hidden
       />
       <Text size="xs" ml="xs" mr="lg" c="dimmed">
+        {label && <VisuallyHidden>{label} </VisuallyHidden>}
         {children}
       </Text>
     </Group>
@@ -82,7 +88,7 @@ export function SpaceCard({
           align="center"
           style={{ overflow: "hidden" }}
         >
-          <Title order={4} mr="lg">
+          <Title order={3} size="h4" mr="lg">
             {formattedCode}
           </Title>
           <RightsPill role={spaceRights} />
@@ -118,12 +124,14 @@ export function SpaceCard({
           </GridCol>
           <GridCol span={gridSpan}>
             <Tooltip label="Last modified by">
-              <Metric icon={IconUser}>{modifiedBy}</Metric>
+              <Metric icon={IconUser} label="Last modified by">
+                {modifiedBy}
+              </Metric>
             </Tooltip>
           </GridCol>
           <GridCol span={gridSpan}>
             <Tooltip label="Last modification date">
-              <Metric icon={IconClock}>
+              <Metric icon={IconClock} label="Last modified">
                 {formatRelativeTime(modificationDate)}
               </Metric>
             </Tooltip>

@@ -39,6 +39,19 @@
   outline: none;
 }
 
+/*
+ * Whatever gets the focus stays below the headers, which cover the page. Pages
+ * with a sticky header of their own set its height. Parts that are sticky
+ * themselves set 0, or the page would move with every step of the Tab key.
+ */
+.main
+  :where(a, button, input, textarea, select, [tabindex], [contenteditable]) {
+  scroll-margin-top: calc(
+    var(--app-shell-header-offset, 0px) +
+      var(--entity-sticky-header-height, 0px)
+  );
+}
+
 .skipLink {
   position: fixed;
   top: 8px;

@@ -10,8 +10,10 @@ export function ActivitiesOverviewCard() {
     <Card withBorder={true} p="lg" shadow="md" radius="lg">
       {/* Heading. */}
       <Group gap="md" align="center" mb="xs">
-        <IconActivity size={20} />
-        <Title order={4}>Your Activities</Title>
+        <IconActivity size={20} aria-hidden />
+        <Title order={2} size="h4">
+          Your Activities
+        </Title>
       </Group>
       <Text c="dimmed">Overview of your recent activities</Text>
       {/* The activities. */}

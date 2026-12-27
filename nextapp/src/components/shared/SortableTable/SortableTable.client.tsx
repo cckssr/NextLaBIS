@@ -24,6 +24,7 @@ import {
   Text,
   TextInput,
   UnstyledButton,
+  VisuallyHidden,
 } from "@mantine/core";
 import {
   cellText,
@@ -32,6 +33,7 @@ import {
   type TableColumn,
   type TableRow,
 } from "@/lib/utils/tableRows";
+import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./SortableTable.module.css";
 
 export interface ColumnDef extends TableColumn {
@@ -101,14 +103,18 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
   }
 
   return (
-    <Table.Th className={classes.th} style={style}>
+    <Table.Th
+      className={classes.th}
+      style={style}
+      aria-sort={sorted ? (reversed ? "descending" : "ascending") : undefined}
+    >
       <UnstyledButton onClick={onSort} className={classes.control}>
         <Group justify="space-between" wrap="nowrap">
           <Text fw={500} fz="sm">
             {children}
           </Text>
           <Center className={classes.icon}>
-            <Icon size={16} stroke={1.5} />
+            <Icon size={16} stroke={1.5} aria-hidden />
           </Center>
         </Group>
       </UnstyledButton>
@@ -210,6 +216,12 @@ export function SortableTable<T extends TableRow>({
           readOnly={isControlledSearch}
         />
       ) : null}
+      {/* What the search found, for screen readers. */}
+      <VisuallyHidden role="status">
+        {currentSearch.trim()
+          ? formatCount(visibleRows.length, "row found", "rows found")
+          : ""}
+      </VisuallyHidden>
       <Table
         horizontalSpacing="md"
         verticalSpacing="xs"

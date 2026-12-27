@@ -7,11 +7,11 @@ import {
   Text,
   useAppShellResize,
 } from "@mantine/core";
-import { useMounted } from "@mantine/hooks";
+import { useMediaQuery, useMounted } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
@@ -33,6 +33,9 @@ import { useRecentPages } from "./navigation/useRecentPages";
 /** Of the main navigation, and of the tabs below it on wide screens. */
 const HEADER_HEIGHT = 60;
 const TABS_HEIGHT = 36;
+
+/** Where the navigation covers the page, as in the CSS module. */
+const PHONE = "(max-width: 47.99em)";
 
 /** Time to reopen a tab with unsaved changes, as for undoing *Discard*. */
 const REOPEN_TIME_MS = 10_000;
@@ -126,6 +129,17 @@ export default function AppShellContent({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
   const isOpen = mobileOpen || desktopOpen;
+  const isPhone = useMediaQuery(PHONE);
+
+  // A link on the page disappears with it, and so does the focus. Without
+  // this, the keyboard would start over at the top of the window.
+  const shownPath = useRef(pathname);
+  useEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    if (document.activeElement !== document.body) return;
+    document.getElementById(mainId)?.focus({ preventScroll: true });
+  }, [pathname, mainId]);
 
   // Rendered from the first opening on, so that closing keeps its state. Not
   // on the server, which does not know what this browser remembers.
@@ -306,7 +320,13 @@ export default function AppShellContent({
       </AppShell.Navbar>
 
       {/* The page. */}
-      <AppShell.Main id={mainId} tabIndex={-1} className={classes.main}>
+      <AppShell.Main
+        id={mainId}
+        tabIndex={-1}
+        className={classes.main}
+        // Nobody can see where the focus is behind the navigation.
+        inert={mobileOpen && isPhone}
+      >
         <div className={classes.page}>
           <EntityTabsContext value={entityTabs.context}>
             {children}

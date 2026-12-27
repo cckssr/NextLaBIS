@@ -40,6 +40,8 @@ const darkened = (color: string) =>
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
+    // Links without `Anchor`, e.g. in the rich text editor.
+    "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#616971",
     "--mantine-color-danger-text": "var(--mantine-color-danger-7)",
     "--mantine-color-warning-text": "var(--mantine-color-warning-9)",
@@ -56,6 +58,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--mantine-color-teal-outline": darkened("teal"),
   },
   dark: {
+    "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#a6a6a6",
     "--mantine-color-danger-text": "var(--mantine-color-danger-3)",
     "--mantine-color-danger-outline": "var(--mantine-color-danger-text)",

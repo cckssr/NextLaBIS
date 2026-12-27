@@ -90,7 +90,8 @@ function combineBackup(parts: readonly EntityEditPart[]): EntityEditBackup {
  *   entity is never saved in part.
  * - A short notification confirms saving. Errors stay in the bar and at the
  *   fields until they are solved.
- * - Discarding asks nothing, but can be undone for ten seconds.
+ * - Discarding asks nothing, but can be undone for ten seconds; for longer with
+ *   the keyboard, which takes more steps to the button.
  * - Leaving the page with unsaved changes asks first, except inside the app
  *   if the page has a tab: they are there again when the user comes back.
  * - State belongs to the provider, not to the app: several entities can be
@@ -285,6 +286,7 @@ export function EntityEditProvider({
   }
 
   function handleDiscard() {
+    const byKeyboard = document.activeElement?.matches(":focus-visible");
     const undoParts = parts.map((part) => part.actions.current.discard());
     setError(null);
     setMode(initialMode);
@@ -299,7 +301,7 @@ export function EntityEditProvider({
     notifications.show({
       id: undoId,
       color: "warning",
-      autoClose: UNDO_TIME_MS,
+      autoClose: byKeyboard ? false : UNDO_TIME_MS,
       message: (
         <Group justify="space-between" wrap="nowrap">
           <Text size="sm">{formatCount(changeCount, "change")} discarded</Text>

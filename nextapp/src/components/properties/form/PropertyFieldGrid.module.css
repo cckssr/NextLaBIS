@@ -28,8 +28,8 @@
   position: relative;
   min-width: 0;
   margin-bottom: 16px;
-  /* Keep a focused field between the sticky headers and the sticky bar. */
-  scroll-margin-block: var(--entity-page-top, 80px) 120px;
+  /* Keep a focused field below the sticky headers. */
+  scroll-margin-top: var(--entity-page-top, 80px);
 }
 
 /* In the gap between the columns, so nothing moves. */
