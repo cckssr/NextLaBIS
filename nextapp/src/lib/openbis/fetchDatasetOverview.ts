@@ -27,13 +27,10 @@ const DATASET_OVERVIEW = dto("dataset.fetchoptions.DataSetFetchOptions", {
   modifier: PERSON,
 });
 
-/**
- * What openBIS knows of the page of a dataset. Its files are on another
- * server, and editing is up to the app.
- */
+/** What openBIS knows of the page of a dataset; editing is up to the app. */
 export type OpenbisDatasetOverview = Omit<
   DatasetOverview,
-  "files" | "draftKey" | "canEdit"
+  "draftKey" | "canEdit"
 >;
 
 /**

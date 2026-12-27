@@ -24,9 +24,9 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Login and navigation tree |
+| `/app/api/*` routes | Login, navigation tree, and download of a file |
 
 ## Known gaps
 
@@ -42,8 +42,7 @@ A gap is removed from this list in the PR that closes it.
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
 | With `OPENBIS_URL`, the dashboard shows only the four spaces changed last; the others are in the tree | no issue yet |
-| Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects | no issue yet |
-| With `OPENBIS_URL`, the pages of objects, collections, and datasets do not say that files may exist, because these are not connected | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects or files | no issue yet |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
@@ -57,7 +56,7 @@ A gap is removed from this list in the PR that closes it.
 | Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
 | A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
-| Files are only listed: no preview, download or upload | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| Files can only be listed and downloaded one by one: no preview, no upload, and no download of several files at once | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Errors in the browser are not in the log of the server | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 

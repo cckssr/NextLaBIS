@@ -5,7 +5,6 @@ import {
   getMockCollections,
   allMockDatasets,
   getMockObjects,
-  getMockFiles,
 } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
@@ -19,8 +18,8 @@ import type { CollectionOverview } from "./model";
  * Phase 2: Will fetch from openBIS API
  *
  * @param collectionPermId The permId of the collection
- * @returns The collection with its properties, objects, datasets, and files,
- *   or null if not found
+ * @returns The collection with its properties, objects, and datasets, or
+ *   null if not found
  */
 export function getCollectionOverviewMock(
   collectionPermId: string,
@@ -41,6 +40,5 @@ export function getCollectionOverviewMock(
     datasets: allMockDatasets
       .filter((d) => d.collection?.permId === collection.permId)
       .map(withMockName),
-    files: getMockFiles(collection.permId),
   };
 }

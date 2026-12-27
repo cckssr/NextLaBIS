@@ -28,6 +28,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
+| `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
 ## Rules of the API
@@ -44,6 +45,20 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
+## File servers
+
+Files are not in the application server, which answers all other requests ([decision 20](../decisions/0020-files-are-a-separate-model.md)). Both file servers are called at the address in `OPENBIS_URL`, under paths that the web server of openBIS passes on. If `OPENBIS_URL` leads directly to the application server, e.g. to its port 8080, the pages work, but have no files.
+
+| Server | Files of | Path | Version |
+| --- | --- | --- | --- |
+| AFS | Objects, collections | `/afs-server` | 7 |
+| Data store server (DSS) | Datasets of the kind `PHYSICAL` | `/datastore_server` | 7 and 20.10 |
+
+- **AFS has an API of its own.** A list of files is text with one line per file. An owner without files is an error, because its folder is created with the first file.
+- **The data store lists files with the V3 API**, without dates, and always all of them. For a container it answers with an error.
+- **The data store reports a failed download with status 200** and a web page. Only a real file has the header `Content-Disposition`.
+- **The session token is part of the address** of a download. It must not get into an error, a log, or the browser.
+
 ## Tests with recordings
 
 `nextapp/recordings/` has complete answers of openBIS 7.1.0 and 20.10.13.1 to the requests of the adapter, and the texts of failed calls with the category they should get. They come from test servers with made-up data. The unit tests run the adapter with them, once per version.
@@ -59,6 +74,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `project.json`, `project-objects.json`, `project-marked-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
 | `collection.json` | Objects, and datasets that belong to them |
 | `dataset-container.json`, `dataset-child.json` | A dataset with components, and one with a parent |
+| `dataset-files.json` | Folders, an empty file, and names with special characters |
 | `dataset-path.json` | All levels, from the space to the dataset |
 
 The recordings of objects are from the test data of the API spike, the others from the [mock data on a test server](#mock-data-on-a-test-server).
@@ -78,6 +94,7 @@ OPENBIS_TEST_PASSWORD=…
 - **It changes no data.** The only write is one that openBIS must refuse, because its object does not exist.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
+- **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS.
 - **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
