@@ -45,7 +45,7 @@ Several entities can be open next to each other. Each one has a tab below the ma
 - **Unsaved changes stay with the tab.** Moving inside the app asks nothing; a dot marks the tab, and the page continues in edit mode when the user comes back. The local draft carries the changes ([decision 22](../decisions/0022-keep-tabs-as-links-and-drafts.md)). Only if the browser cannot store a draft does the page ask first.
 - **Closing a tab asks nothing either.** A notification offers to reopen a tab with unsaved changes for ten seconds; later the entity page offers the draft itself.
 - **A menu at the end of the row lists all open pages** and closes them together. The message about it can bring them back; it stays until it is dismissed if there are unsaved changes.
-- **A tab shows its page where the user left it,** scrolled to the same place.
+- **A tab shows its page where the user left it,** scrolled to the same place. While the page loads, its outline can be too short for that, so `trackScroll` follows as the page grows, until the user scrolls.
 - **The current tab changes with the click,** not when the page has loaded, so several tabs can be closed in a row on a slow server.
 - **The keyboard focus stays in the row** after pinning or closing. "Skip to content" is the first stop of every page and leads past the navigation and the tabs.
 - **Tabs are sorted by dragging** or with Ctrl+Alt+Shift+arrow. A tab is a link, so it can also be dragged out of the row to open the page in the browser.
