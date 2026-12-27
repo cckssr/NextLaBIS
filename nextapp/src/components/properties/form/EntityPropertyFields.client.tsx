@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import {
@@ -234,7 +235,14 @@ export function EntityPropertyFields({
 
   if (assignments.length === 0) {
     return (
-      <Text size="sm" c="dimmed">
+      <Text
+        size="sm"
+        c="dimmed"
+        // Other parts of the page can still be edited; the focus goes here.
+        ref={rootRef as RefObject<HTMLParagraphElement | null>}
+        className={classes.root}
+        tabIndex={-1}
+      >
         This type has no properties.
       </Text>
     );

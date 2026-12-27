@@ -27,7 +27,7 @@ export async function generateMetadata({
 }: CollectionOverviewPageProps): Promise<Metadata> {
   const { collectionPermId } = await params;
   const overview = await getCollectionOverview(collectionPermId);
-  if (!overview) return {};
+  if (!overview) return { title: "Not found" };
   const { collection, assignments } = overview;
   return {
     title: getEntityName(assignments, collection.properties) ?? collection.code,

@@ -10,7 +10,7 @@ covers:
   - nextapp/src/lib/files
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -89,6 +89,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
 | `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
 | `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` or `EntityDescription` |
+| `useLocalDraft` | Writes, finds, and deletes the [local draft](../architecture/property-fields-and-form.md#local-drafts) of a part |
 | `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |
 
 ```mermaid
@@ -111,12 +112,25 @@ sequenceDiagram
 ```
 
 - **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
-- **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
+- **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds, or until it is dismissed if the keyboard was used, because the button is many steps away then. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
 - **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
 - **A page with a tab does not ask inside the app** once its changes are stored in the browser. It reports them to the tab (`useEntityTab`) and restores them when the user comes back; see [Tabs of open pages](shell.md#tabs-of-open-pages).
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
 - **The description of a space or project behaves like a rich text property.** `EntityDescription` puts it into the state of the property form (`DESCRIPTION_PROPERTY`), so it has the same local draft, *Undo*, and comparison with a value changed in openBIS. In the `EntityPatch` it is a field of its own, as in openBIS.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
+
+### Parents and children of an object
+
+`ObjectRelationFields` is one part of the edit mode per relation. It shows an `EntityTable` for reading, and a list of `RelatedObjectItem` with an `ObjectPicker` for editing.
+
+- **Only the changes are saved** (`RelationPatch` with `add` and `remove`), never the whole list. openBIS leaves out objects the user may not see without saying so, and writing the list back would unlink them ([openBIS](openbis.md)).
+- **Added and removed objects stay in the list, marked,** until they are saved. The number in the heading counts what is stored.
+- **A link has two ends, and each object can be frozen** (`frozenForParents`, `frozenForChildren`). If the object of the page is frozen, nothing can be changed. If the other one is, its link has a lock, and the search does not offer it.
+- **openBIS allows no circles.** The picker leaves out the object itself and those linked the other way round. Longer circles show only on saving, as an error in the bar.
+- **The server searches** (`searchObjects`), because the browser never has all objects.
+- **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
+
+A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*.
 
 To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
@@ -146,6 +160,8 @@ For all of them:
 Only for objects, because they come in series:
 
 - **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
+- **An object can be linked to parents and children at once**, with the same `ObjectRelationFields` as on its page.
+- **A duplicate takes over the parents of its source, but not the children.** It comes from the same materials, but nothing was made from it. The user can remove the parents in the form. Parents that are frozen for children are left out.
 - **_Create another_ duplicates the object just created.** The address then names the source, so a local draft of the form stays valid after a reload. The form confirms the last object itself, because a notification would cover the bar.
 
 ## Dashboard

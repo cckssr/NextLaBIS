@@ -355,8 +355,8 @@ export const CopyInView: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Copy XML" }));
     await expect(writeText).toHaveBeenCalledWith(storedSource);
     await expect(
-      await canvas.findByRole("button", { name: "Copied" }),
-    ).toBeVisible();
+      await canvas.findByText("Copied", { selector: "[role=status]" }),
+    ).toBeInTheDocument();
   },
 };
 

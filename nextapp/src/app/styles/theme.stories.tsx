@@ -91,6 +91,11 @@ function ColourSamples() {
         defaultValue="value"
       />
       <TextInput
+        variant="filled"
+        aria-label="Field with placeholder"
+        placeholder="Placeholder"
+      />
+      <TextInput
         label="Field with error"
         error="Error text below the field"
         defaultValue="invalid"
@@ -209,6 +214,47 @@ export const TextColours: Story = {
       getComputedStyle(canvas.getByText(/^Warning text/)).color,
     ).toBe(dark ? "rgb(252, 161, 58)" : "rgb(175, 90, 0)");
   },
+};
+
+/** The border shows where an input is, and a ring which one has the focus. */
+export const InputBorders: Story = {
+  play: async ({ canvas, globals }) => {
+    const input = canvas.getByLabelText("Field with hint");
+    const invalid = canvas.getByLabelText("Field with error");
+    const dark = globals.theme === "dark";
+    // gray-6 / dark-2; an error keeps its colour.
+    await expect(getComputedStyle(input).borderColor).toBe(
+      dark ? "rgb(130, 130, 130)" : "rgb(134, 142, 150)",
+    );
+    await expect(getComputedStyle(invalid).borderColor).toBe(
+      dark ? "rgb(236, 119, 126)" : "rgb(201, 26, 37)",
+    );
+    input.focus();
+    await expect(getComputedStyle(input).outlineStyle).toBe("solid");
+  },
+};
+
+export const InputBordersDark: Story = {
+  ...InputBorders,
+  globals: { theme: "dark" },
+};
+
+/** Placeholders are readable, also on the grey of the variant `filled`. */
+export const Placeholder: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Field with placeholder");
+    await expect(
+      contrastOf(
+        getComputedStyle(input, "::placeholder").color,
+        getComputedStyle(input).backgroundColor,
+      ),
+    ).toBeGreaterThanOrEqual(4.5);
+  },
+};
+
+export const PlaceholderDark: Story = {
+  ...Placeholder,
+  globals: { theme: "dark" },
 };
 
 /** Same samples in the dark scheme. */

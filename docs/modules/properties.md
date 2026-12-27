@@ -33,6 +33,7 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | --- | --- |
 | `PropertyFieldProps.ts` | The controlled contract of all fields: `value`, `onChange`, `mode`, `readOnly`, `mandatory`, `error`, … [2] |
 | `PropertyFieldShell.tsx` | Frame: label, required marker, description, and the value in view and read-only state |
+| `PropertyDescription.client.tsx` | Info icon with the description; opens when Tab reaches the field (`useDescriptionOnTab`) [8] |
 | `propertyFieldIds.ts` | `propertyInputProps`: id, hint, error, and ARIA of the input [17] |
 | `usePropertyShellProps.ts` | Props that every field passes on to the frame unchanged, such as label, mode, and the reason for a lock |
 | `useDraftPropertyField.ts` | Text inputs whose text is not always a valid value while typing: draft text, parsing on change, error timing, canonical form on blur [28] |
@@ -55,7 +56,6 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | `usePropertyForm.ts` | State of the form: typed values, invalid stored values, errors, patch [34] |
 | `usePropertyFocus.ts` | Leads to a field, e.g. to the first error, and opens its section [35, 50] |
 | `useFieldLeave.ts` | Tells when the user has left a field [45] |
-| `usePropertyDraft.ts` | Writes, finds, and deletes the local draft of the form [40] |
 
 ## Rich text
 

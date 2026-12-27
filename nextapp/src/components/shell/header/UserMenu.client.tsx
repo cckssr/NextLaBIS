@@ -1,6 +1,12 @@
 "use client";
 
-import { Avatar, Menu, Text, UnstyledButton } from "@mantine/core";
+import {
+  Avatar,
+  Menu,
+  Text,
+  UnstyledButton,
+  VisuallyHidden,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconLogout } from "@tabler/icons-react";
 import { useState } from "react";
@@ -38,14 +44,21 @@ export function UserMenu({ user, onSignOut = signOut }: UserMenuProps) {
       {/* Name on wide screens, only the initials on small ones. */}
       <Menu.Target>
         <UnstyledButton
-          aria-label={`Account of ${name}`}
           display="flex"
           style={{ alignItems: "center", gap: "var(--mantine-spacing-md)" }}
         >
-          <Text size="sm" c="dimmed" maw={240} truncate visibleFrom="lg">
+          <VisuallyHidden>Account of {name}</VisuallyHidden>
+          <Text
+            size="sm"
+            c="dimmed"
+            maw={240}
+            truncate
+            visibleFrom="lg"
+            aria-hidden
+          >
             {name}
           </Text>
-          <Avatar name={name} size="md" />
+          <Avatar name={name} size="md" aria-hidden />
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>

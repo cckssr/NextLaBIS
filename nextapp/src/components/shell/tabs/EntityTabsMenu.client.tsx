@@ -79,12 +79,7 @@ export function EntityTabsMenu({
     children: "Close all",
   };
   return (
-    <Menu
-      position="bottom-end"
-      width={300}
-      // An element in a menu that is no entry confuses screen readers.
-      withInitialFocusPlaceholder={false}
-    >
+    <Menu position="bottom-end" width={300}>
       <Menu.Target>
         {withCount ? (
           <ActionIcon

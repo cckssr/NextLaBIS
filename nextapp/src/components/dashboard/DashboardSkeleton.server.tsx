@@ -12,10 +12,10 @@ export function DashboardSkeleton() {
       <Stack>
         <DashboardHeader />
         <SearchCard />
-        {/* Spaces on the left, activities on the right. */}
+        {/* Spaces on the left, activities on the right; below each other on phones. */}
         <Grid mt="md" gap="md">
-          <GridCol span={8}>
-            <Card withBorder p="lg" shadow="md" radius="lg">
+          <GridCol span={{ base: 12, md: 8 }}>
+            <Card withBorder p="lg" radius="lg">
               <Stack gap="md">
                 <Skeleton height={20} maw={160} />
                 <Skeleton height={120} radius="lg" />
@@ -23,7 +23,7 @@ export function DashboardSkeleton() {
               </Stack>
             </Card>
           </GridCol>
-          <GridCol span={4}>
+          <GridCol span={{ base: 12, md: 4 }}>
             <ActivitiesOverviewCard />
           </GridCol>
         </Grid>

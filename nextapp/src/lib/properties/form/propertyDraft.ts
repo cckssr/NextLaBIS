@@ -3,6 +3,7 @@
  * and of where it is stored. It protects against a crash or a closed tab; it
  * is no archive, and openBIS never sees it.
  */
+import { isExpiredDraft, type LocalDraft } from "@/lib/drafts/draftAge";
 import {
   isSamePropertyValue,
   propertyFieldKey,
@@ -20,9 +21,6 @@ import { getRawPropertyValue } from "../rawPropertyValue";
 /** Raise when the format changes; drafts of other versions are ignored. */
 export const PROPERTY_DRAFT_VERSION = 1;
 
-/** Drafts are deleted after this time. */
-export const PROPERTY_DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-
 /** One unsaved change. */
 export interface PropertyDraftEntry {
   dataType: PropertyDataType;
@@ -37,11 +35,8 @@ export interface PropertyDraftEntry {
 /** Changes by property code. */
 export type PropertyDraftEntries = Record<string, PropertyDraftEntry>;
 
-export interface PropertyDraft {
+export interface PropertyDraft extends LocalDraft {
   version: typeof PROPERTY_DRAFT_VERSION;
-  /** Epoch ms. */
-  savedAt: number;
-  /** Own section, so other parts (code, parents, tags) can be added. */
   properties: PropertyDraftEntries;
 }
 
@@ -72,15 +67,6 @@ export function toDraftEntries(
     };
   }
   return Object.keys(entries).length > 0 ? entries : null;
-}
-
-/** True for a draft older than `PROPERTY_DRAFT_MAX_AGE_MS`. */
-export function isExpiredDraft(stored: unknown, now: number): boolean {
-  if (typeof stored !== "object" || stored === null) return false;
-  const { savedAt } = stored as Partial<PropertyDraft>;
-  return (
-    typeof savedAt === "number" && now - savedAt > PROPERTY_DRAFT_MAX_AGE_MS
-  );
 }
 
 /** Reads what a browser returned; `null` unless it is a usable draft. */

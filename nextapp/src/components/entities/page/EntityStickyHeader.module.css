@@ -25,6 +25,10 @@
   box-shadow: calc(-1 * var(--mantine-spacing-sm)) 0 0 var(--mantine-color-body);
 }
 
+.bar :is(a, button) {
+  scroll-margin-block: 0;
+}
+
 .icon {
   flex-shrink: 0;
 }

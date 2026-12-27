@@ -1,4 +1,5 @@
 import { Text, TextInput } from "@mantine/core";
+import { notificationsStore } from "@mantine/notifications";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useMemo, useRef, useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
@@ -220,6 +221,20 @@ export const UndoDiscard: Story = {
     await waitFor(() =>
       expect(screen.queryByText("2 changes discarded")).toBeNull(),
     );
+  },
+};
+
+/** With the keyboard, *Undo* is many steps away, so the message stays. */
+export const DiscardWithKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.type(canvas.getByLabelText("Name"), "b");
+    await userEvent.tab();
+    canvas.getByRole("button", { name: "Discard" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByText("1 change discarded");
+    const { notifications } = notificationsStore.getState();
+    await expect(notifications[0].autoClose).toBe(false);
   },
 };
 

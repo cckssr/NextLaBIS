@@ -26,7 +26,7 @@ export async function generateMetadata({
 }: DatasetPageProps): Promise<Metadata> {
   const { datasetPermId } = await params;
   const overview = await getDatasetOverview(datasetPermId);
-  if (!overview) return {};
+  if (!overview) return { title: "Not found" };
   const { dataset, assignments } = overview;
   return {
     title: getEntityName(assignments, dataset.properties) ?? dataset.code,

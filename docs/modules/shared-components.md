@@ -18,7 +18,7 @@ Code: `nextapp/src/components/shared/`
 | `LoadingPage` | Frame of the outline that a `loading.tsx` shows, see [Routes](routes.md#while-a-page-loads) |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
 | `RichText/`     | Formatted text of openBIS: `RichTextView` shows it, `RichTextInput` edits it, see [Rich text](#rich-text) |
-| `RightsPill`    | The user's role in a space (admin, power user, user, observer)                                  |
+| `RightsPill`    | The user's role in a space (admin, power user, user, observer), with its rights in a tooltip    |
 | `TagPill`       | One tag                                                                                         |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shared*.
@@ -26,6 +26,8 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 ## When a component belongs here
 
 Move a component to `shared` when a second area needs it, not in advance. A shared component knows nothing about a specific page, takes all data as props and lives in its own folder with styles and stories.
+
+`SortableTable` tells screen readers by which column it is sorted, and how many rows a search has found.
 
 `SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. A column with `linkKey` links its cells to the URL in that field, and with `download` the link saves a file. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`.
 

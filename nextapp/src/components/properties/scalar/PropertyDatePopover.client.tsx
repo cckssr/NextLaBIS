@@ -38,13 +38,7 @@ export function PropertyDatePopover({
 }: PropertyDatePopoverProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <Popover
-      opened={opened}
-      onChange={setOpened}
-      withArrow
-      shadow="md"
-      trapFocus
-    >
+    <Popover opened={opened} onChange={setOpened} withArrow trapFocus>
       {/* Button inside the date input. */}
       <Popover.Target>
         <ActionIcon

@@ -8,6 +8,32 @@ import { createElement, useMemo, useState, type KeyboardEvent } from "react";
 /** Height after which the list of options scrolls, in px. */
 const LIST_MAX_HEIGHT = 220;
 
+/**
+ * Props of a searchable Mantine `Select` for its list of options.
+ *
+ * @param message - Shown instead of options
+ */
+export function pickerListProps(message: string) {
+  return {
+    // A listbox may only contain options, so the message is a disabled one.
+    nothingFoundMessage: createElement(
+      "span",
+      { role: "option", "aria-selected": false, "aria-disabled": true },
+      message,
+    ),
+    // The listbox itself scrolls. Mantine's scroll area inside it would be a
+    // scrollable element that the keyboard cannot reach.
+    withScrollArea: false,
+    styles: {
+      options: {
+        maxHeight: LIST_MAX_HEIGHT,
+        overflowY: "auto" as const,
+        paddingInlineEnd: "var(--combobox-padding)",
+      },
+    },
+  };
+}
+
 interface PropertySelectOptions {
   /** Options; `value` is what the property stores, `label` what the input shows. */
   items: readonly ComboboxItem[];
@@ -123,21 +149,6 @@ export function usePropertySelect({
     allowDeselect: false,
     autoComplete: "off",
     spellCheck: false,
-    // A listbox may only contain options, so the message is a disabled one.
-    nothingFoundMessage: createElement(
-      "span",
-      { role: "option", "aria-selected": false, "aria-disabled": true },
-      nothingFound,
-    ),
-    // The listbox itself scrolls. Mantine's scroll area inside it would be a
-    // scrollable element that the keyboard cannot reach.
-    withScrollArea: false,
-    styles: {
-      options: {
-        maxHeight: LIST_MAX_HEIGHT,
-        overflowY: "auto" as const,
-        paddingInlineEnd: "var(--combobox-padding)",
-      },
-    },
+    ...pickerListProps(nothingFound),
   };
 }

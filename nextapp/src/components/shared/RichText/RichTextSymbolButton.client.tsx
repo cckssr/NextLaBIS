@@ -59,7 +59,6 @@ export function RichTextSymbolButton({ editor }: RichTextSymbolButtonProps) {
       onChange={setOpened}
       position="bottom-start"
       trapFocus
-      shadow="md"
       withinPortal
     >
       <Popover.Target>

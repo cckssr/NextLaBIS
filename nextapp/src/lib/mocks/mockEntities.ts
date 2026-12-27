@@ -5,6 +5,7 @@
  */
 import type { ServerCapabilities } from "@/lib/model/ServerCapabilities";
 import type {
+  EntityRef,
   OpenbisCollection,
   OpenbisDataset,
   OpenbisFile,
@@ -20,6 +21,7 @@ import {
   serverCapabilities,
 } from "./entityShapes/entityShapeCases";
 import {
+  changedParents,
   createdCollections,
   createdObjects,
   createdProjects,
@@ -67,19 +69,37 @@ const objects = [
  * The mocks state only parents and containers. Children and components follow
  * from them, so both ends of a relation always agree.
  */
-export const allMockObjects: OpenbisObject[] = objects.map((object) => ({
-  ...object,
-  children: objects
-    .filter((o) => o.parents?.some((p) => p.permId === object.permId))
-    .map(refTo),
-  components: objects
-    .filter((o) => o.container?.permId === object.permId)
-    .map(refTo),
-}));
+function withOtherEnds(all: readonly OpenbisObject[]): OpenbisObject[] {
+  const children = new Map<string, EntityRef<"OBJECT">[]>();
+  const components = new Map<string, EntityRef<"OBJECT">[]>();
+  const add = (map: typeof children, key: string, object: OpenbisObject) =>
+    map.set(key, [...(map.get(key) ?? []), refTo(object)]);
+  for (const object of all) {
+    for (const { permId } of object.parents ?? []) {
+      add(children, permId, object);
+    }
+    if (object.container) add(components, object.container.permId, object);
+  }
+  return all.map((object) => ({
+    ...object,
+    children: children.get(object.permId) ?? [],
+    components: components.get(object.permId) ?? [],
+  }));
+}
 
-/** The same for objects. */
+export const allMockObjects = withOtherEnds(objects);
+
+/** The same for objects, with the links the user changed. */
 export function getMockObjects(): OpenbisObject[] {
-  return [...allMockObjects, ...createdObjects];
+  if (createdObjects.length === 0 && changedParents.size === 0) {
+    return allMockObjects;
+  }
+  return withOtherEnds(
+    [...objects, ...createdObjects].map((object) => ({
+      ...object,
+      parents: changedParents.get(object.permId) ?? object.parents,
+    })),
+  );
 }
 
 const datasets = [...datasetsMock, ...allDatasetShapes];

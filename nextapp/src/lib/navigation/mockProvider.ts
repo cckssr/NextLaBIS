@@ -8,7 +8,7 @@ import {
   getMockObjects,
   getMockProjects,
 } from "@/lib/mocks/mockEntities";
-import { countCreatedEntities } from "@/lib/mocks/createdEntities";
+import { getMockRevision } from "@/lib/mocks/createdEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import { labStockContent } from "@/lib/mocks/mockLabStock";
 import type {
@@ -57,7 +57,10 @@ function placeOf(object: OpenbisObject): OpenbisPermId | undefined {
  * e.g. a chemical, would get every object that used it. Empty for spaces, and
  * for shared objects and datasets, which are not in the tree.
  */
-function parentIdsOf(entity: NavigationEntity): OpenbisPermId[] {
+function parentIdsOf(
+  entity: NavigationEntity,
+  places: ReadonlyMap<OpenbisPermId, OpenbisPermId | undefined>,
+): OpenbisPermId[] {
   switch (entity.kind) {
     case "SPACE":
     case "DATASET":
@@ -69,12 +72,10 @@ function parentIdsOf(entity: NavigationEntity): OpenbisPermId[] {
     case "OBJECT": {
       const place = placeOf(entity);
       if (!place) return [];
-      const parents = getMockObjects().filter(
-        (object) =>
-          placeOf(object) === place &&
-          entity.parents?.some(({ permId }) => permId === object.permId),
-      );
-      return parents.length > 0 ? parents.map(({ permId }) => permId) : [place];
+      const parents = (entity.parents ?? [])
+        .map(({ permId }) => permId)
+        .filter((permId) => places.get(permId) === place);
+      return parents.length > 0 ? parents : [place];
     }
   }
 }
@@ -103,8 +104,11 @@ function toNode(entity: NavigationEntity, isParent: boolean): NavigationNode {
 
 function buildTree() {
   const entities = loadEntities();
+  const places = new Map(
+    getMockObjects().map((object) => [object.permId, placeOf(object)]),
+  );
   const parentIds = new Map(
-    entities.map((entity) => [entity.permId, parentIdsOf(entity)]),
+    entities.map((entity) => [entity.permId, parentIdsOf(entity, places)]),
   );
   const withChildren = new Set([...parentIds.values()].flat());
   const nodes = new Map(
@@ -125,13 +129,13 @@ function buildTree() {
 }
 
 let tree = buildTree();
-let builtWith = countCreatedEntities();
+let builtWith = getMockRevision();
 
-/** The tree, built again after the user created an entity. */
+/** The tree, built again after the user created or linked entities. */
 function getTree() {
-  if (builtWith !== countCreatedEntities()) {
+  if (builtWith !== getMockRevision()) {
     tree = buildTree();
-    builtWith = countCreatedEntities();
+    builtWith = getMockRevision();
   }
   return tree;
 }

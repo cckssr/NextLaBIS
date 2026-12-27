@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { EntityCreation } from "@/lib/entities/newEntity";
-import { createdObjects } from "@/lib/mocks/createdEntities";
+import { changedParents, createdObjects } from "@/lib/mocks/createdEntities";
 import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getMockObjects } from "@/lib/mocks/mockEntities";
@@ -23,6 +23,7 @@ const solution: EntityCreation = {
 
 afterEach(() => {
   createdObjects.length = 0;
+  changedParents.clear();
 });
 
 describe("createObjectMock", () => {
@@ -45,6 +46,32 @@ describe("createObjectMock", () => {
       ok: false,
       codeError: expect.stringContaining("PRE1"),
     });
+  });
+
+  it("links the object, or does not create it", () => {
+    const idOf = (code: string) =>
+      getMockObjects().find((o) => o.code === code)!.permId;
+    const result = createObjectMock({
+      ...solution,
+      parents: [idOf("QD_HS_004")],
+      children: [idOf("QD_B1_001")],
+    });
+    if (!result.ok) throw new Error("Not created");
+    const { parents, children } = getObjectOverviewMock(result.permId)!;
+    expect(parents.map(({ code }) => code)).toEqual(["QD_HS_004"]);
+    expect(children.map(({ code }) => code)).toEqual(["QD_B1_001"]);
+
+    // Its child would be above its parent.
+    const circle = createObjectMock({
+      ...solution,
+      parents: [idOf("QD_B1_001")],
+      children: [idOf("PRECURSOR_017")],
+    });
+    expect(circle).toMatchObject({
+      ok: false,
+      formError: expect.stringContaining("descends from it"),
+    });
+    expect(createdObjects).toHaveLength(1);
   });
 
   it("reports missing and repeated values at their property", () => {
@@ -76,6 +103,18 @@ describe("getNewObjectMock", () => {
     expect(copy.type.code).toBe(source.type.code);
     expect(copy.place?.permId).toBe(source.collection?.permId);
     expect(Object.keys(copy.properties).length).toBeGreaterThan(0);
+  });
+
+  it("takes over the parents of the source that accept another child", () => {
+    const parentsOf = (code: string) => {
+      const { permId } = getMockObjects().find((o) => o.code === code)!;
+      return getNewObjectMock({ sourceId: permId })?.parents?.map(
+        (parent) => parent.code,
+      );
+    };
+    expect(parentsOf("QD_HS_002")).toEqual(["QD_B1_001", "QD_HS_004"]);
+    expect(parentsOf("QD_B1_001")).toEqual(["PRECURSOR_017"]);
+    expect(parentsOf("QD_HS_004")).toEqual([]);
   });
 
   it("knows no form for an unknown type or source", () => {

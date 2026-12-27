@@ -17,7 +17,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
-| Object page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
+| Object page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores only parents and children, until the server restarts |
 | Collection page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
 | Project page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
 | Dataset page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
@@ -48,14 +48,15 @@ A gap is removed from this list in the PR that closes it.
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows renamed and new entities only after a reload | no issue yet |
 | The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
+| Parents and children ignore the ELN settings of the object type: name of the section, disabled section, and allowed and mandatory types | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| Parents, children, container and components of objects and datasets cannot be edited | [#143](https://github.com/cckssr/NextLaBIS/issues/143), [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
+| Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
-| A new object cannot get parents or children, and a duplicate does not take over those of its source | [#143](https://github.com/cckssr/NextLaBIS/issues/143) |
 | Files can only be listed and downloaded one by one: no preview, no upload, and no download of several files at once | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Errors in the browser are not in the log of the server | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |

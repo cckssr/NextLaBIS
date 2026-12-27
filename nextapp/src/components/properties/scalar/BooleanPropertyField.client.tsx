@@ -67,6 +67,7 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
             onChange={field.toggle}
             variant="light"
             color="teal"
+            aria-keyshortcuts={field.canClear ? "Delete" : undefined}
             // The check mark is part of the label, see `ChipLabel`.
             icon={null}
             styles={{
@@ -94,6 +95,8 @@ export function BooleanPropertyField(props: BooleanPropertyFieldProps) {
                 size="xs"
                 radius="xl"
                 aria-label={`Clear ${props.label}`}
+                // The keyboard has Delete, as in the other inputs.
+                tabIndex={-1}
                 onClick={field.clear}
                 pos="absolute"
                 right={5}

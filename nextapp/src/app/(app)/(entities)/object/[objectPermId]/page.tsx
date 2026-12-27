@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
+import { ObjectRelationFields } from "@/components/entities/relations/ObjectRelationFields.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
@@ -11,6 +12,8 @@ import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
+import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
+import { searchObjects } from "@/lib/objects/searchObjects";
 
 /**
  * Props for the ObjectPage component.
@@ -27,11 +30,19 @@ export async function generateMetadata({
 }: ObjectPageProps): Promise<Metadata> {
   const { objectPermId } = await params;
   const overview = await getObjectOverview(objectPermId);
-  if (!overview) return {};
+  if (!overview) return { title: "Not found" };
   const { object, assignments } = overview;
   return {
     title: getEntityName(assignments, object.properties) ?? object.code,
   };
+}
+
+interface RelationSectionInput {
+  linked: ObjectOverview["parents"];
+  /** The objects linked the other way round. */
+  others: ObjectOverview["parents"];
+  /** The object is frozen for this relation. */
+  frozen: boolean;
 }
 
 /**
@@ -48,30 +59,57 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   const { object, parents, children, container, components, datasets } =
     overview;
   const { files, filesError } = await getEntityFiles(object);
+  const { canEdit, draftKey } = overview;
+
+  /** A section that lists the parents or children, and edits them. */
+  function relationSection(
+    relation: ObjectRelation,
+    { linked, others, frozen }: RelationSectionInput,
+  ) {
+    return {
+      count: linked.length,
+      editable: canEdit,
+      content: canEdit ? (
+        <ObjectRelationFields
+          relation={relation}
+          objects={linked}
+          // openBIS allows no circles.
+          exclude={[object.permId, ...others.map(({ permId }) => permId)]}
+          frozen={frozen}
+          draftKey={draftKey}
+          onSearch={searchObjects}
+        />
+      ) : (
+        <EntityTable rows={linked} />
+      ),
+    };
+  }
 
   return (
     <EditableEntityPage
       entity={object}
       name={getEntityName(overview.assignments, object.properties)}
       properties={overview}
-      canEdit={overview.canEdit}
+      canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={
         // A type without properties leaves nothing to take over.
-        overview.canEdit &&
+        canEdit &&
         overview.assignments.length > 0 && (
           <NewEntityButton kind="OBJECT" sourceId={object.permId} />
         )
       }
       sections={{
-        parents: {
-          count: parents.length,
-          content: <EntityTable rows={parents} />,
-        },
-        children: {
-          count: children.length,
-          content: <EntityTable rows={children} />,
-        },
+        parents: relationSection("parents", {
+          linked: parents,
+          others: children,
+          frozen: object.frozenForParents,
+        }),
+        children: relationSection("children", {
+          linked: children,
+          others: parents,
+          frozen: object.frozenForChildren,
+        }),
         // Most objects have neither, so empty sections would only be noise.
         container: container
           ? { content: <EntityTable rows={[container]} /> }

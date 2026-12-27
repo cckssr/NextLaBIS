@@ -10,12 +10,12 @@ import type { EntityRef } from "@/lib/model/OpenBISModel";
 import type { ObjectOverview } from "./model";
 
 /** The objects behind references, in the order of the references. */
-const loadRefs = (refs: readonly EntityRef<"OBJECT">[] = []) =>
-  refs.flatMap(({ permId }) =>
-    getMockObjects()
-      .filter((o) => o.permId === permId)
-      .map(withMockName),
+export function loadMockRefs(refs: readonly EntityRef<"OBJECT">[] = []) {
+  const objects = getMockObjects();
+  return refs.flatMap(({ permId }) =>
+    objects.filter((o) => o.permId === permId).map(withMockName),
   );
+}
 
 /**
  * Get an object with its property values, relations and datasets.
@@ -30,17 +30,17 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
   const object = getMockObjects().find((o) => o.permId === permId);
   if (!object) return null;
   const { properties, ...overview } = getMockProperties(object);
-  const [container = null] = loadRefs(
+  const [container = null] = loadMockRefs(
     object.container ? [object.container] : [],
   );
   return {
     ...overview,
     object: { ...object, properties },
     canEdit: true,
-    parents: loadRefs(object.parents),
-    children: loadRefs(object.children),
+    parents: loadMockRefs(object.parents),
+    children: loadMockRefs(object.children),
     container,
-    components: loadRefs(object.components),
+    components: loadMockRefs(object.components),
     datasets: allMockDatasets
       .filter((d) => d.object?.permId === permId)
       .map(withMockName),

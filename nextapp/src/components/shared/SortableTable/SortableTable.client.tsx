@@ -24,6 +24,7 @@ import {
   Text,
   TextInput,
   UnstyledButton,
+  VisuallyHidden,
 } from "@mantine/core";
 import {
   cellText,
@@ -32,6 +33,7 @@ import {
   type TableColumn,
   type TableRow,
 } from "@/lib/utils/tableRows";
+import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./SortableTable.module.css";
 
 export interface ColumnDef extends TableColumn {
@@ -124,14 +126,18 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
   }
 
   return (
-    <Table.Th className={classes.th} style={style}>
+    <Table.Th
+      className={classes.th}
+      style={style}
+      aria-sort={sorted ? (reversed ? "descending" : "ascending") : undefined}
+    >
       <UnstyledButton onClick={onSort} className={classes.control}>
         <Group justify="space-between" wrap="nowrap">
           <Text fw={500} fz="sm">
             {children}
           </Text>
           <Center className={classes.icon}>
-            <Icon size={16} stroke={1.5} />
+            <Icon size={16} stroke={1.5} aria-hidden />
           </Center>
         </Group>
       </UnstyledButton>
@@ -213,7 +219,7 @@ export function SortableTable<T extends TableRow>({
   ));
 
   return (
-    <ScrollArea>
+    <div>
       {/* Search field: the table's own, or one passed in. */}
       {searchInput ? (
         searchInput
@@ -228,44 +234,52 @@ export function SortableTable<T extends TableRow>({
           readOnly={isControlledSearch}
         />
       ) : null}
-      <Table
-        horizontalSpacing="md"
-        verticalSpacing="xs"
-        layout="auto"
-        {...tableProps}
-      >
-        {/* Column headings; a click sorts by the column. */}
-        <Table.Thead>
-          <Table.Tr>
-            {columns.map((col) => (
-              <Th
-                key={col.key}
-                sorted={sortBy === col.key}
-                reversed={reverseSortDirection}
-                sortable={col.sortable !== false}
-                onSort={() => setSorting(col.key)}
-                style={columnWidth(col)}
-              >
-                {col.label}
-              </Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
-        {/* Rows that match the search, or a message. */}
-        <Table.Tbody>
-          {rows.length > 0 ? (
-            rows
-          ) : (
+      {/* What the search found, for screen readers. */}
+      <VisuallyHidden role="status">
+        {currentSearch.trim()
+          ? formatCount(visibleRows.length, "row found", "rows found")
+          : ""}
+      </VisuallyHidden>
+      <ScrollArea>
+        <Table
+          horizontalSpacing="md"
+          verticalSpacing="xs"
+          layout="auto"
+          {...tableProps}
+        >
+          {/* Column headings; a click sorts by the column. */}
+          <Table.Thead>
             <Table.Tr>
-              <Table.Td colSpan={columns.length}>
-                <Text fw={500} ta="center">
-                  {emptyMessage}
-                </Text>
-              </Table.Td>
+              {columns.map((col) => (
+                <Th
+                  key={col.key}
+                  sorted={sortBy === col.key}
+                  reversed={reverseSortDirection}
+                  sortable={col.sortable !== false}
+                  onSort={() => setSorting(col.key)}
+                  style={columnWidth(col)}
+                >
+                  {col.label}
+                </Th>
+              ))}
             </Table.Tr>
-          )}
-        </Table.Tbody>
-      </Table>
-    </ScrollArea>
+          </Table.Thead>
+          {/* Rows that match the search, or a message. */}
+          <Table.Tbody>
+            {rows.length > 0 ? (
+              rows
+            ) : (
+              <Table.Tr>
+                <Table.Td colSpan={columns.length}>
+                  <Text fw={500} ta="center">
+                    {emptyMessage}
+                  </Text>
+                </Table.Td>
+              </Table.Tr>
+            )}
+          </Table.Tbody>
+        </Table>
+      </ScrollArea>
+    </div>
   );
 }

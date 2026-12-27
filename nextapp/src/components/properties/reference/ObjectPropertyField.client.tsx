@@ -1,7 +1,6 @@
 "use client";
 
-import { Anchor, Select, Stack, Text, type ComboboxItem } from "@mantine/core";
-import Link from "next/link";
+import { Select, type ComboboxItem } from "@mantine/core";
 import { useCallback, useMemo } from "react";
 
 import {
@@ -9,12 +8,12 @@ import {
   objectReferenceValidator,
   type ObjectReferenceOption,
 } from "@/lib/properties/codecs/objectCodecs";
-import { entityHref } from "@/lib/utils/entityHref";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyInputProps } from "../base/propertyFieldIds";
 import { usePropertySelect } from "../base/usePropertySelect";
 import { usePropertyShellProps } from "../base/usePropertyShellProps";
+import { ObjectSummary } from "./ObjectSummary";
 
 /** Options shown at once; typing narrows the list. */
 const OPTION_LIMIT = 50;
@@ -37,47 +36,6 @@ function objectSearchText(object: ObjectReferenceOption): string {
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
-}
-
-/** Code and name of an object, with its identifier below. */
-function ObjectSummary({
-  object,
-  link,
-}: {
-  object: ObjectReferenceOption;
-  link: boolean;
-}) {
-  return (
-    <Stack gap={0} miw={0}>
-      <Text component="div" size="sm" style={{ overflowWrap: "anywhere" }}>
-        {/* Code, linked in view mode, and name. */}
-        {link ? (
-          <Anchor
-            component={Link}
-            href={entityHref("OBJECT", object.permId)}
-            size="sm"
-            fw={500}
-          >
-            {object.code}
-          </Anchor>
-        ) : (
-          <Text component="span" size="sm" fw={500}>
-            {object.code}
-          </Text>
-        )}
-        {object.name && (
-          <Text component="span" size="sm" c="dimmed">
-            {" · "}
-            {object.name}
-          </Text>
-        )}
-      </Text>
-      {/* Identifier, i.e. where the object is. */}
-      <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-        {object.identifier}
-      </Text>
-    </Stack>
-  );
 }
 
 /**

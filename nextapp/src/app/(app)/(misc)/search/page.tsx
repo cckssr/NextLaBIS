@@ -1,4 +1,7 @@
 import { Title } from "@mantine/core";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Search" };
 
 /**
  * Page for advanced search functionality.

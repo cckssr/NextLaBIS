@@ -35,6 +35,11 @@
   display: none;
 }
 
+/* Always in view, also next to the bar for saving. */
+.nav a {
+  scroll-margin-block: 0 -120px;
+}
+
 /* 200 for the links, 32 gap, at least 628 for the sections */
 @container entity-page (min-width: 860px) {
   .columns:has(.nav) {
