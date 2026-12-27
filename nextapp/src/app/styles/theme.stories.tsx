@@ -91,6 +91,11 @@ function ColourSamples() {
         defaultValue="value"
       />
       <TextInput
+        variant="filled"
+        aria-label="Field with placeholder"
+        placeholder="Placeholder"
+      />
+      <TextInput
         label="Field with error"
         error="Error text below the field"
         defaultValue="invalid"
@@ -231,6 +236,24 @@ export const InputBorders: Story = {
 
 export const InputBordersDark: Story = {
   ...InputBorders,
+  globals: { theme: "dark" },
+};
+
+/** Placeholders are readable, also on the grey of the variant `filled`. */
+export const Placeholder: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Field with placeholder");
+    await expect(
+      contrastOf(
+        getComputedStyle(input, "::placeholder").color,
+        getComputedStyle(input).backgroundColor,
+      ),
+    ).toBeGreaterThanOrEqual(4.5);
+  },
+};
+
+export const PlaceholderDark: Story = {
+  ...Placeholder,
   globals: { theme: "dark" },
 };
 

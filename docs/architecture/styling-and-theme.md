@@ -25,7 +25,7 @@ Components name what a colour means, not the hue:
 | `danger` | Errors and failed actions, e.g. `<Alert color="danger">` or `<Text c="danger">` |
 | `warning` | Something the user has to decide or should know |
 | `success` | Something the user started has worked, e.g. `<Alert color="success">`; not with `c`, its contrast is too low |
-| `dimmed` | Secondary text |
+| `dimmed` | Secondary text; also the colour of placeholders |
 | `gray` | Neutral icon buttons |
 
 Use these names in `color` and `c`. Mantine does not know `c="error"`: the text would silently keep its default colour. In CSS modules, use `var(--mantine-color-danger-text)` for text and `var(--mantine-color-danger-filled)` for areas.

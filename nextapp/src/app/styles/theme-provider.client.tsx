@@ -46,6 +46,8 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     // Links without `Anchor`, e.g. in the rich text editor.
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#616971",
+    // Mantine's placeholders only reach 2 : 1.
+    "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     "--mantine-color-danger-text": "var(--mantine-color-danger-7)",
     "--mantine-color-warning-text": "var(--mantine-color-warning-9)",
     "--mantine-color-error": "var(--mantine-color-danger-text)",
@@ -66,6 +68,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--app-input-focus": "var(--mantine-color-dark-0)",
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#a6a6a6",
+    "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     "--mantine-color-danger-text": "var(--mantine-color-danger-3)",
     "--mantine-color-danger-outline": "var(--mantine-color-danger-text)",
     "--mantine-color-error": "var(--mantine-color-danger-text)",
