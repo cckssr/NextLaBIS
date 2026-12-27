@@ -1,6 +1,6 @@
 import type { AppConfig } from "./model";
 
-const DEFAULTS: AppConfig = {
+const DEFAULTS = {
   title: "NextLaBIS",
   description: "A modern ELN/LIMS interface for openBIS",
 };
@@ -12,5 +12,9 @@ export function parseAppConfig(
   return {
     title: env.APP_TITLE?.trim() || DEFAULTS.title,
     description: env.APP_DESCRIPTION?.trim() || DEFAULTS.description,
+    login: {
+      contactEmail: env.CONTACT_EMAIL?.trim() || undefined,
+      message: env.LOGIN_MESSAGE?.trim() || undefined,
+    },
   };
 }

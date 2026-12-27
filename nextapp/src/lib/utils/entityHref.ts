@@ -9,7 +9,7 @@ const ROUTE_SEGMENT: Record<OpenbisEntityKind, string> = {
 };
 
 /**
- * Route of an entity page, matching `src/app/(entities)/<kind>/[id]`.
+ * Route of an entity page, matching `src/app/(app)/(entities)/<kind>/[id]`.
  *
  * @param kind - Entity kind
  * @param id - Space code for a space, permId for every other kind
@@ -31,7 +31,7 @@ export interface NewEntityStart {
   another?: boolean;
 }
 
-/** Address of the page for a new entity, matching `src/app/(misc)/create/<kind>`. */
+/** Address of the page for a new entity, matching `src/app/(app)/(misc)/create/<kind>`. */
 export function newEntityHref(
   kind: "PROJECT" | "COLLECTION" | "OBJECT",
   { placeId, typeCode, sourceId, another }: NewEntityStart = {},

@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
+import type { PersonRef } from "@/lib/model/OpenBISModel";
 import type { EntityTab } from "@/lib/navigation/entityTabs";
 import {
   NAVIGATION_WIDTH,
@@ -60,6 +61,7 @@ function getViewType(pathname: string): string {
  *
  * @property title - Name of this installation, shown in the header
  * @property navigation - How the side navigation loads and starts
+ * @property user - Who is signed in
  * @property {React.ReactNode} children - The main content of the application
  */
 export interface AppShellContentProps {
@@ -75,7 +77,11 @@ export interface AppShellContentProps {
     defaultWidth?: number;
     /** Leaves room for tabs until the browser has said which are open. */
     defaultHasTabs?: boolean;
+    /** `false`: a notice instead of the tree. @default true */
+    isConnected?: boolean;
   };
+  /** Who is signed in, see `TopNav`. */
+  user?: PersonRef;
   children: React.ReactNode;
 }
 
@@ -98,6 +104,7 @@ export interface AppShellContentProps {
 export default function AppShellContent({
   title,
   navigation,
+  user,
   children,
 }: AppShellContentProps) {
   const pathname = usePathname();
@@ -107,6 +114,7 @@ export default function AppShellContent({
     defaultOpen = false,
     defaultWidth,
     defaultHasTabs = false,
+    isConnected = true,
     ...loaders
   } = navigation;
   // Also while the navigation is closed: every page counts.
@@ -243,6 +251,7 @@ export default function AppShellContent({
           mobile: () => setMobileOpen(!mobileOpen),
           desktop: toggleDesktop,
         }}
+        user={user}
         compactChildren={
           entityTabs.tabs.length > 0 && (
             <EntityTabsMenu
@@ -281,7 +290,12 @@ export default function AppShellContent({
         className={classes.navbar}
         mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
       >
-        {wasOpened && isBrowser && (
+        {!isConnected && (
+          <Text size="sm" c="dimmed">
+            The navigation is not connected to openBIS yet.
+          </Text>
+        )}
+        {isConnected && wasOpened && isBrowser && (
           <SideNav
             {...loaders}
             recentPages={recentPages}

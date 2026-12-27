@@ -15,6 +15,11 @@ Everything that differs between two installations is an environment variable, ne
 | --- | --- | --- |
 | `APP_TITLE` | Name in the header and in the browser tab (`Page \| Name`) | `NextLaBIS` |
 | `APP_DESCRIPTION` | Description of the site in its metadata | `A modern ELN/LIMS interface for openBIS` |
+| `OPENBIS_URL` | Address of the openBIS server, without a path. It switches on the login and switches off mock data ([Authentication](auth.md)) | none: mock data |
+| `CONTACT_EMAIL` | Address for problems with the login, on the login page | none |
+| `LOGIN_MESSAGE` | Plain text above the login form, e.g. which account to use | a standard text |
+
+`OPENBIS_TEST_USER`, `OPENBIS_TEST_PASSWORD`, and `OPENBIS_TEST_MAX_OBJECTS` are only for the [tests against a real server](openbis.md#tests-against-a-real-server); the app does not read them.
 
 For development they are in the file `.env.local` in `nextapp/`, which Git ignores. `nextapp/.env.example` is the template and lists all of them.
 
@@ -22,7 +27,8 @@ For development they are in the file `.env.local` in `nextapp/`, which Git ignor
 
 - **Variables are read at runtime.** `getAppConfig` waits for a request, so one build works for several servers, and a change needs only a restart. Without this, Next.js would keep the values of the build.
 - **Only the server reads them.** Layouts and pages call `getAppConfig` and pass the values on as props. No variable starts with `NEXT_PUBLIC_`, because Next.js writes those into the build.
-- **Titles and descriptions are public.** Everyone who can open the app can read them.
+- **Title, description, contact, and login message are public.** Everyone who can open the login page can read them.
+- **`OPENBIS_URL` has its own function,** `getOpenbisServer` in `lib/openbis/`, because `proxy.ts` needs it before a page is rendered.
 
 ## Adding a variable
 

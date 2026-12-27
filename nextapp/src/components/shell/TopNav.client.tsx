@@ -23,7 +23,9 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import type { PersonRef } from "@/lib/model/OpenBISModel";
 import classes from "./TopNav.module.css";
+import { UserMenu } from "./UserMenu.client";
 
 export interface TopNavProps {
   /** Name of this installation; links to the dashboard. */
@@ -38,6 +40,8 @@ export interface TopNavProps {
    */
   isNavigationOpen: { mobile: boolean; desktop: boolean };
   toggleNavigation: { mobile: () => void; desktop: () => void };
+  /** Who is signed in. Mock data has no login and shows a made-up name. */
+  user?: PersonRef;
   /** Second row of the header on wide screens, e.g. `EntityTabs`. */
   children?: ReactNode;
   /** Takes the place of the second row on small screens: a button. */
@@ -86,6 +90,7 @@ export function TopNav({
   navigationId,
   isNavigationOpen,
   toggleNavigation,
+  user,
   children,
   compactChildren,
 }: TopNavProps) {
@@ -165,10 +170,16 @@ export function TopNav({
           flex="none"
         >
           {compactChildren && <Box hiddenFrom="sm">{compactChildren}</Box>}
-          <Text size="sm" c="dimmed" visibleFrom="lg">
-            Dr. Johnson • Physics Lab
-          </Text>
-          <Avatar name="DJ" size="md" />
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <>
+              <Text size="sm" c="dimmed" visibleFrom="lg">
+                Dr. Johnson • Physics Lab
+              </Text>
+              <Avatar name="DJ" size="md" />
+            </>
+          )}
         </Group>
       </Flex>
       {/* Second row, only on wide screens. */}

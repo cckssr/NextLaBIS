@@ -6,6 +6,7 @@ import type {
   EntityCreation,
   EntityCreationResult,
 } from "@/lib/entities/newEntity";
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { createObjectMock } from "./newObjectProvider";
 
 /**
@@ -18,6 +19,7 @@ import { createObjectMock } from "./newObjectProvider";
 export async function createObject(
   creation: EntityCreation,
 ): Promise<EntityCreationResult> {
+  assertMockData();
   const result = createObjectMock(creation);
   // Lists the browser has kept would miss it when the user goes back.
   if (result.ok) revalidatePath("/", "layout");

@@ -8,12 +8,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 // matches the alias `@/` and relative paths. In flat config a later
 // `no-restricted-imports` replaces an earlier one, so every block lists all
 // patterns that apply to its files.
-const AREAS = [
-  "dashboard",
-  "entities",
-  "properties",
-  "shell",
-];
+const AREAS = ["auth", "dashboard", "entities", "properties", "shell"];
 
 /**
  * Import pattern for a component folder as sibling path, e.g. `../objects/…`
@@ -40,6 +35,10 @@ const componentRules = [
   {
     regex: srcFolder("lib/mocks"),
     message: "Components get data as props; only stories import mocks.",
+  },
+  {
+    regex: srcFolder("lib/openbis"),
+    message: "Only domain functions in lib call openBIS.",
   },
   {
     regex: `${srcFolder("lib/[^/]+")}(get[A-Z][^/]*|mockProvider)$`,

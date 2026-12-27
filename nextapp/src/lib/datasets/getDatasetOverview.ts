@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getDatasetOverviewMock } from "./mockProvider";
 import type { DatasetOverview } from "./model";
@@ -16,6 +17,7 @@ import type { DatasetOverview } from "./model";
 export const getDatasetOverview = cache(
   async (datasetPermId: OpenbisPermId): Promise<DatasetOverview | null> => {
     // Phase 1: Use mock data
+    assertMockData();
     return getDatasetOverviewMock(datasetPermId);
   },
 );

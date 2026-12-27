@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import type { EntityCreationResult } from "@/lib/entities/newEntity";
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { ProjectCreation } from "./model";
 import { createProjectMock } from "./newProjectProvider";
 
@@ -14,6 +15,7 @@ import { createProjectMock } from "./newProjectProvider";
 export async function createProject(
   creation: ProjectCreation,
 ): Promise<EntityCreationResult> {
+  assertMockData();
   const result = createProjectMock(creation);
   // Lists the browser has kept would miss it when the user goes back.
   if (result.ok) revalidatePath("/", "layout");

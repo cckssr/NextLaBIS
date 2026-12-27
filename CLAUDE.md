@@ -34,6 +34,7 @@ npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.stor
 npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
 npm run test-unit        # Unit tests of pure functions in src/lib (Vitest, no browser)
+npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md), not in CI
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
@@ -63,7 +64,7 @@ app/page.tsx (Server)
 
 ### Phase 1 constraint
 
-**No real openBIS API calls.** All data comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The `src/lib/openbis/` directory is reserved but intentionally empty — do not create files there yet. No `/app/api/*` routes, no authentication.
+**Pages show mock data.** It comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The API adapter in `src/lib/openbis/` is built alongside (`docs/modules/openbis.md`); only domain functions may use it, and a page is connected to it only when its issue says so. `docs/status.md` says what is connected. With `OPENBIS_URL` set, the app needs a login and must never show mock data (`docs/modules/auth.md`).
 
 The data-fetching functions `src/lib/<domain>/get<Entity>Overview.ts` (e.g. `lib/spaces/getSpaceOverview.ts`) are the single swap point for Phase 2 API integration; components must not change.
 
@@ -73,7 +74,7 @@ Use `@mantine/core` (v9), `@mantine/hooks`, `@mantine/form`, `@mantine/dates`, `
 
 ### Routing
 
-Dynamic entity routes follow the pattern `src/app/(entities)/<entityType>/[permId]/page.tsx`. Page `params` are a `Promise` in Next.js 16:
+Dynamic entity routes follow the pattern `src/app/(app)/(entities)/<entityType>/[permId]/page.tsx`. Page `params` are a `Promise` in Next.js 16:
 
 ```tsx
 export interface PageProps { params: Promise<{ permId: string }> }

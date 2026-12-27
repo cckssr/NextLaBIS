@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { getObjectOverviewMock } from "./mockProvider";
 import type { ObjectOverview } from "./model";
 
@@ -15,6 +16,7 @@ import type { ObjectOverview } from "./model";
 export const getObjectOverview = cache(
   async (permId: string): Promise<ObjectOverview | null> => {
     // Phase 1: Use mock data
+    assertMockData();
     return getObjectOverviewMock(permId);
   },
 );

@@ -1,4 +1,5 @@
 import type { EntityTypeChoice } from "@/lib/entities/newEntity";
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import { getCollectionTypeChoiceMock } from "./newCollectionProvider";
 
 /**
@@ -13,5 +14,6 @@ export async function getCollectionTypeChoice(
   projectId?: string,
 ): Promise<EntityTypeChoice> {
   // Phase 1: Use mock data
+  assertMockData();
   return getCollectionTypeChoiceMock(projectId);
 }

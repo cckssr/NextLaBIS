@@ -1,0 +1,139 @@
+/**
+ * The parts of the openBIS V3 DTOs that NextLaBIS reads, with their legacy
+ * names. Nothing outside `lib/openbis` uses these types.
+ *
+ * Every field a DTO has is always in the JSON. One that was not requested is
+ * `null`, exactly like a relation that does not exist (decision 14); only
+ * `fetchOptions` tells the two apart.
+ */
+import type {
+  PropertyDataType,
+  PropertyPatternType,
+  RawPropertyValues,
+} from "@/lib/properties/model";
+
+/**
+ * A DTO at its first place in an answer. Everywhere else openBIS writes only
+ * its `@id`, a number; `DtoReader` finds the DTO again.
+ */
+export type Ref<T> = T | number;
+
+export interface PersonDto {
+  userId: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+}
+
+interface EntityDto {
+  /** Repeats what was requested: `null` for a field that was not. */
+  fetchOptions: Ref<Record<string, unknown>>;
+  code: string;
+  registrationDate: number;
+  modificationDate: number;
+  frozen: boolean;
+}
+
+export interface SpaceDto extends EntityDto {
+  permId: Ref<{ permId: string }>;
+}
+
+export interface ProjectDto extends EntityDto {
+  permId: Ref<{ permId: string }>;
+  identifier: Ref<{ identifier: string }>;
+}
+
+export interface ExperimentDto extends EntityDto {
+  permId: Ref<{ permId: string }>;
+  identifier: Ref<{ identifier: string }>;
+}
+
+export interface VocabularyTermDto {
+  code: string;
+  label: string | null;
+  description: string | null;
+  ordinal: number | null;
+  official: boolean;
+}
+
+export interface PropertyTypeDto {
+  code: string;
+  label: string;
+  description: string | null;
+  dataType: Exclude<PropertyDataType, "OBJECT"> | "SAMPLE";
+  managedInternally: boolean;
+  vocabulary: Ref<{ terms: Ref<VocabularyTermDto>[] | null }> | null;
+  sampleType: Ref<{ code: string }> | null;
+  schema: string | null;
+  metaData: Record<string, string> | null;
+  /** Missing on 20.10. */
+  multiValue?: boolean;
+}
+
+export interface PropertyAssignmentDto {
+  propertyType: Ref<PropertyTypeDto>;
+  section: string | null;
+  ordinal: number;
+  mandatory: boolean;
+  showInEditView: boolean;
+  showRawValueInForms: boolean;
+  plugin: Ref<{ name: string; pluginType: string }> | null;
+  /** Missing on 20.10, as the three below. */
+  pattern?: string | null;
+  patternType?: PropertyPatternType | null;
+  unique?: boolean;
+  computedField?: string | null;
+}
+
+export interface EntityTypeDto {
+  code: string;
+  description: string | null;
+  propertyAssignments: Ref<PropertyAssignmentDto>[] | null;
+}
+
+interface EntityWithPropertiesDto extends EntityDto {
+  type: Ref<EntityTypeDto> | null;
+  properties: RawPropertyValues | null;
+  tags: Ref<{ code: string }>[] | null;
+  registrator: Ref<PersonDto> | null;
+  modifier: Ref<PersonDto> | null;
+}
+
+export interface SampleDto extends EntityWithPropertiesDto {
+  permId: Ref<{ permId: string }>;
+  identifier: Ref<{ identifier: string }>;
+  frozenForParents: boolean;
+  frozenForChildren: boolean;
+  frozenForComponents: boolean;
+  frozenForDataSets: boolean;
+  space: Ref<SpaceDto> | null;
+  project: Ref<ProjectDto> | null;
+  experiment: Ref<ExperimentDto> | null;
+  parents: Ref<SampleDto>[] | null;
+  children: Ref<SampleDto>[] | null;
+  container: Ref<SampleDto> | null;
+  components: Ref<SampleDto>[] | null;
+  dataSets: Ref<DataSetDto>[] | null;
+  /**
+   * The objects behind `SAMPLE` properties, by property code. openBIS 7
+   * always sends a list, 20.10 a single DTO.
+   */
+  sampleProperties: Record<string, Ref<SampleDto> | Ref<SampleDto>[]> | null;
+}
+
+export interface DataSetDto extends EntityWithPropertiesDto {
+  permId: Ref<{ permId: string }>;
+  kind: "PHYSICAL" | "CONTAINER" | "LINK";
+  measured: boolean;
+  postRegistered: boolean;
+  dataProducer: string | null;
+  dataProductionDate: number | null;
+  accessDate: number | null;
+  dataStore: Ref<{ code: string }> | null;
+  experiment: Ref<ExperimentDto> | null;
+  sample: Ref<SampleDto> | null;
+  frozenForParents: boolean;
+  frozenForChildren: boolean;
+  frozenForComponents: boolean;
+  frozenForContainers: boolean;
+}
