@@ -6,7 +6,7 @@ export const Header = () => (
   <Flex align="center">
     {/* Title and greeting. */}
     <Stack justify="flex-start" align="flex-start">
-      <Title order={1}>OpenBIS Dashboard</Title>
+      <Title order={1}>Dashboard</Title>
       <Text size="md" c="dimmed">
         Welcome back! Manage your research data and laboratory information.
       </Text>

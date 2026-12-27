@@ -6,6 +6,7 @@ import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
 import AppShellContent from "@/components/shell/AppShellContent.client";
+import { getAppConfig } from "@/lib/config/getAppConfig";
 import { getNavigationChildren } from "@/lib/navigation/getNavigationChildren";
 import { getNavigationEntities } from "@/lib/navigation/getNavigationEntities";
 import { getNavigationPath } from "@/lib/navigation/getNavigationPath";
@@ -18,19 +19,27 @@ import {
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
-export const metadata = {
-  title: { default: "NextLaBIS", template: "%s | NextLaBIS" },
-  description: "A modern ELN/LIMS interface for OpenBIS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await getAppConfig();
+  return {
+    title: { default: title, template: `%s | ${title}` },
+    applicationName: title,
+    description,
+  };
+}
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
+  const [{ title }, cookieStore] = await Promise.all([
+    getAppConfig(),
+    cookies(),
+  ]);
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
@@ -39,6 +48,7 @@ export default async function RootLayout({
       <body>
         <ThemeProvider>
           <AppShellContent
+            title={title}
             navigation={{
               loadChildren: getNavigationChildren,
               loadPath: getNavigationPath,

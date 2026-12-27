@@ -26,7 +26,7 @@ describe("parseNavigationState", () => {
 describe("parseNavigationWidth", () => {
   it("accepts only widths the user can set", () => {
     expect(parseNavigationWidth("420")).toBe(420);
-    for (const value of [undefined, "", "wide", "20", "5000"]) {
+    for (const value of [undefined, "", "wide", "20", "260", "5000"]) {
       expect(parseNavigationWidth(value)).toBeUndefined();
     }
   });

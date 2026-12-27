@@ -14,9 +14,9 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/
 | Component          | Role                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
 | `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
-| `TopNav`           | Header with the main navigation and the user                               |
-| `EntityTabs`       | The entity pages that are open, second row of the header                   |
-| `EntityTabsMenu`   | All open pages in a list, and "Close all"                                  |
+| `TopNav`           | Header with title, main navigation, and user                               |
+| `EntityTabs`       | The entity pages that are open, second row of the header on wide screens   |
+| `EntityTabsMenu`   | All open pages in a list, and "Close all"; replaces the tabs on phones     |
 | `SideNav`          | Tree of the current page, with what the browser remembers                  |
 | `NavigationTree`   | Tree from the spaces down to the objects                                   |
 | `NavigationList`   | One whole level of the tree, shown in the drawer                           |
@@ -29,9 +29,14 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 Pages that exist are links, not buttons with `router.push`: they open in a new tab, and a page with unsaved changes can stop them (see [Edit mode](entity-views.md#edit-mode-of-entity-pages)).
 
+## Header
+
+- **The title leads to the dashboard.** It is the name of the installation ([Configuration](configuration.md)), so it can have any length: it ends with "…" where the space ends, and only the logo stays if there is hardly any.
+- **On phones the header has one row.** The title replaces the button to the dashboard, and a button with the number of open pages replaces the row of tabs. Its menu lists the pages and can keep or close the current one.
+
 ## Tabs of open pages
 
-Several entities can be open next to each other. Each one has a tab below the main navigation, on every page of the app.
+Several entities can be open next to each other. Each one has a tab below the main navigation, on every page of the app; on phones, an entry in the menu of open pages.
 
 - **A tab is a link to a page.** The URL says which entity is shown, so reloading, bookmarks, and the back button work as without tabs. Only entity pages have tabs; any other page with an edit mode asks before unsaved changes are left.
 - **A new page opens as a preview.** Its tab is in italics, and the next page takes its place, so that looking around in the tree does not fill the row. The pin, a double click, or the first unsaved change keeps the tab. Opening a page that has a tab shows that tab.
@@ -69,6 +74,7 @@ The tree keeps the nesting of openBIS, but no level can push the others out of v
 - **The sort order applies to every level,** in both directions. Collections come before the objects next to them. "Changed" and "Created" use the dates of the entity itself: a new object does not move its collection up.
 - **Datasets are not in the tree.** They are listed on the page of their object or collection, which the tree marks weakly while a dataset is open.
 - **The browser remembers the navigation.** Open levels and sort order survive a reload (`localStorage`). Whether the navigation is open and how wide it is are cookies, which the root layout reads: the server renders the page beside the navigation, so it does not jump. Both are in `lib/navigation/navigationState.ts`. "Close all levels" leaves only the way to the current page open.
+- **The narrowest width shows all controls completely.** `NAVIGATION_WIDTH` has the limits; a story checks the narrowest one.
 - **Small screens open the navigation separately.** It covers the page there, so it starts closed and closes when a page is chosen.
 - **The closed navigation is hidden, not only moved away.** Its links cannot get the focus.
 

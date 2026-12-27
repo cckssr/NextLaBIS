@@ -19,6 +19,7 @@ const meta = {
     ),
   ],
   args: {
+    title: "NextLaBIS",
     currentView: { type: "dashboard" },
     isNavigationOpen: { mobile: false, desktop: false },
     toggleNavigation: { mobile: fn(), desktop: fn() },
@@ -58,8 +59,29 @@ export const NavigationOpen: Story = {
   },
 };
 
+const LONG_TITLE = "Electronic Lab Notebook of the Physics Department";
+
+/** The title ends with "…"; nothing wraps or leaves the header. */
+export const LongTitle: Story = {
+  args: { title: LONG_TITLE },
+  play: async ({ canvas }) => {
+    const { bottom } = canvas.getByText(LONG_TITLE).getBoundingClientRect();
+    await expect(bottom).toBeLessThanOrEqual(60);
+    await expect(
+      canvas.getByRole("link", { name: "Settings" }).getBoundingClientRect()
+        .right,
+    ).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+export const LongTitleMobile: Story = {
+  ...LongTitle,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
 /**
- * Below the `md` breakpoint the links collapse to icons.
+ * Below the `md` breakpoint the links collapse to icons. On phones the title
+ * replaces the one to the dashboard.
  * All of them fit into the header, or they would cover the page below it.
  */
 export const Mobile: Story = {
@@ -69,7 +91,11 @@ export const Mobile: Story = {
     await userEvent.click(burger);
     await expect(args.toggleNavigation.mobile).toHaveBeenCalledOnce();
     await expect(args.toggleNavigation.desktop).not.toHaveBeenCalled();
-    for (const name of ["Dashboard", "Search", "Create", "Settings"]) {
+    await expect(canvas.queryByRole("link", { name: "Dashboard" })).toBeNull();
+    await expect(
+      canvas.getByRole("link", { name: "NextLaBIS, home" }),
+    ).toHaveAttribute("href", "/dashboard");
+    for (const name of ["Search", "Create", "Settings"]) {
       // The icon-only link: it has no text, so the name is its aria-label.
       const button = canvas.getByRole("link", { name });
       await expect(button).toHaveAttribute("aria-label", name);
@@ -89,6 +115,7 @@ export const Interactions: Story = {
     await expect(args.toggleNavigation.desktop).toHaveBeenCalledOnce();
 
     for (const [name, href] of [
+      ["NextLaBIS, home", "/dashboard"],
       ["Dashboard", "/dashboard"],
       ["Search", "/search"],
       ["Create", "/create"],

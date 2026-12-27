@@ -23,12 +23,13 @@ import {
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
 import { EntityTabs } from "./EntityTabs.client";
+import { EntityTabsMenu } from "./EntityTabsMenu.client";
 import { SideNav, type SideNavProps } from "./SideNav.client";
 import { TopNav } from "./TopNav.client";
 import { useEntityTabs } from "./useEntityTabs";
 import { useRecentPages } from "./useRecentPages";
 
-/** Of the main navigation, and of the tabs below it. */
+/** Of the main navigation, and of the tabs below it on wide screens. */
 const HEADER_HEIGHT = 60;
 const TABS_HEIGHT = 36;
 
@@ -57,10 +58,12 @@ function getViewType(pathname: string): string {
 /**
  * Props for AppShellContent component.
  *
+ * @property title - Name of this installation, shown in the header
  * @property navigation - How the side navigation loads and starts
  * @property {React.ReactNode} children - The main content of the application
  */
 export interface AppShellContentProps {
+  title: string;
   /** Functions that load the side navigation; keep them stable. */
   navigation: Pick<
     SideNavProps,
@@ -93,6 +96,7 @@ export interface AppShellContentProps {
  * @returns {React.ReactElement} Rendered shell content
  */
 export default function AppShellContent({
+  title,
   navigation,
   children,
 }: AppShellContentProps) {
@@ -211,7 +215,12 @@ export default function AppShellContent({
   return (
     <AppShell
       padding="md"
-      header={{ height: HEADER_HEIGHT + (hasTabs ? TABS_HEIGHT : 0) }}
+      header={{
+        height: {
+          base: HEADER_HEIGHT,
+          sm: HEADER_HEIGHT + (hasTabs ? TABS_HEIGHT : 0),
+        },
+      }}
       resize={resize}
       navbar={{
         width: NAVIGATION_WIDTH.default,
@@ -226,6 +235,7 @@ export default function AppShellContent({
 
       {/* Header: menu button, main navigation, user. */}
       <TopNav
+        title={title}
         currentView={{ type: getViewType(pathname) }}
         navigationId={navigationId}
         isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
@@ -233,6 +243,20 @@ export default function AppShellContent({
           mobile: () => setMobileOpen(!mobileOpen),
           desktop: toggleDesktop,
         }}
+        compactChildren={
+          entityTabs.tabs.length > 0 && (
+            <EntityTabsMenu
+              withCount
+              tabs={entityTabs.tabs}
+              nodes={entityTabs.nodes}
+              activeHref={entityTabs.activeHref}
+              onSelect={entityTabs.announce}
+              onPin={entityTabs.pin}
+              onClose={handleCloseTab}
+              onCloseAll={handleCloseAll}
+            />
+          )
+        }
       >
         {/* The entity pages that are open. */}
         {entityTabs.tabs.length > 0 && (
