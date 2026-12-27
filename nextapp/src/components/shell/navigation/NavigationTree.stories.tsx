@@ -14,11 +14,11 @@ import { NavigationTree } from "./NavigationTree.client";
 /**
  * Side navigation from the spaces down to the objects
  * ([#103](https://github.com/cckssr/NextLaBIS/issues/103)). In the app,
- * [Shell/SideNav](?path=/docs/shell-sidenav--docs) connects it to the page; the
+ * [Shell/Navigation/SideNav](?path=/docs/shell-navigation-sidenav--docs) connects it to the page; the
  * page next to it here is a placeholder.
  */
 const meta = {
-  title: "Shell/NavigationTree",
+  title: "Shell/Navigation/NavigationTree",
   component: NavigationTree,
   args: {
     loadChildren: fn(loadNavigationChildrenMock),

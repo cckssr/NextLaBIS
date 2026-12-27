@@ -1,32 +1,31 @@
 ---
 title: App shell
-description: Header, tabs, side navigation and breadcrumbs around every page.
+description: Header, tabs, and side navigation around every page.
 sidebar:
   order: 2
 covers:
   - nextapp/src/components/shell
-  - nextapp/src/lib/breadcrumbs
   - nextapp/src/lib/navigation
 ---
 
-Code: `nextapp/src/components/shell/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/navigation/`
+Code: `nextapp/src/components/shell/`, `nextapp/src/lib/navigation/`
 
-| Component          | Role                                                                       |
-| ------------------ | -------------------------------------------------------------------------- |
-| `AppShellContent`  | Holds the open/closed state of the navigation and arranges the parts       |
-| `TopNav`           | Header with title, main navigation, and user                               |
-| `UserMenu`         | The user who is signed in, and "Sign out"                                  |
-| `NotConnected`     | Notice in place of a page without real data                                |
-| `PageError`        | Message when a page could not be loaded                                    |
-| `EntityTabs`       | The entity pages that are open, second row of the header on wide screens   |
-| `EntityTabsMenu`   | All open pages in a list, and "Close all"; replaces the tabs on phones     |
-| `SideNav`          | Tree of the current page, with what the browser remembers                  |
-| `NavigationTree`   | Tree from the spaces down to the objects                                   |
-| `NavigationList`   | One whole level of the tree, shown in the drawer                           |
-| `NavigationFilter` | Text field above the tree and the list                                     |
-| `NavigationRows`   | Rows of the tree and the list: links, "Show more", states                  |
-| `NavigationRecent` | The pages opened last, above the tree                                      |
-| `Breadcrumbs`      | Trail from the space down to the current entity                            |
+| Folder | Component | Role |
+| --- | --- | --- |
+| – | `AppShellContent` | Holds the open/closed state of the navigation and arranges the parts |
+| – | `NotConnected` | Notice in place of a page without real data |
+| – | `PageError` | Message when a page could not be loaded |
+| `header/` | `TopNav` | Header with title, main navigation, and user |
+| `header/` | `UserMenu` | The user who is signed in, and "Sign out" |
+| `tabs/` | `EntityTabs` | The entity pages that are open, second row of the header on wide screens |
+| `tabs/` | `EntityTabsMenu` | All open pages in a list, and "Close all"; replaces the tabs on phones |
+| `navigation/` | `SideNav` | Tree of the current page, with what the browser remembers |
+| `navigation/` | `NavigationTree` | Tree from the spaces down to the objects |
+| `navigation/` | `NavigationList` | One whole level of the tree, shown in the drawer |
+| `navigation/` | `NavigationFilter` | Text field above the tree and the list |
+| `navigation/` | `NavigationSortControl` | What the tree and the list are sorted by, and the direction |
+| `navigation/` | `NavigationRows` | Rows of the tree and the list: links, "Show more", states |
+| `navigation/` | `NavigationRecent` | The pages opened last, above the tree |
 
 Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell*.
 
@@ -58,12 +57,6 @@ The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` 
 ## Place of the page
 
 The page is centered in the window, not in the space beside the navigation. Opening or widening the navigation moves the page only as far as the space is needed; on wide screens it does not move at all. The rule is in `AppShellContent.module.css`; pages set no outer width themselves.
-
-## Breadcrumbs come from data
-
-An entity URL contains only one id, so the parents cannot be read from the path. Each entity page calls `getBreadcrumbs(kind, id)` on the server and renders `Breadcrumbs` itself; the shell does not know the current entity. Each level shows its name, or its code without one, like the tree and the page title. An unknown entity gives an empty trail, not an error.
-
-The trail always takes one line. Levels that do not fit, e.g. on a phone, move into a menu at the start, the top ones first, because the level right above the page is needed most.
 
 ## Navigation tree
 

@@ -2,7 +2,7 @@ import { Button, Flex, Stack, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 
 /** Title area of the dashboard. */
-export const Header = () => (
+export const DashboardHeader = () => (
   <Flex align="center">
     {/* Title and greeting. */}
     <Stack justify="flex-start" align="flex-start">

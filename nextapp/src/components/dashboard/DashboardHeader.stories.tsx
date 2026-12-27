@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { Header } from "./Header.server";
+import { DashboardHeader } from "./DashboardHeader.server";
 
 const meta = {
-  title: "Dashboard/Header",
-  component: Header,
-} satisfies Meta<typeof Header>;
+  title: "Dashboard/DashboardHeader",
+  component: DashboardHeader,
+} satisfies Meta<typeof DashboardHeader>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -30,7 +30,7 @@ function ListWithSort(args: NavigationListProps) {
 
 /** A whole level, as the drawer of `NavigationTree` shows it. */
 const meta = {
-  title: "Shell/NavigationList",
+  title: "Shell/Navigation/NavigationList",
   component: NavigationList,
   args: {
     loadChildren: loadNavigationChildrenMock,

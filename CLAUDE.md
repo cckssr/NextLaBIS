@@ -123,7 +123,7 @@ Use the current openBIS terms everywhere (types, enums, identifiers, file names,
 | Artifact          | Convention           | Example                      |
 | ----------------- | -------------------- | ---------------------------- |
 | React components  | `PascalCase.tsx`     | `EntityTable.client.tsx`     |
-| Server Components | `.server.tsx` suffix | `Header.server.tsx`          |
+| Server Components | `.server.tsx` suffix | `DashboardHeader.server.tsx` |
 | Client Components | `.client.tsx` suffix | `AppShellContent.client.tsx` |
 | Utilities / hooks | `camelCase.ts`       | `datetimeFunctions.ts`       |
 | Types             | `PascalCase.ts`      | `OpenBISModel.ts`            |

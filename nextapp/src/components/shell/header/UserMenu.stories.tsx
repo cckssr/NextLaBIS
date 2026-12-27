@@ -5,7 +5,7 @@ import { commonUsers } from "@/lib/mocks/commonUsers";
 import { UserMenu } from "./UserMenu.client";
 
 const meta = {
-  title: "Shell/UserMenu",
+  title: "Shell/Header/UserMenu",
   component: UserMenu,
   args: { user: commonUsers.mariaGarcia, onSignOut: fn(async () => {}) },
 } satisfies Meta<typeof UserMenu>;

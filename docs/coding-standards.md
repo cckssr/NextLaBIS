@@ -19,7 +19,7 @@ Checked by `npm run check-naming` (**CI**).
 | Artifact          | Convention             | Example                                          |
 | ----------------- | ---------------------- | ------------------------------------------------ |
 | Component         | `PascalCase.tsx`       | `PropertyFieldShell.tsx`                         |
-| Server Component  | `.server.tsx`          | `Header.server.tsx`                              |
+| Server Component  | `.server.tsx`          | `DashboardHeader.server.tsx`                     |
 | Client Component  | `.client.tsx`          | `AppShellContent.client.tsx`                     |
 | Story             | `<Name>.stories.tsx`   | `SpaceCard.stories.tsx`                          |
 | Storybook page    | `PascalCase.mdx`       | `PropertySystem.mdx`                             |

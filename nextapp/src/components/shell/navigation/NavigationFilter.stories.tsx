@@ -23,7 +23,7 @@ function ControlledFilter(args: NavigationFilterProps) {
 }
 
 const meta = {
-  title: "Shell/NavigationFilter",
+  title: "Shell/Navigation/NavigationFilter",
   component: NavigationFilter,
   args: { "aria-label": "Filter navigation", value: "", onChange: fn() },
   render: (args) => <ControlledFilter key={args.value} {...args} />,

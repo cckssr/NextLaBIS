@@ -26,7 +26,7 @@ const dataset = datasetsMock[0];
 const datasetTrail = getBreadcrumbsMock("DATASET", dataset.permId);
 
 const meta = {
-  title: "Shell/Breadcrumbs",
+  title: "Entities/Page/Breadcrumbs",
   component: Breadcrumbs,
   parameters: {
     nextjs: { appDirectory: true },

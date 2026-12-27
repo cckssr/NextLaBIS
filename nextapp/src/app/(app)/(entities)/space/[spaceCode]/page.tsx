@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
-import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
 

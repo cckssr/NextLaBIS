@@ -12,7 +12,7 @@ import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
 import { PROPERTY_DRAFT_VERSION } from "@/lib/properties/form/propertyDraft";
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import { entityHref } from "@/lib/utils/entityHref";
-import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { Breadcrumbs } from "./Breadcrumbs.client";
 import { EntityTable } from "../tables/EntityTable.client";
 import { EditableEntityPage } from "./EditableEntityPage.server";
 

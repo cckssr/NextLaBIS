@@ -18,12 +18,12 @@ import { entityHref, type EntityPageId } from "@/lib/utils/entityHref";
 import { SideNav } from "./SideNav.client";
 
 /**
- * The [tree](?path=/docs/shell-navigationtree--docs) with the data of the app.
+ * The [tree](?path=/docs/shell-navigation-navigationtree--docs) with the data of the app.
  * It follows the page and remembers open levels and sort order. The decorator
  * uses the same navbar configuration as the application shell, expanded.
  */
 const meta = {
-  title: "Shell/SideNav",
+  title: "Shell/Navigation/SideNav",
   component: SideNav,
   parameters: {
     layout: "fullscreen",

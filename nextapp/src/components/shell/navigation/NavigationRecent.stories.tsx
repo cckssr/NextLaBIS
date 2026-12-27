@@ -31,11 +31,11 @@ function ControlledRecent(args: NavigationRecentProps) {
 const nodes = [...navigationPathMock, ...navigationShortPathMock].reverse();
 
 /**
- * Part of [Shell/NavigationTree](?path=/docs/shell-navigationtree--docs). The
+ * Part of [Shell/Navigation/NavigationTree](?path=/docs/shell-navigation-navigationtree--docs). The
  * current page is not among the pages.
  */
 const meta = {
-  title: "Shell/NavigationRecent",
+  title: "Shell/Navigation/NavigationRecent",
   component: NavigationRecent,
   args: {
     nodes,

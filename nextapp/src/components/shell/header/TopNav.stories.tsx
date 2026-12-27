@@ -6,7 +6,7 @@ import { commonUsers } from "@/lib/mocks/commonUsers";
 import { TopNav } from "./TopNav.client";
 
 const meta = {
-  title: "Shell/TopNav",
+  title: "Shell/Header/TopNav",
   component: TopNav,
   parameters: {
     layout: "fullscreen",
@@ -50,7 +50,7 @@ export const NoActiveView: Story = {
   args: { currentView: { type: "space" } },
 };
 
-/** Connected to openBIS: the user has a menu, see [Shell/UserMenu](?path=/docs/shell-usermenu--docs). */
+/** Connected to openBIS: the user has a menu, see [Shell/Header/UserMenu](?path=/docs/shell-header-usermenu--docs). */
 export const SignedIn: Story = {
   args: { user: commonUsers.mariaGarcia },
   play: async ({ canvas }) => {

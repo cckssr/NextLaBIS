@@ -6,9 +6,10 @@ sidebar:
 covers:
   - nextapp/src/components/entities
   - nextapp/src/components/dashboard
+  - nextapp/src/lib/breadcrumbs
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new entities), `nextapp/src/components/dashboard/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -24,6 +25,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
 | `DescribedEntityPage` | The same for a space or a project, with `EntityDescription` instead of properties |
+| `Breadcrumbs` | Trail from the space down to the current entity, see [Breadcrumbs](#breadcrumbs-come-from-data) |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, e.g. *Duplicate* |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
@@ -45,6 +47,12 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **A section can have its own `title`** if the usual one would promise more than the list holds, e.g. *Objects without project* on the space page.
 
 To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it in `ENTITY_SECTIONS`.
+
+## Breadcrumbs come from data
+
+An entity URL contains only one id, so the parents cannot be read from the path. Each entity page calls `getBreadcrumbs(kind, id)` on the server and renders `Breadcrumbs` itself. Each level shows its name, or its code without one, like the tree and the page title. An unknown entity gives an empty trail, not an error.
+
+The trail always takes one line. Levels that do not fit, e.g. on a phone, move into a menu at the start, the top ones first, because the level right above the page is needed most.
 
 ## Tables
 

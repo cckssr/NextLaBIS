@@ -13,7 +13,7 @@ import { propertySectionLinks } from "@/lib/properties/form/formSections";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
-import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
+import { Breadcrumbs } from "./Breadcrumbs.client";
 import { EntityHeader } from "./EntityHeader.client";
 import { EntityIdentification } from "./EntityIdentification.client";
 import { EntityPageLayout } from "./EntityPageLayout.server";
