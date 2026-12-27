@@ -8,6 +8,8 @@ import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
 export interface EntityPatch {
   /** Only the changed properties (see `toPropertyPatch`). */
   properties?: RawPropertyValues;
+  /** HTML; `null` clears it. Only spaces and projects have one. */
+  description?: string | null;
 }
 
 /** Outcome of the update: everything was saved, or nothing. */
@@ -26,8 +28,9 @@ export function mergeEntityPatches(
   patches: readonly EntityPatch[],
 ): EntityPatch {
   const merged: EntityPatch = {};
-  for (const { properties } of patches) {
+  for (const { properties, description } of patches) {
     if (properties) merged.properties = { ...merged.properties, ...properties };
+    if (description !== undefined) merged.description = description;
   }
   return merged;
 }

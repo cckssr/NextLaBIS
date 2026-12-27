@@ -2,12 +2,8 @@ import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
-import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
-import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
-import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
-import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
+import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
-import { RichTextView } from "@/components/shared/RichText/RichTextView";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getProjectOverview } from "@/lib/projects/getProjectOverview";
@@ -42,19 +38,14 @@ export default async function ProjectOverviewPage({
     getBreadcrumbs("PROJECT", projectPermId),
   ]);
   if (!overview) notFound();
-  const { project, collections, objects } = overview;
+  const { project, collections, objects, draftKey } = overview;
 
   return (
-    <EntityPageLayout
-      kind="PROJECT"
+    <DescribedEntityPage
+      entity={project}
+      draftKey={draftKey}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-      header={<EntityHeader entity={project} />}
-      stickyHeader={<EntityStickyHeader entity={project} />}
-      identification={<EntityIdentification entity={project} />}
       sections={{
-        description: project.description
-          ? { content: <RichTextView value={project.description} /> }
-          : undefined,
         collections: {
           count: collections.length,
           actions: !project.frozenForCollections && (

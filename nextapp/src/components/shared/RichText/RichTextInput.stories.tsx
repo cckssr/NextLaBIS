@@ -277,6 +277,15 @@ export const Narrow: Story = {
   },
 };
 
+/** E.g. after a click on *Edit*, if the text is the only field. */
+export const AutoFocus: Story = {
+  args: { value: "<p>Pure</p>", autoFocus: true },
+  play: async ({ canvas }) => {
+    const text = await findText(canvas);
+    await waitFor(() => expect(text).toHaveFocus());
+  },
+};
+
 /** In a disabled fieldset, e.g. while saving, the text cannot be changed. */
 export const Disabled: Story = {
   args: { value: "<p>Pure</p>" },

@@ -17,6 +17,8 @@ import { throughEditor } from "@/lib/richText/throughEditor";
 export interface UseRichTextEditorOptions {
   /** The text as stored; read once. */
   value: string;
+  /** Puts the cursor into the text at the start. */
+  autoFocus: boolean;
   onChange: (value: string | null) => void;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -68,6 +70,7 @@ function stopIfDisabled({ dom }: EditorView, event: Event): boolean {
  */
 export function useRichTextEditor({
   value,
+  autoFocus,
   onChange,
   onFocus,
   onBlur,
@@ -117,6 +120,8 @@ export function useRichTextEditor({
     enableInputRules: RICH_TEXT_INPUT_RULES,
     enablePasteRules: ["link"],
     content: toEditorHtml(value),
+    // A text with formatting it would lose is not on the page yet.
+    autofocus: autoFocus && lost.length === 0,
     // Only the browser renders this component (`RichTextInput`).
     immediatelyRender: true,
     // The toolbar renders by itself, the text without React.

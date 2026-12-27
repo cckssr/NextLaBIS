@@ -16,13 +16,14 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## Frame of entity pages
 
-`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). It takes breadcrumbs, header, identification, and the sections by id, and puts them in order. Pages of collections, objects, and datasets use it through `EditableEntityPage`, which adds what these three have in common: the headers, the identification, the edit mode, and the *Properties* section. Their routes pass only breadcrumbs, name, and the sections that are special about their kind. Spaces and projects have no properties and use the layout directly.
+`EntityPageLayout` arranges an entity page ([decision 12](../decisions/0012-one-structure-for-all-entity-pages.md)). It takes breadcrumbs, header, identification, and the sections by id, and puts them in order. Pages of collections, objects, and datasets use it through `EditableEntityPage`, which adds what these three have in common: the headers, the identification, the edit mode, and the *Properties* section. Their routes pass only breadcrumbs, name, and the sections that are special about their kind. Spaces and projects have no properties, but a description; their pages use `DescribedEntityPage`, which does the same with a *Description* section.
 
 | Part | Role |
 | --- | --- |
 | `ENTITY_SECTIONS` in `nextapp/src/lib/entities/entitySections.ts` | Which sections an entity kind can have, and their order |
 | `EntityPageLayout` | Regions of the page; order of the sections |
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
+| `DescribedEntityPage` | The same for a space or a project, with `EntityDescription` instead of properties |
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, e.g. *Duplicate* |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
@@ -65,10 +66,10 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | --- | --- |
 | `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
 | `EntityPageEditProvider` | Connects the edit mode of a page to the save function of the entity kind |
-| `EntityEditButton` | Starts editing; stands next to the *Properties* heading (`actions` of the section). Shows a note instead if the entity is frozen |
+| `EntityEditButton` | Starts editing; stands next to the *Properties* or *Description* heading (`actions` of the section). Shows a note instead if the entity is frozen |
 | `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
 | `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
-| `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` |
+| `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` or `EntityDescription` |
 | `EntityPatch` in `nextapp/src/lib/entities/entityPatch.ts` | Changes of all parts, sent in one update |
 
 ```mermaid
@@ -95,9 +96,10 @@ sequenceDiagram
 - **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
 - **A page with a tab does not ask inside the app** once its changes are stored in the browser. It reports them to the tab (`useEntityTab`) and restores them when the user comes back; see [Tabs of open pages](shell.md#tabs-of-open-pages).
 - **State belongs to the provider of one page**, not to the app, so several entities can be open side by side.
+- **The description of a space or project behaves like a rich text property.** `EntityDescription` puts it into the state of the property form (`DESCRIPTION_PROPERTY`), so it has the same local draft, *Undo*, and comparison with a value changed in openBIS. In the `EntityPatch` it is a field of its own, as in openBIS.
 - **While a part is `locked`, editing cannot start and nothing can be saved**, e.g. until the user decides about a found draft.
 
-To make another entity kind editable, add its save function to `EntityPageEditProvider` and use `EditableEntityPage` in its route. To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
+To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 
 ## Creating entities
 

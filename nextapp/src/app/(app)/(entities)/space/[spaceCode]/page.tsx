@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
-import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
-import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
-import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
-import { EntityStickyHeader } from "@/components/entities/page/EntityStickyHeader.client";
+import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
-import { RichTextView } from "@/components/shared/RichText/RichTextView";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
@@ -42,19 +38,14 @@ export default async function SpaceOverviewPage({
     getBreadcrumbs("SPACE", spaceCode),
   ]);
   if (!overview) notFound();
-  const { space, projects, objects } = overview;
+  const { space, projects, objects, draftKey } = overview;
 
   return (
-    <EntityPageLayout
-      kind="SPACE"
+    <DescribedEntityPage
+      entity={space}
+      draftKey={draftKey}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
-      header={<EntityHeader entity={space} />}
-      stickyHeader={<EntityStickyHeader entity={space} />}
-      identification={<EntityIdentification entity={space} />}
       sections={{
-        description: space.description
-          ? { content: <RichTextView value={space.description} /> }
-          : undefined,
         projects: {
           count: projects.length,
           actions: !space.frozenForProjects && (

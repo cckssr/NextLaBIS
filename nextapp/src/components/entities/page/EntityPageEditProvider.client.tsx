@@ -5,28 +5,25 @@ import type { ReactNode } from "react";
 import { saveCollection } from "@/lib/collections/saveCollection";
 import { saveDataset } from "@/lib/datasets/saveDataset";
 import type { SaveEntity } from "@/lib/entities/entityPatch";
-import type {
-  OpenbisCollection,
-  OpenbisDataset,
-  OpenbisObject,
-} from "@/lib/model/OpenBISModel";
+import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import { saveObject } from "@/lib/objects/saveObject";
+import { saveProject } from "@/lib/projects/saveProject";
+import { saveSpace } from "@/lib/spaces/saveSpace";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 
-/** An entity of a kind that has properties. */
-export type EditableEntity = OpenbisCollection | OpenbisObject | OpenbisDataset;
-
 const SAVE: Record<
-  EditableEntity["kind"],
+  OpenbisEntity["kind"],
   (permId: string, ...patch: Parameters<SaveEntity>) => ReturnType<SaveEntity>
 > = {
+  SPACE: saveSpace,
+  PROJECT: saveProject,
   COLLECTION: saveCollection,
   OBJECT: saveObject,
   DATASET: saveDataset,
 };
 
 export interface EntityPageEditProviderProps {
-  entity: EditableEntity;
+  entity: OpenbisEntity;
   children: ReactNode;
 }
 
