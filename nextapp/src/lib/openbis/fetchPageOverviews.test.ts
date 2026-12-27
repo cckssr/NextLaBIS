@@ -144,11 +144,14 @@ describe("fetchDashboardOverview", () => {
     const bodies: string[] = [];
     vi.stubGlobal("fetch", async (_: string, { body }: { body: string }) => {
       bodies.push(body);
-      return Response.json({
-        result: body.includes("searchSpaces")
-          ? { objects, totalCount: 3 }
-          : { objects: [], totalCount: 7 },
-      });
+      const { method } = JSON.parse(body);
+      const answers: Record<string, unknown> = {
+        searchSpaces: { objects, totalCount: 3 },
+        searchExperiments: { objects: [], totalCount: 7 },
+        searchRoleAssignments: { objects: [], totalCount: 0 },
+        getSessionInformation: { person: person("late") },
+      };
+      return Response.json({ result: answers[method] });
     });
     const { spaces } = await fetchDashboardOverview(session, 2);
     expect(spaces).toMatchObject([
@@ -161,8 +164,10 @@ describe("fetchDashboardOverview", () => {
       { code: "NEW", modifiedBy: "owner", numberOfProjects: 1 },
     ]);
     // Counts only the collections of the spaces it shows.
-    expect(bodies).toHaveLength(3);
-    // Nothing is known about the role, so none is shown.
+    expect(
+      bodies.filter((body) => body.includes("searchExperiments")),
+    ).toHaveLength(2);
+    // The user has no role, so none is shown.
     expect(spaces[0].spaceRights).toBeUndefined();
   });
 });

@@ -6,6 +6,7 @@ import type {
   ExperimentDto,
   ProjectDto,
   Ref,
+  RoleAssignmentDto,
   SampleDto,
   SearchResultDto,
   SpaceDto,
@@ -16,6 +17,7 @@ import { fetchDashboardOverview } from "@/lib/openbis/fetchDashboardOverview";
 import { fetchDatasetOverview } from "@/lib/openbis/fetchDatasetOverview";
 import { fetchEntityPath } from "@/lib/openbis/fetchEntityPath";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
+import { fetchSpaceRoles } from "@/lib/openbis/fetchSpaceRoles";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
@@ -27,14 +29,17 @@ import { connect } from "./connection";
 const MAX_ENTITIES = Number(process.env.OPENBIS_TEST_MAX_OBJECTS ?? 300);
 const PARALLEL = 5;
 
-const options = (type: string): Record<string, unknown> =>
-  dto(`${type}FetchOptions`);
+const options = (
+  type: string,
+  fields?: Record<string, unknown>,
+): Record<string, unknown> => dto(`${type}FetchOptions`, fields);
 const space = options("space.fetchoptions.Space");
 const project = options("project.fetchoptions.Project");
 const collection = options("experiment.fetchoptions.Experiment");
 const object = options("sample.fetchoptions.Sample");
 const dataset = options("dataset.fetchoptions.DataSet");
 
+type PersonWithRoles = { roleAssignments: Ref<RoleAssignmentDto>[] };
 type WithPermId = { permId: Ref<{ permId: string }> };
 
 let session: OpenbisSession;
@@ -230,6 +235,36 @@ describe("pages show what openBIS has", () => {
         await expectPath("DATASET", permId, [object ?? collection]);
       },
     );
+  });
+
+  it("roles in the spaces", async () => {
+    const roleIn = await fetchSpaceRoles(session);
+    // Without the roles of groups, so the user can have more rights.
+    const answer = await callOpenbis<Record<string, PersonWithRoles>>(
+      session,
+      "getPersons",
+      [
+        [dto("person.id.Me")],
+        options("person.fetchoptions.Person", {
+          roleAssignments: options(
+            "roleassignment.fetchoptions.RoleAssignment",
+            { space },
+          ),
+        }),
+      ],
+    );
+    const reader = createDtoReader(answer);
+    const direct = Object.values(answer)[0].roleAssignments.map((ref) =>
+      reader.read(ref),
+    );
+    const roles = ["ADMIN", "POWER_USER", "USER", "OBSERVER"];
+    for (const { role, space } of direct) {
+      if (space === null || !roles.includes(role)) continue;
+      const found = roleIn(reader.read(space).code);
+      expect(roles.slice(0, roles.indexOf(role) + 1)).toContain(found);
+    }
+    if (direct.some((d) => d.role === "ADMIN" && d.roleLevel === "INSTANCE"))
+      expect(roleIn("ANY_SPACE")).toBe("ADMIN");
   });
 
   it("dashboard", async () => {

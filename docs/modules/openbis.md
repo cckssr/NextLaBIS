@@ -24,6 +24,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchOptions.ts` | Parts of requests that several functions share |
 | `searchCriteria.ts`, `searchObjects.ts` | Searches, for lists that belong to no single entity |
 | `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
+| `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 
 ## Rules of the API
@@ -33,6 +34,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **Hidden entities are missing without a hint.** An object the user may not see looks like an unknown one, and it is missing from the parents and children of others. A list of relations can therefore be incomplete, and must never be written back as a whole.
 - **Not every object of a collection has a project.** A 20.10 server can be set up without objects in projects. The project then comes from the collection.
 - **A space keeps its modification date** when something in it changes. The date of a project does change with new collections and objects in it, so the dashboard uses both.
+- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
 ## Tests with recordings

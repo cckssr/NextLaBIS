@@ -6,6 +6,7 @@
  * `null`, exactly like a relation that does not exist (decision 14); only
  * `fetchOptions` tells the two apart.
  */
+import type { OpenbisRole, OpenbisRoleLevel } from "@/lib/model/OpenBISModel";
 import type {
   PropertyDataType,
   PropertyPatternType,
@@ -23,6 +24,15 @@ export interface PersonDto {
   firstName: string | null;
   lastName: string | null;
   email: string | null;
+}
+
+export interface RoleAssignmentDto {
+  role: OpenbisRole;
+  roleLevel: OpenbisRoleLevel;
+  space: Ref<SpaceDto> | null;
+  /** Either a user or a group has the role. */
+  user: Ref<PersonDto> | null;
+  authorizationGroup: Ref<{ users: Ref<PersonDto>[] | null }> | null;
 }
 
 interface EntityDto {

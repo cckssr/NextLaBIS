@@ -42,7 +42,7 @@ A gap is removed from this list in the PR that closes it.
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
 | With `OPENBIS_URL`, the tree is not connected, and the tab of an entity shows its permId instead of the name | no issue yet |
-| With `OPENBIS_URL`, the dashboard shows no role of the user in a space, and only the four spaces changed last; the others open only by their address | no issue yet |
+| With `OPENBIS_URL`, the dashboard shows only the four spaces changed last; the others open only by their address | no issue yet |
 | Pages load all rows of their lists at once, which is slow for a collection with thousands of objects | no issue yet |
 | With `OPENBIS_URL`, the pages of objects, collections, and datasets do not say that files may exist, because these are not connected | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
