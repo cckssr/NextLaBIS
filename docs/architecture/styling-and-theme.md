@@ -32,16 +32,26 @@ Use these names in `color` and `c`. Mantine does not know `c="error"`: the text 
 
 The filled variants of `warning`, `success`, `gray`, and `teal` are too light for white text; they only colour areas. Text on a colour uses the variant `light`.
 
-Colours that distinguish categories, such as roles in `RightsPill` or the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
+Colours that distinguish categories, such as the syntax colours of XML, stay with their component. Links get their colour and underline from the `Anchor` defaults of the theme.
+
+## Emphasis
+
+The app uses little colour on purpose, so that errors, warnings, and unsaved changes stand out.
+
+- The main action (`action`, the default of `Button`) is black in the light scheme and light grey in the dark scheme.
+- `RightsPill` shows roles in greys: the more rights, the stronger. Red and orange would read as an error or a warning.
+- Shadows only mark what floats above the page. The theme gives them to every Mantine popover, which includes menus and pickers. Cards on the page have a border instead.
 
 ## Pitfalls
 
-- The theme must use plain objects, because a server layout imports it. Functions such as `cssVariablesResolver` go into `ThemeProvider`, a Client Component. See [Rendering and data flow](rendering-and-data-flow.md#server-and-client).
+- The theme must use plain objects, because a server layout imports it. Functions such as `cssVariablesResolver` and `variantColorResolver` go into `ThemeProvider`, a Client Component. See [Rendering and data flow](rendering-and-data-flow.md#server-and-client).
 - A new Mantine package needs its style import in the root layout and in the [Storybook preview](../workflows/storybook.md#shared-preview).
 
 ## Dark mode
 
-Components support a light and a dark scheme and are checked in both with the theme switch in the Storybook toolbar. Theme colours and `light-dark()` adapt to the scheme; fixed colours do not.
+Components support a light and a dark scheme and are checked in both with the theme switch in the Storybook toolbar. Theme colours adapt to the scheme; fixed colours do not.
+
+In CSS modules, select the dark scheme with `:global([data-mantine-color-scheme="dark"]) .name`. Do not use `light-dark()` there: the production build rewrites it in a way that does not work with Mantine, and the declaration is lost, while Storybook still shows it. In styles set from TypeScript, such as the theme, it works.
 
 ## Design drafts
 

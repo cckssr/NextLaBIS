@@ -96,7 +96,6 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
       onDismiss={close}
       position="bottom-start"
       trapFocus
-      shadow="md"
       withinPortal
     >
       <Popover.Target>

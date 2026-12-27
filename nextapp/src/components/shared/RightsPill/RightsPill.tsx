@@ -17,7 +17,7 @@ const ROLE_CLASS_NAME: Record<OpenbisRole, string> = {
   DISABLED: classes.observer,
 };
 
-/** Role of the user in a space, with a color per role. */
+/** Role of the user in a space, in a stronger grey the more rights it has. */
 export function RightsPill({ role }: RightsPillProps) {
   return (
     <Pill className={ROLE_CLASS_NAME[role]}>

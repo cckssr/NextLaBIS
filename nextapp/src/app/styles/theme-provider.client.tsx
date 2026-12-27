@@ -1,8 +1,10 @@
 "use client";
 import {
+  defaultVariantColorsResolver,
   MantineProvider,
   type CSSVariablesResolver,
   type MantineProviderProps,
+  type VariantColorsResolver,
 } from "@mantine/core";
 import { theme } from "./theme";
 
@@ -60,8 +62,33 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--mantine-color-danger-text": "var(--mantine-color-danger-3)",
     "--mantine-color-danger-outline": "var(--mantine-color-danger-text)",
     "--mantine-color-error": "var(--mantine-color-danger-text)",
+    // The main action is light here, the counterpart of black in light mode;
+    // a grey between them looks disabled.
+    "--mantine-color-action-filled": "var(--mantine-color-action-1)",
+    "--mantine-color-action-filled-hover": "var(--mantine-color-action-2)",
+    // Selected entries, e.g. in "On this page"; shade 9 of primary is black.
+    // The avatar uses gray, with the same problem.
+    "--mantine-color-gray-light": "var(--mantine-color-dark-5)",
+    "--mantine-color-gray-light-hover": "var(--mantine-color-dark-4)",
+    "--mantine-color-primary-light": "var(--mantine-color-dark-5)",
+    "--mantine-color-primary-light-hover": "var(--mantine-color-dark-4)",
   },
 });
+
+/** Dark text on the light buttons of the main action in the dark scheme. */
+const variantColorResolver: VariantColorsResolver = (input) => {
+  const colors = defaultVariantColorsResolver(input);
+  return input.variant === "filled" && input.color === "action"
+    ? {
+        ...colors,
+        color:
+          "light-dark(var(--mantine-color-white), var(--mantine-color-black))",
+      }
+    : colors;
+};
+
+/** The theme with its function, which `theme.ts` cannot hold. */
+const themeWithResolver = { ...theme, variantColorResolver };
 
 /** Props of {@link ThemeProvider}: those of MantineProvider without the theme. */
 export type ThemeProviderProps = Omit<
@@ -73,8 +100,8 @@ export type ThemeProviderProps = Omit<
  * MantineProvider with the app theme and the readable text colours above.
  *
  * Server/Client:
- * - Client Component: `cssVariablesResolver` is a function, which a Server
- *   Component (the root layout) cannot pass to MantineProvider.
+ * - Client Component: the resolvers are functions, which a Server Component
+ *   (the root layout) cannot pass to MantineProvider.
  * - Used by the root layout and by `.storybook/preview.ts`, so the app and
  *   the stories render with the same theme.
  */
@@ -82,7 +109,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
   return (
     <MantineProvider
       {...props}
-      theme={theme}
+      theme={themeWithResolver}
       cssVariablesResolver={cssVariablesResolver}
     />
   );

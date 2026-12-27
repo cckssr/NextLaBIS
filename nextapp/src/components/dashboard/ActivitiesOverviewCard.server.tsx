@@ -7,7 +7,7 @@ import { IconActivity } from "@tabler/icons-react";
  */
 export function ActivitiesOverviewCard() {
   return (
-    <Card withBorder={true} p="lg" shadow="md" radius="lg">
+    <Card withBorder={true} p="lg" radius="lg">
       {/* Heading. */}
       <Group gap="md" align="center" mb="xs">
         <IconActivity size={20} />

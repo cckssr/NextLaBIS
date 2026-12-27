@@ -50,7 +50,7 @@ export function RichTextLinkBubble({
       role="group"
       aria-label="Link at the cursor"
     >
-      <Paper withBorder shadow="sm" px="xs" py={4}>
+      <Paper withBorder shadow="md" px="xs" py={4}>
         <Group gap={4} wrap="nowrap">
           {/* The address; opens in a new tab. */}
           <Anchor
