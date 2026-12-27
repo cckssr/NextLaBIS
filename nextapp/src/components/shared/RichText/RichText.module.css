@@ -198,6 +198,12 @@
   border-color: var(--mantine-color-error);
 }
 
+/* As the browser does it for other inputs. */
+fieldset:disabled .frame {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Stays in view while a long text scrolls, below the headers of the page. */
 .toolbar {
   position: sticky;

@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createdObjects } from "@/lib/mocks/createdObjects";
+import type { EntityCreation } from "@/lib/entities/newEntity";
+import { createdObjects } from "@/lib/mocks/createdEntities";
 import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getMockObjects } from "@/lib/mocks/mockEntities";
 import { referenceSampleType } from "@/lib/mocks/objectTypes/referenceSample";
 import { getNavigationPathMock } from "@/lib/navigation/mockProvider";
 import { getObjectOverviewMock } from "./mockProvider";
-import type { ObjectCreation } from "./model";
 import {
   createObjectMock,
   getNewObjectMock,
@@ -15,7 +15,7 @@ import {
 } from "./newObjectProvider";
 
 const collection = findMockCollection("QD_STABILITY_TEST");
-const solution: ObjectCreation = {
+const solution: EntityCreation = {
   typeCode: "PRECURSOR_SOLUTION",
   placeId: collection.permId,
   properties: { NAME: "Zinc oleate" },

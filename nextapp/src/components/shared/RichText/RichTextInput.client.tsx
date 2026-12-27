@@ -2,7 +2,7 @@
 
 import { Paper } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import classes from "./RichText.module.css";
 import { RichTextView } from "./RichTextView";
@@ -16,8 +16,8 @@ const RichTextEditor = lazy(() =>
 
 export interface RichTextInputProps {
   /**
-   * The text as stored; `""` for none. Read once: give the component another
-   * `key` to replace the text from outside.
+   * The text; `""` for none. A value that does not come from `onChange`, e.g.
+   * after a reset, replaces the text and its undo history.
    */
   value: string;
   /** Called with the HTML to store, or `null` when the text is empty. */
@@ -40,10 +40,19 @@ export interface RichTextInputProps {
  * Input for a rich text that the openBIS ELN can read and edit as well. Until
  * the editor has loaded, the text is shown for reading.
  *
- * Label, hint, and error are up to the field around it.
+ * Label, hint, and error are up to the field around it. In a disabled
+ * `fieldset` it cannot be edited, like other inputs.
  */
 export function RichTextInput(props: RichTextInputProps) {
   const mounted = useMounted();
+  // The editor reads its text once, so a value from outside starts a new one.
+  const [reported, setReported] = useState(props.value);
+  const [revision, setRevision] = useState(0);
+  if (props.value !== reported) {
+    setReported(props.value);
+    setRevision(revision + 1);
+  }
+
   const loading = (
     <Paper className={classes.frame} aria-busy>
       <div className={classes.reading}>
@@ -55,7 +64,14 @@ export function RichTextInput(props: RichTextInputProps) {
   if (!mounted) return loading;
   return (
     <Suspense fallback={loading}>
-      <RichTextEditor {...props} />
+      <RichTextEditor
+        key={revision}
+        {...props}
+        onChange={(next) => {
+          setReported(next ?? "");
+          props.onChange(next);
+        }}
+      />
     </Suspense>
   );
 }

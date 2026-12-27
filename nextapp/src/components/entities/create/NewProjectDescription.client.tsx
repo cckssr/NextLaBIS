@@ -1,0 +1,67 @@
+"use client";
+
+import { Fieldset, Input } from "@mantine/core";
+import { useId, useMemo } from "react";
+
+import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
+import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
+
+export interface NewProjectDescriptionProps {
+  /** HTML as the openBIS ELN stores it; `""` for none. */
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** What the new project is about. A part of the edit mode, always optional. */
+export function NewProjectDescription({
+  value,
+  onChange,
+}: NewProjectDescriptionProps) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const focus = () => document.getElementById(id)?.focus();
+  const changed = value !== "";
+  const fields = useMemo(
+    () =>
+      changed
+        ? [
+            {
+              key: "new-project-description",
+              label: "Description",
+              changed,
+              hasError: false,
+            },
+          ]
+        : [],
+    [changed],
+  );
+  const { saving } = useEntityEditPart(
+    { fields, locked: false, backup: "none" },
+    {
+      prepare: () => ({}),
+      applyResult: () => [],
+      discard: () => {
+        onChange("");
+        return () => onChange(value);
+      },
+      focus,
+      focusFirstError: () => false,
+      focusField: focus,
+    },
+  );
+  return (
+    <Fieldset variant="unstyled" mx={0} miw={0} disabled={saving}>
+      {/* A `label` element cannot name an editable text, so a click does it. */}
+      <Input.Label id={labelId} labelElement="div" onClick={focus}>
+        Description
+      </Input.Label>
+      <RichTextInput
+        id={id}
+        label="Description"
+        labelledBy={labelId}
+        value={value}
+        onChange={(next) => onChange(next ?? "")}
+      />
+    </Fieldset>
+  );
+}

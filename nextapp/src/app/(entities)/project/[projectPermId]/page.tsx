@@ -1,7 +1,7 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NewObjectButton } from "@/components/entities/create/NewObjectButton.client";
+import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
 import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
@@ -57,6 +57,9 @@ export default async function ProjectOverviewPage({
           : undefined,
         collections: {
           count: collections.length,
+          actions: !project.frozenForCollections && (
+            <NewEntityButton kind="COLLECTION" placeId={project.permId} />
+          ),
           content: <EntityTable rows={collections} />,
         },
         objects: {
@@ -64,7 +67,7 @@ export default async function ProjectOverviewPage({
           title: "Objects in overview",
           count: objects.length,
           actions: !project.frozenForObjects && (
-            <NewObjectButton placeId={project.permId} />
+            <NewEntityButton kind="OBJECT" placeId={project.permId} />
           ),
           emptyText:
             "No objects marked “Show in project overview” or without a collection",

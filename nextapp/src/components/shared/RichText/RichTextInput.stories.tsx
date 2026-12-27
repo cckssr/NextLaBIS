@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Box, Input, TextInput } from "@mantine/core";
+import { Box, Fieldset, Input, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
@@ -274,5 +274,26 @@ export const Narrow: Story = {
     const toolbar = canvas.getByRole("toolbar");
     await expect(toolbar.clientHeight).toBeLessThan(70);
     await expect(canvas.getByTestId("narrow").scrollWidth).toBe(280);
+  },
+};
+
+/** In a disabled fieldset, e.g. while saving, the text cannot be changed. */
+export const Disabled: Story = {
+  args: { value: "<p>Pure</p>" },
+  decorators: [
+    (Story) => (
+      <Fieldset variant="unstyled" disabled>
+        <Story />
+      </Fieldset>
+    ),
+  ],
+  play: async ({ canvas, userEvent, args }) => {
+    const text = await findText(canvas);
+    await expect(canvas.getByRole("button", { name: "Bold" })).toBeDisabled();
+    await userEvent.click(text);
+    await userEvent.keyboard("x{Enter}");
+    await userEvent.paste("y");
+    await expect(text).toHaveTextContent(/^Pure$/);
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 };

@@ -4,15 +4,15 @@ import { expect } from "storybook/test";
 
 import { findMockCollection } from "@/lib/mocks/mockCollection";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
-import { NewObjectBackLink } from "./NewObjectBackLink.client";
+import { NewEntityBackLink } from "./NewEntityBackLink.client";
 
 const collection = withMockName(findMockCollection("QD_BATCH_001"));
 
 const meta = {
-  title: "Entities/Create/NewObjectBackLink",
-  component: NewObjectBackLink,
+  title: "Entities/Create/NewEntityBackLink",
+  component: NewEntityBackLink,
   args: { entity: collection },
-} satisfies Meta<typeof NewObjectBackLink>;
+} satisfies Meta<typeof NewEntityBackLink>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

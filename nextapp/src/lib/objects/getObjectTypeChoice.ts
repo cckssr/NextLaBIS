@@ -1,4 +1,4 @@
-import type { ObjectTypeChoice } from "./model";
+import type { EntityTypeChoice } from "@/lib/entities/newEntity";
 import { getObjectTypeChoiceMock } from "./newObjectProvider";
 
 /**
@@ -11,7 +11,7 @@ import { getObjectTypeChoiceMock } from "./newObjectProvider";
  */
 export async function getObjectTypeChoice(
   placeId?: string,
-): Promise<ObjectTypeChoice> {
+): Promise<EntityTypeChoice> {
   // Phase 1: Use mock data
   return getObjectTypeChoiceMock(placeId);
 }

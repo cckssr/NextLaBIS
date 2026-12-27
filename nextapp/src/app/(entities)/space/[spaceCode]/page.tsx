@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EntityHeader } from "@/components/entities/page/EntityHeader.client";
 import { EntityIdentification } from "@/components/entities/page/EntityIdentification.client";
 import { EntityPageLayout } from "@/components/entities/page/EntityPageLayout.server";
@@ -56,6 +57,9 @@ export default async function SpaceOverviewPage({
           : undefined,
         projects: {
           count: projects.length,
+          actions: !space.frozenForProjects && (
+            <NewEntityButton kind="PROJECT" placeId={space.permId} />
+          ),
           content: <EntityTable rows={projects} />,
         },
         // Rare, so an empty section would only be noise.

@@ -1,7 +1,6 @@
 "use client";
 
 import { Input } from "@mantine/core";
-import { useState } from "react";
 
 import { toPlainText } from "@/lib/richText/richTextValue";
 import { toViewHtml } from "@/lib/richText/safeHtml";
@@ -49,14 +48,6 @@ export function RichTextPropertyField(props: RichTextPropertyFieldProps) {
   const ids = propertyFieldIds(inputId);
   const text = invalidValue ?? value ?? "";
 
-  // The editor reads its text once, so a value from outside starts a new one.
-  const [reported, setReported] = useState(value);
-  const [revision, setRevision] = useState(0);
-  if (value !== reported) {
-    setReported(value);
-    setRevision(revision + 1);
-  }
-
   const message = propertyInputProps(inputId, { hint, error, mandatory });
   const messageId = error ? ids.error : hint ? ids.hint : undefined;
   // While editing there is no copy button.
@@ -89,7 +80,6 @@ export function RichTextPropertyField(props: RichTextPropertyFieldProps) {
         inputWrapperOrder={message.inputWrapperOrder}
       >
         <RichTextInput
-          key={revision}
           id={inputId}
           label={label}
           labelledBy={ids.label}
@@ -97,10 +87,7 @@ export function RichTextPropertyField(props: RichTextPropertyFieldProps) {
           invalid={Boolean(error)}
           required={mandatory}
           value={text}
-          onChange={(next) => {
-            setReported(next);
-            onChange?.(next);
-          }}
+          onChange={(next) => onChange?.(next)}
           onFocus={onFocus}
           onBlur={onBlur}
         />

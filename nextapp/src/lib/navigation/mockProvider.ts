@@ -2,13 +2,13 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockCollections,
   allMockDatasets,
-  allMockProjects,
   allMockSpaces,
+  getMockCollections,
   getMockObjects,
+  getMockProjects,
 } from "@/lib/mocks/mockEntities";
-import { createdObjects } from "@/lib/mocks/createdObjects";
+import { countCreatedEntities } from "@/lib/mocks/createdEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import { labStockContent } from "@/lib/mocks/mockLabStock";
 import type {
@@ -40,8 +40,8 @@ const INVENTORY_SPACES = [labStockContent.space.code];
 
 const loadEntities = (): NavigationEntity[] => [
   ...allMockSpaces.map(({ space }) => space),
-  ...allMockProjects,
-  ...allMockCollections,
+  ...getMockProjects(),
+  ...getMockCollections(),
   ...getMockObjects(),
   ...allMockDatasets,
 ];
@@ -125,13 +125,13 @@ function buildTree() {
 }
 
 let tree = buildTree();
-let builtWith = createdObjects.length;
+let builtWith = countCreatedEntities();
 
-/** The tree, built again after the user created an object. */
+/** The tree, built again after the user created an entity. */
 function getTree() {
-  if (builtWith !== createdObjects.length) {
+  if (builtWith !== countCreatedEntities()) {
     tree = buildTree();
-    builtWith = createdObjects.length;
+    builtWith = countCreatedEntities();
   }
   return tree;
 }

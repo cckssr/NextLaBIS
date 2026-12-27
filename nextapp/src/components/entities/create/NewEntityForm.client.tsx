@@ -9,55 +9,56 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { collectionCodePrefix } from "@/lib/collections/collectionCode";
 import type { SaveEntity } from "@/lib/entities/entityPatch";
-import type { CreateObject, NewObject } from "@/lib/objects/model";
+import type { CreateEntity, NewEntity } from "@/lib/entities/newEntity";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import { entityHref, newObjectHref } from "@/lib/utils/entityHref";
+import { entityHref, newEntityHref } from "@/lib/utils/entityHref";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
-import { NewObjectBackLink } from "./NewObjectBackLink.client";
+import { NewEntityBackLink } from "./NewEntityBackLink.client";
 import {
-  NewObjectFields,
-  type NewObjectIdentity,
-} from "./NewObjectFields.client";
+  NewEntityFields,
+  type NewEntityIdentity,
+} from "./NewEntityFields.client";
+import { showCreated } from "./showCreated";
 
-export interface NewObjectFormProps {
+export interface NewEntityFormProps {
   /** Read once: give the form a `key` that changes with type and source. */
-  newObject: NewObject;
-  /** Start with *Create another* checked. */
+  newEntity: NewEntity;
+  /** Start with *Create another* checked; only for objects. */
   another?: boolean;
-  onCreate: CreateObject;
+  onCreate: CreateEntity;
 }
 
 /**
- * Second step of creating an object: where it is, its code, and the
- * properties of its type. The bar at the bottom creates it.
+ * Second step of creating an object or a collection: where it is, its code,
+ * and the properties of its type. The bar at the bottom creates it.
  *
- * - Afterwards the page of the object opens. With *Create another* the form
- *   for the next one opens instead, with the values of the last one, for
- *   series of similar objects.
+ * - Afterwards its page opens. With *Create another* the form for the next
+ *   object opens instead, with the values of the last one, for series of
+ *   similar objects.
  * - A duplicate starts with the values of its source, and the cursor in the
  *   first field, because one value usually has to change. *Was* below a field
  *   is the value of the source.
  * - Fields that nobody can fill in here, such as computed ones, are left out.
  */
-export function NewObjectForm({
-  newObject,
+export function NewEntityForm({
+  newEntity,
   another: initialAnother = false,
   onCreate,
-}: NewObjectFormProps) {
-  const { type, places, place, source, properties, assignments } = newObject;
+}: NewEntityFormProps) {
+  const { kind, type, places, place, source, properties, assignments } =
+    newEntity;
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [another, setAnother] = useState(initialAnother);
-  const [initial] = useState<NewObjectIdentity>({
+  const [initial] = useState<NewEntityIdentity>({
     placeId: place?.permId ?? null,
     code: "",
   });
@@ -70,7 +71,7 @@ export function NewObjectForm({
         (assignment) =>
           getPropertyLock(assignment) === null ||
           // Without an editor for it, the user should at least see why the
-          // object cannot be created.
+          // entity cannot be created.
           (assignment.mandatory &&
             getPropertyLock(assignment) === "unsupported") ||
           !isEmptyRawValue(properties[assignment.propertyType.code]),
@@ -106,25 +107,24 @@ export function NewObjectForm({
     if (!created.current) return;
     const { permId, code } = created.current;
     // The next form names the object itself: a notification would cover the bar.
-    if (!another) {
-      notifications.show({
-        icon: <IconCheck size={18} aria-hidden />,
-        color: "success",
-        message: `${code} created`,
-      });
-    }
+    if (!another) showCreated(code);
     // Not a link, but nothing is unsaved any more.
     router.push(
       another
-        ? newObjectHref({
+        ? newEntityHref(kind, {
             sourceId: permId,
             placeId: identity.placeId ?? undefined,
             another,
           })
-        : entityHref("OBJECT", permId),
+        : entityHref(kind, permId),
     );
   }
 
+  const chosenPlace = places.find(({ permId }) => permId === identity.placeId);
+  const generatedCodePrefix =
+    kind === "COLLECTION"
+      ? chosenPlace && collectionCodePrefix(chosenPlace.code)
+      : type.generatedCodePrefix;
   const backTo = source ? { kind: "OBJECT" as const, ...source } : place;
 
   return (
@@ -134,15 +134,17 @@ export function NewObjectForm({
       onSaved={handleSaved}
       saveLabel="Create"
       saveOptions={
-        <Checkbox
-          label="Create another"
-          checked={another}
-          onChange={(event) => setAnother(event.currentTarget.checked)}
-        />
+        kind === "OBJECT" && (
+          <Checkbox
+            label="Create another"
+            checked={another}
+            onChange={(event) => setAnother(event.currentTarget.checked)}
+          />
+        )
       }
     >
       <Stack gap="lg" ref={rootRef}>
-        {backTo && <NewObjectBackLink entity={backTo} />}
+        {backTo && <NewEntityBackLink entity={backTo} />}
         {/* What is created: type, and the source of a duplicate. */}
         <Stack component="header" gap={4}>
           <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
@@ -178,7 +180,7 @@ export function NewObjectForm({
                 {type.description && `${type.description} `}
                 <Anchor
                   component={Link}
-                  href={newObjectHref({
+                  href={newEntityHref(kind, {
                     placeId: identity.placeId ?? undefined,
                   })}
                   size="sm"
@@ -189,28 +191,33 @@ export function NewObjectForm({
             )}
           </Text>
         </Stack>
-        {/* Project or collection, and code. */}
-        <NewObjectFields
+        {/* Place and code. */}
+        <NewEntityFields
+          kind={kind}
           places={places}
-          generatedCodePrefix={type.generatedCodePrefix}
+          generatedCodePrefix={generatedCodePrefix}
           initial={initial}
           value={identity}
           onChange={setIdentity}
         />
-        <Divider />
-        {/* The properties of the type. */}
-        <Box component="section" aria-labelledby="new-object-properties">
-          <Title order={2} size="h3" mb="lg" id="new-object-properties">
-            Properties
-          </Title>
-          <EntityPropertyFields
-            assignments={shownAssignments}
-            properties={properties}
-            objects={newObject.referenceObjects}
-            draftKey={newObject.draftKey}
-            isNew
-          />
-        </Box>
+        {/* The properties of the type, if it has any. */}
+        {shownAssignments.length > 0 && (
+          <>
+            <Divider />
+            <Box component="section" aria-labelledby="new-entity-properties">
+              <Title order={2} size="h3" mb="lg" id="new-entity-properties">
+                Properties
+              </Title>
+              <EntityPropertyFields
+                assignments={shownAssignments}
+                properties={properties}
+                objects={newEntity.referenceObjects}
+                draftKey={newEntity.draftKey}
+                isNew
+              />
+            </Box>
+          </>
+        )}
       </Stack>
     </EntityEditProvider>
   );

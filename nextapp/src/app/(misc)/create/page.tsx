@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { newObjectHref } from "@/lib/utils/entityHref";
+import { newEntityHref } from "@/lib/utils/entityHref";
 
-/** Only objects can be created so far, so their page opens directly. */
+/** Objects are created most often; their page links to the other kinds. */
 export default function CreatePage() {
-  redirect(newObjectHref());
+  redirect(newEntityHref("OBJECT"));
 }

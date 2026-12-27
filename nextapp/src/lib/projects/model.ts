@@ -1,5 +1,9 @@
 import type { WithName } from "@/lib/entities/model";
 import type {
+  EntityCreationResult,
+  EntityPlace,
+} from "@/lib/entities/newEntity";
+import type {
   OpenbisCollection,
   OpenbisObject,
   OpenbisProject,
@@ -12,3 +16,25 @@ export interface ProjectOverview {
   /** Not all objects of the project, see `isInProjectOverview`. */
   objects: WithName<OpenbisObject>[];
 }
+
+/** What the form for a new project needs. */
+export interface NewProject {
+  /** Spaces the project can be in. */
+  spaces: EntityPlace[];
+  /** Chosen at the start. */
+  space: EntityPlace | null;
+}
+
+/** A new project as the user entered it. */
+export interface ProjectCreation {
+  /** permId of the space. */
+  spaceId: string;
+  /** openBIS does not generate codes for projects. */
+  code: string;
+  description?: string;
+}
+
+/** Creates one project. */
+export type CreateProject = (
+  creation: ProjectCreation,
+) => Promise<EntityCreationResult>;

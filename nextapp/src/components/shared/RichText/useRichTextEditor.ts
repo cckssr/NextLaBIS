@@ -1,3 +1,4 @@
+import type { EditorView } from "@tiptap/pm/view";
 import { useEditor, type Editor } from "@tiptap/react";
 import { useRef, useState } from "react";
 
@@ -37,6 +38,25 @@ function listDepth({ state }: Editor): number {
     if ($from.node(level).type.name === "listItem") depth++;
   }
   return depth;
+}
+
+/** Events that change a text. */
+const EDITING_EVENTS = [
+  "beforeinput",
+  "compositionstart",
+  "cut",
+  "drop",
+  "paste",
+] as const;
+
+/** The browser disables inputs in a `fieldset`, but not an editable text. */
+const isDisabled = (text: HTMLElement) => text.matches("fieldset:disabled *");
+
+/** Stops an event that would change a disabled text. */
+function stopIfDisabled({ dom }: EditorView, event: Event): boolean {
+  if (!isDisabled(dom)) return false;
+  event.preventDefault();
+  return true;
 }
 
 /**
@@ -104,7 +124,11 @@ export function useRichTextEditor({
     editorProps: {
       attributes: { role: "textbox", "aria-multiline": "true", ...attributes },
       handleDOMEvents: {
-        keydown: (_view, event) => handleKeyDown(event),
+        ...Object.fromEntries(
+          EDITING_EVENTS.map((name) => [name, stopIfDisabled]),
+        ),
+        // Tab and the shortcuts of the page still work in a disabled text.
+        keydown: (view, event) => isDisabled(view.dom) || handleKeyDown(event),
       },
       transformPastedHTML(html) {
         const pasted = preparePastedHtml(html);

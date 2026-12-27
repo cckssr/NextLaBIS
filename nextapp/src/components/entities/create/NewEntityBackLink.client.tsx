@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { entityHref } from "@/lib/utils/entityHref";
 
-export interface NewObjectBackLinkProps {
+export interface NewEntityBackLinkProps {
   /** Page the user came from: the place, or the object to duplicate. */
   entity: {
     kind: OpenbisEntityKind;
@@ -17,8 +17,8 @@ export interface NewObjectBackLinkProps {
   };
 }
 
-/** Way out of creating an object. */
-export function NewObjectBackLink({ entity }: NewObjectBackLinkProps) {
+/** Way out of creating an entity. */
+export function NewEntityBackLink({ entity }: NewEntityBackLinkProps) {
   return (
     <Anchor
       component={Link}

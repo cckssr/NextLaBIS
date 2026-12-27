@@ -1,4 +1,4 @@
-import type { NewObject } from "./model";
+import type { NewEntity } from "@/lib/entities/newEntity";
 import { getNewObjectMock, type NewObjectQuery } from "./newObjectProvider";
 
 /**
@@ -10,7 +10,7 @@ import { getNewObjectMock, type NewObjectQuery } from "./newObjectProvider";
  */
 export async function getNewObject(
   query: NewObjectQuery,
-): Promise<NewObject | null> {
+): Promise<NewEntity | null> {
   // Phase 1: Use mock data
   return getNewObjectMock(query);
 }

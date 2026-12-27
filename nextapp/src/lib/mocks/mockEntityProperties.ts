@@ -11,7 +11,7 @@ import type {
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
 import { commonUsers } from "./commonUsers";
-import { createdObjects } from "./createdObjects";
+import { createdCollections, createdObjects } from "./createdEntities";
 import { findCreatableType } from "./creatableTypes";
 import { findLabStockType } from "./mockLabStock";
 import {
@@ -39,7 +39,9 @@ export function getMockProperties(
   entity: EntityWithProperties,
 ): PropertiesOverview & WithProperties {
   const type = findType(entity);
-  const created = createdObjects.find((o) => o.permId === entity.permId);
+  const created = [...createdObjects, ...createdCollections].find(
+    ({ permId }) => permId === entity.permId,
+  );
   return {
     properties: created?.properties ?? type?.values[entity.code] ?? {},
     assignments: type?.assignments ?? [],

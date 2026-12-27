@@ -3,17 +3,18 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
-import { findMockCollection } from "@/lib/mocks/mockCollection";
+import { getCollectionTypeChoiceMock } from "@/lib/collections/newCollectionProvider";
+import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getObjectTypeChoiceMock } from "@/lib/objects/newObjectProvider";
-import { ObjectTypePicker } from "./ObjectTypePicker.client";
+import { EntityTypePicker } from "./EntityTypePicker.client";
 
 const collection = findMockCollection("QD_STABILITY_TEST");
 
 const meta = {
-  title: "Entities/Create/ObjectTypePicker",
-  component: ObjectTypePicker,
+  title: "Entities/Create/EntityTypePicker",
+  component: EntityTypePicker,
   args: getObjectTypeChoiceMock(collection.permId),
-} satisfies Meta<typeof ObjectTypePicker>;
+} satisfies Meta<typeof EntityTypePicker>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -47,6 +48,23 @@ export const NoPlace: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { level: 2 })).toBeNull();
     await expect(canvas.queryByRole("link", { name: /^Back/ })).toBeNull();
+    // Other kinds can be created as well.
+    await expect(canvas.getByRole("navigation")).toBeVisible();
+  },
+};
+
+/** Types for a new collection, first those the project has already. */
+export const CollectionTypes: Story = {
+  args: getCollectionTypeChoiceMock(qdCharProject.permId),
+  play: async ({ canvas }) => {
+    const [, first] = canvas.getAllByRole("link");
+    await expect(first).toHaveTextContent(
+      /^CHARACTERIZATION_DATA.*4 collections/,
+    );
+    await expect(first).toHaveAttribute(
+      "href",
+      `/create/collection?type=CHARACTERIZATION_DATA&in=${qdCharProject.permId}`,
+    );
   },
 };
 
