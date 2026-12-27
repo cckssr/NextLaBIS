@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { logger } from "@/lib/logging/logger";
 import {
   OpenbisError,
   type OpenbisErrorCategory,
@@ -29,7 +30,7 @@ export async function answerWith(
     });
   } catch (error) {
     if (!(error instanceof OpenbisError)) throw error;
-    if (error.category !== "session") console.error(error);
+    if (error.category !== "session") logger.error("API request failed", error);
     return new NextResponse(null, { status: STATUS[error.category] });
   }
 }
