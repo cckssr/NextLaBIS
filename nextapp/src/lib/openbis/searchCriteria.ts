@@ -2,8 +2,11 @@
 import { dto } from "./rpc";
 
 /** Everything that matches all of the criteria; without any, everything. */
-const search = (type: string, criteria: unknown[]) =>
-  dto(type, { criteria, operator: "AND" });
+const search = (
+  type: string,
+  criteria: unknown[],
+  operator: "AND" | "OR" = "AND",
+) => dto(type, { criteria, operator });
 
 const equals = (value: string) =>
   dto("common.search.StringEqualToValue", { value });
@@ -17,12 +20,20 @@ export const collections = (...criteria: unknown[]) =>
 export const objects = (...criteria: unknown[]) =>
   search("sample.search.SampleSearchCriteria", criteria);
 
-export const withCode = (code: string) =>
+/** Those that match at least one of the criteria. */
+export const anyCollections = (...criteria: unknown[]) =>
+  search("experiment.search.ExperimentSearchCriteria", criteria, "OR");
+export const anyObjects = (...criteria: unknown[]) =>
+  search("sample.search.SampleSearchCriteria", criteria, "OR");
+
+const codeSearch = (fieldValue: unknown) =>
   dto("common.search.CodeSearchCriteria", {
     fieldName: "code",
     fieldType: "ATTRIBUTE",
-    fieldValue: equals(code),
+    fieldValue,
   });
+
+export const withCode = (code: string) => codeSearch(equals(code));
 
 export const withPermId = (permId: string) =>
   dto("common.search.PermIdSearchCriteria", {
@@ -36,11 +47,29 @@ export const withPermId = (permId: string) =>
  * unlike the criteria for one data type.
  */
 export const withProperty = (code: string, value: string) =>
+  propertySearch(code, equals(value));
+
+const propertySearch = (code: string, fieldValue: unknown) =>
   dto("common.search.StringPropertySearchCriteria", {
     fieldName: code,
     fieldType: "PROPERTY",
-    fieldValue: equals(value),
+    fieldValue,
   });
+
+/** In upper or lower case. openBIS reads `?` and `*` as wildcards. */
+const contains = (text: string) =>
+  dto("common.search.StringContainsValue", {
+    value: text.replace(/[\\?*]/g, "\\$&"),
+  });
+
+export const withCodePart = (text: string) => codeSearch(contains(text));
+
+/** For entities with a name; openBIS 7 knows it by this code, too. */
+export const withNamePart = (text: string) =>
+  propertySearch("$NAME", contains(text));
+
+export const withObjectType = (code: string) =>
+  dto("sample.search.SampleTypeSearchCriteria", { criteria: [withCode(code)] });
 
 export const WITHOUT_PROJECT = dto("project.search.NoProjectSearchCriteria");
 export const WITHOUT_COLLECTION = dto(

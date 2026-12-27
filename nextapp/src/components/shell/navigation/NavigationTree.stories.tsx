@@ -8,8 +8,21 @@ import {
   navigationPathMock,
   navigationShortPathMock,
 } from "@/lib/mocks/mockNavigation";
+import type { NavigationNode } from "@/lib/navigation/model";
 
 import { NavigationTree } from "./NavigationTree.client";
+
+const [space, project, collection] = navigationShortPathMock;
+const samePermIdPath: NavigationNode[] = [
+  space,
+  { ...project, code: "LAB_COURSE" },
+  {
+    ...collection,
+    permId: project.permId,
+    name: "Series 1",
+    hasChildren: false,
+  },
+];
 
 /**
  * Side navigation from the spaces down to the objects
@@ -86,6 +99,31 @@ export const Default: Story = {
     await expect(names.indexOf("Safety briefing")).toBeGreaterThan(
       names.indexOf("TK 47 Radioactivity"),
     );
+  },
+};
+
+/**
+ * On openBIS 20.10, a project and a collection can have the same permId. Only
+ * the one that is open is the current page.
+ */
+export const SamePermIdOfTwoKinds: Story = {
+  args: {
+    currentPath: samePermIdPath,
+    loadChildren: fn(async ({ parent }) => ({
+      nodes: [
+        parent === null
+          ? samePermIdPath[0]
+          : samePermIdPath[parent.kind === "SPACE" ? 1 : 2],
+      ],
+      total: 1,
+    })),
+  },
+  play: async ({ canvas }) => {
+    const collection = await canvas.findByRole("link", { name: "Series 1" });
+    await expect(collection).toHaveAttribute("aria-current", "page");
+    await expect(
+      canvas.getByRole("link", { name: "LAB_COURSE" }),
+    ).not.toHaveAttribute("aria-current");
   },
 };
 

@@ -2,11 +2,12 @@ import { useTree } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useCallback, useState } from "react";
 
-import type {
-  LoadNavigationChildren,
-  NavigationNode,
-  NavigationSection,
-  NavigationSort,
+import {
+  navigationKey,
+  type LoadNavigationChildren,
+  type NavigationNode,
+  type NavigationSection,
+  type NavigationSort,
 } from "@/lib/navigation/model";
 import { buildNavigationTree, navigationValue } from "./buildNavigationTree";
 import {
@@ -140,7 +141,8 @@ export function useNavigationTree({
     });
   }
 
-  const currentId = currentPath.at(-1)?.permId;
+  const current = currentPath.at(-1);
+  const currentKey = current && navigationKey(current);
   const tree = useTree({
     expandedState: model.expanded,
     onNodeExpand: (value) => setOpen(value, true),
@@ -150,7 +152,9 @@ export function useNavigationTree({
       setLength(value, undefined);
     },
     selectedState: [...model.rows].flatMap(([value, row]) =>
-      row.type === "entity" && row.node.permId === currentId ? [value] : [],
+      row.type === "entity" && navigationKey(row.node) === currentKey
+        ? [value]
+        : [],
     ),
   });
 
@@ -164,7 +168,7 @@ export function useNavigationTree({
   return {
     model,
     tree,
-    currentId,
+    currentKey,
     filter,
     setFilter,
     text,

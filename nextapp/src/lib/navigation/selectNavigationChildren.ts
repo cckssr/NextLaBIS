@@ -34,7 +34,7 @@ const NO_CHILDREN = () => [];
  * The part of all children that a query asks for. Collections come before
  * the objects next to them in every order.
  *
- * @param getChildren To find matches below the children.
+ * @param getChildren To find matches below the children that do not know it
  */
 export function selectNavigationChildren(
   children: readonly NavigationNode[],
@@ -51,7 +51,10 @@ export function selectNavigationChildren(
 
   const matches = needle
     ? children
-        .map((node) => ({ ...node, hasMatchesBelow: hasMatchesBelow(node) }))
+        .map((node) => ({
+          ...node,
+          hasMatchesBelow: node.hasMatchesBelow ?? hasMatchesBelow(node),
+        }))
         .filter((node) => node.hasMatchesBelow || isMatch(node))
     : [...children];
   const compare = compareBy(sort);
