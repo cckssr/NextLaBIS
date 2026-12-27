@@ -7,6 +7,7 @@ import {
   getMockProjects,
 } from "@/lib/mocks/mockEntities";
 import {
+  getMockDraftKey,
   getMockProperties,
   withMockName,
 } from "@/lib/mocks/mockEntityProperties";
@@ -29,6 +30,7 @@ export function getProjectOverviewMock(
   if (!project) return null;
   return {
     project,
+    draftKey: getMockDraftKey(project),
     collections: getMockCollections()
       .filter((c) => c.project?.permId === projectPermId)
       .map(withMockName),

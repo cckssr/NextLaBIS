@@ -34,6 +34,8 @@ export interface RichTextInputProps {
   describedBy?: string;
   invalid?: boolean;
   required?: boolean;
+  /** Puts the cursor into the text once the editor has loaded. */
+  autoFocus?: boolean;
 }
 
 /**

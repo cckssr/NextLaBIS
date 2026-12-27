@@ -6,7 +6,10 @@ import {
   getMockObjects,
   getMockProjects,
 } from "@/lib/mocks/mockEntities";
-import { withMockName } from "@/lib/mocks/mockEntityProperties";
+import {
+  getMockDraftKey,
+  withMockName,
+} from "@/lib/mocks/mockEntityProperties";
 import type { SpaceOverview } from "./model";
 
 /**
@@ -23,6 +26,7 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
   if (!content) return null;
   return {
     space: content.space,
+    draftKey: getMockDraftKey(content.space),
     projects: getMockProjects().filter(
       (p) => p.space?.permId === content.space.permId,
     ),
