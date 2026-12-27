@@ -22,7 +22,7 @@ Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around t
 
 `/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of the pages below `/create` (`type`, `in`, for objects also `from` and `another`) are written by `newEntityHref` in `nextapp/src/lib/utils/entityHref.ts`.
 
-`nextapp/src/app/(app)/not-found.tsx` is shown when a page calls `notFound()`, and for addresses without a page. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access.
+`nextapp/src/app/(app)/not-found.tsx` is shown when a page calls `notFound()`, and for addresses without a page. It names both possible reasons, because openBIS does not distinguish a missing entity from one without access. The `error.tsx` files are described in [Errors and logging](logging.md).
 
 ## Conventions
 
