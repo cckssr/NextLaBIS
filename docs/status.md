@@ -13,7 +13,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 
 | Area | State |
 | --- | --- |
-| Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, mock data |
+| Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, also with `OPENBIS_URL` |
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
@@ -24,9 +24,9 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Only the login |
+| `/app/api/*` routes | Login and navigation tree |
 
 ## Known gaps
 
@@ -41,16 +41,14 @@ A gap is removed from this list in the PR that closes it.
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
-| With `OPENBIS_URL`, the tree is not connected, and the tab of an entity shows its permId instead of the name | no issue yet |
-| With `OPENBIS_URL`, the dashboard shows no role of the user in a space, and only the four spaces changed last; the others open only by their address | no issue yet |
-| Pages load all rows of their lists at once, which is slow for a collection with thousands of objects | no issue yet |
+| With `OPENBIS_URL`, the dashboard shows no role of the user in a space, and only the four spaces changed last; the others are in the tree | no issue yet |
+| Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects | no issue yet |
 | With `OPENBIS_URL`, the pages of objects, collections, and datasets do not say that files may exist, because these are not connected | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
-| The tree shows renamed and new entities only after a reload, and loads several open levels one after the other, because it uses server functions instead of API routes ([decision 21](decisions/0021-browser-requests-use-api-routes.md)) | no issue yet |
+| The tree shows renamed and new entities only after a reload | no issue yet |
 | The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
-| Which spaces belong to the inventory is mock data, not the setting of the openBIS ELN | no issue yet |
 | Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |

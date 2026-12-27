@@ -21,6 +21,11 @@ import {
   writeNavigationOpen,
   writeNavigationWidth,
 } from "@/lib/navigation/navigationState";
+import {
+  loadNavigationChildren,
+  loadNavigationEntities,
+  loadNavigationPath,
+} from "@/lib/navigation/navigationRequests";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
 import { EntityTabs } from "./tabs/EntityTabs.client";
@@ -66,10 +71,12 @@ function getViewType(pathname: string): string {
  */
 export interface AppShellContentProps {
   title: string;
-  /** Functions that load the side navigation; keep them stable. */
-  navigation: Pick<
-    SideNavProps,
-    "loadChildren" | "loadPath" | "loadEntities"
+  /**
+   * Functions that load the side navigation, by default from the routes of the
+   * app; keep them stable. The other values come from cookies.
+   */
+  navigation: Partial<
+    Pick<SideNavProps, "loadChildren" | "loadPath" | "loadEntities">
   > & {
     /** Open at the start on wide screens. */
     defaultOpen?: boolean;
@@ -77,8 +84,6 @@ export interface AppShellContentProps {
     defaultWidth?: number;
     /** Leaves room for tabs until the browser has said which are open. */
     defaultHasTabs?: boolean;
-    /** `false`: a notice instead of the tree. @default true */
-    isConnected?: boolean;
   };
   /** Who is signed in, see `TopNav`. */
   user?: PersonRef;
@@ -114,12 +119,13 @@ export default function AppShellContent({
     defaultOpen = false,
     defaultWidth,
     defaultHasTabs = false,
-    isConnected = true,
-    ...loaders
+    loadChildren = loadNavigationChildren,
+    loadPath = loadNavigationPath,
+    loadEntities = loadNavigationEntities,
   } = navigation;
   // Also while the navigation is closed: every page counts.
   const recentPages = useRecentPages(pathname);
-  const entityTabs = useEntityTabs(pathname, loaders.loadEntities);
+  const entityTabs = useEntityTabs(pathname, loadEntities);
   const hasTabs =
     entityTabs.tabs.length > 0 || (!entityTabs.isLoaded && defaultHasTabs);
   // On small screens the navigation covers the page, so it starts closed.
@@ -290,14 +296,11 @@ export default function AppShellContent({
         className={classes.navbar}
         mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
       >
-        {!isConnected && (
-          <Text size="sm" c="dimmed">
-            The navigation is not connected to openBIS yet.
-          </Text>
-        )}
-        {isConnected && wasOpened && isBrowser && (
+        {wasOpened && isBrowser && (
           <SideNav
-            {...loaders}
+            loadChildren={loadChildren}
+            loadPath={loadPath}
+            loadEntities={loadEntities}
             recentPages={recentPages}
             isVisible={isOpen}
             onOpenPage={() => setMobileOpen(false)}

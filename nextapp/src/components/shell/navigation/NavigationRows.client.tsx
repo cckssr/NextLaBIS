@@ -18,6 +18,7 @@ import Link from "next/link";
 import type { KeyboardEvent, ReactNode } from "react";
 
 import {
+  navigationKey,
   navigationLabel,
   type NavigationNode,
   type NavigationSort,
@@ -90,7 +91,7 @@ export function NavigationRows({
   onOpenPage,
   currentIsOwner = false,
 }: NavigationRowsProps) {
-  const { model, tree, currentId, text, setLength, retry } = controller;
+  const { model, tree, currentKey, text, setLength, retry } = controller;
 
   function renderEntity(
     node: NavigationNode,
@@ -138,7 +139,7 @@ export function NavigationRows({
           tabIndex={-1}
           title={labelWithCode(label, node.code)}
           aria-current={
-            node.permId === currentId
+            navigationKey(node) === currentKey
               ? currentIsOwner
                 ? "true"
                 : "page"

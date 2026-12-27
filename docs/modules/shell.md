@@ -52,7 +52,7 @@ Several entities can be open next to each other. Each one has a tab below the ma
 - **Ctrl+Alt+arrow opens the neighbouring tab,** also while typing. Browsers keep the shortcuts with Cmd and with digits for their own tabs; Alt with digits types brackets on many keyboards. The menu names the shortcuts.
 - **Every browser tab has its own tabs** (`sessionStorage`), which survive a reload. A cookie tells the server whether to leave room for them, so the page does not jump.
 
-The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` holds the state. A page talks to its tab only through `useEntityTab` in `components/shared/EntityEdit/`, because areas do not import each other. The browser stores only paths; names are loaded with `getNavigationEntities`.
+The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` holds the state. A page talks to its tab only through `useEntityTab` in `components/shared/EntityEdit/`, because areas do not import each other. The browser stores only paths; names are loaded from `/api/navigation/entities`.
 
 ## Place of the page
 
@@ -76,6 +76,16 @@ The tree keeps the nesting of openBIS, but no level can push the others out of v
 
 `NavigationTree` gets a function that loads one level (`LoadNavigationChildren` in `lib/navigation/model.ts`) and calls it when a level is opened. Sorting, filter and length are part of the query, because the browser does not have the complete level. With a filter, a level contains the matches and the nodes with a match below them (`hasMatchesBelow`), which the tree then opens. `selectNavigationChildren` answers such a query from a complete list.
 
-The app passes three server functions from the layout of `(app)`: `getNavigationChildren` for a level, `getNavigationPath` for the place of the current page, and `getNavigationEntities` for the pages opened last. They are the swap point for the API. The shell reads the entity from the URL (`parseEntityHref`), because it stays while the pages change.
+In the app, the functions of `lib/navigation/navigationRequests.ts` load the data from three routes under `/api/navigation/`; stories pass their own:
+
+| Route | Domain function | Content |
+| --- | --- | --- |
+| `children` | `getNavigationChildren` | A level |
+| `path` | `getNavigationPath` | The place of the current page |
+| `entities` | `getNavigationEntities` | The open tabs and the pages opened last |
+
+The domain functions are the swap point between mock data and openBIS. If the session has ended, the login page opens, as for a page. The shell reads the entity from the URL (`parseEntityHref`), because it stays while the pages change.
+
+With openBIS, the sections follow the setting *Inventory Spaces* of its ELN, and the defaults of the ELN if nobody saved the setting or the user may not see it.
 
 An object appears below its parents if they are in the same collection, below each of them if there are several. Parents somewhere else, such as a chemical in the inventory, would otherwise collect every object that used them. Such an object is listed directly in its collection. Objects without a space are not in the tree.
