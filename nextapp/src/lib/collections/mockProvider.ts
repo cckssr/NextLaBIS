@@ -33,6 +33,7 @@ export function getCollectionOverviewMock(
   return {
     ...overview,
     collection: { ...collection, properties },
+    canEdit: true,
     objects: getMockObjects()
       .filter((o) => o.collection?.permId === collection.permId)
       .map(withMockName),

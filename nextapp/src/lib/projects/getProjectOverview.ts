@@ -1,6 +1,8 @@
 import { cache } from "react";
 
-import { assertMockData } from "@/lib/mocks/assertMockData";
+import { runAsUser } from "@/lib/auth/getSession";
+import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getProjectOverviewMock } from "./mockProvider";
 import type { ProjectOverview } from "./model";
@@ -8,15 +10,19 @@ import type { ProjectOverview } from "./model";
 /**
  * Fetch the project page data: the project, its collections and objects.
  * Cached per request: the page and its title load it once.
- * In Phase 2, this will call the openBIS API instead of mock data.
+ * Without an openBIS server it returns mock data.
  *
  * @param projectPermId The permId of the project to fetch
- * @returns Project overview data, or `null` if the project does not exist
+ * @returns Project overview data, or `null` if there is no such project or
+ *   the user may not see it
  */
 export const getProjectOverview = cache(
   async (projectPermId: OpenbisPermId): Promise<ProjectOverview | null> => {
-    // Phase 1: Use mock data
-    assertMockData();
-    return getProjectOverviewMock(projectPermId);
+    if (!getOpenbisServer()) return getProjectOverviewMock(projectPermId);
+    const overview = await runAsUser((session) =>
+      fetchProjectOverview(session, projectPermId),
+    );
+    // Saving is not connected to openBIS yet.
+    return overview && { ...overview, canEdit: false };
   },
 );

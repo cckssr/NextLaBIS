@@ -5,8 +5,11 @@ import { SpacesOverviewCard } from "@/components/dashboard/SpacesOverviewCard.se
 import { Grid, GridCol, Stack } from "@mantine/core";
 import { getDashboardOverview } from "@/lib/dashboard/getDashboardOverview";
 
+/** More would push the rest of the page too far down. */
+const MAX_SPACES = 4;
+
 export default async function DashboardPage() {
-  const { spaces } = await getDashboardOverview();
+  const { spaces } = await getDashboardOverview(MAX_SPACES);
 
   return (
     <Stack>
@@ -15,7 +18,7 @@ export default async function DashboardPage() {
       {/* Spaces on the left, activities on the right. */}
       <Grid mt="md" gap="md">
         <GridCol span={8}>
-          <SpacesOverviewCard maxSpaceCount={4} spaces={spaces} />
+          <SpacesOverviewCard maxSpaceCount={MAX_SPACES} spaces={spaces} />
         </GridCol>
         <GridCol span={4}>
           <ActivitiesOverviewCard />

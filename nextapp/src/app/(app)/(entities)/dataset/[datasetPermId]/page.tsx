@@ -50,6 +50,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       entity={dataset}
       name={getEntityName(overview.assignments, dataset.properties)}
       properties={overview}
+      canEdit={overview.canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       sections={{
         parents: {

@@ -9,8 +9,9 @@ import type { DashboardOverview } from "./model";
  * Phase 1: Returns the space view models from mockSpaceDisplayData.ts
  * Phase 2: Will fetch from openBIS API
  *
+ * @param maxSpaces How many spaces the page shows
  * @returns Dashboard overview data
  */
-export function getDashboardOverviewMock(): DashboardOverview {
-  return { spaces: spaceDisplayDataMock };
+export function getDashboardOverviewMock(maxSpaces: number): DashboardOverview {
+  return { spaces: spaceDisplayDataMock.slice(0, maxSpaces) };
 }

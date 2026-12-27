@@ -60,7 +60,7 @@ export function SpaceCard({
   numberOfCollections = 0,
   description = "",
   tags = [],
-  spaceRights = "OBSERVER",
+  spaceRights,
 }: SpaceDisplayData) {
   const formattedCode =
     code.charAt(0).toUpperCase() + code.slice(1).toLowerCase(); // TODO:: Replace with proper formatting logic
@@ -85,7 +85,7 @@ export function SpaceCard({
           <Title order={4} mr="lg">
             {formattedCode}
           </Title>
-          <RightsPill role={spaceRights} />
+          {spaceRights && <RightsPill role={spaceRights} />}
           {visibleTags.map((tag, i) => (
             <TagPill key={i} label={tag} />
           ))}
@@ -116,11 +116,13 @@ export function SpaceCard({
               {formatCount(numberOfCollections, "collection")}
             </Metric>
           </GridCol>
-          <GridCol span={gridSpan}>
-            <Tooltip label="Last modified by">
-              <Metric icon={IconUser}>{modifiedBy}</Metric>
-            </Tooltip>
-          </GridCol>
+          {modifiedBy && (
+            <GridCol span={gridSpan}>
+              <Tooltip label="Last modified by">
+                <Metric icon={IconUser}>{modifiedBy}</Metric>
+              </Tooltip>
+            </GridCol>
+          )}
           <GridCol span={gridSpan}>
             <Tooltip label="Last modification date">
               <Metric icon={IconClock}>

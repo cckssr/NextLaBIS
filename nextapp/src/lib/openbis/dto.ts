@@ -6,6 +6,7 @@
  * `null`, exactly like a relation that does not exist (decision 14); only
  * `fetchOptions` tells the two apart.
  */
+import type { OpenbisRole, OpenbisRoleLevel } from "@/lib/model/OpenBISModel";
 import type {
   PropertyDataType,
   PropertyPatternType,
@@ -25,6 +26,15 @@ export interface PersonDto {
   email: string | null;
 }
 
+export interface RoleAssignmentDto {
+  role: OpenbisRole;
+  roleLevel: OpenbisRoleLevel;
+  space: Ref<SpaceDto> | null;
+  /** Either a user or a group has the role. */
+  user: Ref<PersonDto> | null;
+  authorizationGroup: Ref<{ users: Ref<PersonDto>[] | null }> | null;
+}
+
 interface EntityDto {
   /** Repeats what was requested: `null` for a field that was not. */
   fetchOptions: Ref<Record<string, unknown>>;
@@ -36,11 +46,24 @@ interface EntityDto {
 
 export interface SpaceDto extends EntityDto {
   permId: Ref<{ permId: string }>;
+  description: string | null;
+  frozenForProjects: boolean;
+  frozenForSamples: boolean;
+  registrator: Ref<PersonDto> | null;
+  projects: Ref<ProjectDto>[] | null;
 }
 
 export interface ProjectDto extends EntityDto {
   permId: Ref<{ permId: string }>;
   identifier: Ref<{ identifier: string }>;
+  description: string | null;
+  frozenForExperiments: boolean;
+  frozenForSamples: boolean;
+  space: Ref<SpaceDto> | null;
+  leader: Ref<PersonDto> | null;
+  registrator: Ref<PersonDto> | null;
+  modifier: Ref<PersonDto> | null;
+  experiments: Ref<ExperimentDto>[] | null;
 }
 
 export interface VocabularyTermDto {
@@ -89,6 +112,11 @@ export interface EntityTypeDto {
 interface EntityWithPropertiesDto extends EntityDto {
   type: Ref<EntityTypeDto> | null;
   properties: RawPropertyValues | null;
+  /**
+   * The objects behind `SAMPLE` properties, by property code. openBIS 7
+   * always sends a list, 20.10 a single DTO.
+   */
+  sampleProperties: Record<string, Ref<SampleDto> | Ref<SampleDto>[]> | null;
   tags: Ref<{ code: string }>[] | null;
   registrator: Ref<PersonDto> | null;
   modifier: Ref<PersonDto> | null;
@@ -98,6 +126,10 @@ export interface ExperimentDto extends EntityWithPropertiesDto {
   permId: Ref<{ permId: string }>;
   identifier: Ref<{ identifier: string }>;
   project: Ref<ProjectDto> | null;
+  samples: Ref<SampleDto>[] | null;
+  dataSets: Ref<DataSetDto>[] | null;
+  frozenForSamples: boolean;
+  frozenForDataSets: boolean;
 }
 
 export interface SampleDto extends EntityWithPropertiesDto {
@@ -115,11 +147,6 @@ export interface SampleDto extends EntityWithPropertiesDto {
   container: Ref<SampleDto> | null;
   components: Ref<SampleDto>[] | null;
   dataSets: Ref<DataSetDto>[] | null;
-  /**
-   * The objects behind `SAMPLE` properties, by property code. openBIS 7
-   * always sends a list, 20.10 a single DTO.
-   */
-  sampleProperties: Record<string, Ref<SampleDto> | Ref<SampleDto>[]> | null;
 }
 
 export interface DataSetDto extends EntityWithPropertiesDto {
@@ -133,8 +160,19 @@ export interface DataSetDto extends EntityWithPropertiesDto {
   dataStore: Ref<{ code: string }> | null;
   experiment: Ref<ExperimentDto> | null;
   sample: Ref<SampleDto> | null;
+  parents: Ref<DataSetDto>[] | null;
+  children: Ref<DataSetDto>[] | null;
+  containers: Ref<DataSetDto>[] | null;
+  components: Ref<DataSetDto>[] | null;
   frozenForParents: boolean;
   frozenForChildren: boolean;
   frozenForComponents: boolean;
   frozenForContainers: boolean;
+}
+
+/** The answer of a search. */
+export interface SearchResultDto<T> {
+  objects: Ref<T>[];
+  /** Of all matches, also if the request limits how many are sent. */
+  totalCount: number;
 }

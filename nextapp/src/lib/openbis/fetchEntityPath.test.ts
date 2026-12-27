@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchObjectPath } from "./fetchObjectPath";
+import { fetchEntityPath } from "./fetchEntityPath";
 
 const session = { baseUrl: "https://openbis.test", token: "token" };
 
@@ -19,7 +19,7 @@ const read = (version: string) =>
 /** The path openBIS answers with, as `<kind> <code>`. */
 async function load(answer: unknown) {
   vi.stubGlobal("fetch", async () => Response.json(answer));
-  const path = await fetchObjectPath(session, "any");
+  const path = await fetchEntityPath(session, "OBJECT", "any");
   return path.map(({ kind, code }) => `${kind} ${code}`);
 }
 
@@ -32,14 +32,14 @@ const FULL_PATH = [
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(["7", "20.10"])("fetchObjectPath, %s", (version) => {
+describe.each(["7", "20.10"])("fetchEntityPath, %s", (version) => {
   it("goes from the space down to the object", async () => {
     expect(await load(read(version))).toEqual(FULL_PATH);
   });
 
   it("reads the name of the object", async () => {
     vi.stubGlobal("fetch", async () => Response.json(read(version)));
-    const path = await fetchObjectPath(session, "any");
+    const path = await fetchEntityPath(session, "OBJECT", "any");
     expect(path.map(({ name }) => name)).toEqual([
       null,
       null,
@@ -69,3 +69,20 @@ describe.each(["7", "20.10"])("fetchObjectPath, %s", (version) => {
 it("is empty for an object that is unknown or not visible", async () => {
   expect(await load({ result: {} })).toEqual([]);
 });
+
+it.each(["7", "20.10"])(
+  "goes through the owner of a dataset, %s",
+  async (v) => {
+    const file = `../../../recordings/openbis-${v}/dataset-path.json`;
+    const answer = readFileSync(new URL(file, import.meta.url), "utf8");
+    vi.stubGlobal("fetch", async () => new Response(answer));
+    const path = await fetchEntityPath(session, "DATASET", "any");
+    expect(path.map(({ kind }) => kind)).toEqual([
+      "SPACE",
+      "PROJECT",
+      "COLLECTION",
+      "OBJECT",
+      "DATASET",
+    ]);
+  },
+);

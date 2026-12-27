@@ -38,17 +38,18 @@ export default async function ProjectOverviewPage({
     getBreadcrumbs("PROJECT", projectPermId),
   ]);
   if (!overview) notFound();
-  const { project, collections, objects, draftKey } = overview;
+  const { project, collections, objects, draftKey, canEdit } = overview;
 
   return (
     <DescribedEntityPage
       entity={project}
       draftKey={draftKey}
+      canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       sections={{
         collections: {
           count: collections.length,
-          actions: !project.frozenForCollections && (
+          actions: canEdit && !project.frozenForCollections && (
             <NewEntityButton kind="COLLECTION" placeId={project.permId} />
           ),
           content: <EntityTable rows={collections} />,
@@ -57,7 +58,7 @@ export default async function ProjectOverviewPage({
           // Not all objects of the project, see `isInProjectOverview`.
           title: "Objects in overview",
           count: objects.length,
-          actions: !project.frozenForObjects && (
+          actions: canEdit && !project.frozenForObjects && (
             <NewEntityButton kind="OBJECT" placeId={project.permId} />
           ),
           emptyText:

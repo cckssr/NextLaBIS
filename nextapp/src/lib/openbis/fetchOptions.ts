@@ -23,3 +23,51 @@ export const NAMED_TYPE = {
     NAME_ASSIGNMENTS,
   ),
 };
+
+export const PERSON = dto("person.fetchoptions.PersonFetchOptions");
+export const TAG = dto("tag.fetchoptions.TagFetchOptions");
+
+/** Everything about the properties of a type that `toAssignments` reads. */
+const ALL_ASSIGNMENTS = {
+  propertyAssignments: dto(
+    "property.fetchoptions.PropertyAssignmentFetchOptions",
+    {
+      propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions", {
+        vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
+          terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
+        }),
+        sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
+      }),
+      plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
+    },
+  ),
+};
+
+/** The type of the entity a page shows, with all about its properties. */
+export const PAGE_TYPE = {
+  COLLECTION: dto(
+    "experiment.fetchoptions.ExperimentTypeFetchOptions",
+    ALL_ASSIGNMENTS,
+  ),
+  OBJECT: dto("sample.fetchoptions.SampleTypeFetchOptions", ALL_ASSIGNMENTS),
+  DATASET: dto("dataset.fetchoptions.DataSetTypeFetchOptions", ALL_ASSIGNMENTS),
+};
+
+/** Entities as lists show them. */
+export const ROW = {
+  COLLECTION: dto("experiment.fetchoptions.ExperimentFetchOptions", {
+    type: NAMED_TYPE.COLLECTION,
+    properties: PROPERTIES,
+  }),
+  OBJECT: dto("sample.fetchoptions.SampleFetchOptions", {
+    type: NAMED_TYPE.OBJECT,
+    properties: PROPERTIES,
+    experiment: dto("experiment.fetchoptions.ExperimentFetchOptions"),
+  }),
+  DATASET: dto("dataset.fetchoptions.DataSetFetchOptions", {
+    type: NAMED_TYPE.DATASET,
+    properties: PROPERTIES,
+    sample: dto("sample.fetchoptions.SampleFetchOptions"),
+    experiment: dto("experiment.fetchoptions.ExperimentFetchOptions"),
+  }),
+};
