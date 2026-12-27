@@ -21,6 +21,9 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import type { PersonRef } from "@/lib/model/OpenBISModel";
+import { UserMenu } from "./UserMenu.client";
+
 export interface TopNavProps {
   /** Page with its own button; any other value marks none. */
   currentView: { type: string };
@@ -32,6 +35,8 @@ export interface TopNavProps {
    */
   isNavigationOpen: { mobile: boolean; desktop: boolean };
   toggleNavigation: { mobile: () => void; desktop: () => void };
+  /** Who is signed in. Mock data has no login and shows a made-up name. */
+  user?: PersonRef;
   /** Second row of the header, e.g. `EntityTabs`. */
   children?: ReactNode;
 }
@@ -74,6 +79,7 @@ export function TopNav({
   navigationId,
   isNavigationOpen,
   toggleNavigation,
+  user,
   children,
 }: TopNavProps) {
   const burgerProps = {
@@ -130,10 +136,16 @@ export function TopNav({
 
         {/* User info */}
         <Group ml="auto" mr={{ base: 0, sm: "md" }} wrap="nowrap">
-          <Text size="sm" c="dimmed" visibleFrom="lg">
-            Dr. Johnson • Physics Lab
-          </Text>
-          <Avatar name="DJ" size="md" />
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <>
+              <Text size="sm" c="dimmed" visibleFrom="lg">
+                Dr. Johnson • Physics Lab
+              </Text>
+              <Avatar name="DJ" size="md" />
+            </>
+          )}
         </Group>
       </Flex>
       {/* Second row */}

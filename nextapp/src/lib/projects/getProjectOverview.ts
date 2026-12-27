@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { assertMockData } from "@/lib/mocks/assertMockData";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getProjectOverviewMock } from "./mockProvider";
 import type { ProjectOverview } from "./model";
@@ -15,6 +16,7 @@ import type { ProjectOverview } from "./model";
 export const getProjectOverview = cache(
   async (projectPermId: OpenbisPermId): Promise<ProjectOverview | null> => {
     // Phase 1: Use mock data
+    assertMockData();
     return getProjectOverviewMock(projectPermId);
   },
 );
