@@ -14,7 +14,6 @@ const MOCK_PAGES = [
   "/space",
   "/project",
   "/collection",
-  "/object",
   "/dataset",
 ];
 

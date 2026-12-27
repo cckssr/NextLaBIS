@@ -52,9 +52,11 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
       entity={object}
       name={getEntityName(overview.assignments, object.properties)}
       properties={overview}
+      canEdit={overview.canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={
         // A type without properties leaves nothing to take over.
+        overview.canEdit &&
         overview.assignments.length > 0 && (
           <NewEntityButton kind="OBJECT" sourceId={object.permId} />
         )

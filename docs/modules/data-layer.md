@@ -56,7 +56,7 @@ Lists and tables use the base types. For detail pages there are `OpenbisObjectDe
 
 For spaces, the code is the permId.
 
-`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference and the key of the local draft. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
+`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference, and the key of the local draft, which is missing if the entity cannot be edited. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
 
 ## Mocks
 

@@ -22,6 +22,7 @@ import type { WithName } from "@/lib/entities/model";
 import type {
   DataSetDto,
   EntityTypeDto,
+  ExperimentDto,
   PersonDto,
   PropertyAssignmentDto,
   PropertyTypeDto,
@@ -53,7 +54,7 @@ function isLoaded<T extends { fetchOptions: Ref<Record<string, unknown>> }>(
   return reader.read(dto.fetchOptions)[field] != null;
 }
 
-function toRef<K extends OpenbisEntityKind>(
+export function toRef<K extends OpenbisEntityKind>(
   reader: DtoReader,
   kind: K,
   ref: Ref<ReferableDto>,
@@ -165,7 +166,7 @@ export function toAssignments(
  */
 export function toProperties(
   reader: DtoReader,
-  dto: SampleDto | DataSetDto,
+  dto: ExperimentDto | SampleDto | DataSetDto,
 ): RawPropertyValues {
   // Without the request, 20.10 sends `null` and 7 sends `{}`.
   if (!isLoaded(reader, dto, "properties"))
@@ -174,7 +175,10 @@ export function toProperties(
 }
 
 /** Name of an entity, or `null`; needs its type with the assignments. */
-function toName(reader: DtoReader, dto: SampleDto | DataSetDto) {
+export function toName(
+  reader: DtoReader,
+  dto: ExperimentDto | SampleDto | DataSetDto,
+) {
   return getEntityName(
     toAssignments(reader, dto.type),
     toProperties(reader, dto),

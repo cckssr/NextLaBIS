@@ -7,8 +7,11 @@ export interface PropertiesOverview {
   assignments: PropertyAssignment[];
   /** Objects its OBJECT properties can resolve and offer. */
   referenceObjects: ObjectReferenceOption[];
-  /** Key of the user's local draft of this entity (`toDraftKey`). */
-  draftKey: string;
+  /**
+   * Key of the user's local draft of this entity (`toDraftKey`); missing if
+   * the entity cannot be edited.
+   */
+  draftKey?: string;
 }
 
 /** An entity in a list, with the name from its properties (`getEntityName`). */

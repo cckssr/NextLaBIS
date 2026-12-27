@@ -1,10 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import type { ObjectOverview } from "@/lib/objects/model";
 import type { PersonDto, Ref, SampleDto } from "@/lib/openbis/dto";
 import { createDtoReader, type DtoReader } from "@/lib/openbis/dtoReader";
-import { fetchObjectOverview } from "@/lib/openbis/fetchObjectOverview";
+import {
+  fetchObjectOverview,
+  type OpenbisObjectOverview,
+} from "@/lib/openbis/fetchObjectOverview";
+import { fetchObjectPath } from "@/lib/openbis/fetchObjectPath";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
 import type { PropertyDataType } from "@/lib/properties/model";
@@ -117,7 +120,7 @@ function fromOpenbis(reader: DtoReader, raw: SampleDto) {
 function fromAdapter({
   object,
   ...overview
-}: Omit<ObjectOverview, "files" | "draftKey">): ReturnType<typeof fromOpenbis> {
+}: OpenbisObjectOverview): ReturnType<typeof fromOpenbis> {
   const idsOf = (entities: { permId: string }[]) =>
     entities.map(({ permId }) => permId).sort();
   return {
@@ -214,6 +217,15 @@ it("reads every object as openBIS has it", async () => {
           `${expected.identifier}, ${key}: ${differenceOf(expected[key], actual[key])}`,
         );
 
+    // The path has the same entities as the object.
+    const path = await fetchObjectPath(session, permId);
+    const above = [expected.space, expected.project, expected.collection];
+    const missing = [...above, permId].filter(
+      (id) => id !== null && !path.some((entity) => entity.permId === id),
+    );
+    if (missing.length > 0)
+      problems.push(`${expected.identifier}: ${missing} missing in the path`);
+
     // The forms can only edit what the codecs understand.
     for (const { propertyType } of overview.assignments) {
       const value = overview.object.properties[propertyType.code];
@@ -257,4 +269,5 @@ it("reads every object as openBIS has it", async () => {
 
 it("returns null for an unknown object", async () => {
   expect(await fetchObjectOverview(session, "NO-SUCH-OBJECT")).toBeNull();
+  expect(await fetchObjectPath(session, "NO-SUCH-OBJECT")).toEqual([]);
 });

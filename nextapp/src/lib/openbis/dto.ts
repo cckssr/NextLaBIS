@@ -43,11 +43,6 @@ export interface ProjectDto extends EntityDto {
   identifier: Ref<{ identifier: string }>;
 }
 
-export interface ExperimentDto extends EntityDto {
-  permId: Ref<{ permId: string }>;
-  identifier: Ref<{ identifier: string }>;
-}
-
 export interface VocabularyTermDto {
   code: string;
   label: string | null;
@@ -97,6 +92,12 @@ interface EntityWithPropertiesDto extends EntityDto {
   tags: Ref<{ code: string }>[] | null;
   registrator: Ref<PersonDto> | null;
   modifier: Ref<PersonDto> | null;
+}
+
+export interface ExperimentDto extends EntityWithPropertiesDto {
+  permId: Ref<{ permId: string }>;
+  identifier: Ref<{ identifier: string }>;
+  project: Ref<ProjectDto> | null;
 }
 
 export interface SampleDto extends EntityWithPropertiesDto {

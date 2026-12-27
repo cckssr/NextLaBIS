@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**: all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, is built alongside it. There is no release.
+The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, is built alongside it. There is no release.
 
 ## Areas
 
@@ -17,15 +17,15 @@ The project is in **Phase 1**: all pages show mock data ([decision 2](decisions/
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built, mock data; saving stores nothing |
-| Object page | Built, mock data; saving stores nothing |
+| Object page | Built; with `OPENBIS_URL` it shows real objects, read-only and without files; with mock data, saving stores nothing |
 | Collection page | Built, mock data; saving stores nothing |
 | Project page | Built, mock data; saving stores nothing |
 | Dataset page | Built, mock data; saving stores nothing |
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, mock data |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and an object, for openBIS 7 and 20.10; no entity page uses it |
-| Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages then show a notice, because none is connected yet |
+| API adapter | Reads the server version, the user, and an object with the levels above it, for openBIS 7 and 20.10; the object page uses it |
+| Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; every other page with entity data than the object page then shows a notice, because it is not connected yet |
 | `/app/api/*` routes | Only the login |
 
 ## Known gaps
@@ -41,6 +41,8 @@ A gap is removed from this list in the PR that closes it.
 | After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
 | Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
 | Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
+| With `OPENBIS_URL`, an object opens only by its address or from another object: the tree, search, and the other pages are not connected. Its tab shows the permId instead of the name | no issue yet |
+| With `OPENBIS_URL`, the object page does not say that openBIS 7 may have files directly on the object | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
