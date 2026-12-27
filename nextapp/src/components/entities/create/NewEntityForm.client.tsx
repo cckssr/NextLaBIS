@@ -11,16 +11,24 @@ import {
 } from "@mantine/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { collectionCodePrefix } from "@/lib/collections/collectionCode";
-import type { SaveEntity } from "@/lib/entities/entityPatch";
+import {
+  applyRelationPatch,
+  type SaveEntity,
+} from "@/lib/entities/entityPatch";
+import { ENTITY_SECTION_TITLES } from "@/lib/entities/entitySections";
+import type { WithName } from "@/lib/entities/model";
 import type { CreateEntity, NewEntity } from "@/lib/entities/newEntity";
+import type { OpenbisObject } from "@/lib/model/OpenBISModel";
+import type { SearchObjects } from "@/lib/objects/model";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { entityHref, newEntityHref } from "@/lib/utils/entityHref";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
+import { ObjectRelationFields } from "../relations/ObjectRelationFields.client";
 import { NewEntityBackLink } from "./NewEntityBackLink.client";
 import {
   NewEntityFields,
@@ -28,12 +36,16 @@ import {
 } from "./NewEntityFields.client";
 import { showCreated } from "./showCreated";
 
+const NO_OBJECTS: WithName<OpenbisObject>[] = [];
+
 export interface NewEntityFormProps {
   /** Read once: give the form a `key` that changes with type and source. */
   newEntity: NewEntity;
   /** Start with *Create another* checked; only for objects. */
   another?: boolean;
   onCreate: CreateEntity;
+  /** Finds parents and children; only for objects. */
+  onSearchObjects?: SearchObjects;
 }
 
 /**
@@ -46,15 +58,27 @@ export interface NewEntityFormProps {
  * - A duplicate starts with the values of its source, and the cursor in the
  *   first field, because one value usually has to change. *Was* below a field
  *   is the value of the source.
+ * - An object can be linked to parents and children at once. A duplicate
+ *   starts with the parents of its source, but not with its children: they
+ *   were made from the source.
  * - Fields that nobody can fill in here, such as computed ones, are left out.
  */
 export function NewEntityForm({
   newEntity,
   another: initialAnother = false,
   onCreate,
+  onSearchObjects,
 }: NewEntityFormProps) {
-  const { kind, type, places, place, source, properties, assignments } =
-    newEntity;
+  const {
+    kind,
+    type,
+    places,
+    place,
+    source,
+    properties,
+    assignments,
+    parents = NO_OBJECTS,
+  } = newEntity;
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [another, setAnother] = useState(initialAnother);
@@ -97,6 +121,13 @@ export function NewEntityForm({
       placeId: identity.placeId,
       code: identity.code || undefined,
       properties: { ...properties, ...patch.properties },
+      ...(kind === "OBJECT" && {
+        parents: applyRelationPatch(
+          parents.map(({ permId }) => permId),
+          patch.parents,
+        ),
+        children: applyRelationPatch([], patch.children),
+      }),
     });
     if (!result.ok) return result;
     created.current = { permId: result.permId, code: result.code };
@@ -218,6 +249,32 @@ export function NewEntityForm({
             </Box>
           </>
         )}
+        {/* What the object comes from, and what was made from it. */}
+        {onSearchObjects &&
+          (["parents", "children"] as const).map((relation) => (
+            <Fragment key={relation}>
+              <Divider />
+              <Box
+                component="section"
+                aria-labelledby={`new-entity-${relation}`}
+              >
+                <Title
+                  order={2}
+                  size="h3"
+                  mb="md"
+                  id={`new-entity-${relation}`}
+                >
+                  {ENTITY_SECTION_TITLES[relation]}
+                </Title>
+                <ObjectRelationFields
+                  relation={relation}
+                  objects={relation === "parents" ? parents : NO_OBJECTS}
+                  draftKey={newEntity.draftKey}
+                  onSearch={onSearchObjects}
+                />
+              </Box>
+            </Fragment>
+          ))}
       </Stack>
     </EntityEditProvider>
   );

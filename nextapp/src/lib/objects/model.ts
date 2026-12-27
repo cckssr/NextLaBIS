@@ -1,10 +1,32 @@
 import type { PropertiesOverview, WithName } from "@/lib/entities/model";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type {
   OpenbisDataset,
   OpenbisFile,
   OpenbisObject,
   OpenbisObjectDetail,
 } from "@/lib/model/OpenBISModel";
+
+/** The two ends of a link between objects, as seen from one of them. */
+export type ObjectRelation = "parents" | "children";
+
+/** An object that is, or can be, a parent or a child of another one. */
+export interface RelatedObject extends ObjectReferenceOption {
+  /** Frozen for this relation: openBIS neither adds nor removes the link. */
+  locked: boolean;
+}
+
+/** What the browser asks for when the user looks for a parent or child. */
+export interface ObjectSearchQuery {
+  /** Words that all have to occur; without any, the objects changed last. */
+  text: string;
+  relation: ObjectRelation;
+}
+
+/** Finds objects that can be linked, best matches first. */
+export type SearchObjects = (
+  query: ObjectSearchQuery,
+) => Promise<RelatedObject[]>;
 
 /** Everything the page of one object shows. */
 export interface ObjectOverview extends PropertiesOverview {

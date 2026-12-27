@@ -2,6 +2,7 @@ import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 
+import { DRAFT_MAX_AGE_MS } from "@/lib/drafts/draftAge";
 import { deleteDraft, readDraft, writeDraft } from "@/lib/drafts/draftStore";
 import {
   manyPropertiesMock,
@@ -32,7 +33,6 @@ import { xrayDiffractionType } from "@/lib/mocks/objectTypes/xrayDiffraction";
 import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import { NUMBER_ERRORS } from "@/lib/properties/format/numberFormat";
 import {
-  PROPERTY_DRAFT_MAX_AGE_MS,
   PROPERTY_DRAFT_VERSION,
   type PropertyDraft,
   type PropertyDraftEntries,
@@ -889,7 +889,7 @@ export const DraftExpired: Story = {
   beforeEach: withDraft(
     draftOf(
       sizeDraft,
-      Date.parse("2026-03-01T12:00:00Z") - PROPERTY_DRAFT_MAX_AGE_MS - 1,
+      Date.parse("2026-03-01T12:00:00Z") - DRAFT_MAX_AGE_MS - 1,
     ),
   ),
   play: async ({ canvas }) => {

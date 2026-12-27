@@ -63,6 +63,8 @@ export interface NewEntity extends PropertiesOverview {
   place: EntityPlace | null;
   /** The object that is duplicated. */
   source: WithName<Pick<OpenbisObject, "permId" | "code">> | null;
+  /** The parents of `source`, for a new object to start with. */
+  parents?: WithName<OpenbisObject>[];
 }
 
 /** A new object or collection as the user entered it. */
@@ -73,6 +75,9 @@ export interface EntityCreation {
   /** Without one, openBIS generates it. */
   code?: string;
   properties: RawPropertyValues;
+  /** permIds of the objects a new object is linked to. */
+  parents?: string[];
+  children?: string[];
 }
 
 /** The new entity, or why openBIS refused it. */

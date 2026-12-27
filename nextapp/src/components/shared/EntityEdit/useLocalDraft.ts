@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isExpiredDraft, type LocalDraft } from "@/lib/drafts/draftAge";
 import {
   deleteDraft,
   deleteExpiredDrafts,
@@ -7,14 +8,6 @@ import {
   writeDraft,
   writeDraftOnLeave,
 } from "@/lib/drafts/draftStore";
-import {
-  isExpiredDraft,
-  parsePropertyDraft,
-  PROPERTY_DRAFT_VERSION,
-  type PropertyDraft,
-  type PropertyDraftEntries,
-  type PropertyDraftPlan,
-} from "@/lib/properties/form/propertyDraft";
 
 /** Pause in typing after which the draft is written. */
 const WRITE_DELAY_MS = 1000;
@@ -23,42 +16,53 @@ const WRITE_DELAY_MS = 1000;
 const MAX_WRITE_DELAY_MS = 5000;
 
 /** A draft from an earlier visit the user has not decided about yet. */
-export interface FoundPropertyDraft {
+export interface FoundDraft<P> {
   savedAt: number;
-  plan: PropertyDraftPlan;
-}
-
-export interface UsePropertyDraftOptions {
-  /** Key of the draft (`toDraftKey`); without one nothing is stored. */
-  draftKey?: string;
-  /** Unsaved changes, `null` when there are none. Keep it memoized. */
-  changes: PropertyDraftEntries | null;
-  /** Compares a stored draft with the entity as loaded. */
-  planRestore: (draft: PropertyDraft) => PropertyDraftPlan | null;
+  plan: P;
 }
 
 /**
- * Keeps the unsaved changes of a form in the browser (decision 40 in
- * "Properties/Introduction"): writes them shortly after each change and when
- * the page is hidden or left, and deletes them once nothing is unsaved.
+ * @template D - The draft as stored
+ * @template P - What restoring it would do
+ */
+export interface UseLocalDraftOptions<D extends LocalDraft, P> {
+  /** Key of the draft (`toDraftKey`); without one nothing is stored. */
+  draftKey?: string;
+  /** Unsaved changes, `null` when there are none. Keep it memoized. */
+  changes: Omit<D, "savedAt"> | null;
+  /** Reads what the browser returned; `null` unless it is a usable draft. */
+  parse: (stored: unknown, now: number) => D | null;
+  /**
+   * Compares a stored draft with the entity as loaded; `null` if nothing is
+   * left to restore.
+   */
+  planRestore: (draft: D) => P | null;
+}
+
+/**
+ * Keeps the unsaved changes of a part of the edit mode in the browser
+ * (decision 40 in "Properties/Introduction"): writes them shortly after each
+ * change and when the page is hidden or left, and deletes them once nothing is
+ * unsaved.
  *
  * While `found` is set nothing is written, so an old draft is never
  * overwritten before the user decided about it.
  */
-export function usePropertyDraft({
+export function useLocalDraft<D extends LocalDraft, P>({
   draftKey,
   changes,
+  parse,
   planRestore,
-}: UsePropertyDraftOptions) {
+}: UseLocalDraftOptions<D, P>) {
   const [loaded, setLoaded] = useState(false);
-  const [found, setFound] = useState<FoundPropertyDraft | null>(null);
+  const [found, setFound] = useState<FoundDraft<P> | null>(null);
   const [status, setStatus] = useState<"none" | "kept" | "failed">("none");
-  // A draft of this form is stored; other tabs may have their own.
+  // A draft of this part is stored; other tabs may have their own.
   const owned = useRef(false);
   const unwrittenSince = useRef<number | null>(null);
   const flush = useRef<(() => void) | null>(null);
-  // The entity as loaded; the form reads it once, too.
-  const [plan] = useState(() => planRestore);
+  // The entity as loaded; the part reads it once, too.
+  const [{ read, plan }] = useState({ read: parse, plan: planRestore });
 
   useEffect(() => {
     if (!draftKey) return;
@@ -66,7 +70,7 @@ export function usePropertyDraft({
     async function load(key: string) {
       try {
         const now = Date.now();
-        const draft = parsePropertyDraft(await readDraft(key), now);
+        const draft = read(await readDraft(key), now);
         const restorePlan = draft && plan(draft);
         if (draft && !restorePlan) await deleteDraft(key);
         if (cancelled) return;
@@ -84,7 +88,7 @@ export function usePropertyDraft({
     return () => {
       cancelled = true;
     };
-  }, [draftKey, plan]);
+  }, [draftKey, read, plan]);
 
   // Leaving the page inside the app. Declared before the effect below, whose
   // cleanup would clear `flush` first.
@@ -104,12 +108,7 @@ export function usePropertyDraft({
       return;
     }
 
-    const entries = changes;
-    const toDraft = (): PropertyDraft => ({
-      version: PROPERTY_DRAFT_VERSION,
-      savedAt: Date.now(),
-      properties: entries,
-    });
+    const toDraft = () => ({ ...changes, savedAt: Date.now() });
     let started = false;
     let stored = false;
     function write() {
@@ -159,7 +158,7 @@ export function usePropertyDraft({
     };
   }, [draftKey, loaded, found, changes]);
 
-  /** The user took over the found draft: this form owns it from now on. */
+  /** The user took over the found draft: this part owns it from now on. */
   const acceptFound = useCallback(() => {
     owned.current = true;
     setFound(null);
