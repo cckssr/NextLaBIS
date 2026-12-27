@@ -1,30 +1,25 @@
-/* RightsPill styles CSS for conforming with Mantine components Styles API */
+/*
+ * A soft tint per role, from the variant `light` of the theme, which also has
+ * readable text in both schemes. No red or orange: they mean errors and
+ * warnings.
+ */
 /* FIXME: text is not vertically centered */
-/* The text reaches a contrast of 4.5 : 1 on every colour. */
-/* Admin role - Red/Error color */
 .admin {
-  border: 1px solid var(--mantine-color-red-9);
-  background-color: var(--mantine-color-red-9);
-  color: var(--mantine-color-white);
+  background-color: var(--mantine-color-violet-light);
+  color: var(--mantine-color-violet-light-color);
 }
 
-/* Power User role - Orange/Warning color */
 .powerUser {
-  border: 1px solid var(--mantine-color-orange-6);
-  background-color: var(--mantine-color-orange-6);
-  color: var(--mantine-color-black);
+  background-color: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
 }
 
-/* User role - Blue/Info color */
 .user {
-  border: 1px solid var(--mantine-color-blue-8);
-  background-color: var(--mantine-color-blue-8);
-  color: var(--mantine-color-white);
+  background-color: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
 }
 
-/* Observer role - Gray/Muted color */
 .observer {
-  border: 1px solid var(--mantine-color-gray-5);
-  background-color: var(--mantine-color-gray-5);
-  color: var(--mantine-color-black);
+  background-color: var(--mantine-color-gray-light);
+  color: var(--mantine-color-gray-light-color);
 }

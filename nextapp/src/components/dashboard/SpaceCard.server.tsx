@@ -72,7 +72,7 @@ export function SpaceCard({
       href={entityHref("SPACE", code)}
       style={{ textDecoration: "none", display: "block" }}
     >
-      <Card withBorder={true} p="lg" shadow="md" radius="lg">
+      <Card withBorder={true} p="lg" radius="lg">
         {/* TODO: Add hover effect with SSR still enabled */}
         {/* Code, the user's role, and as many tags as fit. */}
         <Flex

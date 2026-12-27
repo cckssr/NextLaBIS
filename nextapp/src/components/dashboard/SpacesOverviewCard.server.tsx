@@ -18,7 +18,7 @@ export function SpacesOverviewCard({
   spaces,
 }: SpacesOverviewCardProps) {
   return (
-    <Card withBorder={true} p="lg" shadow="md" radius="lg">
+    <Card withBorder={true} p="lg" radius="lg">
       {/* Heading. */}
       <Group gap="md" align="center" mb="xs">
         <IconFolder size={20} />

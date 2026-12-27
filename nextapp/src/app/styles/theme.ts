@@ -49,7 +49,7 @@ export const theme = createTheme({
     ],
 
     // Filled buttons, i.e. the main action: shades 6 and 7 (hover) are used in
-    // light mode, 8 and 9 in dark mode; both keep white text readable.
+    // light mode, 1 and 2 in dark mode, see `theme-provider.client.tsx`.
     action: [
       "#f5f5f5",
       "#e7e7e7",
@@ -137,6 +137,8 @@ export const theme = createTheme({
     Autocomplete: { styles: readableOptionHighlight },
     Combobox: { styles: readableOptionHighlight },
     MultiSelect: { styles: readableOptionHighlight },
+    // Only what floats above the page has a shadow, also menus and pickers.
+    Popover: { defaultProps: { shadow: "md" } },
     Select: { styles: readableOptionHighlight },
     TagsInput: { styles: readableOptionHighlight },
     // The close button is an icon; screen readers need its name.

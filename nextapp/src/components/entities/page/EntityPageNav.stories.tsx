@@ -51,6 +51,8 @@ export const Default: Story = {
   },
 };
 
+export const DefaultDark: Story = { ...Default, globals: { theme: "dark" } };
+
 /** The headings of the property form are a second level. */
 export const Nested: Story = {
   args: {
