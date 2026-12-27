@@ -51,6 +51,7 @@ export interface SpaceDto extends EntityDto {
   frozenForSamples: boolean;
   registrator: Ref<PersonDto> | null;
   projects: Ref<ProjectDto>[] | null;
+  samples: Ref<SampleDto>[] | null;
 }
 
 export interface ProjectDto extends EntityDto {
@@ -64,6 +65,7 @@ export interface ProjectDto extends EntityDto {
   registrator: Ref<PersonDto> | null;
   modifier: Ref<PersonDto> | null;
   experiments: Ref<ExperimentDto>[] | null;
+  samples: Ref<SampleDto>[] | null;
 }
 
 export interface VocabularyTermDto {

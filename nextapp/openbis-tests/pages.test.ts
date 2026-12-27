@@ -111,7 +111,7 @@ function expectReadable(
 
 describe("pages show what openBIS has", () => {
   it("space", async () => {
-    await forEach<SpaceDto & { samples: Ref<SampleDto>[] }>(
+    await forEach<SpaceDto>(
       "searchSpaces",
       "space.search.Space",
       {
@@ -121,7 +121,7 @@ describe("pages show what openBIS has", () => {
       },
       async (reader, raw, permId) => {
         const overview = await fetchSpaceOverview(session, permId);
-        const objects = raw.samples.filter((ref) => {
+        const objects = raw.samples!.filter((ref) => {
           const { project, experiment } = reader.read(ref);
           return project === null && experiment === null;
         });
@@ -141,7 +141,7 @@ describe("pages show what openBIS has", () => {
       experiment: collection,
       properties: options("property.fetchoptions.Property"),
     };
-    await forEach<ProjectDto & { samples: Ref<SampleDto>[] }>(
+    await forEach<ProjectDto>(
       "searchProjects",
       "project.search.Project",
       {
@@ -163,7 +163,7 @@ describe("pages show what openBIS has", () => {
           return String(value) === "true";
         };
         const objects = [
-          ...raw.samples.filter((ref) => reader.read(ref).experiment === null),
+          ...raw.samples!.filter((ref) => reader.read(ref).experiment === null),
           ...inCollections.filter(isMarked),
         ];
         expect(overview?.project.code).toBe(raw.code);

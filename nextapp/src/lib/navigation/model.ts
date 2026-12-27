@@ -76,6 +76,17 @@ export type LoadNavigationEntities = (
   pages: EntityPageId[],
 ) => Promise<NavigationNode[]>;
 
+/**
+ * Identifies an entity among those of all kinds. The permId alone does not: on
+ * openBIS 20.10, a project and a collection can have the same one.
+ */
+export function navigationKey({
+  kind,
+  permId,
+}: Pick<NavigationNode, "kind" | "permId">): string {
+  return `${kind}:${permId}`;
+}
+
 export function navigationLabel(
   node: Pick<NavigationNode, "name" | "code">,
 ): string {

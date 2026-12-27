@@ -1,25 +1,23 @@
-"use server";
-
-import { assertMockData } from "@/lib/mocks/assertMockData";
-import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { runInSession } from "@/lib/auth/getSession";
+import { fetchNavigationPath } from "@/lib/openbis/fetchNavigationPath";
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
+import type { EntityPageId } from "@/lib/utils/entityHref";
 import { getNavigationPathMock } from "./mockProvider";
 import type { NavigationNode } from "./model";
 
 /**
- * Fetch where an entity is in the side navigation. A server function, because
+ * Fetch where an entity is in the side navigation: from openBIS, or mock data
+ * without a server. The browser asks through `/api/navigation/path`, because
  * the navigation stays while the user moves from page to page.
- * In Phase 2, this will call the openBIS API instead of mock data.
  *
- * @param kind Entity kind of the current page
- * @param id Space code for a space, permId for every other kind
  * @returns From the space down to the entity; for a dataset down to its object
  *   or collection. Empty if the entity is unknown or not in the tree.
  */
-export async function getNavigationPath(
-  kind: OpenbisEntityKind,
-  id: string,
-): Promise<NavigationNode[]> {
-  // Phase 1: Use mock data
-  assertMockData();
-  return getNavigationPathMock(kind, id);
+export async function getNavigationPath({
+  kind,
+  id,
+}: EntityPageId): Promise<NavigationNode[]> {
+  return getOpenbisServer()
+    ? runInSession((session) => fetchNavigationPath(session, kind, id))
+    : getNavigationPathMock(kind, id);
 }

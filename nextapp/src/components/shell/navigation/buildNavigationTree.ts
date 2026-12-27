@@ -1,6 +1,7 @@
 import type { TreeNodeData } from "@mantine/core";
 
 import {
+  navigationKey,
   navigationLabel,
   type NavigationNode,
   type NavigationQuery,
@@ -70,7 +71,7 @@ export interface NavigationTreeModel {
  * object with two parents appears twice.
  */
 export function navigationValue(path: readonly NavigationNode[]): string {
-  return path.map(({ kind, permId }) => `${kind}:${permId}`).join(">");
+  return path.map(navigationKey).join(">");
 }
 
 export function buildNavigationTree({
@@ -99,8 +100,10 @@ export function buildNavigationTree({
     const current = currentPath[path.length];
     const isBelow =
       current !== undefined &&
-      path.every(({ permId }, i) => permId === currentPath[i].permId);
-    return isBelow && !nodes.some(({ permId }) => permId === current.permId)
+      navigationValue(path) ===
+        navigationValue(currentPath.slice(0, path.length));
+    return isBelow &&
+      !nodes.some((node) => navigationKey(node) === navigationKey(current))
       ? [current]
       : [];
   }

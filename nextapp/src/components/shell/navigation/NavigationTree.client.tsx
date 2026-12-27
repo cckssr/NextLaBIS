@@ -161,15 +161,15 @@ export function NavigationTree({
   // table, and when the filter is cleared. After that the user scrolls.
   const viewport = useRef<HTMLDivElement>(null);
   const shownPage = useRef<string>(undefined);
-  const { currentId, model, text } = controller;
+  const { currentKey, model, text } = controller;
   useEffect(() => {
     if (text) shownPage.current = undefined;
-    if (text || shownPage.current === currentId) return;
+    if (text || shownPage.current === currentKey) return;
     const link = viewport.current?.querySelector("[aria-current]");
     if (!link) return;
-    shownPage.current = currentId;
+    shownPage.current = currentKey;
     link.scrollIntoView({ block: "nearest" });
-  }, [currentId, model, text]);
+  }, [currentKey, model, text]);
 
   const { data, rows } = controller.model;
   // The tree resets itself for every new array.
