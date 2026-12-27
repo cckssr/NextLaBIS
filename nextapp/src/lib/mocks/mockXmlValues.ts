@@ -34,15 +34,29 @@ export const xmlSingleLine: RawPropertyValue =
   '<instrument model="FS-920"><excitation unit="nm">405</excitation><emission start="450" end="750" step="0.5" unit="nm"/><integration unit="ms">200</integration></instrument>';
 
 /**
- * Spreadsheet data as the openBIS ELN stores it (base64 JSON in `<DATA>`):
- * one long unbroken word that must wrap.
+ * A value of the `Spreadsheet` widget in the only form openBIS 7 accepts:
+ * Base64 JSON in `<DATA>`, without an XML declaration.
  */
-export const xmlSpreadsheetData: RawPropertyValue =
-  '<?xml version="1.0" encoding="UTF-8"?><DATA>' +
-  "eyJoZWFkZXJzIjpbIkEiLCJCIiwiQyJdLCJkYXRhIjpbWyJubSIsImNvdW50cyIsIiJdLFsiNTkwIiwiMTIwNCIsIiJdLFsiNTk1IiwiMTU4OCIsIiJdXSwic3R5bGUiOnt9LCJtZXRhIjpudWxsLCJ3aWR0aCI6WzUwLDUwLDUwXX0=".repeat(
-    4,
-  ) +
-  "</DATA>";
+export const toSpreadsheetValue = (rows: string[][]): string => {
+  const headers = rows[0].map((_, index) => String.fromCharCode(65 + index));
+  const sheet = {
+    headers,
+    data: rows,
+    style: {},
+    meta: null,
+    width: headers.map(() => 80),
+  };
+  return `<DATA>${btoa(JSON.stringify(sheet))}</DATA>`;
+};
+
+/** Many rows: one long unbroken word that must wrap. */
+export const xmlSpreadsheetData: RawPropertyValue = toSpreadsheetValue([
+  ["nm", "counts"],
+  ...Array.from({ length: 24 }, (_, index) => [
+    String(590 + index * 5),
+    String(1200 + index * 37),
+  ]),
+]);
 
 /** A long source that collapses on small screens. */
 export const xmlLongConfig: RawPropertyValue = [

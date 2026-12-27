@@ -11,6 +11,7 @@ import {
   xmlNotWellFormed,
   xmlResponseCorrection,
   xmlSingleLine,
+  toSpreadsheetValue,
 } from "../mockXmlValues";
 import type { MockObjectType } from "./MockObjectType";
 
@@ -46,18 +47,6 @@ export const opticalDetectorTerms: VocabularyTerm[] = [
     official: false,
   },
 ];
-
-/** Spreadsheet widget value: base64 JSON in `<DATA>`, as the openBIS ELN stores it. */
-function spreadsheetValue(rows: string[][]): string {
-  const sheet = {
-    headers: ["A", "B"],
-    data: rows,
-    style: {},
-    meta: null,
-    width: [80, 80],
-  };
-  return `<?xml version="1.0" encoding="UTF-8"?><DATA>${btoa(JSON.stringify(sheet))}</DATA>`;
-}
 
 /** Units of the spectral range: the unit lives in its own field. */
 export const spectralUnitTerms = [
@@ -411,7 +400,7 @@ export const opticalSpectroscopyType: MockObjectType = {
       "OPTICAL_SPECTROSCOPY.DARK_CORRECTED": "true",
       "OPTICAL_SPECTROSCOPY.PEAK_POSITIONS": [578.0, 480.5],
       "OPTICAL_SPECTROSCOPY.FWHM": "32.0",
-      "OPTICAL_SPECTROSCOPY.SPECTRUM_TABLE": spreadsheetValue([
+      "OPTICAL_SPECTROSCOPY.SPECTRUM_TABLE": toSpreadsheetValue([
         ["nm", "absorbance"],
         ["480", "0.412"],
         ["578", "0.187"],
@@ -469,7 +458,7 @@ export const opticalSpectroscopyType: MockObjectType = {
       "OPTICAL_SPECTROSCOPY.DARK_CORRECTED": "true",
       "OPTICAL_SPECTROSCOPY.PEAK_POSITIONS": [576.4, 583.1, 594.8],
       "OPTICAL_SPECTROSCOPY.FWHM": "18.7",
-      "OPTICAL_SPECTROSCOPY.SPECTRUM_TABLE": spreadsheetValue([
+      "OPTICAL_SPECTROSCOPY.SPECTRUM_TABLE": toSpreadsheetValue([
         ["T / K", "peak / nm"],
         ["4", "576.4"],
         ["100", "580.2"],

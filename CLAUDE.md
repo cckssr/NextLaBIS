@@ -35,6 +35,7 @@ npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
 npm run test-unit        # Unit tests of pure functions in src/lib (Vitest, no browser)
 npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md), not in CI
+npm run seed-openbis     # Create the mock data on an openBIS test server (docs/modules/openbis.md)
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
