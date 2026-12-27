@@ -12,8 +12,13 @@ import type {
 /** Data of the project page. */
 export interface ProjectOverview {
   project: OpenbisProject;
-  /** Key of the local draft of unsaved changes, see `toDraftKey`. */
-  draftKey: string;
+  /** Whether the page offers to edit the project and to create something in it. */
+  canEdit: boolean;
+  /**
+   * Key of the local draft of unsaved changes (`toDraftKey`); missing if the
+   * project cannot be edited.
+   */
+  draftKey?: string;
   collections: WithName<OpenbisCollection>[];
   /** Not all objects of the project, see `isInProjectOverview`. */
   objects: WithName<OpenbisObject>[];

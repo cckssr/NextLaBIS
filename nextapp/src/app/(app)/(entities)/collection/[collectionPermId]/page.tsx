@@ -45,18 +45,19 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
-  const { collection, objects, datasets, files } = overview;
+  const { collection, objects, datasets, files, canEdit } = overview;
 
   return (
     <EditableEntityPage
       entity={collection}
       name={getEntityName(overview.assignments, collection.properties)}
       properties={overview}
+      canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       sections={{
         objects: {
           count: objects.length,
-          actions: !collection.frozenForObjects && (
+          actions: canEdit && !collection.frozenForObjects && (
             <NewEntityButton kind="OBJECT" placeId={collection.permId} />
           ),
           content: <EntityTable rows={objects} />,

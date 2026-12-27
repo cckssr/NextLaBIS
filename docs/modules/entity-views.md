@@ -143,7 +143,7 @@ Only for objects, because they come in series:
 | `Header`                 | Title and create button                                                |
 | `SearchCard`             | Search input                                                           |
 | `SpacesOverviewCard`     | List of spaces, limited by `maxSpaceCount`                             |
-| `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights; links to the space page |
+| `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights if known; links to the space page |
 | `ActivitiesOverviewCard` | Recent activities                                                      |
 
 New views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.

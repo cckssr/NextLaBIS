@@ -26,12 +26,18 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
   if (!content) return null;
   return {
     space: content.space,
+    canEdit: true,
     draftKey: getMockDraftKey(content.space),
     projects: getMockProjects().filter(
       (p) => p.space?.permId === content.space.permId,
     ),
     objects: getMockObjects()
-      .filter((o) => o.space?.permId === content.space.permId && !o.project)
+      .filter(
+        (o) =>
+          o.space?.permId === content.space.permId &&
+          !o.project &&
+          !o.collection,
+      )
       .map(withMockName),
   };
 }

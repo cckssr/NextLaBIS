@@ -9,13 +9,15 @@ import type {
 /** Data of the collection page. */
 export interface CollectionOverview extends PropertiesOverview {
   collection: OpenbisCollectionDetail;
+  /** Whether the page offers to edit the collection and to create an object in it. */
+  canEdit: boolean;
   objects: WithName<OpenbisObject>[];
   /** Datasets of the collection itself and of its objects. */
   datasets: WithName<OpenbisDataset>[];
   /**
    * Files stored directly on the collection, without folders and without those
    * of its objects; `null` if the server has no such files
-   * (`ServerCapabilities.afs`).
+   * (`ServerCapabilities.afs`) or they are not connected.
    */
   files: OpenbisFile[] | null;
 }
