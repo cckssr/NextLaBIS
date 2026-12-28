@@ -2,7 +2,6 @@ import type { PropertiesOverview, WithName } from "@/lib/entities/model";
 import type {
   OpenbisCollectionDetail,
   OpenbisDataset,
-  OpenbisFile,
   OpenbisObject,
 } from "@/lib/model/OpenBISModel";
 
@@ -16,12 +15,6 @@ export interface CollectionOverview extends PropertiesOverview {
   objects: WithName<OpenbisObject>[];
   /** Datasets of the collection itself and of its objects. */
   datasets: WithName<OpenbisDataset>[];
-  /**
-   * Files stored directly on the collection, without folders and without those
-   * of its objects; `null` if the server has no such files
-   * (`ServerCapabilities.afs`) or they are not connected.
-   */
-  files: OpenbisFile[] | null;
 }
 
 /** What is chosen already on the page for a new collection. */

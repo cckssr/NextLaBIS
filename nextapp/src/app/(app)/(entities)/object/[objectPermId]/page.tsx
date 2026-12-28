@@ -11,6 +11,7 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
+import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
 import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
@@ -56,8 +57,9 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
   ]);
   if (!overview) notFound();
 
-  const { object, parents, children, container, components, datasets, files } =
+  const { object, parents, children, container, components, datasets } =
     overview;
+  const { files, filesError } = await getEntityFiles(object);
   const { canEdit, canCreate, draftKey } = overview;
 
   /** A section that lists the parents or children, and edits them. */
@@ -132,7 +134,8 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
         files: files
           ? {
               count: files.length,
-              content: <FileTable files={files} />,
+              error: filesError,
+              content: <FileTable kind="OBJECT" files={files} />,
             }
           : undefined,
       }}

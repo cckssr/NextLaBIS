@@ -10,7 +10,7 @@ import type { ObjectOverview } from "./model";
 
 /**
  * Fetch an object with its property values and the assignments of its type,
- * its relations, datasets and files.
+ * its relations and datasets.
  * Cached per request: the page and its title load it once.
  * Without an openBIS server it returns mock data.
  *
@@ -32,8 +32,7 @@ export const getObjectOverview = cache(
       const place = project?.identifier ?? (space && `/${space.code}`);
       const canCreate =
         place != null && (await fetchCanCreate(session, "OBJECT", place));
-      // Files are not connected to openBIS yet.
-      return { ...overview, ...access, canCreate, files: null };
+      return { ...overview, ...access, canCreate };
     });
   },
 );

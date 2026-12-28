@@ -1,15 +1,21 @@
 import { classifyError, type RpcErrorDto } from "./classifyError";
 import { OpenbisError } from "./OpenbisError";
 
-/** Path of the V3 API of the application server. */
+/** V3 API of the application server, which knows all but the files. */
 const API_PATH = "/openbis/openbis/rmi-application-server-v3.json";
+
+/** V3 API of the data store server, which has the files of datasets. */
+const DATA_STORE_API_PATH = "/datastore_server/rmi-data-store-server-v3.json";
 
 /** openBIS answers a page in well under a second; writes took up to 3 s. */
 const TIMEOUT_MS = 30_000;
 
 /** Where to call openBIS. */
 export interface OpenbisServer {
-  /** Without a path, e.g. `https://openbis.example.org`. */
+  /**
+   * Without a path, e.g. `https://openbis.example.org`. The web server at this
+   * address also leads to the data store and to AFS.
+   */
   baseUrl: string;
 }
 
@@ -24,6 +30,16 @@ export const dto = (type: string, fields: Record<string, unknown> = {}) => ({
   "@type": `as.dto.${type}`,
   ...fields,
 });
+
+/** A DTO of the data store server: its type below `dss.dto.`, and its fields. */
+export const dataStoreDto = (
+  type: string,
+  fields: Record<string, unknown> = {},
+) => ({ "@type": `dss.dto.${type}`, ...fields });
+
+/** The address of a path on the server. */
+export const toServerUrl = ({ baseUrl }: OpenbisServer, path: string) =>
+  baseUrl.replace(/\/+$/, "") + path;
 
 /** Every DTO of a request needs its own `@id`, or openBIS cannot read it. */
 function withIds(params: readonly unknown[]): unknown[] {
@@ -44,14 +60,22 @@ function withIds(params: readonly unknown[]): unknown[] {
  * @returns The raw result; read its DTOs with `createDtoReader`
  * @throws OpenbisError for every failure, also when openBIS does not answer
  */
-export async function callPublic<T>(
-  { baseUrl }: OpenbisServer,
+export function callPublic<T>(
+  server: OpenbisServer,
   method: string,
   params: readonly unknown[] = [],
 ): Promise<T> {
+  return callJsonRpc(toServerUrl(server, API_PATH), method, params);
+}
+
+async function callJsonRpc<T>(
+  url: string,
+  method: string,
+  params: readonly unknown[],
+): Promise<T> {
   let answer: { result?: T; error?: RpcErrorDto | null };
   try {
-    const response = await fetch(baseUrl.replace(/\/+$/, "") + API_PATH, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -84,4 +108,16 @@ export function callOpenbis<T>(
   params: readonly unknown[] = [],
 ): Promise<T> {
   return callPublic(session, method, [session.token, ...params]);
+}
+
+/** Calls a method of the data store server as the user of the session. */
+export function callDataStore<T>(
+  session: OpenbisSession,
+  method: string,
+  params: readonly unknown[] = [],
+): Promise<T> {
+  return callJsonRpc(toServerUrl(session, DATA_STORE_API_PATH), method, [
+    session.token,
+    ...params,
+  ]);
 }

@@ -7,9 +7,10 @@ covers:
   - nextapp/src/components/entities
   - nextapp/src/components/dashboard
   - nextapp/src/lib/breadcrumbs
+  - nextapp/src/lib/files
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -94,6 +95,15 @@ The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 - **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
 - **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
+
+## Files
+
+`getEntityFiles` in `nextapp/src/lib/files/` loads the files of an object, a collection, or a dataset. They are not part of the overview of the entity, for two reasons:
+
+- **They come from other servers than the rest of the page.** If these fail, only the *Files* section shows an error (`filesError`).
+- **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
+
+The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
 
 ## Edit mode of entity pages
 
