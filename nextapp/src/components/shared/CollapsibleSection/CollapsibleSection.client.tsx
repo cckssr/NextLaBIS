@@ -116,7 +116,6 @@ export function CollapsibleSection({
         ref={contentRef}
         id={contentId}
         className={classes.content}
-        data-section-content
         hidden={!opened}
       >
         {children}
