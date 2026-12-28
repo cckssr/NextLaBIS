@@ -27,7 +27,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
 | `DescribedEntityPage` | The same for a space or a project, with `EntityDescription` instead of properties |
 | `Breadcrumbs` | Trail from the space down to the current entity, see [Breadcrumbs](#breadcrumbs-come-from-data) |
-| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, which is the [menu](#actions-for-the-whole-entity) |
+| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for *Edit* and the [menu](#actions-for-the-whole-entity) of the entity |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
@@ -138,7 +138,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | --- | --- |
 | `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
 | `EntityPageEditProvider` | Connects the edit mode of a page to `/api/entities`, and loads the page again after saving |
-| `EntityEditButton` | Starts editing; stands next to the *Properties* or *Description* heading (`actions` of the section). Shows a note instead if the entity is frozen |
+| `EntityEditButton` | Starts editing; stands next to the menu in the header. A frozen entity has none, because its badge says so; in a form of its own, a note does |
 | `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
 | `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
 | `useEntityEditPart` | Registers a component as an editable part, e.g. `EntityPropertyFields` or `EntityDescription` |

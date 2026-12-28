@@ -210,7 +210,12 @@ export function EntityActionMenu({
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
           <Tooltip label="More actions" withArrow>
-            <ActionIcon variant="default" size="lg" aria-label="More actions">
+            <ActionIcon
+              variant="default"
+              // As high as *Edit* next to it.
+              size="input-sm"
+              aria-label="More actions"
+            >
               <IconDots size={18} aria-hidden />
             </ActionIcon>
           </Tooltip>
