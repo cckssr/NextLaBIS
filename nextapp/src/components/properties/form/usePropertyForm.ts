@@ -306,7 +306,14 @@ export function usePropertyForm({
       setSaveBlocked(true);
       return null;
     }
-    return Object.keys(patch).length > 0 ? { properties: patch } : {};
+    const codes = Object.keys(patch);
+    if (codes.length === 0) return {};
+    return {
+      properties: patch,
+      before: Object.fromEntries(
+        codes.map((code) => [code, storedRaw[code] ?? null]),
+      ),
+    };
   }
 
   /**

@@ -28,6 +28,12 @@ export interface EntityPatch {
   properties?: RawPropertyValues;
   /** HTML; `null` clears it. Only spaces and projects have one. */
   description?: string | null;
+  /**
+   * The values the changes started from, by property code; the description has
+   * the code of `DESCRIPTION_PROPERTY`. Saving compares them with those in
+   * openBIS, to find what someone else changed in the meantime.
+   */
+  before?: RawPropertyValues;
   /** Only objects have them so far. */
   parents?: RelationPatch;
   children?: RelationPatch;
@@ -41,7 +47,7 @@ export type EntitySaveResult =
       codeError?: string;
     });
 
-/** Saves the changes of an entity. */
+/** Saves the changes of the entity of a page. */
 export type SaveEntity = (patch: EntityPatch) => Promise<EntitySaveResult>;
 
 /** Joins the changes of all parts into the one patch that is sent. */
@@ -49,8 +55,10 @@ export function mergeEntityPatches(
   patches: readonly EntityPatch[],
 ): EntityPatch {
   const merged: EntityPatch = {};
-  for (const { properties, description, parents, children } of patches) {
+  for (const patch of patches) {
+    const { properties, description, before, parents, children } = patch;
     if (properties) merged.properties = { ...merged.properties, ...properties };
+    if (before) merged.before = { ...merged.before, ...before };
     if (description !== undefined) merged.description = description;
     if (parents) merged.parents = parents;
     if (children) merged.children = children;

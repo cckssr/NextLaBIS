@@ -37,6 +37,7 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     ...overview,
     object: { ...object, properties },
     canEdit: true,
+    canCreate: true,
     parents: loadMockRefs(object.parents),
     children: loadMockRefs(object.children),
     container,

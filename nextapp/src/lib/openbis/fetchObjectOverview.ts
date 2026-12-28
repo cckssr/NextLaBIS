@@ -32,7 +32,7 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
 /** What openBIS knows of the page of an object; editing is up to the app. */
 export type OpenbisObjectOverview = Omit<
   ObjectOverview,
-  "draftKey" | "canEdit"
+  "draftKey" | "canEdit" | "canCreate"
 >;
 
 /**

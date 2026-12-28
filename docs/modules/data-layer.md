@@ -27,7 +27,6 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------------------ | -------------------------------------------------------------------------- |
 | `model.ts`               | The shape a page gets, e.g. `SpaceOverview`                                |
 | `get<Entity>Overview.ts` | Async function the page calls; returns `null` if the entity does not exist|
-| `save<Entity>.ts`        | Async function that saves an `EntityPatch`; only domains whose entities can be edited |
 | `create<Entity>.ts`      | Server function that creates an entity, called by the browser              |
 | `mockProvider.ts`        | Mock source, reads fixtures from `nextapp/src/lib/mocks/`                  |
 
@@ -35,14 +34,15 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------- | ----------------------- | ------------------------------------ |
 | `spaces`      | `getSpaceOverview`      | Space page                           |
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
-| `objects`     | `getObjectOverview`, `saveObject` | Object page              |
-| `objects`     | `searchObjects` | Pickers for parents and children on the object page and for a new object |
+| `objects`     | `getObjectOverview`     | Object page                          |
+| `entities`    | `saveEntity`            | Saves the changes of any entity page, called by `/api/entities` |
+| `objects`     | `searchObjects` | Search of `/api/objects`: pickers for parents and children on the object page and for a new object |
 | `objects`     | `getObjectTypeChoice`, `getNewObject`, `createObject` | Page for a new object |
 | `projects`    | `getNewProject`, `createProject` | Page for a new project    |
 | `collections` | `getCollectionTypeChoice`, `getNewCollection`, `createCollection` | Page for a new collection |
 | `projects`    | `getProjectOverview`  | Project page                           |
-| `collections` | `getCollectionOverview`, `saveCollection` | Collection page    |
-| `datasets`    | `getDatasetOverview`, `saveDataset` | Dataset page             |
+| `collections` | `getCollectionOverview` | Collection page                      |
+| `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -57,7 +57,7 @@ Lists and tables use the base types. For detail pages there are `OpenbisObjectDe
 
 For spaces, the code is the permId.
 
-`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference, and the key of the local draft, which is missing if the entity cannot be edited. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
+`nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference, and the key of the local draft, which is missing if the entity cannot be edited. `getEditAccess` finds out whether the user may edit an entity, and builds that key from server, user, and entity. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
 
 ## Mocks
 

@@ -117,7 +117,7 @@ export function changeMockLinks(
   return null;
 }
 
-/** See `saveObject`. */
+/** See `saveEntity`. */
 export function saveObjectMock(
   permId: string,
   patch: EntityPatch,

@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
+import { useState } from "react";
+import { expect, fn, waitFor } from "storybook/test";
 
+import type { SaveAnyEntity } from "@/lib/entities/entityRequests";
+import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import {
   objectDetailAssignments,
   objectDetailFrozenMock,
@@ -9,13 +13,18 @@ import {
 import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
-import { EntityPageEditProvider } from "./EntityPageEditProvider.client";
+import {
+  EntityPageEditProvider,
+  type EntityPageEditProviderProps,
+} from "./EntityPageEditProvider.client";
 
 const meta = {
   title: "Entities/Page/EntityPageEditProvider",
   component: EntityPageEditProvider,
+  parameters: { nextjs: { appDirectory: true } },
   args: {
     entity: objectDetailMock,
+    onSave: fn<SaveAnyEntity>(async () => ({ ok: true })),
     children: (
       <>
         <div>
@@ -35,13 +44,83 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Phase 1 mock accepts every change and stores nothing. */
+/**
+ * Sends the change with the value it started from, so that a change by someone
+ * else is noticed, and then loads the page again.
+ */
 export const Default: Story = {
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await userEvent.type(canvas.getByLabelText(/^Sample name/), "_B");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByText("QD_B1_001_B")).toBeVisible();
+    await expect(args.onSave).toHaveBeenCalledWith(
+      "OBJECT",
+      objectDetailMock.permId,
+      {
+        properties: { "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B1_001_B" },
+        before: { "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B1_001" },
+      },
+    );
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
+  },
+};
+
+/** The new version of the entity, as the page gets it after saving. */
+function PageLoadedAgain({
+  entity,
+  onSave,
+  children,
+}: EntityPageEditProviderProps) {
+  const [current, setCurrent] = useState<OpenbisEntity>(entity);
+  return (
+    <EntityPageEditProvider
+      entity={current}
+      onSave={async (...args) => {
+        const result = await onSave!(...args);
+        getRouter().refresh.mockImplementation(() =>
+          setCurrent({
+            ...current,
+            modificationDate: new Date("2026-03-01T12:00:00Z"),
+          }),
+        );
+        return result;
+      }}
+    >
+      {children}
+    </EntityPageEditProvider>
+  );
+}
+
+/** The new version starts over, but keyboard users stay where they were. */
+export const KeepsFocus: Story = {
+  render: (args) => <PageLoadedAgain {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const before = canvas.getByRole("button", { name: "Edit" });
+    await userEvent.click(before);
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "_B");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
+  },
+};
+
+/** Someone else changed the same property: nothing was saved. */
+export const Conflict: Story = {
+  args: {
+    onSave: fn<SaveAnyEntity>(async () => ({
+      ok: false,
+      propertyConflicts: { "QUANTUM_DOT_SAMPLE.SAMPLE_NAME": "QD_B1_001_X" },
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "_B");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByText(/QD_B1_001_X/)).toBeVisible();
+    await expect(getRouter().refresh).not.toHaveBeenCalled();
   },
 };
 

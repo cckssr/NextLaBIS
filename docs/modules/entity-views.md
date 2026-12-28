@@ -84,7 +84,7 @@ A page has one edit mode ([decision 12](../decisions/0012-one-structure-for-all-
 | Part | Role |
 | --- | --- |
 | `EntityEditProvider` | Mode, saving, errors without a field; shows the bar at the bottom in edit mode |
-| `EntityPageEditProvider` | Connects the edit mode of a page to the save function of the entity kind |
+| `EntityPageEditProvider` | Connects the edit mode of a page to `/api/entities`, and loads the page again after saving |
 | `EntityEditButton` | Starts editing; stands next to the *Properties* or *Description* heading (`actions` of the section). Shows a note instead if the entity is frozen |
 | `EntityEditBar` | Changed fields and fields with errors, with links to them; *Discard* and *Save* (Ctrl/Cmd+S) |
 | `EntityLeaveGuard` | Asks before the user leaves the page with unsaved changes |
@@ -97,7 +97,7 @@ sequenceDiagram
   actor U as User
   participant E as EntityEditProvider
   participant P as Every part
-  participant S as save function
+  participant S as /api/entities
   U->>E: Save
   E->>P: prepare()
   P-->>E: changes, or null after showing errors
@@ -108,10 +108,16 @@ sequenceDiagram
     E->>S: one EntityPatch
     S-->>E: result
     E->>P: applyResult(result)
+    Note over E: Saved: load the page again
   end
 ```
 
 - **They live in `nextapp/src/components/shared/EntityEdit/`**, because `properties` may not import from `entities`. Only `EntityPageEditProvider` is in `entities`. Its `key` contains the permId and the modification date, so the page starts over for another entity or a newer version.
+- **Saving loads the page again**, because openBIS changes more than was sent: the name in the title and the breadcrumbs, *Modified*, computed properties. The saved values stay visible meanwhile, and editing can start again only on the new page, otherwise it would drop the first input. The keyboard focus returns to *Edit*.
+- **A value that somebody else changed is not overwritten.** The patch says on which values it is based (`before`), and the server compares them with openBIS right before writing. If they differ, nothing is saved and the field shows both values. Changes to different properties of one entity do not get in each other's way.
+- **openBIS has no lock**, so a change in the short time between comparing and writing goes unnoticed.
+- **An expired session does not lead to the login page**, because the input would leave the screen. The bar says so, and the user can log in again in another tab and save.
+- **Rights decide about *Edit***: the page asks openBIS whether the user may change this entity (`getEditAccess`).
 - **A notification confirms, the page explains.** After saving and discarding a short notification says how many changes were affected; the one after discarding offers *Undo* for ten seconds, or until it is dismissed if the keyboard was used, because the button is many steps away then. Errors never appear as a notification: they stay in the bar and at the fields until they are solved.
 - **Links and the back button wait while there are unsaved changes**, reloading and closing the tab open the browser's own dialog. `EntityLeaveGuard` listens to the browser, because Next.js cannot block a navigation. It does not see `router.push`, so navigation uses links. Browsers without the Navigation API go back without asking; the local draft still protects the changes.
 - **A page with a tab does not ask inside the app** once its changes are stored in the browser. It reports them to the tab (`useEntityTab`) and restores them when the user comes back; see [Tabs of open pages](shell.md#tabs-of-open-pages).
@@ -127,7 +133,7 @@ sequenceDiagram
 - **Added and removed objects stay in the list, marked,** until they are saved. The number in the heading counts what is stored.
 - **A link has two ends, and each object can be frozen** (`frozenForParents`, `frozenForChildren`). If the object of the page is frozen, nothing can be changed. If the other one is, its link has a lock, and the search does not offer it.
 - **openBIS allows no circles.** The picker leaves out the object itself and those linked the other way round. Longer circles show only on saving, as an error in the bar.
-- **The server searches** (`searchObjects`), because the browser never has all objects.
+- **The server searches** (`/api/objects`), because the browser never has all objects.
 - **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
 
 A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*.

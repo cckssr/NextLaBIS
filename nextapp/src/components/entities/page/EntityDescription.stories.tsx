@@ -89,6 +89,7 @@ export const Edit: Story = {
     await expect(await canvas.findByText(/^New: Quantum/)).toBeVisible();
     await expect(onSave).toHaveBeenCalledWith({
       description: expect.stringMatching(/^<p>New: Quantum.*<strong>/),
+      before: { DESCRIPTION: space.description },
     });
   },
 };
@@ -102,7 +103,10 @@ export const Clear: Story = {
     await userEvent.keyboard("{Control>}a{/Control}{Backspace}");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByText("No description")).toBeVisible();
-    await expect(onSave).toHaveBeenCalledWith({ description: null });
+    await expect(onSave).toHaveBeenCalledWith({
+      description: null,
+      before: { DESCRIPTION: "Oxide films" },
+    });
   },
 };
 

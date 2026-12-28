@@ -8,8 +8,10 @@ import type {
 /** Data of the space page. */
 export interface SpaceOverview {
   space: OpenbisSpace;
-  /** Whether the page offers to edit the space and to create something in it. */
+  /** Whether the page offers to edit the space. */
   canEdit: boolean;
+  /** Whether the page offers to create a project in it. */
+  canCreate: boolean;
   /**
    * Key of the local draft of unsaved changes (`toDraftKey`); missing if the
    * space cannot be edited.

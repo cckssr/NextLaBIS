@@ -326,9 +326,7 @@ export async function seedOpenbis(
   for (const entity of write ? plan.entities : []) {
     if (!missing.has(entity)) continue;
     try {
-      await callOpenbis(session, `create${ENTITY_API[entity.kind].methods}`, [
-        [toCreation(entity, store)],
-      ]);
+      await createEntity(session, entity, store);
     } catch (error) {
       throw new Error(`${entity.identifier}: ${messageOf(error)}`, {
         cause: error,
@@ -446,8 +444,24 @@ async function addAssignments(
   return result;
 }
 
+/** Creates one entity; everything it refers to has to exist. */
+export async function createEntity(
+  session: OpenbisSession,
+  entity: PlannedEntity,
+  store: string | null,
+): Promise<string> {
+  const [id] = await callOpenbis<{ permId: string }[]>(
+    session,
+    `create${ENTITY_API[entity.kind].methods}`,
+    [[toCreation(entity, store)]],
+  );
+  return id.permId;
+}
+
 /** Datasets need a data store, even without files. */
-async function findDataStore(session: OpenbisSession): Promise<string | null> {
+export async function findDataStore(
+  session: OpenbisSession,
+): Promise<string | null> {
   const { objects } = await callOpenbis<{ objects: { code: string }[] }>(
     session,
     "searchDataStores",

@@ -17,6 +17,15 @@ describe("mergeEntityPatches", () => {
     ).toEqual({ properties: { NAME: "QD_1", NOTES: null } });
   });
 
+  it("keeps the values before the changes", () => {
+    expect(
+      mergeEntityPatches([
+        { properties: { NAME: "QD_1" }, before: { NAME: null } },
+        { properties: { NOTES: null }, before: { NOTES: "old" } },
+      ]).before,
+    ).toEqual({ NAME: null, NOTES: "old" });
+  });
+
   it("keeps a cleared description", () => {
     expect(mergeEntityPatches([{ description: null }, {}])).toEqual({
       description: null,

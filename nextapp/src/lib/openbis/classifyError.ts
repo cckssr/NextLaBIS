@@ -25,6 +25,7 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
     /^Insert\/Update of object failed because property contains value that is not unique/s,
   ],
   ["conflict", /^ERROR: duplicate key value violates unique constraint/s],
+  ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],
   ["validation", /^(Integer|Double|Date) value '.*' has improper format\./s],
   ["validation", /^Wrong date format: /s],
@@ -45,6 +46,8 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["validation", /^Provided value:\s.*\sisn't a well formed XML document/s],
   ["validation", /^Provided value doesn't validate against schema/s],
   ["validation", /^ERROR: invalid input syntax for type json/s],
+  // The script of a type that checks its entities.
+  ["validation", /^Validation of [\w ]+ .* failed\. /s],
 ];
 
 /** The property a text names. Most texts name none, more of them on 20.10. */

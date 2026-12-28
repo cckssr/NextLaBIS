@@ -11,7 +11,10 @@ import {
   type EntityEditContextValue,
 } from "./entityEditContext";
 
-type State = Pick<EntityEditContextValue, "mode" | "frozen" | "locked"> &
+type State = Pick<
+  EntityEditContextValue,
+  "mode" | "frozen" | "locked" | "reloading"
+> &
   EntityEditButtonProps;
 
 const startEditing = fn();
@@ -38,7 +41,7 @@ function ButtonInState({ secondary, ...state }: State) {
 const meta = {
   title: "Shared/EntityEdit/EntityEditButton",
   component: EntityEditButton,
-  args: { mode: "view", frozen: false, locked: false },
+  args: { mode: "view", frozen: false, locked: false, reloading: false },
   render: (args) => <ButtonInState {...args} />,
 } satisfies Meta<State>;
 
@@ -46,6 +49,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  beforeEach: () => {
+    startEditing.mockClear();
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await expect(startEditing).toHaveBeenCalledOnce();
@@ -54,6 +60,22 @@ export const Default: Story = {
 
 /** A found draft waits for a decision of the user. */
 export const Locked: Story = { args: { locked: true } };
+
+/** The page is loaded again after saving. The button keeps the focus. */
+export const Reloading: Story = {
+  args: { reloading: true },
+  beforeEach: () => {
+    startEditing.mockClear();
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Edit" });
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(startEditing).not.toHaveBeenCalled();
+  },
+};
 
 export const Frozen: Story = { args: { frozen: true } };
 

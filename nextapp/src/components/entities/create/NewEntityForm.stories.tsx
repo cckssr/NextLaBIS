@@ -231,7 +231,6 @@ export const Refused: Story = {
 export const Collection: Story = {
   args: {
     newEntity: loadCollection("SYNTHETIC_SAMPLE_BATCH", qdCharProject.permId),
-    onSearchObjects: undefined,
   },
   play: async ({ canvas, userEvent, args }) => {
     await expect(
@@ -265,7 +264,6 @@ export const Collection: Story = {
 export const CollectionWithoutProperties: Story = {
   args: {
     newEntity: loadCollection("STABILITY_TEST"),
-    onSearchObjects: undefined,
   },
   play: async ({ canvas, userEvent, args }) => {
     await expect(
