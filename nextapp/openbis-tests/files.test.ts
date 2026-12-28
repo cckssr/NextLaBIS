@@ -7,7 +7,12 @@ import { fetchDatasetFiles, openDatasetFile } from "@/lib/openbis/datasetFiles";
 import type { DataSetDto, Ref, SearchResultDto } from "@/lib/openbis/dto";
 import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { getServerCapabilities } from "@/lib/openbis/getServerCapabilities";
-import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import {
+  callOpenbis,
+  dto,
+  toServerUrl,
+  type OpenbisSession,
+} from "@/lib/openbis/rpc";
 import { categoryOf, connect, server } from "./connection";
 
 /** Owners of each kind; the newest ones, which are more likely to have files. */
@@ -16,13 +21,30 @@ const MAX_OWNERS = Number(process.env.OPENBIS_TEST_MAX_OBJECTS ?? 300);
 const MAX_BYTES = 5_000_000;
 const PARALLEL = 5;
 
+const NOT_REACHABLE =
+  "nothing answers at its path: OPENBIS_URL has to lead to the web server in front of openBIS";
+
+/** 404 comes from the application server, if there is no web server before it. */
+const isReachable = async (path: string) =>
+  (await fetch(toServerUrl(server, path))).status !== 404;
+
 let session: OpenbisSession;
-let afs: boolean;
+/** Why the files of objects and collections cannot be tested. */
+let withoutAfs: string | false;
+/** The same for datasets. */
+let withoutDataStore: string | false;
 beforeAll(async () => {
-  [session, { afs }] = await Promise.all([
+  const [connected, { afs }, afsAnswers, dataStoreAnswers] = await Promise.all([
     connect(),
     getServerCapabilities(server),
+    isReachable("/afs-server/api"),
+    isReachable("/datastore_server/rmi-data-store-server-v3.json"),
   ]);
+  session = connected;
+  withoutAfs = !afs
+    ? "openBIS 20.10 has no AFS"
+    : !afsAnswers && `AFS: ${NOT_REACHABLE}`;
+  withoutDataStore = !dataStoreAnswers && `Data store: ${NOT_REACHABLE}`;
 });
 afterAll(async () => {
   if (session) await callOpenbis(session, "logout");
@@ -96,7 +118,7 @@ const ENTITY: Record<string, string> = {
 };
 
 it("files on objects and collections", async ({ skip }) => {
-  if (!afs) skip("openBIS 20.10 has no AFS");
+  if (withoutAfs) skip(withoutAfs);
   const list = (id: string) => fetchAfsFiles(session, id);
   const open = (id: string, path: string) => openAfsFile(session, id, path);
   await checkFiles(["searchSamples", "sample"], list, open);
@@ -104,7 +126,8 @@ it("files on objects and collections", async ({ skip }) => {
   expect(await categoryOf(open("NO-SUCH-ENTITY", "/a"))).toBe("permission");
 });
 
-it("files of datasets", async () => {
+it("files of datasets", async ({ skip }) => {
+  if (withoutDataStore) skip(withoutDataStore);
   await checkFiles(
     ["searchDataSets", "dataset"],
     (id) => fetchDatasetFiles(session, id),
@@ -115,10 +138,12 @@ it("files of datasets", async () => {
   ).toBe("notFound");
 });
 
-it("tells when the session has ended", async () => {
+it("tells when the session has ended", async ({ skip }) => {
+  if (withoutDataStore) skip(withoutDataStore);
   const ended = await connect();
   await callOpenbis(ended, "logout");
-  if (afs) expect(await categoryOf(fetchAfsFiles(ended, "1"))).toBe("session");
+  if (!withoutAfs)
+    expect(await categoryOf(fetchAfsFiles(ended, "1"))).toBe("session");
   expect(await categoryOf(fetchDatasetFiles(ended, "1"))).toBe("session");
   expect(await categoryOf(openDatasetFile(ended, "1", "/a"))).toBe("session");
 });
