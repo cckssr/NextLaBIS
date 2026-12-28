@@ -19,7 +19,7 @@ Everything that differs between two installations is an environment variable, ne
 | `CONTACT_EMAIL` | Address for problems with the login, on the login page | none |
 | `LOGIN_MESSAGE` | Plain text above the login form, e.g. which account to use | a standard text |
 
-`OPENBIS_TEST_USER`, `OPENBIS_TEST_PASSWORD`, and `OPENBIS_TEST_MAX_OBJECTS` are only for the [tests against a real server](openbis.md#tests-against-a-real-server); the app does not read them.
+`OPENBIS_TEST_USER`, `OPENBIS_TEST_PASSWORD`, `OPENBIS_TEST_MAX_OBJECTS`, and `OPENBIS_TEST_WRITE` are only for the [tests against a real server](openbis.md#tests-against-a-real-server); the app does not read them.
 
 For development they are in the file `.env.local` in `nextapp/`, which Git ignores. `nextapp/.env.example` is the template and lists all of them.
 

@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, is built alongside it. There is no release.
+The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS and saving changes, is built alongside it. There is no release.
 
 ## Areas
 
@@ -16,17 +16,17 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, also with `OPENBIS_URL` |
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
-| Space page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
-| Object page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores only parents and children, until the server restarts |
-| Collection page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
-| Project page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
-| Dataset page | Built; read-only with `OPENBIS_URL`; with mock data, saving stores nothing |
+| Space page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents and children, until the server restarts |
+| Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree; saves changes of entities, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Login and navigation tree |
+| `/app/api/*` routes | Login, navigation tree, saving changes, and search for objects to link |
 
 ## Known gaps
 
@@ -37,10 +37,9 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| With `OPENBIS_URL`, the picker of an `OBJECT` property offers only objects the entity already refers to | no issue yet |
 | A project cannot be moved to another space | [#123](https://github.com/cckssr/NextLaBIS/issues/123) |
-| After saving, the title and *Modified* of the page keep their old values, because nothing is stored and the page is not loaded again | [#39](https://github.com/cckssr/NextLaBIS/issues/39) |
-| Saving does not detect concurrent changes to the same property | [#485](https://github.com/cckssr/NextLaBIS/issues/485) |
-| Local drafts of all users share one key per entity, because server and user in the key are mock values ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)); logout does not delete drafts. The pages opened last and the open tabs have no user in their key either | no issue yet |
+| Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |
 | With `OPENBIS_URL`, the dashboard shows only the four spaces changed last; the others are in the tree | no issue yet |
 | Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects | no issue yet |
 | With `OPENBIS_URL`, the pages of objects, collections, and datasets do not say that files may exist, because these are not connected | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
@@ -54,7 +53,6 @@ A gap is removed from this list in the PR that closes it.
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
-| Entity pages do not check rights: everyone sees *Edit* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
 | Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |

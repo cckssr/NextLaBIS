@@ -32,7 +32,20 @@ export default defineConfig({
           name: "openbis",
           environment: "node",
           include: ["openbis-tests/**/*.test.ts"],
+          exclude: ["openbis-tests/saving.test.ts"],
           // For servers with many objects.
+          testTimeout: 300_000,
+          hookTimeout: 60_000,
+        },
+      },
+      {
+        // Saving creates entities, which the other tests must not see: it runs after them
+        resolve: { alias: { "@": path.join(dirname, "src") } },
+        test: {
+          name: "openbis-saving",
+          environment: "node",
+          include: ["openbis-tests/saving.test.ts"],
+          sequence: { groupOrder: 1 },
           testTimeout: 300_000,
           hookTimeout: 60_000,
         },
