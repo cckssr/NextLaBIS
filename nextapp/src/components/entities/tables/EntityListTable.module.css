@@ -1,0 +1,9 @@
+/* The next page starts at its first row, below what sticks to the top. */
+.top {
+  scroll-margin-top: var(--entity-page-top, 80px);
+}
+
+/* The rows before, while others are loading. */
+.pending {
+  opacity: 0.5;
+}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
+import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -56,7 +57,7 @@ export default async function ProjectOverviewPage({
           rights={await getActionRights(project)}
           contents={countContents({
             collection: collections.length,
-            object: objects.length,
+            object: objects.total,
           })}
         />
       }
@@ -71,13 +72,22 @@ export default async function ProjectOverviewPage({
         objects: {
           // Not all objects of the project, see `isInProjectOverview`.
           title: "Objects in overview",
-          count: objects.length,
+          count: objects.total,
           actions: canCreate && !project.frozenForObjects && (
             <NewEntityButton kind="OBJECT" place={project} />
           ),
           emptyText:
             "No objects marked “Show in project overview” or without a collection",
-          content: <EntityTable rows={objects} ownerColumns={["collection"]} />,
+          content: (
+            <EntityListTable
+              list={{
+                kind: "OBJECT",
+                place: { kind: project.kind, id: project.permId },
+              }}
+              firstPage={objects}
+              ownerColumn="collection"
+            />
+          ),
         },
       }}
     />

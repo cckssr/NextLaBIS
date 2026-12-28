@@ -36,6 +36,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
 | `objects`     | `getObjectOverview`     | Object page                          |
 | `entities`    | `saveEntity`            | Saves the changes of any entity page, called by `/api/entities` |
+| `entities`    | `getEntityList` | One page of a [long list](entity-views.md#long-lists) of objects or datasets, called by `/api/entities` |
 | `entities`    | `createEntity`          | Creates an object, a collection, or a project, called by `/api/entities` |
 | `entities`    | `getActionRights`, `freezeEntity`, `changeTags`, `getOwnTags`, `moveEntity`, `getMovePlaces`, `deleteEntity`, `restoreDeletion` | Menu of all entity pages, called by its [routes](routes.md) |
 | `objects`     | `searchObjects` | Search of `/api/objects`: pickers for parents, children, and `OBJECT` properties |

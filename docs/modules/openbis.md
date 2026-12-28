@@ -22,7 +22,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `dtoReader.ts` | Finds a DTO that openBIS sent only as a number |
 | `toModel.ts` | Translates DTOs into the model |
 | `fetchOptions.ts` | Parts of requests that several functions share |
-| `searchCriteria.ts`, `searchObjects.ts` | Searches, for lists that belong to no single entity |
+| `searchCriteria.ts` | Parts of searches |
+| `fetchEntityList.ts` | One page of the objects or datasets of a place, searched and sorted by openBIS |
 | `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
 | `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
@@ -61,6 +62,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
+- **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
 - **An update holds only what changes.** Fields left out stay as they are, and `null` clears a property. Both versions take the same requests.
 - **Links are added and removed one by one.** Adding a link that exists, or removing one that does not, is no error.
@@ -112,8 +114,8 @@ Files are not in the application server, which answers all other requests ([deci
 | `history-values.json` | The history of one value for most data types |
 | `object-path-named-1.json` | The levels above `object-named-1.json` |
 | `space.json`, `space-objects.json` | A space with projects, and its object without project |
-| `project.json`, `project-objects.json`, `project-marked-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
-| `collection.json` | Objects, and datasets that belong to them |
+| `project.json`, `project-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
+| `collection.json`, `collection-objects.json`, `collection-datasets.json` | A collection, its objects, and the datasets that belong to them |
 | `dataset-container.json`, `dataset-child.json` | A dataset with components, and one with a parent |
 | `dataset-files.json` | Folders, an empty file, and names with special characters |
 | `dataset-path.json` | All levels, from the space to the dataset |
@@ -139,7 +141,7 @@ OPENBIS_TEST_PASSWORD=…
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
 - **The history of these objects** must end with the values they have now.
-- **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS.
+- **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS. If it leads directly to the application server, e.g. `http://localhost:8080`, these tests are skipped, and the output says why.
 - **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
@@ -159,6 +161,7 @@ npm run seed-openbis -- --write  # creates or changes it
 Use it only on a test server. Its types, properties, and vocabularies are visible on the whole server, and there is no command to remove them.
 :::
 
+- **The server has to let the user add scripts**, for properties that openBIS computes. Otherwise it refuses the first script, and the run stops. Add `code-plugins.allowed-editing-users = system, admin` to the `service.properties` of the application server (in the Docker image `/etc/openbis/as/service.properties`), restart openBIS, and start the script again.
 - **Everything it creates is marked with `NLB_`**: spaces, types, properties, vocabularies, scripts, tags, and datasets. Codes inside the spaces stay as in the mocks, e.g. `/NLB_SPACE_ONE/QD_CHAR_2024/QD_B1_001`. Properties that openBIS defines itself, such as `NAME`, are used as they are.
 - **It never changes or deletes existing entities.** After an interrupted run, start it again. If a mock changes, its entity on the server keeps the old values.
 - **Some things differ from the mocks**, and the output lists them: a mandatory property without a value gets the one of another entity, data types the version lacks are left out, and datasets are containers without files.

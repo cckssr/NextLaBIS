@@ -1,3 +1,4 @@
+import type { ListPage } from "@/lib/entities/entityList";
 import type { WithName } from "@/lib/entities/model";
 import type {
   EntityCreationResult,
@@ -22,8 +23,11 @@ export interface ProjectOverview {
    */
   draftKey?: string;
   collections: WithName<OpenbisCollection>[];
-  /** Not all objects of the project, see `isInProjectOverview`. */
-  objects: WithName<OpenbisObject>[];
+  /**
+   * The first ones, see `LIST_PAGE_SIZE`. Not from all objects of the project,
+   * see `isInProjectOverview`.
+   */
+  objects: ListPage<WithName<OpenbisObject>>;
 }
 
 /** What the form for a new project needs. */

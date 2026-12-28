@@ -1,15 +1,13 @@
 // Mock data provider for collections
 // This will be replaced with real openBIS API calls in Phase 2
 
+import { firstPageOf } from "@/lib/entities/entityList";
 import {
-  getMockCollections,
-  getMockDatasets,
-  getMockObjects,
-} from "@/lib/mocks/mockEntities";
-import {
-  getMockProperties,
-  withMockName,
-} from "@/lib/mocks/mockEntityProperties";
+  getDatasetListMock,
+  getObjectListMock,
+} from "@/lib/entities/entityListMock";
+import { getMockCollections } from "@/lib/mocks/mockEntities";
+import { getMockProperties } from "@/lib/mocks/mockEntityProperties";
 import type { CollectionOverview } from "./model";
 
 /**
@@ -28,18 +26,14 @@ export function getCollectionOverviewMock(
     (c) => c.permId === collectionPermId,
   );
   if (!collection) return null;
+  const place = { kind: "COLLECTION", id: collectionPermId } as const;
   const { properties, ...overview } = getMockProperties(collection);
   return {
     ...overview,
     collection: { ...collection, properties },
     canEdit: true,
     canCreate: true,
-    objects: getMockObjects()
-      .filter((o) => o.collection?.permId === collection.permId)
-      .map(withMockName),
-    // openBIS sets the collection of an object's dataset too.
-    datasets: getMockDatasets()
-      .filter((d) => d.collection?.permId === collection.permId)
-      .map(withMockName),
+    objects: getObjectListMock(firstPageOf({ kind: "OBJECT", place })),
+    datasets: getDatasetListMock(firstPageOf({ kind: "DATASET", place })),
   };
 }

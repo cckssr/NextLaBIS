@@ -1,13 +1,13 @@
 import type { CollectionOverview } from "@/lib/collections/model";
+import { firstPageOf } from "@/lib/entities/entityList";
 import type { ExperimentDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { fetchDatasetList, fetchObjectList } from "./fetchEntityList";
 import { PAGE_TYPE, PERSON, PROPERTIES, ROW, TAG } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
   toAssignments,
   toCollection,
-  toDatasetRow,
-  toObjectRow,
   toProperties,
   toReferenceObjects,
 } from "./toModel";
@@ -19,8 +19,6 @@ const COLLECTION_OVERVIEW = dto(
     properties: PROPERTIES,
     sampleProperties: ROW.OBJECT,
     project: dto("project.fetchoptions.ProjectFetchOptions"),
-    samples: ROW.OBJECT,
-    dataSets: ROW.DATASET,
     tags: TAG,
     registrator: PERSON,
     modifier: PERSON,
@@ -42,11 +40,15 @@ export async function fetchCollectionOverview(
   session: OpenbisSession,
   permId: string,
 ): Promise<OpenbisCollectionOverview | null> {
-  const result = await callOpenbis<Record<string, ExperimentDto>>(
-    session,
-    "getExperiments",
-    [[dto("experiment.id.ExperimentPermId", { permId })], COLLECTION_OVERVIEW],
-  );
+  const place = { kind: "COLLECTION", id: permId } as const;
+  const [result, objects, datasets] = await Promise.all([
+    callOpenbis<Record<string, ExperimentDto>>(session, "getExperiments", [
+      [dto("experiment.id.ExperimentPermId", { permId })],
+      COLLECTION_OVERVIEW,
+    ]),
+    fetchObjectList(session, firstPageOf({ kind: "OBJECT", place })),
+    fetchDatasetList(session, firstPageOf({ kind: "DATASET", place })),
+  ]);
   const [collection] = Object.values(result);
   if (!collection) return null;
 
@@ -58,10 +60,7 @@ export async function fetchCollectionOverview(
     },
     assignments: toAssignments(reader, collection.type),
     referenceObjects: toReferenceObjects(reader, collection),
-    objects: (collection.samples ?? []).map((ref) => toObjectRow(reader, ref)),
-    // openBIS includes the datasets of the objects.
-    datasets: (collection.dataSets ?? []).map((ref) =>
-      toDatasetRow(reader, ref),
-    ),
+    objects,
+    datasets,
   };
 }

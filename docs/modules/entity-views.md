@@ -35,6 +35,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
+| `EntityListTable` | Objects or datasets of a place, of which the page has only the first ones, see [Long lists](#long-lists) |
 | `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
 | `EntityComments` | Comments of a collection, an object, or a dataset, see [Comments](#comments) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
@@ -98,6 +99,17 @@ The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 - **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
 - **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
+
+### Long lists
+
+A space, a project, or a collection can have thousands of objects, and a collection thousands of datasets. Its page gets only the first 100 of them (`LIST_PAGE_SIZE`) and their number (`ListPage`).
+
+- **A list that fits is an `EntityTable`.** The browser has all rows, so it sorts and searches them itself.
+- **For a longer one, the server does it** (`EntityListTable`). Sorting, each search, and the pages below the table ask `GET /api/entities/<kind>`; the first page needs no request.
+- **It cannot be sorted by name, object, or collection**, because openBIS cannot. Codes are sorted as plain text there, so `QD_10` comes before `QD_2`.
+- **The search needs all words**, each in the code, the name, the type, or the column with the object or collection.
+- **The rows before stay, pale, while others are loading.** After an error, *Try again* asks for the same page again.
+- **Relations are always complete**: parents, children, components, and the datasets of an object. Their edit mode needs all of them, and they are rarely long.
 
 ## Files
 
