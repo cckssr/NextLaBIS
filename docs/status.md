@@ -38,7 +38,6 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| With `OPENBIS_URL`, the picker of an `OBJECT` property offers only objects the entity already refers to. A new entity refers to none, so a type with a mandatory `OBJECT` property can only be used for a duplicate | no issue yet |
 | Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |
 | With `OPENBIS_URL`, the dashboard shows only the four spaces changed last; the others are in the tree | no issue yet |
 | Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects or files | no issue yet |

@@ -10,6 +10,7 @@ import type {
   PropertyAssignment,
   RawPropertyValue,
 } from "@/lib/properties/model";
+import type { SearchObjects } from "@/lib/objects/model";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import {
   getPropertyLock,
@@ -53,8 +54,12 @@ export interface PropertyFieldComponentProps {
   mode: PropertyFieldMode;
   /** Form-level or server error. */
   error?: string | null;
-  /** Objects an OBJECT property can resolve and offer. */
+  /** Objects the value of an OBJECT property can refer to. */
   objects: readonly ObjectReferenceOption[];
+  /** Finds objects for an OBJECT property; by default the server does. */
+  onSearchObjects?: SearchObjects;
+  /** An object was chosen; it belongs into `objects`. */
+  onPickObject?: (object: ObjectReferenceOption) => void;
   onChange: (fieldKey: string, value: unknown) => void;
   onValidationChange: (fieldKey: string, error: string | null) => void;
   /** Input text that does not parse, for the local draft. */
@@ -82,6 +87,8 @@ export const PropertyField = memo(function PropertyField({
   mode,
   error,
   objects,
+  onSearchObjects,
+  onPickObject,
   onChange,
   onValidationChange,
   onInvalidInput,
@@ -169,6 +176,8 @@ export const PropertyField = memo(function PropertyField({
           {...common}
           value={text}
           objects={objects}
+          onSearch={onSearchObjects}
+          onPick={onPickObject}
           objectTypeCode={propertyType.objectTypeCode}
         />
       );

@@ -92,6 +92,17 @@ describe("searchObjectsMock", () => {
     expect(byType.map(({ code }) => code)).toContain("QD_MO_XRD_001");
   });
 
+  it("finds only objects of one type, also frozen ones", () => {
+    const found = searchObjectsMock({
+      text: "",
+      objectTypeCode: "PRECURSOR_SOLUTION",
+    });
+    expect(new Set(found.map((o) => o.objectTypeCode))).toEqual(
+      new Set(["PRECURSOR_SOLUTION"]),
+    );
+    expect(searchObjectsMock({ text: "QD_EC_NOISE" })).toHaveLength(1);
+  });
+
   it("leaves out objects that are frozen for the relation only", () => {
     const codes = (relation: "parents" | "children") =>
       searchObjectsMock({ text: "QD_EC_NOISE", relation }).map((o) => o.code);

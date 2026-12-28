@@ -12,6 +12,7 @@ import {
   withIdentifierPart,
   withNamePart,
   withNameStart,
+  withObjectType,
   withObjectTypePart,
   withPermId,
 } from "./searchCriteria";
@@ -44,15 +45,16 @@ const withWord = (word: string) =>
   );
 
 /**
- * Finds objects that can be parents or children: first those whose code or
+ * Finds objects to link, or for an `OBJECT` property: first those whose code or
  * name starts with the text, then those changed last.
  */
 export async function searchLinkableObjects(
   session: OpenbisSession,
-  { text, relation }: ObjectSearchQuery,
+  { text, relation, objectTypeCode }: ObjectSearchQuery,
 ): Promise<RelatedObject[]> {
   const words = text.split(/\s+/).filter(Boolean);
   const criteria = words.map(withWord);
+  if (objectTypeCode) criteria.push(withObjectType(objectTypeCode));
   const searches = [objects(...criteria)];
   if (words.length > 0)
     searches.unshift(
