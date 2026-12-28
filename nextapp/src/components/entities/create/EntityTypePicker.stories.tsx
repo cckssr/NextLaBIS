@@ -6,6 +6,7 @@ import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { getCollectionTypeChoiceMock } from "@/lib/collections/newCollectionProvider";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getObjectTypeChoiceMock } from "@/lib/objects/newObjectProvider";
+import { permId } from "@/lib/mocks/entityBuilders";
 import { EntityTypePicker } from "./EntityTypePicker.client";
 
 const collection = findMockCollection("QD_STABILITY_TEST");
@@ -133,5 +134,29 @@ export const Narrow: Story = {
   play: async ({ canvas }) => {
     const box = canvas.getByTestId("container");
     await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  },
+};
+
+/** *New child* on the page of an object: the links keep the parent. */
+export const ForChild: Story = {
+  args: {
+    parent: {
+      permId: permId("20240115093015001-5001"),
+      code: "QD_B1_001",
+      name: null,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/It becomes a child of QD_B1_001/),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Back to QD_B1_001" }),
+    ).toBeVisible();
+    await expect(
+      canvas
+        .getByRole("link", { name: /^PRECURSOR_SOLUTION/ })
+        .getAttribute("href"),
+    ).toContain("parent=20240115093015001-5001");
   },
 };

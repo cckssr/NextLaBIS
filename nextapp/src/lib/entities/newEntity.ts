@@ -35,12 +35,17 @@ export interface EntityTypeOption {
   isDefault: boolean;
 }
 
+/** An object as links show it. */
+export type NamedObject = WithName<Pick<OpenbisObject, "permId" | "code">>;
+
 /** What the user chooses the type of a new entity from. */
 export interface EntityTypeChoice {
   kind: TypedCreatableKind;
   /** `null` if the place is chosen later. */
   place: EntityPlace | null;
   types: EntityTypeOption[];
+  /** The object the new one is made from. */
+  parent?: NamedObject | null;
 }
 
 /** Everything the form for a new object or collection needs. */
@@ -62,8 +67,10 @@ export interface NewEntity extends PropertiesOverview {
   /** Chosen at the start. */
   place: EntityPlace | null;
   /** The object that is duplicated. */
-  source: WithName<Pick<OpenbisObject, "permId" | "code">> | null;
-  /** The parents of `source`, for a new object to start with. */
+  source: NamedObject | null;
+  /** The object the new one is made from; also one of `parents`. */
+  parent?: NamedObject | null;
+  /** A new object starts with them: those of `source`, or `parent`. */
   parents?: WithName<OpenbisObject>[];
 }
 

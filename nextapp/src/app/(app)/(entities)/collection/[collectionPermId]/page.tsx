@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
@@ -8,6 +9,7 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
+import { getCanFreeze } from "@/lib/entities/getCanFreeze";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
@@ -56,6 +58,12 @@ export default async function CollectionOverviewPage({
       properties={overview}
       canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      actions={
+        <EntityActionMenu
+          entity={collection}
+          canFreeze={await getCanFreeze(collection)}
+        />
+      }
       sections={{
         objects: {
           count: objects.length,

@@ -4,10 +4,10 @@ import { getNewObjectMock, type NewObjectQuery } from "./newObjectProvider";
 
 /**
  * Fetch what the form for a new object needs. With a source, the form starts
- * with its values (`copyableProperties`) and its place.
+ * with its values (`copyableProperties`) and its place; with a parent, it is linked to it.
  * In Phase 2, this will call the openBIS API instead of mock data.
  *
- * @returns `null` if there is no such type or source
+ * @returns `null` if there is no such type, source, or parent
  */
 export async function getNewObject(
   query: NewObjectQuery,

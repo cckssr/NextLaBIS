@@ -117,6 +117,14 @@ describe("getNewObjectMock", () => {
     expect(parentsOf("QD_HS_004")).toEqual([]);
   });
 
+  it("links the object a child is created from", () => {
+    const { permId } = getMockObjects().find((o) => o.code === "QD_B1_001")!;
+    const child = (parentId: string) =>
+      getNewObjectMock({ typeCode: "XRD", parentId });
+    expect(child(permId)?.parents).toMatchObject([{ code: "QD_B1_001" }]);
+    expect(child("1-1")).toBeNull();
+  });
+
   it("knows no form for an unknown type or source", () => {
     expect(getNewObjectMock({ typeCode: "NOPE" })).toBeNull();
     expect(getNewObjectMock({ typeCode: "XRD", sourceId: "1-1" })).toBeNull();

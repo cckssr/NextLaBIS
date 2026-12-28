@@ -2,7 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockSpaces,
+  getMockSpaces,
   getMockObjects,
   getMockProjects,
 } from "@/lib/mocks/mockEntities";
@@ -22,7 +22,7 @@ import type { SpaceOverview } from "./model";
  *   null if not found
  */
 export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
-  const content = allMockSpaces.find(({ space }) => space.code === spaceCode);
+  const content = getMockSpaces().find(({ space }) => space.code === spaceCode);
   if (!content) return null;
   return {
     space: content.space,

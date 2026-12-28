@@ -25,6 +25,8 @@ export interface DescribedEntityPageProps<E extends DescribedEntity> {
    */
   canEdit?: boolean;
   breadcrumbs: ReactNode;
+  /** What can be done with the entity as a whole, in the header. */
+  actions?: ReactNode;
   /**
    * The sections besides *Description*, by id. A section that does not apply
    * to this entity is left out.
@@ -47,6 +49,7 @@ export function DescribedEntityPage<E extends DescribedEntity>({
   draftKey,
   canEdit = true,
   breadcrumbs,
+  actions,
   sections,
 }: DescribedEntityPageProps<E>) {
   return (
@@ -54,7 +57,7 @@ export function DescribedEntityPage<E extends DescribedEntity>({
       <EntityPageLayout<DescribedEntity["kind"]>
         kind={entity.kind}
         breadcrumbs={breadcrumbs}
-        header={<EntityHeader entity={entity} />}
+        header={<EntityHeader entity={entity} actions={actions} />}
         stickyHeader={
           <EntityStickyHeader
             entity={entity}

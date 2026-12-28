@@ -8,6 +8,7 @@ import type {
   EntityCreation,
   EntityCreationResult,
   EntityTypeChoice,
+  NamedObject,
   NewEntity,
 } from "@/lib/entities/newEntity";
 import { commonUsers } from "@/lib/mocks/commonUsers";
@@ -63,11 +64,25 @@ const openPlaces = (): PlaceEntity[] =>
 const findPlace = (id: string | undefined) =>
   openPlaces().find((place) => place.permId === id);
 
+/** The object a new one is made from; `null` if it takes no children. */
+const findParent = (id: string | undefined) =>
+  getMockObjects().find((o) => o.permId === id && !o.frozenForChildren) ?? null;
+
+const toNamedObject = (object: OpenbisObject): NamedObject => ({
+  permId: object.permId,
+  code: object.code,
+  name: withMockName(object).name,
+});
+
 const prefixOf = (type: { code: string; generatedCodePrefix?: string }) =>
   type.generatedCodePrefix ?? type.code.slice(0, 3);
 
 /** See `getObjectTypeChoice`. */
-export function getObjectTypeChoiceMock(placeId?: string): EntityTypeChoice {
+export function getObjectTypeChoiceMock(
+  placeId?: string,
+  parentId?: string,
+): EntityTypeChoice {
+  const parent = findParent(parentId);
   const place = findPlace(placeId);
   const typesInPlace = place
     ? getMockObjects()
@@ -90,6 +105,7 @@ export function getObjectTypeChoiceMock(placeId?: string): EntityTypeChoice {
   return {
     kind: "OBJECT",
     place: place ? toPlace(place) : null,
+    parent: parent && toNamedObject(parent),
     types: creatableTypes.map((type) =>
       toTypeOption(type, typesInPlace, type.code === defaultType),
     ),
@@ -100,6 +116,8 @@ export interface NewObjectQuery {
   typeCode?: string;
   placeId?: string;
   sourceId?: string;
+  /** permId of the object to link as parent; not together with `sourceId`. */
+  parentId?: string;
 }
 
 /** See `getNewObject`. */
@@ -107,10 +125,13 @@ export function getNewObjectMock({
   typeCode,
   placeId,
   sourceId,
+  parentId,
 }: NewObjectQuery): NewEntity | null {
   const source = getMockObjects().find((o) => o.permId === sourceId);
   // Without the source, the form would silently be empty.
   if (sourceId && !source) return null;
+  const parent = findParent(parentId);
+  if (parentId && !parent) return null;
   const type = findCreatableType(source?.type.code ?? typeCode ?? "");
   if (!type) return null;
 
@@ -131,14 +152,13 @@ export function getNewObjectMock({
     referenceObjects: allMockReferenceObjects,
     places: openPlaces().map(toPlace),
     place: place ? toPlace(place) : null,
-    source: source
-      ? {
-          permId: source.permId,
-          code: source.code,
-          name: withMockName(source).name,
-        }
-      : null,
-    parents: source ? copyableParents(source) : [],
+    source: source ? toNamedObject(source) : null,
+    parent: parent && toNamedObject(parent),
+    parents: source
+      ? copyableParents(source)
+      : parent
+        ? [withMockName(parent)]
+        : [],
     // Phase 2: server and user of the session
     draftKey: toDraftKey({
       instance: "mock",

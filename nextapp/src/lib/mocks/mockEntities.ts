@@ -25,6 +25,7 @@ import {
   createdCollections,
   createdObjects,
   createdProjects,
+  withMockChanges,
 } from "./createdEntities";
 import { refTo } from "./entityBuilders";
 import { qdCharCollections } from "./mockCollection";
@@ -51,14 +52,25 @@ export const allMockCollections: OpenbisCollection[] = [
   collectionOldRuns,
 ];
 
-/** The mock projects and those the user created since the server started. */
+/** The mock spaces, as the user froze them. */
+export function getMockSpaces(): MockSpaceContent[] {
+  return allMockSpaces.map((content) => ({
+    ...content,
+    space: withMockChanges(content.space),
+  }));
+}
+
+/**
+ * The mock projects and those the user created since the server started, as the
+ * user changed them.
+ */
 export function getMockProjects(): OpenbisProject[] {
-  return [...allMockProjects, ...createdProjects];
+  return [...allMockProjects, ...createdProjects].map(withMockChanges);
 }
 
 /** The same for collections. */
 export function getMockCollections(): OpenbisCollection[] {
-  return [...allMockCollections, ...createdCollections];
+  return [...allMockCollections, ...createdCollections].map(withMockChanges);
 }
 
 const objects = [
@@ -91,15 +103,16 @@ export const allMockObjects = withOtherEnds(objects);
 
 /** The same for objects, with the links the user changed. */
 export function getMockObjects(): OpenbisObject[] {
-  if (createdObjects.length === 0 && changedParents.size === 0) {
-    return allMockObjects;
-  }
-  return withOtherEnds(
-    [...objects, ...createdObjects].map((object) => ({
-      ...object,
-      parents: changedParents.get(object.permId) ?? object.parents,
-    })),
-  );
+  const hasSameLinks = createdObjects.length === 0 && changedParents.size === 0;
+  const all = hasSameLinks
+    ? allMockObjects
+    : withOtherEnds(
+        [...objects, ...createdObjects].map((object) => ({
+          ...object,
+          parents: changedParents.get(object.permId) ?? object.parents,
+        })),
+      );
+  return all.map(withMockChanges);
 }
 
 const datasets = [...datasetsMock, ...allDatasetShapes];
@@ -114,6 +127,10 @@ export const allMockDatasets: OpenbisDataset[] = datasets.map((dataset) => ({
     .filter((d) => d.components?.some((c) => c.permId === dataset.permId))
     .map(refTo),
 }));
+
+/** The same, as the user changed them. */
+export const getMockDatasets = (): OpenbisDataset[] =>
+  allMockDatasets.map(withMockChanges);
 
 /**
  * Files stored directly on an object or collection, without folders; `null`

@@ -75,6 +75,7 @@ export function NewEntityForm({
     places,
     place,
     source,
+    parent,
     properties,
     assignments,
     parents = NO_OBJECTS,
@@ -156,7 +157,8 @@ export function NewEntityForm({
     kind === "COLLECTION"
       ? chosenPlace && collectionCodePrefix(chosenPlace.code)
       : type.generatedCodePrefix;
-  const backTo = source ? { kind: "OBJECT" as const, ...source } : place;
+  const madeFrom = source ?? parent;
+  const backTo = madeFrom ? { kind: "OBJECT" as const, ...madeFrom } : place;
 
   return (
     <EntityEditProvider
@@ -209,9 +211,12 @@ export function NewEntityForm({
             ) : (
               <>
                 {type.description && `${type.description} `}
+                {parent &&
+                  `It becomes a child of ${parent.name ?? parent.code}. `}
                 <Anchor
                   component={Link}
                   href={newEntityHref(kind, {
+                    parentId: parent?.permId,
                     placeId: identity.placeId ?? undefined,
                   })}
                   size="sm"

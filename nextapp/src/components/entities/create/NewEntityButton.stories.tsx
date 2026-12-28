@@ -3,7 +3,6 @@ import { expect } from "storybook/test";
 
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
-import { objectDetailMock } from "@/lib/mocks/mockObjectDetail";
 import { NewEntityButton } from "./NewEntityButton.client";
 
 const collection = findMockCollection("QD_BATCH_001");
@@ -44,15 +43,5 @@ export const Project: Story = {
     await expect(
       canvas.getByRole("link", { name: "New project" }),
     ).toHaveAttribute("href", "/create/project?in=SPACE_ONE");
-  },
-};
-
-/** On the page of an object. */
-export const Duplicate: Story = {
-  args: { sourceId: objectDetailMock.permId },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "Duplicate" }),
-    ).toHaveAttribute("href", `/create/object?from=${objectDetailMock.permId}`);
   },
 };

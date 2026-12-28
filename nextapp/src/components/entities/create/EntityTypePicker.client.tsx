@@ -34,11 +34,13 @@ function TypeList({
   title,
   found,
   placeId,
+  parentId,
 }: {
   kind: TypedCreatableKind;
   title: string | null;
   found: FoundEntityType[];
   placeId?: string;
+  parentId?: string;
 }) {
   if (found.length === 0) return null;
   return (
@@ -53,7 +55,11 @@ function TypeList({
           <li key={type.code}>
             <NavLink
               component={Link}
-              href={newEntityHref(kind, { typeCode: type.code, placeId })}
+              href={newEntityHref(kind, {
+                typeCode: type.code,
+                parentId,
+                placeId,
+              })}
               className={classes.type}
               label={<Text fw={500}>{type.code}</Text>}
               description={
@@ -98,8 +104,10 @@ export function EntityTypePicker({
   kind,
   place,
   types,
+  parent,
 }: EntityTypePickerProps) {
   const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
+  const backTo = parent ? { kind: "OBJECT" as const, ...parent } : place;
   const [search, setSearch] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -135,8 +143,8 @@ export function EntityTypePicker({
   return (
     <Stack gap="lg">
       {/* The way back, or what else can be created. */}
-      {place ? (
-        <NewEntityBackLink entity={place} />
+      {backTo ? (
+        <NewEntityBackLink entity={backTo} />
       ) : (
         <NewEntityKindNav current={kind} />
       )}
@@ -145,6 +153,7 @@ export function EntityTypePicker({
           New {kindLabel}
         </Title>
         <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+          {parent && `It becomes a child of ${parent.name ?? parent.code}. `}
           Choose a type. It decides which fields the {kindLabel} has.
         </Text>
       </Stack>
@@ -177,12 +186,14 @@ export function EntityTypePicker({
           title={`Used in ${place?.name ?? place?.code}`}
           found={likely}
           placeId={place?.permId}
+          parentId={parent?.permId}
         />
         <TypeList
           kind={kind}
           title={likely.length > 0 ? "Other types" : null}
           found={others}
           placeId={place?.permId}
+          parentId={parent?.permId}
         />
       </Stack>
     </Stack>
