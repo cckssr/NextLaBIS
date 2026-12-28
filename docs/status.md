@@ -17,17 +17,17 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
-| Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents and children, until the server restarts |
-| Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents, children, and comments, until the server restarts |
+| Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
-| Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Menu of an entity | Tags, moving, freezing, and deleting built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts |
 | New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, and changes their tags, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
-| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, search for objects to link, and download of a file |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, and download of a file |
 
 ## Known gaps
 

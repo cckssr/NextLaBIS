@@ -8,6 +8,7 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
+import { getComments } from "@/lib/comments/getComments";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
@@ -49,6 +50,8 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   const { dataset, parents, children, containers, components } = overview;
   const { files, filesError } = await getEntityFiles(dataset);
 
+  const comments = await getComments(overview.assignments, dataset.properties);
+
   return (
     <EditableEntityPage
       entity={dataset}
@@ -56,6 +59,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       properties={overview}
       canEdit={overview.canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      comments={comments}
       actions={
         <EntityActionMenu
           entity={dataset}
