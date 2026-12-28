@@ -8,6 +8,7 @@ import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getComments } from "@/lib/comments/getComments";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
@@ -85,6 +86,8 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
     };
   }
 
+  const comments = await getComments(overview.assignments, object.properties);
+
   return (
     <EditableEntityPage
       entity={object}
@@ -105,6 +108,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
           })}
         />
       }
+      comments={comments}
       sections={{
         parents: relationSection("parents", {
           linked: parents,

@@ -166,7 +166,7 @@ export const elnEntry2010Type: MockObjectType = {
       $DOCUMENT:
         "<h2>Transient absorption</h2><p>Pump 400 nm, probe white light 450–750 nm.</p><ul><li>Bleach at 578 nm</li><li>Decay fitted with two exponentials</li></ul>",
       $XMLCOMMENTS:
-        '<root><commentEntry date="1689065000000" user="jdoe">Imported from the old setup PC.</commentEntry></root>',
+        '<root><commentEntry date="1689065000000" person="jdoe">Imported from the old setup PC.</commentEntry></root>',
       $ANNOTATIONS_STATE: "<root></root>",
     },
     ENTRY2: {

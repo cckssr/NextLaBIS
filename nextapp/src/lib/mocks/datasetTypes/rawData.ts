@@ -30,6 +30,18 @@ export const rawDataType: MockDatasetType = {
       ordinal: 4,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "XMLCOMMENTS",
+        label: "Comments",
+        description: "Comments log",
+        dataType: "XML",
+        managedInternally: true,
+      },
+      mandatory: false,
+      ordinal: 5,
+      showInEditView: false,
+    },
   ],
   values: {
     "20240116101500001-6001": {
@@ -37,6 +49,8 @@ export const rawDataType: MockDatasetType = {
       NOTES: "Measured in toluene.\nBaseline taken before the series.",
       "RAW_DATA.INSTRUMENT": "20260201120000001-8001",
       "RAW_DATA.INTEGRATION_TIME": "0.5",
+      XMLCOMMENTS:
+        '<root><commentEntry date="1768475700000" person="maria.garcia">Baseline drifts above 700 nm. Use only the range below.</commentEntry></root>',
     },
     "20240203090000003-6003": {
       NAME: "Emission of PbS dots at room temperature",

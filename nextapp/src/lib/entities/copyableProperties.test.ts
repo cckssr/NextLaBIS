@@ -5,6 +5,7 @@ import {
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
 import { referenceSampleType } from "@/lib/mocks/objectTypes/referenceSample";
+import { scintillationType } from "@/lib/mocks/objectTypes/scintillation";
 import { copyableProperties } from "./copyableProperties";
 
 describe("copyableProperties", () => {
@@ -24,6 +25,17 @@ describe("copyableProperties", () => {
   it("leaves out computed and hidden values", () => {
     expect(copied).not.toHaveProperty(["QUANTUM_DOT_SAMPLE.BAND_GAP_EV"]);
     expect(copied).not.toHaveProperty(["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL"]);
+  });
+
+  it("copies a value only a script may write if openBIS demands it", () => {
+    const [managed] = scintillationType.assignments.filter(
+      ({ plugin, mandatory }) =>
+        plugin?.type === "MANAGED_PROPERTY" && mandatory,
+    );
+    const properties = { [managed.propertyType.code]: "{}" };
+    expect(copyableProperties([managed], properties)).toEqual(properties);
+    const optional = { ...managed, mandatory: false };
+    expect(copyableProperties([optional], properties)).toEqual({});
   });
 
   it("leaves out unique values and comments", () => {

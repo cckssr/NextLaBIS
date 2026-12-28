@@ -9,6 +9,7 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
+import { getComments } from "@/lib/comments/getComments";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
@@ -52,6 +53,11 @@ export default async function CollectionOverviewPage({
   const { collection, objects, datasets, canEdit, canCreate } = overview;
   const { files, filesError } = await getEntityFiles(collection);
 
+  const comments = await getComments(
+    overview.assignments,
+    collection.properties,
+  );
+
   return (
     <EditableEntityPage
       entity={collection}
@@ -59,6 +65,7 @@ export default async function CollectionOverviewPage({
       properties={overview}
       canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      comments={comments}
       actions={
         <EntityActionMenu
           entity={collection}

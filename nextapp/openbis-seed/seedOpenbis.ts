@@ -112,7 +112,7 @@ async function findMissing<T>(
   return missing;
 }
 
-/** How many of one kind there are, and how many the server lacks. */
+/** How many of one kind there are, and how many the server lacks or has otherwise. */
 export interface SeedResult {
   name: string;
   total: number;
@@ -122,7 +122,8 @@ export interface SeedResult {
 /**
  * Creates the mock data on an openBIS server, as far as it is missing there.
  * Never changes or deletes what exists, except that types of the script get
- * assignments they lack, e.g. after an interrupted run.
+ * assignments they lack, and properties that the mocks no longer demand become
+ * optional.
  *
  * @param write `false` only counts what is missing
  * @param log Gets what was created differently than planned
@@ -297,7 +298,7 @@ export async function seedOpenbis(
       }),
     label: ({ name }) => name,
   });
-  results.push(await addAssignments(session, plan.types, write));
+  results.push(...(await updateAssignments(session, plan.types, write, log)));
 
   // Entities ----------------------------------------------------------------
 
@@ -377,23 +378,39 @@ const toAssignmentCreation = (assignment: PlannedAssignment) =>
     unique: assignment.unique ?? false,
   });
 
-/** Gives types of the script the assignments they lack. */
-async function addAssignments(
+/** What the script reads of an assignment on the server. */
+interface ServerAssignment {
+  propertyType: Ref<{ code: string }>;
+  plugin: Ref<{ name: string }> | null;
+  section: string | null;
+  ordinal: number;
+  mandatory: boolean;
+  showInEditView: boolean;
+  showRawValueInForms: boolean;
+  // Not on openBIS 20.10.
+  pattern?: string | null;
+  patternType?: string | null;
+  unique?: boolean;
+}
+
+/**
+ * Gives types of the script the assignments they lack, and makes properties
+ * optional that are no longer mandatory in the mocks. The other way round
+ * would need a value for every existing entity, so it is left out.
+ */
+async function updateAssignments(
   session: OpenbisSession,
   types: readonly PlannedType[],
   write: boolean,
-): Promise<SeedResult> {
-  const result = { name: "Property assignments", total: 0, missing: 0 };
+  log: (message: string) => void,
+): Promise<SeedResult[]> {
+  const added = { name: "Property assignments", total: 0, missing: 0 };
+  const relaxed = { name: "Properties to make optional", total: 0, missing: 0 };
   for (const type of types) {
     const api = API[type.kind];
     const id = typeId(api.enum, type.code);
     const found = await callOpenbis<
-      Record<
-        string,
-        {
-          propertyAssignments: Ref<{ propertyType: Ref<{ code: string }> }>[];
-        }
-      >
+      Record<string, { propertyAssignments: Ref<ServerAssignment>[] }>
     >(session, `get${api.methods}`, [
       [id],
       dto(api.options, {
@@ -401,47 +418,96 @@ async function addAssignments(
           "property.fetchoptions.PropertyAssignmentFetchOptions",
           {
             propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions"),
+            plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
           },
         ),
       }),
     ]);
     const reader = createDtoReader(found);
-    const existing = new Set(
-      Object.values(found)
-        .flatMap((t) => t.propertyAssignments)
-        .map((ref) => reader.read(reader.read(ref).propertyType).code),
-    );
-    const missing = type.assignments.filter(
-      ({ propertyType }) => !existing.has(propertyType.code),
-    );
-    result.total += type.assignments.length;
-    result.missing += missing.length;
-    if (!write || missing.length === 0) continue;
-    try {
-      await callOpenbis(session, `update${api.methods}`, [
-        [
-          dto(api.update, {
-            typeId: id,
-            propertyAssignments: dto(
-              "entitytype.update.PropertyAssignmentListUpdateValue",
-              {
-                actions: [
-                  dto("common.update.ListUpdateActionAdd", {
-                    items: missing.map(toAssignmentCreation),
-                  }),
-                ],
-              },
-            ),
-          }),
-        ],
-      ]);
-    } catch (error) {
-      throw new Error(`Assignments of ${type.code}: ${messageOf(error)}`, {
-        cause: error,
+    const existing = Object.values(found)
+      .flatMap((t) => t.propertyAssignments)
+      .map((ref) => {
+        const assignment = reader.read(ref);
+        return {
+          ...assignment,
+          code: reader.read(assignment.propertyType).code,
+          pluginName:
+            assignment.plugin === null
+              ? undefined
+              : reader.read(assignment.plugin).name,
+        };
       });
-    }
+    const existingCodes = new Set(existing.map(({ code }) => code));
+    const missing = type.assignments.filter(
+      ({ propertyType }) => !existingCodes.has(propertyType.code),
+    );
+    added.total += type.assignments.length;
+    added.missing += missing.length;
+
+    const optionalCodes = new Set(
+      type.assignments
+        .filter(({ mandatory }) => !mandatory)
+        .map(({ propertyType }) => propertyType.code),
+    );
+    const toRelax = existing.filter(
+      ({ code, mandatory }) => mandatory && optionalCodes.has(code),
+    );
+    relaxed.total += toRelax.length;
+    relaxed.missing += toRelax.length;
+    for (const { code } of toRelax)
+      log(
+        `${type.code}: ${code} ${write ? "is now" : "would become"} optional`,
+      );
+
+    if (!write) continue;
+    const update = async (action: unknown) => {
+      try {
+        await callOpenbis(session, `update${api.methods}`, [
+          [
+            dto(api.update, {
+              typeId: id,
+              propertyAssignments: dto(
+                "entitytype.update.PropertyAssignmentListUpdateValue",
+                { actions: [action] },
+              ),
+            }),
+          ],
+        ]);
+      } catch (error) {
+        throw new Error(`Assignments of ${type.code}: ${messageOf(error)}`, {
+          cause: error,
+        });
+      }
+    };
+    // openBIS changes an assignment only as part of the whole list. It would
+    // delete one that is not in it, with all its values, so all are sent.
+    if (toRelax.length > 0)
+      await update(
+        dto("common.update.ListUpdateActionSet", {
+          items: existing.map((assignment) =>
+            dto("property.create.PropertyAssignmentCreation", {
+              propertyTypeId: propertyTypeId(assignment.code),
+              section: assignment.section,
+              ordinal: assignment.ordinal,
+              mandatory: assignment.mandatory && !toRelax.includes(assignment),
+              showInEditView: assignment.showInEditView,
+              showRawValueInForms: assignment.showRawValueInForms,
+              pluginId: optional(pluginId, assignment.pluginName),
+              pattern: assignment.pattern,
+              patternType: assignment.patternType,
+              unique: assignment.unique,
+            }),
+          ),
+        }),
+      );
+    if (missing.length > 0)
+      await update(
+        dto("common.update.ListUpdateActionAdd", {
+          items: missing.map(toAssignmentCreation),
+        }),
+      );
   }
-  return result;
+  return [added, relaxed];
 }
 
 /** Creates one entity; everything it refers to has to exist. */

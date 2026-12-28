@@ -10,7 +10,7 @@ covers:
   - nextapp/src/lib/files
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -35,6 +35,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
 | `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
+| `EntityComments` | Comments of a collection, an object, or a dataset, see [Comments](#comments) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 | `EntityPageSkeleton` | Outline of the page while it loads |
 
@@ -103,6 +104,18 @@ The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind
 - **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
 
 The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+
+## Comments
+
+Pages of collections, objects, and datasets have a *Comments* section if the type has the comment log of the ELN (`XMLCOMMENTS`, on 20.10 `$XMLCOMMENTS`). The property itself is not shown among the others.
+
+- **The format is the one of the ELN**, so both show the same comments: `<root><commentEntry date="…" person="…">text</commentEntry></root>`, with the time in milliseconds and the user ID. `nextapp/src/lib/comments/commentLog.ts` reads and extends it.
+- **Existing comments are never rewritten.** A new one is put before the end of the stored text, which otherwise stays the same, character by character. A value that is not such a log is not changed; the section says that it cannot be read.
+- **A comment is saved at once**, without the edit mode, but only by users who may edit the entity, and not if it is frozen.
+- **Unsaved changes on the page stay.** The page loads again after a comment, with a newer modification date. `KeepEditModeContext` tells `EntityPageEditProvider` that this date belongs to the comment, so the edit mode does not start over.
+- **Two comments at the same moment are both kept**: the server compares the log before writing, and adds the comment to the newer one.
+- **Comments cannot be changed or deleted**, as in the ELN.
+- **An open form of the ELN can remove a comment.** The ELN saves all values of its form, including the comments from when it was opened.
 
 ## Edit mode of entity pages
 
@@ -190,11 +203,11 @@ For all of them:
 - **What fits the place comes first in the type picker**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types the place has already.
 - **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
 - **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a project do not.
-- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, and its field says why: openBIS refuses the entity without it.
+- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible. If it has no value, a notice above the form says that openBIS will refuse the entity, and why. The ELN cannot create such an entity either.
 
 Only for objects, because they come in series:
 
-- **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
+- **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, what openBIS computes, and what a script manages. Mandatory values of a script are taken over, because openBIS refuses the copy without them. The form sends all values, not only the changed ones.
 - **A new child starts with its parent linked**, in the same project or collection. Nothing else is taken over, and the user can choose any type.
 - **An object can be linked to parents and children at once**, with the same `ObjectRelationFields` as on its page.
 - **A duplicate takes over the parents of its source, but not the children.** It comes from the same materials, but nothing was made from it. The user can remove the parents in the form. Parents that are frozen for children are left out.

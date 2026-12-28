@@ -204,8 +204,46 @@ export const ManyProperties: Story = {
 };
 
 /**
+ * openBIS demands values that nobody can enter here, because a script manages
+ * them. The notice says so before the user has filled in the rest.
+ */
+export const MandatoryManagedByScript: Story = {
+  args: { newEntity: load({ typeCode: "SCINTILLATION", placeId }) },
+  play: async ({ canvas }) => {
+    const notice = await canvas.findByRole("alert");
+    await expect(notice).toHaveTextContent("cannot be created here");
+    await expect(notice).toHaveTextContent(
+      "Acquisition log: a script in openBIS manages this value",
+    );
+  },
+};
+
+/** A duplicate takes these values from its source, so it can be created. */
+export const DuplicateWithManagedValues: Story = {
+  args: {
+    newEntity: load({
+      sourceId: allMockObjects.find((o) => o.type.code === "SCINTILLATION")!
+        .permId,
+    }),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(args.onCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: expect.objectContaining({
+            "SCINTILLATION.ACQUISITION_LOG": expect.anything(),
+          }),
+        }),
+      ),
+    );
+  },
+};
+
+/**
  * openBIS demands a value that nobody can enter here, such as a legacy
- * material. The field says why.
+ * material. The notice and the field say why.
  */
 export const MandatoryWithoutEditor: Story = {
   args: {
@@ -216,7 +254,12 @@ export const MandatoryWithoutEditor: Story = {
     })),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/^Reference material used/)).toBeVisible();
+    const notice = await canvas.findByRole("alert");
+    await expect(notice).toHaveTextContent("Reference material used");
+    // Once in the notice, once as the label of the field.
+    await expect(canvas.getAllByText(/^Reference material used/)).toHaveLength(
+      2,
+    );
   },
 };
 
