@@ -670,7 +670,6 @@ Epic: [#76](https://github.com/cckssr/NextLaBIS/issues/76)
 - Comments system on entities ([#384](https://github.com/cckssr/NextLaBIS/issues/384))
   - Add timestamped comments
   - View comment thread
-  - Delete comments
   - User attribution
 
 ### 16.2 Templates
