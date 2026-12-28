@@ -55,7 +55,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
-- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
+- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
 - **An update holds only what changes.** Fields left out stay as they are, and `null` clears a property. Both versions take the same requests.
 - **Links are added and removed one by one.** Adding a link that exists, or removing one that does not, is no error.
 - **Freezing has no way back.** openBIS ignores `freeze: false` without an error. It also ignores flags such as `freezeForChildren` on an entity that is not frozen, so `freeze: true` is always sent with them.
