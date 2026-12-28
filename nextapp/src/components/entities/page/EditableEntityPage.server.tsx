@@ -41,7 +41,7 @@ export interface EditableEntityPageProps<E extends EditableEntityDetail> {
    */
   canEdit?: boolean;
   breadcrumbs: ReactNode;
-  /** What can be done with the entity as a whole, in the header. */
+  /** What else can be done with the entity as a whole, next to *Edit*. */
   actions?: ReactNode;
   /** From `getComments`; `null` if entities of this type have none. */
   comments?: Comments | null;
@@ -92,7 +92,19 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
       <EntityPageLayout<EditableEntityDetail["kind"]>
         kind={entity.kind}
         breadcrumbs={breadcrumbs}
-        header={<EntityHeader entity={entity} name={name} actions={actions} />}
+        header={
+          <EntityHeader
+            entity={entity}
+            name={name}
+            actions={
+              <>
+                {/* A frozen entity has a badge that says why there is none. */}
+                {hasEdit && !entity.frozen && <EntityEditButton />}
+                {actions}
+              </>
+            }
+          />
+        }
         stickyHeader={
           <EntityStickyHeader
             entity={entity}
@@ -104,7 +116,6 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
         sections={{
           ...sections,
           properties: {
-            actions: hasEdit && <EntityEditButton />,
             content: (
               <EntityPropertyFields
                 assignments={assignments}

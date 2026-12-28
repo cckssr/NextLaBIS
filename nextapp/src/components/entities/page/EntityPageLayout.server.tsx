@@ -24,7 +24,7 @@ export interface EntityPageSection {
   emptyText?: string;
   /** Shown instead of the content when it could not be loaded. */
   error?: string;
-  /** Next to the heading, e.g. the button that starts editing. */
+  /** Next to the heading, e.g. a link that creates an entry. */
   actions?: ReactNode;
   /** Headings within the content that the page navigation lists too. */
   headings?: EntityPageNavItem["children"];
@@ -80,7 +80,7 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
     <Stack className={classes.page}>
       {/* Where the entity is. */}
       {breadcrumbs}
-      {/* Kind, name, state, code, type, and tags; scrolls away. */}
+      {/* Kind, name, state, actions, code, type, and tags; scrolls away. */}
       {header}
       {/* Name and Edit again, once the header has scrolled away. */}
       {stickyHeader}

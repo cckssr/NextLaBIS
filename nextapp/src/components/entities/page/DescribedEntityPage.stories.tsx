@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, within, fn } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { deleteDraft, writeDraft } from "@/lib/drafts/draftStore";
@@ -7,6 +7,7 @@ import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import { PROPERTY_DRAFT_VERSION } from "@/lib/properties/form/propertyDraft";
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import { entityHref } from "@/lib/utils/entityHref";
+import { EntityActionMenu } from "../actions/EntityActionMenu.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
 import { EntityTable } from "../tables/EntityTable.client";
 import { DescribedEntityPage } from "./DescribedEntityPage.server";
@@ -28,6 +29,17 @@ const meta = {
     draftKey: DRAFT_KEY,
     breadcrumbs: (
       <Breadcrumbs crumbs={getBreadcrumbsMock("SPACE", space.code)} />
+    ),
+    actions: (
+      <EntityActionMenu
+        entity={space}
+        rights={{
+          canFreeze: true,
+          canFreezeFiles: false,
+          canMove: false,
+          canDelete: true,
+        }}
+      />
     ),
     sections: {
       projects: {
@@ -70,6 +82,11 @@ export const Project: Story = {
 
 export const Edit: Story = {
   play: async ({ canvas, userEvent }) => {
+    // *Edit* is next to the name, not at the section it edits.
+    const header = canvas.getByRole("heading", { level: 1 }).closest("header")!;
+    await expect(
+      within(header).getByRole("button", { name: "Edit" }),
+    ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await expect(
       await canvas.findByRole(
@@ -127,7 +144,9 @@ export const Frozen: Story = {
   args: { entity: { ...space, frozen: true } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
-    await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
+    // The badge next to the name says why.
+    const header = canvas.getByRole("heading", { level: 1 }).closest("header")!;
+    await expect(within(header).getByText("Frozen")).toBeVisible();
   },
 };
 

@@ -14,6 +14,7 @@ import type { PropertyAssignment } from "@/lib/properties/model";
 import { PROPERTY_DRAFT_VERSION } from "@/lib/properties/form/propertyDraft";
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import { entityHref } from "@/lib/utils/entityHref";
+import { EntityActionMenu } from "../actions/EntityActionMenu.client";
 import { Breadcrumbs } from "./Breadcrumbs.client";
 import { EntityTable } from "../tables/EntityTable.client";
 import { EditableEntityPage } from "./EditableEntityPage.server";
@@ -39,6 +40,17 @@ const meta = {
     breadcrumbs: (
       <Breadcrumbs
         crumbs={getBreadcrumbsMock("OBJECT", objectDetailMock.permId)}
+      />
+    ),
+    actions: (
+      <EntityActionMenu
+        entity={objectDetailMock}
+        rights={{
+          canFreeze: true,
+          canFreezeFiles: true,
+          canMove: true,
+          canDelete: true,
+        }}
       />
     ),
     sections: {
@@ -78,6 +90,11 @@ export const Default: Story = {
 /** The whole page has one edit mode. */
 export const Edit: Story = {
   play: async ({ canvas, userEvent }) => {
+    // *Edit* is next to the name, not at the section it edits.
+    const header = canvas.getByRole("heading", { level: 1 }).closest("header")!;
+    await expect(
+      within(header).getByRole("button", { name: "Edit" }),
+    ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     await expect(canvas.getByLabelText(/^Sample name/)).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
@@ -158,7 +175,9 @@ export const Frozen: Story = {
   args: { entity: objectDetailFrozenMock },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
-    await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
+    // The badge next to the name says why.
+    const header = canvas.getByRole("heading", { level: 1 }).closest("header")!;
+    await expect(within(header).getByText("Frozen")).toBeVisible();
   },
 };
 
@@ -167,7 +186,6 @@ export const ReadOnly: Story = {
   args: { canEdit: false },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
-    await expect(canvas.queryByText(/^Frozen in openBIS/)).toBeNull();
     await expect(canvas.getAllByText("QD_B1_001")[0]).toBeVisible();
   },
 };
