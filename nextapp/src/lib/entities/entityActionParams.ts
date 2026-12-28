@@ -2,18 +2,24 @@
 // `…/delete`, checked before they are used.
 
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import { FREEZE_FLAGS, type FreezeFlag } from "./freezeState";
+import {
+  FREEZE_FLAGS,
+  hasFreezableFiles,
+  ONLY_FILES,
+  type FreezeScope,
+} from "./freezeState";
 import { PLACE_KINDS, type MovableKind, type PlaceRef } from "./movePlace";
 import { validateTag, type TagPatch } from "./tags";
 
 const isTexts = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
 
-/** The flags; `null` if one is unknown or belongs to another kind. */
-export function parseFreezeFlags(
+/** What to freeze; `null` if it is unknown or belongs to another kind. */
+export function parseFreezeScope(
   kind: OpenbisEntityKind,
   body: unknown,
-): FreezeFlag[] | null {
+): FreezeScope | null {
+  if (body === ONLY_FILES) return hasFreezableFiles(kind) ? ONLY_FILES : null;
   if (!isTexts(body)) return null;
   const flags = FREEZE_FLAGS[kind].filter((flag) => body.includes(flag));
   return flags.length === body.length ? flags : null;

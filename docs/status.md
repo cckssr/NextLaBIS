@@ -53,7 +53,6 @@ A gap is removed from this list in the PR that closes it.
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | An object moves without its children and not directly into a space, a dataset cannot be moved, and several entities cannot be moved at once | [#92](https://github.com/cckssr/NextLaBIS/issues/92) |
 | No page shows the trash; after the *Undo* of a deletion is gone, only the ELN can restore it | [#71](https://github.com/cckssr/NextLaBIS/issues/71) |
-| On openBIS 7, the files of an object or collection cannot be frozen alone, without its metadata | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | An entity is frozen without its content; the ELN can freeze that along | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | No page lists the tags of the user, and a tag cannot be renamed or deleted | [#83](https://github.com/cckssr/NextLaBIS/issues/83) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |

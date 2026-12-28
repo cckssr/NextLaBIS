@@ -134,6 +134,8 @@ export interface ExperimentDto extends EntityWithPropertiesDto {
   dataSets: Ref<DataSetDto>[] | null;
   frozenForSamples: boolean;
   frozenForDataSets: boolean;
+  /** When its own files were locked. Missing on 20.10. */
+  immutableDataDate?: number | null;
 }
 
 export interface SampleDto extends EntityWithPropertiesDto {
@@ -143,6 +145,8 @@ export interface SampleDto extends EntityWithPropertiesDto {
   frozenForChildren: boolean;
   frozenForComponents: boolean;
   frozenForDataSets: boolean;
+  /** When its own files were locked. Missing on 20.10. */
+  immutableDataDate?: number | null;
   space: Ref<SpaceDto> | null;
   project: Ref<ProjectDto> | null;
   experiment: Ref<ExperimentDto> | null;

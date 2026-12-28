@@ -66,7 +66,7 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 | *New child*, *Duplicate* | Objects | Who may create objects at this place |
 | *Edit tags* (`TagsDialog`) | Collections, objects, datasets | Everyone who sees the entity |
 | *Move* (`MoveDialog`) | Projects, collections, objects | Who may change the entity; on openBIS 20.10, power users |
-| *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server |
+| *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server; only the files: who may change the entity |
 | *Delete* (`DeleteDialog`) | All kinds | Power users; for a space, its administrators |
 
 `getActionRights` in `nextapp/src/lib/entities/` loads who may move, freeze, and delete.
@@ -75,6 +75,7 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 - **Tags are personal.** openBIS shows a tag only to its owner, so the dialog says that others do not see it, and suggests the tags the user already has. Changing them does not count as a change of the entity: it needs no right to edit, works on frozen entities, and leaves *Modified* as it is.
 - **Freezing cannot be undone**, not even by an administrator of openBIS. The user therefore types the code of the entity. A notification with *Undo*, as for other actions, is not possible.
 - **Freezing has two parts**, as in openBIS: the entity itself, and one flag for each kind of entity that can be added to it or removed (`FREEZE_FLAGS` in `nextapp/src/lib/entities/freezeState.ts`). As in the ELN, all flags are chosen at first except the one for children, so work with a frozen sample can go on.
+- **Files can be frozen alone**, on openBIS 7, for objects and collections. Then nobody can add, change, or remove the files stored directly on them, but their properties stay editable. openBIS allows it to everyone who may change the entity, so users without an administrator role see *Freeze files* instead of *Freeze*. Freezing the entity includes its files.
 - **What is in a frozen entity is not frozen.** The dialog says so.
 - **A frozen entity can be locked further** with the same dialog, as long as a flag is left.
 - **Moving takes along what openBIS takes along**: everything in a project or collection, and the datasets of an object, but not its children and components. The permId stays, so links and tabs still work. The dialog offers only places the user may use, without the current one. Nothing has to be confirmed, because the same dialog moves the entity back.

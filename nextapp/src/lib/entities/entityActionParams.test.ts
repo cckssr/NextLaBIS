@@ -1,23 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  parseFreezeFlags,
+  parseFreezeScope,
   parsePlace,
   parseReason,
   parseTagPatch,
 } from "./entityActionParams";
 
-describe("parseFreezeFlags", () => {
+describe("parseFreezeScope", () => {
   it("accepts the flags of the kind, also none", () => {
-    expect(parseFreezeFlags("OBJECT", ["frozenForParents"])).toEqual([
+    expect(parseFreezeScope("OBJECT", ["frozenForParents"])).toEqual([
       "frozenForParents",
     ]);
-    expect(parseFreezeFlags("OBJECT", [])).toEqual([]);
+    expect(parseFreezeScope("OBJECT", [])).toEqual([]);
+  });
+
+  it("accepts only the files of objects and collections", () => {
+    expect(parseFreezeScope("OBJECT", "FILES")).toBe("FILES");
+    expect(parseFreezeScope("COLLECTION", "FILES")).toBe("FILES");
+    expect(parseFreezeScope("PROJECT", "FILES")).toBeNull();
+    expect(parseFreezeScope("DATASET", "FILES")).toBeNull();
   });
 
   it.each([null, "frozenForParents", [1], ["frozenForProjects"], ["frozen"]])(
     "refuses %j",
-    (body) => expect(parseFreezeFlags("OBJECT", body)).toBeNull(),
+    (body) => expect(parseFreezeScope("OBJECT", body)).toBeNull(),
   );
 });
 

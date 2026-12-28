@@ -245,6 +245,14 @@ export function toProject(
   };
 }
 
+/** Only openBIS 7 has files that belong to an entity itself. */
+const toFileLock = ({
+  immutableDataDate,
+}: Pick<SampleDto | ExperimentDto, "immutableDataDate">) =>
+  immutableDataDate === undefined
+    ? {}
+    : { frozenForFiles: immutableDataDate !== null };
+
 export function toCollection(
   reader: DtoReader,
   dto: ExperimentDto,
@@ -264,6 +272,7 @@ export function toCollection(
     frozen: dto.frozen,
     frozenForObjects: dto.frozenForSamples,
     frozenForDatasets: dto.frozenForDataSets,
+    ...toFileLock(dto),
   };
 }
 
@@ -294,6 +303,7 @@ export function toObject(reader: DtoReader, dto: SampleDto): OpenbisObject {
     frozenForChildren: dto.frozenForChildren,
     frozenForComponents: dto.frozenForComponents,
     frozenForDatasets: dto.frozenForDataSets,
+    ...toFileLock(dto),
   };
 }
 

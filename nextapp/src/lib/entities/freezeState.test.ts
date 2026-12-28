@@ -4,7 +4,7 @@ import {
   objectInCollection,
   projectNoLeader,
 } from "@/lib/mocks/entityShapes/entityShapeCases";
-import { getFreezeState } from "./freezeState";
+import { canFilesBeFrozen, getFreezeState } from "./freezeState";
 
 describe("getFreezeState", () => {
   it("is null if nothing is locked", () => {
@@ -30,5 +30,26 @@ describe("getFreezeState", () => {
       label: "Partly frozen",
       description: "Cannot add or remove datasets, children.",
     });
+  });
+
+  it("knows an object of which only the files are frozen", () => {
+    expect(
+      getFreezeState({ ...objectInCollection, frozenForFiles: true }),
+    ).toEqual({
+      label: "Partly frozen",
+      description: "Cannot add, change, or remove its files.",
+    });
+  });
+});
+
+describe("canFilesBeFrozen", () => {
+  it("needs a server with such files, and files that are not frozen", () => {
+    const withFiles = (frozenForFiles?: boolean) =>
+      canFilesBeFrozen({ ...objectInCollection, frozenForFiles });
+    expect(withFiles(false)).toBe(true);
+    expect(withFiles(true)).toBe(false);
+    // openBIS 20.10
+    expect(withFiles(undefined)).toBe(false);
+    expect(canFilesBeFrozen(projectNoLeader)).toBe(false);
   });
 });
