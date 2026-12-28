@@ -5,7 +5,7 @@ import { fetchRights } from "@/lib/openbis/fetchRights";
 import { fetchSpaceRoles } from "@/lib/openbis/fetchSpaceRoles";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { ActionRights } from "./entityActions";
-import { canBeFrozen } from "./freezeState";
+import { canBeFrozen, canFilesBeFrozen } from "./freezeState";
 import { isMovable } from "./movePlace";
 import { getSpaceCode } from "./spaceCode";
 
@@ -19,6 +19,7 @@ export async function getActionRights(
   if (!getOpenbisServer())
     return {
       canFreeze: canBeFrozen(entity),
+      canFreezeFiles: canFilesBeFrozen(entity),
       canMove: isMovable(entity),
       canDelete: true,
     };
@@ -35,6 +36,7 @@ export async function getActionRights(
       // role for the server.
       canFreeze:
         canBeFrozen(entity) && roleIn(getSpaceCode(entity) ?? "") === "ADMIN",
+      canFreezeFiles: canFilesBeFrozen(entity) && rights.has("UPDATE"),
       canMove: isMovable(entity) && (await hasMoveRight(session, rights)),
       canDelete: rights.has("DELETE"),
     };

@@ -130,7 +130,7 @@ The data type of a property type. Spelled as in the API (`as.dto.property.DataTy
 
 ## Lifecycle
 
-- **Frozen**: an entity locked against changes (`frozen`), and optionally against adding and removing related entities (`frozenForObjects`, `frozenForParents`, `frozenForChildren`, `frozenForComponents`, `frozenForDatasets`, …). The API offers no unfreeze operation.
+- **Frozen**: an entity locked against changes (`frozen`), and optionally against adding and removing related entities (`frozenForObjects`, `frozenForParents`, `frozenForChildren`, `frozenForComponents`, `frozenForDatasets`, …), and against changes of its own files (`frozenForFiles`; openBIS calls it `immutableDataDate`). The API offers no unfreeze operation.
 - **History**: past states of an entity, fetched with the `history` fetch options. Property changes come as `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`); relation changes as separate entries.
 - **Archiving status** (API: `ArchivingStatus`, datasets): `AVAILABLE`, `LOCKED`, `ARCHIVED`, `ARCHIVE_PENDING`, `UNARCHIVE_PENDING`, `BACKUP_PENDING`. Only `AVAILABLE` datasets can be read without unarchiving.
 - **Deletion / trash**: deleting entities creates a deletion (trash entry); `confirmDeletions` removes them for good, `revertDeletions` restores them.

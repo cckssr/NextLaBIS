@@ -46,6 +46,20 @@ export function getOpenFlags(entity: OpenbisEntity): FreezeFlag[] {
   return FREEZE_FLAGS[entity.kind].filter((flag) => !flags[flag]);
 }
 
+/** Freezes only the files of an entity; everything else stays editable. */
+export const ONLY_FILES = "FILES";
+
+/** The entity itself with these flags, or only its files. */
+export type FreezeScope = readonly FreezeFlag[] | typeof ONLY_FILES;
+
+/** Whether its files can be frozen; `false` if the server has no such files. */
+export const canFilesBeFrozen = (entity: OpenbisEntity): boolean =>
+  "frozenForFiles" in entity && entity.frozenForFiles === false;
+
+/** Only these kinds have files of their own that can be locked. */
+export const hasFreezableFiles = (kind: OpenbisEntityKind): boolean =>
+  kind === "COLLECTION" || kind === "OBJECT";
+
 /** Whether there is anything left to freeze. */
 export const canBeFrozen = (entity: OpenbisEntity): boolean =>
   !entity.frozen || getOpenFlags(entity).length > 0;
@@ -65,12 +79,15 @@ export function getFreezeState(entity: OpenbisEntity): FreezeState | null {
   const locked = (Object.keys(LOCKED_BY_FLAG) as FreezeFlag[])
     .filter((flag) => flags[flag])
     .map(lockedBy);
-  if (!entity.frozen && locked.length === 0) return null;
+  const hasLockedFiles = "frozenForFiles" in entity && entity.frozenForFiles;
+  if (!entity.frozen && locked.length === 0 && !hasLockedFiles) return null;
 
   const sentences = [];
   if (entity.frozen) sentences.push("Cannot be edited or deleted.");
   if (locked.length > 0)
     sentences.push(`Cannot add or remove ${locked.join(", ")}.`);
+  if (hasLockedFiles)
+    sentences.push("Cannot add, change, or remove its files.");
   return {
     label: entity.frozen ? "Frozen" : "Partly frozen",
     description: sentences.join(" "),

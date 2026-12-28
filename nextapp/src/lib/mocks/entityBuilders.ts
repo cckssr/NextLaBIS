@@ -91,6 +91,7 @@ export function mockCollection<Extra extends object>(
     frozen: false,
     frozenForObjects: false,
     frozenForDatasets: false,
+    frozenForFiles: fields.frozen ?? false,
     ...fields,
   };
 }
@@ -150,6 +151,7 @@ export function mockObject(
     frozenForChildren: false,
     frozenForComponents: false,
     frozenForDatasets: false,
+    frozenForFiles: fields.frozen ?? false,
     ...fields,
   };
 }

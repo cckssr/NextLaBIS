@@ -4,7 +4,11 @@
  * restarts, so that pages, lists, and links work in Phase 1. Each list has the
  * oldest first, and is empty in Storybook and after a start.
  */
-import type { FreezeFlag } from "@/lib/entities/freezeState";
+import {
+  ONLY_FILES,
+  type FreezeFlag,
+  type FreezeScope,
+} from "@/lib/entities/freezeState";
 import type { PlaceRef } from "@/lib/entities/movePlace";
 import type {
   EntityRef,
@@ -29,6 +33,8 @@ interface CreatedEntities {
   revision: { changes: number };
   /** What was frozen, by `entityKey`: the entity itself and these flags. */
   flags: Map<string, ReadonlySet<FreezeFlag>>;
+  /** Of which only the files were frozen, by `entityKey`. */
+  frozenFiles: Set<string>;
   /** The tags of every entity whose tags changed, by `entityKey`. */
   tags: Map<string, string[]>;
 }
@@ -47,6 +53,7 @@ export const {
   deletions,
   revision,
   flags: changedFlags,
+  frozenFiles,
   tags: changedTags,
 }: CreatedEntities = (holder.mockCreatedEntities ??= {
   projects: [],
@@ -57,6 +64,7 @@ export const {
   deletions: new Map(),
   revision: { changes: 0 },
   flags: new Map(),
+  frozenFiles: new Set(),
   tags: new Map(),
 });
 
@@ -106,13 +114,14 @@ export const isMockDeleted = (entity: Pick<OpenbisEntity, "kind" | "permId">) =>
 export const hasMockPlaceChanges = () =>
   changedPlaces.size > 0 || deletions.size > 0;
 
-/** Freezes an entity; flags that are set already stay. */
-export function setMockFrozen(
-  entity: OpenbisEntity,
-  flags: readonly FreezeFlag[],
-): void {
+/** Freezes an entity or its files; flags that are set already stay. */
+export function setMockFrozen(entity: OpenbisEntity, scope: FreezeScope): void {
   const key = entityKey(entity);
-  changedFlags.set(key, new Set([...(changedFlags.get(key) ?? []), ...flags]));
+  if (scope === ONLY_FILES) {
+    frozenFiles.add(key);
+    return;
+  }
+  changedFlags.set(key, new Set([...(changedFlags.get(key) ?? []), ...scope]));
 }
 
 /** Replaces the tags of an entity. */
@@ -125,7 +134,9 @@ export function withMockChanges<T extends OpenbisEntity>(entity: T): T {
   const key = entityKey(entity);
   const flags = changedFlags.get(key);
   const tags = changedTags.get(key);
-  if (!flags && !tags) return entity;
+  const hasFrozenFiles =
+    "frozenForFiles" in entity && (flags || frozenFiles.has(key));
+  if (!flags && !tags && !hasFrozenFiles) return entity;
   return {
     ...entity,
     ...(tags && { tags }),
@@ -133,6 +144,7 @@ export function withMockChanges<T extends OpenbisEntity>(entity: T): T {
       frozen: true,
       ...Object.fromEntries([...flags].map((flag) => [flag, true])),
     }),
+    ...(hasFrozenFiles && { frozenForFiles: true }),
   };
 }
 

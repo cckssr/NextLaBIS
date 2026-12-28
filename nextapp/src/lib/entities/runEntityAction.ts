@@ -14,7 +14,7 @@ import type {
   RestoreDeletion,
 } from "./entityActions";
 import { changeTagsMock, freezeEntityMock } from "./entityActionsMock";
-import type { FreezeFlag } from "./freezeState";
+import type { FreezeScope } from "./freezeState";
 import {
   deleteEntityMock,
   moveEntityMock,
@@ -37,7 +37,8 @@ async function run<T extends object | void>(
 
 /**
  * Freezes an entity for good, but not what is in it. openBIS allows it only to
- * an administrator of the space or of the server.
+ * an administrator of the space or of the server, but the files alone to
+ * everyone who may change the entity.
  * Without an openBIS server, it lasts until the server restarts.
  *
  * @throws OpenbisError `session` or `server`
@@ -45,12 +46,12 @@ async function run<T extends object | void>(
 export function freezeEntity(
   kind: OpenbisEntityKind,
   permId: string,
-  flags: FreezeFlag[],
+  scope: FreezeScope,
 ): Promise<EntityActionResult> {
   return run(() =>
     getOpenbisServer()
-      ? runInSession((session) => sendFreeze(session, kind, permId, flags))
-      : freezeEntityMock(kind, permId, flags),
+      ? runInSession((session) => sendFreeze(session, kind, permId, scope))
+      : freezeEntityMock(kind, permId, scope),
   );
 }
 

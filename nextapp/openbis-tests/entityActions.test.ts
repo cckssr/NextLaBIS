@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { getOpenFlags } from "@/lib/entities/freezeState";
+import {
+  canFilesBeFrozen,
+  getOpenFlags,
+  ONLY_FILES,
+} from "@/lib/entities/freezeState";
 import type { TaggableKind } from "@/lib/entities/tags";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
@@ -121,6 +125,24 @@ describe.runIf(isAllowed)("tags and freezing", () => {
       await categoryOf(sendFreeze(session, "OBJECT", "NO-SUCH-OBJECT", [])),
     ).toBe("notFound");
   });
+
+  it.each(["OBJECT", "COLLECTION"] as const)(
+    "freezes only the files, on openBIS 7: %s",
+    async (kind) => {
+      const before = await load[kind]();
+      if (!canFilesBeFrozen(before)) {
+        // 20.10 has no such files, and does not say so either.
+        expect(before).not.toHaveProperty("frozenForFiles");
+        return;
+      }
+      await sendFreeze(session, kind, ids[kind], ONLY_FILES);
+      expect(await load[kind]()).toMatchObject({
+        frozen: false,
+        frozenForFiles: true,
+      });
+      expect(getOpenFlags(await load[kind]())).toEqual(getOpenFlags(before));
+    },
+  );
 
   // From the inside out: a frozen container may lock what is in it.
   it.each(["DATASET", "OBJECT", "COLLECTION", "PROJECT", "SPACE"] as const)(
