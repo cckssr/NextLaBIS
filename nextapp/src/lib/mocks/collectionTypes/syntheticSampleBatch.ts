@@ -91,6 +91,18 @@ export const syntheticSampleBatchType: MockCollectionType = {
       ordinal: 7,
       showInEditView: true,
     },
+    {
+      propertyType: {
+        code: "XMLCOMMENTS",
+        label: "Comments",
+        description: "Comments log",
+        dataType: "XML",
+        managedInternally: true,
+      },
+      mandatory: false,
+      ordinal: 8,
+      showInEditView: false,
+    },
   ],
   values: {
     QD_BATCH_001: {
@@ -102,6 +114,8 @@ export const syntheticSampleBatchType: MockCollectionType = {
       "SYNTHETIC_SAMPLE_BATCH.TARGET_WAVELENGTH_NM": "595",
       "SYNTHETIC_SAMPLE_BATCH.DESCRIPTION":
         "Influence of the shell growth time on quantum yield.\nAll samples come from the same core batch; only the time at 220 °C differs.",
+      XMLCOMMENTS:
+        '<root><commentEntry date="1711530000000" person="jane.doe">Sample 4 was opened in air. Leave it out of the comparison.</commentEntry><commentEntry date="1711616400000" person="john.doe">Repeated as sample 7.</commentEntry></root>',
     },
     QD_BATCH_002: {
       NAME: "PbS size series",

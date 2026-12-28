@@ -8,6 +8,7 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
+import { getComments } from "@/lib/comments/getComments";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
@@ -47,6 +48,11 @@ export default async function CollectionOverviewPage({
   if (!overview) notFound();
   const { collection, objects, datasets, files, canEdit, canCreate } = overview;
 
+  const comments = await getComments(
+    overview.assignments,
+    collection.properties,
+  );
+
   return (
     <EditableEntityPage
       entity={collection}
@@ -54,6 +60,7 @@ export default async function CollectionOverviewPage({
       properties={overview}
       canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      comments={comments}
       sections={{
         objects: {
           count: objects.length,

@@ -1,5 +1,5 @@
 /**
- * What the user created in the app: entities, and links between objects. It lives in the memory of the server
+ * What the user created in the app: entities, links between objects, and comments. It lives in the memory of the server
  * until it restarts, so that pages, lists, and links work in Phase 1. Each list
  * has the oldest first, and is empty in Storybook and after a start.
  */
@@ -17,6 +17,8 @@ interface CreatedEntities {
   objects: OpenbisObjectDetail[];
   /** The parents of every object whose parents changed, by its permId. */
   parents: Map<string, EntityRef<"OBJECT">[]>;
+  /** The comment log of every entity with a new comment, by its permId. */
+  commentLogs: Map<string, string>;
   /** Raised with every change of `parents`. */
   revision: { parents: number };
 }
@@ -31,12 +33,14 @@ export const {
   collections: createdCollections,
   objects: createdObjects,
   parents: changedParents,
+  commentLogs: changedCommentLogs,
   revision,
 }: CreatedEntities = (holder.mockCreatedEntities ??= {
   projects: [],
   collections: [],
   objects: [],
   parents: new Map(),
+  commentLogs: new Map(),
   revision: { parents: 0 },
 });
 

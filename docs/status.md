@@ -17,16 +17,16 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
-| Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents and children, until the server restarts |
-| Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents, children, and comments, until the server restarts |
+| Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
-| Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
+| Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree; saves changes of entities, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree; saves changes of entities and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Login, navigation tree, saving changes, and search for objects to link |
+| `/app/api/*` routes | Login, navigation tree, saving changes, adding comments, and search for objects to link |
 
 ## Known gaps
 

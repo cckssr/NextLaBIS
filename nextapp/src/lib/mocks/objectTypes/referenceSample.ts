@@ -228,7 +228,7 @@ export const referenceSampleType: MockObjectType = {
       "REFERENCE_SAMPLE.HANDLING_DEVIATIONS":
         "2026-01-12: left at room temperature for 3 h during a refrigerator defrost.",
       XMLCOMMENTS:
-        '<root><commentEntry date="1764579600000" user="david.brown">Aliquot taken for the absorption calibration.</commentEntry></root>',
+        '<root><commentEntry date="1764579600000" person="david.brown">Aliquot taken for the absorption calibration.</commentEntry></root>',
       ANNOTATIONS_STATE: "<root></root>",
     },
     QD_REF_Blank: {

@@ -8,7 +8,9 @@ import {
   objectDetailFrozenMock,
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
+import { mockComments } from "@/lib/mocks/mockComments";
 import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import type { PropertyAssignment } from "@/lib/properties/model";
 import { PROPERTY_DRAFT_VERSION } from "@/lib/properties/form/propertyDraft";
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import { entityHref } from "@/lib/utils/entityHref";
@@ -195,5 +197,69 @@ export const OnlyRelations: Story = {
     await waitFor(() =>
       expect(canvas.getByText("This type has no properties.")).toHaveFocus(),
     );
+  },
+};
+
+const commentLogAssignment: PropertyAssignment = {
+  propertyType: {
+    code: "XMLCOMMENTS",
+    label: "Comments log",
+    dataType: "XML",
+    managedInternally: true,
+  },
+  mandatory: false,
+  ordinal: 99,
+  showInEditView: true,
+};
+const withCommentLog = {
+  entity: {
+    ...objectDetailMock,
+    properties: { ...objectDetailMock.properties, XMLCOMMENTS: "<root/>" },
+  },
+  properties: {
+    assignments: [...objectDetailAssignments, commentLogAssignment],
+    referenceObjects: mockReferenceObjects,
+    draftKey: DRAFT_KEY,
+  },
+};
+
+/** Comments have a section of their own, not a field with XML. */
+export const WithComments: Story = {
+  args: {
+    ...withCommentLog,
+    comments: { readable: true, comments: mockComments },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 2, name: "Comments (2)" }),
+    ).toBeVisible();
+    await expect(canvas.getByLabelText("New comment")).toBeVisible();
+    await expect(canvas.queryByText("Comments log")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(canvas.queryByText("Comments log")).toBeNull();
+    await expect(canvas.getByLabelText("New comment")).toBeVisible();
+  },
+};
+
+/** openBIS accepts no comments for a frozen entity. */
+export const FrozenWithComments: Story = {
+  args: {
+    ...WithComments.args,
+    entity: { ...withCommentLog.entity, frozen: true },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Aliquot taken/)).toBeVisible();
+    await expect(canvas.queryByLabelText("New comment")).toBeNull();
+  },
+};
+
+/** The property holds something else: it is neither shown nor changed. */
+export const UnreadableComments: Story = {
+  args: { ...withCommentLog, comments: { readable: false } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/^The stored comments are not in the format/),
+    ).toBeVisible();
+    await expect(canvas.queryByLabelText("New comment")).toBeNull();
   },
 };

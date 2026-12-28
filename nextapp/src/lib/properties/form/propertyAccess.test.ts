@@ -5,7 +5,7 @@ import {
   specialCaseAssignments,
 } from "@/lib/mocks/mockObjectDetail";
 import type { PropertyAssignment } from "../model";
-import { getPropertyLock } from "./propertyAccess";
+import { getPropertyLock, isCommentLog } from "./propertyAccess";
 
 function lockOf(code: string) {
   const assignment = objectDetailAssignments.find(
@@ -62,5 +62,37 @@ describe("getPropertyLock", () => {
         propertyType: { ...base.propertyType, dataType: "XML" },
       }),
     ).toBeNull();
+  });
+});
+
+describe("isCommentLog", () => {
+  const log: PropertyAssignment = {
+    propertyType: {
+      code: "XMLCOMMENTS",
+      label: "Comments",
+      dataType: "XML",
+      managedInternally: true,
+    },
+    mandatory: false,
+    ordinal: 1,
+    showInEditView: true,
+  };
+  const withType = (change: Partial<PropertyAssignment["propertyType"]>) => ({
+    ...log,
+    propertyType: { ...log.propertyType, ...change },
+  });
+
+  it("finds the comments on openBIS 7 and 20.10, and keeps them out of forms", () => {
+    for (const assignment of [log, withType({ code: "$XMLCOMMENTS" })]) {
+      expect(isCommentLog(assignment)).toBe(true);
+      expect(getPropertyLock(assignment)).toBe("hidden");
+    }
+  });
+
+  it("leaves a property of the lab alone", () => {
+    const own = withType({ managedInternally: false });
+    expect(isCommentLog(own)).toBe(false);
+    expect(getPropertyLock(own)).toBeNull();
+    expect(isCommentLog(withType({ code: "MY.XMLCOMMENTS" }))).toBe(false);
   });
 });

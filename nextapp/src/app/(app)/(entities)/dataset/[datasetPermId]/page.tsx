@@ -7,6 +7,7 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
+import { getComments } from "@/lib/comments/getComments";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
@@ -45,6 +46,8 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   const { dataset, parents, children, containers, components, files } =
     overview;
 
+  const comments = await getComments(overview.assignments, dataset.properties);
+
   return (
     <EditableEntityPage
       entity={dataset}
@@ -52,6 +55,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       properties={overview}
       canEdit={overview.canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      comments={comments}
       sections={{
         parents: {
           count: parents.length,

@@ -9,7 +9,7 @@ covers:
   - nextapp/src/lib/breadcrumbs
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `relations/` for the parents and children of an object, `comments/` for the comments, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -34,6 +34,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
 | `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
+| `EntityComments` | Comments of a collection, an object, or a dataset, see [Comments](#comments) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 | `EntityPageSkeleton` | Outline of the page while it loads |
 
@@ -66,6 +67,18 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 - **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
 - **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
+
+## Comments
+
+Pages of collections, objects, and datasets have a *Comments* section if the type has the comment log of the ELN (`XMLCOMMENTS`, on 20.10 `$XMLCOMMENTS`). The property itself is not shown among the others.
+
+- **The format is the one of the ELN**, so both show the same comments: `<root><commentEntry date="…" person="…">text</commentEntry></root>`, with the time in milliseconds and the user ID. `nextapp/src/lib/comments/commentLog.ts` reads and extends it.
+- **Existing comments are never rewritten.** A new one is put before the end of the stored text, which otherwise stays the same, character by character. A value that is not such a log is not changed; the section says that it cannot be read.
+- **A comment is saved at once**, without the edit mode, but only by users who may edit the entity, and not if it is frozen.
+- **Unsaved changes on the page stay.** The page loads again after a comment, with a newer modification date. `KeepEditModeContext` tells `EntityPageEditProvider` that this date belongs to the comment, so the edit mode does not start over.
+- **Two comments at the same moment are both kept**: the server compares the log before writing, and adds the comment to the newer one.
+- **Comments cannot be changed or deleted**, as in the ELN.
+- **An open form of the ELN can remove a comment.** The ELN saves all values of its form, including the comments from when it was opened.
 
 ## Edit mode of entity pages
 

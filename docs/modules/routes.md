@@ -18,7 +18,7 @@ Folders in parentheses group routes without appearing in the URL.
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]` |
 | `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/create/collection`, `/create/project`, `/settings`, `/user` |
 
-Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/not-connected` is no address of its own: `nextapp/src/proxy.ts` shows it in place of pages without real data ([Authentication](auth.md)). `/api/session` signs in and out, `/api/navigation/*` loads the [navigation tree](shell.md#navigation-tree), `PATCH /api/entities/<kind>/<permId>` saves changes ([edit mode](entity-views.md#edit-mode-of-entity-pages)), and `/api/objects` searches objects to link.
+Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/not-connected` is no address of its own: `nextapp/src/proxy.ts` shows it in place of pages without real data ([Authentication](auth.md)). `/api/session` signs in and out, `/api/navigation/*` loads the [navigation tree](shell.md#navigation-tree), `PATCH /api/entities/<kind>/<permId>` saves changes ([edit mode](entity-views.md#edit-mode-of-entity-pages)), `POST /api/entities/<kind>/<permId>/comments` adds a [comment](entity-views.md#comments), and `/api/objects` searches objects to link.
 
 `/` redirects to `/dashboard`, `/create` to `/create/object`. The parameters of the pages below `/create` (`type`, `in`, for objects also `from` and `another`) are written by `newEntityHref` in `nextapp/src/lib/utils/entityHref.ts`.
 
