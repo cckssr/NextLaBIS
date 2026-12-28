@@ -27,6 +27,8 @@ export interface NewEntityStart {
   typeCode?: string;
   /** permId of the object to duplicate; it decides the type. */
   sourceId?: string;
+  /** permId of the object the new one is made from, its first parent. */
+  parentId?: string;
   /** Another object follows after it. */
   another?: boolean;
 }
@@ -34,11 +36,12 @@ export interface NewEntityStart {
 /** Address of the page for a new entity, matching `src/app/(app)/(misc)/create/<kind>`. */
 export function newEntityHref(
   kind: "PROJECT" | "COLLECTION" | "OBJECT",
-  { placeId, typeCode, sourceId, another }: NewEntityStart = {},
+  { placeId, typeCode, sourceId, parentId, another }: NewEntityStart = {},
 ): string {
   const params = new URLSearchParams();
   if (typeCode) params.set("type", typeCode);
   if (sourceId) params.set("from", sourceId);
+  if (parentId) params.set("parent", parentId);
   if (placeId) params.set("in", placeId);
   if (another) params.set("another", "1");
   return [`/create/${ROUTE_SEGMENT[kind]}`, params.toString()]

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
+import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { ObjectRelationFields } from "@/components/entities/relations/ObjectRelationFields.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getCanFreeze } from "@/lib/entities/getCanFreeze";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
@@ -89,11 +90,13 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
       canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={
-        // A type without properties leaves nothing to take over.
-        canCreate &&
-        overview.assignments.length > 0 && (
-          <NewEntityButton kind="OBJECT" sourceId={object.permId} />
-        )
+        <EntityActionMenu
+          entity={object}
+          canCreateChild={canCreate}
+          // A type without properties leaves nothing to take over.
+          canDuplicate={canCreate && overview.assignments.length > 0}
+          canFreeze={await getCanFreeze(object)}
+        />
       }
       sections={{
         parents: relationSection("parents", {

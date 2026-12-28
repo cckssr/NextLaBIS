@@ -9,7 +9,7 @@ covers:
   - nextapp/src/lib/breadcrumbs
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -26,7 +26,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EditableEntityPage` | Page of an entity with properties: everything around the sections of its kind |
 | `DescribedEntityPage` | The same for a space or a project, with `EntityDescription` instead of properties |
 | `Breadcrumbs` | Trail from the space down to the current entity, see [Breadcrumbs](#breadcrumbs-come-from-data) |
-| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, e.g. *Duplicate* |
+| `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, which is the [menu](#actions-for-the-whole-entity) |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
 | `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
@@ -54,6 +54,26 @@ To add a section, add its id and title to `ENTITY_SECTION_TITLES` and place it i
 An entity URL contains only one id, so the parents cannot be read from the path. Each entity page calls `getBreadcrumbs(kind, id)` on the server and renders `Breadcrumbs` itself. Each level shows its name, or its code without one, like the tree and the page title. An unknown entity gives an empty trail, not an error.
 
 The trail always takes one line. Levels that do not fit, e.g. on a phone, move into a menu at the start, the top ones first, because the level right above the page is needed most.
+
+## Actions for the whole entity
+
+`EntityActionMenu` in the header holds what concerns the entity as a whole. An entry appears only if the user has the right to it; without any entry there is no menu. What is possible but has to wait, or is ruled out by a frozen entity, stays visible and says why.
+
+| Entry | For | Shown to |
+| --- | --- | --- |
+| *New child*, *Duplicate* | Objects | Who may create objects at this place |
+| *Edit tags* (`TagsDialog`) | Collections, objects, datasets | Everyone who sees the entity |
+| *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server (`getCanFreeze`) |
+
+- **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab.
+- **Tags are personal.** openBIS shows a tag only to its owner, so the dialog says that others do not see it, and suggests the tags the user already has. Changing them does not count as a change of the entity: it needs no right to edit, works on frozen entities, and leaves *Modified* as it is.
+- **Freezing cannot be undone**, not even by an administrator of openBIS. The user therefore types the code of the entity. A notification with *Undo*, as for other actions, is not possible.
+- **Freezing has two parts**, as in openBIS: the entity itself, and one flag for each kind of entity that can be added to it or removed (`FREEZE_FLAGS` in `nextapp/src/lib/entities/freezeState.ts`). As in the ELN, all flags are chosen at first except the one for children, so work with a frozen sample can go on.
+- **What is in a frozen entity is not frozen.** The dialog says so.
+- **A frozen entity can be locked further** with the same dialog, as long as a flag is left.
+- **Tags and freezing wait while the page is being edited**, because the page loads again afterwards.
+
+The menu sends its changes to `/api/entities/<kind>/<permId>/freeze` and `/tags`, which call `freezeEntity` and `changeTags` in `nextapp/src/lib/entities/runEntityAction.ts`.
 
 ## Tables
 
@@ -136,7 +156,7 @@ New objects, collections, and projects are made on pages of their own below `/cr
 
 | Part | Role |
 | --- | --- |
-| `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection, *Duplicate* on that of an object |
+| `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection. *New child* and *Duplicate* are in the [menu](#actions-for-the-whole-entity) of an object |
 | `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
 | `NewEntitySkeleton` | Outline of these pages while they load |
 | `EntityTypePicker` | The types, each a link to its form |
@@ -156,6 +176,7 @@ For all of them:
 Only for objects, because they come in series:
 
 - **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
+- **A new child starts with its parent linked**, in the same project or collection. Nothing else is taken over, and the user can choose any type.
 - **An object can be linked to parents and children at once**, with the same `ObjectRelationFields` as on its page.
 - **A duplicate takes over the parents of its source, but not the children.** It comes from the same materials, but nothing was made from it. The user can remove the parents in the form. Parents that are frozen for children are left out.
 - **_Create another_ duplicates the object just created.** The address then names the source, so a local draft of the form stays valid after a reload. The form confirms the last object itself, because a notification would cover the bar.

@@ -73,7 +73,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Parent / child**: directed, many-to-many links between objects (and between datasets), e.g. a precursor is a parent of a batch. Can carry per-link metadata (`parentsRelationships`, `childrenRelationships`).
 - **Container / component**: part-of link between objects (an object is a component of one container) and between datasets (container dataset and its components). Component objects get the identifier form `/SPACE/CONTAINER:COMPONENT`.
 - **Attachment**: file attached directly to a project, collection or object (not a dataset). Versioned per file name.
-- **Tag**: label owned by a person and attached to entities for grouping. Not a property.
+- **Tag**: label a person attaches to collections, objects, or datasets for grouping. Only its owner sees it. Not a property.
 
 ## Properties
 
@@ -130,7 +130,7 @@ The data type of a property type. Spelled as in the API (`as.dto.property.DataTy
 
 ## Lifecycle
 
-- **Frozen**: an entity locked against changes (`frozen`), or against adding related entities (`frozenForObjects`, `frozenForParents`, `frozenForChildren`, `frozenForComponents`, `frozenForDatasets`, …). The API offers no unfreeze operation.
+- **Frozen**: an entity locked against changes (`frozen`), and optionally against adding and removing related entities (`frozenForObjects`, `frozenForParents`, `frozenForChildren`, `frozenForComponents`, `frozenForDatasets`, …). The API offers no unfreeze operation.
 - **History**: past states of an entity, fetched with the `history` fetch options. Property changes come as `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`); relation changes as separate entries.
 - **Archiving status** (API: `ArchivingStatus`, datasets): `AVAILABLE`, `LOCKED`, `ARCHIVED`, `ARCHIVE_PENDING`, `UNARCHIVE_PENDING`, `BACKUP_PENDING`. Only `AVAILABLE` datasets can be read without unarchiving.
 - **Deletion / trash**: deleting entities creates a deletion (trash entry); `confirmDeletions` removes them for good, `revertDeletions` restores them.

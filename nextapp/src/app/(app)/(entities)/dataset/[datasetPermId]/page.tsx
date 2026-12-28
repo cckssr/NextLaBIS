@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
+import { getCanFreeze } from "@/lib/entities/getCanFreeze";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
@@ -52,6 +54,12 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       properties={overview}
       canEdit={overview.canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      actions={
+        <EntityActionMenu
+          entity={dataset}
+          canFreeze={await getCanFreeze(dataset)}
+        />
+      }
       sections={{
         parents: {
           count: parents.length,

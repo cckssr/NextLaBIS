@@ -2,7 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { datasetFiles } from "@/lib/mocks/mockDatasets";
-import { allMockDatasets } from "@/lib/mocks/mockEntities";
+import { getMockDatasets } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
   withMockName,
@@ -13,7 +13,9 @@ import type { DatasetOverview } from "./model";
 /** The datasets behind references, in the order of the references. */
 const loadRefs = (refs: readonly EntityRef<"DATASET">[] = []) =>
   refs.flatMap(({ permId }) =>
-    allMockDatasets.filter((d) => d.permId === permId).map(withMockName),
+    getMockDatasets()
+      .filter((d) => d.permId === permId)
+      .map(withMockName),
   );
 
 /**
@@ -25,7 +27,7 @@ const loadRefs = (refs: readonly EntityRef<"DATASET">[] = []) =>
  * @returns The dataset overview or null if not found
  */
 export function getDatasetOverviewMock(permId: string): DatasetOverview | null {
-  const dataset = allMockDatasets.find((d) => d.permId === permId);
+  const dataset = getMockDatasets().find((d) => d.permId === permId);
   if (!dataset) return null;
   const { properties, ...overview } = getMockProperties(dataset);
   return {

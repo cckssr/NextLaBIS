@@ -3,7 +3,7 @@
 
 import {
   getMockCollections,
-  allMockDatasets,
+  getMockDatasets,
   getMockObjects,
   getMockFiles,
 } from "@/lib/mocks/mockEntities";
@@ -39,7 +39,7 @@ export function getCollectionOverviewMock(
       .filter((o) => o.collection?.permId === collection.permId)
       .map(withMockName),
     // openBIS sets the collection of an object's dataset too.
-    datasets: allMockDatasets
+    datasets: getMockDatasets()
       .filter((d) => d.collection?.permId === collection.permId)
       .map(withMockName),
     files: getMockFiles(collection.permId),

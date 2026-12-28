@@ -9,11 +9,14 @@ import { getObjectTypeChoiceMock } from "./newObjectProvider";
  *
  * @param placeId permId of a project or collection. One that is unknown or
  *   takes no objects counts as none.
+ * @param parentId permId of the object the new one is made from; the same
+ *   applies if it takes no children
  */
 export async function getObjectTypeChoice(
   placeId?: string,
+  parentId?: string,
 ): Promise<EntityTypeChoice> {
   // Phase 1: Use mock data
   assertMockData();
-  return getObjectTypeChoiceMock(placeId);
+  return getObjectTypeChoiceMock(placeId, parentId);
 }

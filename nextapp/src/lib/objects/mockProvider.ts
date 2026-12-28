@@ -2,7 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockDatasets,
+  getMockDatasets,
   getMockObjects,
   getMockFiles,
 } from "@/lib/mocks/mockEntities";
@@ -46,7 +46,7 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     children: loadMockRefs(object.children),
     container,
     components: loadMockRefs(object.components),
-    datasets: allMockDatasets
+    datasets: getMockDatasets()
       .filter((d) => d.object?.permId === permId)
       .map(withMockName),
     files: getMockFiles(permId),
