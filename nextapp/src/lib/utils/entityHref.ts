@@ -19,9 +19,21 @@ export function entityHref(kind: OpenbisEntityKind, id: string): string {
   return `/${ROUTE_SEGMENT[kind]}/${encodeURIComponent(id)}`;
 }
 
+/**
+ * Id of the place of a new entity: the path of its page. A permId would not
+ * do, because on openBIS 20.10 a project and a collection can have the same.
+ */
+export const toPlaceId = ({ kind, permId }: EntityPlaceRef) =>
+  entityHref(kind, permId);
+
+interface EntityPlaceRef {
+  kind: "SPACE" | "PROJECT" | "COLLECTION";
+  permId: string;
+}
+
 /** What is known about an entity before it is created. */
 export interface NewEntityStart {
-  /** permId of the space, project, or collection it will be in. */
+  /** Space, project, or collection it will be in (`toPlaceId`). */
   placeId?: string;
   /** Not for projects, which have no type. */
   typeCode?: string;
@@ -49,6 +61,16 @@ export function newEntityHref(
     .join("?");
 }
 
+/** Path of all entities of a kind, e.g. `/object`; only the API has it. */
+export const entityKindPath = (kind: OpenbisEntityKind) =>
+  `/${ROUTE_SEGMENT[kind]}`;
+
+/** The kind of a segment such as `object`, or `null` if there is none. */
+export const parseEntityKind = (segment: string) =>
+  (Object.keys(ROUTE_SEGMENT) as OpenbisEntityKind[]).find(
+    (kind) => ROUTE_SEGMENT[kind] === segment,
+  ) ?? null;
+
 /** What an entity page is about, as in its URL. */
 export interface EntityPageId {
   kind: OpenbisEntityKind;
@@ -59,9 +81,7 @@ export interface EntityPageId {
 /** The entity of a pathname, or `null` if it is no entity page. */
 export function parseEntityHref(pathname: string): EntityPageId | null {
   const [, segment, id] = pathname.split("/");
-  const kind = (Object.keys(ROUTE_SEGMENT) as OpenbisEntityKind[]).find(
-    (key) => ROUTE_SEGMENT[key] === segment,
-  );
+  const kind = parseEntityKind(segment);
   if (!kind || !id) return null;
   try {
     return { kind, id: decodeURIComponent(id) };

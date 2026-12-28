@@ -16,6 +16,7 @@ import {
   validateEntityCode,
 } from "@/lib/entities/entityCode";
 import type { CreatableKind, EntityPlace } from "@/lib/entities/newEntity";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { useFieldLeave } from "@/components/properties/form/useFieldLeave";
 import { usePropertySelect } from "@/components/properties/base/usePropertySelect";
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
@@ -32,7 +33,7 @@ const PLACE_LABELS: Record<CreatableKind, string> = {
 
 /** Place and code of a new entity. */
 export interface NewEntityIdentity {
-  /** permId of the place, `null` until one is chosen. */
+  /** The place (`toPlaceId`), `null` until one is chosen. */
   placeId: string | null;
   /** Empty if openBIS generates it. */
   code: string;
@@ -75,14 +76,14 @@ export function NewEntityFields({
   const [placeError, setPlaceError] = useState<string | null>(null);
 
   const byId = useMemo(
-    () => new Map(places.map((place) => [place.permId as string, place])),
+    () => new Map(places.map((place) => [toPlaceId(place), place])),
     [places],
   );
   const items = useMemo(
     () =>
-      places.map(({ permId, name, code }) => ({
-        value: permId,
-        label: name ?? code,
+      places.map((place) => ({
+        value: toPlaceId(place),
+        label: place.name ?? place.code,
       })),
     [places],
   );

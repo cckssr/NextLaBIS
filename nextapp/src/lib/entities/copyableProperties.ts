@@ -14,13 +14,15 @@ function isCopied(assignment: PropertyAssignment): boolean {
   }
   const lock = getPropertyLock(assignment);
   // The form shows values without an editor, so they are copied as they are.
-  return lock === null || lock === "unsupported";
+  if (lock === null || lock === "unsupported") return true;
+  // openBIS refuses the copy without them, and nobody can enter them.
+  return assignment.mandatory && lock !== "computed";
 }
 
 /**
  * The values a new entity takes over from another one of the same type. Left
- * out are values that have to be unique, comments, and what the form does not
- * show or openBIS writes itself.
+ * out are values that have to be unique, comments, what openBIS computes, and
+ * optional values that a script manages or that the forms hide.
  */
 export function copyableProperties(
   assignments: readonly PropertyAssignment[],

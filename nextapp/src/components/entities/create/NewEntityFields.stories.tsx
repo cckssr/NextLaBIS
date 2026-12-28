@@ -7,12 +7,13 @@ import { findMockCollection } from "@/lib/mocks/mockCollection";
 import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
 import { getNewProjectMock } from "@/lib/projects/newProjectProvider";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { NewEntityFields } from "./NewEntityFields.client";
 
 const collection = findMockCollection("QD_BATCH_001");
 const newObject = getNewObjectMock({ typeCode: "XRD" });
 const { spaces } = getNewProjectMock();
-const chosen = { placeId: collection.permId, code: "" };
+const chosen = { placeId: toPlaceId(collection), code: "" };
 
 const onSave = fn(async (): Promise<EntitySaveResult> => ({ ok: true }));
 
@@ -63,6 +64,27 @@ export const ChoosePlace: Story = {
     );
     await expect(canvas.getByText("/LAB/EQUIPMENT")).toBeVisible();
     await expect(canvas.getByText("1 unsaved change")).toBeVisible();
+  },
+};
+
+/** On openBIS 20.10, a project and its collection can have the same permId. */
+export const PlacesWithSamePermId: Story = {
+  args: {
+    places: (["PROJECT", "COLLECTION"] as const).map((kind) => ({
+      kind,
+      permId: collection.permId,
+      code: "DEFAULT",
+      identifier:
+        kind === "PROJECT" ? "/DEFAULT/DEFAULT" : "/DEFAULT/DEFAULT/DEFAULT",
+      name: null,
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("/DEFAULT/DEFAULT/DEFAULT")).toBeVisible();
+    await userEvent.click(canvas.getByRole("combobox"));
+    const [project] = await screen.findAllByRole("option");
+    await userEvent.click(project);
+    await expect(canvas.getByText("/DEFAULT/DEFAULT")).toBeVisible();
   },
 };
 
@@ -145,8 +167,8 @@ export const ProjectCodeMissing: Story = {
     kind: "PROJECT",
     places: spaces,
     generatedCodePrefix: undefined,
-    initial: { placeId: "SPACE_ONE", code: "" },
-    value: { placeId: "SPACE_ONE", code: "" },
+    initial: { placeId: "/space/SPACE_ONE", code: "" },
+    value: { placeId: "/space/SPACE_ONE", code: "" },
   },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("combobox", { name: /^Space/ })).toHaveValue(

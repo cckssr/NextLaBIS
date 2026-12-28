@@ -15,7 +15,7 @@ Code: `nextapp/src/lib/auth/`, `nextapp/src/components/auth/`, `nextapp/src/prox
 The environment variable `OPENBIS_URL` decides, e.g. `https://openbis.example.org` without a path. It is read when the server starts, for development from the file `.env.local` in `nextapp/`.
 
 - **Without it**, all pages show mock data and there is no login.
-- **With it**, every page needs a login, and mock data is never shown. A page that has only mock data shows a notice instead: `MOCK_PAGES` in `nextapp/src/proxy.ts` lists them. As a second barrier, domain functions call `assertMockData` before they return mock data. Remove both for a page when its domain function calls openBIS.
+- **With it**, every page needs a login, and mock data is never shown. Each domain function asks `getOpenbisServer` first, and uses its mock provider only without a server.
 
 A contact and a message on the login page are optional, see [Configuration](configuration.md).
 

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { runAsUser } from "@/lib/auth/getSession";
 import { getEditAccess } from "@/lib/entities/getEditAccess";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
+import { fetchCanCreate } from "@/lib/openbis/fetchCanCreate";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getProjectOverviewMock } from "./mockProvider";
@@ -20,13 +21,22 @@ import type { ProjectOverview } from "./model";
 export const getProjectOverview = cache(
   async (projectPermId: OpenbisPermId): Promise<ProjectOverview | null> => {
     if (!getOpenbisServer()) return getProjectOverviewMock(projectPermId);
-    const [overview, access] = await runAsUser((session) =>
-      Promise.all([
+    return runAsUser(async (session) => {
+      const [overview, access] = await Promise.all([
         fetchProjectOverview(session, projectPermId),
         getEditAccess(session, "PROJECT", projectPermId),
-      ]),
-    );
-    // Creating is not connected to openBIS yet.
-    return overview && { ...overview, ...access, canCreate: false };
+      ]);
+      return (
+        overview && {
+          ...overview,
+          ...access,
+          canCreate: await fetchCanCreate(
+            session,
+            "COLLECTION",
+            overview.project.identifier,
+          ),
+        }
+      );
+    });
   },
 );

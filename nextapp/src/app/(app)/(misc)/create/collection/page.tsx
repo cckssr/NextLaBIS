@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { EntityTypePicker } from "@/components/entities/create/EntityTypePicker.client";
 import { NewEntityForm } from "@/components/entities/create/NewEntityForm.client";
-import { createCollection } from "@/lib/collections/createCollection";
 import { getCollectionTypeChoice } from "@/lib/collections/getCollectionTypeChoice";
 import { getNewCollection } from "@/lib/collections/getNewCollection";
 import { firstParam } from "@/lib/utils/firstParam";
@@ -33,7 +32,6 @@ export default async function NewCollectionPage({
     <NewEntityForm
       key={JSON.stringify([typeCode, projectId])}
       newEntity={newCollection}
-      onCreate={createCollection}
     />
   );
 }

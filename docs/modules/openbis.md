@@ -33,8 +33,14 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
 | `sendFreeze.ts` | Freezes an entity |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
+| `createEntity.ts` | Creates an object, a collection, or a project in one request |
+| `nextCode.ts` | The next code, as in the ELN |
+| `fetchNewEntity.ts`, `fetchTypeChoice.ts` | What the pages for a new object or collection show |
+| `fetchEntityType.ts`, `fetchPlaces.ts`, `fetchParent.ts` | Parts of these pages: a type, the places to choose from, and the object a new one is made from |
+| `cleanRichText.ts` | Cleans the rich text among the values before they are sent |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
 | `fetchCanEdit.ts` | Whether the user may change an entity |
+| `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent or child |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
@@ -48,7 +54,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **Hidden entities are missing without a hint.** An object the user may not see looks like an unknown one, and it is missing from the parents and children of others. A list of relations can therefore be incomplete, and must never be written back as a whole.
 - **Not every object of a collection has a project.** A 20.10 server can be set up without objects in projects. The project then comes from the collection.
 - **A space keeps its modification date** when something in it changes. The date of a project does change with new collections and objects in it, so the dashboard uses both.
-- **A permId is unique only within a kind.** On 20.10, a project and a collection can have the same one, as `/DEFAULT/DEFAULT` and its collection do. Compare the kind as well (`navigationKey`).
+- **A permId is unique only within a kind.** On 20.10, a project and a collection can have the same one, as `/DEFAULT/DEFAULT` and its collection do. Compare the kind as well (`navigationKey`, `toPlaceId`).
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
@@ -60,6 +66,9 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **`frozen` alone stops edits and deletion of the entity**, but not new children, links, or content. Each of these has its own flag. Freezing a container freezes nothing in it.
 - **Tags belong to a user.** The API returns only the tags of the user who asks, even to an administrator. Their codes ignore the case, and cannot contain spaces, commas, or slashes.
 - **Tags are changed from their own side** (`updateTags`, `createTags`). An update of the entity (`tagIds`) would need the right to edit it, and would change its modification date. In return, `updateTags` does not create unknown tags.
+- **A new object needs its space**, even if its collection or project is given. openBIS adds the project of the collection itself.
+- **openBIS generates no code that fits the ELN.** The service `as-eln-lims-api` counts the objects of one type on the whole server, but another type can have the same prefix. It counts nothing usable for collections. `nextCode.ts` therefore also searches for the highest number, and `createEntity.ts` tries the next one if a code is taken.
+- **An entity in the trash keeps its code**, and no search finds it.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
@@ -112,7 +121,8 @@ OPENBIS_TEST_PASSWORD=…
 ```
 
 - **It changes no data** unless `OPENBIS_TEST_WRITE=1` is set. The only write is then one that openBIS must refuse, because its object does not exist.
-- **With `OPENBIS_TEST_WRITE=1`, it also tests saving**, in a new space `NLB_TEST_SAVING_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
+- **The tests that write run after the others**, which compare lists and would find entities that come and go.
+- **With `OPENBIS_TEST_WRITE=1`, it also tests saving and creating**, in new spaces `NLB_TEST_SAVING_…` and `NLB_TEST_CREATING_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
 - **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
@@ -125,11 +135,11 @@ The tests are in `nextapp/openbis-tests/`. Every function that is added to the a
 
 ## Mock data on a test server
 
-`npm run seed-openbis` in `nextapp/` compares a server with the mock data; with `-- --write` it creates what is missing. Real pages can then be compared with the mock ones, and the live tests get a value for nearly every data type. It uses the same variables as the live tests, and the user must be an administrator of the server.
+`npm run seed-openbis` in `nextapp/` compares a server with the mock data; with `-- --write` it creates what is missing, and makes properties of its types optional if the mocks no longer demand them. Real pages can then be compared with the mock ones, and the live tests get a value for nearly every data type. It uses the same variables as the live tests, and the user must be an administrator of the server.
 
 ```bash
 npm run seed-openbis             # shows what is missing, changes nothing
-npm run seed-openbis -- --write  # creates it
+npm run seed-openbis -- --write  # creates or changes it
 ```
 
 :::caution

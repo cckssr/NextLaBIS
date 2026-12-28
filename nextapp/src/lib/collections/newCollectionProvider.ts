@@ -4,6 +4,7 @@
 import { toDraftKey } from "@/lib/drafts/draftKey";
 import {
   normalizeEntityCode,
+  takenCodeError,
   validateEntityCode,
 } from "@/lib/entities/entityCode";
 import type {
@@ -23,13 +24,15 @@ import {
   toTypeOption,
 } from "@/lib/mocks/newEntityChecks";
 import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
+import type { NewCollectionQuery } from "./model";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { collectionCodePrefix } from "./collectionCode";
 
 const openProjects = () =>
   getMockProjects().filter((project) => !project.frozenForCollections);
 
 const findProject = (id: string | undefined) =>
-  openProjects().find((project) => project.permId === id);
+  openProjects().find((project) => toPlaceId(project) === id);
 
 const findType = (code: string | undefined) =>
   creatableCollectionTypes.find((type) => type.code === code);
@@ -51,11 +54,6 @@ export function getCollectionTypeChoiceMock(
   };
 }
 
-export interface NewCollectionQuery {
-  typeCode?: string;
-  projectId?: string;
-}
-
 /** See `getNewCollection`. */
 export function getNewCollectionMock({
   typeCode,
@@ -73,7 +71,6 @@ export function getNewCollectionMock({
     places: openProjects().map(toPlace),
     place: project ? toPlace(project) : null,
     source: null,
-    // Phase 2: server and user of the session
     draftKey: toDraftKey({
       instance: "mock",
       userId: commonUsers.johnDoe.userId,
@@ -83,7 +80,7 @@ export function getNewCollectionMock({
   };
 }
 
-/** Checks what openBIS checks, then keeps the collection, see `createCollection`. */
+/** Checks what openBIS checks, then keeps the collection, see `createEntity`. */
 export function createCollectionMock(
   creation: EntityCreation,
 ): EntityCreationResult {
@@ -110,9 +107,7 @@ export function createCollectionMock(
   }
   const codeError =
     validateEntityCode(code) ??
-    (codes.has(code)
-      ? `There is already a collection ${code} in this project`
-      : undefined);
+    (codes.has(code) ? takenCodeError("COLLECTION", code) : undefined);
   const { properties } = creation;
   const propertyErrors = findPropertyErrors(
     type.assignments,

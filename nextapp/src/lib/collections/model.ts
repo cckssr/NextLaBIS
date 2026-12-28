@@ -16,3 +16,10 @@ export interface CollectionOverview extends PropertiesOverview {
   /** Datasets of the collection itself and of its objects. */
   datasets: WithName<OpenbisDataset>[];
 }
+
+/** What is chosen already on the page for a new collection. */
+export interface NewCollectionQuery {
+  typeCode?: string;
+  /** See `toPlaceId`. */
+  projectId?: string;
+}

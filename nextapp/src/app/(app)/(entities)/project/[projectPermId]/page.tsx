@@ -59,7 +59,7 @@ export default async function ProjectOverviewPage({
         collections: {
           count: collections.length,
           actions: canCreate && !project.frozenForCollections && (
-            <NewEntityButton kind="COLLECTION" placeId={project.permId} />
+            <NewEntityButton kind="COLLECTION" place={project} />
           ),
           content: <EntityTable rows={collections} />,
         },
@@ -68,7 +68,7 @@ export default async function ProjectOverviewPage({
           title: "Objects in overview",
           count: objects.length,
           actions: canCreate && !project.frozenForObjects && (
-            <NewEntityButton kind="OBJECT" placeId={project.permId} />
+            <NewEntityButton kind="OBJECT" place={project} />
           ),
           emptyText:
             "No objects marked “Show in project overview” or without a collection",

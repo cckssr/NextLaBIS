@@ -36,8 +36,8 @@ export interface NewProject {
 
 /** A new project as the user entered it. */
 export interface ProjectCreation {
-  /** permId of the space. */
-  spaceId: string;
+  /** The space (`toPlaceId`). */
+  placeId: string;
   /** openBIS does not generate codes for projects. */
   code: string;
   description?: string;

@@ -16,7 +16,7 @@ const meta = {
   title: "Entities/Create/NewProjectForm",
   component: NewProjectForm,
   args: {
-    newProject: getNewProjectMock("NANO_LAB"),
+    newProject: getNewProjectMock("/space/NANO_LAB"),
     onCreate: fn(async (): Promise<EntityCreationResult> => ({
       ok: true,
       ...CREATED,
@@ -51,7 +51,7 @@ export const Default: Story = {
     await userEvent.keyboard("Oxide films");
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await expect(args.onCreate).toHaveBeenCalledWith({
-      spaceId: "NANO_LAB",
+      placeId: "/space/NANO_LAB",
       code: "ALD_2026",
       description: "<p>Oxide films</p>",
     });

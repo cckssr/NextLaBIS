@@ -25,6 +25,14 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
     /^Insert\/Update of object failed because property contains value that is not unique/s,
   ],
   ["conflict", /^ERROR: duplicate key value violates unique constraint/s],
+  [
+    "conflict",
+    /^Insert\/Update of sample \(code: .*\) failed because sample with the same code already exists/s,
+  ],
+  [
+    "conflict",
+    /^(Project|Experiment) already exists in the database and needs to be unique/s,
+  ],
   ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],
   ["validation", /^(Integer|Double|Date) value '.*' has improper format\./s],
@@ -42,6 +50,7 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
     "validation",
     /^Insert\/Update failed - Value: '.*' is not matching defined pattern/s,
   ],
+  ["validation", /^The code '.*' contains illegal characters/s],
   ["validation", /^Value of mandatory property '[^']+' not specified/s],
   ["validation", /^Provided value:\s.*\sisn't a well formed XML document/s],
   ["validation", /^Provided value doesn't validate against schema/s],

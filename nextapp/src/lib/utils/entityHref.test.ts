@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import { entityHref, newEntityHref, parseEntityHref } from "./entityHref";
+import {
+  entityHref,
+  newEntityHref,
+  parseEntityHref,
+  toPlaceId,
+} from "./entityHref";
 
 describe("parseEntityHref", () => {
   it("reads what entityHref writes", () => {
@@ -23,6 +28,15 @@ describe("parseEntityHref", () => {
     for (const path of ["/", "/dashboard", "/object", "/object/%E0%A4%A"]) {
       expect(parseEntityHref(path)).toBeNull();
     }
+  });
+});
+
+describe("toPlaceId", () => {
+  it("tells a project from a collection with the same permId", () => {
+    const permId = "20260101120000000-1";
+    const place = toPlaceId({ kind: "PROJECT", permId });
+    expect(place).not.toBe(toPlaceId({ kind: "COLLECTION", permId }));
+    expect(parseEntityHref(place)).toEqual({ kind: "PROJECT", id: permId });
   });
 });
 

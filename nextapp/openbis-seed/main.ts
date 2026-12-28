@@ -22,13 +22,13 @@ export async function main(args: string[]): Promise<void> {
       results.map(({ name, total, missing }) => ({
         "": name,
         "mock data": total,
-        [write ? "created" : "missing"]: missing,
+        [write ? "created or changed" : "missing or different"]: missing,
       })),
     );
     for (const note of plan.notes) console.log(`- ${note}`);
     if (!write && results.some(({ missing }) => missing > 0))
       console.log(
-        "\nNothing was changed. To create what is missing: npm run seed-openbis -- --write",
+        "\nNothing was changed. To create or change it: npm run seed-openbis -- --write",
       );
   } finally {
     await callOpenbis(session, "logout");

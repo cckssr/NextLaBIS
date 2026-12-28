@@ -7,6 +7,7 @@ import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getMockObjects } from "@/lib/mocks/mockEntities";
 import { referenceSampleType } from "@/lib/mocks/objectTypes/referenceSample";
 import { getNavigationPathMock } from "@/lib/navigation/mockProvider";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { getObjectOverviewMock } from "./mockProvider";
 import {
   createObjectMock,
@@ -17,7 +18,7 @@ import {
 const collection = findMockCollection("QD_STABILITY_TEST");
 const solution: EntityCreation = {
   typeCode: "PRECURSOR_SOLUTION",
-  placeId: collection.permId,
+  placeId: toPlaceId(collection),
   properties: { NAME: "Zinc oleate" },
 };
 
@@ -133,12 +134,12 @@ describe("getNewObjectMock", () => {
 
 describe("getObjectTypeChoiceMock", () => {
   it("counts the types of the place", () => {
-    const { types } = getObjectTypeChoiceMock(collection.permId);
+    const { types } = getObjectTypeChoiceMock(toPlaceId(collection));
     expect(types.some(({ usedInPlace }) => usedInPlace > 0)).toBe(true);
   });
 
   it("marks the type the collection is meant for", () => {
-    const { types } = getObjectTypeChoiceMock(collectionOldRuns.permId);
+    const { types } = getObjectTypeChoiceMock(toPlaceId(collectionOldRuns));
     expect(types.filter(({ isDefault }) => isDefault)).toMatchObject([
       { code: "QUANTUM_DOT_SAMPLE" },
     ]);

@@ -5,25 +5,24 @@ import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
-import type { CreatableKind } from "@/lib/entities/newEntity";
-import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
-import { newEntityHref } from "@/lib/utils/entityHref";
+import type { CreatableKind, EntityPlace } from "@/lib/entities/newEntity";
+import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 
 export interface NewEntityButtonProps {
   kind: CreatableKind;
   /** Space, project, or collection the new entity will be in. */
-  placeId?: OpenbisPermId;
+  place?: Pick<EntityPlace, "kind" | "permId">;
 }
 
 /**
  * Opens the page for a new entity, with the place already chosen. A link, so it opens in a new tab as well, and unsaved
  * changes on the page can stop it.
  */
-export function NewEntityButton({ kind, placeId }: NewEntityButtonProps) {
+export function NewEntityButton({ kind, place }: NewEntityButtonProps) {
   return (
     <Button
       component={Link}
-      href={newEntityHref(kind, { placeId })}
+      href={newEntityHref(kind, { placeId: place && toPlaceId(place) })}
       variant="default"
       leftSection={<IconPlus size={16} aria-hidden />}
     >

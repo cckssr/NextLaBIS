@@ -1,14 +1,17 @@
 "use client";
 
 import {
+  Alert,
   Anchor,
   Box,
   Checkbox,
   Divider,
+  List,
   Stack,
   Text,
   Title,
 } from "@mantine/core";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -23,9 +26,13 @@ import type { WithName } from "@/lib/entities/model";
 import type { CreateEntity, NewEntity } from "@/lib/entities/newEntity";
 import type { OpenbisObject } from "@/lib/model/OpenBISModel";
 import type { SearchObjects } from "@/lib/objects/model";
-import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
+import {
+  getPropertyLock,
+  PROPERTY_LOCK_TEXT,
+} from "@/lib/properties/form/propertyAccess";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import { entityHref, newEntityHref } from "@/lib/utils/entityHref";
+import { requestCreation } from "@/lib/entities/entityRequests";
+import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { ObjectRelationFields } from "../relations/ObjectRelationFields.client";
@@ -43,7 +50,8 @@ export interface NewEntityFormProps {
   newEntity: NewEntity;
   /** Start with *Create another* checked; only for objects. */
   another?: boolean;
-  onCreate: CreateEntity;
+  /** Without it, the server creates the entity. */
+  onCreate?: CreateEntity;
   /** Finds parents and children; without it, the server searches. */
   onSearchObjects?: SearchObjects;
 }
@@ -62,6 +70,8 @@ export interface NewEntityFormProps {
  *   starts with the parents of its source, but not with its children: they
  *   were made from the source.
  * - Fields that nobody can fill in here, such as computed ones, are left out.
+ *   If openBIS demands a value for one, a notice says so before the user has
+ *   filled in the rest.
  */
 export function NewEntityForm({
   newEntity,
@@ -84,7 +94,7 @@ export function NewEntityForm({
   const rootRef = useRef<HTMLDivElement>(null);
   const [another, setAnother] = useState(initialAnother);
   const [initial] = useState<NewEntityIdentity>({
-    placeId: place?.permId ?? null,
+    placeId: place && toPlaceId(place),
     code: "",
   });
   const [identity, setIdentity] = useState(initial);
@@ -92,17 +102,29 @@ export function NewEntityForm({
 
   const shownAssignments = useMemo(
     () =>
-      assignments.filter(
-        (assignment) =>
-          getPropertyLock(assignment) === null ||
-          // Without an editor for it, the user should at least see why the
-          // entity cannot be created.
-          (assignment.mandatory &&
-            getPropertyLock(assignment) === "unsupported") ||
-          !isEmptyRawValue(properties[assignment.propertyType.code]),
-      ),
+      assignments.filter((assignment) => {
+        const lock = getPropertyLock(assignment);
+        return (
+          lock === null ||
+          // The user should at least see why the entity cannot be created.
+          (assignment.mandatory && lock !== "computed") ||
+          !isEmptyRawValue(properties[assignment.propertyType.code])
+        );
+      }),
     [assignments, properties],
   );
+
+  /** Mandatory values that are missing, and that nobody can enter here. */
+  const missing = shownAssignments.flatMap((assignment) => {
+    const { code, label } = assignment.propertyType;
+    const lock = getPropertyLock(assignment);
+    return assignment.mandatory &&
+      lock !== null &&
+      lock !== "computed" &&
+      isEmptyRawValue(properties[code])
+      ? [{ code, label, reason: PROPERTY_LOCK_TEXT[lock] }]
+      : [];
+  });
 
   const isDuplicate = source !== null;
   useEffect(() => {
@@ -114,10 +136,13 @@ export function NewEntityForm({
     input?.select();
   }, [isDuplicate]);
 
+  const create: CreateEntity =
+    onCreate ?? ((data) => requestCreation({ kind, data }));
+
   const handleSave: SaveEntity = async (patch) => {
     // `prepare` of the fields made sure that there is one.
     if (identity.placeId === null) return { ok: false };
-    const result = await onCreate({
+    const result = await create({
       typeCode: type.code,
       placeId: identity.placeId,
       code: identity.code || undefined,
@@ -150,9 +175,13 @@ export function NewEntityForm({
           })
         : entityHref(kind, permId),
     );
+    // Lists the browser has kept would miss it when the user goes back.
+    router.refresh();
   }
 
-  const chosenPlace = places.find(({ permId }) => permId === identity.placeId);
+  const chosenPlace = places.find(
+    (candidate) => toPlaceId(candidate) === identity.placeId,
+  );
   const generatedCodePrefix =
     kind === "COLLECTION"
       ? chosenPlace && collectionCodePrefix(chosenPlace.code)
@@ -227,6 +256,30 @@ export function NewEntityForm({
             )}
           </Text>
         </Stack>
+        {/* Why openBIS will refuse the entity, whatever the user enters. */}
+        {missing.length > 0 && (
+          <Alert
+            color="warning"
+            icon={<IconAlertTriangle aria-hidden />}
+            title={`${type.code} cannot be created here`}
+          >
+            <Text size="sm">
+              openBIS requires values that cannot be entered in NextLaBIS:
+            </Text>
+            <List size="sm" my={4}>
+              {missing.map(({ code, label, reason }) => (
+                <List.Item key={code} style={{ overflowWrap: "anywhere" }}>
+                  {label}: {reason}
+                </List.Item>
+              ))}
+            </List>
+            {kind === "OBJECT" && (
+              <Text size="sm">
+                Duplicate an object that has these values instead.
+              </Text>
+            )}
+          </Alert>
+        )}
         {/* Place and code. */}
         <NewEntityFields
           kind={kind}

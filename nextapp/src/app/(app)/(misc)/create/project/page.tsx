@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { NewProjectForm } from "@/components/entities/create/NewProjectForm.client";
-import { createProject } from "@/lib/projects/createProject";
 import { getNewProject } from "@/lib/projects/getNewProject";
 import { firstParam } from "@/lib/utils/firstParam";
 
@@ -18,10 +17,6 @@ export default async function NewProjectPage({
 }: NewProjectPageProps) {
   const spaceId = firstParam((await searchParams).in);
   return (
-    <NewProjectForm
-      key={spaceId}
-      newProject={await getNewProject(spaceId)}
-      onCreate={createProject}
-    />
+    <NewProjectForm key={spaceId} newProject={await getNewProject(spaceId)} />
   );
 }

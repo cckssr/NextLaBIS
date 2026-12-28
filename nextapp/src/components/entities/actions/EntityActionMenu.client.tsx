@@ -26,7 +26,7 @@ import {
   requestTagChange,
 } from "@/lib/entities/entityActionRequests";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
-import { newEntityHref } from "@/lib/utils/entityHref";
+import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { useEntityEdit } from "@/components/shared/EntityEdit/entityEditContext";
 import { FreezeDialog } from "./FreezeDialog.client";
 import { TagsDialog } from "./TagsDialog.client";
@@ -80,6 +80,10 @@ export function EntityActionMenu({
 
   const { kind, permId, code } = entity;
   const isObject = kind === "OBJECT";
+  const place =
+    entity.kind === "OBJECT"
+      ? (entity.collection ?? entity.project)
+      : undefined;
   const hasNew = isObject && (canCreateChild || canDuplicate);
   // Spaces and projects have no tags in openBIS.
   const tagged =
@@ -117,7 +121,7 @@ export function EntityActionMenu({
               component={Link}
               href={newEntityHref("OBJECT", {
                 parentId: permId,
-                placeId: (entity.collection ?? entity.project)?.permId,
+                placeId: place ? toPlaceId(place) : undefined,
               })}
               leftSection={<IconSubtask {...ICON} />}
             >

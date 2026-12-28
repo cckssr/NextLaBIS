@@ -64,7 +64,7 @@ export const Default: Story = {
       screen.getByRole("menuitem", { name: "New child" }),
     ).toHaveAttribute(
       "href",
-      `/create/object?parent=${permId}&in=${collection?.permId}`,
+      `/create/object?parent=${permId}&in=${encodeURIComponent(`/collection/${collection?.permId}`)}`,
     );
     await expect(
       screen.getByRole("menuitem", { name: "Duplicate" }),
