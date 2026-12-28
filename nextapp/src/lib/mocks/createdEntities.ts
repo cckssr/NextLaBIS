@@ -31,6 +31,10 @@ interface CreatedEntities {
   places: Map<string, PlaceRef>;
   /** What each deletion took along, as `entityKey`; by the id of the deletion. */
   deletions: Map<string, ReadonlySet<string>>;
+  /** When which object got which parents, for its history. */
+  parentLog: { permId: string; time: number; parentIds: string[] }[];
+  /** When which entity (`entityKey`) was moved where, for its history. */
+  placeLog: { key: string; time: number; place: PlaceRef }[];
   /** Raised with every change that the navigation tree shows. */
   revision: { changes: number };
   /** What was frozen, by `entityKey`: the entity itself and these flags. */
@@ -54,6 +58,8 @@ export const {
   places: changedPlaces,
   deletions,
   commentLogs: changedCommentLogs,
+  parentLog,
+  placeLog,
   revision,
   flags: changedFlags,
   frozenFiles,
@@ -66,6 +72,8 @@ export const {
   commentLogs: new Map(),
   places: new Map(),
   deletions: new Map(),
+  parentLog: [],
+  placeLog: [],
   revision: { changes: 0 },
   flags: new Map(),
   frozenFiles: new Set(),
@@ -82,6 +90,11 @@ export function setMockParents(
   parents: EntityRef<"OBJECT">[],
 ): void {
   changedParents.set(permId, parents);
+  parentLog.push({
+    permId,
+    time: Date.now(),
+    parentIds: parents.map((parent) => parent.permId),
+  });
   revision.changes++;
 }
 
@@ -94,6 +107,7 @@ export const entityKey = ({
 /** Moves an entity; what is in it follows. */
 export function setMockPlace(entity: OpenbisEntity, place: PlaceRef): void {
   changedPlaces.set(entityKey(entity), place);
+  placeLog.push({ key: entityKey(entity), time: Date.now(), place });
   revision.changes++;
 }
 

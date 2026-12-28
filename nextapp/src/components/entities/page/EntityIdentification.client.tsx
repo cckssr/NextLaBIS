@@ -1,8 +1,11 @@
 "use client";
 
-import { DataList, Group, Text } from "@mantine/core";
+import { Anchor, DataList, Group, Text } from "@mantine/core";
+import Link from "next/link";
 import { Fragment, useId, type ReactNode } from "react";
 
+import { historyHref } from "@/lib/history/historyView";
+import { hasHistory } from "@/lib/history/model";
 import type { OpenbisEntity, PersonRef } from "@/lib/model/OpenBISModel";
 import { formatInstantForDisplay } from "@/lib/properties/format/dateTime";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
@@ -59,10 +62,12 @@ function EventItem({
   label,
   date,
   person,
+  children,
 }: {
   label: string;
   date: Date;
   person?: PersonRef;
+  children?: ReactNode;
 }) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
@@ -77,6 +82,7 @@ function EventItem({
           {`by ${name}`}
         </Text>
       )}
+      {children}
     </Item>
   );
 }
@@ -125,7 +131,19 @@ export function EntityIdentification({ entity }: EntityIdentificationProps) {
           label="Modified"
           date={entity.modificationDate}
           person={"modifier" in entity ? entity.modifier : undefined}
-        />
+        >
+          {hasHistory(entity.kind) && (
+            <div>
+              <Anchor
+                component={Link}
+                href={historyHref(entity.kind, entity.permId)}
+                size="sm"
+              >
+                Show history
+              </Anchor>
+            </div>
+          )}
+        </EventItem>
       </DataList>
     </CollapsibleSection>
   );

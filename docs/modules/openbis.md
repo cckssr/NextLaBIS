@@ -27,6 +27,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
+| `fetchHistory.ts` | Every value and link an entity ever had, for its [history](entity-views.md#history) |
 | `updateEntity.ts` | Saves an `EntityPatch` in one update, after comparing with the stored values |
 | `addComment.ts` | Adds a comment to the [comment log](entity-views.md#comments) through `updateEntity` |
 | `fetchPersons.ts` | Names of users by their IDs, for the authors of comments |
@@ -92,6 +93,7 @@ Files are not in the application server, which answers all other requests ([deci
 | Data store server (DSS) | Datasets of the kind `PHYSICAL` | `/datastore_server` | 7 and 20.10 |
 
 - **AFS has an API of its own.** A list of files is text with one line per file. An owner without files is an error, because its folder is created with the first file.
+- **The history has its own form of values.** Every value is text, a vocabulary term comes as `RED [COLOR]`, a material as `WATER [TYPE]`, and an array as JSON. `fetchHistory` turns them into the form of the properties. A property with several values has an entry for each.
 - **The data store lists files with the V3 API**, without dates, and always all of them. For a container it answers with an error.
 - **The data store reports a failed download with status 200** and a web page. Only a real file has the header `Content-Disposition`.
 - **The session token is part of the address** of a download. It must not get into an error, a log, or the browser.
@@ -106,6 +108,8 @@ Files are not in the application server, which answers all other requests ([deci
 | `object-named-1.json` | Name, restricted OBJECT property, child that is also a component, dataset, MATERIAL on 20.10 |
 | `object-named-2.json` | Parent and container |
 | `object-shared.json` | No space, project, or collection |
+| `history-object.json` | An object that was changed, linked, moved, and moved back by two users |
+| `history-values.json` | The history of one value for most data types |
 | `object-path-named-1.json` | The levels above `object-named-1.json` |
 | `space.json`, `space-objects.json` | A space with projects, and its object without project |
 | `project.json`, `project-objects.json`, `project-marked-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
@@ -114,7 +118,7 @@ Files are not in the application server, which answers all other requests ([deci
 | `dataset-files.json` | Folders, an empty file, and names with special characters |
 | `dataset-path.json` | All levels, from the space to the dataset |
 
-The recordings of objects are from the test data of the API spike, the others from the [mock data on a test server](#mock-data-on-a-test-server).
+The recordings of objects are from the test data of the API spike, those of the history from objects made for them, and the others from the [mock data on a test server](#mock-data-on-a-test-server).
 
 ## Tests against a real server
 
@@ -130,10 +134,11 @@ OPENBIS_TEST_PASSWORD=…
 
 - **It changes no data** unless `OPENBIS_TEST_WRITE=1` is set. The only write is then one that openBIS must refuse, because its object does not exist.
 - **The tests that write run after the others**, which compare lists and would find entities that come and go.
-- **With `OPENBIS_TEST_WRITE=1`, it also tests saving, creating, moving, and deleting**, in new spaces `NLB_TEST_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
+- **With `OPENBIS_TEST_WRITE=1`, it also tests saving, creating, moving, deleting, and the history of these changes**, in new spaces `NLB_TEST_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
 - **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
+- **The history of these objects** must end with the values they have now.
 - **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS.
 - **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.

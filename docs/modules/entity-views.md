@@ -8,9 +8,10 @@ covers:
   - nextapp/src/components/dashboard
   - nextapp/src/lib/breadcrumbs
   - nextapp/src/lib/files
+  - nextapp/src/lib/history
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `history/` for the page with the past changes, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`, `nextapp/src/lib/history/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -30,7 +31,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for the entity as a whole, which is the [menu](#actions-for-the-whole-entity) |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
-| `EntityIdentification` | Identifier, permId, who registered and modified it when; items an entity does not have are left out |
+| `EntityIdentification` | Identifier, permId, who registered and modified it when, with a link to the [history](#history); items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
@@ -66,12 +67,13 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 | *New child*, *Duplicate* | Objects | Who may create objects at this place |
 | *Edit tags* (`TagsDialog`) | Collections, objects, datasets | Everyone who sees the entity |
 | *Move* (`MoveDialog`) | Projects, collections, objects | Who may change the entity; on openBIS 20.10, power users |
+| *Show history* | All kinds but spaces | Everyone who sees the entity |
 | *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server; only the files: who may change the entity |
 | *Delete* (`DeleteDialog`) | All kinds | Power users; for a space, its administrators |
 
 `getActionRights` in `nextapp/src/lib/entities/` loads who may move, freeze, and delete.
 
-- **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab.
+- **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab. *Show history* is a link as well.
 - **Tags are personal.** openBIS shows a tag only to its owner, so the dialog says that others do not see it, and suggests the tags the user already has. Changing them does not count as a change of the entity: it needs no right to edit, works on frozen entities, and leaves *Modified* as it is.
 - **Freezing cannot be undone**, not even by an administrator of openBIS. The user therefore types the code of the entity. A notification with *Undo*, as for other actions, is not possible.
 - **Freezing has two parts**, as in openBIS: the entity itself, and one flag for each kind of entity that can be added to it or removed (`FREEZE_FLAGS` in `nextapp/src/lib/entities/freezeState.ts`). As in the ELN, all flags are chosen at first except the one for children, so work with a frozen sample can go on.
@@ -105,6 +107,28 @@ The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind
 - **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
 
 The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+
+## History
+
+Every project, collection, object, and dataset has a page with everything that changed in it: `EntityHistoryPage` at `/<kind>/<permId>/history`. openBIS keeps no history of spaces.
+
+openBIS does not store changes. It stores for each value and each link from when to when it was there, and who entered it. `nextapp/src/lib/history/` derives the changes from that, on the server:
+
+| Part | Role |
+| --- | --- |
+| `getEntityHistory` | Loads the history, and the names of the linked entities that are shown |
+| `readSaves` | Puts everything that starts or ends at the same moment into one save, with the values before and after |
+| `groupSaves` | Joins saves in a row into one item of the timeline |
+| `toHistoryChange`, `diffText` | Turn a stored value into what a user can compare, e.g. a long text into its changed words |
+| `buildHistory` | Applies the filters, and cuts what the browser does not need |
+| `historyView.ts` | Reads and writes the filters in the address of the page |
+
+- **One item is one piece of work.** Everything saved at once is one item. Saves of the same person with pauses of up to ten minutes are one item too, if all change only properties, only relations, only contents, or only datasets. The item shows the difference between the start and the end, and opens the single saves. So a script that registers a hundred objects takes one line. Moves, comments, and the registration always stand alone.
+- **Who cleared a value or removed a link is not known**, because openBIS stores only the person who entered it. The page says so and does not guess.
+- **The way through the trash is no change.** openBIS adds a second entry for a link when the other entity is restored; `readSaves` joins the two.
+- **The registration is one line**, because all its values are new. They open below it.
+- **Filters are in the address**, so a filtered history can be shared. The history of a single property shows each of its values, without joining saves.
+- **What openBIS does not record is named below the timeline**: freezing, tags, files, and the description of a project. Links to entities the user may not see, or that were deleted for good, are missing without a hint from openBIS.
 
 ## Comments
 

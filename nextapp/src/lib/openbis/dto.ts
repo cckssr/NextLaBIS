@@ -35,6 +35,25 @@ export interface RoleAssignmentDto {
   authorizationGroup: Ref<{ users: Ref<PersonDto>[] | null }> | null;
 }
 
+/**
+ * How long a value or a link was there. openBIS keeps an entry for each,
+ * also for the current ones.
+ */
+export interface HistoryEntryDto {
+  validFrom: number;
+  /** `null` while it is still there. */
+  validTo: number | null;
+  /** Who entered it. */
+  author: Ref<PersonDto> | null;
+  /** The two fields of a `PropertyHistoryEntry`. */
+  propertyName?: string;
+  /** Always a text, whatever the type of the property. */
+  propertyValue?: string | null;
+  /** The two fields of a `RelationHistoryEntry`. */
+  relationType?: string;
+  relatedObjectId?: Ref<{ permId: string }>;
+}
+
 interface EntityDto {
   /** Repeats what was requested: `null` for a field that was not. */
   fetchOptions: Ref<Record<string, unknown>>;
@@ -42,6 +61,8 @@ interface EntityDto {
   registrationDate: number;
   modificationDate: number;
   frozen: boolean;
+  /** Never of a space. */
+  history?: Ref<HistoryEntryDto>[] | null;
 }
 
 export interface SpaceDto extends EntityDto {

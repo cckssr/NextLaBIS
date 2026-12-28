@@ -30,6 +30,9 @@ export const Default: Story = {
       canvas.getByText("Jan 15, 2024, 10:30 AM +01:00"),
     ).toBeVisible();
     await expect(canvas.getByText("by Dr. Smith")).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Show history" }),
+    ).toHaveAttribute("href", "/object/20240115093015001-5001/history");
     await userEvent.click(canvas.getByRole("button", { name: /^Copy permId/ }));
     await expect(clipboardWriteText).toHaveBeenCalledWith(
       "20240115093015001-5001",
@@ -45,12 +48,16 @@ export const German: Story = {
   },
 };
 
-/** The permId of a space is its code, and nobody is known to have modified it. */
+/**
+ * The permId of a space is its code, and nobody is known to have modified it.
+ * openBIS keeps no history of spaces.
+ */
 export const Space: Story = {
   args: { entity: mockSpaceContents[0].space },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("PermId")).toBeNull();
     await expect(canvas.queryByText("Identifier")).toBeNull();
+    await expect(canvas.queryByRole("link")).toBeNull();
     await expect(canvas.getAllByText(/^by /)).toHaveLength(1);
   },
 };

@@ -60,7 +60,7 @@ export function isCommentLog({ propertyType }: PropertyAssignment): boolean {
  * The ELN stores a spreadsheet as Base64 inside XML. Edited as plain XML it
  * would no longer open there.
  */
-function isSpreadsheet({ propertyType }: PropertyAssignment): boolean {
+export function isSpreadsheet({ propertyType }: PropertyAssignment): boolean {
   return (
     propertyType.dataType === "XML" &&
     propertyType.metaData?.custom_widget?.toUpperCase() === "SPREADSHEET"
