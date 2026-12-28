@@ -75,7 +75,7 @@ describe("types of new collections", () => {
     const { types } = getCollectionTypeChoiceMock(toPlaceId(qdCharProject));
     expect(
       types.find(({ code }) => code === "SYNTHETIC_SAMPLE_BATCH")?.usedInPlace,
-    ).toBe(3);
+    ).toBe(4);
   });
 
   it("knows no form for an unknown type", () => {

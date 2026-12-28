@@ -15,12 +15,21 @@ import { createDtoReader, type DtoReader } from "@/lib/openbis/dtoReader";
 import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
 import { fetchDashboardOverview } from "@/lib/openbis/fetchDashboardOverview";
 import { fetchDatasetOverview } from "@/lib/openbis/fetchDatasetOverview";
+import {
+  fetchDatasetList,
+  fetchObjectList,
+} from "@/lib/openbis/fetchEntityList";
 import { fetchEntityPath } from "@/lib/openbis/fetchEntityPath";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
 import { fetchSpaceRoles } from "@/lib/openbis/fetchSpaceRoles";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
+import {
+  firstPageOf,
+  type EntityListQuery,
+  type ListPage,
+} from "@/lib/entities/entityList";
 import type { PropertiesOverview } from "@/lib/entities/model";
 import type { RawPropertyValues } from "@/lib/properties/model";
 import { connect } from "./connection";
@@ -58,6 +67,26 @@ const idsOf = (reader: DtoReader, refs: Ref<WithPermId>[] | null) =>
 
 const permIdsOf = (rows: { permId: string }[]) =>
   rows.map(({ permId }) => permId as string).sort();
+
+/** The rows of a list from all of its pages; `first` came with the overview. */
+async function allRows<T extends { permId: string }>(
+  fetchList: (
+    session: OpenbisSession,
+    query: EntityListQuery,
+  ) => Promise<ListPage<T>>,
+  kind: OpenbisEntityKind,
+  id: string,
+  first: ListPage<T>,
+) {
+  const rows = [...first.rows];
+  const query = firstPageOf({ kind: "OBJECT", place: { kind, id } });
+  for (let page = 2; rows.length < first.total; page++) {
+    const next = await fetchList(session, { ...query, page });
+    expect(next.rows.length, `${id}, page ${page}`).toBeGreaterThan(0);
+    rows.push(...next.rows);
+  }
+  return rows;
+}
 
 /** Calls `check` for the entities of one kind that the user sees. */
 async function forEach<T extends WithPermId & { code: string }>(
@@ -129,7 +158,11 @@ describe("pages show what openBIS has", () => {
         expect(permIdsOf(overview!.projects)).toEqual(
           idsOf(reader, raw.projects),
         );
-        expect(permIdsOf(overview!.objects)).toEqual(idsOf(reader, objects));
+        expect(
+          permIdsOf(
+            await allRows(fetchObjectList, "SPACE", permId, overview!.objects),
+          ),
+        ).toEqual(idsOf(reader, objects));
         await expectPath("SPACE", permId, []);
       },
     );
@@ -170,9 +203,17 @@ describe("pages show what openBIS has", () => {
         expect(permIdsOf(overview!.collections)).toEqual(
           idsOf(reader, raw.experiments),
         );
-        expect(permIdsOf(overview!.objects), permId).toEqual(
-          idsOf(reader, objects),
-        );
+        expect(
+          permIdsOf(
+            await allRows(
+              fetchObjectList,
+              "PROJECT",
+              permId,
+              overview!.objects,
+            ),
+          ),
+          permId,
+        ).toEqual(idsOf(reader, objects));
         await expectPath("PROJECT", permId, [idOf(reader, raw.space!)]);
       },
     );
@@ -189,12 +230,26 @@ describe("pages show what openBIS has", () => {
           code: raw.code,
           project: { permId: idOf(reader, raw.project!) },
         });
-        expect(permIdsOf(overview!.objects)).toEqual(
-          idsOf(reader, raw.samples),
-        );
-        expect(permIdsOf(overview!.datasets)).toEqual(
-          idsOf(reader, raw.dataSets),
-        );
+        expect(
+          permIdsOf(
+            await allRows(
+              fetchObjectList,
+              "COLLECTION",
+              permId,
+              overview!.objects,
+            ),
+          ),
+        ).toEqual(idsOf(reader, raw.samples));
+        expect(
+          permIdsOf(
+            await allRows(
+              fetchDatasetList,
+              "COLLECTION",
+              permId,
+              overview!.datasets,
+            ),
+          ),
+        ).toEqual(idsOf(reader, raw.dataSets));
         expectReadable(overview!, overview!.collection.properties);
         await expectPath("COLLECTION", permId, [idOf(reader, raw.project!)]);
       },

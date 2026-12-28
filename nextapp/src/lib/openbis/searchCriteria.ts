@@ -19,6 +19,8 @@ export const collections = (...criteria: unknown[]) =>
   search("experiment.search.ExperimentSearchCriteria", criteria);
 export const objects = (...criteria: unknown[]) =>
   search("sample.search.SampleSearchCriteria", criteria);
+export const datasets = (...criteria: unknown[]) =>
+  search("dataset.search.DataSetSearchCriteria", criteria);
 /** `relation` names whose files are searched, so it differs from the others. */
 export const filesOfDataset = (permId: string) =>
   dataStoreDto("datasetfile.search.DataSetFileSearchCriteria", {
@@ -37,6 +39,8 @@ export const anyCollections = (...criteria: unknown[]) =>
   search("experiment.search.ExperimentSearchCriteria", criteria, "OR");
 export const anyObjects = (...criteria: unknown[]) =>
   search("sample.search.SampleSearchCriteria", criteria, "OR");
+export const anyDatasets = (...criteria: unknown[]) =>
+  search("dataset.search.DataSetSearchCriteria", criteria, "OR");
 
 const codeSearch = (fieldValue: unknown) =>
   dto("common.search.CodeSearchCriteria", {
@@ -100,6 +104,11 @@ export const withObjectType = (code: string) =>
   dto("sample.search.SampleTypeSearchCriteria", { criteria: [withCode(code)] });
 export const withObjectTypePart = (text: string) =>
   dto("sample.search.SampleTypeSearchCriteria", {
+    criteria: [withCodePart(text)],
+  });
+
+export const withDatasetTypePart = (text: string) =>
+  dto("dataset.search.DataSetTypeSearchCriteria", {
     criteria: [withCodePart(text)],
   });
 

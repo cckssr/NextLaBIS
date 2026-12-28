@@ -1,15 +1,10 @@
 // Mock data provider for spaces
 // This will be replaced with real openBIS API calls in Phase 2
 
-import {
-  getMockSpaces,
-  getMockObjects,
-  getMockProjects,
-} from "@/lib/mocks/mockEntities";
-import {
-  getMockDraftKey,
-  withMockName,
-} from "@/lib/mocks/mockEntityProperties";
+import { firstPageOf } from "@/lib/entities/entityList";
+import { getObjectListMock } from "@/lib/entities/entityListMock";
+import { getMockSpaces, getMockProjects } from "@/lib/mocks/mockEntities";
+import { getMockDraftKey } from "@/lib/mocks/mockEntityProperties";
 import type { SpaceOverview } from "./model";
 
 /**
@@ -30,10 +25,8 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
     canCreate: true,
     draftKey: getMockDraftKey(space),
     projects: getMockProjects().filter((p) => p.space?.permId === space.permId),
-    objects: getMockObjects()
-      .filter(
-        (o) => o.space?.permId === space.permId && !o.project && !o.collection,
-      )
-      .map(withMockName),
+    objects: getObjectListMock(
+      firstPageOf({ kind: "OBJECT", place: { kind: "SPACE", id: spaceCode } }),
+    ),
   };
 }

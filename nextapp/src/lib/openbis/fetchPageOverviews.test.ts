@@ -39,11 +39,11 @@ describe.each(["7", "20.10"])("pages of openBIS %s", (version) => {
     expect(codesOf(overview!.projects)).toContain("QD_CHAR_2024");
     // The page is about this space, so its projects do not repeat it.
     expect(overview!.projects[0].space).toBeUndefined();
-    expect(codesOf(overview!.objects)).toEqual(["STORAGE_BOX_7"]);
+    expect(codesOf(overview!.objects.rows)).toEqual(["STORAGE_BOX_7"]);
   });
 
   it("reads a project with the objects of its overview", async () => {
-    answer("project", "project-objects", "project-marked-objects");
+    answer("project", "project-objects");
     const overview = await fetchProjectOverview(session, "any");
     expect(overview?.project).toMatchObject({
       identifier: "/NLB_SPACE_ONE/QD_CHAR_2024",
@@ -59,13 +59,13 @@ describe.each(["7", "20.10"])("pages of openBIS %s", (version) => {
       }),
     );
     // One without a collection, and one that is marked.
-    expect(codesOf(overview!.objects)).toEqual(
+    expect(codesOf(overview!.objects.rows)).toEqual(
       expect.arrayContaining(["QD_LOOSE_001", "ENTRY1"]),
     );
   });
 
   it("reads a collection with its objects and all their datasets", async () => {
-    answer("collection");
+    answer("collection", "collection-objects", "collection-datasets");
     const overview = await fetchCollectionOverview(session, "any");
     expect(overview?.collection).toMatchObject({
       kind: "COLLECTION",
@@ -74,8 +74,9 @@ describe.each(["7", "20.10"])("pages of openBIS %s", (version) => {
       frozenForDatasets: false,
     });
     expect(overview!.assignments.length).toBeGreaterThan(0);
-    expect(codesOf(overview!.objects)).toContain("QD_B1_001");
-    const owners = overview!.datasets.map(({ object }) => object?.code);
+    expect(codesOf(overview!.objects.rows)).toContain("QD_B1_001");
+    expect(overview!.objects.total).toBe(overview!.objects.rows.length);
+    const owners = overview!.datasets.rows.map(({ object }) => object?.code);
     expect(owners).toContain("QD_B1_001");
   });
 
@@ -100,7 +101,11 @@ it("returns null for what is unknown or not visible", async () => {
   );
   const none = vi.fn(async () => Response.json({ result: {} }));
   // Their first request is by permId, the others are searches.
-  for (const fetchOverview of [fetchSpaceOverview, fetchProjectOverview]) {
+  for (const fetchOverview of [
+    fetchSpaceOverview,
+    fetchProjectOverview,
+    fetchCollectionOverview,
+  ]) {
     const search = globalThis.fetch;
     vi.stubGlobal("fetch", (url: string, init: { body: string }) =>
       /"method":"get/.test(init.body) ? none() : search(url, init),
@@ -108,7 +113,6 @@ it("returns null for what is unknown or not visible", async () => {
     expect(await fetchOverview(session, "any")).toBeNull();
   }
   vi.stubGlobal("fetch", none);
-  expect(await fetchCollectionOverview(session, "any")).toBeNull();
   expect(await fetchDatasetOverview(session, "any")).toBeNull();
 });
 

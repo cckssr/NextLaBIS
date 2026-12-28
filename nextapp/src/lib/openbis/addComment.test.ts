@@ -37,20 +37,23 @@ function stubOpenbis(
     type: { propertyAssignments: unknown[] };
   }>(result);
   collection.modificationDate = 1772000005000;
-  collection.type.propertyAssignments.push({
-    propertyType: {
-      code,
-      label: "Comments",
-      dataType: "XML",
-      managedInternally: true,
-      metaData: {},
-      vocabulary: null,
-      sampleType: null,
-      materialType: null,
+  // Instead of the recorded ones, which have a comment log already.
+  collection.type.propertyAssignments = [
+    {
+      propertyType: {
+        code,
+        label: "Comments",
+        dataType: "XML",
+        managedInternally: true,
+        metaData: {},
+        vocabulary: null,
+        sampleType: null,
+        materialType: null,
+      },
+      mandatory: false,
+      plugin: null,
     },
-    mandatory: false,
-    plugin: null,
-  });
+  ];
 
   const written: string[] = [];
   let reads = 0;

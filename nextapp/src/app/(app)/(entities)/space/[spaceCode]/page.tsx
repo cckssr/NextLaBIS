@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
+import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -55,7 +56,7 @@ export default async function SpaceOverviewPage({
           rights={await getActionRights(space)}
           contents={countContents({
             project: projects.length,
-            object: objects.length,
+            object: objects.total,
           })}
         />
       }
@@ -69,11 +70,19 @@ export default async function SpaceOverviewPage({
         },
         // Rare, so an empty section would only be noise.
         objects:
-          objects.length > 0
+          objects.total > 0
             ? {
                 title: "Objects without project",
-                count: objects.length,
-                content: <EntityTable rows={objects} />,
+                count: objects.total,
+                content: (
+                  <EntityListTable
+                    list={{
+                      kind: "OBJECT",
+                      place: { kind: space.kind, id: space.permId },
+                    }}
+                    firstPage={objects}
+                  />
+                ),
               }
             : undefined,
       }}

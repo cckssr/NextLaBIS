@@ -1,17 +1,13 @@
 // Mock data provider for projects
 // This will be replaced with real openBIS API calls in Phase 2
 
-import {
-  getMockCollections,
-  getMockObjects,
-  getMockProjects,
-} from "@/lib/mocks/mockEntities";
+import { firstPageOf } from "@/lib/entities/entityList";
+import { getObjectListMock } from "@/lib/entities/entityListMock";
+import { getMockCollections, getMockProjects } from "@/lib/mocks/mockEntities";
 import {
   getMockDraftKey,
-  getMockProperties,
   withMockName,
 } from "@/lib/mocks/mockEntityProperties";
-import { isInProjectOverview } from "./isInProjectOverview";
 import type { ProjectOverview } from "./model";
 
 /**
@@ -36,12 +32,11 @@ export function getProjectOverviewMock(
     collections: getMockCollections()
       .filter((c) => c.project?.permId === projectPermId)
       .map(withMockName),
-    objects: getMockObjects()
-      .filter((object) => {
-        if (object.project?.permId !== projectPermId) return false;
-        const { assignments, properties } = getMockProperties(object);
-        return isInProjectOverview(object, assignments, properties);
-      })
-      .map(withMockName),
+    objects: getObjectListMock(
+      firstPageOf({
+        kind: "OBJECT",
+        place: { kind: "PROJECT", id: projectPermId },
+      }),
+    ),
   };
 }
