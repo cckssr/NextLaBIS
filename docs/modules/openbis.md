@@ -136,7 +136,7 @@ OPENBIS_TEST_PASSWORD=…
 - **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
-- **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS.
+- **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS. If it leads directly to the application server, e.g. `http://localhost:8080`, these tests are skipped, and the output says why.
 - **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
@@ -156,6 +156,7 @@ npm run seed-openbis -- --write  # creates or changes it
 Use it only on a test server. Its types, properties, and vocabularies are visible on the whole server, and there is no command to remove them.
 :::
 
+- **The server has to let the user add scripts**, for properties that openBIS computes. Otherwise it refuses the first script, and the run stops. Add `code-plugins.allowed-editing-users = system, admin` to the `service.properties` of the application server (in the Docker image `/etc/openbis/as/service.properties`), restart openBIS, and start the script again.
 - **Everything it creates is marked with `NLB_`**: spaces, types, properties, vocabularies, scripts, tags, and datasets. Codes inside the spaces stay as in the mocks, e.g. `/NLB_SPACE_ONE/QD_CHAR_2024/QD_B1_001`. Properties that openBIS defines itself, such as `NAME`, are used as they are.
 - **It never changes or deletes existing entities.** After an interrupted run, start it again. If a mock changes, its entity on the server keeps the old values.
 - **Some things differ from the mocks**, and the output lists them: a mandatory property without a value gets the one of another entity, data types the version lacks are left out, and datasets are containers without files.
