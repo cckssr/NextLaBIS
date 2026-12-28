@@ -61,7 +61,8 @@ function isOpen(place: PlaceEntity): boolean {
   return project ? isOpen(project) : true;
 }
 
-const openPlaces = (): PlaceEntity[] =>
+/** Where an object can be created, or moved to. */
+export const openPlaces = (): PlaceEntity[] =>
   [...getMockProjects(), ...getMockCollections()].filter(isOpen);
 
 const findPlace = (id: string | undefined) =>

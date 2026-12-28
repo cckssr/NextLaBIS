@@ -44,13 +44,23 @@ function toText({ category, message }: OpenbisError): string {
   if (category === "notFound")
     return "This no longer exists in openBIS, or you may not see it.";
 
-  const frozen = /because \w+ (.+?) is frozen/s.exec(message);
+  const frozen = /because (?:data set|\w+) (.+?) is frozen/s.exec(message);
   if (frozen) return `Not possible, because ${frozen[1]} is frozen in openBIS.`;
   const circular = /^Circular dependency found: (.+)$/s.exec(message);
   if (circular)
     return `Not possible: ${circular[1]} would descend from itself.`;
   if (/^Insert\/Update of object failed because .* not unique/s.test(message))
     return "Another object has this value already, and it has to be unique.";
+  const taken =
+    /^Insert\/Update of sample \(code: (.+?)\) failed because/s.exec(message);
+  if (taken) return `The code ${taken[1]} is taken there already.`;
+  if (/^(Project|Experiment) already exists in the database/.test(message))
+    return "The code is taken there already.";
+  // What is in the trash counts as well, but not every text says so.
+  if (
+    /^(Project|Space) '[^']*' (is being used|can not be deleted)/.test(message)
+  )
+    return "It is not empty. Delete what is in it first, also from the trash.";
   if (/^Value of mandatory property /.test(message)) return "Required";
   if (/is not matching defined pattern/s.test(message))
     return "The value does not have the form this property requires.";

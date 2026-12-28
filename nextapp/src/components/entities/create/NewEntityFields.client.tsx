@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Fieldset,
-  Select,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-  type ComboboxItem,
-} from "@mantine/core";
+import { Fieldset, SimpleGrid, TextInput } from "@mantine/core";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import {
@@ -16,20 +8,9 @@ import {
   validateEntityCode,
 } from "@/lib/entities/entityCode";
 import type { CreatableKind, EntityPlace } from "@/lib/entities/newEntity";
-import { toPlaceId } from "@/lib/utils/entityHref";
 import { useFieldLeave } from "@/components/properties/form/useFieldLeave";
-import { usePropertySelect } from "@/components/properties/base/usePropertySelect";
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
-
-/** Places shown at once; typing narrows the list. */
-const PLACE_LIMIT = 50;
-
-/** What the place of each kind is called. */
-const PLACE_LABELS: Record<CreatableKind, string> = {
-  PROJECT: "Space",
-  COLLECTION: "Project",
-  OBJECT: "Project or collection",
-};
+import { PLACE_LABELS, PlaceSelect } from "./PlaceSelect.client";
 
 /** Place and code of a new entity. */
 export interface NewEntityIdentity {
@@ -75,34 +56,10 @@ export function NewEntityFields({
   const [codeError, setCodeError] = useState<string | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
 
-  const byId = useMemo(
-    () => new Map(places.map((place) => [toPlaceId(place), place])),
-    [places],
-  );
-  const items = useMemo(
-    () =>
-      places.map((place) => ({
-        value: toPlaceId(place),
-        label: place.name ?? place.code,
-      })),
-    [places],
-  );
-  const place = value.placeId ? byId.get(value.placeId) : undefined;
-
   function setPlace(placeId: string | null) {
     onChange({ ...value, placeId });
     setPlaceError(null);
   }
-  const select = usePropertySelect({
-    items,
-    searchText: (item: ComboboxItem) => {
-      const { name, identifier } = byId.get(item.value) ?? {};
-      return `${name ?? ""} ${identifier ?? ""}`;
-    },
-    value: value.placeId,
-    nothingFound: `No matching ${placeLabel.toLowerCase()}`,
-    onChange: setPlace,
-  });
 
   const placeChanged = value.placeId !== initial.placeId;
   const codeChanged = value.code !== initial.code;
@@ -195,30 +152,13 @@ export function NewEntityFields({
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         {/* Where the entity will be. */}
         <div {...trackLeaving("place")}>
-          <Select
-            {...select}
+          <PlaceSelect
             ref={placeRef}
             label={placeLabel}
-            withAsterisk
-            aria-required
-            placeholder="Search by name or code"
-            description={place?.identifier}
-            inputWrapperOrder={["label", "input", "description", "error"]}
+            places={places}
+            value={value.placeId}
+            onChange={setPlace}
             error={placeError}
-            limit={PLACE_LIMIT}
-            renderOption={({ option }) => {
-              const optionPlace = byId.get(option.value);
-              return (
-                <Stack gap={0} miw={0} style={{ overflowWrap: "anywhere" }}>
-                  <Text size="sm">{option.label}</Text>
-                  {optionPlace?.identifier && (
-                    <Text size="xs" c="dimmed">
-                      {optionPlace.identifier}
-                    </Text>
-                  )}
-                </Stack>
-              );
-            }}
           />
         </div>
         {/* Its code; empty if it should be generated. */}

@@ -1,6 +1,8 @@
+import type { TaggableKind } from "@/lib/entities/tags";
 import type { SearchResultDto } from "@/lib/openbis/dto";
 import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { createEntity, findDataStore } from "../openbis-seed/seedOpenbis";
 
 const REASON = "Test of NextLaBIS";
 
@@ -94,4 +96,42 @@ export async function createTestSpace(
     ],
   );
   return { code, projectId, remove: () => removeSpace(session, code) };
+}
+
+/** Identifiers of what an entity is in, besides the project `PROJECT`. */
+export interface TestPlace {
+  collection?: string;
+  object?: string;
+}
+
+/**
+ * Creates an entity without properties, of a type every server has, in the
+ * project `PROJECT` of a space.
+ *
+ * @returns Its permId
+ */
+export async function createSimple(
+  session: OpenbisSession,
+  space: string,
+  { kind, code, ...place }: { kind: TaggableKind; code: string } & TestPlace,
+): Promise<string> {
+  return createEntity(
+    session,
+    {
+      kind,
+      typeCode: "UNKNOWN",
+      properties: {},
+      // The code of a dataset is unique on the whole server.
+      code: kind === "DATASET" ? `${space}_${code}` : code,
+      identifier: "",
+      space,
+      project: `/${space}/PROJECT`,
+      parents: [],
+      components: [],
+      tags: [],
+      computed: {},
+      ...place,
+    },
+    await findDataStore(session),
+  );
 }

@@ -8,7 +8,8 @@ import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
-import { getCanFreeze } from "@/lib/entities/getCanFreeze";
+import { countContents } from "@/lib/entities/deletion";
+import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
@@ -95,7 +96,11 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
           canCreateChild={canCreate}
           // A type without properties leaves nothing to take over.
           canDuplicate={canCreate && overview.assignments.length > 0}
-          canFreeze={await getCanFreeze(object)}
+          rights={await getActionRights(object)}
+          contents={countContents({
+            component: components.length,
+            dataset: datasets.length,
+          })}
         />
       }
       sections={{

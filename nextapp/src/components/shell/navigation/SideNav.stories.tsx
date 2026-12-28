@@ -1,6 +1,6 @@
 import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within, mocked } from "storybook/test";
 
 import { datasetOfObjectInCollection } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
@@ -9,6 +9,7 @@ import {
   getNavigationEntitiesMock,
   getNavigationPathMock,
 } from "@/lib/navigation/mockProvider";
+import { announceNavigationChange } from "@/lib/navigation/navigationChange";
 import {
   readNavigationState,
   writeNavigationState,
@@ -80,6 +81,23 @@ export const ObjectPage: Story = {
     await expect(
       await canvas.findByRole("link", { current: "page" }),
     ).toBeVisible();
+  },
+};
+
+/** The tree loads again by itself, e.g. after the page deleted an entity. */
+export const AfterChange: Story = {
+  args: {
+    loadChildren: fn(async (query) => getNavigationChildrenMock(query)),
+  },
+  play: async ({ canvas, args }) => {
+    await expect(
+      await canvas.findByRole("link", { name: "SPACE_ONE" }),
+    ).toBeVisible();
+    mocked(args.loadChildren).mockResolvedValue({ nodes: [], total: 0 });
+    announceNavigationChange();
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { name: "SPACE_ONE" })).toBeNull(),
+    );
   },
 };
 

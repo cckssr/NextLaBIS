@@ -15,10 +15,9 @@ import { toPlace } from "@/lib/mocks/newEntityChecks";
 import { toPlaceId } from "@/lib/utils/entityHref";
 import type { NewProject, ProjectCreation } from "./model";
 
-const openSpaces = () =>
-  getMockSpaces()
-    .map(({ space }) => space)
-    .filter((space) => !space.frozenForProjects);
+/** Where a project can be created, or moved to. */
+export const openSpaces = () =>
+  getMockSpaces().filter((space) => !space.frozenForProjects);
 
 const findSpace = (id: string | undefined) =>
   openSpaces().find((space) => toPlaceId(space) === id);

@@ -1,4 +1,5 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { announceNavigationChange } from "@/lib/navigation/navigationChange";
 import { entityHref, entityKindPath } from "@/lib/utils/entityHref";
 import type { AnyEntityCreation } from "./entityCreation";
 import type { EntityPatch, EntitySaveResult } from "./entityPatch";
@@ -17,7 +18,7 @@ export type SaveAnyEntity = (
   patch: EntityPatch,
 ) => Promise<EntitySaveResult>;
 
-async function send<T>(
+async function send<T extends { ok: boolean }>(
   method: "PATCH" | "POST",
   path: string,
   body: unknown,
@@ -30,7 +31,10 @@ async function send<T>(
   // Unlike when reading, the login page must not replace the unsaved changes.
   if (response.status === 401) return { ok: false, formError: SESSION_ENDED };
   if (!response.ok) throw new Error(`HTTP status ${response.status}`);
-  return response.json();
+  const result: T = await response.json();
+  // A new entity, name, or parent.
+  if (result.ok) announceNavigationChange();
+  return result;
 }
 
 /**

@@ -2,15 +2,23 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
-import type { EntityActionResult } from "@/lib/entities/entityActions";
+import type {
+  DeletionResult,
+  EntityActionResult,
+} from "@/lib/entities/entityActions";
 import { qdCharCollections } from "@/lib/mocks/mockCollection";
 import { objectDetailMock } from "@/lib/mocks/mockObjectDetail";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
+import { toPlace } from "@/lib/mocks/newEntityChecks";
+import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { EntityActionMenu } from "./EntityActionMenu.client";
 
 const done = async (): Promise<EntityActionResult> => ({ ok: true });
 const { permId, collection, code, tags = [] } = objectDetailMock;
+const [{ space, projects }] = mockSpaceContents;
+const targetProject = projects[1];
+const noRights = { canFreeze: false, canMove: false, canDelete: false };
 
 const meta = {
   title: "Entities/Actions/EntityActionMenu",
@@ -23,10 +31,18 @@ const meta = {
     entity: objectDetailMock,
     canCreateChild: true,
     canDuplicate: true,
-    canFreeze: true,
+    rights: { canFreeze: true, canMove: true, canDelete: true },
+    contents: ["3 datasets"],
     onFreeze: fn(done),
     onChangeTags: fn(done),
     loadOwnTags: async () => ["2024-Q1", "reference"],
+    onMove: fn(done),
+    loadMovePlaces: async () => [toPlace(targetProject)],
+    onDelete: fn(async (): Promise<DeletionResult> => ({
+      ok: true,
+      deletionId: "17",
+    })),
+    onRestore: fn(done),
   },
   decorators: [
     (Story) => (
@@ -58,7 +74,9 @@ export const Default: Story = {
       "New child",
       "Duplicate",
       "Edit tags",
+      "Move",
       "Freeze",
+      "Delete",
     ]);
     await expect(
       screen.getByRole("menuitem", { name: "New child" }),
@@ -113,9 +131,87 @@ export const ChangeTags: Story = {
   },
 };
 
+export const MoveObject: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await openMenu(canvas, userEvent);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Move" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const input = dialog.getByRole("combobox", { name: /^New project/ });
+    await waitFor(() => expect(input).toBeEnabled());
+    await userEvent.type(input, `${targetProject.code}{Enter}`);
+    await userEvent.click(dialog.getByRole("button", { name: "Move" }));
+    await expect(args.onMove).toHaveBeenCalledWith(
+      "OBJECT",
+      permId,
+      expect.objectContaining({
+        kind: "PROJECT",
+        permId: targetProject.permId,
+      }),
+    );
+    await waitFor(() => expect(getRouter().refresh).toHaveBeenCalled());
+    // It fades in.
+    await waitFor(() =>
+      expect(
+        screen.getByText(`${code} moved to ${targetProject.code}`),
+      ).toBeVisible(),
+    );
+  },
+};
+
+const closeTab = fn();
+
+/**
+ * The page above opens, and the tab of the object closes. The notification can
+ * bring the object back from the trash.
+ */
+export const DeleteObjectAndUndo: Story = {
+  parameters: {
+    nextjs: { navigation: { pathname: `/object/${permId}` } },
+  },
+  decorators: [
+    (Story) => (
+      <EntityTabsContext
+        value={{
+          hasDraft: () => false,
+          reportDraft: () => {},
+          close: closeTab,
+        }}
+      >
+        <Story />
+      </EntityTabsContext>
+    ),
+  ],
+  play: async ({ canvas, userEvent, args }) => {
+    await openMenu(canvas, userEvent);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText(/^Reason/), "Broken");
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Move to trash" }),
+    );
+    await expect(args.onDelete).toHaveBeenCalledWith(
+      "OBJECT",
+      permId,
+      "Broken",
+    );
+    await waitFor(() =>
+      expect(getRouter().replace).toHaveBeenCalledWith(
+        `/collection/${collection?.permId}`,
+      ),
+    );
+    await expect(closeTab).toHaveBeenCalledWith(`/object/${permId}`);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await expect(args.onRestore).toHaveBeenCalledWith("17");
+    await expect(
+      await screen.findByRole("link", { name: "Open" }),
+    ).toHaveAttribute("href", `/object/${permId}`);
+  },
+};
+
 /** Who may only read can still tag. */
 export const ReadOnly: Story = {
-  args: { canCreateChild: false, canDuplicate: false, canFreeze: false },
+  args: { canCreateChild: false, canDuplicate: false, rights: noRights },
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual(["Edit tags"]);
   },
@@ -131,7 +227,9 @@ export const Frozen: Story = {
       "New childFrozen for children",
       "Duplicate",
       "Edit tags",
+      "Move",
       "Lock more",
+      "DeleteFrozen",
     ]);
     await expect(
       screen.getByRole("menuitem", { name: /^New child/ }),
@@ -139,7 +237,7 @@ export const Frozen: Story = {
   },
 };
 
-/** Tags and freezing wait until the changes are saved or discarded. */
+/** Everything but the links waits until the changes are saved or discarded. */
 export const WhileEditing: Story = {
   decorators: [
     (Story) => (
@@ -153,7 +251,7 @@ export const WhileEditing: Story = {
   ],
   play: async ({ canvas, userEvent }) => {
     await openMenu(canvas, userEvent);
-    for (const name of [/^Edit tags/, /^Freeze/])
+    for (const name of [/^Edit tags/, /^Move/, /^Freeze/, /^Delete/])
       await expect(screen.getByRole("menuitem", { name })).toHaveAttribute(
         "data-disabled",
       );
@@ -165,22 +263,46 @@ export const Collection: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual([
       "Edit tags",
+      "Move",
       "Freeze",
+      "Delete",
     ]);
   },
 };
 
-/** Spaces and projects have no tags. */
-export const Space: Story = {
-  args: { entity: mockSpaceContents[0].space },
+/** Only an empty project can be deleted, and it has no tags. */
+export const ProjectWithContent: Story = {
+  args: { entity: projects[0], contents: ["2 collections"] },
   play: async ({ canvas, userEvent }) => {
-    await expect(await openMenu(canvas, userEvent)).toEqual(["Freeze"]);
+    await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Move",
+      "Freeze",
+      "DeleteOnly possible when empty",
+    ]);
+    await expect(
+      screen.getByRole("menuitem", { name: /^Delete/ }),
+    ).toHaveAttribute("data-disabled");
+  },
+};
+
+/** A space has no tags, and is in nothing it could leave. */
+export const Space: Story = {
+  args: {
+    entity: space,
+    contents: [],
+    rights: { ...noRights, canFreeze: true, canDelete: true },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Freeze",
+      "Delete",
+    ]);
   },
 };
 
 /** Without any action there is no menu. */
 export const NoActions: Story = {
-  args: { entity: mockSpaceContents[0].space, canFreeze: false },
+  args: { entity: space, rights: noRights },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).toBeNull();
   },

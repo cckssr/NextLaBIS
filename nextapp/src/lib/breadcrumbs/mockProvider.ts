@@ -36,7 +36,7 @@ function trail(...refs: Rel<EntityRef>[]): Crumb[] {
 }
 
 function spaceTrail(code: string): Crumb[] {
-  return trail(getMockSpaces().find((o) => o.space.code === code)?.space);
+  return trail(getMockSpaces().find((space) => space.code === code));
 }
 
 function projectTrail(permId: string): Crumb[] {

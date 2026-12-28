@@ -9,7 +9,8 @@ import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
-import { getCanFreeze } from "@/lib/entities/getCanFreeze";
+import { countContents } from "@/lib/entities/deletion";
+import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
@@ -59,7 +60,11 @@ export default async function CollectionOverviewPage({
       actions={
         <EntityActionMenu
           entity={collection}
-          canFreeze={await getCanFreeze(collection)}
+          rights={await getActionRights(collection)}
+          contents={countContents({
+            object: objects.length,
+            dataset: datasets.length,
+          })}
         />
       }
       sections={{

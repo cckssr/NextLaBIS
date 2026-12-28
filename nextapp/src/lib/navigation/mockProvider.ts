@@ -2,11 +2,11 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import {
-  allMockDatasets,
-  allMockSpaces,
   getMockCollections,
+  getMockDatasets,
   getMockObjects,
   getMockProjects,
+  getMockSpaces,
 } from "@/lib/mocks/mockEntities";
 import { getMockRevision } from "@/lib/mocks/createdEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
@@ -39,11 +39,11 @@ type NavigationEntity =
 const INVENTORY_SPACES = [labStockContent.space.code];
 
 const loadEntities = (): NavigationEntity[] => [
-  ...allMockSpaces.map(({ space }) => space),
+  ...getMockSpaces(),
   ...getMockProjects(),
   ...getMockCollections(),
   ...getMockObjects(),
-  ...allMockDatasets,
+  ...getMockDatasets(),
 ];
 
 /** The collection, project or space an object is in. */
@@ -131,7 +131,7 @@ function buildTree() {
 let tree = buildTree();
 let builtWith = getMockRevision();
 
-/** The tree, built again after the user created or linked entities. */
+/** The tree, built again after the user changed what it shows. */
 function getTree() {
   if (builtWith !== getMockRevision()) {
     tree = buildTree();
@@ -163,7 +163,7 @@ export function getNavigationPathMock(
   const { nodes, parentIds } = getTree();
   let permId: string | undefined = id;
   if (kind === "DATASET") {
-    const dataset = allMockDatasets.find((d) => d.permId === id);
+    const dataset = getMockDatasets().find((d) => d.permId === id);
     permId = (dataset?.object ?? dataset?.collection)?.permId;
   }
   const path: NavigationNode[] = [];

@@ -9,6 +9,8 @@ export interface EntityTabsContextValue {
   hasDraft: (pathname: string) => boolean;
   /** The browser keeps unsaved changes of this page, or no longer. */
   reportDraft: (pathname: string, hasDraft: boolean) => void;
+  /** Closes the tab of a page, because its entity is gone. */
+  close: (pathname: string) => void;
 }
 
 /** `null` without tabs, e.g. in stories of a single page. */
@@ -31,5 +33,9 @@ export function useEntityTab() {
     [report, pathname],
   );
   if (!tabs || !parseEntityHref(pathname)) return null;
-  return { hasDraft: tabs.hasDraft(pathname), reportDraft };
+  return {
+    hasDraft: tabs.hasDraft(pathname),
+    reportDraft,
+    close: () => tabs.close(pathname),
+  };
 }

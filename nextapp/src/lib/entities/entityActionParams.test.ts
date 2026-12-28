@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseFreezeFlags, parseTagPatch } from "./entityActionParams";
+import {
+  parseFreezeFlags,
+  parsePlace,
+  parseReason,
+  parseTagPatch,
+} from "./entityActionParams";
 
 describe("parseFreezeFlags", () => {
   it("accepts the flags of the kind, also none", () => {
@@ -26,4 +31,23 @@ describe("parseTagPatch", () => {
     "refuses %j",
     (body) => expect(parseTagPatch(body)).toBeNull(),
   );
+});
+
+describe("parsePlace", () => {
+  it("accepts only what entities of the kind can be in", () => {
+    const place = { kind: "COLLECTION", permId: "1-1" };
+    expect(parsePlace("OBJECT", place)).toEqual(place);
+    expect(parsePlace("COLLECTION", place)).toBeNull();
+    expect(parsePlace("PROJECT", { ...place, kind: "SPACE" })).not.toBeNull();
+  });
+
+  it.each([null, "1-1", { kind: "PROJECT" }, { kind: "PROJECT", permId: "" }])(
+    "refuses %j",
+    (body) => expect(parsePlace("OBJECT", body)).toBeNull(),
+  );
+});
+
+it("needs a reason with text", () => {
+  expect(parseReason(" Old ")).toBe("Old");
+  for (const body of [null, "  ", 1]) expect(parseReason(body)).toBeNull();
 });

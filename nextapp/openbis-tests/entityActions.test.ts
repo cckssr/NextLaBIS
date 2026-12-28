@@ -13,8 +13,8 @@ import { fetchSpaceRoles } from "@/lib/openbis/fetchSpaceRoles";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { sendFreeze } from "@/lib/openbis/sendFreeze";
 import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
-import { createEntity, findDataStore } from "../openbis-seed/seedOpenbis";
 import { categoryOf, connect } from "./connection";
+import { createSimple, type TestPlace } from "./testSpace";
 
 /**
  * openBIS can never delete what is frozen, so each run leaves a small space
@@ -32,32 +32,8 @@ const TAG = `nlb-test-${Date.now()}`;
 let session: OpenbisSession;
 const ids = {} as Record<OpenbisEntityKind, string>;
 
-const create = (
-  kind: TaggableKind,
-  code: string,
-  place: { collection?: string; object?: string } = {},
-) =>
-  findDataStore(session).then((store) =>
-    createEntity(
-      session,
-      {
-        kind,
-        typeCode: "UNKNOWN",
-        properties: {},
-        // The code of a dataset is unique on the whole server.
-        code: kind === "DATASET" ? `${SPACE}_${code}` : code,
-        identifier: "",
-        space: SPACE,
-        project: PROJECT,
-        parents: [],
-        components: [],
-        tags: [],
-        computed: {},
-        ...place,
-      },
-      store,
-    ),
-  );
+const create = (kind: TaggableKind, code: string, place?: TestPlace) =>
+  createSimple(session, SPACE, { kind, code, ...place });
 
 const load = {
   SPACE: async () => (await fetchSpaceOverview(session, ids.SPACE))!.space,

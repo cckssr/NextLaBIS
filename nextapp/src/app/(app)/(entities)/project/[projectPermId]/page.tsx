@@ -7,7 +7,8 @@ import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityP
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
-import { getCanFreeze } from "@/lib/entities/getCanFreeze";
+import { countContents } from "@/lib/entities/deletion";
+import { getActionRights } from "@/lib/entities/getActionRights";
 import { getProjectOverview } from "@/lib/projects/getProjectOverview";
 
 /**
@@ -52,7 +53,11 @@ export default async function ProjectOverviewPage({
       actions={
         <EntityActionMenu
           entity={project}
-          canFreeze={await getCanFreeze(project)}
+          rights={await getActionRights(project)}
+          contents={countContents({
+            collection: collections.length,
+            object: objects.length,
+          })}
         />
       }
       sections={{
