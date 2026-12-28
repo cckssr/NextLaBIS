@@ -1,16 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { parseCommentLog } from "@/lib/comments/commentLog";
+import type { CommentableKind } from "@/lib/comments/model";
 import type { EntityPatch, EntitySaveResult } from "@/lib/entities/entityPatch";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { addComment } from "@/lib/openbis/addComment";
 import { fetchCanEdit } from "@/lib/openbis/fetchCanEdit";
 import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
 import { fetchDatasetOverview } from "@/lib/openbis/fetchDatasetOverview";
 import { fetchInstanceId } from "@/lib/openbis/fetchInstanceId";
 import { fetchObjectOverview } from "@/lib/openbis/fetchObjectOverview";
+import { fetchPersons } from "@/lib/openbis/fetchPersons";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { searchLinkableObjects } from "@/lib/openbis/searchLinkableObjects";
+import { fetchSessionUser } from "@/lib/openbis/session";
 import { updateEntity } from "@/lib/openbis/updateEntity";
 import { getPropertyCodec } from "@/lib/properties/codecs/codecRegistry";
 import { isSamePropertyValue } from "@/lib/properties/form/formValues";
@@ -73,6 +78,19 @@ async function create(
 /** Another value of the same form, for a property that has to be unique. */
 const withOtherDigits = (value: RawPropertyValue) =>
   String(value).replace(/\d/g, () => String(Math.floor(Math.random() * 10)));
+
+/** One of the mocks, so that it can be created once more. */
+const withUniqueValues = (example: PlannedEntity): PlannedEntity => ({
+  ...example,
+  properties: Object.fromEntries(
+    Object.entries(example.properties).map(([code, value]) => [
+      code,
+      unique.has(`${example.typeCode} ${code}`)
+        ? withOtherDigits(value)
+        : value,
+    ]),
+  ),
+});
 
 const save = (kind: OpenbisEntityKind, permId: string, patch: EntityPatch) =>
   updateEntity(session, kind, permId, patch);
@@ -137,17 +155,10 @@ describe.runIf(mayWrite)("saving", () => {
       ).values(),
     ];
     for (const [index, example] of examples.entries()) {
-      const permId = await create(`EXAMPLE_${index}`, {
-        ...example,
-        properties: Object.fromEntries(
-          Object.entries(example.properties).map(([code, value]) => [
-            code,
-            unique.has(`${example.typeCode} ${code}`)
-              ? withOtherDigits(value)
-              : value,
-          ]),
-        ),
-      });
+      const permId = await create(
+        `EXAMPLE_${index}`,
+        withUniqueValues(example),
+      );
       const { object, assignments } = await load(permId);
       const before = object.properties;
       const inUse = assignments.filter(
@@ -422,6 +433,76 @@ describe.runIf(mayWrite)("saving", () => {
     });
     expect(last[0].permId).toBe(permId);
     expect(last.length).toBeLessThanOrEqual(50);
+  });
+
+  it("adds comments to every kind of entity", async () => {
+    const withComments = (kind: PlannedEntity["kind"]) =>
+      withUniqueValues(
+        planned.find(
+          (entity) =>
+            entity.kind === kind &&
+            Object.keys(entity.properties).some((c) =>
+              c.endsWith("XMLCOMMENTS"),
+            ),
+        )!,
+      );
+    const text = 'if a < b && c > "d":\n  µm 🙂 </root>';
+    const { userId } = await fetchSessionUser(session);
+    const object = await create("COMMENTS", withComments("OBJECT"));
+    for (const [kind, permId, loadCurrent] of [
+      ["OBJECT", object, async () => (await load(object)).object],
+      ...(await Promise.all(
+        [
+          ["COLLECTION", await create("COMMENTED", withComments("COLLECTION"))],
+          [
+            "DATASET",
+            await create(
+              "COMMENTED",
+              withComments("DATASET"),
+              `/${space.code}/PROJECT/COMMENTS`,
+            ),
+          ],
+        ].map(
+          ([kind, permId]) =>
+            [
+              kind as CommentableKind,
+              permId,
+              async () =>
+                kind === "DATASET"
+                  ? (await fetchDatasetOverview(session, permId))!.dataset
+                  : (await fetchCollectionOverview(session, permId))!
+                      .collection,
+            ] as const,
+        ),
+      )),
+    ] as const) {
+      const before = await loadCurrent();
+      const code = Object.keys(before.properties).find((c) =>
+        c.endsWith("XMLCOMMENTS"),
+      )!;
+      const log = String(before.properties[code]);
+
+      const result = await addComment(session, kind, permId, text);
+      const after = await loadCurrent();
+      expect(result, kind).toEqual({
+        ok: true,
+        modificationDate: after.modificationDate.getTime(),
+      });
+      const { [code]: newLog, ...others } = after.properties;
+      expect({ ...others, [code]: log }).toEqual(before.properties);
+      // The old comments are the same, character by character.
+      const end = log.lastIndexOf("</root>");
+      expect(String(newLog).slice(0, end)).toBe(log.slice(0, end));
+      expect(parseCommentLog(newLog)?.at(-1)).toMatchObject({ userId, text });
+    }
+
+    expect(await fetchPersons(session, [userId, "no-such-user"])).toMatchObject(
+      [{ userId }],
+    );
+    expect(await addComment(session, "OBJECT", "NO-SUCH", text)).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/no longer exists/),
+    });
   });
 
   it("knows the installation", async () => {

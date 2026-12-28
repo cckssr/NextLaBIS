@@ -1,6 +1,6 @@
 /**
  * What the user created or changed in the app: entities, links between objects,
- * tags, and what is frozen. It lives in the memory of the server until it
+ * tags, comments, and what is frozen. It lives in the memory of the server until it
  * restarts, so that pages, lists, and links work in Phase 1. Each list has the
  * oldest first, and is empty in Storybook and after a start.
  */
@@ -20,6 +20,8 @@ interface CreatedEntities {
   objects: OpenbisObjectDetail[];
   /** The parents of every object whose parents changed, by its permId. */
   parents: Map<string, EntityRef<"OBJECT">[]>;
+  /** The comment log of every entity with a new comment, by its permId. */
+  commentLogs: Map<string, string>;
   /** Raised with every change of `parents`. */
   revision: { parents: number };
   /** What was frozen, by `entityKey`: the entity itself and these flags. */
@@ -38,6 +40,7 @@ export const {
   collections: createdCollections,
   objects: createdObjects,
   parents: changedParents,
+  commentLogs: changedCommentLogs,
   revision,
   flags: changedFlags,
   tags: changedTags,
@@ -46,6 +49,7 @@ export const {
   collections: [],
   objects: [],
   parents: new Map(),
+  commentLogs: new Map(),
   revision: { parents: 0 },
   flags: new Map(),
   tags: new Map(),
