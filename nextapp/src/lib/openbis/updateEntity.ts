@@ -13,8 +13,7 @@ import type {
   PropertyAssignment,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import { hasEmbeddedImage, toCleanHtml } from "@/lib/richText/safeHtml";
-import { isRichTextProperty } from "@/lib/richText/richTextValue";
+import { cleanRichText } from "./cleanRichText";
 import type { ProjectDto, SampleDto, SpaceDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
 import { ENTITY_REQUESTS, sendUpdate, toPermId } from "./entityRequests";
@@ -22,9 +21,6 @@ import { OpenbisError } from "./OpenbisError";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { toSaveFailure } from "./saveFailure";
 import { toAssignments, toProperties } from "./toModel";
-
-const IMAGE_ERROR =
-  "openBIS does not accept images inside the text. Remove them, then save again.";
 
 /** The values in openBIS now. The description counts as a property. */
 interface StoredValues {
@@ -83,23 +79,6 @@ function findConflicts(
   return conflicts;
 }
 
-/**
- * The rich text among the changed values, cleaned as the ELN does before it
- * writes, because the API stores everything as it comes (decision 16).
- */
-function cleanRichText(
-  assignments: readonly PropertyAssignment[],
-  changed: RawPropertyValues,
-): Record<string, string> {
-  const cleaned: Record<string, string> = {};
-  for (const { propertyType } of assignments) {
-    const value = changed[propertyType.code];
-    if (isRichTextProperty(propertyType) && typeof value === "string")
-      cleaned[propertyType.code] = toCleanHtml(value);
-  }
-  return cleaned;
-}
-
 /** Only what was added and removed: a list can lack hidden objects. */
 const toListUpdate = ({ add, remove }: RelationPatch) =>
   dto("common.update.IdListUpdateValue", {
@@ -141,18 +120,10 @@ export async function updateEntity(
       if (Object.keys(conflicts).length > 0)
         return { ok: false, propertyConflicts: conflicts };
 
-      const richText = cleanRichText(stored.assignments, changed);
-      const withImage = Object.entries(richText).filter(([, html]) =>
-        hasEmbeddedImage(html),
-      );
-      if (withImage.length > 0)
-        return {
-          ok: false,
-          propertyErrors: Object.fromEntries(
-            withImage.map(([code]) => [code, IMAGE_ERROR]),
-          ),
-        };
-      changed = { ...changed, ...richText };
+      const cleaned = cleanRichText(stored.assignments, changed);
+      if (cleaned.propertyErrors)
+        return { ok: false, propertyErrors: cleaned.propertyErrors };
+      changed = cleaned.values;
     }
 
     await sendUpdate(session, kind, permId, {

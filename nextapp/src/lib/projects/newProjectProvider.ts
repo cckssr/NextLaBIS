@@ -3,6 +3,7 @@
 
 import {
   normalizeEntityCode,
+  takenCodeError,
   validateEntityCode,
 } from "@/lib/entities/entityCode";
 import type { EntityCreationResult } from "@/lib/entities/newEntity";
@@ -11,6 +12,7 @@ import { createdProjects, nextPermId } from "@/lib/mocks/createdEntities";
 import { mockProject } from "@/lib/mocks/entityBuilders";
 import { getMockProjects, getMockSpaces } from "@/lib/mocks/mockEntities";
 import { toPlace } from "@/lib/mocks/newEntityChecks";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import type { NewProject, ProjectCreation } from "./model";
 
 const openSpaces = () =>
@@ -19,7 +21,7 @@ const openSpaces = () =>
     .filter((space) => !space.frozenForProjects);
 
 const findSpace = (id: string | undefined) =>
-  openSpaces().find((space) => space.permId === id);
+  openSpaces().find((space) => toPlaceId(space) === id);
 
 /** See `getNewProject`. */
 export function getNewProjectMock(spaceId?: string): NewProject {
@@ -34,7 +36,7 @@ export function getNewProjectMock(spaceId?: string): NewProject {
 export function createProjectMock(
   creation: ProjectCreation,
 ): EntityCreationResult {
-  const space = findSpace(creation.spaceId);
+  const space = findSpace(creation.placeId);
   if (!space) {
     return { ok: false, formError: "The space is frozen or does not exist." };
   }
@@ -45,9 +47,7 @@ export function createProjectMock(
   const codeError = !code
     ? "Required"
     : (validateEntityCode(code) ??
-      (isTaken
-        ? `There is already a project ${code} in this space`
-        : undefined));
+      (isTaken ? takenCodeError("PROJECT", code) : undefined));
   if (codeError) return { ok: false, codeError };
 
   const now = new Date();

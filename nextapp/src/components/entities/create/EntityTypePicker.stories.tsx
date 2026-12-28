@@ -7,6 +7,7 @@ import { getCollectionTypeChoiceMock } from "@/lib/collections/newCollectionProv
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { getObjectTypeChoiceMock } from "@/lib/objects/newObjectProvider";
 import { permId } from "@/lib/mocks/entityBuilders";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { EntityTypePicker } from "./EntityTypePicker.client";
 
 const collection = findMockCollection("QD_STABILITY_TEST");
@@ -14,7 +15,7 @@ const collection = findMockCollection("QD_STABILITY_TEST");
 const meta = {
   title: "Entities/Create/EntityTypePicker",
   component: EntityTypePicker,
-  args: getObjectTypeChoiceMock(collection.permId),
+  args: getObjectTypeChoiceMock(toPlaceId(collection)),
 } satisfies Meta<typeof EntityTypePicker>;
 
 export default meta;
@@ -29,14 +30,14 @@ export const InCollection: Story = {
     const [, first] = canvas.getAllByRole("link");
     await expect(first).toHaveAttribute(
       "href",
-      `/create/object?type=TENSILE_TEST&in=${collection.permId}`,
+      `/create/object?type=TENSILE_TEST&in=${encodeURIComponent(toPlaceId(collection))}`,
     );
   },
 };
 
 /** The type a collection is meant for (`DEFAULT_OBJECT_TYPE`) is first. */
 export const DefaultType: Story = {
-  args: getObjectTypeChoiceMock(collectionOldRuns.permId),
+  args: getObjectTypeChoiceMock(toPlaceId(collectionOldRuns)),
   play: async ({ canvas }) => {
     const [, first] = canvas.getAllByRole("link");
     await expect(first).toHaveTextContent(/^QUANTUM_DOT_SAMPLE.*Default/);
@@ -56,7 +57,7 @@ export const NoPlace: Story = {
 
 /** Types for a new collection, first those the project has already. */
 export const CollectionTypes: Story = {
-  args: getCollectionTypeChoiceMock(qdCharProject.permId),
+  args: getCollectionTypeChoiceMock(toPlaceId(qdCharProject)),
   play: async ({ canvas }) => {
     const [, first] = canvas.getAllByRole("link");
     await expect(first).toHaveTextContent(
@@ -64,7 +65,7 @@ export const CollectionTypes: Story = {
     );
     await expect(first).toHaveAttribute(
       "href",
-      `/create/collection?type=CHARACTERIZATION_DATA&in=${qdCharProject.permId}`,
+      `/create/collection?type=CHARACTERIZATION_DATA&in=${encodeURIComponent(toPlaceId(qdCharProject))}`,
     );
   },
 };

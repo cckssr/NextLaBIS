@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { runAsUser } from "@/lib/auth/getSession";
 import { getEditAccess } from "@/lib/entities/getEditAccess";
+import { fetchCanCreate } from "@/lib/openbis/fetchCanCreate";
 import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getCollectionOverviewMock } from "./mockProvider";
@@ -23,15 +24,18 @@ export const getCollectionOverview = cache(
     collectionPermId: OpenbisPermId,
   ): Promise<CollectionOverview | null> => {
     if (!getOpenbisServer()) return getCollectionOverviewMock(collectionPermId);
-    const [overview, access] = await runAsUser((session) =>
-      Promise.all([
+    return runAsUser(async (session) => {
+      const [overview, access] = await Promise.all([
         fetchCollectionOverview(session, collectionPermId),
         getEditAccess(session, "COLLECTION", collectionPermId),
-      ]),
-    );
-    // Creating and files are not connected to openBIS yet.
-    return (
-      overview && { ...overview, ...access, canCreate: false, files: null }
-    );
+      ]);
+      if (!overview) return null;
+      const { project } = overview.collection;
+      const canCreate =
+        project?.identifier !== undefined &&
+        (await fetchCanCreate(session, "OBJECT", project.identifier));
+      // Files are not connected to openBIS yet.
+      return { ...overview, ...access, canCreate, files: null };
+    });
   },
 );

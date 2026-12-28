@@ -19,7 +19,7 @@ import type {
   EntityTypeChoice,
   TypedCreatableKind,
 } from "@/lib/entities/newEntity";
-import { newEntityHref } from "@/lib/utils/entityHref";
+import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import { filterEntityTypes, type FoundEntityType } from "./filterEntityTypes";
 import { NewEntityBackLink } from "./NewEntityBackLink.client";
@@ -185,14 +185,14 @@ export function EntityTypePicker({
           kind={kind}
           title={`Used in ${place?.name ?? place?.code}`}
           found={likely}
-          placeId={place?.permId}
+          placeId={place ? toPlaceId(place) : undefined}
           parentId={parent?.permId}
         />
         <TypeList
           kind={kind}
           title={likely.length > 0 ? "Other types" : null}
           found={others}
-          placeId={place?.permId}
+          placeId={place ? toPlaceId(place) : undefined}
           parentId={parent?.permId}
         />
       </Stack>

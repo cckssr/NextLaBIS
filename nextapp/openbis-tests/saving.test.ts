@@ -28,30 +28,20 @@ import {
   findDataStore,
 } from "../openbis-seed/seedOpenbis";
 import { connect } from "./connection";
+import { createTestSpace, mayWrite, type TestSpace } from "./testSpace";
 
 /**
  * These tests write. Everything they change is in a space of their own, which
  * they delete again.
  */
-const isAllowed = process.env.OPENBIS_TEST_WRITE === "1";
-if (!isAllowed)
-  console.log("Saving is not tested: OPENBIS_TEST_WRITE is not 1");
-
-const SPACE = `NLB_TEST_SAVING_${Date.now()}`;
-const PROJECT = `/${SPACE}/PROJECT`;
-const REASON = "Test of saving";
+if (!mayWrite) console.log("Saving is not tested: OPENBIS_TEST_WRITE is not 1");
 
 let session: OpenbisSession;
 let store: string | null;
 let planned: PlannedEntity[];
 /** Properties whose value may exist only once, as type and code. */
 let unique: Set<string>;
-let projectId = "";
-const created: Record<PlannedEntity["kind"], string[]> = {
-  COLLECTION: [],
-  OBJECT: [],
-  DATASET: [],
-};
+let space: TestSpace;
 
 /** Creates an entity in the space of the test, like one of the mocks. */
 async function create(
@@ -59,17 +49,17 @@ async function create(
   { kind, typeCode, properties }: PlannedEntity,
   object?: string,
 ): Promise<string> {
-  const permId = await createEntity(
+  return createEntity(
     session,
     {
       kind,
       typeCode,
       properties,
       // The code of a dataset is unique on the whole server.
-      code: kind === "DATASET" ? `${SPACE}_${code}` : code,
+      code: kind === "DATASET" ? `${space.code}_${code}` : code,
       identifier: "",
-      space: SPACE,
-      project: PROJECT,
+      space: space.code,
+      project: `/${space.code}/PROJECT`,
       object,
       parents: [],
       components: [],
@@ -78,8 +68,6 @@ async function create(
     },
     store,
   );
-  created[kind].push(permId);
-  return permId;
 }
 
 /** Another value of the same form, for a property that has to be unique. */
@@ -96,7 +84,7 @@ const load = async (permId: string) =>
   (await fetchObjectOverview(session, permId))!;
 
 beforeAll(async () => {
-  if (!isAllowed) return;
+  if (!mayWrite) return;
   session = await connect();
   const plan = await createPlan(session);
   planned = plan.entities;
@@ -108,66 +96,16 @@ beforeAll(async () => {
     ),
   );
   store = await findDataStore(session);
-  await callOpenbis(session, "createSpaces", [
-    [dto("space.create.SpaceCreation", { code: SPACE })],
-  ]);
-  const [project] = await callOpenbis<{ permId: string }[]>(
-    session,
-    "createProjects",
-    [
-      [
-        dto("project.create.ProjectCreation", {
-          code: "PROJECT",
-          spaceId: dto("space.id.SpacePermId", { permId: SPACE }),
-        }),
-      ],
-    ],
-  );
-  projectId = project.permId;
+  space = await createTestSpace(session, "SAVING");
 });
 
 afterAll(async () => {
   if (!session) return;
-  for (const [kind, methods, id, options] of [
-    [
-      "DATASET",
-      "DataSets",
-      "dataset.id.DataSetPermId",
-      "dataset.delete.DataSetDeletionOptions",
-    ],
-    [
-      "OBJECT",
-      "Samples",
-      "sample.id.SamplePermId",
-      "sample.delete.SampleDeletionOptions",
-    ],
-    [
-      "COLLECTION",
-      "Experiments",
-      "experiment.id.ExperimentPermId",
-      "experiment.delete.ExperimentDeletionOptions",
-    ],
-  ] as const) {
-    if (created[kind].length === 0) continue;
-    const deletion = await callOpenbis(session, `delete${methods}`, [
-      created[kind].map((permId) => dto(id, { permId })),
-      dto(options, { reason: REASON }),
-    ]);
-    if (deletion) await callOpenbis(session, "confirmDeletions", [[deletion]]);
-  }
-  if (projectId)
-    await callOpenbis(session, "deleteProjects", [
-      [dto("project.id.ProjectPermId", { permId: projectId })],
-      dto("project.delete.ProjectDeletionOptions", { reason: REASON }),
-    ]);
-  await callOpenbis(session, "deleteSpaces", [
-    [dto("space.id.SpacePermId", { permId: SPACE })],
-    dto("space.delete.SpaceDeletionOptions", { reason: REASON }),
-  ]);
+  await space?.remove();
   await callOpenbis(session, "logout");
 });
 
-describe.runIf(isAllowed)("saving", () => {
+describe.runIf(mayWrite)("saving", () => {
   /** An object with a name, for tests that need nothing special. */
   let nameCode: string;
   let named: PlannedEntity;
@@ -359,7 +297,7 @@ describe.runIf(isAllowed)("saving", () => {
     const dataset = await create(
       "DATASET",
       like("DATASET"),
-      `${PROJECT}/WITH_DATASET`,
+      `/${space.code}/PROJECT/WITH_DATASET`,
     );
     const loadDataset = async () =>
       (await fetchDatasetOverview(session, dataset))!.dataset;
@@ -381,13 +319,14 @@ describe.runIf(isAllowed)("saving", () => {
     for (const [kind, permId, loadCurrent] of [
       [
         "SPACE",
-        SPACE,
-        async () => (await fetchSpaceOverview(session, SPACE))!.space,
+        space.code,
+        async () => (await fetchSpaceOverview(session, space.code))!.space,
       ],
       [
         "PROJECT",
-        projectId,
-        async () => (await fetchProjectOverview(session, projectId))!.project,
+        space.projectId,
+        async () =>
+          (await fetchProjectOverview(session, space.projectId))!.project,
       ],
     ] as const) {
       const { modificationDate } = await loadCurrent();
@@ -449,12 +388,15 @@ describe.runIf(isAllowed)("saving", () => {
   it("finds objects to link", async () => {
     const permId = await create("FIND_ME", {
       ...named,
-      properties: { ...named.properties, [nameCode]: `Needle of ${SPACE}` },
+      properties: {
+        ...named.properties,
+        [nameCode]: `Needle of ${space.code}`,
+      },
     });
     for (const text of [
-      `${PROJECT}/find_me`,
-      `needle ${SPACE}`,
-      `${SPACE} ${named.typeCode} needle`,
+      `/${space.code}/PROJECT/find_me`,
+      `needle ${space.code}`,
+      `${space.code} ${named.typeCode} needle`,
       permId,
     ]) {
       const found = await searchLinkableObjects(session, {

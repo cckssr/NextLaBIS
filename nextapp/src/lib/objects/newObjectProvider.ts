@@ -35,10 +35,13 @@ import type {
   OpenbisObject,
   OpenbisProject,
 } from "@/lib/model/OpenBISModel";
+import type { NewObjectQuery } from "./model";
 import { changeMockLinks } from "./linkProvider";
 import { loadMockRefs } from "./mockProvider";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import {
   normalizeEntityCode,
+  takenCodeError,
   validateEntityCode,
 } from "@/lib/entities/entityCode";
 
@@ -62,7 +65,7 @@ const openPlaces = (): PlaceEntity[] =>
   [...getMockProjects(), ...getMockCollections()].filter(isOpen);
 
 const findPlace = (id: string | undefined) =>
-  openPlaces().find((place) => place.permId === id);
+  openPlaces().find((place) => toPlaceId(place) === id);
 
 /** The object a new one is made from; `null` if it takes no children. */
 const findParent = (id: string | undefined) =>
@@ -112,14 +115,6 @@ export function getObjectTypeChoiceMock(
   };
 }
 
-export interface NewObjectQuery {
-  typeCode?: string;
-  placeId?: string;
-  sourceId?: string;
-  /** permId of the object to link as parent; not together with `sourceId`. */
-  parentId?: string;
-}
-
 /** See `getNewObject`. */
 export function getNewObjectMock({
   typeCode,
@@ -137,7 +132,9 @@ export function getNewObjectMock({
 
   const { assignments } = type;
   const sourcePlace = source?.collection ?? source?.project;
-  const place = findPlace(placeId ?? sourcePlace?.permId);
+  const place = findPlace(
+    placeId ?? (sourcePlace ? toPlaceId(sourcePlace) : undefined),
+  );
   return {
     kind: "OBJECT",
     type: {
@@ -159,7 +156,6 @@ export function getNewObjectMock({
       : parent
         ? [withMockName(parent)]
         : [],
-    // Phase 2: server and user of the session
     draftKey: toDraftKey({
       instance: "mock",
       userId: commonUsers.johnDoe.userId,
@@ -209,7 +205,7 @@ export function createObjectMock(
   const codeError =
     validateEntityCode(code) ??
     (objects.some((o) => o.identifier === object.identifier)
-      ? `There is already an object ${code} in this project`
+      ? takenCodeError("OBJECT", code)
       : undefined);
 
   const { properties } = creation;

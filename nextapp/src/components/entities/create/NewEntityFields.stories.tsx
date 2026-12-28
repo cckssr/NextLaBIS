@@ -7,12 +7,13 @@ import { findMockCollection } from "@/lib/mocks/mockCollection";
 import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
 import { getNewProjectMock } from "@/lib/projects/newProjectProvider";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { NewEntityFields } from "./NewEntityFields.client";
 
 const collection = findMockCollection("QD_BATCH_001");
 const newObject = getNewObjectMock({ typeCode: "XRD" });
 const { spaces } = getNewProjectMock();
-const chosen = { placeId: collection.permId, code: "" };
+const chosen = { placeId: toPlaceId(collection), code: "" };
 
 const onSave = fn(async (): Promise<EntitySaveResult> => ({ ok: true }));
 
@@ -145,8 +146,8 @@ export const ProjectCodeMissing: Story = {
     kind: "PROJECT",
     places: spaces,
     generatedCodePrefix: undefined,
-    initial: { placeId: "SPACE_ONE", code: "" },
-    value: { placeId: "SPACE_ONE", code: "" },
+    initial: { placeId: "/space/SPACE_ONE", code: "" },
+    value: { placeId: "/space/SPACE_ONE", code: "" },
   },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("combobox", { name: /^Space/ })).toHaveValue(

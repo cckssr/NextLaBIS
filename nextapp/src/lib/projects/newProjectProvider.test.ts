@@ -4,11 +4,12 @@ import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { getNewCollectionMock } from "@/lib/collections/newCollectionProvider";
 import { createdProjects } from "@/lib/mocks/createdEntities";
 import { getSpaceOverviewMock } from "@/lib/spaces/mockProvider";
+import { entityHref } from "@/lib/utils/entityHref";
 import { getProjectOverviewMock } from "./mockProvider";
 import { createProjectMock, getNewProjectMock } from "./newProjectProvider";
 
 const creation = {
-  spaceId: "NANO_LAB",
+  placeId: "/space/NANO_LAB",
   code: "ald_2026",
   description: "Oxide films",
 };
@@ -33,7 +34,7 @@ describe("createProjectMock", () => {
     expect(
       getNewCollectionMock({
         typeCode: "COLLECTION",
-        projectId: result.permId,
+        projectId: entityHref("PROJECT", result.permId),
       })?.place?.code,
     ).toBe("ALD_2026");
   });
@@ -47,13 +48,14 @@ describe("createProjectMock", () => {
     }
     // The same code in another space is fine.
     expect(
-      createProjectMock({ spaceId: "SPACE_ONE", code: "THINFILM_ALD" }).ok,
+      createProjectMock({ placeId: "/space/SPACE_ONE", code: "THINFILM_ALD" })
+        .ok,
     ).toBe(true);
   });
 });
 
 describe("getNewProjectMock", () => {
   it("takes an unknown space as none", () => {
-    expect(getNewProjectMock("NOPE").space).toBeNull();
+    expect(getNewProjectMock("/space/NOPE").space).toBeNull();
   });
 });

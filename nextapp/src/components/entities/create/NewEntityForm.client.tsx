@@ -25,7 +25,8 @@ import type { OpenbisObject } from "@/lib/model/OpenBISModel";
 import type { SearchObjects } from "@/lib/objects/model";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import { entityHref, newEntityHref } from "@/lib/utils/entityHref";
+import { requestCreation } from "@/lib/entities/entityRequests";
+import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { ObjectRelationFields } from "../relations/ObjectRelationFields.client";
@@ -43,7 +44,8 @@ export interface NewEntityFormProps {
   newEntity: NewEntity;
   /** Start with *Create another* checked; only for objects. */
   another?: boolean;
-  onCreate: CreateEntity;
+  /** Without it, the server creates the entity. */
+  onCreate?: CreateEntity;
   /** Finds parents and children; without it, the server searches. */
   onSearchObjects?: SearchObjects;
 }
@@ -84,7 +86,7 @@ export function NewEntityForm({
   const rootRef = useRef<HTMLDivElement>(null);
   const [another, setAnother] = useState(initialAnother);
   const [initial] = useState<NewEntityIdentity>({
-    placeId: place?.permId ?? null,
+    placeId: place && toPlaceId(place),
     code: "",
   });
   const [identity, setIdentity] = useState(initial);
@@ -114,10 +116,13 @@ export function NewEntityForm({
     input?.select();
   }, [isDuplicate]);
 
+  const create: CreateEntity =
+    onCreate ?? ((data) => requestCreation({ kind, data }));
+
   const handleSave: SaveEntity = async (patch) => {
     // `prepare` of the fields made sure that there is one.
     if (identity.placeId === null) return { ok: false };
-    const result = await onCreate({
+    const result = await create({
       typeCode: type.code,
       placeId: identity.placeId,
       code: identity.code || undefined,
@@ -150,9 +155,13 @@ export function NewEntityForm({
           })
         : entityHref(kind, permId),
     );
+    // Lists the browser has kept would miss it when the user goes back.
+    router.refresh();
   }
 
-  const chosenPlace = places.find(({ permId }) => permId === identity.placeId);
+  const chosenPlace = places.find(
+    (candidate) => toPlaceId(candidate) === identity.placeId,
+  );
   const generatedCodePrefix =
     kind === "COLLECTION"
       ? chosenPlace && collectionCodePrefix(chosenPlace.code)

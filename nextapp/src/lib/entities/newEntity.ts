@@ -77,7 +77,7 @@ export interface NewEntity extends PropertiesOverview {
 /** A new object or collection as the user entered it. */
 export interface EntityCreation {
   typeCode: string;
-  /** permId of the place: a project, for objects also a collection. */
+  /** The place (`toPlaceId`): a project, for objects also a collection. */
   placeId: string;
   /** Without one, openBIS generates it. */
   code?: string;

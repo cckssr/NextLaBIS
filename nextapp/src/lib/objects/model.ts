@@ -48,3 +48,14 @@ export interface ObjectOverview extends PropertiesOverview {
    */
   files: OpenbisFile[] | null;
 }
+
+/** What is chosen already on the page for a new object. */
+export interface NewObjectQuery {
+  typeCode?: string;
+  /** See `toPlaceId`. */
+  placeId?: string;
+  /** permId of the object to duplicate; it decides the type. */
+  sourceId?: string;
+  /** permId of the object to link as parent; not together with `sourceId`. */
+  parentId?: string;
+}

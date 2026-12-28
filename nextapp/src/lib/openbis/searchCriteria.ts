@@ -91,6 +91,11 @@ export const withObjectTypePart = (text: string) =>
     criteria: [withCodePart(text)],
   });
 
+export const withCollectionType = (code: string) =>
+  dto("experiment.search.ExperimentTypeSearchCriteria", {
+    criteria: [withCode(code)],
+  });
+
 export const WITHOUT_PROJECT = dto("project.search.NoProjectSearchCriteria");
 export const WITHOUT_COLLECTION = dto(
   "experiment.search.NoExperimentSearchCriteria",

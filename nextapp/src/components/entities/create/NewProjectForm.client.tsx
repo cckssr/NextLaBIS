@@ -6,7 +6,8 @@ import { useRef, useState } from "react";
 
 import type { SaveEntity } from "@/lib/entities/entityPatch";
 import type { CreateProject, NewProject } from "@/lib/projects/model";
-import { entityHref } from "@/lib/utils/entityHref";
+import { requestCreation } from "@/lib/entities/entityRequests";
+import { entityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { NewEntityBackLink } from "./NewEntityBackLink.client";
 import {
@@ -20,7 +21,8 @@ import { showCreated } from "./showCreated";
 export interface NewProjectFormProps {
   /** Read once: give the form a `key` that changes with the space. */
   newProject: NewProject;
-  onCreate: CreateProject;
+  /** Without it, the server creates the project. */
+  onCreate?: CreateProject;
 }
 
 /**
@@ -28,11 +30,17 @@ export interface NewProjectFormProps {
  * and no properties, so there is only this one step. Afterwards the page of
  * the project opens.
  */
-export function NewProjectForm({ newProject, onCreate }: NewProjectFormProps) {
+const createOnServer: CreateProject = (data) =>
+  requestCreation({ kind: "PROJECT", data });
+
+export function NewProjectForm({
+  newProject,
+  onCreate = createOnServer,
+}: NewProjectFormProps) {
   const { spaces, space } = newProject;
   const router = useRouter();
   const [initial] = useState<NewEntityIdentity>({
-    placeId: space?.permId ?? null,
+    placeId: space && toPlaceId(space),
     code: "",
   });
   const [identity, setIdentity] = useState(initial);
@@ -43,7 +51,7 @@ export function NewProjectForm({ newProject, onCreate }: NewProjectFormProps) {
     // `prepare` of the fields made sure that there is one.
     if (identity.placeId === null) return { ok: false };
     const result = await onCreate({
-      spaceId: identity.placeId,
+      placeId: identity.placeId,
       code: identity.code,
       description: description.trim() || undefined,
     });
@@ -57,6 +65,8 @@ export function NewProjectForm({ newProject, onCreate }: NewProjectFormProps) {
     showCreated(created.current.code);
     // Not a link, but nothing is unsaved any more.
     router.push(entityHref("PROJECT", created.current.permId));
+    // Lists the browser has kept would miss it when the user goes back.
+    router.refresh();
   }
 
   return (

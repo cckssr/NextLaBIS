@@ -1,16 +1,22 @@
-import { assertMockData } from "@/lib/mocks/assertMockData";
+import { runAsUser } from "@/lib/auth/getSession";
+import { fetchPlaces } from "@/lib/openbis/fetchPlaces";
+import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import type { NewProject } from "./model";
 import { getNewProjectMock } from "./newProjectProvider";
 
 /**
  * Fetch what the form for a new project needs.
- * In Phase 2, this will call the openBIS API instead of mock data.
+ * Without an openBIS server it returns mock data.
  *
- * @param spaceId permId of a space. One that is unknown or takes no projects
- *   counts as none.
+ * @param spaceId A space (`toPlaceId`). One that is unknown or takes no
+ *   projects counts as none.
  */
 export async function getNewProject(spaceId?: string): Promise<NewProject> {
-  // Phase 1: Use mock data
-  assertMockData();
-  return getNewProjectMock(spaceId);
+  if (!getOpenbisServer()) return getNewProjectMock(spaceId);
+  const spaces = await runAsUser((session) => fetchPlaces(session, "PROJECT"));
+  return {
+    spaces,
+    space: spaces.find((space) => toPlaceId(space) === spaceId) ?? null,
+  };
 }

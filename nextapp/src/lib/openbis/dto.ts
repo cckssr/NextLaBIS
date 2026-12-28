@@ -109,6 +109,8 @@ export interface EntityTypeDto {
   code: string;
   description: string | null;
   propertyAssignments: Ref<PropertyAssignmentDto>[] | null;
+  /** Only types of objects have one. */
+  generatedCodePrefix?: string | null;
 }
 
 interface EntityWithPropertiesDto extends EntityDto {

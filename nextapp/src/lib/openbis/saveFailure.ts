@@ -14,10 +14,12 @@ function findProperty(
 ): string | undefined {
   const codes = Object.keys(changed);
   if (propertyCode !== undefined)
-    // Some texts leave out the `$` that internal codes have on 20.10.
+    // Some texts leave out the `$` that internal codes have on 20.10, others
+    // put the type before the code.
     return (
       codes.find((code) => code.toUpperCase() === propertyCode) ??
       codes.find((code) => code.toUpperCase() === `$${propertyCode}`) ??
+      codes.find((code) => propertyCode.endsWith(`.${code.toUpperCase()}`)) ??
       propertyCode
     );
   const text = message.toLowerCase();
@@ -49,6 +51,7 @@ function toText({ category, message }: OpenbisError): string {
     return `Not possible: ${circular[1]} would descend from itself.`;
   if (/^Insert\/Update of object failed because .* not unique/s.test(message))
     return "Another object has this value already, and it has to be unique.";
+  if (/^Value of mandatory property /.test(message)) return "Required";
   if (/is not matching defined pattern/s.test(message))
     return "The value does not have the form this property requires.";
   return message

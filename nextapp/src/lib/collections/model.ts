@@ -23,3 +23,10 @@ export interface CollectionOverview extends PropertiesOverview {
    */
   files: OpenbisFile[] | null;
 }
+
+/** What is chosen already on the page for a new collection. */
+export interface NewCollectionQuery {
+  typeCode?: string;
+  /** See `toPlaceId`. */
+  projectId?: string;
+}

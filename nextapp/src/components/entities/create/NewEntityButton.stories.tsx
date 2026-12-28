@@ -3,6 +3,7 @@ import { expect } from "storybook/test";
 
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { NewEntityButton } from "./NewEntityButton.client";
 
 const collection = findMockCollection("QD_BATCH_001");
@@ -18,27 +19,36 @@ type Story = StoryObj<typeof meta>;
 
 /** On the page of a project or collection: the place is chosen already. */
 export const InPlace: Story = {
-  args: { placeId: collection.permId },
+  args: { place: collection },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "New object" }),
-    ).toHaveAttribute("href", `/create/object?in=${collection.permId}`);
+    ).toHaveAttribute(
+      "href",
+      `/create/object?in=${encodeURIComponent(toPlaceId(collection))}`,
+    );
   },
 };
 
 /** On the page of a project. */
 export const Collection: Story = {
-  args: { kind: "COLLECTION", placeId: qdCharProject.permId },
+  args: { kind: "COLLECTION", place: qdCharProject },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "New collection" }),
-    ).toHaveAttribute("href", `/create/collection?in=${qdCharProject.permId}`);
+    ).toHaveAttribute(
+      "href",
+      `/create/collection?in=${encodeURIComponent(toPlaceId(qdCharProject))}`,
+    );
   },
 };
 
 /** On the page of a space. */
 export const Project: Story = {
-  args: { kind: "PROJECT", placeId: "SPACE_ONE" as OpenbisPermId },
+  args: {
+    kind: "PROJECT",
+    place: { kind: "SPACE", permId: "SPACE_ONE" as OpenbisPermId },
+  },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "New project" }),

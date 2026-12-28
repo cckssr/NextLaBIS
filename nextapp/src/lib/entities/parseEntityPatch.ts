@@ -1,22 +1,6 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import type { RawPropertyValues } from "@/lib/properties/model";
 import type { EntityPatch, RelationPatch } from "./entityPatch";
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-function isRawValue(value: unknown): boolean {
-  if (Array.isArray(value)) return value.every(isRawValue);
-  return (
-    value === null || ["string", "number", "boolean"].includes(typeof value)
-  );
-}
-
-const isValues = (value: unknown): value is RawPropertyValues =>
-  isRecord(value) && Object.values(value).every(isRawValue);
-
-const isTextList = (value: unknown) =>
-  Array.isArray(value) && value.every((item) => typeof item === "string");
+import { isPropertyValues, isRecord, isTextList } from "./requestBody";
 
 const isRelation = (value: unknown): value is RelationPatch =>
   isRecord(value) && isTextList(value.add) && isTextList(value.remove);
@@ -31,8 +15,8 @@ const FIELDS: Record<OpenbisEntityKind, (keyof EntityPatch)[]> = {
 };
 
 const CHECKS: Record<keyof EntityPatch, (value: unknown) => boolean> = {
-  properties: isValues,
-  before: isValues,
+  properties: isPropertyValues,
+  before: isPropertyValues,
   description: (value) => value === null || typeof value === "string",
   parents: isRelation,
   children: isRelation,

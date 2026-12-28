@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { NewEntityForm } from "@/components/entities/create/NewEntityForm.client";
 import { EntityTypePicker } from "@/components/entities/create/EntityTypePicker.client";
-import { createObject } from "@/lib/objects/createObject";
 import { getNewObject } from "@/lib/objects/getNewObject";
 import { getObjectTypeChoice } from "@/lib/objects/getObjectTypeChoice";
 import { firstParam } from "@/lib/utils/firstParam";
@@ -47,7 +46,6 @@ export default async function NewObjectPage({
       key={JSON.stringify([typeCode, sourceId, parentId, placeId])}
       newEntity={newObject}
       another={firstParam(params.another) === "1"}
-      onCreate={createObject}
     />
   );
 }

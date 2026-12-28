@@ -5,15 +5,6 @@ import { PATH_HEADER, SESSION_COOKIE } from "@/lib/auth/sessionCookie";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
 /**
- * Pages that can show only mock data. With openBIS configured, a notice takes
- * their place. Remove a page here when its domain function calls openBIS.
- */
-const MOCK_PAGES = ["/create"];
-
-const isBelow = (pathname: string, page: string) =>
-  pathname === page || pathname.startsWith(`${page}/`);
-
-/**
  * Runs before every page. Does nothing without openBIS. It only looks whether
  * there is a cookie; whether it is valid is checked where data is loaded
  * (`runAsUser`).
@@ -28,11 +19,7 @@ export function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, path);
-  return MOCK_PAGES.some((page) => isBelow(pathname, page))
-    ? NextResponse.rewrite(new URL("/not-connected", request.url), {
-        request: { headers },
-      })
-    : NextResponse.next({ request: { headers } });
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

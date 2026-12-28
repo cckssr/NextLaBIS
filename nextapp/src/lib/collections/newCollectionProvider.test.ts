@@ -9,6 +9,7 @@ import { qdCharProject } from "@/lib/mocks/mockCollection";
 import { getNavigationPathMock } from "@/lib/navigation/mockProvider";
 import { createObjectMock } from "@/lib/objects/newObjectProvider";
 import { getProjectOverviewMock } from "@/lib/projects/mockProvider";
+import { entityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { getCollectionOverviewMock } from "./mockProvider";
 import {
   createCollectionMock,
@@ -18,7 +19,7 @@ import {
 
 const batch: EntityCreation = {
   typeCode: "SYNTHETIC_SAMPLE_BATCH",
-  placeId: qdCharProject.permId,
+  placeId: toPlaceId(qdCharProject),
   properties: { NAME: "InP", "SYNTHETIC_SAMPLE_BATCH.STATUS": "PLANNED" },
 };
 
@@ -39,7 +40,7 @@ describe("createCollectionMock", () => {
 
     const object = createObjectMock({
       typeCode: "PRECURSOR_SOLUTION",
-      placeId: result.permId,
+      placeId: entityHref("COLLECTION", result.permId),
       properties: {},
     });
     if (!object.ok) throw new Error("Not created");
@@ -71,7 +72,7 @@ describe("createCollectionMock", () => {
 
 describe("types of new collections", () => {
   it("counts those of the project", () => {
-    const { types } = getCollectionTypeChoiceMock(qdCharProject.permId);
+    const { types } = getCollectionTypeChoiceMock(toPlaceId(qdCharProject));
     expect(
       types.find(({ code }) => code === "SYNTHETIC_SAMPLE_BATCH")?.usedInPlace,
     ).toBe(3);

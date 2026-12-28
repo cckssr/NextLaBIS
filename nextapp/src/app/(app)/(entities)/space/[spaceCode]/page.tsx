@@ -58,7 +58,7 @@ export default async function SpaceOverviewPage({
         projects: {
           count: projects.length,
           actions: canCreate && !space.frozenForProjects && (
-            <NewEntityButton kind="PROJECT" placeId={space.permId} />
+            <NewEntityButton kind="PROJECT" place={space} />
           ),
           content: <EntityTable rows={projects} />,
         },

@@ -9,11 +9,10 @@ import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { permId } from "@/lib/mocks/entityBuilders";
 import { allMockObjects } from "@/lib/mocks/mockEntities";
 import { searchObjectsMock } from "@/lib/objects/linkProvider";
-import {
-  getNewObjectMock,
-  type NewObjectQuery,
-} from "@/lib/objects/newObjectProvider";
+import type { NewObjectQuery } from "@/lib/objects/model";
+import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
 import { relationDraftKey } from "@/lib/objects/objectRelations";
+import { toPlaceId } from "@/lib/utils/entityHref";
 import { NewEntityForm } from "./NewEntityForm.client";
 
 const DRAFT_KEY = "story:new-object";
@@ -32,7 +31,7 @@ function loadCollection(typeCode: string, projectId?: string): NewEntity {
   return withStoryDraft(getNewCollectionMock({ typeCode, projectId }));
 }
 
-const { permId: placeId } = findMockCollection("QD_STABILITY_TEST");
+const placeId = toPlaceId(findMockCollection("QD_STABILITY_TEST"));
 const stock = allMockObjects.find((o) => o.type.code === "PRECURSOR_SOLUTION")!;
 const reference = allMockObjects.find(
   (o) => o.type.code === "REFERENCE_SAMPLE",
@@ -112,7 +111,7 @@ export const CreateAnother: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await waitFor(() =>
       expect(getRouter().push).toHaveBeenCalledWith(
-        `/create/object?from=${CREATED.permId}&in=${placeId}&another=1`,
+        `/create/object?from=${CREATED.permId}&in=${encodeURIComponent(placeId)}&another=1`,
       ),
     );
   },
@@ -230,7 +229,10 @@ export const Refused: Story = {
  */
 export const Collection: Story = {
   args: {
-    newEntity: loadCollection("SYNTHETIC_SAMPLE_BATCH", qdCharProject.permId),
+    newEntity: loadCollection(
+      "SYNTHETIC_SAMPLE_BATCH",
+      toPlaceId(qdCharProject),
+    ),
   },
   play: async ({ canvas, userEvent, args }) => {
     await expect(
@@ -245,7 +247,7 @@ export const Collection: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await expect(args.onCreate).toHaveBeenCalledWith({
       typeCode: "SYNTHETIC_SAMPLE_BATCH",
-      placeId: qdCharProject.permId,
+      placeId: toPlaceId(qdCharProject),
       code: undefined,
       properties: {
         NAME: "InP series",

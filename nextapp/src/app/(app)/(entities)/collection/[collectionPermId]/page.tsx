@@ -66,7 +66,7 @@ export default async function CollectionOverviewPage({
         objects: {
           count: objects.length,
           actions: canCreate && !collection.frozenForObjects && (
-            <NewEntityButton kind="OBJECT" placeId={collection.permId} />
+            <NewEntityButton kind="OBJECT" place={collection} />
           ),
           content: <EntityTable rows={objects} />,
         },

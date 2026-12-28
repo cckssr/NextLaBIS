@@ -15,9 +15,14 @@ describe("toSaveFailure", () => {
     ).toEqual({
       ok: false,
       propertyErrors: {
-        $NAME: "Value of mandatory property 'NAME' not specified.",
+        $NAME: "Required",
       },
     });
+    expect(
+      failure("Value of mandatory property 'XRD.ANGLE' not specified.", {
+        ANGLE: null,
+      }),
+    ).toEqual({ ok: false, propertyErrors: { ANGLE: "Required" } });
   });
 
   it("finds the property by its value if openBIS names none", () => {
