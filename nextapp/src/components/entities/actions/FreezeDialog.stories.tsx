@@ -81,7 +81,9 @@ export const OnlyFiles: Story = {
   },
   play: async () => {
     const dialog = await findDialog();
-    await expect(dialog.getByText("Freeze files")).toBeVisible();
+    await waitFor(() =>
+      expect(dialog.getByText("Freeze files")).toBeVisible(),
+    );
     await expect(dialog.queryByRole("radio")).toBeNull();
     await expect(dialog.queryByRole("checkbox")).toBeNull();
   },

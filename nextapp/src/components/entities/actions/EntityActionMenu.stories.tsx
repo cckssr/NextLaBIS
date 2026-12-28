@@ -307,9 +307,9 @@ export const FreezeFiles: Story = {
     await userEvent.type(dialog.getByLabelText(/^Type the code/), code);
     await userEvent.click(dialog.getByRole("button", { name: "Freeze" }));
     await expect(args.onFreeze).toHaveBeenCalledWith("OBJECT", permId, "FILES");
-    await expect(
-      await screen.findByText(`Files of ${code} are frozen`),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText(`Files of ${code} are frozen`)).toBeVisible(),
+    );
   },
 };
 
