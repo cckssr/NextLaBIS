@@ -183,11 +183,11 @@ For all of them:
 - **What fits the place comes first in the type picker**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types the place has already.
 - **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
 - **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a project do not.
-- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, and its field says why: openBIS refuses the entity without it.
+- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible. If it has no value, a notice above the form says that openBIS will refuse the entity, and why. The ELN cannot create such an entity either.
 
 Only for objects, because they come in series:
 
-- **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, and what openBIS writes itself. The form sends all values, not only the changed ones.
+- **A duplicate starts with the values of its source** (`copyableProperties` in `nextapp/src/lib/entities/`), without values that have to be unique, comments, what openBIS computes, and what a script manages. Mandatory values of a script are taken over, because openBIS refuses the copy without them. The form sends all values, not only the changed ones.
 - **A new child starts with its parent linked**, in the same project or collection. Nothing else is taken over, and the user can choose any type.
 - **An object can be linked to parents and children at once**, with the same `ObjectRelationFields` as on its page.
 - **A duplicate takes over the parents of its source, but not the children.** It comes from the same materials, but nothing was made from it. The user can remove the parents in the form. Parents that are frozen for children are left out.
