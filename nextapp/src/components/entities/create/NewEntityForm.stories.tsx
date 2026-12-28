@@ -208,12 +208,12 @@ export const ManyProperties: Story = {
  * them. The notice says so before the user has filled in the rest.
  */
 export const MandatoryManagedByScript: Story = {
-  args: { newEntity: load({ typeCode: "OPTICAL_SPECTROSCOPY", placeId }) },
+  args: { newEntity: load({ typeCode: "SCINTILLATION", placeId }) },
   play: async ({ canvas }) => {
     const notice = await canvas.findByRole("alert");
     await expect(notice).toHaveTextContent("cannot be created here");
     await expect(notice).toHaveTextContent(
-      "Control software settings: a script in openBIS manages this value",
+      "Acquisition log: a script in openBIS manages this value",
     );
   },
 };
@@ -222,9 +222,8 @@ export const MandatoryManagedByScript: Story = {
 export const DuplicateWithManagedValues: Story = {
   args: {
     newEntity: load({
-      sourceId: allMockObjects.find(
-        (o) => o.type.code === "OPTICAL_SPECTROSCOPY",
-      )!.permId,
+      sourceId: allMockObjects.find((o) => o.type.code === "SCINTILLATION")!
+        .permId,
     }),
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -234,7 +233,7 @@ export const DuplicateWithManagedValues: Story = {
       expect(args.onCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           properties: expect.objectContaining({
-            "OPTICAL_SPECTROSCOPY.CONTROL_SETTINGS": expect.anything(),
+            "SCINTILLATION.ACQUISITION_LOG": expect.anything(),
           }),
         }),
       ),

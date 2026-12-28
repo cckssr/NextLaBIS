@@ -5,7 +5,7 @@ import {
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
 import { referenceSampleType } from "@/lib/mocks/objectTypes/referenceSample";
-import { opticalSpectroscopyType } from "@/lib/mocks/objectTypes/opticalSpectroscopy";
+import { scintillationType } from "@/lib/mocks/objectTypes/scintillation";
 import { copyableProperties } from "./copyableProperties";
 
 describe("copyableProperties", () => {
@@ -28,7 +28,7 @@ describe("copyableProperties", () => {
   });
 
   it("copies a value only a script may write if openBIS demands it", () => {
-    const [managed] = opticalSpectroscopyType.assignments.filter(
+    const [managed] = scintillationType.assignments.filter(
       ({ plugin, mandatory }) =>
         plugin?.type === "MANAGED_PROPERTY" && mandatory,
     );
