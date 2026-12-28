@@ -4,9 +4,6 @@ const REVEAL_EVENT = "nextlabis:reveal";
 /** A section was opened or closed, or its headings changed. */
 const TOGGLE_EVENT = "nextlabis:section-toggle";
 
-/** On everything inside a collapsed section. */
-export const COLLAPSED_CONTENT = "[data-section-content][hidden]";
-
 /**
  * Opens the sections around `element`, or the section itself if `element` is
  * its heading. Afterwards the element can be focused and scrolled to at once.

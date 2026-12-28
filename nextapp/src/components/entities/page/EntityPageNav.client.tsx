@@ -4,7 +4,6 @@ import { TableOfContents, Text } from "@mantine/core";
 import { useEffect, useRef } from "react";
 
 import {
-  COLLAPSED_CONTENT,
   onSectionToggle,
   revealInSections,
 } from "@/components/shared/CollapsibleSection/sectionEvents";
@@ -78,11 +77,9 @@ export function EntityPageNav({ items }: EntityPageNavProps) {
           }))}
         scrollSpyOptions={{
           selector: headings
-            // A hidden heading has no position to compare.
-            .map(
-              ({ id }) =>
-                `[id=${JSON.stringify(id)}]:not(${COLLAPSED_CONTENT} *)`,
-            )
+            // A heading in a collapsed section has no position to compare. While
+            // the page streams in, there can also be a hidden second copy of it.
+            .map(({ id }) => `[id=${JSON.stringify(id)}]:not([hidden] *)`)
             .join(","),
           offset: ACTIVE_OFFSET,
         }}
