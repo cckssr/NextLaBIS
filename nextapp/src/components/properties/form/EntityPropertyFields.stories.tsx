@@ -82,6 +82,27 @@ export const WithProposal: Story = {
   },
 };
 
+/** The list of terms stays closed, so it does not cover the fields around it. */
+export const WithProposedTerm: Story = {
+  args: {
+    proposal: {
+      code: "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT",
+      value: "CYCLOHEXANE",
+      objects: [],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = await canvas.findByRole("combobox", {
+      name: /^Storage solvent/,
+    });
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input).toHaveValue("Cyclohexane");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
+  },
+};
+
 /** A frozen entity stays as it is. */
 export const ProposalWhenFrozen: Story = {
   args: WithProposal.args,
