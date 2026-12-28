@@ -9,8 +9,8 @@ import { CollectionOverview } from "./model";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
- * Fetch the collection page data: the collection with its properties, objects,
- * datasets and files.
+ * Fetch the collection page data: the collection with its
+ * properties, objects and datasets.
  * Cached per request: the page and its title load it once.
  * Without an openBIS server it returns mock data.
  *
@@ -29,9 +29,7 @@ export const getCollectionOverview = cache(
         getEditAccess(session, "COLLECTION", collectionPermId),
       ]),
     );
-    // Creating and files are not connected to openBIS yet.
-    return (
-      overview && { ...overview, ...access, canCreate: false, files: null }
-    );
+    // Creating is not connected to openBIS yet.
+    return overview && { ...overview, ...access, canCreate: false };
   },
 );

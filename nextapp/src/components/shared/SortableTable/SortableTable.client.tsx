@@ -43,6 +43,8 @@ export interface ColumnDef extends TableColumn {
   sortable?: boolean;
   /** Key of a URL in each row; the cell links to it, unless it is empty. */
   linkKey?: string;
+  /** The link saves a file instead of opening a page. @default false */
+  download?: boolean;
   /** CSS width; without it, the content decides. */
   width?: string | number;
   /** Keeps the sort icon next to the heading. @default "120px" */
@@ -71,6 +73,27 @@ const DEFAULT_MIN_WIDTH = "120px";
 
 function columnWidth({ width, minWidth }: ColumnDef): CSSProperties {
   return { width, minWidth: minWidth || DEFAULT_MIN_WIDTH };
+}
+
+interface CellLinkProps {
+  href: string;
+  /** Saves a file instead of opening a page. */
+  download?: boolean;
+  children: ReactNode;
+}
+
+function CellLink({ href, download, children }: CellLinkProps) {
+  const style = { href, inherit: true, fw: 500 };
+  // `Link` would load the file as soon as it is in view.
+  return download ? (
+    <Anchor {...style} download>
+      {children}
+    </Anchor>
+  ) : (
+    <Anchor {...style} component={Link}>
+      {children}
+    </Anchor>
+  );
 }
 
 interface ThProps {
@@ -184,14 +207,9 @@ export function SortableTable<T extends TableRow>({
       {columns.map((col) => (
         <Table.Td key={col.key} style={columnWidth(col)}>
           {col.linkKey && row[col.linkKey] && cellText(row, col) ? (
-            <Anchor
-              component={Link}
-              href={String(row[col.linkKey])}
-              inherit
-              fw={500}
-            >
+            <CellLink href={String(row[col.linkKey])} download={col.download}>
               {cellText(row, col)}
-            </Anchor>
+            </CellLink>
           ) : (
             cellText(row, col)
           )}
