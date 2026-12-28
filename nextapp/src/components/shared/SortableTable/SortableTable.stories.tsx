@@ -239,6 +239,20 @@ export const LinkColumn: Story = {
   },
 };
 
+/** With `download`, the link saves a file instead of opening a page. */
+export const DownloadColumn: Story = {
+  args: {
+    data: [{ name: "notes.txt", href: "/files/notes.txt" }],
+    columns: [{ key: "name", label: "File", linkKey: "href", download: true }],
+    showSearch: false,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "notes.txt" }),
+    ).toHaveAttribute("download");
+  },
+};
+
 /**
  * `displayKey` names the field with the text to show and search, when another
  * value sorts better.

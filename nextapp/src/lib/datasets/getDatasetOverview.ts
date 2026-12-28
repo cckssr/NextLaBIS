@@ -10,7 +10,7 @@ import type { DatasetOverview } from "./model";
 
 /**
  * Fetch a dataset with its property values and the assignments of its type,
- * its relations and files.
+ * and its relations.
  * Cached per request: the page and its title load it once.
  * Without an openBIS server it returns mock data.
  *
@@ -27,7 +27,6 @@ export const getDatasetOverview = cache(
         getEditAccess(session, "DATASET", datasetPermId),
       ]),
     );
-    // Files are not connected to openBIS yet.
-    return overview && { ...overview, ...access, files: null };
+    return overview && { ...overview, ...access };
   },
 );

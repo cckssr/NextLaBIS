@@ -11,6 +11,7 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
 import { getCanFreeze } from "@/lib/entities/getCanFreeze";
 import { getEntityName } from "@/lib/entities/getEntityName";
+import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
@@ -47,7 +48,8 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
-  const { collection, objects, datasets, files, canEdit, canCreate } = overview;
+  const { collection, objects, datasets, canEdit, canCreate } = overview;
+  const { files, filesError } = await getEntityFiles(collection);
 
   return (
     <EditableEntityPage
@@ -75,7 +77,11 @@ export default async function CollectionOverviewPage({
           content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
         },
         files: files
-          ? { count: files.length, content: <FileTable files={files} /> }
+          ? {
+              count: files.length,
+              error: filesError,
+              content: <FileTable kind="COLLECTION" files={files} />,
+            }
           : undefined,
       }}
     />
