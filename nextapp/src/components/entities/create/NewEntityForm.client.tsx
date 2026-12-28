@@ -257,6 +257,7 @@ export function NewEntityForm({
                 assignments={shownAssignments}
                 properties={properties}
                 objects={newEntity.referenceObjects}
+                onSearchObjects={onSearchObjects}
                 draftKey={newEntity.draftKey}
                 isNew
               />

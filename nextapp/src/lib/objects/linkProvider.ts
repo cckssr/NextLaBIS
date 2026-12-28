@@ -15,6 +15,7 @@ const SEARCH_LIMIT = 50;
 export function searchObjectsMock({
   text,
   relation,
+  objectTypeCode,
 }: ObjectSearchQuery): RelatedObject[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = getMockObjects()
@@ -39,7 +40,9 @@ export function searchObjectsMock({
     })
     .filter(
       ({ related, haystack }) =>
-        !related.locked && words.every((word) => haystack.includes(word)),
+        !related.locked &&
+        (!objectTypeCode || related.objectTypeCode === objectTypeCode) &&
+        words.every((word) => haystack.includes(word)),
     );
   matches.sort(
     (a, b) =>

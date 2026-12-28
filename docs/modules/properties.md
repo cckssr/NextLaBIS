@@ -37,9 +37,11 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | `propertyFieldIds.ts` | `propertyInputProps`: id, hint, error, and ARIA of the input [17] |
 | `usePropertyShellProps.ts` | Props that every field passes on to the frame unchanged, such as label, mode, and the reason for a lock |
 | `useDraftPropertyField.ts` | Text inputs whose text is not always a valid value while typing: draft text, parsing on change, error timing, canonical form on blur [28] |
-| `usePropertySelect.ts` | Pickers that choose from a list: search, selection, and unresolved references [30] |
+| `usePropertySelect.ts` | Pickers that choose from a list the browser has: search, selection, and unresolved references [30] |
 | `afterPointerPress.ts` | Waits for the end of a click before an error moves the layout [45] |
 | `SmallScreenSpoiler.client.tsx` | Collapses long text on small screens (MULTILINE_VARCHAR, XML) |
+
+`useObjectSearch` in `reference/` is the counterpart of `usePropertySelect` for objects: the server searches. The pickers for [parents and children](entity-views.md) use it too [30].
 
 `CopyTextButton` in `components/shared` is the copy button of the frame, of JSON, and of XML [31]. `PropertyDatePopover` in `scalar/` is the calendar button of both date inputs.
 
@@ -106,7 +108,7 @@ The concept is described in [Property fields and the form](../architecture/prope
 ## Adding a data type
 
 1. Write the codec in `nextapp/src/lib/properties/codecs/`. The codec accepts the string and the native JSON form.
-2. Build the field around `PropertyFieldShell`, in the folder that matches its behaviour. For typed text, `useDraftPropertyField` returns the props of the shell and the input. Other fields use `usePropertyShellProps`, and pickers `usePropertySelect` as well.
+2. Build the field around `PropertyFieldShell`, in the folder that matches its behaviour. For typed text, `useDraftPropertyField` returns the props of the shell and the input. Other fields use `usePropertyShellProps`, and pickers `usePropertySelect` as well, or `useObjectSearch` if the server has to search.
 3. Write the stories from the checklist in *Properties/Introduction*.
 4. Register the codec in `nextapp/src/lib/properties/codecs/codecRegistry.ts` and the field in `nextapp/src/components/properties/form/PropertyField.client.tsx`.
 5. Add a section with the type's decisions and a row in its table *Fields*. Remove the gap from [Project status](../status.md).

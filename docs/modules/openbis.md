@@ -40,7 +40,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchCanEdit.ts` | Whether the user may change an entity |
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
-| `searchLinkableObjects.ts` | Objects that can become a parent or child |
+| `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
