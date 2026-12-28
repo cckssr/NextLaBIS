@@ -2,6 +2,7 @@ import type { OpenbisRole } from "@/lib/model/OpenBISModel";
 import type { RoleAssignmentDto, SearchResultDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
 import { PERSON } from "./fetchOptions";
+import { OpenbisError } from "./OpenbisError";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { fetchSessionUser } from "./session";
 
@@ -28,12 +29,20 @@ const ROLES: OpenbisRole[] = [
 ];
 
 /**
+ * openBIS 20.10 shows role assignments only to administrators of anything, not
+ * even their own to others.
+ */
+const isHidden = (error: unknown) =>
+  error instanceof OpenbisError && error.category === "permission";
+
+/**
  * Loads the roles of the user in the spaces, their own and those of their
  * groups. Of several, the one with the most rights counts. A role for the
  * whole server applies to every space; one for a project says nothing about
  * its space.
  *
- * @returns The role in the space with a code; `undefined` without one
+ * @returns The role in the space with a code; `undefined` without one, or if
+ *   openBIS 20.10 does not tell it. An administrator of a space always knows
  */
 export async function fetchSpaceRoles(
   session: OpenbisSession,
@@ -48,7 +57,10 @@ export async function fetchSpaceRoles(
         dto("roleassignment.search.RoleAssignmentSearchCriteria"),
         ROLE_ASSIGNMENT,
       ],
-    ),
+    ).catch((error: unknown) => {
+      if (isHidden(error)) return { objects: [], totalCount: 0 };
+      throw error;
+    }),
   ]);
   const reader = createDtoReader(result);
   // Some users see the assignments of others as well.

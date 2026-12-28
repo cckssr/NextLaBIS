@@ -67,3 +67,20 @@ it("knows no role for a space of which only a project is open", async () => {
   const project = { ...onServer("ADMIN", mine), roleLevel: "PROJECT" };
   expect(await roleInA(project)).toBeUndefined();
 });
+
+it("knows no role if openBIS hides them, and passes on other errors", async () => {
+  const answerWith = (message: string) =>
+    vi.stubGlobal("fetch", async (_: string, { body }: { body: string }) =>
+      Response.json(
+        body.includes("getSessionInformation")
+          ? { result: { person: me } }
+          : { error: { message } },
+      ),
+    );
+  answerWith(
+    "Authorization failure: ERROR: \"None of method roles '[SPACE_ADMIN]' could be found in roles of user 'me'.\".",
+  );
+  expect((await fetchSpaceRoles(session))("A")).toBeUndefined();
+  answerWith("Something else");
+  await expect(fetchSpaceRoles(session)).rejects.toThrow("Something else");
+});
