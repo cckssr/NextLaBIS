@@ -57,6 +57,20 @@ describe("toDraftEntries", () => {
     });
   });
 
+  it("keeps the object behind a new reference", () => {
+    const code = "QUANTUM_DOT_SAMPLE.PRECURSOR";
+    const object = {
+      permId: "20260101120000000-1",
+      identifier: "/LAB/A/P1",
+      code: "P1",
+      objectTypeCode: "PRECURSOR_SOLUTION",
+    };
+    const entries = (value: string) =>
+      toDraftEntries(assignments, {}, { [code]: value }, {}, [object]);
+    expect(entries(object.permId)?.[code].object).toEqual(object);
+    expect(entries("20260101120000000-2")?.[code]).not.toHaveProperty("object");
+  });
+
   it("keeps input that does not parse", () => {
     const input = { text: "{", error: "Unexpected end" };
     expect(

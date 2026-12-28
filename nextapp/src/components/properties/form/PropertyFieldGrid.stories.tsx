@@ -8,6 +8,7 @@ import {
 } from "@/lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
 import { groupBySection } from "@/lib/properties/form/formSections";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { RawPropertyValues } from "@/lib/properties/model";
 import {
   PropertyFieldGrid,
@@ -21,12 +22,18 @@ interface GridStoryProps extends Omit<
   "form" | "trackLeaving"
 > {
   properties: RawPropertyValues;
+  objects: readonly ObjectReferenceOption[];
 }
 
 /** The grid with the state of a form, which `EntityPropertyFields` holds. */
-function GridWithForm({ properties, onUseStored, ...props }: GridStoryProps) {
+function GridWithForm({
+  properties,
+  objects,
+  onUseStored,
+  ...props
+}: GridStoryProps) {
   const { assignments } = props;
-  const form = usePropertyForm({ assignments, properties });
+  const form = usePropertyForm({ assignments, properties, objects });
   const trackLeaving = useFieldLeave(form.leaveField);
   return (
     <PropertyFieldGrid

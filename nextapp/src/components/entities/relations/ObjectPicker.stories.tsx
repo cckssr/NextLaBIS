@@ -3,7 +3,8 @@ import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { searchObjectsMock } from "@/lib/objects/linkProvider";
 import type { RelatedObject } from "@/lib/objects/model";
-import { OBJECT_PICKER_TEXTS, ObjectPicker } from "./ObjectPicker.client";
+import { OBJECT_SEARCH_TEXTS } from "@/components/properties/reference/useObjectSearch";
+import { ObjectPicker } from "./ObjectPicker.client";
 
 const search = (text: string) =>
   searchObjectsMock({ text, relation: "parents" });
@@ -68,7 +69,7 @@ export const Excluded: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("combobox"), "QD_B1_001");
     await expect(
-      await screen.findByText(OBJECT_PICKER_TEXTS.nothingFound),
+      await screen.findByText(OBJECT_SEARCH_TEXTS.nothingFound),
     ).toBeInTheDocument();
   },
 };
@@ -78,7 +79,7 @@ export const Searching: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     await expect(
-      await screen.findByText(OBJECT_PICKER_TEXTS.searching),
+      await screen.findByText(OBJECT_SEARCH_TEXTS.searching),
     ).toBeInTheDocument();
   },
 };
@@ -89,10 +90,10 @@ export const SearchFailed: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     await expect(
-      await canvas.findByText(OBJECT_PICKER_TEXTS.failed),
+      await canvas.findByText(OBJECT_SEARCH_TEXTS.failed),
     ).toBeVisible();
     await expect(
-      screen.queryByText(OBJECT_PICKER_TEXTS.nothingFound),
+      screen.queryByText(OBJECT_SEARCH_TEXTS.nothingFound),
     ).toBeNull();
   },
 };

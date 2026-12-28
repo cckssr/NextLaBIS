@@ -11,18 +11,21 @@ export type ObjectRelation = "parents" | "children";
 
 /** An object that is, or can be, a parent or a child of another one. */
 export interface RelatedObject extends ObjectReferenceOption {
-  /** Frozen for this relation: openBIS neither adds nor removes the link. */
+  /** Frozen for the relation: openBIS neither adds nor removes the link. */
   locked: boolean;
 }
 
-/** What the browser asks for when the user looks for a parent or child. */
+/** What the browser asks for when the user looks for an object. */
 export interface ObjectSearchQuery {
   /** Words that all have to occur; without any, the objects changed last. */
   text: string;
-  relation: ObjectRelation;
+  /** What the object shall become; those frozen for it are left out. */
+  relation?: ObjectRelation;
+  /** Only objects of this type. */
+  objectTypeCode?: string;
 }
 
-/** Finds objects that can be linked, best matches first. */
+/** Finds objects to link or to refer to, best matches first. */
 export type SearchObjects = (
   query: ObjectSearchQuery,
 ) => Promise<RelatedObject[]>;

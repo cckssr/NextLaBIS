@@ -1,8 +1,9 @@
 "use client";
 
-import { Select, type ComboboxItem } from "@mantine/core";
-import { useCallback, useMemo } from "react";
+import { Select } from "@mantine/core";
 
+import type { SearchObjects } from "@/lib/objects/model";
+import { requestObjects } from "@/lib/objects/objectRequests";
 import {
   findObjectReference,
   objectReferenceValidator,
@@ -11,17 +12,14 @@ import {
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyInputProps } from "../base/propertyFieldIds";
-import { usePropertySelect } from "../base/usePropertySelect";
 import { usePropertyShellProps } from "../base/usePropertyShellProps";
 import { ObjectSummary } from "./ObjectSummary";
-
-/** Options shown at once; typing narrows the list. */
-const OPTION_LIMIT = 50;
+import { OBJECT_SEARCH_TEXTS, useObjectSearch } from "./useObjectSearch";
 
 export interface ObjectPropertyFieldProps extends PropertyFieldProps<string> {
   /**
-   * Objects the field can resolve and offer. Phase 1: mock objects. Phase 2:
-   * the referenced object plus the results of a server-side search.
+   * Objects the value can refer to: those of the stored values, and those
+   * picked since (`onPick`).
    */
   objects: readonly ObjectReferenceOption[];
   /**
@@ -29,13 +27,10 @@ export interface ObjectPropertyFieldProps extends PropertyFieldProps<string> {
    * this type, and a stored reference to another type shows an error.
    */
   objectTypeCode?: string;
-}
-
-function objectSearchText(object: ObjectReferenceOption): string {
-  return [object.code, object.name, object.identifier, object.permId]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
+  /** Finds the objects to offer; by default the server does. */
+  onSearch?: SearchObjects;
+  /** Called before `onChange` with the object behind the new value. */
+  onPick?: (object: ObjectReferenceOption) => void;
 }
 
 /**
@@ -43,12 +38,12 @@ function objectSearchText(object: ObjectReferenceOption): string {
  *
  * The value is the reference as text (permId, or identifier in older data);
  * the field resolves it against `objects`. View mode links to the object's
- * page with code, name and identifier. Edit mode is a searchable picker
- * (code, name, identifier, permId) limited to `objectTypeCode`; it always
- * sets a permId. A stored reference that does not resolve, or points to an
+ * page with code, name and identifier. Edit mode searches all objects of the
+ * server (`useObjectSearch`), limited to `objectTypeCode`, and always sets a
+ * permId. A stored reference that does not resolve, or points to an
  * object of another type, is shown as text with an error in both modes and
- * stays selected in edit mode until the user picks an object. Picker
- * behaviour is `usePropertySelect`, shared with CONTROLLEDVOCABULARY.
+ * stays selected in edit mode until the user picks an object. For the rest it
+ * behaves like the picker of CONTROLLEDVOCABULARY.
  *
  * Parse with `objectCodec`; validate with `objectReferenceValidator`.
  *
@@ -69,6 +64,8 @@ export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
     invalidValue,
     objects,
     objectTypeCode,
+    onSearch = requestObjects,
+    onPick,
   } = props;
   const shellProps = usePropertyShellProps(props);
 
@@ -80,46 +77,28 @@ export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
       : objectReferenceValidator(objects, objectTypeCode)(value);
   const shownError = referenceError ?? error;
 
-  const candidates = useMemo(
-    () =>
-      objectTypeCode
-        ? objects.filter((object) => object.objectTypeCode === objectTypeCode)
-        : objects,
-    [objects, objectTypeCode],
-  );
-  const byPermId = useMemo(
-    () => new Map(candidates.map((object) => [object.permId, object])),
-    [candidates],
-  );
-  const items = useMemo(
-    () =>
-      candidates.map((object) => ({
-        value: object.permId,
-        label: object.code,
-      })),
-    [candidates],
-  );
-  const searchText = useCallback(
-    (item: ComboboxItem) => {
-      const object = byPermId.get(item.value);
-      return object ? objectSearchText(object) : item.label;
-    },
-    [byPermId],
-  );
-
   // Only an object of the allowed type is selected as an option; any other
   // stored reference stays selected as text, with the error.
   const valid = resolved !== undefined && referenceError === null;
-  const select = usePropertySelect({
-    items,
-    searchText,
-    value: valid ? resolved.permId : null,
-    staleValue: valid ? undefined : (invalidValue ?? value ?? undefined),
-    nothingFound: "No matching objects",
-    onChange,
-    onFocus,
-    onBlur,
+  const stale = valid ? undefined : (invalidValue ?? value ?? undefined);
+  const selected = valid
+    ? { value: resolved.permId, label: resolved.code }
+    : stale !== undefined
+      ? { value: stale, label: stale }
+      : undefined;
+
+  function pick(object: ObjectReferenceOption) {
+    if (valid && object.permId === resolved.permId) return;
+    onPick?.(object);
+    onChange?.(object.permId);
+  }
+  const { failed, inputText, selectProps } = useObjectSearch({
+    onSearch: (text) => onSearch({ text, objectTypeCode }),
+    onPick: pick,
+    selected,
+    withType: !objectTypeCode,
   });
+  const inputError = failed ? OBJECT_SEARCH_TEXTS.failed : shownError;
 
   return (
     <PropertyFieldShell
@@ -134,32 +113,36 @@ export function ObjectPropertyField(props: ObjectPropertyFieldProps) {
       }
       // Always the permId, also for older data stored by identifier.
       copyText={valid ? resolved.permId : undefined}
-      error={shownError}
+      error={inputError}
     >
       {/* Picker that finds objects by code, name, identifier, and permId. */}
       <Select
         {...propertyInputProps(shellProps.inputId, {
           hint,
-          error: shownError,
+          error: inputError,
           mandatory,
         })}
-        {...select}
+        {...selectProps}
         name={code}
-        limit={OPTION_LIMIT}
+        value={selected?.value ?? null}
+        onChange={(permId) =>
+          permId === null ? onChange?.(null) : selectProps.onChange(permId)
+        }
+        onFocus={onFocus}
+        onBlur={() => {
+          // The clear button is only for the mouse. An empty input that the
+          // user leaves means the same.
+          if (selected && inputText.trim() === "") onChange?.(null);
+          onBlur?.();
+        }}
+        clearable
+        allowDeselect={false}
         placeholder={
           placeholder ??
           (objectTypeCode
             ? `Search ${objectTypeCode} objects`
             : "Search objects")
         }
-        renderOption={({ option }: { option: ComboboxItem }) => {
-          const object = byPermId.get(option.value);
-          return object ? (
-            <ObjectSummary object={object} link={false} />
-          ) : (
-            option.label
-          );
-        }}
       />
     </PropertyFieldShell>
   );

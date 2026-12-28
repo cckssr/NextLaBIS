@@ -31,6 +31,7 @@ import type {
   PropertyAssignment,
   RawPropertyValues,
 } from "@/lib/properties/model";
+import type { SearchObjects } from "@/lib/objects/model";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
 import { CollapsibleSection } from "@/components/shared/CollapsibleSection/CollapsibleSection.client";
@@ -58,8 +59,10 @@ export interface EntityPropertyFieldsProps {
    * with the entity.
    */
   properties: RawPropertyValues;
-  /** Objects that OBJECT properties can resolve and offer. */
+  /** Objects that the values of OBJECT properties refer to. */
   objects: readonly ObjectReferenceOption[];
+  /** Finds objects for OBJECT properties; by default the server does. */
+  onSearchObjects?: SearchObjects;
   /**
    * Keeps unsaved changes in this browser under this key (`toDraftKey`), and
    * offers them again after a crash or a closed tab.
@@ -134,6 +137,7 @@ export function EntityPropertyFields({
   assignments,
   properties,
   objects,
+  onSearchObjects,
   draftKey,
   anchorPrefix,
   isNew,
@@ -141,7 +145,13 @@ export function EntityPropertyFields({
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const { mode, frozen, saving, resume, startEditing } = useEntityEdit();
-  const form = usePropertyForm({ assignments, properties, draftKey, frozen });
+  const form = usePropertyForm({
+    assignments,
+    properties,
+    objects,
+    draftKey,
+    frozen,
+  });
   const { foundDraft, storedRaw, errors, changedKeys } = form;
   const trackLeaving = useFieldLeave(form.leaveField);
   const { focusForm, focusFirstError, focusField } = usePropertyFocus(rootRef);
@@ -225,9 +235,9 @@ export function EntityPropertyFields({
     focusForm();
   }
 
-  /** Labels in form order. */
+  /** Labels in form order, also of empty fields that view mode leaves out. */
   function labelsOf(codes: readonly string[]): string[] {
-    return sections
+    return groupBySection(assignments)
       .flatMap((section) => section.assignments)
       .filter((a) => codes.includes(a.propertyType.code))
       .map((a) => a.propertyType.label);
@@ -306,7 +316,7 @@ export function EntityPropertyFields({
                       assignments={group}
                       form={form}
                       mode={mode}
-                      objects={objects}
+                      onSearchObjects={onSearchObjects}
                       idPrefix={formId}
                       trackLeaving={trackLeaving}
                       onUseStored={handleUseStored}

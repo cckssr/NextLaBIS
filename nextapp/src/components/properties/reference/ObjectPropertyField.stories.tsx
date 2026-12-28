@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Box } from "@mantine/core";
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { clipboardWriteText, stubClipboard } from "@/lib/mocks/clipboardStub";
 import {
@@ -9,6 +9,8 @@ import {
   type PropertyFieldCase,
 } from "@/lib/mocks/fieldCases/fieldCase";
 import { objectCases } from "@/lib/mocks/fieldCases/objectCases";
+import { searchObjectsMock } from "@/lib/objects/linkProvider";
+import type { ObjectSearchQuery } from "@/lib/objects/model";
 import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
 import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
 import { objectCodec } from "@/lib/properties/codecs/objectCodecs";
@@ -16,6 +18,7 @@ import {
   ObjectPropertyField,
   type ObjectPropertyFieldProps,
 } from "./ObjectPropertyField.client";
+import { OBJECT_SEARCH_TEXTS } from "./useObjectSearch";
 
 /** The case's field props, with the object type its property allows. */
 function caseArgs(fieldCase: PropertyFieldCase) {
@@ -34,12 +37,15 @@ function ControlledField(args: ObjectPropertyFieldProps) {
   const [value, setValue] = useState(args.value);
   const [invalidValue, setInvalidValue] = useState(args.invalidValue);
   const [error, setError] = useState(args.error);
+  const [objects, setObjects] = useState(args.objects);
   return (
     <ObjectPropertyField
       {...args}
       value={value}
       invalidValue={invalidValue}
       error={error}
+      objects={objects}
+      onPick={(object) => setObjects([...objects, object])}
       onChange={(next) => {
         setValue(next);
         setInvalidValue(undefined);
@@ -57,6 +63,7 @@ const meta = {
   args: {
     ...caseArgs(objectCases.typical),
     objects: allMockReferenceObjects,
+    onSearch: fn(async (query: ObjectSearchQuery) => searchObjectsMock(query)),
     mode: "edit",
     onChange: fn(),
     onBlur: fn(),
@@ -148,16 +155,26 @@ export const EditEmpty: Story = {
   },
 };
 
-/** Enter confirms the only remaining match without arrow keys. */
+/**
+ * Enter confirms the only match without arrow keys, also if the search has not
+ * finished: a barcode scanner sends it right after the text.
+ */
 export const EnterConfirmsSingleMatch: Story = {
-  args: caseArgs(objectCases.empty),
+  args: {
+    ...caseArgs(objectCases.empty),
+    onSearch: fn(async (query: ObjectSearchQuery) => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return searchObjectsMock(query);
+    }),
+  },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText(labelText(args.label));
     await userEvent.type(input, "zinc{Enter}");
-    await expect(args.onChange).toHaveBeenLastCalledWith(
-      "20260111093000019-7019",
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenLastCalledWith("20260111093000019-7019"),
     );
-    await expect(screen.queryByRole("option")).toBeNull();
+    await expect(input).toHaveValue("PRECURSOR_019");
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
   },
 };
 
@@ -166,10 +183,9 @@ export const KeyboardHighlight: Story = {
   args: caseArgs(objectCases.empty),
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByLabelText(labelText(args.label)));
+    await screen.findByRole("option", { name: /PRECURSOR_017/ });
     await userEvent.keyboard("{ArrowDown}");
-    const option = await screen.findByRole("option", {
-      name: /PRECURSOR_017/,
-    });
+    const [option] = screen.getAllByRole("option");
     await expect(option).toHaveAttribute("data-combobox-selected", "true");
     // Light fill (gray.2) with normal text, set in the theme for every Select.
     const style = getComputedStyle(option);
@@ -193,9 +209,11 @@ export const SearchAndPick: Story = {
     const input = canvas.getByLabelText(labelText(args.label));
     await userEvent.type(input, "zinc");
     const option = await screen.findByRole("option", { name: /PRECURSOR_019/ });
-    await expect(
-      screen.queryByRole("option", { name: /PRECURSOR_017/ }),
-    ).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("option", { name: /PRECURSOR_017/ }),
+      ).toBeNull(),
+    );
     await userEvent.click(option);
     await expect(args.onChange).toHaveBeenLastCalledWith(
       "20260111093000019-7019",
@@ -214,6 +232,20 @@ export const NothingFound: Story = {
     );
     await expect(await screen.findByText("No matching objects")).toBeVisible();
     await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A failed search is not taken for one without matches. */
+export const SearchFailed: Story = {
+  args: {
+    ...caseArgs(objectCases.empty),
+    onSearch: fn(() => Promise.reject(new Error("No connection"))),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByLabelText(labelText(args.label)));
+    await expect(
+      await canvas.findByText(OBJECT_SEARCH_TEXTS.failed),
+    ).toBeVisible();
   },
 };
 

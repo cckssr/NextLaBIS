@@ -16,6 +16,7 @@ import {
   quantumDotValuesNew,
   quantumDotValuesPartial,
 } from "@/lib/mocks/mockPropertyTypes";
+import { searchObjectsMock } from "@/lib/objects/linkProvider";
 import type { MockObjectType } from "@/lib/mocks/objectTypes/MockObjectType";
 import { elnEntry2010Type } from "@/lib/mocks/objectTypes/elnEntry2010";
 import { electricalCharacterizationType } from "@/lib/mocks/objectTypes/electricalCharacterization";
@@ -52,6 +53,7 @@ const meta = {
     assignments: objectDetailAssignments,
     properties: objectDetailMock.properties,
     objects: mockReferenceObjects,
+    onSearchObjects: async (query) => searchObjectsMock(query),
     onSave: fn(saveSucceeds),
   },
   argTypes: {
@@ -741,6 +743,60 @@ export const DraftRestored: Story = {
     await waitFor(async () =>
       expect(await readDraft(DRAFT_KEY)).toBeUndefined(),
     );
+  },
+};
+
+const [pickedObject] = searchObjectsMock({ text: "PRECURSOR_019" });
+
+/** The entity does not know an object the user has just found. */
+export const ObjectPicked: Story = {
+  args: {
+    properties: {
+      ...objectDetailMock.properties,
+      "QUANTUM_DOT_SAMPLE.PRECURSOR": null,
+    },
+    objects: [],
+    initialMode: "edit",
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const field = canvas.getByRole("combobox", { name: /^Precursor/ });
+    await userEvent.type(field, "PRECURSOR_019{Enter}");
+    await waitFor(() =>
+      expect(canvas.getByText("1 unsaved change")).toBeVisible(),
+    );
+    await expect(field).toHaveValue("PRECURSOR_019");
+    await expect(canvas.queryByText(/Object not found/)).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "QUANTUM_DOT_SAMPLE.PRECURSOR": pickedObject.permId,
+    });
+    await expect(
+      await canvas.findByRole("link", { name: "PRECURSOR_019" }),
+    ).toBeVisible();
+  },
+};
+
+/** The draft keeps the object as well, so it needs no search. */
+export const DraftWithPickedObject: Story = {
+  args: { ...ObjectPicked.args, initialMode: "view", draftKey: DRAFT_KEY },
+  beforeEach: withDraft(
+    draftOf({
+      "QUANTUM_DOT_SAMPLE.PRECURSOR": {
+        dataType: "OBJECT",
+        base: null,
+        value: pickedObject.permId,
+        object: pickedObject,
+      },
+    }),
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    await expect(
+      canvas.getByRole("combobox", { name: /^Precursor/ }),
+    ).toHaveValue("PRECURSOR_019");
+    await expect(canvas.queryByText(/Object not found/)).toBeNull();
   },
 };
 

@@ -7,9 +7,7 @@ import type {
 
 /**
  * What an `OBJECT` field needs to know about an object it can reference:
- * enough to label it, search it and link to it. In Phase 1 the list comes
- * from mocks; in Phase 2 from an object search restricted to the property
- * type's `objectTypeCode`.
+ * enough to label it and link to it.
  */
 export interface ObjectReferenceOption {
   /** Stable key; what the field writes. */

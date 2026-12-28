@@ -21,7 +21,7 @@ const isUnchanged = ({ added, removed }: RelationChanges) =>
 /** An object of a list, as a parent or child of another one. */
 export function toRelatedObject(
   object: WithName<OpenbisObject>,
-  relation: ObjectRelation,
+  relation?: ObjectRelation,
 ): RelatedObject {
   const { permId, identifier, code, type, name } = object;
   return {
@@ -32,9 +32,8 @@ export function toRelatedObject(
     name: name ?? undefined,
     // A link has two ends, and either can be frozen: this is the other one.
     locked:
-      relation === "parents"
-        ? object.frozenForChildren
-        : object.frozenForParents,
+      (relation === "parents" && object.frozenForChildren) ||
+      (relation === "children" && object.frozenForParents),
   };
 }
 
