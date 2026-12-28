@@ -9,6 +9,7 @@ covers:
   - nextapp/src/lib/collections
   - nextapp/src/lib/objects
   - nextapp/src/lib/datasets
+  - nextapp/src/lib/comments
   - nextapp/src/lib/dashboard
   - nextapp/src/lib/entities
   - nextapp/src/lib/model
@@ -44,6 +45,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview` | Collection page                      |
 | `datasets`    | `getDatasetOverview`    | Dataset page                         |
+| `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -78,7 +80,7 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/mockMultilineText.ts`, `mockHyperlinkValues.ts`, `mockDateTimeValues.ts`, `dateTimeCases.ts`, `mockVocabularies.ts`, `mockObjectReferences.ts` (OBJECT and MATERIAL), `mockXmlValues.ts`, `mockJsonValues.ts` | Special values of single data types. |
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
 | `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
-| `mocks/createdEntities.ts` | Projects, collections, and objects the user created, and what the user changed: links between objects, tags, and frozen entities. `getMockSpaces`, `getMockProjects`, `getMockCollections`, `getMockObjects`, and `getMockDatasets` in `mockEntities.ts` return them with the others; every provider reads through these. |
+| `mocks/createdEntities.ts` | Projects, collections, and objects the user created, and what the user changed: links between objects, tags, comments, and frozen entities. `getMockSpaces`, `getMockProjects`, `getMockCollections`, `getMockObjects`, and `getMockDatasets` in `mockEntities.ts` return them with the others; every provider reads through these. |
 | `mocks/newEntityChecks.ts` | What the mock providers for new entities share: places, types to choose from, and the checks of property values that openBIS does. |
 | `mocks/creatableTypes.ts` | The types a new object or collection can have, including those of the lab stock, which have only a name, and collection types without properties. |
 | `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |

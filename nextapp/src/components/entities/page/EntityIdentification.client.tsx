@@ -4,7 +4,7 @@ import { DataList, Group, Text } from "@mantine/core";
 import { Fragment, useId, type ReactNode } from "react";
 
 import type { OpenbisEntity, PersonRef } from "@/lib/model/OpenBISModel";
-import { formatTimestampForDisplay } from "@/lib/properties/format/dateTime";
+import { formatInstantForDisplay } from "@/lib/properties/format/dateTime";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
 import { formatUserName } from "@/lib/utils/userFunctions";
@@ -66,13 +66,11 @@ function EventItem({
 }) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
-  // Seconds say nothing here; without them the date fits on one line.
-  const minute = `${date.toISOString().slice(0, 16)}:00+00:00`;
   const name = formatUserName(person);
   return (
     <Item label={label}>
       <time dateTime={date.toISOString()}>
-        {formatTimestampForDisplay(minute, locale, timeZone)}
+        {formatInstantForDisplay(date, locale, timeZone)}
       </time>
       {name && (
         <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>

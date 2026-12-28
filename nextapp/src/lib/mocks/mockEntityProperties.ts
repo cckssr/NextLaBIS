@@ -9,10 +9,15 @@ import type {
   OpenbisObject,
   WithProperties,
 } from "@/lib/model/OpenBISModel";
+import { isCommentLog } from "@/lib/properties/form/propertyAccess";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
 import { commonUsers } from "./commonUsers";
-import { createdCollections, createdObjects } from "./createdEntities";
+import {
+  changedCommentLogs,
+  createdCollections,
+  createdObjects,
+} from "./createdEntities";
 import { findCreatableType } from "./creatableTypes";
 import { findLabStockType } from "./mockLabStock";
 import {
@@ -57,9 +62,16 @@ export function getMockProperties(
   const created = [...createdObjects, ...createdCollections].find(
     ({ permId }) => permId === entity.permId,
   );
+  const assignments = type?.assignments ?? [];
+  const properties = created?.properties ?? type?.values[entity.code] ?? {};
+  const commentLog = changedCommentLogs.get(entity.permId);
+  const commentCode = assignments.find(isCommentLog)?.propertyType.code;
   return {
-    properties: created?.properties ?? type?.values[entity.code] ?? {},
-    assignments: type?.assignments ?? [],
+    properties:
+      commentCode && commentLog
+        ? { ...properties, [commentCode]: commentLog }
+        : properties,
+    assignments,
     referenceObjects: type ? allMockReferenceObjects : [],
     draftKey: getMockDraftKey(entity),
   };

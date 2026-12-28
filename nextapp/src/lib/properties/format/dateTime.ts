@@ -379,3 +379,17 @@ export function formatTimestampForDisplay(
   }).format(Date.UTC(year, month - 1, day, hour, minute, second));
   return `${text} ${local.slice(19)}`;
 }
+
+/**
+ * When something happened, to the minute, in the form of
+ * `formatTimestampForDisplay`. Seconds say nothing there, and without them
+ * the text fits on one line.
+ */
+export function formatInstantForDisplay(
+  date: Date,
+  locale: string,
+  timeZone: string,
+): string {
+  const minute = `${date.toISOString().slice(0, 16)}:00+00:00`;
+  return formatTimestampForDisplay(minute, locale, timeZone);
+}
