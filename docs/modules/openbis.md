@@ -154,6 +154,7 @@ npm run seed-openbis -- --write  # creates or changes it
 Use it only on a test server. Its types, properties, and vocabularies are visible on the whole server, and there is no command to remove them.
 :::
 
+- **The server has to let the user add scripts**, for properties that openBIS computes. Otherwise it refuses the first script, and the run stops. Add `code-plugins.allowed-editing-users = system, admin` to the `service.properties` of the application server (in the Docker image `/etc/openbis/as/service.properties`), restart openBIS, and start the script again.
 - **Everything it creates is marked with `NLB_`**: spaces, types, properties, vocabularies, scripts, tags, and datasets. Codes inside the spaces stay as in the mocks, e.g. `/NLB_SPACE_ONE/QD_CHAR_2024/QD_B1_001`. Properties that openBIS defines itself, such as `NAME`, are used as they are.
 - **It never changes or deletes existing entities.** After an interrupted run, start it again. If a mock changes, its entity on the server keeps the old values.
 - **Some things differ from the mocks**, and the output lists them: a mandatory property without a value gets the one of another entity, data types the version lacks are left out, and datasets are containers without files.
