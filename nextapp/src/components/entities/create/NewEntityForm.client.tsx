@@ -1,14 +1,17 @@
 "use client";
 
 import {
+  Alert,
   Anchor,
   Box,
   Checkbox,
   Divider,
+  List,
   Stack,
   Text,
   Title,
 } from "@mantine/core";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -23,7 +26,10 @@ import type { WithName } from "@/lib/entities/model";
 import type { CreateEntity, NewEntity } from "@/lib/entities/newEntity";
 import type { OpenbisObject } from "@/lib/model/OpenBISModel";
 import type { SearchObjects } from "@/lib/objects/model";
-import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
+import {
+  getPropertyLock,
+  PROPERTY_LOCK_TEXT,
+} from "@/lib/properties/form/propertyAccess";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { requestCreation } from "@/lib/entities/entityRequests";
 import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
@@ -64,6 +70,8 @@ export interface NewEntityFormProps {
  *   starts with the parents of its source, but not with its children: they
  *   were made from the source.
  * - Fields that nobody can fill in here, such as computed ones, are left out.
+ *   If openBIS demands a value for one, a notice says so before the user has
+ *   filled in the rest.
  */
 export function NewEntityForm({
   newEntity,
@@ -105,6 +113,18 @@ export function NewEntityForm({
       }),
     [assignments, properties],
   );
+
+  /** Mandatory values that are missing, and that nobody can enter here. */
+  const missing = shownAssignments.flatMap((assignment) => {
+    const { code, label } = assignment.propertyType;
+    const lock = getPropertyLock(assignment);
+    return assignment.mandatory &&
+      lock !== null &&
+      lock !== "computed" &&
+      isEmptyRawValue(properties[code])
+      ? [{ code, label, reason: PROPERTY_LOCK_TEXT[lock] }]
+      : [];
+  });
 
   const isDuplicate = source !== null;
   useEffect(() => {
@@ -236,6 +256,30 @@ export function NewEntityForm({
             )}
           </Text>
         </Stack>
+        {/* Why openBIS will refuse the entity, whatever the user enters. */}
+        {missing.length > 0 && (
+          <Alert
+            color="warning"
+            icon={<IconAlertTriangle aria-hidden />}
+            title={`${type.code} cannot be created here`}
+          >
+            <Text size="sm">
+              openBIS requires values that cannot be entered in NextLaBIS:
+            </Text>
+            <List size="sm" my={4}>
+              {missing.map(({ code, label, reason }) => (
+                <List.Item key={code} style={{ overflowWrap: "anywhere" }}>
+                  {label}: {reason}
+                </List.Item>
+              ))}
+            </List>
+            {kind === "OBJECT" && (
+              <Text size="sm">
+                Duplicate an object that has these values instead.
+              </Text>
+            )}
+          </Alert>
+        )}
         {/* Place and code. */}
         <NewEntityFields
           kind={kind}

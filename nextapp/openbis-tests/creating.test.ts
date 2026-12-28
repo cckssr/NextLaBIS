@@ -105,6 +105,7 @@ const codeOf = (result: EntityCreationResult) =>
 describe.runIf(mayWrite)("creating", () => {
   it("creates an object of every type with its values", async () => {
     const problems: string[] = [];
+    const copied: string[] = [];
     for (const { typeCode, properties } of examplesOf("OBJECT")) {
       const form = await fetchNewObject(session, {
         typeCode,
@@ -161,8 +162,20 @@ describe.runIf(mayWrite)("creating", () => {
             `${typeCode} ${property}: wrote ${JSON.stringify(values[property])}, read ${JSON.stringify(object.properties[property])}`,
           );
       }
+      // openBIS demands values that only a script may write, also of a copy.
+      if (
+        form!.assignments.some(
+          ({ mandatory, plugin }) =>
+            mandatory && plugin?.type === "MANAGED_PROPERTY",
+        )
+      ) {
+        const copy = await fetchNewObject(session, { sourceId: permId });
+        await create("OBJECT", { typeCode, properties: copy!.properties });
+        copied.push(typeCode);
+      }
     }
     expect(problems).toEqual([]);
+    console.log(`Copied with values of a script: ${copied.join(", ")}`);
   });
 
   it("creates collections, counted per project", async () => {
