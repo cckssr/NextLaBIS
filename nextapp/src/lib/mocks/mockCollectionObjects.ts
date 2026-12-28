@@ -23,6 +23,7 @@ const qdElectronicChar = findMockCollection("QD_ELECTRONIC_CHAR");
 const qdMorphology = findMockCollection("QD_MORPHOLOGY");
 const qdThermalAnalysis = findMockCollection("QD_THERMAL_ANALYSIS");
 const qdControlSamples = findMockCollection("QD_CONTROL_SAMPLES");
+const qdScreening = findMockCollection("QD_SCREENING");
 
 /** Reference to another object of the project, for parents. */
 const qdObjectRef = (id: string, code: string): EntityRef<"OBJECT"> => ({
@@ -552,6 +553,33 @@ export const qd_control_samples_objects: OpenbisObject[] = [
 ];
 
 /**
+ * Objects from QD_SCREENING collection: more than a page of a list holds, one
+ * registered every hour.
+ */
+export const qd_screening_objects: OpenbisObject[] = Array.from(
+  { length: 250 },
+  (_, index) => {
+    const date = new Date(Date.UTC(2024, 10, 6, 8 + index));
+    return mockObject(
+      { collection: qdScreening },
+      {
+        code: `QD_SCR_${index + 1}`,
+        permId: permId(
+          `${date.toISOString().replace(/\D/g, "")}-${7000 + index}`,
+        ),
+        registrator: commonUsers.aliceWilson,
+        modifier: commonUsers.aliceWilson,
+        registrationDate: date,
+        modificationDate: date,
+        type: {
+          code: index % 10 === 9 ? "REFERENCE_SAMPLE" : "QUANTUM_DOT_SAMPLE",
+        },
+      },
+    );
+  },
+);
+
+/**
  * All objects grouped by collection code for easy access in tests
  */
 export const allCollectionObjects = {
@@ -572,6 +600,7 @@ export const allCollectionObjects = {
   ],
   QD_PHOTOLUMINESCENCE: scintillationType.objects ?? [],
   QD_ARCHIVED_DATA: elnEntry2010Type.objects ?? [],
+  QD_SCREENING: qd_screening_objects,
 };
 
 /**

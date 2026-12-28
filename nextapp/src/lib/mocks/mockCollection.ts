@@ -130,6 +130,15 @@ export const qdCharCollections: OpenbisCollection[] = [
     type: { code: "ARCHIVED_DATA" },
     tags: ["archived", "historical", "2023-data"],
   }),
+  mockCollection(qdCharProject, {
+    code: "QD_SCREENING",
+    permId: permId("20241105080000321-4513"),
+    registrator: commonUsers.aliceWilson,
+    modifier: commonUsers.aliceWilson,
+    registrationDate: new Date("2024-11-05T08:00:00Z"),
+    modificationDate: new Date("2024-12-05T08:00:00Z"),
+    type: { code: "SYNTHETIC_SAMPLE_BATCH" },
+  }),
 ];
 
 /** The project of these collections. */

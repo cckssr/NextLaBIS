@@ -3,6 +3,7 @@
  * properties (NAME, XML comments and annotations), a unique lot number, a
  * "PATTERN" on the CAS number and expiry dates in the past and future.
  */
+import { qd_screening_objects } from "../mockCollectionObjects";
 import type { MockObjectType } from "./MockObjectType";
 
 export const referenceSupplierTerms = [
@@ -16,6 +17,17 @@ export const referenceSupplierTerms = [
     official: false,
   },
 ];
+
+const blankValues = {
+  NAME: "Toluene blank",
+  "REFERENCE_SAMPLE.SUPPLIER": "CARL_ROTH",
+  "REFERENCE_SAMPLE.LOT_NUMBER": "LOT-T-90177",
+  "REFERENCE_SAMPLE.CERTIFIED": "false",
+  "REFERENCE_SAMPLE.CAS_NUMBER": "108-88-3",
+  "REFERENCE_SAMPLE.HAZARDOUS": "true",
+  "REFERENCE_SAMPLE.EXPIRES": "2025-11-30 00:00:00 +0000",
+  "REFERENCE_SAMPLE.STORAGE_INSTRUCTIONS": "Store in the flammables cabinet.",
+};
 
 export const referenceSampleType: MockObjectType = {
   code: "REFERENCE_SAMPLE",
@@ -231,17 +243,22 @@ export const referenceSampleType: MockObjectType = {
         '<root><commentEntry date="1764579600000" person="david.brown">Aliquot taken for the absorption calibration.</commentEntry></root>',
       ANNOTATIONS_STATE: "<root></root>",
     },
-    QD_REF_Blank: {
-      NAME: "Toluene blank",
-      "REFERENCE_SAMPLE.SUPPLIER": "CARL_ROTH",
-      "REFERENCE_SAMPLE.LOT_NUMBER": "LOT-T-90177",
-      "REFERENCE_SAMPLE.CERTIFIED": "false",
-      "REFERENCE_SAMPLE.CAS_NUMBER": "108-88-3",
-      "REFERENCE_SAMPLE.HAZARDOUS": "true",
-      "REFERENCE_SAMPLE.EXPIRES": "2025-11-30 00:00:00 +0000",
-      "REFERENCE_SAMPLE.STORAGE_INSTRUCTIONS":
-        "Store in the flammables cabinet.",
-    },
+    QD_REF_Blank: blankValues,
+    ...Object.fromEntries(
+      qd_screening_objects
+        .filter(({ type }) => type.code === "REFERENCE_SAMPLE")
+        .map(({ code }) => [
+          code,
+          {
+            ...blankValues,
+            NAME: `Blank ${code}`,
+            // Unique on the whole server.
+            "REFERENCE_SAMPLE.LOT_NUMBER": `LOT-${code}`,
+            "REFERENCE_SAMPLE.CERTIFICATE_URL": `https://example.com/coa/LOT-${code}.pdf`,
+            "REFERENCE_SAMPLE.HANDLING_DEVIATIONS": "None.",
+          },
+        ]),
+    ),
   },
   invalidValues: {
     "REFERENCE_SAMPLE.CONCENTRATION_MG_ML": "5,0",

@@ -84,7 +84,7 @@ describe("moveEntityMock", () => {
       expect(dataset.object?.identifier).toBe(moved.identifier);
     }
     expect(
-      getCollectionOverviewMock(collection.permId)?.objects.map(
+      getCollectionOverviewMock(collection.permId)?.objects.rows.map(
         (o) => o.permId,
       ),
     ).not.toContain(permId);

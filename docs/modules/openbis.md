@@ -22,7 +22,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `dtoReader.ts` | Finds a DTO that openBIS sent only as a number |
 | `toModel.ts` | Translates DTOs into the model |
 | `fetchOptions.ts` | Parts of requests that several functions share |
-| `searchCriteria.ts`, `searchObjects.ts` | Searches, for lists that belong to no single entity |
+| `searchCriteria.ts` | Parts of searches |
+| `fetchEntityList.ts` | One page of the objects or datasets of a place, searched and sorted by openBIS |
 | `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
 | `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
@@ -60,6 +61,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
+- **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
 - **An update holds only what changes.** Fields left out stay as they are, and `null` clears a property. Both versions take the same requests.
 - **Links are added and removed one by one.** Adding a link that exists, or removing one that does not, is no error.
@@ -108,8 +110,8 @@ Files are not in the application server, which answers all other requests ([deci
 | `object-shared.json` | No space, project, or collection |
 | `object-path-named-1.json` | The levels above `object-named-1.json` |
 | `space.json`, `space-objects.json` | A space with projects, and its object without project |
-| `project.json`, `project-objects.json`, `project-marked-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
-| `collection.json` | Objects, and datasets that belong to them |
+| `project.json`, `project-objects.json` | A project with collections, its object without collection, and the one marked *Show in project overview* |
+| `collection.json`, `collection-objects.json`, `collection-datasets.json` | A collection, its objects, and the datasets that belong to them |
 | `dataset-container.json`, `dataset-child.json` | A dataset with components, and one with a parent |
 | `dataset-files.json` | Folders, an empty file, and names with special characters |
 | `dataset-path.json` | All levels, from the space to the dataset |
