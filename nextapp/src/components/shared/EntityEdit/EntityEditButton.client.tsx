@@ -19,7 +19,8 @@ export interface EntityEditButtonProps {
  * Says so if the entity is frozen, and shows nothing in edit mode.
  */
 export function EntityEditButton({ secondary = false }: EntityEditButtonProps) {
-  const { mode, frozen, locked, startEditing, editButtonRef } = useEntityEdit();
+  const { mode, frozen, locked, reloading, startEditing, editButtonRef } =
+    useEntityEdit();
   if (secondary && frozen) return null;
   if (frozen) {
     return (
@@ -37,7 +38,10 @@ export function EntityEditButton({ secondary = false }: EntityEditButtonProps) {
       variant="default"
       leftSection={<IconPencil size={16} aria-hidden />}
       disabled={locked}
-      onClick={startEditing}
+      // Not `disabled`, which would take the focus away.
+      aria-disabled={reloading || undefined}
+      data-disabled={reloading || undefined}
+      onClick={reloading ? undefined : startEditing}
     >
       Edit
     </Button>

@@ -26,6 +26,15 @@ describe("classifyError", () => {
     expect(classify(null).category).toBe("server");
   });
 
+  it("knows the errors of a script and of a circle", () => {
+    expect(
+      classify("Validation of sample /A/B (T) failed. Too hot").category,
+    ).toBe("validation");
+    expect(classify("Circular dependency found: /A/B").category).toBe(
+      "conflict",
+    );
+  });
+
   it("is not misled by the value the user entered", () => {
     const error = classify(
       "Integer value 'Access denied to object with ' has improper format.",

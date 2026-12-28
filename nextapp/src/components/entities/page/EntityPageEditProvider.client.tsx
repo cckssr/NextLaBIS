@@ -1,47 +1,53 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
 
-import { saveCollection } from "@/lib/collections/saveCollection";
-import { saveDataset } from "@/lib/datasets/saveDataset";
-import type { SaveEntity } from "@/lib/entities/entityPatch";
+import type { EntityPatch } from "@/lib/entities/entityPatch";
+import { requestSave, type SaveAnyEntity } from "@/lib/entities/entityRequests";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
-import { saveObject } from "@/lib/objects/saveObject";
-import { saveProject } from "@/lib/projects/saveProject";
-import { saveSpace } from "@/lib/spaces/saveSpace";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
-
-const SAVE: Record<
-  OpenbisEntity["kind"],
-  (permId: string, ...patch: Parameters<SaveEntity>) => ReturnType<SaveEntity>
-> = {
-  SPACE: saveSpace,
-  PROJECT: saveProject,
-  COLLECTION: saveCollection,
-  OBJECT: saveObject,
-  DATASET: saveDataset,
-};
 
 export interface EntityPageEditProviderProps {
   entity: OpenbisEntity;
+  /** Saves the changes; without it, the server does. */
+  onSave?: SaveAnyEntity;
   children: ReactNode;
 }
 
 /**
  * Edit mode of an entity page: connects
  * [Shared/EntityEdit/EntityEditProvider](?path=/docs/shared-entityedit-entityeditprovider--docs)
- * to the save function of the entity kind.
+ * to the server. After saving, the page is loaded again, because a new value
+ * can also change the title, *Modified*, and computed properties. Until then,
+ * *Edit* waits.
  */
 export function EntityPageEditProvider({
   entity,
+  onSave = requestSave,
   children,
 }: EntityPageEditProviderProps) {
+  const router = useRouter();
+  const [isReloading, startReloading] = useTransition();
+  const [hasSaved, setHasSaved] = useState(false);
+
+  async function handleSave(patch: EntityPatch) {
+    const result = await onSave(entity.kind, entity.permId, patch);
+    if (result.ok) {
+      setHasSaved(true);
+      startReloading(() => router.refresh());
+    }
+    return result;
+  }
+
   return (
     <EntityEditProvider
       // Start over for another entity or a newer version of this one.
       key={`${entity.permId}-${entity.modificationDate.getTime()}`}
       frozen={entity.frozen}
-      onSave={(patch) => SAVE[entity.kind](entity.permId, patch)}
+      reloading={isReloading}
+      returnFocus={hasSaved}
+      onSave={handleSave}
     >
       {children}
     </EntityEditProvider>

@@ -11,6 +11,7 @@ import type {
   RelatedObject,
   SearchObjects,
 } from "@/lib/objects/model";
+import { requestObjects } from "@/lib/objects/objectRequests";
 import {
   NO_RELATION_CHANGES,
   parseRelationDraft,
@@ -50,7 +51,8 @@ export interface ObjectRelationFieldsProps {
   frozen?: boolean;
   /** Key of the draft of the object; the relation gets its own next to it. */
   draftKey?: string;
-  onSearch: SearchObjects;
+  /** Finds objects to add; without it, the server searches. */
+  onSearch?: SearchObjects;
 }
 
 /**
@@ -73,7 +75,7 @@ export function ObjectRelationFields({
   exclude,
   frozen = false,
   draftKey,
-  onSearch,
+  onSearch = requestObjects,
 }: ObjectRelationFieldsProps) {
   const singular = SINGULAR[relation];
   const rootRef = useRef<HTMLDivElement>(null);

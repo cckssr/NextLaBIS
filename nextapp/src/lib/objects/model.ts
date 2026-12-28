@@ -31,8 +31,10 @@ export type SearchObjects = (
 /** Everything the page of one object shows. */
 export interface ObjectOverview extends PropertiesOverview {
   object: OpenbisObjectDetail;
-  /** Whether the page offers to edit the object and to create one like it. */
+  /** Whether the page offers to edit the object. */
   canEdit: boolean;
+  /** Whether the page offers to create one like it. */
+  canCreate: boolean;
   /** The related objects as lists show them; `object` has only references. */
   parents: WithName<OpenbisObject>[];
   children: WithName<OpenbisObject>[];

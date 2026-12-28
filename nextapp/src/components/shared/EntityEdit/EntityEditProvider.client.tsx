@@ -62,6 +62,13 @@ export interface EntityEditProviderProps {
   initialMode?: "view" | "edit";
   /** A frozen entity cannot be edited: openBIS rejects every change. */
   frozen?: boolean;
+  /** The page is loaded again; *Edit* waits, so that no input gets lost. */
+  reloading?: boolean;
+  /**
+   * This provider takes the place of the one that saved: the focus goes to
+   * *Edit*, unless the user has moved it elsewhere. Read once.
+   */
+  returnFocus?: boolean;
   /** Contains the parts and an `EntityEditButton`. */
   children: ReactNode;
 }
@@ -104,6 +111,8 @@ export function EntityEditProvider({
   saveOptions,
   initialMode = "view",
   frozen = false,
+  reloading = false,
+  returnFocus = false,
   children,
 }: EntityEditProviderProps) {
   const [requestedMode, setMode] = useState(initialMode);
@@ -172,6 +181,7 @@ export function EntityEditProvider({
       frozen,
       saving,
       locked,
+      reloading,
       resume,
       startEditing,
       editButtonRef,
@@ -183,6 +193,7 @@ export function EntityEditProvider({
       frozen,
       saving,
       locked,
+      reloading,
       resume,
       startEditing,
       reportPart,
@@ -199,6 +210,14 @@ export function EntityEditProvider({
     if (mode === "edit") parts[0]?.actions.current.focus();
     else editButtonRef.current?.focus({ preventScroll: true });
   }, [mode, parts]);
+
+  const takesFocus = useRef(returnFocus);
+  useEffect(() => {
+    if (!takesFocus.current) return;
+    takesFocus.current = false;
+    if (document.activeElement !== document.body) return;
+    editButtonRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // After the parts have rendered their errors.
   const focusedFailure = useRef(0);

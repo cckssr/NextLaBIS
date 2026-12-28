@@ -27,6 +27,7 @@ export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
   return {
     space: content.space,
     canEdit: true,
+    canCreate: true,
     draftKey: getMockDraftKey(content.space),
     projects: getMockProjects().filter(
       (p) => p.space?.permId === content.space.permId,

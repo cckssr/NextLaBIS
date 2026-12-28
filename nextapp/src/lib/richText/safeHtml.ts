@@ -106,6 +106,11 @@ export function toCleanHtml(stored: string): string {
   return isHtml(stored) ? sanitizeHtml(stored, OPTIONS) : textToHtml(stored);
 }
 
+/** True if clean HTML contains an image itself, not only its address. */
+export function hasEmbeddedImage(cleanHtml: string): boolean {
+  return /<img\b[^>]*\ssrc="data:/i.test(cleanHtml);
+}
+
 /**
  * The stored text as clean HTML for reading. Links open in a new tab, and
  * embedded media become links.

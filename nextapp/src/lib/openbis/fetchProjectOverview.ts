@@ -24,7 +24,7 @@ const PROJECT_OVERVIEW = dto("project.fetchoptions.ProjectFetchOptions", {
 /** What openBIS knows of the page of a project; editing is up to the app. */
 export type OpenbisProjectOverview = Omit<
   ProjectOverview,
-  "draftKey" | "canEdit"
+  "draftKey" | "canEdit" | "canCreate"
 >;
 
 /**

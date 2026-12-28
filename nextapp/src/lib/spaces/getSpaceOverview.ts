@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { runAsUser } from "@/lib/auth/getSession";
+import { getEditAccess } from "@/lib/entities/getEditAccess";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getSpaceOverviewMock } from "./mockProvider";
@@ -18,10 +19,13 @@ import { SpaceOverview } from "./model";
 export const getSpaceOverview = cache(
   async (spaceCode: string): Promise<SpaceOverview | null> => {
     if (!getOpenbisServer()) return getSpaceOverviewMock(spaceCode);
-    const overview = await runAsUser((session) =>
-      fetchSpaceOverview(session, spaceCode),
+    const [overview, access] = await runAsUser((session) =>
+      Promise.all([
+        fetchSpaceOverview(session, spaceCode),
+        getEditAccess(session, "SPACE", spaceCode),
+      ]),
     );
-    // Saving is not connected to openBIS yet.
-    return overview && { ...overview, canEdit: false };
+    // Creating is not connected to openBIS yet.
+    return overview && { ...overview, ...access, canCreate: false };
   },
 );

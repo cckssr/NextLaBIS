@@ -18,7 +18,10 @@ const SPACE_OVERVIEW = dto("space.fetchoptions.SpaceFetchOptions", {
 });
 
 /** What openBIS knows of the page of a space; editing is up to the app. */
-export type OpenbisSpaceOverview = Omit<SpaceOverview, "draftKey" | "canEdit">;
+export type OpenbisSpaceOverview = Omit<
+  SpaceOverview,
+  "draftKey" | "canEdit" | "canCreate"
+>;
 
 /**
  * Loads what the page of a space shows.

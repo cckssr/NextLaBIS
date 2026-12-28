@@ -19,7 +19,10 @@ const meta = {
   title: "Entities/Page/DescribedEntityPage",
   component: DescribedEntityPage,
   // The stories use the real section anchors, which are unique per page.
-  parameters: { docs: { story: { inline: false, height: "600px" } } },
+  parameters: {
+    docs: { story: { inline: false, height: "600px" } },
+    nextjs: { appDirectory: true },
+  },
   args: {
     entity: space,
     draftKey: DRAFT_KEY,

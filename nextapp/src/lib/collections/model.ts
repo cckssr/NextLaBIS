@@ -9,8 +9,10 @@ import type {
 /** Data of the collection page. */
 export interface CollectionOverview extends PropertiesOverview {
   collection: OpenbisCollectionDetail;
-  /** Whether the page offers to edit the collection and to create an object in it. */
+  /** Whether the page offers to edit the collection. */
   canEdit: boolean;
+  /** Whether the page offers to create an object in it. */
+  canCreate: boolean;
   objects: WithName<OpenbisObject>[];
   /** Datasets of the collection itself and of its objects. */
   datasets: WithName<OpenbisDataset>[];

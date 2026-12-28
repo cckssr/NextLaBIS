@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { runAsUser } from "@/lib/auth/getSession";
+import { getEditAccess } from "@/lib/entities/getEditAccess";
 import { fetchObjectOverview } from "@/lib/openbis/fetchObjectOverview";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getObjectOverviewMock } from "./mockProvider";
@@ -19,10 +20,15 @@ import type { ObjectOverview } from "./model";
 export const getObjectOverview = cache(
   async (permId: string): Promise<ObjectOverview | null> => {
     if (!getOpenbisServer()) return getObjectOverviewMock(permId);
-    const overview = await runAsUser((session) =>
-      fetchObjectOverview(session, permId),
+    const [overview, access] = await runAsUser((session) =>
+      Promise.all([
+        fetchObjectOverview(session, permId),
+        getEditAccess(session, "OBJECT", permId),
+      ]),
     );
-    // Saving and files are not connected to openBIS yet.
-    return overview && { ...overview, canEdit: false, files: null };
+    // Creating and files are not connected to openBIS yet.
+    return (
+      overview && { ...overview, ...access, canCreate: false, files: null }
+    );
   },
 );

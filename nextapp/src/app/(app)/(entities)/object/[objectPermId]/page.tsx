@@ -12,7 +12,6 @@ import { getEntityName } from "@/lib/entities/getEntityName";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
 import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
-import { searchObjects } from "@/lib/objects/searchObjects";
 
 /**
  * Props for the ObjectPage component.
@@ -57,7 +56,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
 
   const { object, parents, children, container, components, datasets, files } =
     overview;
-  const { canEdit, draftKey } = overview;
+  const { canEdit, canCreate, draftKey } = overview;
 
   /** A section that lists the parents or children, and edits them. */
   function relationSection(
@@ -75,7 +74,6 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
           exclude={[object.permId, ...others.map(({ permId }) => permId)]}
           frozen={frozen}
           draftKey={draftKey}
-          onSearch={searchObjects}
         />
       ) : (
         <EntityTable rows={linked} />
@@ -92,7 +90,7 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={
         // A type without properties leaves nothing to take over.
-        canEdit &&
+        canCreate &&
         overview.assignments.length > 0 && (
           <NewEntityButton kind="OBJECT" sourceId={object.permId} />
         )

@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { runAsUser } from "@/lib/auth/getSession";
+import { getEditAccess } from "@/lib/entities/getEditAccess";
 import { fetchDatasetOverview } from "@/lib/openbis/fetchDatasetOverview";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
@@ -20,10 +21,13 @@ import type { DatasetOverview } from "./model";
 export const getDatasetOverview = cache(
   async (datasetPermId: OpenbisPermId): Promise<DatasetOverview | null> => {
     if (!getOpenbisServer()) return getDatasetOverviewMock(datasetPermId);
-    const overview = await runAsUser((session) =>
-      fetchDatasetOverview(session, datasetPermId),
+    const [overview, access] = await runAsUser((session) =>
+      Promise.all([
+        fetchDatasetOverview(session, datasetPermId),
+        getEditAccess(session, "DATASET", datasetPermId),
+      ]),
     );
-    // Saving and files are not connected to openBIS yet.
-    return overview && { ...overview, canEdit: false, files: null };
+    // Files are not connected to openBIS yet.
+    return overview && { ...overview, ...access, files: null };
   },
 );

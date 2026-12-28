@@ -70,6 +70,8 @@ export interface EntityEditContextValue {
   saving: boolean;
   /** A part waits for a decision of the user; editing cannot start. */
   locked: boolean;
+  /** The page is loaded again after saving; editing starts afterwards. */
+  reloading: boolean;
   /**
    * The user comes back to a tab with unsaved changes: a part takes them over
    * without asking.

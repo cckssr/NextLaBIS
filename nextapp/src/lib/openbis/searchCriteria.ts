@@ -62,14 +62,34 @@ const contains = (text: string) =>
     value: text.replace(/[\\?*]/g, "\\$&"),
   });
 
+const startsWith = (value: string) =>
+  dto("common.search.StringStartsWithValue", {
+    value: value.replace(/[\\?*]/g, "\\$&"),
+  });
+
 export const withCodePart = (text: string) => codeSearch(contains(text));
+export const withCodeStart = (text: string) => codeSearch(startsWith(text));
+
+/** The path of an entity, e.g. `/LAB/PROJECT/OBJECT_1`. */
+export const withIdentifierPart = (text: string) =>
+  dto("common.search.IdentifierSearchCriteria", {
+    fieldName: "identifier",
+    fieldType: "ATTRIBUTE",
+    fieldValue: contains(text),
+  });
 
 /** For entities with a name; openBIS 7 knows it by this code, too. */
 export const withNamePart = (text: string) =>
   propertySearch("$NAME", contains(text));
+export const withNameStart = (text: string) =>
+  propertySearch("$NAME", startsWith(text));
 
 export const withObjectType = (code: string) =>
   dto("sample.search.SampleTypeSearchCriteria", { criteria: [withCode(code)] });
+export const withObjectTypePart = (text: string) =>
+  dto("sample.search.SampleTypeSearchCriteria", {
+    criteria: [withCodePart(text)],
+  });
 
 export const WITHOUT_PROJECT = dto("project.search.NoProjectSearchCriteria");
 export const WITHOUT_COLLECTION = dto(

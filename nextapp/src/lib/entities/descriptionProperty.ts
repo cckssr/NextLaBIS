@@ -1,4 +1,7 @@
-import type { PropertyAssignment } from "@/lib/properties/model";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "@/lib/properties/model";
 import type { EntityPatch } from "./entityPatch";
 
 const DESCRIPTION = "DESCRIPTION";
@@ -25,9 +28,17 @@ export const DESCRIPTION_PROPERTY = {
   ] satisfies PropertyAssignment[],
 };
 
+/** The description as the value of `DESCRIPTION_PROPERTY`. */
+export const toDescriptionValues = (
+  description: string | null,
+): RawPropertyValues => ({ [DESCRIPTION]: description });
+
 /** The change of the description in the field of the patch that is its own. */
-export function toDescriptionPatch({ properties }: EntityPatch): EntityPatch {
+export function toDescriptionPatch({
+  properties,
+  before,
+}: EntityPatch): EntityPatch {
   const value = properties?.[DESCRIPTION];
   if (value === undefined) return {};
-  return { description: typeof value === "string" ? value : null };
+  return { description: typeof value === "string" ? value : null, before };
 }

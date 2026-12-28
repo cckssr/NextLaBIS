@@ -33,7 +33,7 @@ const COLLECTION_OVERVIEW = dto(
  */
 export type OpenbisCollectionOverview = Omit<
   CollectionOverview,
-  "files" | "draftKey" | "canEdit"
+  "files" | "draftKey" | "canEdit" | "canCreate"
 >;
 
 /**

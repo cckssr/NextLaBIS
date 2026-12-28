@@ -6,7 +6,6 @@ import { EntityTypePicker } from "@/components/entities/create/EntityTypePicker.
 import { createObject } from "@/lib/objects/createObject";
 import { getNewObject } from "@/lib/objects/getNewObject";
 import { getObjectTypeChoice } from "@/lib/objects/getObjectTypeChoice";
-import { searchObjects } from "@/lib/objects/searchObjects";
 import { firstParam } from "@/lib/utils/firstParam";
 
 export const metadata: Metadata = { title: "New object" };
@@ -39,7 +38,6 @@ export default async function NewObjectPage({
       newEntity={newObject}
       another={firstParam(params.another) === "1"}
       onCreate={createObject}
-      onSearchObjects={searchObjects}
     />
   );
 }

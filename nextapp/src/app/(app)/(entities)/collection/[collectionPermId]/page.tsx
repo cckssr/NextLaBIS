@@ -45,7 +45,7 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
-  const { collection, objects, datasets, files, canEdit } = overview;
+  const { collection, objects, datasets, files, canEdit, canCreate } = overview;
 
   return (
     <EditableEntityPage
@@ -57,7 +57,7 @@ export default async function CollectionOverviewPage({
       sections={{
         objects: {
           count: objects.length,
-          actions: canEdit && !collection.frozenForObjects && (
+          actions: canCreate && !collection.frozenForObjects && (
             <NewEntityButton kind="OBJECT" placeId={collection.permId} />
           ),
           content: <EntityTable rows={objects} />,

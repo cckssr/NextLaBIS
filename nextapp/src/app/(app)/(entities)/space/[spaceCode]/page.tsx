@@ -38,7 +38,7 @@ export default async function SpaceOverviewPage({
     getBreadcrumbs("SPACE", spaceCode),
   ]);
   if (!overview) notFound();
-  const { space, projects, objects, draftKey, canEdit } = overview;
+  const { space, projects, objects, draftKey, canEdit, canCreate } = overview;
 
   return (
     <DescribedEntityPage
@@ -49,7 +49,7 @@ export default async function SpaceOverviewPage({
       sections={{
         projects: {
           count: projects.length,
-          actions: canEdit && !space.frozenForProjects && (
+          actions: canCreate && !space.frozenForProjects && (
             <NewEntityButton kind="PROJECT" placeId={space.permId} />
           ),
           content: <EntityTable rows={projects} />,

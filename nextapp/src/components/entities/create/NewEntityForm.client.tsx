@@ -44,7 +44,7 @@ export interface NewEntityFormProps {
   /** Start with *Create another* checked; only for objects. */
   another?: boolean;
   onCreate: CreateEntity;
-  /** Finds parents and children; only for objects. */
+  /** Finds parents and children; without it, the server searches. */
   onSearchObjects?: SearchObjects;
 }
 
@@ -250,7 +250,7 @@ export function NewEntityForm({
           </>
         )}
         {/* What the object comes from, and what was made from it. */}
-        {onSearchObjects &&
+        {kind === "OBJECT" &&
           (["parents", "children"] as const).map((relation) => (
             <Fragment key={relation}>
               <Divider />

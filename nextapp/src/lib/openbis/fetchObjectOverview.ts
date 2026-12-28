@@ -35,7 +35,7 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
  */
 export type OpenbisObjectOverview = Omit<
   ObjectOverview,
-  "files" | "draftKey" | "canEdit"
+  "files" | "draftKey" | "canEdit" | "canCreate"
 >;
 
 /**
