@@ -63,7 +63,11 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 | --- | --- | --- |
 | *New child*, *Duplicate* | Objects | Who may create objects at this place |
 | *Edit tags* (`TagsDialog`) | Collections, objects, datasets | Everyone who sees the entity |
-| *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server (`getCanFreeze`) |
+| *Move* (`MoveDialog`) | Projects, collections, objects | Who may change the entity; on openBIS 20.10, power users |
+| *Freeze* (`FreezeDialog`) | All kinds | Administrators of the space or the server |
+| *Delete* (`DeleteDialog`) | All kinds | Power users; for a space, its administrators |
+
+`getActionRights` in `nextapp/src/lib/entities/` loads who may move, freeze, and delete.
 
 - **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab.
 - **Tags are personal.** openBIS shows a tag only to its owner, so the dialog says that others do not see it, and suggests the tags the user already has. Changing them does not count as a change of the entity: it needs no right to edit, works on frozen entities, and leaves *Modified* as it is.
@@ -71,9 +75,12 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 - **Freezing has two parts**, as in openBIS: the entity itself, and one flag for each kind of entity that can be added to it or removed (`FREEZE_FLAGS` in `nextapp/src/lib/entities/freezeState.ts`). As in the ELN, all flags are chosen at first except the one for children, so work with a frozen sample can go on.
 - **What is in a frozen entity is not frozen.** The dialog says so.
 - **A frozen entity can be locked further** with the same dialog, as long as a flag is left.
-- **Tags and freezing wait while the page is being edited**, because the page loads again afterwards.
+- **Moving takes along what openBIS takes along**: everything in a project or collection, and the datasets of an object, but not its children and components. The permId stays, so links and tabs still work. The dialog offers only places the user may use, without the current one. Nothing has to be confirmed, because the same dialog moves the entity back.
+- **Collections, objects, and datasets go to the trash** of openBIS. The dialog lists what goes with them and asks for a reason, as the ELN does. Afterwards the page above opens, the tab of the entity closes, and a notification offers *Undo* (`DeletedNotice`).
+- **Projects and spaces are deleted for good**, and only when they are empty, because openBIS has no trash for them. So the user types the code, as for freezing, and the entry is disabled while the page lists something in them. Content in the trash counts as well; openBIS then refuses, and the dialog says why.
+- **Everything but the links waits while the page is being edited**, because the page loads again afterwards.
 
-The menu sends its changes to `/api/entities/<kind>/<permId>/freeze` and `/tags`, which call `freezeEntity` and `changeTags` in `nextapp/src/lib/entities/runEntityAction.ts`.
+The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind>/<permId>/`, which call `nextapp/src/lib/entities/runEntityAction.ts`.
 
 ## Tables
 

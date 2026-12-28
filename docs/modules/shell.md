@@ -79,6 +79,8 @@ The tree keeps the nesting of openBIS, but no level can push the others out of v
 
 `NavigationTree` gets a function that loads one level (`LoadNavigationChildren` in `lib/navigation/model.ts`) and calls it when a level is opened. Sorting, filter and length are part of the query, because the browser does not have the complete level. With a filter, a level contains the matches and the nodes with a match below them (`hasMatchesBelow`), which the tree then opens. `selectNavigationChildren` answers such a query from a complete list.
 
+The browser keeps the levels it has loaded. After an entity was created, saved, moved, deleted, or restored, `announceNavigationChange` (`lib/navigation/navigationChange.ts`) makes the tree load them again; the old levels stay visible until then.
+
 In the app, the functions of `lib/navigation/navigationRequests.ts` load the data from three routes under `/api/navigation/`; stories pass their own:
 
 | Route | Domain function | Content |
