@@ -24,6 +24,7 @@ import {
   type PropertyDraftPlan,
   type UnrestorableChange,
 } from "@/lib/properties/form/propertyDraft";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { EntityPatch } from "@/lib/entities/entityPatch";
 import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
 import { useLocalDraft } from "@/components/shared/EntityEdit/useLocalDraft";
@@ -39,11 +40,16 @@ export interface UsePropertyFormOptions {
   assignments: readonly PropertyAssignment[];
   /** Raw values as loaded. Read once: remount the form for another entity. */
   properties: RawPropertyValues;
+  /** Objects the stored values refer to. */
+  objects?: readonly ObjectReferenceOption[];
   /** Keeps unsaved changes in the browser under this key (`toDraftKey`). */
   draftKey?: string;
   /** Nothing can be restored into a frozen entity. */
   frozen?: boolean;
 }
+
+/** Always the same one, so that nothing depends on a new list. */
+const NO_OBJECTS: readonly ObjectReferenceOption[] = [];
 
 /** A copy of `record` without `key`; the same object if it has no such key. */
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -66,6 +72,7 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 export function usePropertyForm({
   assignments,
   properties,
+  objects = NO_OBJECTS,
   draftKey,
   frozen,
 }: UsePropertyFormOptions) {
@@ -94,6 +101,13 @@ export function usePropertyForm({
   const [leftFields, setLeftFields] = useState<Record<string, true>>({});
   // A save was blocked: show the errors of all fields.
   const [saveBlocked, setSaveBlocked] = useState(false);
+  // Objects the user chose for OBJECT properties. They stay when a change is
+  // undone, because it can come back.
+  const [picked, setPicked] = useState<ObjectReferenceOption[]>([]);
+  const knownObjects = useMemo(
+    () => (picked.length > 0 ? [...objects, ...picked] : objects),
+    [objects, picked],
+  );
   const [revision, setRevision] = useState(0);
   const [fieldRevisions, setFieldRevisions] = useState<Record<string, number>>(
     {},
@@ -122,6 +136,11 @@ export function usePropertyForm({
     },
     [clearFieldError],
   );
+
+  /** An object was chosen; its permId follows as value. */
+  const addObject = useCallback((object: ObjectReferenceOption) => {
+    setPicked((current) => [object, ...current]);
+  }, []);
 
   const leaveField = useCallback((key: string) => {
     setLeftFields((current) =>
@@ -198,6 +217,7 @@ export function usePropertyForm({
       { ...storedRaw, ...conflictBases },
       patch,
       unparsedInputs,
+      picked,
     );
     return (
       entries && {
@@ -205,7 +225,7 @@ export function usePropertyForm({
         properties: entries,
       }
     );
-  }, [assignments, storedRaw, conflictBases, patch, unparsedInputs]);
+  }, [assignments, storedRaw, conflictBases, patch, unparsedInputs, picked]);
 
   const draft = useLocalDraft({
     draftKey,
@@ -235,6 +255,9 @@ export function usePropertyForm({
         delete nextInvalid[key];
       }
     }
+    setPicked(
+      Object.values(restore).flatMap(({ object }) => (object ? [object] : [])),
+    );
     form.setValues(values);
     resetStatus();
     setInvalid(nextInvalid);
@@ -379,6 +402,9 @@ export function usePropertyForm({
     changedKeys,
     /** Raw values as stored in openBIS, as far as the form knows. */
     storedRaw,
+    /** Objects that values refer to, stored and new ones. */
+    objects: knownObjects,
+    addObject,
     /** Changes when the field has to start over; goes into its `key`. */
     getRevision: (key: string) => `${revision}-${fieldRevisions[key] ?? 0}`,
     setValue,

@@ -54,8 +54,9 @@ interface PropertySelectOptions {
 }
 
 /**
- * Shared behaviour of the picker fields (CONTROLLEDVOCABULARY, OBJECT) on
- * a searchable Mantine `Select`:
+ * Behaviour of a picker with a fixed list of options (CONTROLLEDVOCABULARY) on
+ * a searchable Mantine `Select`. The picker for OBJECT behaves the same, but
+ * the server searches for it (`useObjectSearch`):
  *
  * - Search matches every typed word anywhere in the option's search text
  *   (`zinc oleate`, `cdse`).

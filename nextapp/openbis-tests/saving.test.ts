@@ -419,6 +419,14 @@ describe.runIf(mayWrite)("saving", () => {
         text,
       ).toEqual([permId]);
     }
+    const ofType = (objectTypeCode: string) =>
+      searchLinkableObjects(session, { text: "", objectTypeCode });
+    const sameType = await ofType(named.typeCode);
+    expect(sameType[0].permId).toBe(permId);
+    expect(new Set(sameType.map((o) => o.objectTypeCode))).toEqual(
+      new Set([named.typeCode]),
+    );
+    expect(await ofType("NO_SUCH_TYPE")).toEqual([]);
     const last = await searchLinkableObjects(session, {
       text: "",
       relation: "children",

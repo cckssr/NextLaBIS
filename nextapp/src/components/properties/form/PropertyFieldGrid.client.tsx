@@ -2,7 +2,7 @@
 
 import { useMemo, type CSSProperties } from "react";
 
-import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
+import type { SearchObjects } from "@/lib/objects/model";
 import {
   getFieldSpans,
   getPropertyLayout,
@@ -45,8 +45,8 @@ export interface PropertyFieldGridProps {
   /** State of the form the properties belong to. */
   form: ReturnType<typeof usePropertyForm>;
   mode: PropertyFieldMode;
-  /** Objects that OBJECT properties can resolve and offer. */
-  objects: readonly ObjectReferenceOption[];
+  /** Finds objects for OBJECT properties; by default the server does. */
+  onSearchObjects?: SearchObjects;
   /** Starts the ids of the inputs; unique per page. */
   idPrefix: string;
   /** Handlers that tell the form when the user has left a field. */
@@ -73,7 +73,7 @@ export function PropertyFieldGrid({
   assignments,
   form,
   mode,
-  objects,
+  onSearchObjects,
   idPrefix,
   trackLeaving,
   onUseStored,
@@ -81,7 +81,7 @@ export function PropertyFieldGrid({
 }: PropertyFieldGridProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
-  const { storedRaw, errors, changedKeys } = form;
+  const { storedRaw, errors, changedKeys, objects } = form;
 
   const spanStyles = useMemo(
     () =>
@@ -141,6 +141,8 @@ export function PropertyFieldGrid({
                 mode={mode}
                 error={error}
                 objects={objects}
+                onSearchObjects={onSearchObjects}
+                onPickObject={form.addObject}
                 onChange={form.setValue}
                 onValidationChange={form.setInputError}
                 onInvalidInput={form.setInputText}

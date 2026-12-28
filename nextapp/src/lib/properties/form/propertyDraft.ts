@@ -15,6 +15,10 @@ import type {
   RawPropertyValue,
   RawPropertyValues,
 } from "../model";
+import {
+  findObjectReference,
+  type ObjectReferenceOption,
+} from "../codecs/objectCodecs";
 import { getPropertyLock } from "./propertyAccess";
 import { getRawPropertyValue } from "../rawPropertyValue";
 
@@ -30,6 +34,8 @@ export interface PropertyDraftEntry {
   value: RawPropertyValue;
   /** Input that does not parse yet, e.g. half-written JSON; wins over `value`. */
   input?: InvalidStoredValue;
+  /** The object `value` refers to, which the entity does not know yet. */
+  object?: ObjectReferenceOption;
 }
 
 /** Changes by property code. */
@@ -46,12 +52,14 @@ export interface PropertyDraft extends LocalDraft {
  * @param stored - Raw values in openBIS the changes are based on
  * @param patch - Changed values, from `toPropertyPatch`
  * @param inputs - Input that does not parse, by form field key
+ * @param picked - Objects the user chose for `OBJECT` properties
  */
 export function toDraftEntries(
   assignments: readonly PropertyAssignment[],
   stored: RawPropertyValues,
   patch: RawPropertyValues,
   inputs: Record<string, InvalidStoredValue>,
+  picked: readonly ObjectReferenceOption[] = [],
 ): PropertyDraftEntries | null {
   const entries: PropertyDraftEntries = {};
   for (const { propertyType } of assignments) {
@@ -59,11 +67,17 @@ export function toDraftEntries(
     const input = inputs[propertyFieldKey(code)];
     if (!(code in patch) && !input) continue;
     const base = getRawPropertyValue(stored, code);
+    const value = code in patch ? (patch[code] ?? null) : base;
+    const object =
+      dataType === "OBJECT" && typeof value === "string"
+        ? findObjectReference(value, picked)
+        : undefined;
     entries[code] = {
       dataType,
       base,
-      value: code in patch ? (patch[code] ?? null) : base,
+      value,
       ...(input && { input }),
+      ...(object && { object }),
     };
   }
   return Object.keys(entries).length > 0 ? entries : null;
