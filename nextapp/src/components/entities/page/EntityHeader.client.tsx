@@ -102,7 +102,7 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
           />
         )}
         {datasetState && <StateBadge {...datasetState} />}
-        {/* E.g. Duplicate. */}
+        {/* The menu with the actions. */}
         {actions && <Box ml="auto">{actions}</Box>}
       </Group>
       {/* Second line: code, type, and tags. */}
@@ -126,9 +126,16 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
               {type}
             </Text>
           )}
-          {tags.map((tag) => (
-            <TagPill key={tag} label={tag} />
-          ))}
+          {/* openBIS sends only the tags of the user. */}
+          {tags.length > 0 && (
+            <Tooltip label="Your tags, only you see them" withArrow>
+              <Group gap="xs" role="group" aria-label="Your tags">
+                {tags.map((tag) => (
+                  <TagPill key={tag} label={tag} />
+                ))}
+              </Group>
+            </Tooltip>
+          )}
         </Group>
       )}
     </Stack>

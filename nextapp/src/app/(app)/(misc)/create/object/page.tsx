@@ -13,7 +13,9 @@ export const metadata: Metadata = { title: "New object" };
 /** What `newEntityHref` writes. */
 export interface NewObjectPageProps {
   searchParams: Promise<
-    Partial<Record<"type" | "from" | "in" | "another", string | string[]>>
+    Partial<
+      Record<"type" | "from" | "parent" | "in" | "another", string | string[]>
+    >
   >;
 }
 
@@ -24,17 +26,25 @@ export default async function NewObjectPage({
   const params = await searchParams;
   const typeCode = firstParam(params.type);
   const sourceId = firstParam(params.from);
+  const parentId = firstParam(params.parent);
   const placeId = firstParam(params.in);
 
   if (!typeCode && !sourceId) {
-    return <EntityTypePicker {...await getObjectTypeChoice(placeId)} />;
+    return (
+      <EntityTypePicker {...await getObjectTypeChoice(placeId, parentId)} />
+    );
   }
 
-  const newObject = await getNewObject({ typeCode, sourceId, placeId });
+  const newObject = await getNewObject({
+    typeCode,
+    sourceId,
+    parentId,
+    placeId,
+  });
   if (!newObject) notFound();
   return (
     <NewEntityForm
-      key={JSON.stringify([typeCode, sourceId, placeId])}
+      key={JSON.stringify([typeCode, sourceId, parentId, placeId])}
       newEntity={newObject}
       another={firstParam(params.another) === "1"}
       onCreate={createObject}

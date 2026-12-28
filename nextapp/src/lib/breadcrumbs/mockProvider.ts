@@ -3,10 +3,10 @@
 
 import {
   getMockCollections,
-  allMockDatasets,
+  getMockDatasets,
   getMockObjects,
   getMockProjects,
-  allMockSpaces,
+  getMockSpaces,
 } from "@/lib/mocks/mockEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
 import type {
@@ -18,7 +18,7 @@ import type {
 import { toCrumb, type Crumb } from "./model";
 
 const findNamed = (id: OpenbisPermId) =>
-  [...getMockCollections(), ...getMockObjects(), ...allMockDatasets].find(
+  [...getMockCollections(), ...getMockObjects(), ...getMockDatasets()].find(
     ({ permId }) => permId === id,
   );
 
@@ -36,7 +36,7 @@ function trail(...refs: Rel<EntityRef>[]): Crumb[] {
 }
 
 function spaceTrail(code: string): Crumb[] {
-  return trail(allMockSpaces.find((o) => o.space.code === code)?.space);
+  return trail(getMockSpaces().find((o) => o.space.code === code)?.space);
 }
 
 function projectTrail(permId: string): Crumb[] {
@@ -61,7 +61,7 @@ function objectTrail(permId: string): Crumb[] {
 
 /** Datasets belong to an object, a collection or both. */
 function datasetTrail(permId: string): Crumb[] {
-  const dataset = allMockDatasets.find((d) => d.permId === permId);
+  const dataset = getMockDatasets().find((d) => d.permId === permId);
   if (!dataset) return [];
   const { object, collection } = dataset;
   const owner = object

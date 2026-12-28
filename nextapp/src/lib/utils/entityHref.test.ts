@@ -32,5 +32,8 @@ describe("newEntityHref", () => {
     expect(
       newEntityHref("COLLECTION", { typeCode: "COLLECTION", placeId: "1-1" }),
     ).toBe("/create/collection?type=COLLECTION&in=1-1");
+    expect(newEntityHref("OBJECT", { parentId: "2-2", placeId: "1-1" })).toBe(
+      "/create/object?parent=2-2&in=1-1",
+    );
   });
 });

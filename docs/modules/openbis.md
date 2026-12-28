@@ -31,6 +31,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `addComment.ts` | Adds a comment to the [comment log](entity-views.md#comments) through `updateEntity` |
 | `fetchPersons.ts` | Names of users by their IDs, for the authors of comments |
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
+| `sendFreeze.ts` | Freezes an entity |
+| `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
 | `fetchCanEdit.ts` | Whether the user may change an entity |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
@@ -50,9 +52,14 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
-- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users.
+- **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
 - **An update holds only what changes.** Fields left out stay as they are, and `null` clears a property. Both versions take the same requests.
 - **Links are added and removed one by one.** Adding a link that exists, or removing one that does not, is no error.
+- **Freezing has no way back.** openBIS ignores `freeze: false` without an error. It also ignores flags such as `freezeForChildren` on an entity that is not frozen, so `freeze: true` is always sent with them.
+- **Only an administrator of the space or the server may freeze**, and `getRights` does not say so.
+- **`frozen` alone stops edits and deletion of the entity**, but not new children, links, or content. Each of these has its own flag. Freezing a container freezes nothing in it.
+- **Tags belong to a user.** The API returns only the tags of the user who asks, even to an administrator. Their codes ignore the case, and cannot contain spaces, commas, or slashes.
+- **Tags are changed from their own side** (`updateTags`, `createTags`). An update of the entity (`tagIds`) would need the right to edit it, and would change its modification date. In return, `updateTags` does not create unknown tags.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
@@ -106,6 +113,7 @@ OPENBIS_TEST_PASSWORD=…
 
 - **It changes no data** unless `OPENBIS_TEST_WRITE=1` is set. The only write is then one that openBIS must refuse, because its object does not exist.
 - **With `OPENBIS_TEST_WRITE=1`, it also tests saving**, in a new space `NLB_TEST_SAVING_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
+- **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
 - **Files** are listed for up to as many objects, collections, and datasets, and one of each is downloaded. This needs entities with files, and `OPENBIS_URL` with the web server in front of openBIS.

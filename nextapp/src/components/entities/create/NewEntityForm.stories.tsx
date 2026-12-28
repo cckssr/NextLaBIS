@@ -282,3 +282,24 @@ export const CollectionWithoutProperties: Story = {
     await expect(args.onCreate).toHaveBeenCalledOnce();
   },
 };
+
+/** *New child* on the page of an object: it is linked as parent already. */
+export const NewChild: Story = {
+  args: {
+    newEntity: load({
+      typeCode: "PRECURSOR_SOLUTION",
+      placeId,
+      parentId: withParents.permId,
+    }),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByText(/It becomes a child of/)).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: /^Back to/ }),
+    ).toHaveAttribute("href", `/object/${withParents.permId}`);
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ parents: [withParents.permId] }),
+    );
+  },
+};

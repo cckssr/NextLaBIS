@@ -21,12 +21,13 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
+| Menu of an entity | Tags and freezing built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts. *New child* and *Duplicate* only with mock data |
 | New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree; saves changes of entities and adds comments, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree; saves changes of entities, freezes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Login, navigation tree, saving changes, adding comments, search for objects to link, and download of a file |
+| `/app/api/*` routes | Login, navigation tree, saving changes, freezing, tags, adding comments, search for objects to link, and download of a file |
 
 ## Known gaps
 
@@ -52,6 +53,9 @@ A gap is removed from this list in the PR that closes it.
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
+| The menu of an entity has no *Move* and no *Delete* | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
+| An entity is frozen without its content; the ELN can freeze that along | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
+| No page lists the tags of the user, and a tag cannot be renamed or deleted | [#83](https://github.com/cckssr/NextLaBIS/issues/83) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
 | Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |

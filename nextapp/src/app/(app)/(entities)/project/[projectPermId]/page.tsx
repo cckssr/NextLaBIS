@@ -1,11 +1,13 @@
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
+import { getCanFreeze } from "@/lib/entities/getCanFreeze";
 import { getProjectOverview } from "@/lib/projects/getProjectOverview";
 
 /**
@@ -47,6 +49,12 @@ export default async function ProjectOverviewPage({
       draftKey={draftKey}
       canEdit={canEdit}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
+      actions={
+        <EntityActionMenu
+          entity={project}
+          canFreeze={await getCanFreeze(project)}
+        />
+      }
       sections={{
         collections: {
           count: collections.length,

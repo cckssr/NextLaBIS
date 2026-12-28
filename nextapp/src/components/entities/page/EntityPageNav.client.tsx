@@ -77,8 +77,8 @@ export function EntityPageNav({ items }: EntityPageNavProps) {
           }))}
         scrollSpyOptions={{
           selector: headings
-            // A heading in a collapsed section has no position to compare. While
-            // the page streams in, there can also be a hidden second copy of it.
+            // A heading in a closed section has no position to compare. While the page
+            // loads, React keeps a second, hidden copy of its content.
             .map(({ id }) => `[id=${JSON.stringify(id)}]:not([hidden] *)`)
             .join(","),
           offset: ACTIVE_OFFSET,

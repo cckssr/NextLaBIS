@@ -131,11 +131,11 @@ export const Actions: Story = {
   args: {
     entity: plainObject,
     name: "CdSe/ZnS core-shell batch, first series",
-    actions: <Button variant="default">Duplicate</Button>,
+    actions: <Button variant="default">More actions</Button>,
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: "Duplicate" }),
+      canvas.getByRole("button", { name: "More actions" }),
     ).toBeVisible();
   },
 };

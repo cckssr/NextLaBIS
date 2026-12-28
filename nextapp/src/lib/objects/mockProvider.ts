@@ -1,7 +1,7 @@
 // Mock data provider for objects
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { allMockDatasets, getMockObjects } from "@/lib/mocks/mockEntities";
+import { getMockDatasets, getMockObjects } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
   withMockName,
@@ -42,7 +42,7 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     children: loadMockRefs(object.children),
     container,
     components: loadMockRefs(object.components),
-    datasets: allMockDatasets
+    datasets: getMockDatasets()
       .filter((d) => d.object?.permId === permId)
       .map(withMockName),
   };
