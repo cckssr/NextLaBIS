@@ -135,11 +135,11 @@ The tests are in `nextapp/openbis-tests/`. Every function that is added to the a
 
 ## Mock data on a test server
 
-`npm run seed-openbis` in `nextapp/` compares a server with the mock data; with `-- --write` it creates what is missing. Real pages can then be compared with the mock ones, and the live tests get a value for nearly every data type. It uses the same variables as the live tests, and the user must be an administrator of the server.
+`npm run seed-openbis` in `nextapp/` compares a server with the mock data; with `-- --write` it creates what is missing, and makes properties of its types optional if the mocks no longer demand them. Real pages can then be compared with the mock ones, and the live tests get a value for nearly every data type. It uses the same variables as the live tests, and the user must be an administrator of the server.
 
 ```bash
 npm run seed-openbis             # shows what is missing, changes nothing
-npm run seed-openbis -- --write  # creates it
+npm run seed-openbis -- --write  # creates or changes it
 ```
 
 :::caution
