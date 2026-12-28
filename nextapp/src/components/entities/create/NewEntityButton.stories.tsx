@@ -52,6 +52,6 @@ export const Project: Story = {
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "New project" }),
-    ).toHaveAttribute("href", "/create/project?in=SPACE_ONE");
+    ).toHaveAttribute("href", "/create/project?in=%2Fspace%2FSPACE_ONE");
   },
 };

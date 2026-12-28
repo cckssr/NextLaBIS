@@ -32,7 +32,7 @@ export function getNewProjectMock(spaceId?: string): NewProject {
   };
 }
 
-/** Checks what openBIS checks, then keeps the project, see `createProject`. */
+/** Checks what openBIS checks, then keeps the project, see `createEntity`. */
 export function createProjectMock(
   creation: ProjectCreation,
 ): EntityCreationResult {

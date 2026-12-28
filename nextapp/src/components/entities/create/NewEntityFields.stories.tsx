@@ -67,6 +67,27 @@ export const ChoosePlace: Story = {
   },
 };
 
+/** On openBIS 20.10, a project and its collection can have the same permId. */
+export const PlacesWithSamePermId: Story = {
+  args: {
+    places: (["PROJECT", "COLLECTION"] as const).map((kind) => ({
+      kind,
+      permId: collection.permId,
+      code: "DEFAULT",
+      identifier:
+        kind === "PROJECT" ? "/DEFAULT/DEFAULT" : "/DEFAULT/DEFAULT/DEFAULT",
+      name: null,
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("/DEFAULT/DEFAULT/DEFAULT")).toBeVisible();
+    await userEvent.click(canvas.getByRole("combobox"));
+    const [project] = await screen.findAllByRole("option");
+    await userEvent.click(project);
+    await expect(canvas.getByText("/DEFAULT/DEFAULT")).toBeVisible();
+  },
+};
+
 /** Without a place nothing is sent. */
 export const PlaceMissing: Story = {
   args: {

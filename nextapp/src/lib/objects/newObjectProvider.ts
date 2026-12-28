@@ -173,7 +173,7 @@ function nextCode(prefix: string): string {
   return `${prefix}${number}`;
 }
 
-/** Checks what openBIS checks, then keeps the object, see `createObject`. */
+/** Checks what openBIS checks, then keeps the object, see `createEntity`. */
 export function createObjectMock(
   creation: EntityCreation,
 ): EntityCreationResult {

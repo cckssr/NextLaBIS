@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS and saving changes, is built alongside it. There is no release.
+The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, saving changes, and creating entities, is built alongside it. There is no release.
 
 ## Areas
 
@@ -21,13 +21,13 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Collection page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
-| Menu of an entity | Tags and freezing built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts. *New child* and *Duplicate* only with mock data |
-| New object, collection, project | Built, mock data; they are lost when the server restarts, and editing them stores nothing |
+| Menu of an entity | Tags and freezing built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts |
+| New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree; saves changes of entities, freezes them, and changes their tags, for openBIS 7 and 20.10 |
-| Authentication | Login with user and password and logout built, active with `OPENBIS_URL`; the pages for new entities then show a notice, because they are not connected yet |
-| `/app/api/*` routes | Login, navigation tree, saving changes, freezing, tags, and search for objects to link |
+| API adapter | Reads the server version, the user, and everything the entity pages and the dashboard show except files, and the navigation tree; creates objects, collections, and projects, saves changes of entities, freezes them, and changes their tags, for openBIS 7 and 20.10 |
+| Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, freezing, tags, and search for objects to link |
 
 ## Known gaps
 
@@ -38,7 +38,7 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| With `OPENBIS_URL`, the picker of an `OBJECT` property offers only objects the entity already refers to | no issue yet |
+| With `OPENBIS_URL`, the picker of an `OBJECT` property offers only objects the entity already refers to. A new entity refers to none, so a type with a mandatory `OBJECT` property can only be used for a duplicate | no issue yet |
 | A project cannot be moved to another space | [#123](https://github.com/cckssr/NextLaBIS/issues/123) |
 | Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |
 | With `OPENBIS_URL`, the dashboard shows only the four spaces changed last; the others are in the tree | no issue yet |

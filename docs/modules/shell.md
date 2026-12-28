@@ -13,7 +13,6 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/navigation/`
 | Folder | Component | Role |
 | --- | --- | --- |
 | – | `AppShellContent` | Holds the open/closed state of the navigation and arranges the parts |
-| – | `NotConnected` | Notice in place of a page without real data |
 | – | `PageError` | Message when a page could not be loaded or failed in the browser ([Errors and logging](logging.md)) |
 | `header/` | `TopNav` | Header with title, main navigation, and user |
 | `header/` | `UserMenu` | The user who is signed in, and "Sign out" |

@@ -80,7 +80,7 @@ export function getNewCollectionMock({
   };
 }
 
-/** Checks what openBIS checks, then keeps the collection, see `createCollection`. */
+/** Checks what openBIS checks, then keeps the collection, see `createEntity`. */
 export function createCollectionMock(
   creation: EntityCreation,
 ): EntityCreationResult {

@@ -27,7 +27,6 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | ------------------------ | -------------------------------------------------------------------------- |
 | `model.ts`               | The shape a page gets, e.g. `SpaceOverview`                                |
 | `get<Entity>Overview.ts` | Async function the page calls; returns `null` if the entity does not exist|
-| `create<Entity>.ts`      | Server function that creates an entity, called by the browser              |
 | `mockProvider.ts`        | Mock source, reads fixtures from `nextapp/src/lib/mocks/`                  |
 
 | Domain        | Function                | Used by                              |
@@ -36,11 +35,12 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `breadcrumbs` | `getBreadcrumbs`        | All entity pages                     |
 | `objects`     | `getObjectOverview`     | Object page                          |
 | `entities`    | `saveEntity`            | Saves the changes of any entity page, called by `/api/entities` |
+| `entities`    | `createEntity`          | Creates an object, a collection, or a project, called by `/api/entities` |
 | `entities`    | `freezeEntity`, `changeTags`, `getOwnTags` | Menu of all entity pages, called by its [routes](routes.md) |
 | `objects`     | `searchObjects` | Search of `/api/objects`: pickers for parents and children on the object page and for a new object |
-| `objects`     | `getObjectTypeChoice`, `getNewObject`, `createObject` | Page for a new object |
-| `projects`    | `getNewProject`, `createProject` | Page for a new project    |
-| `collections` | `getCollectionTypeChoice`, `getNewCollection`, `createCollection` | Page for a new collection |
+| `objects`     | `getObjectTypeChoice`, `getNewObject` | Page for a new object |
+| `projects`    | `getNewProject` | Page for a new project    |
+| `collections` | `getCollectionTypeChoice`, `getNewCollection` | Page for a new collection |
 | `projects`    | `getProjectOverview`  | Project page                           |
 | `collections` | `getCollectionOverview` | Collection page                      |
 | `datasets`    | `getDatasetOverview`    | Dataset page                         |

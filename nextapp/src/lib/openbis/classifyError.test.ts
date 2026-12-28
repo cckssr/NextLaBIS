@@ -35,6 +35,18 @@ describe("classifyError", () => {
     );
   });
 
+  it("knows why nothing was created", () => {
+    for (const message of [
+      "Insert/Update of sample (code: X) failed because sample with the same code already exists.",
+      "Project already exists in the database and needs to be unique.",
+      "Experiment already exists in the database and needs to be unique.",
+    ])
+      expect(classify(message).category).toBe("conflict");
+    expect(
+      classify("The code 'A B' contains illegal characters.").category,
+    ).toBe("validation");
+  });
+
   it("is not misled by the value the user entered", () => {
     const error = classify(
       "Integer value 'Access denied to object with ' has improper format.",

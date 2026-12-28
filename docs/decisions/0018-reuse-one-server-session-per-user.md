@@ -14,7 +14,7 @@ By default openBIS allows five sessions per user and ends a session after twelve
 ## Decision
 
 - The NextLaBIS server keeps one openBIS session per user and reuses it for all requests. The openBIS session token never reaches the browser, not even in a cookie. This differs from the ELN-LIMS UI, which keeps the token itself in a cookie.
-- Whether a user may create something is derived from their role assignments, with the levels instance, space and project.
+- Whether a user may create something is derived from their role assignments, with the levels instance, space and project. This point is replaced by [decision 25](0025-ask-openbis-for-the-right-to-create.md).
 
 ## Consequences
 

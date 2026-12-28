@@ -203,6 +203,23 @@ export const ManyProperties: Story = {
   },
 };
 
+/**
+ * openBIS demands a value that nobody can enter here, such as a legacy
+ * material. The field says why.
+ */
+export const MandatoryWithoutEditor: Story = {
+  args: {
+    newEntity: load({ typeCode: "INSTRUMENT", placeId }),
+    onCreate: fn(async (): Promise<EntityCreationResult> => ({
+      ok: false,
+      propertyErrors: { "INSTRUMENT.REFERENCE_MATERIAL": "Required" },
+    })),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Reference material used/)).toBeVisible();
+  },
+};
+
 /** openBIS refuses it: everything typed stays, and the errors are at the fields. */
 export const Refused: Story = {
   args: {

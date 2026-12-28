@@ -94,15 +94,15 @@ export function NewEntityForm({
 
   const shownAssignments = useMemo(
     () =>
-      assignments.filter(
-        (assignment) =>
-          getPropertyLock(assignment) === null ||
-          // Without an editor for it, the user should at least see why the
-          // entity cannot be created.
-          (assignment.mandatory &&
-            getPropertyLock(assignment) === "unsupported") ||
-          !isEmptyRawValue(properties[assignment.propertyType.code]),
-      ),
+      assignments.filter((assignment) => {
+        const lock = getPropertyLock(assignment);
+        return (
+          lock === null ||
+          // The user should at least see why the entity cannot be created.
+          (assignment.mandatory && lock !== "computed") ||
+          !isEmptyRawValue(properties[assignment.propertyType.code])
+        );
+      }),
     [assignments, properties],
   );
 

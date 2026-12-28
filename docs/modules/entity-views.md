@@ -166,12 +166,14 @@ New objects, collections, and projects are made on pages of their own below `/cr
 
 For all of them:
 
-- **The place is the level above**: a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Places that are frozen for the new kind are not offered.
+- **The place is the level above**: a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Only places where the user may create this kind are offered ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)), and none that are frozen for it. The buttons on the entity pages follow the same rule.
 - **The code can stay empty, except for projects.** The server gives the next one as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)): by type for objects, `<PROJECT>_EXP_<n>` for collections. It gives none to projects.
+- **A place is named by the path of its page** (`toPlaceId`), such as `/project/…`, because a project and a collection can have the same permId.
+- **The browser sends the new entity to `/api/entities/<kind>`** (`requestCreation`). openBIS creates it completely or not at all, so an error leaves nothing behind. It appears in the bar or at its field, a code that is taken at the code, and everything typed stays.
 - **What fits the place comes first in the type picker**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types the place has already.
 - **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
 - **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a project do not.
-- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, because it is the reason why openBIS refuses the entity.
+- **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible, and its field says why: openBIS refuses the entity without it.
 
 Only for objects, because they come in series:
 
