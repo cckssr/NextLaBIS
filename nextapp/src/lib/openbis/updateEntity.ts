@@ -32,7 +32,8 @@ interface StoredValues {
   values: RawPropertyValues;
 }
 
-async function fetchStoredValues(
+/** @throws OpenbisError `notFound` */
+export async function fetchStoredValues(
   session: OpenbisSession,
   kind: OpenbisEntityKind,
   permId: string,

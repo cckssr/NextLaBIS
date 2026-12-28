@@ -14,6 +14,7 @@ export const ENTITY_SECTION_TITLES = {
   objects: "Objects",
   datasets: "Datasets",
   files: "Files",
+  comments: "Comments",
 } as const;
 
 /** Also the anchor of the section, e.g. `/object/<permId>#parents`. */
@@ -28,7 +29,7 @@ export type EntitySectionId = keyof typeof ENTITY_SECTION_TITLES;
 export const ENTITY_SECTIONS = {
   SPACE: ["description", "projects", "objects"],
   PROJECT: ["description", "collections", "objects"],
-  COLLECTION: ["properties", "objects", "datasets", "files"],
+  COLLECTION: ["properties", "objects", "datasets", "files", "comments"],
   OBJECT: [
     "properties",
     "parents",
@@ -37,6 +38,7 @@ export const ENTITY_SECTIONS = {
     "components",
     "datasets",
     "files",
+    "comments",
   ],
   DATASET: [
     "properties",
@@ -45,6 +47,7 @@ export const ENTITY_SECTIONS = {
     "containers",
     "components",
     "files",
+    "comments",
   ],
 } as const satisfies Record<OpenbisEntityKind, readonly EntitySectionId[]>;
 

@@ -10,7 +10,7 @@ covers:
   - nextapp/src/lib/files
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -35,6 +35,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
 | `FileTable` | Files of a collection, an object, or a dataset, see [Tables](#tables) |
+| `EntityComments` | Comments of a collection, an object, or a dataset, see [Comments](#comments) |
 | `EntityNotFound` | Shown when a page calls `notFound()` |
 | `EntityPageSkeleton` | Outline of the page while it loads |
 
@@ -96,6 +97,18 @@ The menu sends its changes to `/api/entities/<kind>/<permId>/freeze` and `/tags`
 - **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
 
 The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+
+## Comments
+
+Pages of collections, objects, and datasets have a *Comments* section if the type has the comment log of the ELN (`XMLCOMMENTS`, on 20.10 `$XMLCOMMENTS`). The property itself is not shown among the others.
+
+- **The format is the one of the ELN**, so both show the same comments: `<root><commentEntry date="…" person="…">text</commentEntry></root>`, with the time in milliseconds and the user ID. `nextapp/src/lib/comments/commentLog.ts` reads and extends it.
+- **Existing comments are never rewritten.** A new one is put before the end of the stored text, which otherwise stays the same, character by character. A value that is not such a log is not changed; the section says that it cannot be read.
+- **A comment is saved at once**, without the edit mode, but only by users who may edit the entity, and not if it is frozen.
+- **Unsaved changes on the page stay.** The page loads again after a comment, with a newer modification date. `KeepEditModeContext` tells `EntityPageEditProvider` that this date belongs to the comment, so the edit mode does not start over.
+- **Two comments at the same moment are both kept**: the server compares the log before writing, and adds the comment to the newer one.
+- **Comments cannot be changed or deleted**, as in the ELN.
+- **An open form of the ELN can remove a comment.** The ELN saves all values of its form, including the comments from when it was opened.
 
 ## Edit mode of entity pages
 

@@ -11,8 +11,10 @@ import {
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
 import { mockReferenceObjects } from "@/lib/mocks/mockObjectReferences";
+import { mockComments } from "@/lib/mocks/mockComments";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
+import { EntityComments } from "../comments/EntityComments.client";
 import {
   EntityPageEditProvider,
   type EntityPageEditProviderProps,
@@ -128,5 +130,52 @@ export const Frozen: Story = {
   args: { entity: objectDetailFrozenMock },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Frozen in openBIS/)).toBeVisible();
+  },
+};
+
+/** Adds a comment, whose version of the entity the page then loads. */
+function PageWithComments({ entity, children }: EntityPageEditProviderProps) {
+  const [current, setCurrent] = useState<OpenbisEntity>(entity);
+  return (
+    <EntityPageEditProvider entity={current}>
+      {children}
+      <EntityComments
+        kind="OBJECT"
+        permId={entity.permId}
+        comments={mockComments}
+        canAdd
+        onAdd={async () => {
+          const next = current.modificationDate.getTime() + 1000;
+          getRouter().refresh.mockImplementation(() =>
+            setCurrent({ ...current, modificationDate: new Date(next) }),
+          );
+          return { ok: true, modificationDate: next };
+        }}
+      />
+    </EntityPageEditProvider>
+  );
+}
+
+/** Comments do not start the edit mode over: unsaved changes stay. */
+export const CommentWhileEditing: Story = {
+  render: (args) => <PageWithComments {...args} />,
+  beforeEach: () => sessionStorage.clear(),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "_B");
+    const comment = canvas.getByRole("textbox", { name: "New comment" });
+    for (const count of [1, 2]) {
+      await userEvent.type(comment, "Refilled");
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Add comment" }),
+      );
+      await waitFor(() =>
+        expect(getRouter().refresh).toHaveBeenCalledTimes(count),
+      );
+      await waitFor(() => expect(comment).toHaveValue(""));
+    }
+    await expect(canvas.getByLabelText(/^Sample name/)).toHaveValue(
+      "QD_B1_001_B",
+    );
   },
 };

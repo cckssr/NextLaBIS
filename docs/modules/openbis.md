@@ -28,6 +28,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
 | `updateEntity.ts` | Saves an `EntityPatch` in one update, after comparing with the stored values |
+| `addComment.ts` | Adds a comment to the [comment log](entity-views.md#comments) through `updateEntity` |
+| `fetchPersons.ts` | Names of users by their IDs, for the authors of comments |
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
 | `sendFreeze.ts` | Freezes an entity |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |

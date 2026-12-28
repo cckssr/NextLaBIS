@@ -1,0 +1,26 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.showAll {
+  align-self: flex-start;
+}
+
+/* As wide as text reads well; on a phone, the button moves below. */
+.form {
+  max-width: 48rem;
+}
+
+.input {
+  flex: 1 1 16rem;
+}

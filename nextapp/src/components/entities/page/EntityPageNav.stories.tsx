@@ -133,3 +133,29 @@ export const MarksCurrentSection: Story = {
     window.scrollTo(0, 0);
   },
 };
+
+/**
+ * While a page streams in, there can be a hidden copy of it for a moment. Its
+ * headings get no links of their own.
+ */
+export const HiddenCopyOfPage: Story = {
+  render: (args) => (
+    <>
+      <EntityPageNav {...args} />
+      {[false, true].map((hidden) => (
+        <div key={String(hidden)} hidden={hidden}>
+          {args.items.map(({ id, title }) => (
+            <h2 key={id} id={id}>
+              {title}
+            </h2>
+          ))}
+        </div>
+      ))}
+    </>
+  ),
+  // The ids are there twice, which is what the story is about.
+  parameters: { a11y: { test: "off" } },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getAllByRole("link")).toHaveLength(args.items.length);
+  },
+};
