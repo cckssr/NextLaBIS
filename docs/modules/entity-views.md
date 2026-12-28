@@ -221,7 +221,8 @@ Only for objects, because they come in series:
 | `Header`                 | Title and create button                                                |
 | `DashboardSkeleton`      | The dashboard while its spaces load                                    |
 | `SearchCard`             | Search input                                                           |
-| `SpacesOverviewCard`     | List of spaces, limited by `maxSpaceCount`                             |
+| `SpacesOverviewCard`     | The spaces changed last, with a link that shows all of them (`/dashboard?spaces=all`) |
+| `LinkButton` | Link that looks like a button, for Server Components |
 | `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights if known; links to the space page |
 | `ActivitiesOverviewCard` | Recent activities                                                      |
 

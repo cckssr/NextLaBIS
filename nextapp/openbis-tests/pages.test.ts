@@ -268,7 +268,8 @@ describe("pages show what openBIS has", () => {
   });
 
   it("dashboard", async () => {
-    const { spaces } = await fetchDashboardOverview(session, MAX_ENTITIES);
+    const { spaces, total } = await fetchDashboardOverview(session);
+    expect(spaces).toHaveLength(total);
     const dates = spaces.map((s) => +s.modificationDate);
     expect(dates).toEqual(dates.toSorted((a, b) => b - a));
     await forEach<SpaceDto>(

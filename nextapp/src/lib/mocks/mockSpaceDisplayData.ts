@@ -7,8 +7,7 @@
 
 import { SpaceDisplayData } from "@/types/openbis";
 import { formatUserName } from "@/lib/utils/userFunctions";
-import { allMockCollections } from "./mockEntities";
-import { mockSpaceContents } from "./mockSpace";
+import { allMockCollections, allMockSpaces } from "./mockEntities";
 
 const displayExtras: Record<
   string,
@@ -23,8 +22,8 @@ const displayExtras: Record<
   TEACH_LABS: { tags: [], spaceRights: "OBSERVER" },
 };
 
-/** One entry per space in `mockSpaceContents`, in the same order. */
-export const spaceDisplayDataMock: SpaceDisplayData[] = mockSpaceContents.map(
+/** One entry per space in `allMockSpaces`, in the same order. */
+export const spaceDisplayDataMock: SpaceDisplayData[] = allMockSpaces.map(
   ({ space, projects }) => {
     const lastModifiedProject = [...projects].sort(
       (a, b) => b.modificationDate.getTime() - a.modificationDate.getTime(),

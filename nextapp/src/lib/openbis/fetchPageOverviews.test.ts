@@ -153,7 +153,8 @@ describe("fetchDashboardOverview", () => {
       };
       return Response.json({ result: answers[method] });
     });
-    const { spaces } = await fetchDashboardOverview(session, 2);
+    const { spaces, total } = await fetchDashboardOverview(session, 2);
+    expect(total).toBe(3);
     expect(spaces).toMatchObject([
       {
         code: "ACTIVE",

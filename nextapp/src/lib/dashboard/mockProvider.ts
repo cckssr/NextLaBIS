@@ -10,14 +10,13 @@ import type { DashboardOverview } from "./model";
  * Phase 1: Returns the space view models from mockSpaceDisplayData.ts
  * Phase 2: Will fetch from openBIS API
  *
- * @param maxSpaces How many spaces the page shows
+ * @param maxSpaces How many spaces the page shows; all without it
  * @returns Dashboard overview data
  */
-export function getDashboardOverviewMock(maxSpaces: number): DashboardOverview {
+export function getDashboardOverviewMock(
+  maxSpaces?: number,
+): DashboardOverview {
   const codes = new Set(getMockSpaces().map(({ code }) => code));
-  return {
-    spaces: spaceDisplayDataMock
-      .filter(({ code }) => codes.has(code))
-      .slice(0, maxSpaces),
-  };
+  const spaces = spaceDisplayDataMock.filter(({ code }) => codes.has(code));
+  return { spaces: spaces.slice(0, maxSpaces), total: spaces.length };
 }
