@@ -1,5 +1,5 @@
 /** Search criteria that several requests share. */
-import { dto } from "./rpc";
+import { dataStoreDto, dto } from "./rpc";
 
 /** Everything that matches all of the criteria; without any, everything. */
 const search = (
@@ -19,6 +19,18 @@ export const collections = (...criteria: unknown[]) =>
   search("experiment.search.ExperimentSearchCriteria", criteria);
 export const objects = (...criteria: unknown[]) =>
   search("sample.search.SampleSearchCriteria", criteria);
+/** `relation` names whose files are searched, so it differs from the others. */
+export const filesOfDataset = (permId: string) =>
+  dataStoreDto("datasetfile.search.DataSetFileSearchCriteria", {
+    operator: "AND",
+    criteria: [
+      dto("dataset.search.DataSetSearchCriteria", {
+        operator: "AND",
+        relation: "DATASET",
+        criteria: [withPermId(permId)],
+      }),
+    ],
+  });
 
 /** Those that match at least one of the criteria. */
 export const anyCollections = (...criteria: unknown[]) =>

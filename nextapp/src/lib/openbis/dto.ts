@@ -174,6 +174,14 @@ export interface DataSetDto extends EntityWithPropertiesDto {
   frozenForContainers: boolean;
 }
 
+/** A file or folder of a dataset, from the data store server. */
+export interface DataSetFileDto {
+  /** Without a slash at the start; empty for the dataset itself. */
+  path: string;
+  directory: boolean;
+  fileLength: number;
+}
+
 /** The answer of a search. */
 export interface SearchResultDto<T> {
   objects: Ref<T>[];
