@@ -29,13 +29,10 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
   modifier: PERSON,
 });
 
-/**
- * What openBIS knows of the page of an object. Its files are on another
- * server, and editing is a matter of the app.
- */
+/** What openBIS knows of the page of an object; editing is up to the app. */
 export type OpenbisObjectOverview = Omit<
   ObjectOverview,
-  "files" | "draftKey" | "canEdit" | "canCreate"
+  "draftKey" | "canEdit" | "canCreate"
 >;
 
 /**

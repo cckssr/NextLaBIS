@@ -1,7 +1,6 @@
 // Mock data provider for datasets
 // This will be replaced with real openBIS API calls in Phase 2
 
-import { datasetFiles } from "@/lib/mocks/mockDatasets";
 import { getMockDatasets } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
@@ -19,9 +18,9 @@ const loadRefs = (refs: readonly EntityRef<"DATASET">[] = []) =>
   );
 
 /**
- * Get a dataset with its property values, relations and files.
+ * Get a dataset with its property values and relations.
  * Phase 1: Looks the dataset up in mockEntities.ts
- * Phase 2: Will fetch from openBIS API, the files from the data store server
+ * Phase 2: Will fetch from openBIS API
  *
  * @param permId The permId of the dataset
  * @returns The dataset overview or null if not found
@@ -38,9 +37,5 @@ export function getDatasetOverviewMock(permId: string): DatasetOverview | null {
     children: loadRefs(dataset.children),
     containers: loadRefs(dataset.containers),
     components: loadRefs(dataset.components),
-    files:
-      dataset.datasetKind === "PHYSICAL"
-        ? datasetFiles.filter((f) => f.ownerPermId === permId && !f.directory)
-        : null,
   };
 }
