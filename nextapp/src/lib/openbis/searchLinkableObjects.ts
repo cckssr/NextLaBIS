@@ -2,8 +2,8 @@ import type { ObjectSearchQuery, RelatedObject } from "@/lib/objects/model";
 import { toRelatedObject } from "@/lib/objects/objectRelations";
 import type { SampleDto, SearchResultDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
-import { ROW } from "./fetchOptions";
-import { callOpenbis, dto, type OpenbisSession } from "./rpc";
+import { ROW, sortBy } from "./fetchOptions";
+import { callOpenbis, type OpenbisSession } from "./rpc";
 import {
   anyObjects,
   objects,
@@ -24,14 +24,7 @@ const LAST_CHANGED = {
   ...ROW.OBJECT,
   from: 0,
   count: SEARCH_LIMIT,
-  sort: dto("sample.fetchoptions.SampleSortOptions", {
-    sortings: [
-      dto("common.fetchoptions.Sorting", {
-        field: "MODIFICATION_DATE",
-        order: dto("common.fetchoptions.SortOrder", { asc: false }),
-      }),
-    ],
-  }),
+  sort: sortBy("sample", { field: "MODIFICATION_DATE", descending: true }),
 };
 
 /** A word that occurs in what identifies an object, or in its type. */

@@ -45,6 +45,8 @@ export const isSamePlace = (a: Place | null, b: Place | null) =>
 export function withPlace({ kind, permId }: Place): unknown[] {
   switch (kind) {
     case "SPACE":
+      // A 20.10 server can be set up without objects in projects. The objects
+      // of its collections then have no project either.
       return [spaces(withCode(permId)), WITHOUT_PROJECT, WITHOUT_COLLECTION];
     case "PROJECT":
       return [projects(withPermId(permId)), WITHOUT_COLLECTION];

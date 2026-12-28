@@ -71,3 +71,23 @@ export const ROW = {
     experiment: dto("experiment.fetchoptions.ExperimentFetchOptions"),
   }),
 };
+
+/**
+ * Sorts a search by these fields: the first one decides, the others only for
+ * equal values. openBIS ignores a field it does not know.
+ */
+export const sortBy = (
+  kind: "sample" | "dataset",
+  ...fields: { field: string; descending?: boolean }[]
+) =>
+  dto(
+    `${kind}.fetchoptions.${kind === "sample" ? "Sample" : "DataSet"}SortOptions`,
+    {
+      sortings: fields.map(({ field, descending = false }) =>
+        dto("common.fetchoptions.Sorting", {
+          field,
+          order: dto("common.fetchoptions.SortOrder", { asc: !descending }),
+        }),
+      ),
+    },
+  );

@@ -1,3 +1,4 @@
+import type { ListPage } from "@/lib/entities/entityList";
 import type { WithName } from "@/lib/entities/model";
 import type {
   OpenbisObject,
@@ -18,6 +19,6 @@ export interface SpaceOverview {
    */
   draftKey?: string;
   projects: OpenbisProject[];
-  /** Only the objects that belong to no project and no collection. */
-  objects: WithName<OpenbisObject>[];
+  /** The first objects that belong to no project and no collection. */
+  objects: ListPage<WithName<OpenbisObject>>;
 }

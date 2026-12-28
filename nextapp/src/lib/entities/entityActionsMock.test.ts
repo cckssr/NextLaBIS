@@ -40,7 +40,7 @@ describe("freezeEntityMock", () => {
       frozenForChildren: false,
     };
     expect(getObjectOverviewMock(permId)?.object).toMatchObject(frozen);
-    const row = getCollectionOverviewMock(collection.permId)?.objects.find(
+    const row = getCollectionOverviewMock(collection.permId)?.objects.rows.find(
       (o) => o.permId === permId,
     );
     expect(row).toMatchObject(frozen);

@@ -27,7 +27,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Search, settings, user pages | Placeholder |
 | API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, and the navigation tree; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
-| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, and download of a file |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, pages of long lists, and download of a file |
 
 ## Known gaps
 
@@ -39,7 +39,8 @@ A gap is removed from this list in the PR that closes it.
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |
-| Pages load all rows of their lists at once, and the tree all objects of an open collection, which is slow with many thousands of objects or files | no issue yet |
+| The tree loads all objects of an open collection on the server, because openBIS cannot sort by name; 3000 objects take 0.4 s. Pages load all files, parents, children, and datasets of an object at once | no issue yet |
+| The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |

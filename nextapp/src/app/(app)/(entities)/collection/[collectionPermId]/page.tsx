@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
 import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
-import { EntityTable } from "@/components/entities/tables/EntityTable.client";
+import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -51,6 +51,7 @@ export default async function CollectionOverviewPage({
   ]);
   if (!overview) notFound();
   const { collection, objects, datasets, canEdit, canCreate } = overview;
+  const place = { kind: collection.kind, id: collection.permId };
   const { files, filesError } = await getEntityFiles(collection);
 
   const comments = await getComments(
@@ -71,22 +72,33 @@ export default async function CollectionOverviewPage({
           entity={collection}
           rights={await getActionRights(collection)}
           contents={countContents({
-            object: objects.length,
-            dataset: datasets.length,
+            object: objects.total,
+            dataset: datasets.total,
           })}
         />
       }
       sections={{
         objects: {
-          count: objects.length,
+          count: objects.total,
           actions: canCreate && !collection.frozenForObjects && (
             <NewEntityButton kind="OBJECT" place={collection} />
           ),
-          content: <EntityTable rows={objects} />,
+          content: (
+            <EntityListTable
+              list={{ kind: "OBJECT", place }}
+              firstPage={objects}
+            />
+          ),
         },
         datasets: {
-          count: datasets.length,
-          content: <EntityTable rows={datasets} ownerColumns={["object"]} />,
+          count: datasets.total,
+          content: (
+            <EntityListTable
+              list={{ kind: "DATASET", place }}
+              firstPage={datasets}
+              ownerColumn="object"
+            />
+          ),
         },
         files: files
           ? {

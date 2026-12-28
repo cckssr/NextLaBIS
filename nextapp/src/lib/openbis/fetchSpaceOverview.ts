@@ -1,15 +1,10 @@
+import { firstPageOf } from "@/lib/entities/entityList";
 import type { SpaceOverview } from "@/lib/spaces/model";
 import type { SpaceDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { fetchObjectList } from "./fetchEntityList";
 import { PERSON } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
-import {
-  spaces,
-  withCode,
-  WITHOUT_COLLECTION,
-  WITHOUT_PROJECT,
-} from "./searchCriteria";
-import { searchObjects } from "./searchObjects";
 import { toProject, toSpace } from "./toModel";
 
 const SPACE_OVERVIEW = dto("space.fetchoptions.SpaceFetchOptions", {
@@ -37,13 +32,9 @@ export async function fetchSpaceOverview(
       [dto("space.id.SpacePermId", { permId: code })],
       SPACE_OVERVIEW,
     ]),
-    // A 20.10 server can be set up without objects in projects. The objects
-    // of its collections then have no project either.
-    searchObjects(
+    fetchObjectList(
       session,
-      spaces(withCode(code)),
-      WITHOUT_PROJECT,
-      WITHOUT_COLLECTION,
+      firstPageOf({ kind: "OBJECT", place: { kind: "SPACE", id: code } }),
     ),
   ]);
   const [space] = Object.values(result);

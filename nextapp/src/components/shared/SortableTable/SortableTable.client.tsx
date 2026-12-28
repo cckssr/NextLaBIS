@@ -51,6 +51,16 @@ export interface ColumnDef extends TableColumn {
   minWidth?: string | number;
 }
 
+/** The rows are only a part of a longer list, which the server sorts and searches. */
+export interface ServerTable {
+  /** Column and direction the rows have already. */
+  sorting: { key: string; descending: boolean } | null;
+  onSort: (sorting: { key: string; descending: boolean }) => void;
+  onSearch: (text: string) => void;
+  /** How many rows match on the server. */
+  foundCount: number;
+}
+
 /** Also takes the props of a Mantine `Table`, e.g. `striped`. */
 interface SortableTableProps<T extends TableRow> {
   data: T[];
@@ -67,6 +77,8 @@ interface SortableTableProps<T extends TableRow> {
   showSearch?: boolean;
   /** Search text from outside, e.g. from `searchInput`. */
   searchValue?: string;
+  /** Leaves sorting and searching to the server; goes with `searchValue`. */
+  server?: ServerTable;
 }
 
 const DEFAULT_MIN_WIDTH = "120px";
@@ -118,7 +130,7 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
   if (!sortable) {
     return (
       <Table.Th className={classes.th} style={style}>
-        <Text fw={500} fz="sm">
+        <Text fw={500} fz="sm" px="md" py="xs">
           {children}
         </Text>
       </Table.Th>
@@ -170,32 +182,35 @@ export function SortableTable<T extends TableRow>({
   searchInput,
   showSearch = true,
   searchValue,
+  server,
   ...tableProps
 }: SortableTableProps<T> & ComponentProps<typeof Table>) {
   const isControlledSearch = searchValue !== undefined;
   const resolvedRowKey = rowKey ?? (columns[0]?.key as keyof T | undefined);
   const [internalSearch, setInternalSearch] = useState("");
-  const [sortBy, setSortBy] = useState<string | null>(null);
-  const [reverseSortDirection, setReverseSortDirection] = useState(false);
+  const [internalSorting, setInternalSorting] =
+    useState<ServerTable["sorting"]>(null);
+  const sorting = server ? server.sorting : internalSorting;
 
   const currentSearch = searchValue ?? internalSearch;
 
+  const isSorted = server !== undefined;
   const visibleRows = useMemo(() => {
+    if (isSorted) return data;
     const found = filterRows(data, currentSearch, columns);
-    return sortBy ? sortRows(found, sortBy, reverseSortDirection) : found;
-  }, [data, sortBy, reverseSortDirection, currentSearch, columns]);
+    return sorting ? sortRows(found, sorting.key, sorting.descending) : found;
+  }, [data, isSorted, sorting, currentSearch, columns]);
 
-  const setSorting = (field: string) => {
-    const reversed = field === sortBy ? !reverseSortDirection : false;
-    setReverseSortDirection(reversed);
-    setSortBy(field);
-  };
+  const sortByColumn = (key: string) =>
+    (server?.onSort ?? setInternalSorting)({
+      key,
+      descending: key === sorting?.key && !sorting.descending,
+    });
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.currentTarget;
-    if (!isControlledSearch) {
-      setInternalSearch(value);
-    }
+    if (server) server.onSearch(value);
+    else if (!isControlledSearch) setInternalSearch(value);
   };
 
   const rows = visibleRows.map((row, index) => (
@@ -231,13 +246,17 @@ export function SortableTable<T extends TableRow>({
           leftSection={<IconSearch size={16} stroke={1.5} />}
           value={currentSearch}
           onChange={handleSearchChange}
-          readOnly={isControlledSearch}
+          readOnly={isControlledSearch && !server}
         />
       ) : null}
       {/* What the search found, for screen readers. */}
       <VisuallyHidden role="status">
         {currentSearch.trim()
-          ? formatCount(visibleRows.length, "row found", "rows found")
+          ? formatCount(
+              server?.foundCount ?? visibleRows.length,
+              "row found",
+              "rows found",
+            )
           : ""}
       </VisuallyHidden>
       <ScrollArea>
@@ -253,10 +272,10 @@ export function SortableTable<T extends TableRow>({
               {columns.map((col) => (
                 <Th
                   key={col.key}
-                  sorted={sortBy === col.key}
-                  reversed={reverseSortDirection}
+                  sorted={sorting?.key === col.key}
+                  reversed={sorting?.descending ?? false}
                   sortable={col.sortable !== false}
-                  onSort={() => setSorting(col.key)}
+                  onSort={() => sortByColumn(col.key)}
                   style={columnWidth(col)}
                 >
                   {col.label}
