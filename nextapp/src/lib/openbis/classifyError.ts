@@ -56,15 +56,16 @@ const PROPERTY_PATTERNS = [
 ];
 
 /** openBIS repeats the session token in its texts; it must not get into a log. */
-const SESSION_TOKEN = /[\w.@-]+-\d{12,}x[0-9a-f]{16,}/gi;
+export const withoutSessionToken = (text: string) =>
+  text.replace(/[\w.@-]+-\d{12,}x[0-9a-f]{16,}/gi, "…");
 
 /** Turns the error of an answer into one the UI can react to. */
 export function classifyError(error: RpcErrorDto): OpenbisError {
-  const message = (error.message ?? "openBIS sent an error without a text")
-    // 20.10 adds internal details, which contain the values of the entity.
-    .replace(/ \(Context: \[.*$/s, "")
-    .replace(SESSION_TOKEN, "…")
-    .trim();
+  const message = withoutSessionToken(
+    (error.message ?? "openBIS sent an error without a text")
+      // 20.10 adds internal details, which contain the values of the entity.
+      .replace(/ \(Context: \[.*$/s, ""),
+  ).trim();
   if (error.data?.exceptionTypeName?.endsWith(".InvalidSessionException"))
     return new OpenbisError("session", message);
   const [category] = PATTERNS.find(([, pattern]) => pattern.test(message)) ?? [

@@ -8,8 +8,8 @@ import { CollectionOverview } from "./model";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
- * Fetch the collection page data: the collection with its properties, objects,
- * datasets and files.
+ * Fetch the collection page data: the collection with its
+ * properties, objects and datasets.
  * Cached per request: the page and its title load it once.
  * Without an openBIS server it returns mock data.
  *
@@ -25,7 +25,7 @@ export const getCollectionOverview = cache(
     const overview = await runAsUser((session) =>
       fetchCollectionOverview(session, collectionPermId),
     );
-    // Saving and files are not connected to openBIS yet.
-    return overview && { ...overview, canEdit: false, files: null };
+    // Saving is not connected to openBIS yet.
+    return overview && { ...overview, canEdit: false };
   },
 );

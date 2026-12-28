@@ -27,13 +27,10 @@ const COLLECTION_OVERVIEW = dto(
   },
 );
 
-/**
- * What openBIS knows of the page of a collection. Its files are on another
- * server, and editing is up to the app.
- */
+/** What openBIS knows of the page of a collection; editing is up to the app. */
 export type OpenbisCollectionOverview = Omit<
   CollectionOverview,
-  "files" | "draftKey" | "canEdit"
+  "draftKey" | "canEdit"
 >;
 
 /**

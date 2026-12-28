@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
 import { getEntityName } from "@/lib/entities/getEntityName";
+import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
@@ -42,8 +43,8 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
     getBreadcrumbs("DATASET", datasetPermId),
   ]);
   if (!overview) notFound();
-  const { dataset, parents, children, containers, components, files } =
-    overview;
+  const { dataset, parents, children, containers, components } = overview;
+  const { files, filesError } = await getEntityFiles(dataset);
 
   return (
     <EditableEntityPage
@@ -80,7 +81,8 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
         files: files
           ? {
               count: files.length,
-              content: <FileTable files={files} />,
+              error: filesError,
+              content: <FileTable kind="DATASET" files={files} />,
             }
           : undefined,
       }}

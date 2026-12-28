@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
+import { fileHref } from "@/lib/files/fileParams";
 import { afsFiles } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { FileTable } from "./FileTable.client";
 
@@ -10,7 +11,7 @@ const [spectrum] = files;
 const meta = {
   title: "Entities/Tables/FileTable",
   component: FileTable,
-  args: { files },
+  args: { files, kind: "OBJECT" },
 } satisfies Meta<typeof FileTable>;
 
 export default meta;
@@ -22,10 +23,19 @@ const sizes = (canvas: { getAllByRole: (role: string) => HTMLElement[] }) =>
     .slice(1)
     .map((row) => row.children[1].textContent);
 
-/** The path shows the folders. */
+/** The path shows the folders, and downloads the file. */
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("spectra/pl_595nm.csv")).toBeVisible();
+    const link = canvas.getByRole("link", { name: "spectra/pl_595nm.csv" });
+    await expect(link).toHaveAttribute("download");
+    await expect(link).toHaveAttribute(
+      "href",
+      fileHref({
+        ownerKind: "OBJECT",
+        ownerPermId: spectrum.ownerPermId,
+        path: "/spectra/pl_595nm.csv",
+      }),
+    );
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
 };
@@ -45,10 +55,13 @@ export const SortedBySize: Story = {
   },
 };
 
-/** Size and date are optional. */
+/** Without any date, as in datasets, there is no column for it. */
 export const UnknownSizeAndDate: Story = {
   args: {
     files: [{ ...spectrum, size: undefined, lastModified: undefined }],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(2);
   },
 };
 
