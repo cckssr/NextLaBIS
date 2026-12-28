@@ -13,8 +13,8 @@ import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
-import { getPastValue } from "@/lib/history/getEntityState";
-import { parsePastValue } from "@/lib/history/historyView";
+import { getPastValues } from "@/lib/history/getEntityState";
+import { parsePastValues } from "@/lib/history/historyView";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
 import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
@@ -23,7 +23,7 @@ import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
  * Props for the ObjectPage component.
  *
  * @param params - The route parameters containing the objectPermId.
- * @param searchParams - An old value to start editing with (`pastValueHref`).
+ * @param searchParams - Old values to start editing with (`pastValuesHref`).
  */
 export interface ObjectPageProps {
   params: Promise<{ objectPermId: OpenbisPermId }>;
@@ -101,10 +101,10 @@ export default async function ObjectPage({
       name={getEntityName(overview.assignments, object.properties)}
       properties={overview}
       canEdit={canEdit}
-      proposal={await getPastValue(
+      proposals={await getPastValues(
         "OBJECT",
         objectPermId,
-        parsePastValue(await searchParams),
+        parsePastValues(await searchParams),
       )}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={

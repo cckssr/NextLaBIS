@@ -44,6 +44,27 @@ export const Default: Story = {
   },
 };
 
+/** Several old values, to edit the object with all of them at once. */
+export const SelectedValues: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const [first, second] = canvas.getAllByRole("checkbox", {
+      name: /^Use this value for/,
+    });
+    await expect(canvas.queryByRole("link", { name: /^Edit with/ })).toBeNull();
+    await userEvent.click(first);
+    await userEvent.click(second);
+    const link = canvas.getByRole("link", { name: "Edit with these values" });
+    const { searchParams } = new URL((link as HTMLAnchorElement).href);
+    await expect(searchParams.getAll("use")).toHaveLength(2);
+
+    await userEvent.click(second);
+    await expect(canvas.getByText("1 value selected")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Clear" }));
+    await expect(first).not.toBeChecked();
+    await userEvent.click(first);
+  },
+};
+
 /** What was empty shows only its value of today; there is nothing to use. */
 export const EmptyThen: Story = {
   play: async ({ canvas, canvasElement }) => {
@@ -53,7 +74,9 @@ export const EmptyThen: Story = {
       ),
     ).toHaveTextContent("Today: 92");
     await expect(
-      canvas.queryByRole("link", { name: "Use this value for Quality score" }),
+      canvas.queryByRole("checkbox", {
+        name: "Use this value for Quality score",
+      }),
     ).toBeNull();
   },
 };
@@ -62,7 +85,9 @@ export const EmptyThen: Story = {
 export const ReadOnly: Story = {
   args: { state: { ...state, canEdit: false } },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("link", { name: /^Use this/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("checkbox", { name: /^Use this/ }),
+    ).toBeNull();
   },
 };
 

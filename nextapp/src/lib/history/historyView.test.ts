@@ -3,9 +3,9 @@ import { expect, it } from "vitest";
 import {
   DEFAULT_HISTORY_VIEW,
   parseHistoryView,
-  parsePastValue,
+  parsePastValues,
   parseStateTime,
-  pastValueHref,
+  pastValuesHref,
   toHistoryQuery,
 } from "./historyView";
 
@@ -28,13 +28,21 @@ it("ignores what it does not know", () => {
   expect(parse("show=9999999").limit).toBe(1000);
 });
 
-it("leads to an earlier value", () => {
-  const ref = { code: "$NAME", time: 1_705_393_140_000 };
-  const url = new URL(pastValueHref("OBJECT", "1-2", ref), "http://localhost");
+it("leads to earlier values", () => {
+  const time = 1_705_393_140_000;
+  const ref = { codes: ["$NAME", "NOTES"], time };
+  const url = new URL(pastValuesHref("OBJECT", "1-2", ref), "http://localhost");
   expect(url.pathname).toBe("/object/1-2");
-  expect(parsePastValue(Object.fromEntries(url.searchParams))).toEqual(ref);
-  expect(parsePastValue({ use: "$NAME", at: "yesterday" })).toBeNull();
-  expect(parsePastValue({})).toBeNull();
+  const at = url.searchParams.get("at") ?? "";
+  expect(parsePastValues({ use: url.searchParams.getAll("use"), at })).toEqual(
+    ref,
+  );
+  expect(parsePastValues({ use: "$NAME", at })).toEqual({
+    codes: ["$NAME"],
+    time,
+  });
+  expect(parsePastValues({ use: "$NAME", at: "yesterday" })).toBeNull();
+  expect(parsePastValues({})).toBeNull();
 });
 
 it("reads only whole milliseconds as time", () => {

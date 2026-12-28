@@ -64,11 +64,13 @@ const STORED_SIZE = objectDetailMock.properties[
 /** An old value from the history starts editing as an unsaved change. */
 export const WithProposal: Story = {
   args: {
-    proposal: {
-      code: "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM",
-      value: "3.7",
-      objects: [],
-    },
+    proposals: [
+      {
+        code: "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM",
+        value: "3.7",
+        objects: [],
+      },
+    ],
   },
   play: async ({ canvas }) => {
     const input = await canvas.findByRole("textbox", {
@@ -82,14 +84,35 @@ export const WithProposal: Story = {
   },
 };
 
+/** Several old values at once; the first one gets the focus. */
+export const WithProposals: Story = {
+  args: {
+    proposals: [
+      ...(WithProposal.args?.proposals ?? []),
+      { code: "QUANTUM_DOT_SAMPLE.BATCH_NUMBER", value: "B0", objects: [] },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const size = await canvas.findByRole("textbox", { name: /^Particle size/ });
+    await expect(size).toHaveValue("3.7");
+    await expect(canvas.getByLabelText(/^Batch number/)).toHaveValue("B0");
+    await expect(canvasElement.querySelectorAll("[data-changed]")).toHaveLength(
+      2,
+    );
+    await waitFor(() => expect(size).toHaveFocus());
+  },
+};
+
 /** The list of terms stays closed, so it does not cover the fields around it. */
 export const WithProposedTerm: Story = {
   args: {
-    proposal: {
-      code: "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT",
-      value: "CYCLOHEXANE",
-      objects: [],
-    },
+    proposals: [
+      {
+        code: "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT",
+        value: "CYCLOHEXANE",
+        objects: [],
+      },
+    ],
   },
   play: async ({ canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox", {

@@ -13,7 +13,7 @@ import {
   getValuesAt,
 } from "./buildState";
 import { getNames, getStoredHistory } from "./getEntityHistory";
-import type { PastValueRef } from "./historyView";
+import type { PastValuesRef } from "./historyView";
 import type { EntityStateOverview, HistoryKind } from "./model";
 
 const getReferenceObjects = async (
@@ -53,27 +53,33 @@ export async function getEntityState(
 }
 
 /**
- * Fetch an earlier value of a property for the form of its entity.
- *
- * @returns `undefined` if there is none, or the property cannot be edited
+ * Fetch earlier values of properties for the form of their entity. Leaves out
+ * those that were empty, and properties that cannot be edited.
  */
-export async function getPastValue(
+export async function getPastValues(
   kind: HistoryKind,
   permId: string,
-  ref: PastValueRef | null,
-): Promise<PropertyProposal | undefined> {
+  ref: PastValuesRef | null,
+): Promise<PropertyProposal[]> {
   const stored = ref && (await getStoredHistory(kind, permId));
-  if (!stored) return undefined;
-  const { code, time } = ref;
-  const assignment = stored.assignments.find(
-    ({ propertyType }) => propertyType.code === code,
-  );
-  const value = getValuesAt(stored, time)[code] ?? null;
-  if (!assignment || getPropertyLock(assignment) !== null || value === null)
-    return undefined;
-  const objects =
-    assignment.propertyType.dataType === "OBJECT"
-      ? await getReferenceObjects([value].flat(2).map(String))
+  if (!stored) return [];
+  const values = getValuesAt(stored, ref.time);
+  const found = stored.assignments.flatMap((assignment) => {
+    const { code, dataType } = assignment.propertyType;
+    const value = values[code] ?? null;
+    return ref.codes.includes(code) &&
+      value !== null &&
+      getPropertyLock(assignment) === null
+      ? [{ code, value, isReference: dataType === "OBJECT" }]
       : [];
-  return { code, value, objects };
+  });
+  return Promise.all(
+    found.map(async ({ code, value, isReference }) => ({
+      code,
+      value,
+      objects: isReference
+        ? await getReferenceObjects([value].flat(2).map(String))
+        : [],
+    })),
+  );
 }

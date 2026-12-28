@@ -41,8 +41,8 @@ export interface EditableEntityPageProps<E extends EditableEntityDetail> {
    * @default true
    */
   canEdit?: boolean;
-  /** An old value to start editing with, from `getPastValue`. */
-  proposal?: PropertyProposal;
+  /** Old values to start editing with, from `getPastValues`. */
+  proposals?: readonly PropertyProposal[];
   breadcrumbs: ReactNode;
   /** What can be done with the entity as a whole, in the header. */
   actions?: ReactNode;
@@ -73,7 +73,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
   name,
   properties: { assignments: allAssignments, referenceObjects, draftKey },
   canEdit = true,
-  proposal,
+  proposals,
   breadcrumbs,
   actions,
   comments,
@@ -116,7 +116,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
                 objects={referenceObjects}
                 draftKey={draftKey}
                 anchorPrefix={PROPERTIES_ANCHOR}
-                proposal={canEdit ? proposal : undefined}
+                proposals={canEdit ? proposals : undefined}
               />
             ),
             headings: propertySectionLinks(

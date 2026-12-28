@@ -134,7 +134,7 @@ openBIS does not store changes. It stores for each value and each link from when
 | `toHistoryChange`, `diffText` | Turn a stored value into what a user can compare, e.g. a long text into its changed words |
 | `buildHistory` | Applies the filters, and cuts what the browser does not need |
 | `buildState`, `getEntityState` | What was stored at a moment, and what is different today |
-| `historyView.ts` | Reads and writes the addresses: filters, the time of a state, and an old value to use |
+| `historyView.ts` | Reads and writes the addresses: filters, the time of a state, and old values to use |
 
 - **One item is one piece of work.** Everything saved at once is one item. Saves of the same person with pauses of up to ten minutes are one item too, if all change only properties, only relations, only contents, or only datasets. The item shows the difference between the start and the end, and opens the single saves. So a script that registers a hundred objects takes one line. Moves, comments, and the registration always stand alone.
 - **Who cleared a value or removed a link is not known**, because openBIS stores only the person who entered it ([#737](https://github.com/cckssr/NextLaBIS/issues/737)). The page says so and does not guess.
@@ -151,7 +151,7 @@ openBIS does not store changes. It stores for each value and each link from when
 - **It shows what was entered, not what was true in the lab.** A value that was entered a week later is missing in between. The page says so.
 - **Linked entities open as they are today.** Only the links themselves are those of that time.
 - **Computed properties are missing**, because openBIS keeps no old values of them.
-- **"Use this value" saves nothing.** It opens the page of the entity in edit mode, with the old value as an unsaved change (`proposal` of `EntityPropertyFields`). Saving works as always, with the check of rights and conflicts, and adds a new entry to the history. The address has only the property and the time (`?use=…&at=…`); the server looks up the value, so a link cannot bring in another one. Unsaved changes of an earlier visit stay, and the old value is added to them.
+- **"Use this value" selects an old value**, and a bar at the bottom counts them. *Edit with these values* opens the page of the entity in edit mode, with the old values as unsaved changes (`proposals` of `EntityPropertyFields`). Selecting and opening save nothing. Saving works as always, with the check of rights and conflicts, and adds a new entry to the history. The address has only the properties and the time (`?use=…&use=…&at=…`); the server looks up the values, so a link cannot bring in others. Unsaved changes of an earlier visit stay, and the old values are added to them, so values of different times can be combined.
 - **There is no way to restore a whole state.** It would also undo corrections of other people that the user does not see.
 
 ## Comments

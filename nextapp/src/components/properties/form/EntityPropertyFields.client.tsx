@@ -66,10 +66,10 @@ export interface EntityPropertyFieldsProps {
    */
   isNew?: boolean;
   /**
-   * Starts editing with this value as an unsaved change, once the user has
+   * Starts editing with these values as unsaved changes, once the user has
    * decided about an earlier draft. Read once.
    */
-  proposal?: PropertyProposal;
+  proposals?: readonly PropertyProposal[];
 }
 
 /**
@@ -97,7 +97,7 @@ export interface EntityPropertyFieldsProps {
  * - With a `draftKey`, unsaved changes survive a crash or a closed tab. The
  *   page cannot be edited until the user restores or discards a found draft.
  *   Coming back to a tab with unsaved changes restores them without asking.
- * - A `proposal`, e.g. an old value from the history, starts editing with it.
+ * - `proposals`, e.g. old values from the history, start editing with them.
  * - Enter does not save: barcode scanners can send it after a value.
  *
  * Decisions: Storybook page "Properties/Introduction", section Entity form.
@@ -110,7 +110,7 @@ export function EntityPropertyFields({
   draftKey,
   anchorPrefix,
   isNew,
-  proposal,
+  proposals,
 }: EntityPropertyFieldsProps) {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -200,18 +200,20 @@ export function EntityPropertyFields({
     if (isResuming) resumeDraft();
   }, [isResuming]);
 
-  // A value from elsewhere goes on top of what the draft brought back.
-  const openProposal = useRef(proposal);
+  // Values from elsewhere go on top of what the draft brought back.
+  const openProposals = useRef(proposals);
   /** The field that gets the focus when editing starts, instead of the form. */
   const firstFocus = useRef<string | null>(null);
-  const takeProposal = useEffectEvent(() => {
-    const taken = openProposal.current;
-    if (!taken) return;
-    openProposal.current = undefined;
-    // Loading the page again must not bring the value back.
+  const takeProposals = useEffectEvent(() => {
+    const open = openProposals.current ?? [];
+    if (open.length === 0) return;
+    openProposals.current = undefined;
+    // Loading the page again must not bring the values back.
     window.history.replaceState(null, "", window.location.pathname);
-    if (frozen || !form.propose(taken)) return;
-    const key = propertyFieldKey(taken.code);
+    if (frozen) return;
+    const taken = open.filter(form.propose);
+    if (taken.length === 0) return;
+    const key = propertyFieldKey(taken[0].code);
     firstFocus.current = key;
     startEditing();
     // If the user is already editing, nothing else moves the focus.
@@ -219,7 +221,7 @@ export function EntityPropertyFields({
   });
   const isDecided = !form.draftLoading && foundDraft === null;
   useEffect(() => {
-    if (isDecided) takeProposal();
+    if (isDecided) takeProposals();
   }, [isDecided]);
 
   function handleStartFocus() {

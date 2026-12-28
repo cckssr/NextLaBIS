@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { diffText } from "@/lib/history/textDiff";
 import { StateValueNote } from "./StateValueNote.client";
@@ -10,12 +10,11 @@ const code = "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM";
 const meta = {
   title: "Entities/History/StateValueNote",
   component: StateValueNote,
-  parameters: { nextjs: { appDirectory: true } },
   args: {
     label: "Particle size (nm)",
     difference: { type: "property", code, before: "4", after: "4.2" },
     todayText: "4.2",
-    useHref: `/object/20240115093015001-5001?use=${code}&at=1705311015000`,
+    onSelect: fn(),
   },
 } satisfies Meta<typeof StateValueNote>;
 
@@ -23,21 +22,29 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvas, args }) => {
+  play: async ({ canvas, args, userEvent }) => {
     await expect(canvas.getByText("4.2")).toBeVisible();
-    await expect(
-      canvas.getByRole("link", {
+    await userEvent.click(
+      canvas.getByRole("checkbox", {
         name: "Use this value for Particle size (nm)",
       }),
-    ).toHaveAttribute("href", args.useHref);
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(true);
+  },
+};
+
+export const Selected: Story = {
+  args: { selected: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox")).toBeChecked();
   },
 };
 
 /** The user cannot edit the entity, or nobody the property. */
 export const ReadOnly: Story = {
-  args: { useHref: undefined },
+  args: { onSelect: undefined },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("link")).toBeNull();
+    await expect(canvas.queryByRole("checkbox")).toBeNull();
   },
 };
 
@@ -72,7 +79,7 @@ export const Table: Story = {
   args: {
     difference: { type: "opaque", code, reason: "spreadsheet" },
     todayText: null,
-    useHref: undefined,
+    onSelect: undefined,
   },
 };
 

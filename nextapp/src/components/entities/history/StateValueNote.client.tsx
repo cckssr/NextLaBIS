@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Group, Text } from "@mantine/core";
-import Link from "next/link";
+import { Button, Chip, Group, Text } from "@mantine/core";
 import { useId, useState } from "react";
 
 import type { StateDifference } from "@/lib/history/model";
@@ -13,8 +12,10 @@ export interface StateValueNoteProps {
   difference: StateDifference;
   /** The value of today as text, `null` when unset. */
   todayText: string | null;
-  /** Opens the form with the old value (`pastValueHref`). */
-  useHref?: string;
+  /** Whether the user wants the old value back. */
+  selected?: boolean;
+  /** Without it, the old value cannot be used. */
+  onSelect?: (selected: boolean) => void;
 }
 
 const OPAQUE_TEXT = {
@@ -31,7 +32,8 @@ export function StateValueNote({
   label,
   difference,
   todayText,
-  useHref,
+  selected = false,
+  onSelect,
 }: StateValueNoteProps) {
   const diffId = useId();
   const [isOpen, setOpen] = useState(false);
@@ -50,7 +52,8 @@ export function StateValueNote({
 
   return (
     <div>
-      <Group gap="xs" mt={4} wrap="nowrap">
+      {/* "changed" is short: next to it, a button moves down instead. */}
+      <Group gap={6} mt={4} wrap={diff ? "wrap" : "nowrap"}>
         {/* The value of today. */}
         <Text
           size="xs"
@@ -75,20 +78,19 @@ export function StateValueNote({
             {isOpen ? "Hide" : "Compare"}
           </Button>
         )}
-        {/* Takes the old value over. */}
-        {useHref && (
-          <Button
-            component={Link}
-            href={useHref}
-            prefetch={false}
-            size="compact-xs"
+        {/* Selects the old value, to edit the entity with it. */}
+        {onSelect && (
+          <Chip
+            size="xs"
+            variant="outline"
             // A long value is cut off, never the button.
             flex="none"
-            variant="outline"
+            checked={selected}
+            onChange={onSelect}
             aria-label={`Use this value for ${label}`}
           >
             Use this value
-          </Button>
+          </Chip>
         )}
       </Group>
       {diff && (
