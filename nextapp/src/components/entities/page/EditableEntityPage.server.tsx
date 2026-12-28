@@ -11,6 +11,7 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import { propertySectionLinks } from "@/lib/properties/form/formSections";
 import { isCommentLog } from "@/lib/properties/form/propertyAccess";
+import type { PropertyProposal } from "@/lib/properties/form/propertyProposal";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { EntityComments } from "../comments/EntityComments.client";
@@ -40,6 +41,8 @@ export interface EditableEntityPageProps<E extends EditableEntityDetail> {
    * @default true
    */
   canEdit?: boolean;
+  /** An old value to start editing with, from `getPastValue`. */
+  proposal?: PropertyProposal;
   breadcrumbs: ReactNode;
   /** What can be done with the entity as a whole, in the header. */
   actions?: ReactNode;
@@ -70,6 +73,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
   name,
   properties: { assignments: allAssignments, referenceObjects, draftKey },
   canEdit = true,
+  proposal,
   breadcrumbs,
   actions,
   comments,
@@ -112,6 +116,7 @@ export function EditableEntityPage<E extends EditableEntityDetail>({
                 objects={referenceObjects}
                 draftKey={draftKey}
                 anchorPrefix={PROPERTIES_ANCHOR}
+                proposal={canEdit ? proposal : undefined}
               />
             ),
             headings: propertySectionLinks(

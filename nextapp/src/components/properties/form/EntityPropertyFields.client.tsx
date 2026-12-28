@@ -1,31 +1,17 @@
 "use client";
 
+import { Alert, Box, Button, Fieldset, Stack, Text } from "@mantine/core";
 import {
-  Alert,
-  Box,
-  Button,
-  Divider,
-  Fieldset,
-  Stack,
-  Text,
-} from "@mantine/core";
-import {
-  Fragment,
   useEffect,
   useEffectEvent,
   useId,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
   type RefObject,
 } from "react";
 
-import {
-  groupBySection,
-  propertySectionId,
-  withValue,
-} from "@/lib/properties/form/formSections";
+import { groupBySection, withValue } from "@/lib/properties/form/formSections";
 import { propertyFieldKey } from "@/lib/properties/form/formValues";
 import type {
   PropertyAssignment,
@@ -34,7 +20,7 @@ import type {
 import type { SearchObjects } from "@/lib/objects/model";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
-import { CollapsibleSection } from "@/components/shared/CollapsibleSection/CollapsibleSection.client";
+import type { PropertyProposal } from "@/lib/properties/form/propertyProposal";
 import { announceSectionToggle } from "@/components/shared/CollapsibleSection/sectionEvents";
 import {
   useEntityEdit,
@@ -47,6 +33,7 @@ import {
   UnrestorableChanges,
 } from "./PropertyDraftNotice.client";
 import { PropertyFieldGrid } from "./PropertyFieldGrid.client";
+import { PropertySections } from "./PropertySections.client";
 import { useFieldLeave } from "./useFieldLeave";
 import { usePropertyFocus } from "./usePropertyFocus";
 import { usePropertyForm } from "./usePropertyForm";
@@ -78,30 +65,11 @@ export interface EntityPropertyFieldsProps {
    * only those are marked when they change.
    */
   isNew?: boolean;
-}
-
-/** Properties with the same section; those without one have no heading. */
-function PropertyGroup({
-  title,
-  headingId,
-  children,
-}: {
-  title: string | null;
-  headingId: string;
-  children: ReactNode;
-}) {
-  if (title === null) return <section>{children}</section>;
-  return (
-    <CollapsibleSection
-      id={headingId}
-      title={title}
-      order={3}
-      size="h4"
-      gap="sm"
-    >
-      {children}
-    </CollapsibleSection>
-  );
+  /**
+   * Starts editing with this value as an unsaved change, once the user has
+   * decided about an earlier draft. Read once.
+   */
+  proposal?: PropertyProposal;
 }
 
 /**
@@ -129,6 +97,7 @@ function PropertyGroup({
  * - With a `draftKey`, unsaved changes survive a crash or a closed tab. The
  *   page cannot be edited until the user restores or discards a found draft.
  *   Coming back to a tab with unsaved changes restores them without asking.
+ * - A `proposal`, e.g. an old value from the history, starts editing with it.
  * - Enter does not save: barcode scanners can send it after a value.
  *
  * Decisions: Storybook page "Properties/Introduction", section Entity form.
@@ -141,6 +110,7 @@ export function EntityPropertyFields({
   draftKey,
   anchorPrefix,
   isNew,
+  proposal,
 }: EntityPropertyFieldsProps) {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -210,7 +180,7 @@ export function EntityPropertyFields({
       prepare: form.prepare,
       applyResult: form.applyResult,
       discard: form.discard,
-      focus: focusForm,
+      focus: handleStartFocus,
       focusFirstError,
       focusField,
     },
@@ -229,6 +199,34 @@ export function EntityPropertyFields({
   useEffect(() => {
     if (isResuming) resumeDraft();
   }, [isResuming]);
+
+  // A value from elsewhere goes on top of what the draft brought back.
+  const openProposal = useRef(proposal);
+  /** The field that gets the focus when editing starts, instead of the form. */
+  const firstFocus = useRef<string | null>(null);
+  const takeProposal = useEffectEvent(() => {
+    const taken = openProposal.current;
+    if (!taken) return;
+    openProposal.current = undefined;
+    // Loading the page again must not bring the value back.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (frozen || !form.propose(taken)) return;
+    const key = propertyFieldKey(taken.code);
+    firstFocus.current = key;
+    startEditing();
+    // If the user is already editing, nothing else moves the focus.
+    setTimeout(() => focusField(key));
+  });
+  const isDecided = !form.draftLoading && foundDraft === null;
+  useEffect(() => {
+    if (isDecided) takeProposal();
+  }, [isDecided]);
+
+  function handleStartFocus() {
+    if (firstFocus.current === null) focusForm();
+    else focusField(firstFocus.current);
+    firstFocus.current = null;
+  }
 
   function handleDiscardFound() {
     form.discardFoundDraft();
@@ -303,29 +301,23 @@ export function EntityPropertyFields({
               </Text>
             )}
             {/* One group per section, separated by a line. */}
-            {sections.map(({ title, assignments: group }, index) => {
-              const headingId =
-                anchorPrefix !== undefined && title !== null
-                  ? propertySectionId(anchorPrefix, title)
-                  : `${formId}-section-${index}`;
-              return (
-                <Fragment key={title ?? ""}>
-                  {index > 0 && <Divider />}
-                  <PropertyGroup title={title} headingId={headingId}>
-                    <PropertyFieldGrid
-                      assignments={group}
-                      form={form}
-                      mode={mode}
-                      onSearchObjects={onSearchObjects}
-                      idPrefix={formId}
-                      trackLeaving={trackLeaving}
-                      onUseStored={handleUseStored}
-                      isNew={isNew}
-                    />
-                  </PropertyGroup>
-                </Fragment>
-              );
-            })}
+            <PropertySections
+              sections={sections}
+              anchorPrefix={anchorPrefix}
+              idPrefix={formId}
+              renderFields={(group) => (
+                <PropertyFieldGrid
+                  assignments={group}
+                  form={form}
+                  mode={mode}
+                  onSearchObjects={onSearchObjects}
+                  idPrefix={formId}
+                  trackLeaving={trackLeaving}
+                  onUseStored={handleUseStored}
+                  isNew={isNew}
+                />
+              )}
+            />
           </Stack>
         </Fieldset>
 

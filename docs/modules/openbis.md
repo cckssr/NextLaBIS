@@ -28,6 +28,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchSpaceRoles.ts` | The role of the user in each space |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
+| `fetchReferenceObjects.ts` | Objects that old values of `OBJECT` properties refer to |
 | `fetchHistory.ts` | Every value and link an entity ever had, for its [history](entity-views.md#history) |
 | `updateEntity.ts` | Saves an `EntityPatch` in one update, after comparing with the stored values |
 | `addComment.ts` | Adds a comment to the [comment log](entity-views.md#comments) through `updateEntity` |

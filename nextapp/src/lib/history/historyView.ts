@@ -58,6 +58,36 @@ export const historyHref = (
   view: HistoryView = DEFAULT_HISTORY_VIEW,
 ) => `${entityHref(kind, permId)}/history${toHistoryQuery(view)}`;
 
+/** The page of the state at a time, in milliseconds. */
+export const stateHref = (kind: HistoryKind, permId: string, time: number) =>
+  `${entityHref(kind, permId)}/history/${time}`;
+
+/** Reads the time in the address of a state; `null` if it is none. */
+export const parseStateTime = (text: string | undefined): number | null =>
+  text && /^\d{1,15}$/.test(text) ? Number(text) : null;
+
+/** An earlier value of a property, for the form of the entity. */
+export interface PastValueRef {
+  code: string;
+  /** When the property had the value, in milliseconds. */
+  time: number;
+}
+
+/** The page of an entity with an earlier value as an unsaved change. */
+export const pastValueHref = (
+  kind: HistoryKind,
+  permId: string,
+  { code, time }: PastValueRef,
+) =>
+  `${entityHref(kind, permId)}?${new URLSearchParams({ use: code, at: String(time) })}`;
+
+/** Reads the address made by `pastValueHref`. */
+export function parsePastValue(params: SearchParams): PastValueRef | null {
+  const code = firstParam(params.use);
+  const time = parseStateTime(firstParam(params.at));
+  return code && time !== null ? { code, time } : null;
+}
+
 /** Whether the view leaves out changes, besides older ones. */
 export const isFiltered = ({ hidden, field, personId }: HistoryView) =>
   hidden.length > 0 || field !== null || personId !== null;

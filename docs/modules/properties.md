@@ -51,6 +51,7 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 | --- | --- |
 | `EntityPropertyFields.client.tsx` | Sections, draft notice, empty fields; an editable part of an entity page |
 | `EntityPropertyForm.client.tsx` | The same as a form of its own, with button and bar, e.g. to create an entity |
+| `PropertySections.client.tsx` | The sections with their headings, also for an [earlier state](entity-views.md#state-at-an-earlier-time) |
 | `PropertyFieldGrid.client.tsx` | Fields of one section: columns, errors, and the stored value below a changed field |
 | `PropertyField.client.tsx` | The only mapping from property type to field component. Widgets are selected here [29] |
 | `PropertyChangeNote.client.tsx` | The stored value below a changed field, with *Reset* [36, 46] |

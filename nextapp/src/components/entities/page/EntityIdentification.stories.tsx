@@ -62,8 +62,23 @@ export const Space: Story = {
   },
 };
 
-/** The code of a dataset is its permId; the header shows it. */
-export const Dataset: Story = { args: { entity: datasetsMock[0] } };
+/**
+ * The code of a dataset is its permId; the header shows it. A link leads to
+ * what was measured, as it was when the dataset was registered
+ * ([#325](https://github.com/cckssr/NextLaBIS/issues/325)).
+ */
+export const Dataset: Story = {
+  args: { entity: datasetsMock[0] },
+  play: async ({ canvas }) => {
+    const { object, registrationDate } = datasetsMock[0];
+    await expect(
+      canvas.getByRole("link", { name: "Show object at that time" }),
+    ).toHaveAttribute(
+      "href",
+      `/object/${object?.permId}/history/${registrationDate.getTime()}`,
+    );
+  },
+};
 
 /** A component carries its container in the identifier. */
 export const Component: Story = { args: { entity: componentObject } };

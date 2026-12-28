@@ -13,15 +13,19 @@ import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
+import { getPastValue } from "@/lib/history/getEntityState";
+import { parsePastValue } from "@/lib/history/historyView";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
  * Props for the DatasetPage component.
  *
  * @param params - The route parameters containing the datasetPermId.
+ * @param searchParams - An old value to start editing with (`pastValueHref`).
  */
 export interface DatasetPageProps {
   params: Promise<{ datasetPermId: OpenbisPermId }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** The browser tab shows the name, or the code without one. */
@@ -40,7 +44,10 @@ export async function generateMetadata({
 /**
  * Overview page for a specific dataset.
  */
-export default async function DatasetPage({ params }: DatasetPageProps) {
+export default async function DatasetPage({
+  params,
+  searchParams,
+}: DatasetPageProps) {
   const { datasetPermId } = await params;
   const [overview, crumbs] = await Promise.all([
     getDatasetOverview(datasetPermId),
@@ -58,6 +65,11 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       name={getEntityName(overview.assignments, dataset.properties)}
       properties={overview}
       canEdit={overview.canEdit}
+      proposal={await getPastValue(
+        "DATASET",
+        datasetPermId,
+        parsePastValue(await searchParams),
+      )}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       comments={comments}
       actions={

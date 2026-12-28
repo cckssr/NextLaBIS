@@ -186,6 +186,7 @@ export async function fetchHistory(
     name: hasType ? toName(reader, entity) : null,
     registrationDate: new Date(entity.registrationDate),
     registrator: toPerson(reader, entity.registrator) ?? null,
+    frozen: entity.frozen,
     assignments,
     entries: (entity.history ?? []).flatMap((ref) =>
       toEntry(reader, reader.read(ref), RELATIONS[kind], types),

@@ -31,6 +31,12 @@ export const Default: Story = {
     await expect(days[0]).toHaveTextContent("Saturday, Jan 10, 2026");
     await expect(days.at(-1)).toHaveTextContent("Monday, Jan 15, 2024");
     await expect(canvas.getAllByText("Current state")).toHaveLength(1);
+    // Every item but the newest leads to its state.
+    await expect(
+      canvas.getAllByRole("link", { name: "Show state" }),
+    ).toHaveLength(
+      getMockHistory("OBJECT", HISTORY_IDS.OBJECT).items.length - 1,
+    );
     await expect(
       canvas.queryByRole("link", { name: /^Show older/ }),
     ).toBeNull();

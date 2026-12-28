@@ -1,4 +1,4 @@
-import { Box } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
@@ -42,7 +42,7 @@ function GridWithForm({
       trackLeaving={trackLeaving}
       onUseStored={(code) => {
         form.takeStoredValue(code);
-        onUseStored(code);
+        onUseStored?.(code);
       }}
     />
   );
@@ -89,6 +89,23 @@ export const Edit: Story = {
     await expect(args.onUseStored).toHaveBeenCalledOnce();
     await expect(canvasElement.querySelector("[data-changed]")).toBeNull();
     await expect(canvas.getAllByRole("textbox")[0]).toHaveValue(stored);
+  },
+};
+
+/** View mode can say something below a field, which is then marked. */
+export const WithNote: Story = {
+  args: {
+    mode: "view",
+    renderNote: ({ ordinal }) =>
+      ordinal === firstSection.assignments[0].ordinal ? (
+        <Text size="xs">A note about this value</Text>
+      ) : null,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("A note about this value")).toBeVisible();
+    await expect(canvasElement.querySelectorAll("[data-changed]")).toHaveLength(
+      1,
+    );
   },
 };
 

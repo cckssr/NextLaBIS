@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 
 import type { SearchObjects } from "@/lib/objects/model";
 import {
@@ -49,10 +49,18 @@ export interface PropertyFieldGridProps {
   onSearchObjects?: SearchObjects;
   /** Starts the ids of the inputs; unique per page. */
   idPrefix: string;
-  /** Handlers that tell the form when the user has left a field. */
-  trackLeaving: ReturnType<typeof useFieldLeave>;
-  /** Puts the value in openBIS back into the field of this property code. */
-  onUseStored: (code: string) => void;
+  /** Handlers that tell the form when the user has left a field; for editing. */
+  trackLeaving?: ReturnType<typeof useFieldLeave>;
+  /**
+   * Puts the value in openBIS back into the field of this property code; for
+   * editing.
+   */
+  onUseStored?: (code: string) => void;
+  /**
+   * What to say below a field in view mode, e.g. how its value compares to
+   * another one. The field is then marked like a changed one.
+   */
+  renderNote?: (assignment: PropertyAssignment) => ReactNode;
   /**
    * The entity does not exist yet. Filling in an empty field is then no
    * change worth a mark; only values to start with can be changed.
@@ -77,6 +85,7 @@ export function PropertyFieldGrid({
   idPrefix,
   trackLeaving,
   onUseStored,
+  renderNote,
   isNew = false,
 }: PropertyFieldGridProps) {
   const locale = useDisplayLocale();
@@ -119,6 +128,7 @@ export function PropertyFieldGrid({
             mode === "edit" &&
             changedKeys.has(key) &&
             !(isNew && isEmptyRawValue(storedRaw[code]));
+          const note = mode === "view" ? renderNote?.(assignment) : null;
           return (
             <div
               key={`${key}-${form.getRevision(key)}`}
@@ -127,8 +137,8 @@ export function PropertyFieldGrid({
               data-property={code}
               data-invalid={error !== null || undefined}
               data-conflict={conflict || undefined}
-              data-changed={changed || undefined}
-              {...(mode === "edit" && trackLeaving(key))}
+              data-changed={changed || Boolean(note) || undefined}
+              {...(mode === "edit" && trackLeaving?.(key))}
             >
               {/* The field that fits the data type. */}
               <PropertyField
@@ -153,9 +163,10 @@ export function PropertyFieldGrid({
                   label={label}
                   storedText={storedText(assignment)}
                   conflict={conflict}
-                  onUseStored={() => onUseStored(code)}
+                  onUseStored={() => onUseStored?.(code)}
                 />
               )}
+              {note}
             </div>
           );
         })}

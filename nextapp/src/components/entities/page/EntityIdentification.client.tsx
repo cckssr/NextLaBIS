@@ -4,7 +4,8 @@ import { Anchor, DataList, Group, Text } from "@mantine/core";
 import Link from "next/link";
 import { Fragment, useId, type ReactNode } from "react";
 
-import { historyHref } from "@/lib/history/historyView";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import { historyHref, stateHref } from "@/lib/history/historyView";
 import { hasHistory } from "@/lib/history/model";
 import type { OpenbisEntity, PersonRef } from "@/lib/model/OpenBISModel";
 import { formatInstantForDisplay } from "@/lib/properties/format/dateTime";
@@ -95,6 +96,8 @@ function EventItem({
  */
 export function EntityIdentification({ entity }: EntityIdentificationProps) {
   const headingId = useId();
+  const source =
+    entity.kind === "DATASET" ? (entity.object ?? entity.collection) : null;
   const permIdIsCode = (entity.permId as string) === entity.code;
   return (
     <CollapsibleSection
@@ -126,7 +129,24 @@ export function EntityIdentification({ entity }: EntityIdentificationProps) {
           label="Registered"
           date={entity.registrationDate}
           person={entity.registrator}
-        />
+        >
+          {/* What a measurement was made of, as openBIS knew it then. */}
+          {source && (
+            <div>
+              <Anchor
+                component={Link}
+                href={stateHref(
+                  source.kind,
+                  source.permId,
+                  entity.registrationDate.getTime(),
+                )}
+                size="sm"
+              >
+                {`Show ${ENTITY_KIND_LABELS[source.kind].toLowerCase()} at that time`}
+              </Anchor>
+            </div>
+          )}
+        </EventItem>
         <EventItem
           label="Modified"
           date={entity.modificationDate}

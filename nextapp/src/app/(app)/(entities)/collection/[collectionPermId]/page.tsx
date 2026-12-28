@@ -14,15 +14,19 @@ import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
+import { getPastValue } from "@/lib/history/getEntityState";
+import { parsePastValue } from "@/lib/history/historyView";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 
 /**
  * Props for the CollectionPage component.
  *
  * @param params - The route parameters containing the collectionPermId.
+ * @param searchParams - An old value to start editing with (`pastValueHref`).
  */
 export interface CollectionOverviewPageProps {
   params: Promise<{ collectionPermId: OpenbisPermId }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** The browser tab shows the name, or the code without one. */
@@ -43,6 +47,7 @@ export async function generateMetadata({
  */
 export default async function CollectionOverviewPage({
   params,
+  searchParams,
 }: CollectionOverviewPageProps) {
   const { collectionPermId } = await params;
   const [overview, crumbs] = await Promise.all([
@@ -65,6 +70,11 @@ export default async function CollectionOverviewPage({
       name={getEntityName(overview.assignments, collection.properties)}
       properties={overview}
       canEdit={canEdit}
+      proposal={await getPastValue(
+        "COLLECTION",
+        collectionPermId,
+        parsePastValue(await searchParams),
+      )}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       comments={comments}
       actions={

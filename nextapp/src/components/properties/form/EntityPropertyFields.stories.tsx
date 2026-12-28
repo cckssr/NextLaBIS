@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import {
   objectDetailAssignments,
@@ -54,6 +54,45 @@ export const WithAnchors: Story = {
     await expect(
       canvas.getByRole("heading", { name: "Storage" }),
     ).toHaveAttribute("id", propertySectionId("properties", "Storage"));
+  },
+};
+
+const STORED_SIZE = objectDetailMock.properties[
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM"
+] as string;
+
+/** An old value from the history starts editing as an unsaved change. */
+export const WithProposal: Story = {
+  args: {
+    proposal: {
+      code: "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM",
+      value: "3.7",
+      objects: [],
+    },
+  },
+  play: async ({ canvas }) => {
+    const input = await canvas.findByRole("textbox", {
+      name: /^Particle size/,
+    });
+    await expect(input).toHaveValue("3.7");
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input.closest("[data-changed]")).toHaveTextContent(
+      `Was: ${Number(STORED_SIZE)}`,
+    );
+  },
+};
+
+/** A frozen entity stays as it is. */
+export const ProposalWhenFrozen: Story = {
+  args: WithProposal.args,
+  render: (args) => (
+    <EntityEditProvider frozen onSave={async () => ({ ok: true })}>
+      <EntityPropertyFields {...args} />
+    </EntityEditProvider>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvasElement.querySelector("[data-changed]")).toBeNull();
   },
 };
 

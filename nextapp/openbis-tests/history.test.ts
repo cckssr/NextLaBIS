@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { buildHistory } from "@/lib/history/buildHistory";
+import { buildState } from "@/lib/history/buildState";
 import { DEFAULT_HISTORY_VIEW } from "@/lib/history/historyView";
 import type { HistoryKind } from "@/lib/history/model";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
@@ -135,6 +136,20 @@ it.runIf(mayWrite)("records what the app changes", async () => {
     { isRegistration: true, changes: [{ type: "move", from: null }] },
   ]);
   expect(items[1].person).not.toBeNull();
+
+  // Each state has the links of its time.
+  const stored = (await fetchHistory(session, "OBJECT", child))!;
+  const linksAt = (item: number) =>
+    buildState(stored, items[item].time)!.links.map(({ relation, then }) => [
+      relation,
+      then.entities[0]?.permId ?? null,
+    ]);
+  expect(linksAt(3)).toEqual([["place", first]]);
+  expect(linksAt(2)).toEqual([
+    ["place", first],
+    ["parent", parent],
+  ]);
+  expect(linksAt(0)).toEqual([["place", second]]);
 
   // The other ends know the same.
   expect((await read("OBJECT", parent)).counts).toEqual({ relations: 2 });

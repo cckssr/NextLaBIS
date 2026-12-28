@@ -13,6 +13,8 @@ import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
+import { getPastValue } from "@/lib/history/getEntityState";
+import { parsePastValue } from "@/lib/history/historyView";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { getObjectOverview } from "@/lib/objects/getObjectOverview";
 import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
@@ -21,9 +23,11 @@ import type { ObjectOverview, ObjectRelation } from "@/lib/objects/model";
  * Props for the ObjectPage component.
  *
  * @param params - The route parameters containing the objectPermId.
+ * @param searchParams - An old value to start editing with (`pastValueHref`).
  */
 export interface ObjectPageProps {
   params: Promise<{ objectPermId: OpenbisPermId }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** The browser tab shows the name, or the code without one. */
@@ -50,7 +54,10 @@ interface RelationSectionInput {
 /**
  * Overview page for a specific object.
  */
-export default async function ObjectPage({ params }: ObjectPageProps) {
+export default async function ObjectPage({
+  params,
+  searchParams,
+}: ObjectPageProps) {
   const { objectPermId } = await params;
   const [overview, crumbs] = await Promise.all([
     getObjectOverview(objectPermId),
@@ -94,6 +101,11 @@ export default async function ObjectPage({ params }: ObjectPageProps) {
       name={getEntityName(overview.assignments, object.properties)}
       properties={overview}
       canEdit={canEdit}
+      proposal={await getPastValue(
+        "OBJECT",
+        objectPermId,
+        parsePastValue(await searchParams),
+      )}
       breadcrumbs={<Breadcrumbs crumbs={crumbs} />}
       actions={
         <EntityActionMenu
