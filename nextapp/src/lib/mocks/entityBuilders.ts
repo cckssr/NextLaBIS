@@ -120,21 +120,31 @@ function spaceRefOf(identifier: string): EntityRef<"SPACE"> {
   return { kind: "SPACE", permId: permId(code), code };
 }
 
-/** An object in a collection, a project, a space, or shared (no place). */
-export function mockObject(
+/** What follows from the place of an object. */
+export function objectPlaceFields(
   { space, project, collection }: ObjectPlace,
-  fields: Filled<OpenbisObject, ObjectDefaults>,
-): OpenbisObject {
+  code: string,
+): Pick<OpenbisObject, "identifier" | "space" | "project" | "collection"> {
   const projectRef = collection?.project ?? (project ? refTo(project) : null);
   const parentPath =
     projectRef?.identifier ?? (space ? `/${space.code}` : undefined) ?? "";
   return {
-    kind: "OBJECT",
     // The collection is not part of the identifier of an object.
-    identifier: `${parentPath}/${fields.code}`,
+    identifier: `${parentPath}/${code}`,
     space: parentPath ? spaceRefOf(parentPath) : null,
     project: projectRef,
     collection: collection ? refTo(collection) : null,
+  };
+}
+
+/** An object in a collection, a project, a space, or shared (no place). */
+export function mockObject(
+  place: ObjectPlace,
+  fields: Filled<OpenbisObject, ObjectDefaults>,
+): OpenbisObject {
+  return {
+    kind: "OBJECT",
+    ...objectPlaceFields(place, fields.code),
     frozen: false,
     frozenForParents: false,
     frozenForChildren: false,

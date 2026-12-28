@@ -28,7 +28,8 @@ import type { NewCollectionQuery } from "./model";
 import { toPlaceId } from "@/lib/utils/entityHref";
 import { collectionCodePrefix } from "./collectionCode";
 
-const openProjects = () =>
+/** Where a collection can be created, or moved to. */
+export const openProjects = () =>
   getMockProjects().filter((project) => !project.frozenForCollections);
 
 const findProject = (id: string | undefined) =>

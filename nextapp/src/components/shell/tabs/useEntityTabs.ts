@@ -132,6 +132,10 @@ export function useEntityTabs(pathname: string, load: LoadNavigationEntities) {
         const href = toTabHref(path);
         if (href) update((current) => setTabDraft(current, href, hasDraft));
       },
+      close: (path) => {
+        const href = toTabHref(path);
+        if (href) update((current) => closeTab(current, href));
+      },
     }),
     [tabs, update],
   );

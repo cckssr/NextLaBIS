@@ -1,8 +1,9 @@
-// The bodies of `/api/entities/<kind>/<id>/freeze` and `…/tags`, checked
-// before they are used.
+// The bodies of `/api/entities/<kind>/<id>/freeze`, `…/tags`, `…/move`, and
+// `…/delete`, checked before they are used.
 
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { FREEZE_FLAGS, type FreezeFlag } from "./freezeState";
+import { PLACE_KINDS, type MovableKind, type PlaceRef } from "./movePlace";
 import { validateTag, type TagPatch } from "./tags";
 
 const isTexts = (value: unknown): value is string[] =>
@@ -25,4 +26,21 @@ export function parseTagPatch(body: unknown): TagPatch | null {
   if (!isTexts(add) || !isTexts(remove)) return null;
   const isValid = [...add, ...remove].every((tag) => validateTag(tag) === null);
   return isValid ? { add, remove } : null;
+}
+
+/** The new place; `null` if entities of the kind cannot be there. */
+export function parsePlace(kind: MovableKind, body: unknown): PlaceRef | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { kind: placeKind, permId } = body as Partial<
+    Record<keyof PlaceRef, unknown>
+  >;
+  const found = PLACE_KINDS[kind].find((k) => k === placeKind);
+  return found && typeof permId === "string" && permId !== ""
+    ? { kind: found, permId: permId as PlaceRef["permId"] }
+    : null;
+}
+
+/** Why something is deleted; `null` without a text. */
+export function parseReason(body: unknown): string | null {
+  return typeof body === "string" ? body.trim() || null : null;
 }

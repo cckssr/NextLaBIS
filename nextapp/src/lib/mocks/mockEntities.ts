@@ -3,14 +3,17 @@
  * lab stock that properties point to, and the special shapes of
  * `entityShapes/`. Pages, breadcrumbs and links all read from here.
  */
+import type { PlaceRef } from "@/lib/entities/movePlace";
 import type { ServerCapabilities } from "@/lib/model/ServerCapabilities";
 import type {
   EntityRef,
   OpenbisCollection,
   OpenbisDataset,
+  OpenbisEntity,
   OpenbisFile,
   OpenbisObject,
   OpenbisProject,
+  OpenbisSpace,
 } from "@/lib/model/OpenBISModel";
 import {
   afsFiles,
@@ -22,12 +25,16 @@ import {
 } from "./entityShapes/entityShapeCases";
 import {
   changedParents,
+  changedPlaces,
   createdCollections,
   createdObjects,
   createdProjects,
+  entityKey,
+  hasMockPlaceChanges,
+  isMockDeleted,
   withMockChanges,
 } from "./createdEntities";
-import { refTo } from "./entityBuilders";
+import { objectPlaceFields, refTo } from "./entityBuilders";
 import { qdCharCollections } from "./mockCollection";
 import { allObjectsFlat } from "./mockCollectionObjects";
 import { datasetsMock } from "./mockDatasets";
@@ -52,25 +59,71 @@ export const allMockCollections: OpenbisCollection[] = [
   collectionOldRuns,
 ];
 
-/** The mock spaces, as the user froze them. */
-export function getMockSpaces(): MockSpaceContent[] {
-  return allMockSpaces.map((content) => ({
-    ...content,
-    space: withMockChanges(content.space),
-  }));
+/** The mock spaces, as the user changed them. */
+export function getMockSpaces(): OpenbisSpace[] {
+  return allMockSpaces
+    .map(({ space }) => space)
+    .filter((space) => !isMockDeleted(space))
+    .map(withMockChanges);
 }
+
+/** Entities by permId. */
+const byPermId = <T extends OpenbisEntity>(entities: readonly T[]) =>
+  new Map<string, T>(entities.map((entity) => [entity.permId, entity]));
+
+/** The references to what still exists, with the current identifiers. */
+const currentRefs = <T extends OpenbisObject | OpenbisDataset>(
+  refs: readonly EntityRef<T["kind"]>[] | undefined,
+  entities: ReadonlyMap<string, T>,
+) =>
+  refs?.flatMap(({ permId }) => {
+    const entity = entities.get(permId);
+    return entity ? [refTo<T["kind"]>(entity)] : [];
+  });
 
 /**
  * The mock projects and those the user created since the server started, as the
  * user changed them.
  */
 export function getMockProjects(): OpenbisProject[] {
-  return [...allMockProjects, ...createdProjects].map(withMockChanges);
+  return [...allMockProjects, ...createdProjects]
+    .filter((project) => !isMockDeleted(project))
+    .map((project) => {
+      const place = changedPlaces.get(entityKey(project));
+      const space = getMockSpaces().find((s) => s.permId === place?.permId);
+      return space
+        ? {
+            ...project,
+            space: refTo(space),
+            identifier: `/${space.code}/${project.code}`,
+          }
+        : project;
+    })
+    .map(withMockChanges);
 }
 
 /** The same for collections. */
 export function getMockCollections(): OpenbisCollection[] {
-  return [...allMockCollections, ...createdCollections].map(withMockChanges);
+  const all = [...allMockCollections, ...createdCollections];
+  if (!hasMockPlaceChanges()) return all.map(withMockChanges);
+  const projects = byPermId(getMockProjects());
+  return all
+    .filter((collection) => !isMockDeleted(collection))
+    .map((collection) => {
+      const place = changedPlaces.get(entityKey(collection));
+      // Also without a move of its own: its project can have a new space.
+      const project = projects.get(
+        place?.permId ?? collection.project?.permId ?? "",
+      );
+      return project
+        ? {
+            ...collection,
+            project: refTo(project),
+            identifier: `${project.identifier}/${collection.code}`,
+          }
+        : collection;
+    })
+    .map(withMockChanges);
 }
 
 const objects = [
@@ -101,18 +154,52 @@ function withOtherEnds(all: readonly OpenbisObject[]): OpenbisObject[] {
 
 export const allMockObjects = withOtherEnds(objects);
 
+/** Every object where it is now, without those in the trash. */
+function inCurrentPlaces(all: readonly OpenbisObject[]): OpenbisObject[] {
+  const projects = byPermId(getMockProjects());
+  const collections = byPermId(getMockCollections());
+  const placed = all
+    .filter((object) => !isMockDeleted(object))
+    .map((object) => {
+      const place: PlaceRef | null | undefined =
+        changedPlaces.get(entityKey(object)) ??
+        object.collection ??
+        object.project;
+      const collection =
+        place?.kind === "COLLECTION"
+          ? collections.get(place.permId)
+          : undefined;
+      const project =
+        place?.kind === "PROJECT" ? projects.get(place.permId) : undefined;
+      // An object directly in a space stays there.
+      if (!collection && !project) return object;
+      return {
+        ...object,
+        ...objectPlaceFields({ project, collection }, object.code),
+      };
+    });
+  const byId = byPermId(placed);
+  return placed.map((object) => ({
+    ...object,
+    parents: currentRefs(object.parents, byId),
+    container: object.container && currentRefs([object.container], byId)?.at(0),
+  }));
+}
+
 /** The same for objects, with the links the user changed. */
 export function getMockObjects(): OpenbisObject[] {
-  const hasSameLinks = createdObjects.length === 0 && changedParents.size === 0;
-  const all = hasSameLinks
-    ? allMockObjects
-    : withOtherEnds(
-        [...objects, ...createdObjects].map((object) => ({
-          ...object,
-          parents: changedParents.get(object.permId) ?? object.parents,
-        })),
-      );
-  return all.map(withMockChanges);
+  const isUnchanged =
+    createdObjects.length === 0 &&
+    changedParents.size === 0 &&
+    !hasMockPlaceChanges();
+  if (isUnchanged) return allMockObjects.map(withMockChanges);
+  const all = [...objects, ...createdObjects].map((object) => ({
+    ...object,
+    parents: changedParents.get(object.permId) ?? object.parents,
+  }));
+  return withOtherEnds(hasMockPlaceChanges() ? inCurrentPlaces(all) : all).map(
+    withMockChanges,
+  );
 }
 
 const datasets = [...datasetsMock, ...allDatasetShapes];
@@ -129,8 +216,33 @@ export const allMockDatasets: OpenbisDataset[] = datasets.map((dataset) => ({
 }));
 
 /** The same, as the user changed them. */
-export const getMockDatasets = (): OpenbisDataset[] =>
-  allMockDatasets.map(withMockChanges);
+export function getMockDatasets(): OpenbisDataset[] {
+  if (!hasMockPlaceChanges()) return allMockDatasets.map(withMockChanges);
+  const collections = byPermId(getMockCollections());
+  const objects = byPermId(getMockObjects());
+  const existing = allMockDatasets.filter((dataset) => !isMockDeleted(dataset));
+  const byId = byPermId(existing);
+  return existing
+    .map((dataset) => {
+      const object = objects.get(dataset.object?.permId ?? "");
+      const collection = collections.get(dataset.collection?.permId ?? "");
+      return {
+        ...dataset,
+        object: object ? refTo(object) : dataset.object,
+        // A dataset is always where its object is.
+        collection: object
+          ? object.collection
+          : collection
+            ? refTo(collection)
+            : dataset.collection,
+        parents: currentRefs(dataset.parents, byId),
+        children: currentRefs(dataset.children, byId),
+        containers: currentRefs(dataset.containers, byId),
+        components: currentRefs(dataset.components, byId),
+      };
+    })
+    .map(withMockChanges);
+}
 
 /**
  * Files stored directly on an object or collection, without folders; `null`

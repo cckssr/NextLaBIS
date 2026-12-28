@@ -7,28 +7,45 @@ import {
   IconCheck,
   IconCopy,
   IconDots,
+  IconFolderSymlink,
   IconLock,
   IconSubtask,
   IconTags,
+  IconTrash,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { isDeletedForGood } from "@/lib/entities/deletion";
 import type {
+  ActionRights,
   ChangeTags,
+  DeleteEntity,
   EntityActionResult,
   FreezeEntity,
+  LoadMovePlaces,
   LoadOwnTags,
+  MoveEntity,
+  RestoreDeletion,
 } from "@/lib/entities/entityActions";
 import {
+  requestDeletion,
   requestFreeze,
+  requestMove,
+  requestMovePlaces,
   requestOwnTags,
+  requestRestore,
   requestTagChange,
 } from "@/lib/entities/entityActionRequests";
+import { getPlaceOf, isMovable } from "@/lib/entities/movePlace";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
-import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
+import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { useEntityEdit } from "@/components/shared/EntityEdit/entityEditContext";
+import { useEntityTab } from "@/components/shared/EntityEdit/entityTabsContext";
+import { DeletedNotice } from "./DeletedNotice.client";
+import { DeleteDialog } from "./DeleteDialog.client";
 import { FreezeDialog } from "./FreezeDialog.client";
+import { MoveDialog } from "./MoveDialog.client";
 import { TagsDialog } from "./TagsDialog.client";
 
 export interface EntityActionMenuProps {
@@ -37,14 +54,27 @@ export interface EntityActionMenuProps {
   canCreateChild?: boolean;
   /** Offer *Duplicate*; only for objects. @default false */
   canDuplicate?: boolean;
-  /** The user may freeze the entity, and something is left to freeze. */
-  canFreeze: boolean;
+  /** What the user may do with the entity itself (`getActionRights`). */
+  rights: ActionRights;
+  /**
+   * What is in the entity, e.g. `3 datasets`. It goes to the trash with it. A
+   * project or space can be deleted only without any.
+   */
+  contents?: readonly string[];
   /** Freezes the entity; without it, the server does. */
   onFreeze?: FreezeEntity;
   /** Changes the tags; without it, the server does. */
   onChangeTags?: ChangeTags;
   /** Loads all tags of the user; without it, from the server. */
   loadOwnTags?: LoadOwnTags;
+  /** Moves the entity; without it, the server does. */
+  onMove?: MoveEntity;
+  /** Loads where it can go; without it, from the server. */
+  loadMovePlaces?: LoadMovePlaces;
+  /** Deletes the entity; without it, the server does. */
+  onDelete?: DeleteEntity;
+  /** Undoes the deletion; without it, the server does. */
+  onRestore?: RestoreDeletion;
 }
 
 const FINISH_EDITING = (
@@ -52,6 +82,15 @@ const FINISH_EDITING = (
 );
 
 const ICON = { size: 16, "aria-hidden": true } as const;
+
+/** How a notification says that something worked. */
+const DONE = {
+  color: "success",
+  icon: <IconCheck size={16} aria-hidden />,
+} as const;
+
+/** Time to undo a deletion; longer than a message that is only read. */
+const UNDO_TIME_MS = 10_000;
 
 /**
  * What can be done with an entity as a whole, behind the ⋯ of its header.
@@ -61,22 +100,31 @@ const ICON = { size: 16, "aria-hidden": true } as const;
  * - *New child* and *Duplicate* are links, so they open in a new tab as well,
  *   and unsaved changes on the page can stop them.
  * - Everyone who sees an entity can tag it, also if it is frozen.
- * - Tags and freezing wait for the end of the edit mode. Both load the page
- *   again, and a frozen entity could not be saved any more.
+ * - Everything but the links waits for the end of the edit mode: it loads the
+ *   page again, and a frozen or deleted entity could not be saved any more.
+ * - After deleting, the page above opens, with an undo if there is a trash.
  */
 export function EntityActionMenu({
   entity,
   canCreateChild = false,
   canDuplicate = false,
-  canFreeze,
+  rights,
+  contents = [],
   onFreeze = requestFreeze,
   onChangeTags = requestTagChange,
   loadOwnTags = requestOwnTags,
+  onMove = requestMove,
+  loadMovePlaces = requestMovePlaces,
+  onDelete = requestDeletion,
+  onRestore = requestRestore,
 }: EntityActionMenuProps) {
   const router = useRouter();
   const { mode } = useEntityEdit();
   const [tagsOpened, tagsDialog] = useDisclosure();
   const [freezeOpened, freezeDialog] = useDisclosure();
+  const [moveOpened, moveDialog] = useDisclosure();
+  const [deleteOpened, deleteDialog] = useDisclosure();
+  const tab = useEntityTab();
 
   const { kind, permId, code } = entity;
   const isObject = kind === "OBJECT";
@@ -88,19 +136,71 @@ export function EntityActionMenu({
   // Spaces and projects have no tags in openBIS.
   const tagged =
     entity.kind === "SPACE" || entity.kind === "PROJECT" ? null : entity;
+  const { canFreeze, canMove, canDelete } = rights;
+  const movable = canMove && isMovable(entity) ? entity : null;
+  const hasFinal = canFreeze || canDelete;
   const isEditing = mode === "edit";
-  if (!hasNew && !tagged && !canFreeze) return null;
+  if (!hasNew && !tagged && !movable && !hasFinal) return null;
+
+  /** Why the entity cannot be deleted at the moment. */
+  const undeletable = entity.frozen
+    ? "Frozen"
+    : isDeletedForGood(kind) && contents.length > 0
+      ? "Only possible when empty"
+      : null;
 
   /** Shows the new state of the entity, and confirms it. */
   function finish(result: EntityActionResult, message: string) {
     if (result.ok) {
       router.refresh();
-      notifications.show({
-        color: "success",
-        icon: <IconCheck size={16} aria-hidden />,
-        message,
-      });
+      notifications.show({ ...DONE, message });
     }
+    return result;
+  }
+
+  /** Stays on the page that opens next, long enough to undo it. */
+  function confirmDeletion(deletionId: string | null) {
+    const base = { id: `deleted-${kind}-${permId}`, ...DONE };
+    if (deletionId === null) {
+      notifications.show({ ...base, message: `${code} deleted` });
+      return;
+    }
+
+    async function handleUndo(id: string) {
+      // Nothing may close it before there is an answer.
+      notifications.update({ ...notice, autoClose: false });
+      const result = await onRestore(id);
+      if (result.ok) {
+        // The lists of the page that is open now.
+        router.refresh();
+        notifications.update({ ...notice, autoClose: UNDO_TIME_MS });
+      }
+      return result;
+    }
+
+    const notice = {
+      ...base,
+      autoClose: UNDO_TIME_MS,
+      message: (
+        <DeletedNotice
+          code={code}
+          href={entityHref(kind, permId)}
+          onUndo={() => handleUndo(deletionId)}
+          onOpen={() => notifications.hide(base.id)}
+        />
+      ),
+    };
+    notifications.show(notice);
+  }
+
+  async function handleDelete(reason: string) {
+    const result = await onDelete(kind, permId, reason);
+    if (!result.ok) return result;
+    // The page of the entity does not exist any more.
+    const above = getPlaceOf(entity);
+    router.replace(above ? entityHref(above.kind, above.permId) : "/dashboard");
+    tab?.close();
+    confirmDeletion(result.deletionId);
     return result;
   }
 
@@ -154,8 +254,19 @@ export function EntityActionMenu({
               {isEditing && FINISH_EDITING}
             </Menu.Item>
           )}
-          {/* What cannot be undone comes last. */}
-          {canFreeze && (hasNew || tagged) && <Menu.Divider />}
+          {/* Its place. */}
+          {movable && (
+            <Menu.Item
+              leftSection={<IconFolderSymlink {...ICON} />}
+              disabled={isEditing}
+              onClick={moveDialog.open}
+            >
+              Move
+              {isEditing && FINISH_EDITING}
+            </Menu.Item>
+          )}
+          {/* What takes the entity away from its users comes last. */}
+          {hasFinal && (hasNew || tagged || movable) && <Menu.Divider />}
           {canFreeze && (
             <Menu.Item
               color="danger"
@@ -165,6 +276,21 @@ export function EntityActionMenu({
             >
               {entity.frozen ? "Lock more" : "Freeze"}
               {isEditing && FINISH_EDITING}
+            </Menu.Item>
+          )}
+          {canDelete && (
+            <Menu.Item
+              color="danger"
+              leftSection={<IconTrash {...ICON} />}
+              disabled={isEditing || undeletable !== null}
+              onClick={deleteDialog.open}
+            >
+              Delete
+              {undeletable ? (
+                <Text size="xs">{undeletable}</Text>
+              ) : (
+                isEditing && FINISH_EDITING
+              )}
             </Menu.Item>
           )}
         </Menu.Dropdown>
@@ -181,6 +307,27 @@ export function EntityActionMenu({
           loadOwnTags={loadOwnTags}
         />
       )}
+      {movable && (
+        <MoveDialog
+          entity={movable}
+          opened={moveOpened}
+          onClose={moveDialog.close}
+          loadPlaces={loadMovePlaces}
+          onMove={async (place) =>
+            finish(
+              await onMove(movable.kind, permId, place),
+              `${code} moved to ${place.name ?? place.code}`,
+            )
+          }
+        />
+      )}
+      <DeleteDialog
+        entity={entity}
+        contents={contents}
+        opened={deleteOpened}
+        onClose={deleteDialog.close}
+        onDelete={handleDelete}
+      />
       <FreezeDialog
         entity={entity}
         opened={freezeOpened}

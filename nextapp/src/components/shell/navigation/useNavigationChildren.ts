@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { onNavigationChange } from "@/lib/navigation/navigationChange";
 import type {
   LoadNavigationChildren,
   NavigationChildren,
@@ -42,7 +43,8 @@ export function getNavigationResult(
 }
 
 /**
- * Loads what is on screen, each query once. What is on screen depends on the
+ * Loads what is on screen, each query once, and again after a change of the
+ * entities (`announceNavigationChange`). What is on screen depends on the
  * results so far: the children of an open level are known only after it.
  *
  * @param build Turns the results into the tree and lists its queries. Keep it
@@ -73,6 +75,21 @@ export function useNavigationChildren<
       );
     }
   }, [load, model]);
+
+  // Shows the old levels until the new ones are there.
+  useEffect(
+    () =>
+      onNavigationChange(() => {
+        const answered = requested.current;
+        requested.current = new Set();
+        setResults((all) =>
+          Object.fromEntries(
+            Object.entries(all).filter(([key]) => !answered.has(key)),
+          ),
+        );
+      }),
+    [],
+  );
 
   const retry = useCallback((query: NavigationQuery) => {
     const key = queryKey(query);

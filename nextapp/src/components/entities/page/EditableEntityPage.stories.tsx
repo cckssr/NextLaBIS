@@ -97,7 +97,9 @@ export const BackInTab: Story = {
   },
   decorators: [
     (Story) => (
-      <EntityTabsContext value={{ hasDraft: () => true, reportDraft }}>
+      <EntityTabsContext
+        value={{ hasDraft: () => true, reportDraft, close: fn() }}
+      >
         <Story />
       </EntityTabsContext>
     ),

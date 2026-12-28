@@ -3,8 +3,8 @@
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import { changedCommentLogs } from "@/lib/mocks/createdEntities";
 import {
-  allMockDatasets,
   getMockCollections,
+  getMockDatasets,
   getMockObjects,
 } from "@/lib/mocks/mockEntities";
 import { getMockProperties } from "@/lib/mocks/mockEntityProperties";
@@ -21,7 +21,7 @@ export function addCommentMock(
   const entity = [
     ...getMockCollections(),
     ...getMockObjects(),
-    ...allMockDatasets,
+    ...getMockDatasets(),
   ].find((e) => e.kind === kind && e.permId === permId);
   if (!entity) return { ok: false, error: "This no longer exists." };
   if (entity.frozen)

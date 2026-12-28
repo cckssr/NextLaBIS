@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { onNavigationChange } from "@/lib/navigation/navigationChange";
 import type {
   LoadNavigationPath,
   NavigationNode,
@@ -20,6 +21,9 @@ export function useNavigationPath(
   loadPath: LoadNavigationPath,
 ): CurrentPath {
   const [current, setCurrent] = useState(NOWHERE);
+  // Raised when entities have changed, e.g. this one was moved.
+  const [changes, setChanges] = useState(0);
+  useEffect(() => onNavigationChange(() => setChanges((n) => n + 1)), []);
 
   useEffect(() => {
     const entity = parseEntityHref(pathname);
@@ -40,7 +44,7 @@ export function useNavigationPath(
     return () => {
       isLatest = false;
     };
-  }, [pathname, loadPath]);
+  }, [pathname, loadPath, changes]);
 
   return current;
 }

@@ -35,6 +35,7 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ],
   ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],
+  ["conflict", /^Project '[^']*' can not be deleted because /s],
   ["validation", /^(Integer|Double|Date) value '.*' has improper format\./s],
   ["validation", /^Wrong date format: /s],
   ["validation", /^Array value '.*' is not valid\./s],

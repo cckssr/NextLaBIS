@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { permId } from "@/lib/mocks/entityBuilders";
+import { sendDeletion, sendRestore } from "./sendDeletion";
 import { sendFreeze } from "./sendFreeze";
+import { sendMove } from "./sendMove";
 import { sendTagPatch } from "./sendTagPatch";
 
 const session = { baseUrl: "https://openbis.test", token: "token" };
@@ -66,4 +69,51 @@ it("sends nothing without a change", async () => {
   vi.stubGlobal("fetch", fetchMock);
   await sendTagPatch(session, "OBJECT", "1-1", { add: [], remove: [] });
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("moves an object with all levels above it", async () => {
+  // The answer to the search for the new collection.
+  const request = recordRequest({
+    "2-2": {
+      "@id": 1,
+      permId: { permId: "2-2" },
+      code: "COLLECTION",
+      project: {
+        "@id": 2,
+        permId: { permId: "3-3" },
+        code: "PROJECT",
+        space: { "@id": 3, permId: { permId: "LAB" }, code: "LAB" },
+      },
+    },
+  });
+  await sendMove(session, "OBJECT", "1-1", {
+    kind: "COLLECTION",
+    permId: permId("2-2"),
+  });
+  const { method, updates } = request();
+  expect(method).toBe("updateSamples");
+  expect(updates).toMatchObject([
+    {
+      sampleId: { permId: "1-1" },
+      experimentId: { isModified: true, value: { permId: "2-2" } },
+      projectId: { isModified: true, value: { permId: "3-3" } },
+      spaceId: { isModified: true, value: { permId: "LAB" } },
+    },
+  ]);
+});
+
+it("knows a deletion by its id, also for the undo", async () => {
+  const request = recordRequest({ techId: 17 });
+  expect(await sendDeletion(session, "OBJECT", "1-1", "Old")).toBe("17");
+  expect(request().method).toBe("deleteSamples");
+  await sendRestore(session, "17");
+  expect(request()).toMatchObject({
+    method: "revertDeletions",
+    updates: [{ techId: "17" }],
+  });
+});
+
+it("has no id for a deletion that is final", async () => {
+  recordRequest(null);
+  expect(await sendDeletion(session, "PROJECT", "1-1", "Old")).toBeNull();
 });

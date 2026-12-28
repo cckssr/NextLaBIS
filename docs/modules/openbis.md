@@ -32,6 +32,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchPersons.ts` | Names of users by their IDs, for the authors of comments |
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
 | `sendFreeze.ts` | Freezes an entity |
+| `sendMove.ts`, `fetchMovePlaces.ts` | Moves an entity, and lists where the user may move it |
+| `sendDeletion.ts` | Deletes an entity, and restores it from the trash |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
 | `createEntity.ts` | Creates an object, a collection, or a project in one request |
 | `nextCode.ts` | The next code, as in the ELN |
@@ -39,7 +41,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchEntityType.ts`, `fetchPlaces.ts`, `fetchParent.ts` | Parts of these pages: a type, the places to choose from, and the object a new one is made from |
 | `cleanRichText.ts` | Cleans the rich text among the values before they are sent |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
-| `fetchCanEdit.ts` | Whether the user may change an entity |
+| `fetchRights.ts`, `fetchCanEdit.ts` | Whether the user may change or delete an entity |
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
@@ -69,6 +71,11 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A new object needs its space**, even if its collection or project is given. openBIS adds the project of the collection itself.
 - **openBIS generates no code that fits the ELN.** The service `as-eln-lims-api` counts the objects of one type on the whole server, but another type can have the same prefix. It counts nothing usable for collections. `nextCode.ts` therefore also searches for the highest number, and `createEntity.ts` tries the next one if a code is taken.
 - **An entity in the trash keeps its code**, and no search finds it.
+- **Only collections, objects, and datasets have a trash.** An object takes its components and datasets with it, a collection its objects and datasets, and a container its components; children stay. `revertDeletions` brings all of it back with its links, for whoever deleted it and for administrators. Projects and spaces are deleted at once, and only when they are empty, also in the trash.
+- **openBIS confirms the deletion of an unknown entity.** It then returns no deletion, as for a project.
+- **Moving an entity keeps its permId and changes its identifier.** The project and space of an object do not follow from its collection, so `sendMove.ts` sends all three.
+- **Moving needs more rights on 20.10.** There, it takes a power user in both places; on openBIS 7, the right to change the entity is enough.
+- **`frozen` does not stop a move.** The flags of the project or collection do, for moving in, moving out, and deleting what is in it.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
@@ -122,7 +129,7 @@ OPENBIS_TEST_PASSWORD=…
 
 - **It changes no data** unless `OPENBIS_TEST_WRITE=1` is set. The only write is then one that openBIS must refuse, because its object does not exist.
 - **The tests that write run after the others**, which compare lists and would find entities that come and go.
-- **With `OPENBIS_TEST_WRITE=1`, it also tests saving and creating**, in new spaces `NLB_TEST_SAVING_…` and `NLB_TEST_CREATING_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
+- **With `OPENBIS_TEST_WRITE=1`, it also tests saving, creating, moving, and deleting**, in new spaces `NLB_TEST_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
 - **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.

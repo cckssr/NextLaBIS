@@ -12,6 +12,9 @@ interface EntityRequests {
   update: string;
   /** Type of the DTO with the changes, and its field for the permId. */
   changes: [type: string, id: string];
+  delete: string;
+  /** Type of the DTO with the reason. */
+  deletionOptions: string;
 }
 
 export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
@@ -21,6 +24,8 @@ export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
     editedValues: dto("space.fetchoptions.SpaceFetchOptions"),
     update: "updateSpaces",
     changes: ["space.update.SpaceUpdate", "spaceId"],
+    delete: "deleteSpaces",
+    deletionOptions: "space.delete.SpaceDeletionOptions",
   },
   PROJECT: {
     permId: "project.id.ProjectPermId",
@@ -28,6 +33,8 @@ export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
     editedValues: dto("project.fetchoptions.ProjectFetchOptions"),
     update: "updateProjects",
     changes: ["project.update.ProjectUpdate", "projectId"],
+    delete: "deleteProjects",
+    deletionOptions: "project.delete.ProjectDeletionOptions",
   },
   COLLECTION: {
     permId: "experiment.id.ExperimentPermId",
@@ -38,6 +45,8 @@ export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
     }),
     update: "updateExperiments",
     changes: ["experiment.update.ExperimentUpdate", "experimentId"],
+    delete: "deleteExperiments",
+    deletionOptions: "experiment.delete.ExperimentDeletionOptions",
   },
   OBJECT: {
     permId: "sample.id.SamplePermId",
@@ -48,6 +57,8 @@ export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
     }),
     update: "updateSamples",
     changes: ["sample.update.SampleUpdate", "sampleId"],
+    delete: "deleteSamples",
+    deletionOptions: "sample.delete.SampleDeletionOptions",
   },
   DATASET: {
     permId: "dataset.id.DataSetPermId",
@@ -58,6 +69,8 @@ export const ENTITY_REQUESTS: Record<OpenbisEntityKind, EntityRequests> = {
     }),
     update: "updateDataSets",
     changes: ["dataset.update.DataSetUpdate", "dataSetId"],
+    delete: "deleteDataSets",
+    deletionOptions: "dataset.delete.DataSetDeletionOptions",
   },
 };
 

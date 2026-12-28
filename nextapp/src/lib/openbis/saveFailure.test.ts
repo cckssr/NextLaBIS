@@ -63,6 +63,30 @@ describe("toSaveFailure", () => {
     });
   });
 
+  it("explains why something was not moved or deleted", () => {
+    const text = (message: string) =>
+      (failure(message) as { formError: string }).formError;
+    expect(
+      text(
+        "Insert/Update of sample (code: QD_1) failed because sample with the same code already exists.",
+      ),
+    ).toBe("The code QD_1 is taken there already.");
+    expect(
+      text("Project already exists in the database and needs to be unique."),
+    ).toBe("The code is taken there already.");
+    for (const message of [
+      "Project 'P' can not be deleted because the following experiments still exist: [E1]",
+      "Project 'P' can not be deleted because the following experiments are in the trash can: [E1]",
+      "Space 'S' is being used. Delete all connected data  first.",
+    ])
+      expect(text(message)).toMatch(/^It is not empty/);
+    expect(
+      text(
+        "ERROR: Operation TRASH is not allowed because data set 2026-1 is frozen.",
+      ),
+    ).toBe("Not possible, because 2026-1 is frozen in openBIS.");
+  });
+
   it("passes on what the user can do nothing about", () => {
     expect(() => failure("Something new")).toThrow("Something new");
     const bug = new TypeError("bug");

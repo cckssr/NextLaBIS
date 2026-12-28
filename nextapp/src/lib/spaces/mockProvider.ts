@@ -22,22 +22,17 @@ import type { SpaceOverview } from "./model";
  *   null if not found
  */
 export function getSpaceOverviewMock(spaceCode: string): SpaceOverview | null {
-  const content = getMockSpaces().find(({ space }) => space.code === spaceCode);
-  if (!content) return null;
+  const space = getMockSpaces().find(({ code }) => code === spaceCode);
+  if (!space) return null;
   return {
-    space: content.space,
+    space,
     canEdit: true,
     canCreate: true,
-    draftKey: getMockDraftKey(content.space),
-    projects: getMockProjects().filter(
-      (p) => p.space?.permId === content.space.permId,
-    ),
+    draftKey: getMockDraftKey(space),
+    projects: getMockProjects().filter((p) => p.space?.permId === space.permId),
     objects: getMockObjects()
       .filter(
-        (o) =>
-          o.space?.permId === content.space.permId &&
-          !o.project &&
-          !o.collection,
+        (o) => o.space?.permId === space.permId && !o.project && !o.collection,
       )
       .map(withMockName),
   };

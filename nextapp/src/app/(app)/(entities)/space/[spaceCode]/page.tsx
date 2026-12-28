@@ -7,7 +7,8 @@ import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityP
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
-import { getCanFreeze } from "@/lib/entities/getCanFreeze";
+import { countContents } from "@/lib/entities/deletion";
+import { getActionRights } from "@/lib/entities/getActionRights";
 import { getSpaceOverview } from "@/lib/spaces/getSpaceOverview";
 
 /**
@@ -51,7 +52,11 @@ export default async function SpaceOverviewPage({
       actions={
         <EntityActionMenu
           entity={space}
-          canFreeze={await getCanFreeze(space)}
+          rights={await getActionRights(space)}
+          contents={countContents({
+            project: projects.length,
+            object: objects.length,
+          })}
         />
       }
       sections={{

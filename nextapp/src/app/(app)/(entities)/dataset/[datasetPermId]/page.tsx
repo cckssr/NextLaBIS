@@ -9,7 +9,8 @@ import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
 import { getComments } from "@/lib/comments/getComments";
-import { getCanFreeze } from "@/lib/entities/getCanFreeze";
+import { countContents } from "@/lib/entities/deletion";
+import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { OpenbisPermId } from "@/lib/model/OpenBISModel";
@@ -62,7 +63,11 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       actions={
         <EntityActionMenu
           entity={dataset}
-          canFreeze={await getCanFreeze(dataset)}
+          rights={await getActionRights(dataset)}
+          contents={countContents({
+            // Only for a container; its children stay.
+            component: components.length,
+          })}
         />
       }
       sections={{

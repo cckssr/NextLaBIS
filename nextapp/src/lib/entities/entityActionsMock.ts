@@ -46,11 +46,7 @@ export function freezeEntityMock(
   flags: readonly FreezeFlag[],
 ): void {
   const entity = find<OpenbisEntity>(
-    [
-      ...getMockSpaces().map(({ space }) => space),
-      ...getMockProjects(),
-      ...taggable(),
-    ],
+    [...getMockSpaces(), ...getMockProjects(), ...taggable()],
     kind,
     permId,
   );

@@ -1,7 +1,18 @@
 /** Actions that change an entity at once, without the edit mode of its page. */
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import type { EntityPlace } from "./newEntity";
+import type { MovableKind, PlaceRef } from "./movePlace";
 import type { FreezeFlag } from "./freezeState";
 import type { TaggableKind, TagPatch } from "./tags";
+
+/** What the user may do with an entity as a whole. */
+export interface ActionRights {
+  /** Also `false` if there is nothing left to freeze. */
+  canFreeze: boolean;
+  /** Also `false` for a kind that cannot be moved. */
+  canMove: boolean;
+  canDelete: boolean;
+}
 
 /** Done, or why not, in words for the user. */
 export type EntityActionResult = { ok: true } | { ok: false; error: string };
@@ -23,6 +34,40 @@ export type ChangeTags = (
   kind: TaggableKind,
   permId: string,
   patch: TagPatch,
+) => Promise<EntityActionResult>;
+
+/**
+ * Moves an entity to another place. What is in a project or collection goes
+ * along, and so do the datasets of an object, but not its children and
+ * components.
+ */
+export type MoveEntity = (
+  kind: MovableKind,
+  permId: string,
+  place: PlaceRef,
+) => Promise<EntityActionResult>;
+
+/** Loads where the user can move an entity of a kind. */
+export type LoadMovePlaces = (kind: MovableKind) => Promise<EntityPlace[]>;
+
+/** `deletionId` brings the entity back; `null` if it is gone for good. */
+export type DeletionResult =
+  | { ok: true; deletionId: string | null }
+  | Extract<EntityActionResult, { ok: false }>;
+
+/**
+ * Deletes an entity: collections, objects, and datasets go to the trash with
+ * what belongs to them, projects and spaces are gone for good.
+ */
+export type DeleteEntity = (
+  kind: OpenbisEntityKind,
+  permId: string,
+  reason: string,
+) => Promise<DeletionResult>;
+
+/** Brings everything back that a deletion moved to the trash. */
+export type RestoreDeletion = (
+  deletionId: string,
 ) => Promise<EntityActionResult>;
 
 /** Loads all tags of the user in alphabetical order. */

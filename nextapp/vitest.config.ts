@@ -32,7 +32,9 @@ export default defineConfig({
           name: "openbis",
           environment: "node",
           include: ["openbis-tests/**/*.test.ts"],
-          exclude: ["openbis-tests/{saving,creating,entityActions}.test.ts"],
+          exclude: [
+            "openbis-tests/{saving,creating,entityActions,movesAndDeletions}.test.ts",
+          ],
           // For servers with many objects.
           testTimeout: 300_000,
           hookTimeout: 60_000,
@@ -44,8 +46,13 @@ export default defineConfig({
         test: {
           name: "openbis-writing",
           environment: "node",
-          include: ["openbis-tests/{saving,creating,entityActions}.test.ts"],
+          include: [
+            "openbis-tests/{saving,creating,entityActions,movesAndDeletions}.test.ts",
+          ],
           sequence: { groupOrder: 1 },
+          // One file after the other: a space that another one deletes would
+          // fail the requests that have just found it.
+          fileParallelism: false,
           testTimeout: 300_000,
           hookTimeout: 60_000,
         },
