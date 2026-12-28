@@ -18,7 +18,12 @@ const done = async (): Promise<EntityActionResult> => ({ ok: true });
 const { permId, collection, code, tags = [] } = objectDetailMock;
 const [{ space, projects }] = mockSpaceContents;
 const targetProject = projects[1];
-const noRights = { canFreeze: false, canMove: false, canDelete: false };
+const noRights = {
+  canFreeze: false,
+  canFreezeFiles: false,
+  canMove: false,
+  canDelete: false,
+};
 
 const meta = {
   title: "Entities/Actions/EntityActionMenu",
@@ -31,7 +36,12 @@ const meta = {
     entity: objectDetailMock,
     canCreateChild: true,
     canDuplicate: true,
-    rights: { canFreeze: true, canMove: true, canDelete: true },
+    rights: {
+      canFreeze: true,
+      canFreezeFiles: true,
+      canMove: true,
+      canDelete: true,
+    },
     contents: ["3 datasets"],
     onFreeze: fn(done),
     onChangeTags: fn(done),
@@ -282,6 +292,24 @@ export const ProjectWithContent: Story = {
     await expect(
       screen.getByRole("menuitem", { name: /^Delete/ }),
     ).toHaveAttribute("data-disabled");
+  },
+};
+
+/** Whoever may change an object can freeze its files, but not the object. */
+export const FreezeFiles: Story = {
+  args: { rights: { ...noRights, canFreezeFiles: true } },
+  play: async ({ canvas, userEvent, args }) => {
+    await openMenu(canvas, userEvent);
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Freeze files" }),
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText(/^Type the code/), code);
+    await userEvent.click(dialog.getByRole("button", { name: "Freeze" }));
+    await expect(args.onFreeze).toHaveBeenCalledWith("OBJECT", permId, "FILES");
+    await waitFor(() =>
+      expect(screen.getByText(`Files of ${code} are frozen`)).toBeVisible(),
+    );
   },
 };
 

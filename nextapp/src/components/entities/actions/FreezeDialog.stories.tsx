@@ -52,6 +52,43 @@ export const Default: Story = {
   },
 };
 
+/** On openBIS 7, whoever may freeze the object can also choose only its files. */
+export const WithFiles: Story = {
+  args: { canFreezeFiles: true },
+  play: async ({ userEvent, args }) => {
+    const dialog = await findDialog();
+    await expect(
+      dialog.getByLabelText("The object and its files"),
+    ).toBeChecked();
+    await userEvent.click(dialog.getByLabelText("Only its files"));
+    // The flags belong to the object itself.
+    await expect(dialog.queryByLabelText("Parents")).toBeNull();
+    await expect(
+      dialog.getByText(/Its properties can still be edited/),
+    ).toBeVisible();
+    await userEvent.type(dialog.getByLabelText(/^Type the code/), code);
+    await userEvent.click(dialog.getByRole("button", { name: "Freeze" }));
+    await expect(args.onFreeze).toHaveBeenCalledWith("FILES");
+  },
+};
+
+/** Without an administrator role, only the files are left, and no choice. */
+export const OnlyFiles: Story = {
+  args: {
+    entity: qdCharCollections[0],
+    canFreeze: false,
+    canFreezeFiles: true,
+  },
+  play: async () => {
+    const dialog = await findDialog();
+    await waitFor(() =>
+      expect(dialog.getByText("Freeze files")).toBeVisible(),
+    );
+    await expect(dialog.queryByRole("radio")).toBeNull();
+    await expect(dialog.queryByRole("checkbox")).toBeNull();
+  },
+};
+
 /** A frozen object can be locked further, but not without a choice. */
 export const AlreadyFrozen: Story = {
   args: {

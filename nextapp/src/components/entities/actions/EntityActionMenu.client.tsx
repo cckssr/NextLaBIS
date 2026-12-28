@@ -37,6 +37,7 @@ import {
   requestRestore,
   requestTagChange,
 } from "@/lib/entities/entityActionRequests";
+import { ONLY_FILES } from "@/lib/entities/freezeState";
 import { getPlaceOf, isMovable } from "@/lib/entities/movePlace";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
@@ -61,7 +62,7 @@ export interface EntityActionMenuProps {
    * project or space can be deleted only without any.
    */
   contents?: readonly string[];
-  /** Freezes the entity; without it, the server does. */
+  /** Freezes the entity or its files; without it, the server does. */
   onFreeze?: FreezeEntity;
   /** Changes the tags; without it, the server does. */
   onChangeTags?: ChangeTags;
@@ -136,9 +137,9 @@ export function EntityActionMenu({
   // Spaces and projects have no tags in openBIS.
   const tagged =
     entity.kind === "SPACE" || entity.kind === "PROJECT" ? null : entity;
-  const { canFreeze, canMove, canDelete } = rights;
+  const { canFreeze, canFreezeFiles, canMove, canDelete } = rights;
   const movable = canMove && isMovable(entity) ? entity : null;
-  const hasFinal = canFreeze || canDelete;
+  const hasFinal = canFreeze || canFreezeFiles || canDelete;
   const isEditing = mode === "edit";
   if (!hasNew && !tagged && !movable && !hasFinal) return null;
 
@@ -267,14 +268,18 @@ export function EntityActionMenu({
           )}
           {/* What takes the entity away from its users comes last. */}
           {hasFinal && (hasNew || tagged || movable) && <Menu.Divider />}
-          {canFreeze && (
+          {(canFreeze || canFreezeFiles) && (
             <Menu.Item
               color="danger"
               leftSection={<IconLock {...ICON} />}
               disabled={isEditing}
               onClick={freezeDialog.open}
             >
-              {entity.frozen ? "Lock more" : "Freeze"}
+              {entity.frozen
+                ? "Lock more"
+                : canFreeze
+                  ? "Freeze"
+                  : "Freeze files"}
               {isEditing && FINISH_EDITING}
             </Menu.Item>
           )}
@@ -330,10 +335,17 @@ export function EntityActionMenu({
       />
       <FreezeDialog
         entity={entity}
+        canFreeze={canFreeze}
+        canFreezeFiles={canFreezeFiles}
         opened={freezeOpened}
         onClose={freezeDialog.close}
-        onFreeze={async (flags) =>
-          finish(await onFreeze(kind, permId, flags), `${code} is frozen`)
+        onFreeze={async (scope) =>
+          finish(
+            await onFreeze(kind, permId, scope),
+            scope === ONLY_FILES
+              ? `Files of ${code} are frozen`
+              : `${code} is frozen`,
+          )
         }
       />
     </>

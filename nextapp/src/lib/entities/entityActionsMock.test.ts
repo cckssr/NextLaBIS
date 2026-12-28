@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { getCollectionOverviewMock } from "@/lib/collections/mockProvider";
-import { changedFlags, changedTags } from "@/lib/mocks/createdEntities";
+import {
+  changedFlags,
+  changedTags,
+  frozenFiles,
+} from "@/lib/mocks/createdEntities";
 import { getMockCollections, getMockObjects } from "@/lib/mocks/mockEntities";
 import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
 import { getObjectOverviewMock } from "@/lib/objects/mockProvider";
@@ -20,6 +24,7 @@ const collection = getMockCollections().find(
 
 afterEach(() => {
   changedFlags.clear();
+  frozenFiles.clear();
   changedTags.clear();
 });
 
@@ -54,6 +59,19 @@ describe("freezeEntityMock", () => {
     freezeEntityMock("SPACE", "NANO_LAB", ["frozenForProjects"]);
     expect(getSpaceOverviewMock("NANO_LAB")?.space.frozen).toBe(true);
     expect(getNewProjectMock("NANO_LAB").space).toBeNull();
+  });
+
+  it("can freeze only the files, and freezes them with the entity", () => {
+    const { kind, permId } = object;
+    const current = () => getObjectOverviewMock(permId)?.object;
+    expect(current()).toMatchObject({ frozenForFiles: false });
+    freezeEntityMock(kind, permId, "FILES");
+    expect(current()).toMatchObject({ frozen: false, frozenForFiles: true });
+
+    freezeEntityMock("COLLECTION", collection.permId, []);
+    expect(
+      getCollectionOverviewMock(collection.permId)?.collection,
+    ).toMatchObject({ frozen: true, frozenForFiles: true });
   });
 
   it("fails for an unknown entity", () => {

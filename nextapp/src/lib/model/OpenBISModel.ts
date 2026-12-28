@@ -92,6 +92,11 @@ export interface OpenbisCollection extends OpenbisEntityBase {
   tags?: string[];
   frozenForObjects: boolean;
   frozenForDatasets: boolean;
+  /**
+   * Its own files are locked, not those of its datasets. Always so if it is
+   * frozen. Missing if the server has no such files (`ServerCapabilities.afs`).
+   */
+  frozenForFiles?: boolean;
 }
 
 export interface OpenbisObject extends OpenbisEntityBase {
@@ -111,6 +116,11 @@ export interface OpenbisObject extends OpenbisEntityBase {
   frozenForChildren: boolean;
   frozenForComponents: boolean;
   frozenForDatasets: boolean;
+  /**
+   * Its own files are locked, not those of its datasets. Always so if it is
+   * frozen. Missing if the server has no such files (`ServerCapabilities.afs`).
+   */
+  frozenForFiles?: boolean;
 }
 
 /**

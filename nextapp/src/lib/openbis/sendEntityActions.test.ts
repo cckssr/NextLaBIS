@@ -33,6 +33,14 @@ it("always freezes the entity itself, besides the flags", async () => {
   expect(updates[0]).not.toHaveProperty("freezeForDataSets");
 });
 
+it("freezes only the files, not the entity", async () => {
+  const request = recordRequest();
+  await sendFreeze(session, "OBJECT", "1-1", "FILES");
+  const [update] = request().updates;
+  expect(update).toMatchObject({ immutableData: true });
+  expect(update).not.toHaveProperty("freeze");
+});
+
 it("creates a tag, or changes the one the user has", async () => {
   // The answer to the search for the tags of the user.
   const request = recordRequest({ objects: [{ code: "Known" }] });

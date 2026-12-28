@@ -14,7 +14,7 @@ import type {
   OpenbisEntityKind,
 } from "@/lib/model/OpenBISModel";
 import { OpenbisError } from "@/lib/openbis/OpenbisError";
-import type { FreezeFlag } from "./freezeState";
+import type { FreezeScope } from "./freezeState";
 import {
   applyTagPatch,
   uniqueTags,
@@ -43,14 +43,14 @@ function find<T extends OpenbisEntity>(
 export function freezeEntityMock(
   kind: OpenbisEntityKind,
   permId: string,
-  flags: readonly FreezeFlag[],
+  scope: FreezeScope,
 ): void {
   const entity = find<OpenbisEntity>(
     [...getMockSpaces(), ...getMockProjects(), ...taggable()],
     kind,
     permId,
   );
-  setMockFrozen(entity, flags);
+  setMockFrozen(entity, scope);
 }
 
 /** See `changeTags`. */

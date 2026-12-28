@@ -57,8 +57,8 @@ async function postAndUpdateTree<T extends EntityActionResult>(
   return result;
 }
 
-export const requestFreeze: FreezeEntity = (kind, permId, flags) =>
-  post(actionRoute(kind, permId, "freeze"), flags);
+export const requestFreeze: FreezeEntity = (kind, permId, scope) =>
+  post(actionRoute(kind, permId, "freeze"), scope);
 
 export const requestTagChange: ChangeTags = (kind, permId, patch) =>
   post(actionRoute(kind, permId, "tags"), patch);

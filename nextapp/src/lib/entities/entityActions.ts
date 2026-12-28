@@ -2,13 +2,15 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import type { EntityPlace } from "./newEntity";
 import type { MovableKind, PlaceRef } from "./movePlace";
-import type { FreezeFlag } from "./freezeState";
+import type { FreezeScope } from "./freezeState";
 import type { TaggableKind, TagPatch } from "./tags";
 
 /** What the user may do with an entity as a whole. */
 export interface ActionRights {
   /** Also `false` if there is nothing left to freeze. */
   canFreeze: boolean;
+  /** Freeze only the files of the entity itself. */
+  canFreezeFiles: boolean;
   /** Also `false` for a kind that cannot be moved. */
   canMove: boolean;
   canDelete: boolean;
@@ -20,13 +22,13 @@ export type EntityActionResult = { ok: true } | { ok: false; error: string };
 /**
  * Freezes an entity for good, but not what is in it.
  *
- * @param flags What is locked besides the entity itself. Flags that are set
- *   already stay, also if they are missing here
+ * @param scope The flags that are locked besides the entity itself, or only
+ *   its files. Flags that are set already stay, also if they are missing here
  */
 export type FreezeEntity = (
   kind: OpenbisEntityKind,
   permId: string,
-  flags: FreezeFlag[],
+  scope: FreezeScope,
 ) => Promise<EntityActionResult>;
 
 /** Changes the tags the user has on an entity. New tags are created. */

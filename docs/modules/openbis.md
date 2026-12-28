@@ -32,7 +32,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `addComment.ts` | Adds a comment to the [comment log](entity-views.md#comments) through `updateEntity` |
 | `fetchPersons.ts` | Names of users by their IDs, for the authors of comments |
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
-| `sendFreeze.ts` | Freezes an entity |
+| `sendFreeze.ts` | Freezes an entity, or only its files |
 | `sendMove.ts`, `fetchMovePlaces.ts` | Moves an entity, and lists where the user may move it |
 | `sendDeletion.ts` | Deletes an entity, and restores it from the trash |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
@@ -68,6 +68,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **Freezing has no way back.** openBIS ignores `freeze: false` without an error. It also ignores flags such as `freezeForChildren` on an entity that is not frozen, so `freeze: true` is always sent with them.
 - **Only an administrator of the space or the server may freeze**, and `getRights` does not say so.
 - **`frozen` alone stops edits and deletion of the entity**, but not new children, links, or content. Each of these has its own flag. Freezing a container freezes nothing in it.
+- **Files of an object or collection have a lock of their own on openBIS 7**, `immutableDataDate`. `immutableData: true` sets it and needs only the right to change the entity; `freeze: true` sets it as well. It cannot be undone either: `false` is ignored without an error. Afterwards, the server for these files refuses even an administrator to add, change, or delete a file. A session that has just written files of the entity can go on for a minute or two. The files of objects in a locked collection are not locked. 20.10 has no such files and ignores the field without an error.
 - **Tags belong to a user.** The API returns only the tags of the user who asks, even to an administrator. Their codes ignore the case, and cannot contain spaces, commas, or slashes.
 - **Tags are changed from their own side** (`updateTags`, `createTags`). An update of the entity (`tagIds`) would need the right to edit it, and would change its modification date. In return, `updateTags` does not create unknown tags.
 - **A new object needs its space**, even if its collection or project is given. openBIS adds the project of the collection itself.
