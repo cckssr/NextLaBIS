@@ -2,7 +2,7 @@
 
 import { Button, Popover, Text } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { formatDateForDisplay } from "@/lib/properties/format/dateTime";
@@ -39,6 +39,7 @@ export function FilterPill({
 }: FilterPillProps) {
   const locale = useDisplayLocale();
   const [isOpen, setIsOpen] = useState(value === "");
+  const button = useRef<HTMLButtonElement>(null);
   const text =
     value &&
     formatFilterValue(
@@ -67,6 +68,7 @@ export function FilterPill({
         {/* The filter; it opens the inputs. */}
         <Popover.Target>
           <Button
+            ref={button}
             size="xs"
             variant="default"
             miw={0}
@@ -99,6 +101,8 @@ export function FilterPill({
           value={value}
           onApply={(next) => {
             setIsOpen(false);
+            // A new filter was opened from the menu, which is gone.
+            button.current?.focus();
             if (next === null) onRemove();
             else if (next !== value) onChange(next);
           }}

@@ -17,6 +17,9 @@ export const SEARCH_KINDS: readonly OpenbisEntityKind[] = [
 /** Results on one page. */
 export const SEARCH_PAGE_SIZE = 50;
 
+/** openBIS counts results with 32 bits; no search has that many pages. */
+const MAX_PAGE = 1_000_000;
+
 /** Text searches have no order by relevance, so the newest come first. */
 export const DEFAULT_SEARCH_SORT: ListSort = {
   field: "modified",
@@ -142,7 +145,7 @@ export function parseSearchQuery(params: SearchParams): SearchQuery {
     timeZone: parseTimeZone(firstParam(params.tz)),
     kind,
     sort: parseSort(firstParam(params.sort)),
-    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    page: Number.isInteger(page) && page > 0 && page <= MAX_PAGE ? page : 1,
   };
 }
 

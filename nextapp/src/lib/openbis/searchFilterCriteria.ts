@@ -15,6 +15,7 @@ import {
   anyProjects,
   collections,
   datasets,
+  instantOfDay,
   objects,
   projects,
   spaces,
@@ -115,13 +116,12 @@ function withPropertyFilter(
         withNumberProperty(code, end, value),
       );
     case "days":
-      return dataType === "TIMESTAMP"
-        ? ends(toInstants(condition.range, timeZone), (end, value) =>
-            withDateProperty(code, end, value),
-          )
-        : ends(condition.range, (end, value) =>
-            withDateProperty(code, end, value),
-          );
+      return ends(
+        dataType === "TIMESTAMP"
+          ? toInstantEnds(condition.range, timeZone)
+          : toDayEnds(condition.range),
+        (end, value) => withDateProperty(code, end, value),
+      );
     case "choice":
       return dataType === "BOOLEAN"
         ? [withBooleanProperty(code, condition.values[0] === "true")]
@@ -134,10 +134,19 @@ function withPropertyFilter(
   }
 }
 
-/** Dates of openBIS have milliseconds, so the range ends with the next day. */
-function toDayEnds({ from, to }: Range<string>): Range<string> {
-  if (to === null) return { from, to };
-  return { from, to: new Date(Date.parse(to) + 1000).toISOString() };
+/** The days as openBIS compares them with a DATE. */
+const toDayEnds = ({ from, to }: Range<string>): Range<Date> => ({
+  from: from === null ? null : instantOfDay(from),
+  to: to === null ? null : instantOfDay(to),
+});
+
+/** The days as instants. Dates of openBIS have milliseconds, so the last too. */
+function toInstantEnds(days: Range<string>, timeZone: string): Range<Date> {
+  const { from, to } = toInstants(days, timeZone);
+  return {
+    from: from === null ? null : new Date(from),
+    to: to === null ? null : new Date(Date.parse(to) + 999),
+  };
 }
 
 /** The criteria of one filter; `null` if nothing of this kind can match. */
@@ -151,7 +160,7 @@ function toCriteria(
   if (condition.form === "days") {
     // openBIS has no date of the last change for spaces, and fails.
     if (id === "modified" && kind === "SPACE") return null;
-    const range = toDayEnds(toInstants(condition.range, timeZone));
+    const range = toInstantEnds(condition.range, timeZone);
     return ends(range, (end, value) => withDate(id === "created", end, value));
   }
   if (condition.form !== "choice") return null;

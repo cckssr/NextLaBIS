@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
+import { startTransition } from "react";
 import { expect, screen } from "storybook/test";
 
 import { getSearchPageDataMock } from "@/lib/search/mockProvider";
@@ -32,6 +33,48 @@ export const Default: Story = {
       "/search?q=uv+vis",
       { scroll: false },
     );
+  },
+};
+
+/**
+ * Two changes one after the other: the second one keeps the first, even if the
+ * server has not answered yet. A text that is typed belongs to both.
+ */
+export const QuickChanges: Story = {
+  args: argsOf({
+    text: "qd",
+    kind: "OBJECT",
+    filters: [
+      { id: "in", value: "/space/SPACE_ONE" },
+      { id: "created", value: "2020-01-01.." },
+    ],
+  }),
+  play: async ({ canvas, userEvent }) => {
+    // The server does not answer until the end of the story.
+    const answer = Promise.withResolvers<void>();
+    getRouter().push.mockImplementation(() =>
+      startTransition(() => answer.promise),
+    );
+    await userEvent.type(canvas.getByRole("searchbox"), " dots");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove filter Place" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove filter Created" }),
+    );
+    await expect(getRouter().push).toHaveBeenLastCalledWith(
+      "/search?q=qd+dots&kind=object",
+      { scroll: false },
+    );
+    answer.resolve();
+  },
+};
+
+/** Each word costs time on the server, so there is a limit. */
+export const TooManyWords: Story = {
+  args: argsOf({ text: "one two three four five six seven" }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(/first 6 words/);
   },
 };
 

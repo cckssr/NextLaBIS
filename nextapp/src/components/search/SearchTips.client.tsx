@@ -4,7 +4,7 @@ import { Anchor, Stack, Text } from "@mantine/core";
 import Link from "next/link";
 
 import { searchHref } from "@/lib/search/searchQuery";
-import { SEARCH_TIPS } from "@/lib/search/searchTips";
+import { SEARCH_TIPS, SEARCHED_FIELDS } from "@/lib/search/searchTips";
 import { MIN_SEARCH_LENGTH } from "@/lib/search/searchWords";
 import classes from "./SearchTips.module.css";
 
@@ -43,8 +43,9 @@ export function SearchTips({ isTooShort = false }: SearchTipsProps) {
           </div>
         ))}
       </dl>
+      {/* Where the words are looked up. */}
       <Text size="sm" c="dimmed">
-        Upper and lower case make no difference.
+        {SEARCHED_FIELDS} Upper and lower case make no difference.
       </Text>
     </Stack>
   );

@@ -2,7 +2,7 @@
 export const MIN_SEARCH_LENGTH = 2;
 
 /** openBIS runs a search per word, also after the browser has given up. */
-const MAX_WORDS = 6;
+export const MAX_WORDS = 6;
 
 /** Longer than any code or name; the rest would only cost time. */
 export const MAX_SEARCH_LENGTH = 200;
@@ -17,12 +17,20 @@ export const MAX_SEARCH_LENGTH = 200;
  * @returns No words if the text is too short to search for
  */
 export function parseSearchWords(text: string): string[] {
+  const words = splitWords(text).slice(0, MAX_WORDS);
+  return words.join("").length < MIN_SEARCH_LENGTH ? [] : words;
+}
+
+/** The text has more words than are searched for. */
+export const hasTooManyWords = (text: string) =>
+  splitWords(text).length > MAX_WORDS;
+
+function splitWords(text: string): string[] {
   const words = text
     .slice(0, MAX_SEARCH_LENGTH)
     .replace(/[\\\p{Cc}]/gu, " ")
     .split(/\s+/)
     .map((word) => word.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}]+$/gu, ""))
     .filter(Boolean);
-  const unique = [...new Set(words)].slice(0, MAX_WORDS);
-  return unique.join("").length < MIN_SEARCH_LENGTH ? [] : unique;
+  return [...new Set(words)];
 }

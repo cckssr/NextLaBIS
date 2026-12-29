@@ -21,7 +21,7 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `searchQuery.ts` | What the page looks for, read from its address and written to it |
 | `searchWords.ts` | The words of a text |
 | `searchFilters.ts` | The filters there are, what their values mean, and their text |
-| `searchTips.ts` | Examples for the help; a test checks that they work |
+| `searchTips.ts` | What the help says: the fields that are searched, and examples; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
 | `recentSearches.ts` | The recent searches in the browser |
@@ -36,12 +36,14 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **Enter before the results are there is remembered.** A scanner types a code and Enter at once. The result then opens only if it is the only one or has exactly this code, because the user has not seen the others.
 - **The browser remembers the last five texts** that led to a result, for each user ([decision 19](../decisions/0019-key-local-drafts-by-server-and-user.md)). The window can clear them.
 
+- **It says where it looks** before anything is typed.
 - **A link leads to the search page** with the same text.
 
 ## The search page
 
 - **The address holds the whole search,** e.g. `/search?q=cdse&kind=dataset&sort=code`. So the back button returns to the results, and a search can be sent to others as a link. `searchHref` leaves out what is not set, `parseSearchQuery` ignores what makes no sense.
 - **It searches on Enter,** not while typing, because each search costs the server more than that of the window.
+- **A change while results are loading adds to the one before.** `SearchPage` keeps what is wanted until the server has answered. A filter also takes along a text that was typed but not searched for.
 - **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
 - **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
 - **"Found in" names the value** with the words, unless another column shows them.
@@ -63,6 +65,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 - **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
 - **Other filters are the place, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag.
+- **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
 - **In the address**, a filter is e.g. `type=A,B`, `in=/project/<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. The page leaves out a filter that does not fit, and says so.
@@ -72,7 +75,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **Every word has to match,** in any order, and each one can be in another value of the entity.
 - **Any part of a word is enough.** Only for a single word, the window finds just the start of a word, except in codes and names. The search page has no such limit.
 - **There is no search for similar words.** openBIS has none, and guessed results are hard to tell from real ones.
-- **Codes, names, permIds, identifiers, and all properties are searched,** for spaces and projects only the codes and identifiers.
+- **Codes, names, permIds, identifiers, and all properties are searched,** for spaces and projects only the codes and identifiers. The search page also searches types, and so does the window for several words. Neither searches tags or files.
 - **An exact code or permId comes first,** then matches in the code or the name, then those in other values. Within these groups, the order of openBIS stays.
 - **A result says why it was found** if its name, code, type, and place do not.
 - **Users find only what they may see.** openBIS filters the results with the rights of the session, including their number and the values that explain a match.
@@ -93,5 +96,6 @@ The window needs an answer while the user types, the page all results. So `searc
 - **Each criterion of an OR is in a search of its own.** Five criteria for properties side by side kept openBIS 7 busy for more than 25 s.
 
 - **The text of a user is only ever a value of a criterion.** openBIS passes it to the database as a parameter. Fields to sort by, property codes, and the names of criteria come from lists in the code or from the types of the server, never from a request.
-- **The length and the number of words are limited** (`searchWords.ts`), because each word costs time on the server.
+- **The length and the number of words are limited** (`searchWords.ts`), because each word costs time on the server. Window and page say when they leave out words.
+- **Dates are sent as instants, never as text.** When openBIS reads several dates from text at the same time, it can mix them up: about one in 200 pages failed or had wrong numbers, on 7.1.0 and 20.10.13. It compares a `DATE` with the day in the time zone of the server, so `instantOfDay` picks a time that is on the same day almost everywhere.
 - **openBIS continues a search after the browser has given up.** So the field waits for a pause in typing.

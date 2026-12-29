@@ -57,13 +57,30 @@ describe("the criteria of a property", () => {
       toFilterCriteria("OBJECT", [property(...args)], "Europe/Berlin"),
     );
 
-  it("have a time zone only for a TIMESTAMP", () => {
-    expect(criteriaOf("DATE", DAY)).not.toContain("timeZone");
-    expect(criteriaOf("DATE", DAY)).toContain('"2026-02-12"');
+  /** Text would do, but openBIS can mix up several that it reads at once. */
+  it("name dates as instants, not as text", () => {
+    expect(criteriaOf("DATE", DAY)).toContain(
+      `"value":${Date.parse("2026-02-12T10:00:00Z")}`,
+    );
     const timestamp = criteriaOf("TIMESTAMP", DAY);
-    expect(timestamp).toContain("timeZone");
-    expect(timestamp).toContain('"2026-02-11 23:00:00"');
-    expect(timestamp).toContain('"2026-02-12 22:59:59"');
+    expect(timestamp).toContain(
+      `"value":${Date.parse("2026-02-11T23:00:00Z")}`,
+    );
+    expect(timestamp).toContain(
+      `"value":${Date.parse("2026-02-12T22:59:59.999Z")}`,
+    );
+    expect(timestamp).not.toContain('"2026-');
+  });
+
+  it("accept the last day there is", () => {
+    const last: FilterCondition = {
+      form: "days",
+      range: { from: null, to: "9999-12-31" },
+    };
+    const filters = [common("created", last)];
+    expect(
+      JSON.stringify(toFilterCriteria("OBJECT", filters, "America/New_York")),
+    ).toMatch(/"value":\d+/);
   });
 
   it("send no wildcard of the user", () => {

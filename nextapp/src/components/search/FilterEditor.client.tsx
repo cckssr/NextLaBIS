@@ -57,21 +57,46 @@ export interface FilterEditorProps {
  */
 export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
   const [parts, setParts] = useState(() => toParts(field, value));
-  const [isChecked, setIsChecked] = useState(false);
+  /** Typed to narrow the list of choices. */
+  const [searched, setSearched] = useState("");
+  /** What is wrong with each end of a range. */
+  const [errors, setErrors] = useState<(string | null)[]>([]);
   const { form, label, choices = [], isMultiple, hint } = field;
   const [first = "", second = ""] = parts;
-  const numbers = [first, second].map(toPlainNumber);
 
-  function handleSubmit(event: FormEvent) {
+  function changeEnd(index: number, input: string) {
+    setErrors([]);
+    setParts(index === 0 ? [input, second] : [first, input]);
+  }
+
+  /** Applies a range if both ends make sense. */
+  function applyRange(event: FormEvent<HTMLFormElement>) {
+    const inputs = [...event.currentTarget.querySelectorAll("input")];
+    const ends = [first, second].map((end, index) =>
+      form === "numbers"
+        ? toPlainNumber(end)
+        : // An unfinished date looks like an empty one.
+          inputs[index]?.validity.badInput
+          ? null
+          : end,
+    );
+    const [from, to] = ends;
+    if (from === null || to === null) {
+      const error = form === "numbers" ? "Enter a number" : "Enter a full date";
+      setErrors(ends.map((end) => (end === null ? error : null)));
+      return;
+    }
+    const range = toRangeValue(from, to);
+    if (range !== null && !parseFilterValue(field, range))
+      setErrors([null, form === "numbers" ? "Less than from" : "Before from"]);
+    else onApply(range);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (form === "choice") onApply(parts.join(",") || null);
     else if (form === "text") onApply(first.trim() || null);
-    else if (form === "days") onApply(toRangeValue(first, second));
-    else {
-      const [from, to] = numbers;
-      if (from === null || to === null) setIsChecked(true);
-      else onApply(toRangeValue(from, to));
-    }
+    else applyRange(event);
   }
 
   const choiceProps = {
@@ -81,6 +106,8 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     limit: CHOICE_LIMIT,
     nothingFoundMessage: "Nothing found",
     comboboxProps: COMBOBOX_PROPS,
+    // Enter takes the first one that fits what was typed.
+    selectFirstOptionOnChange: true,
     flex: 1,
     miw: 0,
     "data-autofocus": true,
@@ -95,6 +122,10 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
             <MultiSelect
               {...choiceProps}
               description="One of them has to match"
+              // Without a text, Enter applies the filter.
+              selectFirstOptionOnChange={searched !== ""}
+              searchValue={searched}
+              onSearchChange={setSearched}
               value={parts}
               onChange={setParts}
             />
@@ -141,17 +172,9 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
                 label={`${label} ${end}`}
                 value={[first, second][index]}
                 onChange={(event) =>
-                  setParts(
-                    index === 0
-                      ? [event.currentTarget.value, second]
-                      : [first, event.currentTarget.value],
-                  )
+                  changeEnd(index, event.currentTarget.value)
                 }
-                error={
-                  form === "numbers" && isChecked && numbers[index] === null
-                    ? "Enter a number"
-                    : undefined
-                }
+                error={errors[index]}
                 data-autofocus={index === 0 || undefined}
               />
             ))}

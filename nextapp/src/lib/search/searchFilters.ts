@@ -203,7 +203,7 @@ export function getFilterFields(
 const RANGE_SEPARATOR = "..";
 
 /** `2..8`, `2..`, `..8`, or a single value for both ends. */
-function parseRange<T>(
+function parseRange<T extends string | number>(
   text: string,
   parse: (end: string) => T | undefined,
 ): Range<T> | null {
@@ -215,8 +215,11 @@ function parseRange<T>(
     from: from ? parse(from) : null,
     to: to ? parse(to) : null,
   };
-  if (range.from === undefined || range.to === undefined) return null;
-  return range as Range<T>;
+  const { from: start, to: end } = range;
+  if (start === undefined || end === undefined) return null;
+  // Nothing is between them; days are in the order of their text.
+  if (start !== null && end !== null && start > end) return null;
+  return { from: start, to: end };
 }
 
 /** The value of a filter for a range; `null` without any end. */

@@ -82,14 +82,19 @@ describe("the value of a filter", () => {
     });
   });
 
-  it.each(["", "..", "a..b", "1..2..3", "NaN", "Infinity"])(
+  it.each(["", "..", "a..b", "1..2..3", "NaN", "Infinity", "8..2"])(
     "refuses the range %j",
     (value) => expect(parseFilterValue(numbers, value)).toBeNull(),
   );
 
-  it.each(["2024-02-30", "15.01.2024", "2024", "x.."])(
-    "refuses the day %s",
-    (value) => expect(parseFilterValue(days, value)).toBeNull(),
+  it.each([
+    "2024-02-30",
+    "15.01.2024",
+    "2024",
+    "x..",
+    "2025-01-01..2024-01-01",
+  ])("refuses the day %s", (value) =>
+    expect(parseFilterValue(days, value)).toBeNull(),
   );
 
   it("is written with one value for equal ends", () => {

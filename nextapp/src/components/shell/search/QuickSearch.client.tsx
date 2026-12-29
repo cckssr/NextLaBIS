@@ -31,7 +31,12 @@ import {
 } from "@/lib/search/recentSearches";
 import { isExactHit } from "@/lib/search/searchHits";
 import { searchHref } from "@/lib/search/searchQuery";
-import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
+import { SEARCHED_FIELDS } from "@/lib/search/searchTips";
+import {
+  hasTooManyWords,
+  MAX_SEARCH_LENGTH,
+  MAX_WORDS,
+} from "@/lib/search/searchWords";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./QuickSearch.module.css";
 import { SearchHitLink } from "./SearchHitLink.client";
@@ -175,7 +180,12 @@ function QuickSearchContent({
             onClear={handleClear}
           />
         ) : (
-          <SearchResults result={result} isCurrent={isCurrent} failed={failed}>
+          <SearchResults
+            result={result}
+            isCurrent={isCurrent}
+            failed={failed}
+            isShortened={hasTooManyWords(text)}
+          >
             {result && result.hits.length > 0 && (
               <ul
                 className={classes.list}
@@ -194,7 +204,8 @@ function QuickSearchContent({
                 ))}
               </ul>
             )}
-            {/* The search page finds more: any part of a word, and all pages. */}
+            {/* The search page finds more: also types, any part of a word, and
+                all pages. For several words, both look for the same. */}
             {isCurrent && !failed && (
               <UnstyledButton
                 component={Link}
@@ -212,7 +223,9 @@ function QuickSearchContent({
                 <Text size="sm" className={classes.text}>
                   {result?.hits.length
                     ? "Show all results"
-                    : "Search for any part of a word"}
+                    : words.length > 1
+                      ? "Open the search page"
+                      : "Search for any part of a word, also in types"}
                 </Text>
               </UnstyledButton>
             )}
@@ -267,10 +280,11 @@ function SearchStart({ recent, onSelect, onClear }: SearchStartProps) {
           </ul>
         </>
       )}
-      {/* How the search works, in one tip. */}
+      {/* Where the search looks, and how. */}
       <Text size="xs" c="dimmed" px="sm" py={6}>
-        Finds every entry with all of your words, in any order. The start of a
-        word is enough: <Kbd size="xs">spectro</Kbd> finds “spectrometer”.
+        {SEARCHED_FIELDS} The start of a word is enough:{" "}
+        <Kbd size="xs">spectro</Kbd> finds “spectrometer”. Every word has to
+        match, in any order.
       </Text>
     </>
   );
@@ -280,6 +294,8 @@ interface SearchResultsProps {
   result: SearchResult | null;
   isCurrent: boolean;
   failed: boolean;
+  /** Some words of the text are not searched. */
+  isShortened: boolean;
   /** The list of results, and the way to all of them. */
   children: React.ReactNode;
 }
@@ -289,6 +305,7 @@ function SearchResults({
   result,
   isCurrent,
   failed,
+  isShortened,
   children,
 }: SearchResultsProps) {
   const count = result?.hits.length ?? 0;
@@ -312,6 +329,11 @@ function SearchResults({
               Every word has to match: try fewer words, or only the start of
               one.
             </Text>
+          </Text>
+        )}
+        {isShortened && (
+          <Text size="xs" c="warning" px="sm" py={6}>
+            Only the first {MAX_WORDS} words are searched.
           </Text>
         )}
         {isCurrent && count > 0 && (

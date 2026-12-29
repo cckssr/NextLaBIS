@@ -223,7 +223,6 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       [{ COUNT: "8675310.." }, []],
       [{ COUNT: "..8675308.5" }, ["NEGATIVE"]],
       [{ COUNT: "-7418529..8675309" }, ["NEGATIVE", "NUMBERS"]],
-      [{ COUNT: "9..1" }, []],
       [{ COUNT: "..1e19" }, ["NEGATIVE", "NUMBERS"]],
       [{ VALUE: "2.75" }, ["NUMBERS"]],
       [{ VALUE: "2.7500001.." }, []],
@@ -307,6 +306,20 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       );
       expect(await count({ created: `${day(2)}..` })).toBe(0);
       expect(await count({ modified: `..${day(-2)}` })).toBe(0);
+      expect(await count({ created: "0001-01-01..9999-12-31" })).toBe(
+        OBJECTS.length,
+      );
+    });
+
+    // openBIS mixes up dates that it gets as text at the same time.
+    it("finds the same in many searches by date at once", async () => {
+      const found = await Promise.all(
+        Array.from({ length: 150 }, () =>
+          filtered({ created: "2020-01-01..", TIME: "2031-04-05..2031-04-06" }),
+        ),
+      );
+      const results = found.map((page) => codesOf(page).join());
+      expect([...new Set(results)]).toEqual(["DATES,LATE"]);
     });
 
     it("finds by one of several tags, in every kind that has tags", async () => {

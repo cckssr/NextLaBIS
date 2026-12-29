@@ -52,6 +52,33 @@ export const Days: Story = {
   },
 };
 
+/** Nothing is between these ends, so it is not even searched. */
+export const ReversedRange: Story = {
+  args: { field: fieldOf("Synthesis date") },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/from$/), "2024-02-01");
+    const to = canvas.getByLabelText(/to$/);
+    await userEvent.type(to, "2024-01-15");
+    await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
+    await expect(canvas.getByText("Before from")).toBeVisible();
+    await expect(args.onApply).not.toHaveBeenCalled();
+    await userEvent.clear(to);
+    await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
+    await expect(args.onApply).toHaveBeenLastCalledWith("2024-02-01..");
+  },
+};
+
+/** Typing and Enter take the first term that fits, a second Enter applies it. */
+export const TermByKeyboard: Story = {
+  args: { field: fieldOf("Core material") },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "InP");
+    await canvas.findByRole("option", { name: "InP" });
+    await userEvent.keyboard("{Enter}{Enter}");
+    await expect(args.onApply).toHaveBeenLastCalledWith("INP");
+  },
+};
+
 /** Several terms of a vocabulary; one of them has to match. */
 export const Terms: Story = {
   args: { field: fieldOf("Core material"), value: "CDSE" },
@@ -79,4 +106,15 @@ export const TextValue: Story = {
 
 export const LinkedObject: Story = { args: { field: fieldOf("Precursor") } };
 
-export const Place: Story = { args: { field: fieldOf("Place") } };
+/** Typing and Enter replace the place, a second Enter applies it. */
+export const Place: Story = {
+  args: { field: fieldOf("Place"), value: "/space/SPACE_ONE" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox");
+    await expect(field).toHaveValue("/SPACE_ONE");
+    await userEvent.clear(field);
+    await userEvent.type(field, "nano_lab");
+    await userEvent.keyboard("{Enter}{Enter}");
+    await expect(args.onApply).toHaveBeenLastCalledWith("/space/NANO_LAB");
+  },
+};

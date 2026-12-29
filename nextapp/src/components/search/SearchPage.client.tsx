@@ -2,7 +2,7 @@
 
 import { Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
 import type { SearchPageData } from "@/lib/search/model";
@@ -12,6 +12,7 @@ import {
   searchHref,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
+import { hasTooManyWords, MAX_WORDS } from "@/lib/search/searchWords";
 import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
@@ -25,7 +26,7 @@ export type SearchPageProps = SearchPageData;
  * results. All of it is in the address, so that a search can be shared, and
  * the back button leads to the search before.
  *
- * Client Component: router and pending state.
+ * Client Component: router, pending state, and the text being typed.
  */
 export function SearchPage({
   query,
@@ -37,35 +38,59 @@ export function SearchPage({
   const timeZone = useDisplayTimeZone();
   const [isLoading, startLoading] = useTransition();
 
-  const search = (patch: Partial<SearchQuery>) =>
+  /** What is being loaded: another change must not undo the last one. */
+  const [wanted, setWanted] = useOptimistic(query);
+
+  const [text, setText] = useState(query.text);
+  const [searchedText, setSearchedText] = useState(query.text);
+  /** The user can go on typing while the results of this one load. */
+  const [sentText, setSentText] = useState<string | null>(null);
+  // The back button and links change the text, too.
+  if (query.text !== searchedText) {
+    setSearchedText(query.text);
+    setSentText(null);
+    if (query.text !== sentText) setText(query.text);
+  }
+
+  function search(patch: Partial<SearchQuery>) {
+    if (patch.text !== undefined) setSentText(patch.text.trim());
     startLoading(() => {
       // Another search starts on its first page.
-      router.push(searchHref({ ...query, page: 1, ...patch }), {
-        scroll: patch.page !== undefined,
-      });
+      const next = { ...wanted, page: 1, ...patch };
+      setWanted(next);
+      router.push(searchHref(next), { scroll: patch.page !== undefined });
     });
+  }
 
   return (
     <Stack gap="md">
       <Title order={1}>Search</Title>
-      {/* What to search for. The back button changes it, too. */}
+      {/* What to search for. */}
       <SearchField
-        key={query.text}
-        text={query.text}
+        text={text}
         isLoading={isLoading}
-        onSearch={(text) => search({ text })}
+        onChange={setText}
+        onSearch={() => search({ text })}
       />
+      {/* The rest would only cost time on the server. */}
+      {hasTooManyWords(query.text) && (
+        <Text size="sm" c="warning" role="alert">
+          Only the first {MAX_WORDS} words are searched.
+        </Text>
+      )}
       {/* What else has to match. */}
       <FilterBar
         fields={fields}
-        filters={query.filters}
+        filters={wanted.filters}
         onChange={(filters) =>
           search({
+            // Also what was typed, but not searched for yet.
+            text,
             filters,
             timeZone,
             // Types belong to the kind that the menu was for.
             ...(filters.some(({ id }) => id === "type") && {
-              kind: result?.kind ?? query.kind ?? SEARCH_KINDS[0],
+              kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
             }),
           })
         }

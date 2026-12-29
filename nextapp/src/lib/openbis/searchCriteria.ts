@@ -98,29 +98,34 @@ export const withNumberProperty = (
     ),
   });
 
-/** Without it, openBIS reads a time in the zone of the server. */
-const UTC = dto("common.search.TimeZone", { hourOffset: 0 });
-
-/** @param value A day, or an instant in UTC such as `2026-02-12T23:00:00Z` */
-const dateValue = (end: RangeEnd, value: string) =>
+/**
+ * openBIS also takes dates as text. But when it reads several at once, it can
+ * mix them up (seen in 7.1.0 and 20.10.13): then the search fails, or silently
+ * finds something else.
+ */
+const dateValue = (end: RangeEnd, value: Date) =>
   dto(
     end === "from"
-      ? "common.search.DateLaterThanOrEqualToValue"
-      : "common.search.DateEarlierThanOrEqualToValue",
-    { value: value.slice(0, 19).replace("T", " ") },
+      ? "common.search.DateObjectLaterThanOrEqualToValue"
+      : "common.search.DateObjectEarlierThanOrEqualToValue",
+    { value: value.getTime() },
   );
+
+/**
+ * openBIS compares a DATE with the day that an instant has in the time zone of
+ * the server. At this time, it is the same day from UTC-10 to UTC+13.
+ */
+export const instantOfDay = (day: string) => new Date(`${day}T10:00:00Z`);
 
 /**
  * Fails if the property holds no dates.
  *
- * @param value A day for a DATE, an instant for a TIMESTAMP
+ * @param value For a DATE, see `instantOfDay`
  */
-export const withDateProperty = (code: string, end: RangeEnd, value: string) =>
+export const withDateProperty = (code: string, end: RangeEnd, value: Date) =>
   dto("common.search.DatePropertySearchCriteria", {
     fieldName: code,
     fieldType: "PROPERTY",
-    // openBIS refuses a time zone for days.
-    ...(value.includes("T") && { timeZone: UTC }),
     fieldValue: dateValue(end, value),
   });
 
@@ -133,7 +138,7 @@ export const withBooleanProperty = (code: string, fieldValue: boolean) =>
   });
 
 /** When an entity was created, or last changed. Spaces have only the first. */
-export const withDate = (isCreated: boolean, end: RangeEnd, value: string) =>
+export const withDate = (isCreated: boolean, end: RangeEnd, value: Date) =>
   dto(
     isCreated
       ? "common.search.RegistrationDateSearchCriteria"
@@ -141,7 +146,6 @@ export const withDate = (isCreated: boolean, end: RangeEnd, value: string) =>
     {
       fieldName: isCreated ? "registration_date" : "modification_date",
       fieldType: "ATTRIBUTE",
-      timeZone: UTC,
       fieldValue: dateValue(end, value),
     },
   );

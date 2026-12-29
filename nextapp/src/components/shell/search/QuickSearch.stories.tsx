@@ -163,7 +163,7 @@ export const NothingFound: Story = {
     await userEvent.type(await findField(), "quantun");
     await expect(await screen.findByText(/Nothing found/)).toBeVisible();
     await expect(
-      screen.getByRole("link", { name: "Search for any part of a word" }),
+      screen.getByRole("link", { name: /^Search for any part of a word/ }),
     ).toHaveAttribute("href", "/search?q=quantun");
   },
 };
