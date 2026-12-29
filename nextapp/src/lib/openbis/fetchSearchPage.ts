@@ -13,7 +13,7 @@ import {
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { toSearchValues } from "@/lib/search/searchValues";
-import { parseSearchWords } from "@/lib/search/searchWords";
+import { isPlainWord, parseSearchWords } from "@/lib/search/searchWords";
 import type {
   DataSetDto,
   ExperimentDto,
@@ -64,7 +64,7 @@ interface KindSearch {
 /** Any part of a value, and other forms of an English word. */
 const inProperties = (word: string) => [
   withAnyPropertyPart(word),
-  withAnyPropertyWord(word),
+  ...(isPlainWord(word) ? [withAnyPropertyWord(word)] : []),
 ];
 
 const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
