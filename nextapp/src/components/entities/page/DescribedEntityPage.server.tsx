@@ -25,7 +25,7 @@ export interface DescribedEntityPageProps<E extends DescribedEntity> {
    */
   canEdit?: boolean;
   breadcrumbs: ReactNode;
-  /** What can be done with the entity as a whole, in the header. */
+  /** What else can be done with the entity as a whole, next to *Edit*. */
   actions?: ReactNode;
   /**
    * The sections besides *Description*, by id. A section that does not apply
@@ -57,7 +57,18 @@ export function DescribedEntityPage<E extends DescribedEntity>({
       <EntityPageLayout<DescribedEntity["kind"]>
         kind={entity.kind}
         breadcrumbs={breadcrumbs}
-        header={<EntityHeader entity={entity} actions={actions} />}
+        header={
+          <EntityHeader
+            entity={entity}
+            actions={
+              <>
+                {/* A frozen entity has a badge that says why there is none. */}
+                {canEdit && !entity.frozen && <EntityEditButton />}
+                {actions}
+              </>
+            }
+          />
+        }
         stickyHeader={
           <EntityStickyHeader
             entity={entity}
@@ -68,7 +79,6 @@ export function DescribedEntityPage<E extends DescribedEntity>({
         sections={{
           ...sections,
           description: {
-            actions: canEdit && <EntityEditButton />,
             content: (
               <EntityDescription
                 description={entity.description}

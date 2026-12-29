@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Box, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
+import { Badge, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ export interface EntityHeaderProps {
   entity: OpenbisEntity;
   /** Name from the properties (`getEntityName`); without one, the code is the title. */
   name?: string | null;
-  /** What can be done with the entity as a whole, at the end of the title. */
+  /** *Edit* and the menu of the entity, at the end of the title. */
   actions?: ReactNode;
 }
 
@@ -102,8 +102,12 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
           />
         )}
         {datasetState && <StateBadge {...datasetState} />}
-        {/* The menu with the actions. */}
-        {actions && <Box ml="auto">{actions}</Box>}
+        {/* Edit, and the menu with the other actions. */}
+        {actions && (
+          <Group gap="xs" wrap="nowrap" ml="auto">
+            {actions}
+          </Group>
+        )}
       </Group>
       {/* Second line: code, type, and tags. */}
       {(name || type || tags.length > 0) && (

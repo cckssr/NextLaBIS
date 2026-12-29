@@ -52,11 +52,11 @@ function toDisplayData(reader: DtoReader, dto: SpaceDto): SpaceDisplayData {
 /**
  * Loads the spaces with the latest changes, newest first.
  *
- * @param maxSpaces How many the dashboard shows
+ * @param maxSpaces How many the dashboard shows; all without it
  */
 export async function fetchDashboardOverview(
   session: OpenbisSession,
-  maxSpaces: number,
+  maxSpaces?: number,
 ): Promise<DashboardOverview> {
   const [result, roleIn] = await Promise.all([
     callOpenbis<SearchResultDto<SpaceDto>>(session, "searchSpaces", [
@@ -85,5 +85,6 @@ export async function fetchDashboardOverview(
       numberOfCollections: counts[i].totalCount,
       spaceRights: roleIn(space.code),
     })),
+    total: result.objects.length,
   };
 }

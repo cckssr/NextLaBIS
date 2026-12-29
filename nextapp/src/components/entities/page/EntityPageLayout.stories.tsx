@@ -22,7 +22,6 @@ import { EntityStickyHeader } from "./EntityStickyHeader.client";
 const DRAFT_KEY = "story:entity-page-layout";
 
 const properties = {
-  actions: <EntityEditButton />,
   content: (
     <EntityPropertyFields
       assignments={objectDetailAssignments}
@@ -56,7 +55,9 @@ const meta = {
         crumbs={getBreadcrumbsMock("OBJECT", objectDetailMock.permId)}
       />
     ),
-    header: <EntityHeader entity={objectDetailMock} />,
+    header: (
+      <EntityHeader entity={objectDetailMock} actions={<EntityEditButton />} />
+    ),
     stickyHeader: (
       <EntityStickyHeader
         entity={objectDetailMock}
