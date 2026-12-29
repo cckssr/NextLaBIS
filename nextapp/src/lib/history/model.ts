@@ -1,9 +1,11 @@
 import type { StoredComment } from "@/lib/comments/model";
 import type { OpenbisEntityKind, PersonRef } from "@/lib/model/OpenBISModel";
+import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type {
   PropertyAssignment,
   RawPropertyScalar,
   RawPropertyValue,
+  RawPropertyValues,
 } from "@/lib/properties/model";
 import type { TextDiff } from "./textDiff";
 
@@ -72,6 +74,8 @@ export interface StoredHistory {
   name: string | null;
   registrationDate: Date;
   registrator: PersonRef | null;
+  /** Nothing in it can be changed any more. */
+  frozen: boolean;
   /** Properties of its type; none for a project. */
   assignments: PropertyAssignment[];
   /** In any order. */
@@ -189,6 +193,52 @@ export interface EntityHistory extends Pick<
   people: PersonRef[];
   /** Names of linked entities by `linkedKey`; those the user cannot see are missing. */
   names: Record<string, string>;
+}
+
+/** Properties whose value at an earlier time is not the one of today. */
+export type StateDifference = Extract<
+  HistoryChange,
+  { type: "property" | "text" | "opaque" }
+>;
+
+/** What an entity was linked to in one way, and what is different today. */
+export interface StateLinks {
+  relation: HistoryRelation;
+  /** What it was linked to at that time. */
+  then: ShownLinks;
+  addedSince: ShownLinks;
+  removedSince: ShownLinks;
+}
+
+/** What openBIS had stored of an entity at a moment in the past. */
+export interface EntityState extends Pick<
+  StoredHistory,
+  "kind" | "permId" | "code" | "name"
+> {
+  /** In milliseconds. */
+  time: number;
+  /** Times of the items of the history before and after; `null` without one. */
+  olderTime: number | null;
+  newerTime: number | null;
+  /** Properties of the type whose values openBIS keeps, without the comments. */
+  assignments: PropertyAssignment[];
+  /** Labels of the properties that openBIS computes; it keeps no old values. */
+  computed: string[];
+  /** The values at that time, by code. */
+  properties: RawPropertyValues;
+  /** From the value at that time to the one of today, by code. */
+  differences: Record<string, StateDifference>;
+  /** Only relations it has or had. */
+  links: StateLinks[];
+}
+
+/** What the page of an earlier state shows. */
+export interface EntityStateOverview extends EntityState {
+  names: EntityHistory["names"];
+  /** Objects that the values refer to, those of today included. */
+  objects: ObjectReferenceOption[];
+  /** The user can take an old value over. */
+  canEdit: boolean;
 }
 
 export const linkedKey = ({ kind, permId }: LinkedEntity) =>

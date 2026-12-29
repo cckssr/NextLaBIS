@@ -13,18 +13,18 @@ import {
   type StoredSave,
 } from "./model";
 
-type ValueEntry = Extract<HistoryEntry, { type: "value" }>;
-type LinkEntry = Extract<HistoryEntry, { type: "link" }>;
+export type ValueEntry = Extract<HistoryEntry, { type: "value" }>;
+export type LinkEntry = Extract<HistoryEntry, { type: "link" }>;
 
 /** The values of a property among these entries: none, one, or a list. */
-function valueOf(entries: readonly ValueEntry[]): RawPropertyValue {
+export function valueOf(entries: readonly ValueEntry[]): RawPropertyValue {
   if (entries.length === 0) return null;
   if (entries.length === 1) return entries[0].value;
   // A list of lists for several arrays, else a list of single values.
   return entries.map(({ value }) => value) as RawPropertyScalar[];
 }
 
-const isSameValue = (a: RawPropertyValue, b: RawPropertyValue) =>
+export const isSameValue = (a: RawPropertyValue, b: RawPropertyValue) =>
   JSON.stringify(Array.isArray(a) ? a.toSorted() : a) ===
   JSON.stringify(Array.isArray(b) ? b.toSorted() : b);
 
@@ -70,7 +70,7 @@ function readLinks(
 }
 
 /** Order of the changes within a save; properties follow their form. */
-const RELATION_ORDER: HistoryRelation[] = [
+export const RELATION_ORDER: HistoryRelation[] = [
   "place",
   "parent",
   "child",
@@ -103,6 +103,19 @@ function sortChanges(
   });
 }
 
+/** The entries without the traces of the trash; none starts before the entity. */
+export function readEntries({
+  entries,
+  registrationDate,
+}: Pick<StoredHistory, "entries" | "registrationDate">): HistoryEntry[] {
+  const registered = registrationDate.getTime();
+  // What is as old as the entity belongs to its registration.
+  return mergeRestored(entries).map((entry) => ({
+    ...entry,
+    from: Math.max(entry.from, registered),
+  }));
+}
+
 /**
  * Reads the history of an entity as a list of saves, newest first.
  *
@@ -113,11 +126,7 @@ function sortChanges(
 export function readSaves(history: StoredHistory): StoredSave[] {
   const { assignments, registrator } = history;
   const registered = history.registrationDate.getTime();
-  // What is as old as the entity belongs to its registration.
-  const entries = mergeRestored(history.entries).map((entry) => ({
-    ...entry,
-    from: Math.max(entry.from, registered),
-  }));
+  const entries = readEntries(history);
   const starts = Map.groupBy(entries, ({ from }) => from);
   const ends = Map.groupBy(
     entries.filter(({ to }) => to !== null),

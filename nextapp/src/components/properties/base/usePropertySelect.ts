@@ -24,6 +24,10 @@ export function pickerListProps(message: string) {
     // The listbox itself scrolls. Mantine's scroll area inside it would be a
     // scrollable element that the keyboard cannot reach.
     withScrollArea: false,
+    // The list would cover the fields around it, although the user (or the
+    // page, after "Use this value") only went to the field. A click, typing,
+    // or an arrow key opens it.
+    openOnFocus: false,
     styles: {
       options: {
         maxHeight: LIST_MAX_HEIGHT,

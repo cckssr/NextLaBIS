@@ -373,6 +373,21 @@ export function toDatasetRow(
   return { ...toDataset(reader, dto), name: toName(reader, dto) };
 }
 
+/** What a field needs to know about an object it refers to. */
+export function toReferenceObject(
+  reader: DtoReader,
+  ref: Parameters<typeof toObjectRow>[1],
+): ObjectReferenceOption {
+  const { permId, identifier, code, type, name } = toObjectRow(reader, ref);
+  return {
+    permId,
+    identifier,
+    code,
+    objectTypeCode: type.code,
+    name: name ?? undefined,
+  };
+}
+
 /** The objects the OBJECT properties of an entity point to, each once. */
 export function toReferenceObjects(
   reader: DtoReader,
@@ -380,15 +395,6 @@ export function toReferenceObjects(
 ): ObjectReferenceOption[] {
   const options = Object.values(dto.sampleProperties ?? {})
     .flat()
-    .map((ref) => {
-      const object = toObjectRow(reader, ref);
-      return {
-        permId: object.permId,
-        identifier: object.identifier,
-        code: object.code,
-        objectTypeCode: object.type.code,
-        name: object.name ?? undefined,
-      };
-    });
+    .map((ref) => toReferenceObject(reader, ref));
   return [...new Map(options.map((o) => [o.permId, o])).values()];
 }

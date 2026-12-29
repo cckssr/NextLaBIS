@@ -86,7 +86,7 @@ function toPropertyChange(
     : { type: "text", code, diff: diffText(from, to) };
 }
 
-const toShownLinks = (entities: readonly LinkedEntity[]) => ({
+export const toShownLinks = (entities: readonly LinkedEntity[]) => ({
   entities: entities.slice(0, MAX_LINKS),
   count: entities.length,
 });

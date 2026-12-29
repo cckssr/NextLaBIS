@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import {
   objectDetailAssignments,
@@ -54,6 +54,89 @@ export const WithAnchors: Story = {
     await expect(
       canvas.getByRole("heading", { name: "Storage" }),
     ).toHaveAttribute("id", propertySectionId("properties", "Storage"));
+  },
+};
+
+const STORED_SIZE = objectDetailMock.properties[
+  "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM"
+] as string;
+
+/** An old value from the history starts editing as an unsaved change. */
+export const WithProposal: Story = {
+  args: {
+    proposals: [
+      {
+        code: "QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM",
+        value: "3.7",
+        objects: [],
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const input = await canvas.findByRole("textbox", {
+      name: /^Particle size/,
+    });
+    await expect(input).toHaveValue("3.7");
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input.closest("[data-changed]")).toHaveTextContent(
+      `Was: ${Number(STORED_SIZE)}`,
+    );
+  },
+};
+
+/** Several old values at once; the first one gets the focus. */
+export const WithProposals: Story = {
+  args: {
+    proposals: [
+      ...(WithProposal.args?.proposals ?? []),
+      { code: "QUANTUM_DOT_SAMPLE.BATCH_NUMBER", value: "B0", objects: [] },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const size = await canvas.findByRole("textbox", { name: /^Particle size/ });
+    await expect(size).toHaveValue("3.7");
+    await expect(canvas.getByLabelText(/^Batch number/)).toHaveValue("B0");
+    await expect(canvasElement.querySelectorAll("[data-changed]")).toHaveLength(
+      2,
+    );
+    await waitFor(() => expect(size).toHaveFocus());
+  },
+};
+
+/** The list of terms stays closed, so it does not cover the fields around it. */
+export const WithProposedTerm: Story = {
+  args: {
+    proposals: [
+      {
+        code: "QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT",
+        value: "CYCLOHEXANE",
+        objects: [],
+      },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = await canvas.findByRole("combobox", {
+      name: /^Storage solvent/,
+    });
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input).toHaveValue("Cyclohexane");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
+  },
+};
+
+/** A frozen entity stays as it is. */
+export const ProposalWhenFrozen: Story = {
+  args: WithProposal.args,
+  render: (args) => (
+    <EntityEditProvider frozen onSave={async () => ({ ok: true })}>
+      <EntityPropertyFields {...args} />
+    </EntityEditProvider>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvasElement.querySelector("[data-changed]")).toBeNull();
   },
 };
 

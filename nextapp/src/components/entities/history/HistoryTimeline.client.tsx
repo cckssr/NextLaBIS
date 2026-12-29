@@ -25,6 +25,7 @@ import {
   HISTORY_STEP,
   historyHref,
   isFiltered,
+  stateHref,
 } from "@/lib/history/historyView";
 import type {
   EntityHistory,
@@ -121,6 +122,11 @@ export function HistoryTimeline({ history, view }: HistoryTimelineProps) {
                     names={names}
                     isCurrent={item === items[0] && !isFiltered(view)}
                     showRegistered={view.field !== null}
+                    stateHref={
+                      item === items[0] && !isFiltered(view)
+                        ? undefined
+                        : stateHref(kind, permId, item.time)
+                    }
                   />
                 </Timeline.Item>
               );

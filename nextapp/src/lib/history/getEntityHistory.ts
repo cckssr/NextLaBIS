@@ -20,7 +20,7 @@ import {
  * The history as it is stored. Cached per request: the page and its title load
  * it once.
  */
-const getStoredHistory = cache(
+export const getStoredHistory = cache(
   async (kind: HistoryKind, permId: string): Promise<StoredHistory | null> =>
     getOpenbisServer()
       ? runAsUser((session) => fetchHistory(session, kind, permId))
@@ -28,7 +28,7 @@ const getStoredHistory = cache(
 );
 
 /** Names, or codes, of the entities the user can see. */
-async function getNames(
+export async function getNames(
   entities: readonly LinkedEntity[],
 ): Promise<EntityHistory["names"]> {
   const byKey = new Map(entities.map((e) => [linkedKey(e), e]));

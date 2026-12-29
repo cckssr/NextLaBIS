@@ -1,17 +1,30 @@
 /** Histories as the page shows them, for stories. */
 import { buildHistory, getLinkedEntities } from "@/lib/history/buildHistory";
+import { buildState, getStateLinkedEntities } from "@/lib/history/buildState";
 import { DEFAULT_HISTORY_VIEW } from "@/lib/history/historyView";
 import { getHistoryMock } from "@/lib/history/mockProvider";
 import {
   linkedKey,
   type EntityHistory,
+  type EntityStateOverview,
   type HistoryKind,
   type HistoryView,
+  type LinkedEntity,
   type StoredHistory,
 } from "@/lib/history/model";
 import { getNavigationEntitiesMock } from "@/lib/navigation/mockProvider";
 import { commonUsers } from "./commonUsers";
+import { allMockReferenceObjects } from "./objectTypes/mockObjectTypes";
 import { quantumDotAssignments } from "./mockPropertyTypes";
+
+function getNames(entities: readonly LinkedEntity[]): EntityHistory["names"] {
+  const nodes = getNavigationEntitiesMock(
+    entities.map(({ kind, permId }) => ({ kind, id: permId })),
+  );
+  return Object.fromEntries(
+    nodes.map((node) => [linkedKey(node), node.name ?? node.code]),
+  );
+}
 
 /** What `getEntityHistory` returns for a stored history. */
 export function toEntityHistory(
@@ -19,18 +32,33 @@ export function toEntityHistory(
   view: Partial<HistoryView> = {},
 ): EntityHistory {
   const history = buildHistory(stored, { ...DEFAULT_HISTORY_VIEW, ...view });
-  const nodes = getNavigationEntitiesMock(
-    getLinkedEntities(history).map(({ kind, permId }) => ({
-      kind,
-      id: permId,
-    })),
-  );
+  return { ...history, names: getNames(getLinkedEntities(history)) };
+}
+
+/** What `getEntityState` returns for a stored history. */
+export function toEntityState(
+  stored: StoredHistory,
+  time: number,
+): EntityStateOverview {
+  const state = buildState(stored, time);
+  if (!state) throw new Error("There was nothing at that time");
   return {
-    ...history,
-    names: Object.fromEntries(
-      nodes.map((node) => [linkedKey(node), node.name ?? node.code]),
-    ),
+    ...state,
+    names: getNames(getStateLinkedEntities(state)),
+    objects: allMockReferenceObjects,
+    canEdit: true,
   };
+}
+
+/** An earlier state of one of the mock entities. */
+export function getMockState(
+  kind: HistoryKind,
+  permId: string,
+  time: string,
+): EntityStateOverview {
+  const stored = getHistoryMock(kind, permId);
+  if (!stored) throw new Error(`No mock ${kind} ${permId}`);
+  return toEntityState(stored, Date.parse(time));
 }
 
 /** The history of one of the mock entities. */
@@ -67,6 +95,7 @@ export function mockStoredHistory(
     name: null,
     registrationDate: new Date(REGISTERED),
     registrator: commonUsers.johnDoe,
+    frozen: false,
     assignments: quantumDotAssignments,
     entries: entries.map((entry) => ({
       ...entry,

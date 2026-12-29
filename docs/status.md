@@ -22,7 +22,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Menu of an entity | Tags, moving, freezing, and deleting built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts |
-| History of an entity | Built for projects, collections, objects, and datasets, also with `OPENBIS_URL`; with mock data, only a few entities have past changes |
+| History of an entity, and its state at an earlier time | Built for projects, collections, objects, and datasets, also with `OPENBIS_URL`; with mock data, only a few entities have past changes |
 | New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces |
 | Search, settings, user pages | Placeholder |
@@ -55,7 +55,6 @@ A gap is removed from this list in the PR that closes it.
 | An object moves without its children and not directly into a space, a dataset cannot be moved, and several entities cannot be moved at once | [#92](https://github.com/cckssr/NextLaBIS/issues/92) |
 | No page shows the trash; after the *Undo* of a deletion is gone, only the ELN can restore it | [#71](https://github.com/cckssr/NextLaBIS/issues/71) |
 | An entity is frozen without its content; the ELN can freeze that along | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
-| The history shows changes, but not the state of an entity at an earlier time, and an old value cannot be taken over | [#325](https://github.com/cckssr/NextLaBIS/issues/325) |
 | No page lists the tags of the user, and a tag cannot be renamed or deleted | [#83](https://github.com/cckssr/NextLaBIS/issues/83) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
 | Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |

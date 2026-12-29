@@ -26,6 +26,7 @@ import {
 } from "@/lib/properties/form/propertyDraft";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import type { EntityPatch } from "@/lib/entities/entityPatch";
+import type { PropertyProposal } from "@/lib/properties/form/propertyProposal";
 import type { PropertySaveResult } from "@/lib/properties/form/propertySave";
 import { useLocalDraft } from "@/components/shared/EntityEdit/useLocalDraft";
 
@@ -271,6 +272,37 @@ export function usePropertyForm({
   }
 
   /**
+   * Puts a value from elsewhere into its field, as if the user had entered it.
+   * Returns `false` if the property cannot be edited.
+   */
+  function propose({ code, value, objects: referred }: PropertyProposal) {
+    const assignment = assignments.find((a) => a.propertyType.code === code);
+    const codec = assignment && getPropertyCodec(assignment.propertyType);
+    if (!codec || getPropertyLock(assignment) !== null) return false;
+    const key = propertyFieldKey(code);
+    const field = rawToFieldState(codec, value);
+    if (field.invalidValue === undefined) setValue(key, field.value);
+    else {
+      // Shown with its error, so that the user can correct it.
+      const { invalidValue: text, error = "" } = field;
+      form.setFieldValue(key, null);
+      setInvalid((current) => ({ ...current, [key]: { text, error } }));
+      setInputErrors((current) => ({ ...current, [key]: error }));
+      setInputText(key, text);
+    }
+    setPicked((current) => [...referred, ...current]);
+    restartField(key);
+    return true;
+  }
+
+  function restartField(key: string) {
+    setFieldRevisions((current) => ({
+      ...current,
+      [key]: (current[key] ?? 0) + 1,
+    }));
+  }
+
+  /**
    * Goes back to the value stored in openBIS: undoes the change of one field,
    * or resolves a conflict.
    */
@@ -284,10 +316,7 @@ export function usePropertyForm({
     );
     setInputError(key, null);
     setConflictBases((current) => without(current, code));
-    setFieldRevisions((current) => ({
-      ...current,
-      [key]: (current[key] ?? 0) + 1,
-    }));
+    restartField(key);
   }
 
   function resetStatus() {
@@ -426,5 +455,6 @@ export function usePropertyForm({
     /** Restored properties whose value in openBIS changed since the draft. */
     hasConflict: (code: string) => code in conflictBases,
     takeStoredValue,
+    propose,
   };
 }

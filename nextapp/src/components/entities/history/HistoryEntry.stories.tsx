@@ -42,6 +42,16 @@ export const Default: Story = {
 
 export const Current: Story = { args: { isCurrent: true } };
 
+/** Leads to everything as it was after the save. */
+export const WithState: Story = {
+  args: { stateHref: `/object/${HISTORY_IDS.OBJECT}/history/1733840400000` },
+  play: async ({ canvas, args }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Show state" }),
+    ).toHaveAttribute("href", args.stateHref);
+  },
+};
+
 /** Several saves show what is different in the end; each one opens below. */
 export const Series: Story = {
   args: argsOf(object, ({ saveCount }) => saveCount > 1),

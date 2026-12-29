@@ -20,7 +20,7 @@ import { toHistoryChange } from "./toHistoryChange";
 /** Single saves the browser gets of one item. */
 const MAX_SAVES = 50;
 
-function toCategory(
+export function toCategory(
   change: StoredChange,
   assignments: ReadonlyMap<string, PropertyAssignment>,
 ): HistoryCategory {

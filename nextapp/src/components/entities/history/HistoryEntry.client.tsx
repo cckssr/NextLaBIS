@@ -1,7 +1,8 @@
 "use client";
 
 import { Badge, Button, Group, Stack, Text, Tooltip } from "@mantine/core";
-import { IconInfoCircle } from "@tabler/icons-react";
+import { IconEye, IconInfoCircle } from "@tabler/icons-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 import type {
@@ -31,6 +32,8 @@ export interface HistoryEntryProps extends Pick<
    * @default false
    */
   showRegistered?: boolean;
+  /** The page of the state after the item (`stateHref`). */
+  stateHref?: string;
 }
 
 /** The time of day; the date is in the heading above, unless there are two. */
@@ -115,6 +118,7 @@ export function HistoryEntry({
   names,
   isCurrent = false,
   showRegistered = false,
+  stateHref,
 }: HistoryEntryProps) {
   const detailsId = useId();
   const [isOpen, setOpen] = useState(false);
@@ -127,19 +131,35 @@ export function HistoryEntry({
 
   return (
     <Stack gap={6}>
-      {/* Who and when. */}
-      <Group gap="xs">
-        <Person person={person} />
-        <SaveTime time={time} since={since} />
-        {isCurrent && (
-          <Badge size="sm" variant="default">
-            Current state
-          </Badge>
-        )}
-        {saveCount > 1 && (
-          <Badge size="sm" variant="light" color="gray">
-            {`${saveCount} saves`}
-          </Badge>
+      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
+        {/* Who and when. */}
+        <Group gap="xs">
+          <Person person={person} />
+          <SaveTime time={time} since={since} />
+          {isCurrent && (
+            <Badge size="sm" variant="default">
+              Current state
+            </Badge>
+          )}
+          {saveCount > 1 && (
+            <Badge size="sm" variant="light" color="gray">
+              {`${saveCount} saves`}
+            </Badge>
+          )}
+        </Group>
+        {/* Everything as it was afterwards. */}
+        {stateHref && (
+          <Button
+            component={Link}
+            href={stateHref}
+            prefetch={false}
+            size="compact-xs"
+            variant="subtle"
+            flex="none"
+            leftSection={<IconEye size={14} aria-hidden />}
+          >
+            Show state
+          </Button>
         )}
       </Group>
       {/* What changed; of the registration only how much there was. */}

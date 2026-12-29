@@ -329,6 +329,7 @@ export function getHistoryMock(
     name: entity.kind === "PROJECT" ? null : withMockName(entity).name,
     registrationDate: entity.registrationDate,
     registrator: entity.registrator ?? null,
+    frozen: entity.frozen,
     assignments:
       entity.kind === "PROJECT" ? [] : getMockProperties(entity).assignments,
     entries: [

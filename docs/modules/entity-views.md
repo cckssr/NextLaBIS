@@ -31,7 +31,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `EntityHeader` | Kind, name, code, type and tags; badges for frozen and shared entities and for the kind of a dataset; `actions` for *Edit* and the [menu](#actions-for-the-whole-entity) of the entity |
 | `getEntityName` in `nextapp/src/lib/entities/getEntityName.ts` | Name of an entity: the property `$NAME` on openBIS 20.10, `NAME` on 7; `getInternalProperty` reads such properties of openBIS itself on both |
 | `EntityStickyHeader` | Name, *Edit*, and a way back to the top; appears once the `EntityHeader` has scrolled away, except in very low windows (a phone on its side) |
-| `EntityIdentification` | Identifier, permId, who registered and modified it when, with a link to the [history](#history); items an entity does not have are left out |
+| `EntityIdentification` | Identifier, permId, who registered and modified it when, with a link to the [history](#history), and from a dataset to its object or collection [at that time](#state-at-an-earlier-time); items an entity does not have are left out |
 | `EntitySection` | Heading with the number of entries; content, empty state or error |
 | `EntityPageNav` | Links to the sections, marks the current one |
 | `EntityTable` | Entities listed in a section, see [Tables](#tables) |
@@ -133,14 +133,26 @@ openBIS does not store changes. It stores for each value and each link from when
 | `groupSaves` | Joins saves in a row into one item of the timeline |
 | `toHistoryChange`, `diffText` | Turn a stored value into what a user can compare, e.g. a long text into its changed words |
 | `buildHistory` | Applies the filters, and cuts what the browser does not need |
-| `historyView.ts` | Reads and writes the filters in the address of the page |
+| `buildState`, `getEntityState` | What was stored at a moment, and what is different today |
+| `historyView.ts` | Reads and writes the addresses: filters, the time of a state, and old values to use |
 
 - **One item is one piece of work.** Everything saved at once is one item. Saves of the same person with pauses of up to ten minutes are one item too, if all change only properties, only relations, only contents, or only datasets. The item shows the difference between the start and the end, and opens the single saves. So a script that registers a hundred objects takes one line. Moves, comments, and the registration always stand alone.
-- **Who cleared a value or removed a link is not known**, because openBIS stores only the person who entered it. The page says so and does not guess.
+- **Who cleared a value or removed a link is not known**, because openBIS stores only the person who entered it ([#737](https://github.com/cckssr/NextLaBIS/issues/737)). The page says so and does not guess.
 - **The way through the trash is no change.** openBIS adds a second entry for a link when the other entity is restored; `readSaves` joins the two.
 - **The registration is one line**, because all its values are new. They open below it.
 - **Filters are in the address**, so a filtered history can be shared. The history of a single property shows each of its values, without joining saves.
 - **What openBIS does not record is named below the timeline**: freezing, tags, files, and the description of a project. Links to entities the user may not see, or that were deleted for good, are missing without a hint from openBIS.
+
+### State at an earlier time
+
+`EntityStatePage` at `/<kind>/<permId>/history/<milliseconds>` shows everything openBIS had stored of an entity at a moment. *Show state* leads there from each item of the history. A dataset links to its object, or its collection, at the time the dataset was registered: who evaluates a measurement needs the sample as it was then.
+
+- **It uses the fields of the entity page.** A value that is another one today is marked like a changed field, with the value of today below it. *Only differences* hides the others.
+- **It shows what was entered, not what was true in the lab.** A value that was entered a week later is missing in between. The page says so.
+- **Linked entities open as they are today.** Only the links themselves are those of that time.
+- **Computed properties are missing**, because openBIS keeps no old values of them.
+- **"Use this value" selects an old value**, and a bar at the bottom counts them. *Edit with these values* opens the page of the entity in edit mode, with the old values as unsaved changes (`proposals` of `EntityPropertyFields`). Selecting and opening save nothing. Saving works as always, with the check of rights and conflicts, and adds a new entry to the history. The address has only the properties and the time (`?use=…&use=…&at=…`); the server looks up the values, so a link cannot bring in others. Unsaved changes of an earlier visit stay, and the old values are added to them, so values of different times can be combined.
+- **There is no way to restore a whole state.** It would also undo corrections of other people that the user does not see.
 
 ## Comments
 

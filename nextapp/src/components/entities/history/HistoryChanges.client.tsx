@@ -1,13 +1,10 @@
 "use client";
 
-import { Anchor, Text, VisuallyHidden } from "@mantine/core";
+import { Text, VisuallyHidden } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
-import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
-import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import {
-  linkedKey,
   type EntityHistory,
   type HistoryChange,
   type LinkedEntity,
@@ -18,9 +15,10 @@ import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneConte
 import { formatPropertyValue } from "@/lib/properties/format/formatPropertyValue";
 import type { RawPropertyValue } from "@/lib/properties/model";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
-import { entityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
+import { EntityLink, EntityLinks } from "./EntityLinks.client";
 import classes from "./HistoryChanges.module.css";
+import { toRelationLabel } from "./relationLabels";
 import { TextDiffView } from "./TextDiffView.client";
 
 export interface HistoryChangesProps extends Pick<
@@ -35,71 +33,10 @@ export interface HistoryChangesProps extends Pick<
   onlyNew?: boolean;
 }
 
-type LinksChange = Extract<HistoryChange, { type: "links" }>;
-
 const OPAQUE_TEXT = {
   formatting: "Only the formatting changed",
   spreadsheet: "Table changed",
 };
-
-const RELATION_LABELS: Record<
-  Exclude<LinksChange["relation"], "content">,
-  [one: string, more: string]
-> = {
-  parent: ["Parent", "Parents"],
-  child: ["Child", "Children"],
-  container: ["Container", "Containers"],
-  component: ["Component", "Components"],
-  dataset: ["Dataset", "Datasets"],
-};
-
-/** Such as `Parent` or `Objects`. */
-function toRelationLabel(
-  relation: LinksChange["relation"],
-  { entities, count }: ShownLinks,
-): string {
-  if (relation !== "content")
-    return RELATION_LABELS[relation][count === 1 ? 0 : 1];
-  const kinds = new Set(entities.map(({ kind }) => kind));
-  if (kinds.size > 1) return "Contents";
-  return ENTITY_KIND_LABELS[entities[0].kind] + (count === 1 ? "" : "s");
-}
-
-/** An entity by its name. One the user cannot see has only its permId. */
-function EntityLink({
-  entity,
-  names,
-}: { entity: LinkedEntity } & Pick<EntityHistory, "names">) {
-  const name = names[linkedKey(entity)];
-  if (name === undefined) return entity.permId;
-  return (
-    <Anchor
-      component={Link}
-      href={entityHref(entity.kind, entity.permId)}
-      inherit
-    >
-      {name}
-    </Anchor>
-  );
-}
-
-function EntityLinks({
-  links: { entities, count },
-  names,
-}: { links: ShownLinks } & Pick<EntityHistory, "names">) {
-  const rest = count - entities.length;
-  return (
-    <Text size="sm">
-      {entities.map((entity, index) => (
-        <Fragment key={linkedKey(entity)}>
-          {index > 0 && ", "}
-          <EntityLink entity={entity} names={names} />
-        </Fragment>
-      ))}
-      {rest > 0 && `, and ${rest} more`}
-    </Text>
-  );
-}
 
 const nothing = (text: string) => (
   <Text span inherit c="dimmed" fs="italic">

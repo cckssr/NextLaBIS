@@ -71,6 +71,7 @@ const store = (...entries: HistoryEntry[]): StoredHistory => ({
   name: null,
   registrationDate: new Date(START),
   registrator: ANNA,
+  frozen: false,
   assignments: ASSIGNMENTS,
   entries,
 });
