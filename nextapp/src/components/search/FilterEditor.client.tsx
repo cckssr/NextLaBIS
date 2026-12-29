@@ -1,11 +1,20 @@
 "use client";
 
-import { Button, Group, MultiSelect, Select, TextInput } from "@mantine/core";
+import {
+  Button,
+  Checkbox,
+  Group,
+  MultiSelect,
+  Select,
+  TextInput,
+} from "@mantine/core";
 import { useState, type FormEvent } from "react";
 
 import { parseNumberInput } from "@/lib/properties/format/numberFormat";
 import {
+  joinExcluded,
   parseFilterValue,
+  splitExcluded,
   toRangeValue,
   type FilterField,
 } from "@/lib/search/searchFilters";
@@ -56,7 +65,9 @@ export interface FilterEditorProps {
  * Client Component: keeps what is entered.
  */
 export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
-  const [parts, setParts] = useState(() => toParts(field, value));
+  const { isExcluded: wasExcluded, value: ownValue } = splitExcluded(value);
+  const [parts, setParts] = useState(() => toParts(field, ownValue));
+  const [isExcluded, setIsExcluded] = useState(wasExcluded);
   /** Typed to narrow the list of choices. */
   const [searched, setSearched] = useState("");
   /** What is wrong with each end of a range. */
@@ -68,6 +79,9 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     setErrors([]);
     setParts(index === 0 ? [input, second] : [first, input]);
   }
+
+  const apply = (next: string | null) =>
+    onApply(next && joinExcluded(isExcluded, next));
 
   /** Applies a range if both ends make sense. */
   function applyRange(event: FormEvent<HTMLFormElement>) {
@@ -89,13 +103,13 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     const range = toRangeValue(from, to);
     if (range !== null && !parseFilterValue(field, range))
       setErrors([null, form === "numbers" ? "Less than from" : "Before from"]);
-    else onApply(range);
+    else apply(range);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (form === "choice") onApply(parts.join(",") || null);
-    else if (form === "text") onApply(first.trim() || null);
+    if (form === "choice") apply(parts.join(",") || null);
+    else if (form === "text") apply(first.trim() || null);
     else applyRange(event);
   }
 
@@ -121,7 +135,11 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           (isMultiple ? (
             <MultiSelect
               {...choiceProps}
-              description="One of them has to match"
+              description={
+                isExcluded
+                  ? "None of them may match"
+                  : "One of them has to match"
+              }
               // Without a text, Enter applies the filter.
               selectFirstOptionOnChange={searched !== ""}
               searchValue={searched}
@@ -185,6 +203,17 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           Apply
         </Button>
       </Group>
+      {/* The opposite of the filter. */}
+      {field.canExclude && (
+        <Checkbox
+          mt="sm"
+          size="xs"
+          label="Exclude"
+          description="Finds everything else, also what has no value"
+          checked={isExcluded}
+          onChange={(event) => setIsExcluded(event.currentTarget.checked)}
+        />
+      )}
     </form>
   );
 }

@@ -12,6 +12,7 @@ import type {
 } from "@/lib/properties/model";
 import type { FilterField } from "./searchFilters";
 import type { SearchQuery } from "./searchQuery";
+import type { RelationId } from "./searchRelations";
 
 /** What the search found in a value that the result does not show anyway. */
 export interface SearchMatch {
@@ -70,6 +71,8 @@ export interface SearchOptions {
   types: Record<TypedKind, EntityTypeRef[]>;
   /** The properties that all chosen types have. */
   assignments: PropertyAssignment[];
+  /** The same for the chosen types of related entities, e.g. of the parents. */
+  related: Partial<Record<RelationId, PropertyAssignment[]>>;
   /** Without `identifier` for a space. */
   places: Pick<EntityRef, "kind" | "permId" | "code" | "identifier">[];
   /** Those of the user. */

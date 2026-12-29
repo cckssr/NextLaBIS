@@ -5,7 +5,9 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import type { PropertyAssignment } from "@/lib/properties/model";
 import type { SearchOptions } from "@/lib/search/model";
-import { commonAssignments } from "@/lib/search/searchFilters";
+import { chosenTypes, commonAssignments } from "@/lib/search/searchFilters";
+import type { SearchQuery } from "@/lib/search/searchQuery";
+import { relationsOf } from "@/lib/search/searchRelations";
 import type {
   EntityTypeDto,
   ExperimentDto,
@@ -141,20 +143,19 @@ async function fetchPlaces(session: OpenbisSession): Promise<Place[]> {
 }
 
 /**
- * Loads what the filters of a search offer.
- *
- * @param typeCodes The types already chosen; they decide the properties
+ * Loads what the filters of a search offer. The types that are already chosen
+ * decide the properties.
  */
 export async function fetchSearchOptions(
   session: OpenbisSession,
-  kind: OpenbisEntityKind | null,
-  typeCodes: readonly string[],
+  query: Pick<SearchQuery, "kind" | "filters">,
 ): Promise<SearchOptions> {
   const [
     ofObjects,
     ofCollections,
     ofDatasets,
     assignments,
+    related,
     places,
     tags,
     persons,
@@ -162,7 +163,13 @@ export async function fetchSearchOptions(
     fetchTypes(session, "OBJECT"),
     fetchTypes(session, "COLLECTION"),
     fetchTypes(session, "DATASET"),
-    fetchAssignments(session, kind, typeCodes),
+    fetchAssignments(session, query.kind, chosenTypes(query)),
+    Promise.all(
+      relationsOf(query.kind).map(async ({ id, kind }) => [
+        id,
+        await fetchAssignments(session, kind, chosenTypes(query, `${id}.`)),
+      ]),
+    ),
     fetchPlaces(session),
     fetchOwnTags(session),
     searchAll(
@@ -181,6 +188,7 @@ export async function fetchSearchOptions(
       DATASET: ofDatasets,
     },
     assignments,
+    related: Object.fromEntries(related),
     places,
     tags: tags.toSorted((a, b) => a.localeCompare(b)),
     persons: persons.filter((person) => person !== undefined),

@@ -4,7 +4,9 @@ import { PROPERTY_LAYOUT, type PropertyDataType } from "@/lib/properties/model";
 import { getSearchPageDataMock } from "./mockProvider";
 import {
   formatFilterValue,
+  joinExcluded,
   parseFilterValue,
+  splitExcluded,
   toInstants,
   toRangeValue,
   type FilterField,
@@ -63,6 +65,31 @@ describe("filters in the address", () => {
     expect(setFilter(filters, "type", null)).toEqual(left);
     expect(withKind(query(filters), "DATASET").filters).toEqual(left);
     expect(withKind(query(filters), "OBJECT").filters).toEqual(filters);
+    // An excluded type offers no properties.
+    expect(setFilter(filters, "type", "!A")).toEqual([
+      { id: "type", value: "!A" },
+      ...left,
+    ]);
+  });
+
+  it("removes the type of the parents with their properties only", () => {
+    const own = [TYPE, property("X", "1")];
+    const ofParent = own.map(({ id, value }) => ({
+      id: `parent.${id}`,
+      value,
+    }));
+    expect(setFilter([...own, ...ofParent], "parent.type", null)).toEqual(own);
+    expect(setFilter([...own, ...ofParent], "type", null)).toEqual(ofParent);
+  });
+
+  it("excludes only in kinds with types", () => {
+    const filters = [{ id: "tag", value: "!a" }];
+    expect(parseSearchQuery({ tag: "!a" }).filters).toEqual([]);
+    expect(parseSearchQuery({ tag: "!a", kind: "dataset" }).filters).toEqual(
+      filters,
+    );
+    expect(withKind(query(filters), "COLLECTION").filters).toEqual(filters);
+    expect(withKind(query(filters), "PROJECT").filters).toEqual([]);
   });
 });
 
@@ -109,6 +136,10 @@ describe("the value of a filter", () => {
       formatFilterValue(field, value, (day) => day, String);
     expect(format(numbers, "2..8")).toBe("2 – 8");
     expect(format(numbers, "..8")).toBe("at most 8");
+    expect(format(numbers, "!2..8")).toBe("not 2 – 8");
+    const text: FilterField = { id: "t", label: "Notes", form: "text" };
+    expect(format(text, "=!a")).toBe("“!a”");
+    expect(format(text, "!=a")).toBe("not “=a”");
     expect(format(days, "2024-01-01..")).toBe("from 2024-01-01");
     const choices = ["A", "B", "C"].map((v) => ({ value: v, label: `L${v}` }));
     const choice: FilterField = {
@@ -120,6 +151,17 @@ describe("the value of a filter", () => {
     };
     expect(format(choice, "A,B")).toBe("LA or LB");
     expect(format(choice, "A,B,C")).toBe("LA or 2 others");
+  });
+
+  it.each([
+    [true, "2..8", "!2..8"],
+    [true, "!a", "!!a"],
+    [false, "2..8", "2..8"],
+    [false, "!a", "=!a"],
+    [false, "=a", "==a"],
+  ])("says whether it is excluded: %s %s", (isExcluded, value, joined) => {
+    expect(joinExcluded(isExcluded, value)).toBe(joined);
+    expect(splitExcluded(joined)).toEqual({ isExcluded, value });
   });
 
   it("has whole days in the time zone, also when the clocks change", () => {
@@ -180,6 +222,60 @@ describe("a search with filters", () => {
     { id: "tag", value: "nothing" },
   ])("does not find it by %j", (filter) => {
     expect(codes([TYPE, filter])).not.toContain("QD_B1_001");
+  });
+
+  it.each([
+    property("PARTICLE_SIZE_NM", "0..100"),
+    property("CORE_MATERIAL", "CDSE,INP"),
+    property("PREPARATION_NOTES", "washed"),
+    { id: "in", value: "/space/SPACE_ONE" },
+    { id: "tag", value: "nothing" },
+  ])("finds either by %j or without it", ({ id, value }) => {
+    const count = (...filters: SearchFilter[]) =>
+      find([TYPE, ...filters]).result?.counts.OBJECT ?? 0;
+    const matching = count({ id, value });
+    expect(matching + count({ id, value: `!${value}` })).toBe(count());
+  });
+
+  it.each<[SearchFilter[], string[]]>([
+    [[{ id: "parent.text", value: "hs_004" }], ["QD_HS_002", "QD_HS_003"]],
+    [
+      [
+        { id: "parent.type", value: "QUANTUM_DOT_SAMPLE" },
+        { id: "parent.p.QUANTUM_DOT_SAMPLE.CORE_MATERIAL", value: "CDSE,INP" },
+        { id: "parent.text", value: "B1_001" },
+      ],
+      ["QD_HS_002"],
+    ],
+    // One parent has to match both, not one of them each.
+    [
+      [
+        { id: "parent.type", value: "PRECURSOR_SOLUTION" },
+        { id: "parent.text", value: "QD_" },
+      ],
+      [],
+    ],
+    [[{ id: "child.type", value: "THERMAL_ANALYSIS" }], ["QD_TA_DSC_001"]],
+  ])("finds objects by their relatives: %j", (filters, found) => {
+    expect(find(filters).problems).toEqual([]);
+    expect(codes(filters).toSorted()).toEqual(found);
+  });
+
+  it("finds datasets by their object, and by both ends of a relation", () => {
+    const datasets = (filters: SearchFilter[]) =>
+      codes(filters, { kind: "DATASET" });
+    expect(datasets([{ id: "object.text", value: "QD_B1_001" }])).toHaveLength(
+      3,
+    );
+    expect(datasets([{ id: "parent.type", value: "RAW_DATA" }])).toHaveLength(
+      1,
+    );
+    expect(datasets([{ id: "child.type", value: "RAW_DATA" }])).toHaveLength(0);
+  });
+
+  it("excludes nothing for the relatives", () => {
+    const { problems } = find([{ id: "parent.text", value: "!a" }]);
+    expect(problems).toEqual(["Parent › Code or name cannot be excluded."]);
   });
 
   it("leaves out what does not fit, and says so", () => {

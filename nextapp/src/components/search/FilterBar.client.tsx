@@ -8,15 +8,31 @@ import {
   ScrollArea,
   Text,
 } from "@mantine/core";
-import { IconFilterPlus } from "@tabler/icons-react";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconFilterPlus,
+} from "@tabler/icons-react";
 import { useState } from "react";
 
-import type { FilterField } from "@/lib/search/searchFilters";
+import { chosenTypes, type FilterField } from "@/lib/search/searchFilters";
 import { setFilter, type SearchFilter } from "@/lib/search/searchQuery";
+import type { Relation, RelationId } from "@/lib/search/searchRelations";
 import { FilterPill } from "./FilterPill.client";
 
 /** More rows than there can be. */
 const ALL_ROWS = 100;
+
+/** What the menu lists: the filters of a relative, or those of the results. */
+interface MenuView {
+  /** The one that is open, or was. */
+  relation?: RelationId;
+  isOpen: boolean;
+}
+const FIRST_VIEW: MenuView = { isOpen: false };
+
+/** The item that had the focus is gone; without one, the arrow keys do nothing. */
+const focusOnMount = (item: HTMLElement | null) => item?.focus();
 
 export interface FilterBarProps {
   /** All filters there are; every one in `filters` has its field. */
@@ -27,20 +43,28 @@ export interface FilterBarProps {
 
 /**
  * The filters of a search on one row; a button shows those that do not fit.
- * The menu offers the filters that are not set yet: those for every entity, and
- * after a type was chosen, its properties.
+ * The menu offers the filters that are not set yet: those for every entity,
+ * after a type was chosen its properties, and the same for parents and children.
  *
- * Client Component: remembers the filter being added.
+ * Client Component: remembers the filter being added, and what the menu shows.
  */
 export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [menu, setMenu] = useState<MenuView>(FIRST_VIEW);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isSet = (id: string) => filters.some((filter) => filter.id === id);
   const free = fields.filter(({ id }) => !isSet(id));
-  const common = free.filter(({ propertyType }) => !propertyType);
-  const properties = free.filter(({ propertyType }) => propertyType);
-  const hasTypes = fields.some(({ id }) => id === "type");
+  const relations = [
+    ...new Map(
+      fields.flatMap(({ relation }) =>
+        relation ? [[relation.id, relation] as const] : [],
+      ),
+    ).values(),
+  ];
+  const shownRelation = menu.isOpen
+    ? relations.find(({ id }) => id === menu.relation)
+    : undefined;
   const shown =
     addedId !== null && !isSet(addedId)
       ? [{ id: addedId, value: "" }, ...filters]
@@ -48,11 +72,34 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
 
   const isAdding = shown.length > filters.length;
 
-  const toItem = ({ id, label }: FilterField) => (
+  const toItem = ({ id, label, ownLabel }: FilterField) => (
     <Menu.Item key={id} onClick={() => setAddedId(id)}>
-      {label}
+      {ownLabel ?? label}
     </Menu.Item>
   );
+
+  /** The filters for the results, or for the entities next to them. */
+  function toItems(relation?: Relation) {
+    const own = free.filter((field) => field.relation?.id === relation?.id);
+    const prefix = relation ? `${relation.id}.` : "";
+    const hasTypes = fields.some(({ id }) => id === `${prefix}type`);
+    const hasChosenType = chosenTypes({ filters }, prefix).length > 0;
+    const properties = own.filter(({ propertyType }) => propertyType);
+    return (
+      <>
+        {own.filter(({ propertyType }) => !propertyType).map(toItem)}
+        {hasTypes && <Menu.Label>Properties</Menu.Label>}
+        {properties.map(toItem)}
+        {hasTypes && properties.length === 0 && (
+          <Text size="sm" c="dimmed" px="sm" pb="xs">
+            {hasChosenType
+              ? "No other property that all chosen types have"
+              : "Choose a type first"}
+          </Text>
+        )}
+      </>
+    );
+  }
 
   return (
     <Group
@@ -63,7 +110,13 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
       align="flex-start"
     >
       {/* Everything that can still be filtered by. */}
-      <Menu position="bottom-start" width={280} shadow="md" returnFocus={false}>
+      <Menu
+        position="bottom-start"
+        width={280}
+        shadow="md"
+        returnFocus={false}
+        onClose={() => setMenu(FIRST_VIEW)}
+      >
         <Menu.Target>
           <Button
             size="xs"
@@ -75,18 +128,41 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
+          {/* The way back from the filters for a relative. */}
+          {shownRelation && (
+            <>
+              <Menu.Item
+                ref={focusOnMount}
+                fw={500}
+                leftSection={<IconChevronLeft size={14} aria-hidden />}
+                closeMenuOnClick={false}
+                onClick={() => setMenu({ ...menu, isOpen: false })}
+              >
+                {shownRelation.label}
+              </Menu.Item>
+              <Menu.Divider />
+            </>
+          )}
           <ScrollArea.Autosize mah={360} type="auto">
-            {common.map(toItem)}
-            {hasTypes && <Menu.Label>Properties</Menu.Label>}
-            {properties.map(toItem)}
-            {hasTypes && properties.length === 0 && (
-              <Text size="sm" c="dimmed" px="sm" pb="xs">
-                {isSet("type")
-                  ? "No other property that all chosen types have"
-                  : "Choose a type first"}
-              </Text>
-            )}
+            {toItems(shownRelation)}
           </ScrollArea.Autosize>
+          {/* What is next to the results; its filters replace this list. */}
+          {!shownRelation && relations.length > 0 && (
+            <>
+              <Menu.Divider />
+              {relations.map(({ id, label }) => (
+                <Menu.Item
+                  key={id}
+                  ref={menu.relation === id ? focusOnMount : undefined}
+                  rightSection={<IconChevronRight size={14} aria-hidden />}
+                  closeMenuOnClick={false}
+                  onClick={() => setMenu({ relation: id, isOpen: true })}
+                >
+                  {label}
+                </Menu.Item>
+              ))}
+            </>
+          )}
         </Menu.Dropdown>
       </Menu>
       {/* The filters that are set, and the one being added. */}

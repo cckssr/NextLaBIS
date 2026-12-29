@@ -12,7 +12,12 @@ import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
 import { getFilterFields, resolveFilters } from "@/lib/search/searchFilters";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import type { SearchResultPage } from "@/lib/search/model";
-import { EMPTY_SEARCH, type SearchQuery } from "@/lib/search/searchQuery";
+import {
+  EMPTY_SEARCH,
+  type SearchFilter,
+  type SearchQuery,
+} from "@/lib/search/searchQuery";
+import { entityHref } from "@/lib/utils/entityHref";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
 import { categoryOf, connect, server, userId } from "./connection";
 import {
@@ -72,6 +77,9 @@ const OBJECTS: TestObject[] = [
   { code: "LOOSE", values: { TEXT: `${KEY} homeless` }, isLoose: true },
   { code: "TWO_VALUES", values: { TEXT: `${KEY} apple`, NOTE: "banana" } },
   { code: "EMPTY", values: {} },
+  { code: "KID_A", values: {}, parents: ["NUMBERS", "TERM"] },
+  { code: "KID_B", values: {}, parents: ["NEGATIVE", "TERM"] },
+  { code: "GRANDKID", values: {}, parents: ["KID_A"] },
 ];
 
 let session: OpenbisSession;
@@ -159,7 +167,8 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     expect(await quick(KEY.slice(0, -1))).toHaveLength(8);
     expect(await quick(KEY.slice(1))).toEqual([]);
     expect(codesOf(await searchPage({ text: KEY.slice(1) }))).toHaveLength(
-      OBJECTS.length - 3,
+      OBJECTS.filter(({ values }) => JSON.stringify(values).includes(KEY))
+        .length,
     );
     // Any part of a code.
     expect(await quick("ILDCARD_NO")).toEqual(["WILDCARD_NOT"]);
@@ -198,17 +207,16 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         filters: [
           { id: "type", value: data.typeCode },
           ...Object.entries(filters).map(([id, value = ""]) => ({
-            id:
-              id in DATA_TYPES
-                ? `p.${data.propertyCode(id as TestProperty)}`
-                : id,
-            value,
+            id: id.replace(/[A-Z]+$/, (property) =>
+              property in DATA_TYPES
+                ? `p.${data.propertyCode(property as TestProperty)}`
+                : property,
+            ),
+            value: value.replace("TYPE", data.typeCode),
           })),
         ],
       };
-      const options = await fetchSearchOptions(session, query.kind, [
-        data.typeCode,
-      ]);
+      const options = await fetchSearchOptions(session, query);
       const fields = getFilterFields(query.kind ?? "OBJECT", options);
       const { active, problems } = resolveFilters(fields, query.filters);
       expect(problems).toEqual([]);
@@ -264,6 +272,67 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       [{ COUNT: "0..", FLAG: "true", VALUE: "2..3" }, ["NUMBERS"]],
       [{ COUNT: "0..", FLAG: "false" }, []],
     ])("%j finds %j", async ([filters, codes]) => {
+      const page = await filtered(filters);
+      expect(codesOf(page)).toEqual(codes);
+      expect(page.counts.OBJECT).toBe(codes.length);
+    });
+
+    it.concurrent.for<
+      [filters: Partial<Record<TestProperty, string>>, left: string[]]
+    >([
+      // Also what has no value is left.
+      [{ COUNT: "!0.." }, ["NUMBERS"]],
+      [{ COUNT: "!-7418529..8675309" }, ["NEGATIVE", "NUMBERS"]],
+      [{ DAY: "!2031-02-03" }, ["DATES"]],
+      [{ TIME: "!2031-04-06" }, ["LATE"]],
+      [{ TERM: "!T_TWO" }, ["TERM"]],
+      [{ TERM: "!T_ONE,T_TWO" }, ["TERM"]],
+      [{ FLAG: "!true" }, ["NUMBERS"]],
+      [{ TEXT: "!what?" }, ["WILDCARD"]],
+      [{ TEXT: "!nowhere" }, []],
+      [{ LINK: "!LINKED" }, ["LINK"]],
+      [{ FLAG: "!true", TERM: "!T_TWO" }, ["NUMBERS", "TERM"]],
+    ])("%j leaves out only %j", async ([filters, codes]) => {
+      const page = await filtered(filters);
+      expect(page.counts.OBJECT).toBe(OBJECTS.length - codes.length);
+      expect(codesOf(page)).toEqual(
+        OBJECTS.map(({ code }) => code)
+          .filter((code) => !codes.includes(code))
+          .toSorted(),
+      );
+    });
+
+    it("leaves out nothing for a value that starts with a sign", async () => {
+      expect(codesOf(await filtered({ TEXT: "=!" }))).toEqual([]);
+    });
+
+    it.concurrent.for<[filters: Record<string, string>, codes: string[]]>([
+      [{ "parent.type": "TYPE" }, ["GRANDKID", "KID_A", "KID_B"]],
+      [{ "parent.type": "TYPE", "parent.COUNT": "0.." }, ["KID_A"]],
+      [
+        { "parent.type": "TYPE", "parent.TERM": "T_ONE,T_TWO" },
+        ["KID_A", "KID_B"],
+      ],
+      [{ "parent.text": "kid_" }, ["GRANDKID"]],
+      [{ "parent.text": "KID_B" }, []],
+      // The same parent has to match all of them.
+      [
+        { "parent.type": "TYPE", "parent.COUNT": "0..", "parent.FLAG": "true" },
+        ["KID_A"],
+      ],
+      [
+        {
+          "parent.type": "TYPE",
+          "parent.COUNT": "0..",
+          "parent.TERM": "T_TWO",
+        },
+        [],
+      ],
+      [{ "child.text": "KID_A" }, ["NUMBERS", "TERM"]],
+      [{ "child.type": "TYPE" }, ["KID_A", "NEGATIVE", "NUMBERS", "TERM"]],
+      [{ "parent.text": "NUMBERS", "child.text": "GRANDKID" }, ["KID_A"]],
+      [{ "child.text": "KID_", FLAG: "!true" }, ["NEGATIVE", "TERM"]],
+    ])("%j finds the relatives %j", async ([filters, codes]) => {
       const page = await filtered(filters);
       expect(codesOf(page)).toEqual(codes);
       expect(page.counts.OBJECT).toBe(codes.length);
@@ -338,12 +407,92 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         "PLAIN",
       ]);
       expect(codesOf(await filtered({ tag: `${tags[0]}X` }))).toEqual([]);
+      expect(
+        (await filtered({ tag: `!${tags.join(",")}` })).counts.OBJECT,
+      ).toBe(OBJECTS.length - 2);
       await callOpenbis(session, "deleteTags", [
         tags.map((tag) =>
           dto("tag.id.TagPermId", { permId: `/${userId}/${tag}` }),
         ),
         dto("tag.delete.TagDeletionOptions", { reason: "Test of the search" }),
       ]);
+    });
+
+    it("counts all entities with a filter, and without what matches it", async () => {
+      // Not what other tests create at the moment.
+      const old = {
+        id: "modified",
+        value: `..${new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10)}`,
+      };
+      for (const kind of ["COLLECTION", "OBJECT", "DATASET"] as const) {
+        const first = { ...EMPTY_SEARCH, kind, filters: [old] };
+        const options = await fetchSearchOptions(session, first);
+        const count = async (...filters: SearchFilter[]) => {
+          const fields = getFilterFields(kind, options);
+          const { active } = resolveFilters(fields, [old, ...filters]);
+          expect(active).toHaveLength(filters.length + 1);
+          return (await fetchSearchPage(session, first, active)).counts;
+        };
+        const all = await count();
+        const types = options.types[kind].map(({ code }) => code);
+        for (const [id, value] of [
+          ["type", types[0]],
+          ["type", types.slice(0, 3).join(",")],
+          ["in", "/space/DEFAULT"],
+          ...options.places
+            .filter(
+              (place) => kind !== "COLLECTION" || place.kind !== "COLLECTION",
+            )
+            .slice(-1)
+            .map((place) => ["in", entityHref(place.kind, place.permId)]),
+          ["created", "2020-01-01.."],
+          ["created", "..2010-01-01"],
+          ["by", userId],
+          ["changedBy", userId],
+          ["tag", options.tags[0] ?? "NLB_NONE"],
+        ]) {
+          const matching = await count({ id, value });
+          const others = await count({ id, value: `!${value}` });
+          expect(matching[kind] + others[kind], `${kind} ${id}=${value}`).toBe(
+            all[kind],
+          );
+          // The filter does not fit them, and openBIS would ignore the sign.
+          expect(others.SPACE).toBe(all.SPACE);
+          expect(others.PROJECT).toBe(all.PROJECT);
+        }
+      }
+    });
+
+    it("accepts filters for related datasets and objects", async () => {
+      const type = async (kind: "OBJECT" | "DATASET") =>
+        (await fetchSearchOptions(session, { kind, filters: [] })).types[
+          kind
+        ][0].code;
+      const [objectType, datasetType] = [
+        await type("OBJECT"),
+        await type("DATASET"),
+      ];
+      const query: SearchQuery = { ...EMPTY_SEARCH, kind: "DATASET" };
+      for (const filters of [
+        [{ id: "object.type", value: objectType }],
+        [{ id: "object.text", value: "a" }],
+        [
+          { id: "parent.type", value: datasetType },
+          { id: "child.text", value: "2" },
+        ],
+      ]) {
+        const options = await fetchSearchOptions(session, {
+          ...query,
+          filters,
+        });
+        const { active } = resolveFilters(
+          getFilterFields("DATASET", options),
+          filters,
+        );
+        expect(active).toHaveLength(filters.length);
+        const { counts } = await fetchSearchPage(session, query, active);
+        expect(counts.DATASET).toBeGreaterThanOrEqual(0);
+      }
     });
 
     it("accepts filters for every kind", async () => {
@@ -368,7 +517,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         };
         const fields = getFilterFields(
           "OBJECT",
-          await fetchSearchOptions(session, null, []),
+          await fetchSearchOptions(session, query),
         );
         const { active } = resolveFilters(fields, query.filters);
         expect(active).toHaveLength(1);

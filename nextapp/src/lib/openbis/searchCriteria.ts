@@ -34,6 +34,35 @@ export const filesOfDataset = (permId: string) =>
     ],
   });
 
+/** Those with a parent or child that matches all of the criteria. */
+export const objectsWith = (
+  relation: "PARENTS" | "CHILDREN",
+  criteria: unknown[],
+) =>
+  dto(
+    `sample.search.Sample${relation === "PARENTS" ? "Parents" : "Children"}SearchCriteria`,
+    { relation, operator: "AND", criteria },
+  );
+export const datasetsWith = (
+  relation: "PARENTS" | "CHILDREN",
+  criteria: unknown[],
+) =>
+  dto(
+    `dataset.search.DataSet${relation === "PARENTS" ? "Parents" : "Children"}SearchCriteria`,
+    { relation, operator: "AND", criteria },
+  );
+
+/**
+ * Those that a search does not find, also those without a value.
+ *
+ * openBIS ignores this, and finds the opposite, for spaces and projects, and if
+ * the search has another one of its kind or a relation in it.
+ */
+export const excluded = (found: Record<string, unknown>) => ({
+  ...found,
+  negated: true,
+});
+
 /** Those that match at least one of the criteria. */
 export const anyProjects = (...criteria: unknown[]) =>
   search("project.search.ProjectSearchCriteria", criteria, "OR");

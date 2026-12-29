@@ -8,6 +8,7 @@ import {
   type EntityPageId,
 } from "@/lib/utils/entityHref";
 import { firstParam } from "@/lib/utils/firstParam";
+import { relationPrefix } from "./searchRelations";
 import { MAX_SEARCH_LENGTH, parseSearchWords } from "./searchWords";
 
 /** Most searched for first; without a choice, the first one with results is shown. */
@@ -33,9 +34,15 @@ export const DEFAULT_SEARCH_SORT: ListSort = {
 
 /** One filter; `searchFilters.ts` says which there are and what they mean. */
 export interface SearchFilter {
-  /** `type`, `in`, …, or `p.CODE` for a property. */
+  /**
+   * `type`, `in`, …, or `p.CODE` for a property. After `parent.`, `child.`, or
+   * `object.`, it is about an entity next to the result.
+   */
   id: string;
-  /** `A,B` for several choices, `2..8` for a range, otherwise a text. */
+  /**
+   * `A,B` for several choices, `2..8` for a range, otherwise a text; with a `!`
+   * at the start, what must not match (`splitExcluded`).
+   */
   value: string;
 }
 
@@ -68,11 +75,33 @@ export const PROPERTY_PREFIX = "p.";
 
 const COMMON_FILTERS = ["in", "tag", "created", "modified", "by", "changedBy"];
 
-/** Types and their properties belong to one kind of entities. */
-export const isOfKind = (id: string) =>
+const isTypeOrProperty = (id: string) =>
   id === "type" || id.startsWith(PROPERTY_PREFIX);
 
-const isFilter = (id: string) => COMMON_FILTERS.includes(id) || isOfKind(id);
+/** Types, their properties, and relations belong to one kind of entities. */
+export const isOfKind = (id: string) =>
+  relationPrefix(id) !== "" || isTypeOrProperty(id);
+
+export const EXCLUDED_SIGN = "!";
+const isExclusion = ({ value }: SearchFilter) =>
+  value.startsWith(EXCLUDED_SIGN);
+
+/** Only the kinds with types can leave out what matches a filter. */
+export const hasTypes = (
+  kind: OpenbisEntityKind | null,
+): kind is "COLLECTION" | "OBJECT" | "DATASET" =>
+  kind !== null && kind !== "SPACE" && kind !== "PROJECT";
+
+/** Makes sense only after a kind with types was chosen. */
+export const needsKind = (filter: SearchFilter) =>
+  isOfKind(filter.id) || isExclusion(filter);
+
+function isFilter(id: string): boolean {
+  const prefix = relationPrefix(id);
+  const ownId = id.slice(prefix.length);
+  if (isTypeOrProperty(ownId)) return true;
+  return prefix ? ownId === "text" : COMMON_FILTERS.includes(ownId);
+}
 
 /** The same search in another kind, without what only the old one has. */
 export const withKind = (
@@ -84,25 +113,31 @@ export const withKind = (
     : {
         ...query,
         kind,
-        filters: query.filters.filter(({ id }) => !isOfKind(id)),
+        filters: query.filters.filter((filter) =>
+          hasTypes(kind) ? !isOfKind(filter.id) : !needsKind(filter),
+        ),
       };
 
 /**
- * The filters with another value for one of them, `null` to remove it. The
- * properties go with the type.
+ * The filters with another value for one of them, `null` to remove it. Without
+ * a type, or if it is excluded, its properties go, too.
  */
 export function setFilter(
   filters: readonly SearchFilter[],
   id: string,
   value: string | null,
 ): SearchFilter[] {
-  if (value === null)
-    return filters.filter(
-      (filter) => filter.id !== id && !(id === "type" && isOfKind(filter.id)),
-    );
-  return filters.some((filter) => filter.id === id)
-    ? filters.map((filter) => (filter.id === id ? { id, value } : filter))
-    : [...filters, { id, value }];
+  const prefix = relationPrefix(id);
+  const isTypeGone =
+    id === `${prefix}type` && (value === null || isExclusion({ id, value }));
+  const kept = filters.filter(
+    (filter) =>
+      !(isTypeGone && filter.id.startsWith(`${prefix}${PROPERTY_PREFIX}`)),
+  );
+  if (value === null) return kept.filter((filter) => filter.id !== id);
+  return kept.some((filter) => filter.id === id)
+    ? kept.map((filter) => (filter.id === id ? { id, value } : filter))
+    : [...kept, { id, value }];
 }
 
 /** Each filter is a criterion for the server. */
@@ -113,11 +148,10 @@ function parseFilters(
   params: SearchParams,
   kind: OpenbisEntityKind | null,
 ): SearchFilter[] {
-  const hasTypes = kind !== null && kind !== "SPACE" && kind !== "PROJECT";
   return Object.entries(params)
-    .filter(([id]) => isFilter(id) && (hasTypes || !isOfKind(id)))
+    .filter(([id]) => isFilter(id))
     .map(([id, value]) => ({ id, value: firstParam(value)?.trim() ?? "" }))
-    .filter(({ value }) => value)
+    .filter((filter) => filter.value && (hasTypes(kind) || !needsKind(filter)))
     .slice(0, MAX_FILTERS);
 }
 

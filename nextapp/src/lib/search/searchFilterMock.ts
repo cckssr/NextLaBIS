@@ -8,11 +8,13 @@ import type {
 import { parseRawTimestamp } from "@/lib/properties/format/dateTime";
 import { parseEntityHref, type EntityPageId } from "@/lib/utils/entityHref";
 import {
+  groupByRelation,
   toInstants,
   type ActiveFilter,
   type FilterCondition,
   type Range,
 } from "./searchFilters";
+import type { RelationId } from "./searchRelations";
 
 /** Both ends belong to the range. */
 const isWithin = <T extends string | number>(
@@ -53,7 +55,7 @@ function matchesValue(
   dataType: string,
   condition: FilterCondition,
   timeZone: string,
-  objectCodes: ReadonlyMap<string, string>,
+  objectCodes: Codes,
 ): boolean {
   if (raw === null || raw === undefined) return false;
   const values = [raw].flat(2).map(String);
@@ -81,16 +83,58 @@ function matchesValue(
   }
 }
 
-/** Whether an entity matches a filter. */
-export function matchesFilter(
-  {
-    entity,
-    properties,
-  }: { entity: OpenbisEntity; properties: RawPropertyValues },
-  { field: { id, propertyType }, condition }: ActiveFilter,
+/** An entity as the filters need it. */
+interface MockEntity {
+  entity: OpenbisEntity;
+  properties: RawPropertyValues;
+}
+
+/** The permIds of the entities next to it. */
+function relatedIds(entity: OpenbisEntity, relation: RelationId): string[] {
+  if (relation === "object")
+    return entity.kind === "DATASET" && entity.object
+      ? [entity.object.permId]
+      : [];
+  if (entity.kind !== "OBJECT" && entity.kind !== "DATASET") return [];
+  const refs = relation === "parent" ? entity.parents : entity.children;
+  return (refs ?? []).map(({ permId }) => permId);
+}
+
+/** Whether an entity matches all of the filters. */
+export function matchesFilters(
+  candidate: MockEntity,
+  filters: readonly ActiveFilter[],
   timeZone: string,
   /** By permId. */
-  objectCodes: ReadonlyMap<string, string>,
+  entities: ReadonlyMap<string, MockEntity>,
+): boolean {
+  const objectCodes = {
+    get: (permId: string) => entities.get(permId)?.entity.code,
+  };
+  return (
+    filters
+      .filter(({ field }) => !field.relation)
+      .every(
+        (filter) =>
+          matchesFilter(candidate, filter, timeZone, objectCodes) !==
+          Boolean(filter.isExcluded),
+      ) &&
+    groupByRelation(filters).every(({ relation, filters: own }) =>
+      relatedIds(candidate.entity, relation.id).some((permId) => {
+        const related = entities.get(permId);
+        return related && matchesFilters(related, own, timeZone, entities);
+      }),
+    )
+  );
+}
+
+type Codes = Pick<ReadonlyMap<string, string>, "get">;
+
+function matchesFilter(
+  { entity, properties }: MockEntity,
+  { field: { id, propertyType }, condition }: ActiveFilter,
+  timeZone: string,
+  objectCodes: Codes,
 ): boolean {
   if (propertyType)
     return matchesValue(
@@ -106,6 +150,12 @@ export function matchesFilter(
       id === "created" ? entity.registrationDate : entity.modificationDate;
     return isWithin(toInstant(date), toInstants(condition.range, timeZone));
   }
+  if (condition.form === "text")
+    return [entity.code, properties.$NAME].some((text) =>
+      String(text ?? "")
+        .toLowerCase()
+        .includes(condition.text.toLowerCase()),
+    );
   if (condition.form !== "choice") return false;
   const { values } = condition;
   switch (id) {

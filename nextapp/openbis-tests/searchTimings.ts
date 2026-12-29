@@ -10,6 +10,7 @@ import { getFilterFields, resolveSearch } from "@/lib/search/searchFilters";
 import {
   EMPTY_SEARCH,
   SEARCH_PAGE_SIZE,
+  type SearchFilter,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { connect, server, userId } from "./connection";
@@ -95,15 +96,23 @@ function getCases(
     { id: "created", value: "2000-01-01.." },
     { id: "by", value: userId },
   ];
+  const ofType = { kind: "OBJECT", filters } as const;
   /** As the page does, with loading what the filters offer. */
-  const filtered = (text: string) => async () => {
-    const options = await fetchSearchOptions(session, "OBJECT", [type]);
-    const { query, active } = resolveSearch(
-      { ...EMPTY_SEARCH, kind: "OBJECT", text, filters },
-      options,
-    );
-    return (await fetchSearchPage(session, query, active)).counts.OBJECT;
-  };
+  const filtered =
+    (text: string, others: SearchFilter[] = []) =>
+    async () => {
+      const options = await fetchSearchOptions(session, ofType);
+      const { query, active } = resolveSearch(
+        {
+          ...EMPTY_SEARCH,
+          kind: "OBJECT",
+          text,
+          filters: [...filters, ...others],
+        },
+        options,
+      );
+      return (await fetchSearchPage(session, query, active)).counts.OBJECT;
+    };
   const often = first.slice(0, 2);
   return [
     {
@@ -132,12 +141,19 @@ function getCases(
     {
       name: "choices of the filters",
       run: async () => {
-        const options = await fetchSearchOptions(session, "OBJECT", [type]);
+        const options = await fetchSearchOptions(session, ofType);
         return getFilterFields("OBJECT", options).length;
       },
     },
     { name: "whole page: three filters", run: filtered("") },
     { name: "whole page: filters and word", run: filtered(first) },
+    {
+      name: "whole page: excluded tag, and parents",
+      run: filtered("", [
+        { id: "tag", value: "!NLB_NONE" },
+        { id: "parent.text", value: often },
+      ]),
+    },
   ];
 }
 

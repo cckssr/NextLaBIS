@@ -70,6 +70,14 @@ export const ManyChoices: Story = {
   args: { field: fieldOf("Core material"), value: "CDSE,PBS,INP" },
 };
 
+export const Excluded: Story = {
+  args: { field: fieldOf("Core material"), value: "!CDSE,INP" },
+};
+
+export const OfParent: Story = {
+  args: { field: fieldOf("Parent › Code or name"), value: "PRECURSOR" },
+};
+
 /** Cut off, so that several filters fit on one row. */
 export const LongText: Story = {
   args: {

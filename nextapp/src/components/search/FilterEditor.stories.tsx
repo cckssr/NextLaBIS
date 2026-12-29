@@ -90,6 +90,36 @@ export const Terms: Story = {
   },
 };
 
+/** Everything without one of the terms, also without a value. */
+export const Exclude: Story = {
+  args: { field: fieldOf("Core material"), value: "CDSE,INP" },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Exclude" }));
+    await expect(canvas.getByText("None of them may match")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
+    await expect(args.onApply).toHaveBeenLastCalledWith("!CDSE,INP");
+  },
+};
+
+/** Starts as it is set, and can be turned back. */
+export const Excluded: Story = {
+  args: { field: fieldOf("Particle size (nm)"), value: "!2..8" },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByLabelText(/from$/)).toHaveValue("2");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Exclude" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
+    await expect(args.onApply).toHaveBeenLastCalledWith("2..8");
+  },
+};
+
+/** openBIS cannot exclude what a parent has, so there is no choice for it. */
+export const OfParent: Story = {
+  args: { field: fieldOf("Parent › Code or name"), value: "QD_" },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("checkbox")).toBeNull();
+  },
+};
+
 export const YesOrNo: Story = {
   args: { field: fieldOf("Validated"), value: "true" },
 };
