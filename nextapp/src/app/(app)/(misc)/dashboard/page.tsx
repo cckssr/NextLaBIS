@@ -11,8 +11,18 @@ export const metadata: Metadata = { title: "Dashboard" };
 /** More would push the rest of the page too far down. */
 const MAX_SPACES = 4;
 
-export default async function DashboardPage() {
-  const { spaces } = await getDashboardOverview(MAX_SPACES);
+export interface DashboardPageProps {
+  /** `spaces=all` shows all of them, see `SpacesOverviewCard`. */
+  searchParams: Promise<{ spaces?: string | string[] }>;
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
+  const showsAll = (await searchParams).spaces === "all";
+  const { spaces, total } = await getDashboardOverview(
+    showsAll ? undefined : MAX_SPACES,
+  );
 
   return (
     <Stack>
@@ -21,7 +31,11 @@ export default async function DashboardPage() {
       {/* Spaces on the left, activities on the right; below each other on phones. */}
       <Grid mt="md" gap="md">
         <GridCol span={{ base: 12, md: 8 }}>
-          <SpacesOverviewCard maxSpaceCount={MAX_SPACES} spaces={spaces} />
+          <SpacesOverviewCard
+            spaces={spaces}
+            total={total}
+            canCollapse={total > MAX_SPACES}
+          />
         </GridCol>
         <GridCol span={{ base: 12, md: 4 }}>
           <ActivitiesOverviewCard />

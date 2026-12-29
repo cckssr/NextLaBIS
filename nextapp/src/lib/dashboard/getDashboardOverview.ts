@@ -8,11 +8,11 @@ import type { DashboardOverview } from "./model";
  * Fetch the data of the dashboard page.
  * Without an openBIS server it returns mock data.
  *
- * @param maxSpaces How many spaces the page shows
+ * @param maxSpaces How many spaces the page shows; all without it
  * @returns Dashboard overview data
  */
 export async function getDashboardOverview(
-  maxSpaces: number,
+  maxSpaces?: number,
 ): Promise<DashboardOverview> {
   if (!getOpenbisServer()) return getDashboardOverviewMock(maxSpaces);
   return runAsUser((session) => fetchDashboardOverview(session, maxSpaces));
