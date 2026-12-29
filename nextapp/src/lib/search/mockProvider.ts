@@ -54,7 +54,7 @@ import {
 import { relationsOf } from "./searchRelations";
 import { matchesFilters } from "./searchFilterMock";
 import { toSearchValues } from "./searchValues";
-import { parseSearchWords } from "./searchWords";
+import { isSingleWord, parseSearchWords } from "./searchWords";
 
 /** Spaces and projects are found only by their code, as in openBIS. */
 function placeHit(entity: OpenbisSpace | OpenbisProject) {
@@ -148,7 +148,7 @@ export function searchEntitiesMock(text: string): SearchResult {
   const found = getCandidates()
     .filter((candidate) =>
       // As openBIS, see `searchAllKinds`.
-      matches(candidate, words, words.length > 1 ? isPartOf : startsWordIn),
+      matches(candidate, words, isSingleWord(words) ? startsWordIn : isPartOf),
     )
     .map(({ hit, values }) => ({
       ...hit,
