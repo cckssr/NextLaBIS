@@ -1,35 +1,40 @@
 "use client";
 
-import { Stack, Title } from "@mantine/core";
+import { Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-import type { SearchResultPage } from "@/lib/search/model";
+import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import type { SearchPageData } from "@/lib/search/model";
 import {
   canSearch,
+  SEARCH_KINDS,
   searchHref,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
+import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
 import { SearchResults } from "./SearchResults.client";
 import { SearchTips } from "./SearchTips.client";
 
-export interface SearchPageProps {
-  query: SearchQuery;
-  /** `null` if there is nothing to search for. */
-  result: SearchResultPage | null;
-}
+export type SearchPageProps = SearchPageData;
 
 /**
- * The search page: the text, the kinds of entities, and a table with the
+ * The search page: the text, filters, the kinds of entities, and a table with the
  * results. All of it is in the address, so that a search can be shared, and
  * the back button leads to the search before.
  *
  * Client Component: router and pending state.
  */
-export function SearchPage({ query, result }: SearchPageProps) {
+export function SearchPage({
+  query,
+  problems,
+  fields,
+  result,
+}: SearchPageProps) {
   const router = useRouter();
+  const timeZone = useDisplayTimeZone();
   const [isLoading, startLoading] = useTransition();
 
   const search = (patch: Partial<SearchQuery>) =>
@@ -50,6 +55,27 @@ export function SearchPage({ query, result }: SearchPageProps) {
         isLoading={isLoading}
         onSearch={(text) => search({ text })}
       />
+      {/* What else has to match. */}
+      <FilterBar
+        fields={fields}
+        filters={query.filters}
+        onChange={(filters) =>
+          search({
+            filters,
+            timeZone,
+            // Types belong to the kind that the menu was for.
+            ...(filters.some(({ id }) => id === "type") && {
+              kind: result?.kind ?? query.kind ?? SEARCH_KINDS[0],
+            }),
+          })
+        }
+      />
+      {/* Filters of an old or changed link that do not fit. */}
+      {problems.length > 0 && (
+        <Text size="sm" c="warning" role="alert">
+          Left out: {problems.join(" ")}
+        </Text>
+      )}
       {result ? (
         <>
           {/* Kinds of entities, with the number of results. */}
@@ -57,6 +83,7 @@ export function SearchPage({ query, result }: SearchPageProps) {
           {/* The results of one kind. */}
           <SearchResults
             query={query}
+            fields={fields}
             result={result}
             isLoading={isLoading}
             onChange={search}

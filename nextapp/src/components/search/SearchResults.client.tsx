@@ -10,6 +10,8 @@ import {
 import { LIST_SORT_FIELDS } from "@/lib/entities/entityList";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
+import { formatPropertyValue } from "@/lib/properties/format/formatPropertyValue";
+import type { FilterField } from "@/lib/search/searchFilters";
 import type { SearchResultPage, SearchRow } from "@/lib/search/model";
 import { SEARCH_PAGE_SIZE, type SearchQuery } from "@/lib/search/searchQuery";
 import { parseSearchWords } from "@/lib/search/searchWords";
@@ -47,8 +49,12 @@ const CONTROL_LABEL = {
   last: "Last page",
 };
 
+const NO_FIELDS: FilterField[] = [];
+
 export interface SearchResultsProps {
   query: SearchQuery;
+  /** The properties among the filters become columns. */
+  fields?: FilterField[];
   result: SearchResultPage;
   /** Other results are loading. */
   isLoading?: boolean;
@@ -62,6 +68,7 @@ export interface SearchResultsProps {
  */
 export function SearchResults({
   query,
+  fields = NO_FIELDS,
   result: { kind, counts, rows },
   isLoading = false,
   onChange,
@@ -70,6 +77,18 @@ export function SearchResults({
   const timeZone = useDisplayTimeZone();
   const total = counts[kind];
   const start = (query.page - 1) * SEARCH_PAGE_SIZE;
+
+  const properties = useMemo(
+    () =>
+      fields.filter(
+        ({ id, propertyType }) =>
+          // Of a linked object, only the permId is known here.
+          propertyType &&
+          propertyType.dataType !== "OBJECT" &&
+          query.filters.some((filter) => filter.id === id),
+      ),
+    [fields, query.filters],
+  );
 
   const data = useMemo(
     () =>
@@ -83,27 +102,48 @@ export function SearchResults({
         place: row.place,
         modified: row.modificationDate.toISOString(),
         modifiedDay: formatDay(row.modificationDate, locale, timeZone),
+        ...Object.fromEntries(
+          properties.map(({ id, propertyType }) => [
+            id,
+            (propertyType &&
+              formatPropertyValue(propertyType, row.values[propertyType.code], {
+                locale,
+                timeZone,
+                objects: [],
+              })) ??
+              "",
+          ]),
+        ),
       })),
-    [rows, locale, timeZone],
+    [rows, properties, locale, timeZone],
   );
 
   const words = parseSearchWords(query.text);
-  const columns = COLUMNS.filter(
-    ({ key }) =>
-      FIXED_COLUMNS.includes(key) ||
-      data.some((row) => row[key as keyof (typeof data)[number]]),
-  ).map((column) => ({
-    ...column,
-    sortable: sortFieldOf(column.key) !== undefined,
-    highlight: NOT_HIGHLIGHTED.includes(column.key) ? undefined : words,
+  const propertyColumns = properties.map(({ id, label, form }) => ({
+    key: id,
+    label,
+    minWidth: form === "text" ? 200 : 120,
   }));
+  const columns = COLUMNS.toSpliced(2, 0, ...propertyColumns)
+    .filter(
+      ({ key }) =>
+        FIXED_COLUMNS.includes(key) ||
+        data.some((row) => row[key as keyof (typeof data)[number]]),
+    )
+    .map((column) => ({
+      ...column,
+      sortable: sortFieldOf(column.key) !== undefined,
+      highlight: NOT_HIGHLIGHTED.includes(column.key) ? undefined : words,
+    }));
 
   if (total === 0)
     return (
       <Text role="status">
         Nothing found.{" "}
         <Text span inherit c="dimmed">
-          Every word has to match: try fewer words, or only a part of one.
+          {query.filters.length > 0
+            ? "Every word and every filter has to match: try to remove one."
+            : "Every word has to match: try fewer words, or only a part of one."}
         </Text>
       </Text>
     );

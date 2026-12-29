@@ -1,0 +1,102 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, screen, waitFor } from "storybook/test";
+
+import { getSearchPageDataMock } from "@/lib/search/mockProvider";
+import { EMPTY_SEARCH, type SearchFilter } from "@/lib/search/searchQuery";
+import { FilterBar } from "./FilterBar.client";
+
+function argsOf(filters: SearchFilter[]) {
+  const { fields } = getSearchPageDataMock({
+    ...EMPTY_SEARCH,
+    kind: "OBJECT",
+    filters,
+  });
+  return { fields, filters };
+}
+
+const TYPE = { id: "type", value: "QUANTUM_DOT_SAMPLE" };
+const MANY = [
+  TYPE,
+  { id: "in", value: "/space/SPACE_ONE" },
+  { id: "created", value: "2024-01-01.." },
+  { id: "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM", value: "2..8" },
+  { id: "p.QUANTUM_DOT_SAMPLE.CORE_MATERIAL", value: "CDSE,INP" },
+  { id: "p.QUANTUM_DOT_SAMPLE.IS_VALIDATED", value: "true" },
+  { id: "p.QUANTUM_DOT_SAMPLE.PREPARATION_NOTES", value: "washed" },
+];
+
+const meta = {
+  title: "Search/FilterBar",
+  component: FilterBar,
+  parameters: { layout: "padded" },
+  args: { ...argsOf([TYPE]), onChange: fn() },
+} satisfies Meta<typeof FilterBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** After a type was chosen, the menu has its properties. */
+export const Default: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await expect(screen.queryByRole("menuitem", { name: "Type" })).toBeNull();
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Preparation notes" }),
+    );
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Preparation notes" }),
+      "washed{Enter}",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith([
+      TYPE,
+      { id: "p.QUANTUM_DOT_SAMPLE.PREPARATION_NOTES", value: "washed" },
+    ]);
+  },
+};
+
+export const NoFilters: Story = {
+  args: argsOf([]),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    const hint = await screen.findByText("Choose a type first");
+    await waitFor(() => expect(hint).toBeVisible());
+  },
+};
+
+/** One row; the button shows the others. */
+export const Overflow: Story = {
+  args: argsOf(MANY),
+  decorators: [
+    (Story) => (
+      <div style={{ width: 640 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ args, canvas, userEvent }) => {
+    // The list first measures itself, and replaces its buttons then.
+    await waitFor(async () => {
+      const more = canvas.queryByRole("button", { name: /more$/ });
+      if (more) await userEvent.click(more);
+      await expect(
+        canvas.getByRole("button", { name: /^Preparation notes/ }),
+      ).toBeVisible();
+    });
+    await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith([]);
+  },
+};
+
+export const Mobile: Story = {
+  args: argsOf(MANY),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Created by" }),
+    );
+    await expect(
+      await screen.findByRole("combobox", { name: "Created by" }),
+    ).toBeInTheDocument();
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};

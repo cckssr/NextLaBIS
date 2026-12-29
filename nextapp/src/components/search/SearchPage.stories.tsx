@@ -1,15 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect } from "storybook/test";
+import { expect, screen } from "storybook/test";
 
-import { getSearchPageMock } from "@/lib/search/mockProvider";
+import { getSearchPageDataMock } from "@/lib/search/mockProvider";
 import { EMPTY_SEARCH, type SearchQuery } from "@/lib/search/searchQuery";
 import { SearchPage } from "./SearchPage.client";
 
 /** What the page gets for a search. */
 function argsOf(patch: Partial<SearchQuery>) {
-  const query = { ...EMPTY_SEARCH, ...patch };
-  return { query, result: getSearchPageMock(query) };
+  return getSearchPageDataMock({ ...EMPTY_SEARCH, ...patch });
 }
 
 const meta = {
@@ -38,7 +37,7 @@ export const Default: Story = {
 
 /** Before anything was searched for: examples, each a link to its results. */
 export const Empty: Story = {
-  args: { query: EMPTY_SEARCH, result: null },
+  args: argsOf({}),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "spectro" })).toHaveAttribute(
       "href",
@@ -48,7 +47,7 @@ export const Empty: Story = {
 };
 
 export const TooShort: Story = {
-  args: { query: { ...EMPTY_SEARCH, text: "a" }, result: null },
+  args: argsOf({ text: "a" }),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent(/at least 2/);
   },
@@ -77,6 +76,66 @@ export const SecondPage: Story = {
       { scroll: true },
     );
   },
+};
+
+const filtered = argsOf({
+  kind: "OBJECT",
+  filters: [
+    { id: "type", value: "QUANTUM_DOT_SAMPLE" },
+    { id: "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM", value: "2..6" },
+  ],
+});
+
+/** Filters need no text. Each property among them is a column. */
+export const Filtered: Story = {
+  args: filtered,
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("columnheader", { name: /Particle size/ }),
+    ).toBeVisible();
+    // The properties belong to the type, so they go with it.
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove filter Type" }),
+    );
+    await expect(getRouter().push).toHaveBeenLastCalledWith(
+      "/search?kind=object",
+      { scroll: false },
+    );
+  },
+};
+
+/** A new filter starts with its inputs; it is applied with the button. */
+export const AddFilter: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Created" }),
+    );
+    const from = await screen.findByLabelText("Created from");
+    await userEvent.type(from, "2024-01-15");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await expect(getRouter().push).toHaveBeenLastCalledWith(
+      expect.stringContaining("/search?q=cdse&created=2024-01-15.."),
+      { scroll: false },
+    );
+  },
+};
+
+/** An old link can have a filter that no longer fits. */
+export const UnknownFilter: Story = {
+  args: argsOf({
+    text: "cdse",
+    kind: "OBJECT",
+    filters: [{ id: "p.GONE", value: "2..6" }],
+  }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(/no filter GONE/);
+  },
+};
+
+export const FilteredMobile: Story = {
+  args: filtered,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
 export const Mobile: Story = {

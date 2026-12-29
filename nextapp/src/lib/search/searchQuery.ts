@@ -23,9 +23,21 @@ export const DEFAULT_SEARCH_SORT: ListSort = {
   descending: true,
 };
 
+/** One filter; `searchFilters.ts` says which there are and what they mean. */
+export interface SearchFilter {
+  /** `type`, `in`, …, or `p.CODE` for a property. */
+  id: string;
+  /** `A,B` for several choices, `2..8` for a range, otherwise a text. */
+  value: string;
+}
+
 export interface SearchQuery {
   /** As typed. */
   text: string;
+  /** Every one has to match; each `id` is there only once. */
+  filters: SearchFilter[];
+  /** Of the days in filters (IANA name), so that a link has the same results. */
+  timeZone: string;
   /** `null` for the first kind with results. */
   kind: OpenbisEntityKind | null;
   sort: ListSort;
@@ -33,12 +45,82 @@ export interface SearchQuery {
   page: number;
 }
 
+const DEFAULT_TIME_ZONE = "UTC";
+
 export const EMPTY_SEARCH: SearchQuery = {
   text: "",
+  filters: [],
+  timeZone: DEFAULT_TIME_ZONE,
   kind: null,
   sort: DEFAULT_SEARCH_SORT,
   page: 1,
 };
+
+export const PROPERTY_PREFIX = "p.";
+
+const COMMON_FILTERS = ["in", "tag", "created", "modified", "by", "changedBy"];
+
+/** Types and their properties belong to one kind of entities. */
+export const isOfKind = (id: string) =>
+  id === "type" || id.startsWith(PROPERTY_PREFIX);
+
+const isFilter = (id: string) => COMMON_FILTERS.includes(id) || isOfKind(id);
+
+/** The same search in another kind, without what only the old one has. */
+export const withKind = (
+  query: SearchQuery,
+  kind: OpenbisEntityKind | null,
+): SearchQuery =>
+  kind === query.kind
+    ? query
+    : {
+        ...query,
+        kind,
+        filters: query.filters.filter(({ id }) => !isOfKind(id)),
+      };
+
+/**
+ * The filters with another value for one of them, `null` to remove it. The
+ * properties go with the type.
+ */
+export function setFilter(
+  filters: readonly SearchFilter[],
+  id: string,
+  value: string | null,
+): SearchFilter[] {
+  if (value === null)
+    return filters.filter(
+      (filter) => filter.id !== id && !(id === "type" && isOfKind(filter.id)),
+    );
+  return filters.some((filter) => filter.id === id)
+    ? filters.map((filter) => (filter.id === id ? { id, value } : filter))
+    : [...filters, { id, value }];
+}
+
+/** Each filter is a criterion for the server. */
+const MAX_FILTERS = 20;
+
+/** Without a kind, or with one without types, there are only the common ones. */
+function parseFilters(
+  params: SearchParams,
+  kind: OpenbisEntityKind | null,
+): SearchFilter[] {
+  const hasTypes = kind !== null && kind !== "SPACE" && kind !== "PROJECT";
+  return Object.entries(params)
+    .filter(([id]) => isFilter(id) && (hasTypes || !isOfKind(id)))
+    .map(([id, value]) => ({ id, value: firstParam(value)?.trim() ?? "" }))
+    .filter(({ value }) => value)
+    .slice(0, MAX_FILTERS);
+}
+
+function parseTimeZone(name: string | undefined): string {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: name });
+    return name || DEFAULT_TIME_ZONE;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -53,9 +135,12 @@ function parseSort(param: string | undefined): ListSort {
 /** Reads the address made by `searchHref`; what makes no sense is left out. */
 export function parseSearchQuery(params: SearchParams): SearchQuery {
   const page = Number(firstParam(params.page));
+  const kind = parseEntityKind(firstParam(params.kind) ?? "");
   return {
     text: (firstParam(params.q) ?? "").slice(0, MAX_SEARCH_LENGTH),
-    kind: parseEntityKind(firstParam(params.kind) ?? ""),
+    filters: parseFilters(params, kind),
+    timeZone: parseTimeZone(firstParam(params.tz)),
+    kind,
     sort: parseSort(firstParam(params.sort)),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
@@ -63,10 +148,16 @@ export function parseSearchQuery(params: SearchParams): SearchQuery {
 
 /** The search page, matching `src/app/(app)/(misc)/search`. */
 export function searchHref(query: Partial<SearchQuery>): string {
-  const { text, kind, sort, page } = { ...EMPTY_SEARCH, ...query };
+  const { text, filters, timeZone, kind, sort, page } = {
+    ...EMPTY_SEARCH,
+    ...query,
+  };
   const params = new URLSearchParams();
   if (text.trim()) params.set("q", text.trim());
   if (kind) params.set("kind", entityKindPath(kind).slice(1));
+  for (const { id, value } of filters) params.set(id, value);
+  if (filters.length > 0 && timeZone !== DEFAULT_TIME_ZONE)
+    params.set("tz", timeZone);
   const { field, descending } = sort;
   if (
     field !== DEFAULT_SEARCH_SORT.field ||
@@ -78,5 +169,5 @@ export function searchHref(query: Partial<SearchQuery>): string {
 }
 
 /** Whether there is something to search for. */
-export const canSearch = ({ text }: SearchQuery) =>
-  parseSearchWords(text).length > 0;
+export const canSearch = ({ text, filters }: SearchQuery) =>
+  parseSearchWords(text).length > 0 || filters.length > 0;

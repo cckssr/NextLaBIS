@@ -8,7 +8,7 @@ covers:
   - nextapp/src/components/search
 ---
 
-Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/components/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`, `nextapp/src/lib/openbis/fetchSearchPage.ts`
+Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/components/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`, `nextapp/src/lib/openbis/fetchSearchPage.ts`, `nextapp/src/lib/openbis/fetchSearchOptions.ts`, `nextapp/src/lib/openbis/searchFilterCriteria.ts`
 
 | File or component | Role |
 | --- | --- |
@@ -20,6 +20,7 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `getSearchPage.ts` | The same for the search page |
 | `searchQuery.ts` | What the page looks for, read from its address and written to it |
 | `searchWords.ts` | The words of a text |
+| `searchFilters.ts` | The filters there are, what their values mean, and their text |
 | `searchTips.ts` | Examples for the help; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
@@ -44,6 +45,27 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
 - **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
 - **"Found in" names the value** with the words, unless another column shows them.
+
+## Filters
+
+- **Every filter has to match,** together with the text or without one.
+- **The data type of a property decides how it is filtered**, so nobody has to choose an operator:
+
+| Data type | Filter |
+| --- | --- |
+| `INTEGER`, `REAL` | From and to, both included, each optional |
+| `DATE`, `TIMESTAMP` | The same with days |
+| `CONTROLLEDVOCABULARY` | Terms, one of which has to match |
+| `BOOLEAN` | Yes or no |
+| `VARCHAR`, `MULTILINE_VARCHAR`, `HYPERLINK`, `XML`, `JSON` | Any part of the text |
+| `OBJECT` | Any part of the code of the linked object, or its permId |
+| `MATERIAL`, `ARRAY_*` | None, because openBIS does not search them |
+
+- **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
+- **Other filters are the place, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag.
+- **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
+- **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
+- **In the address**, a filter is e.g. `type=A,B`, `in=/project/<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. The page leaves out a filter that does not fit, and says so.
 
 ## What is found
 

@@ -49,6 +49,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
 | `searchAllKinds.ts`, `fetchSearchPage.ts` | The [search](search.md) for entities of every kind: the best results, and all of one kind page by page |
+| `fetchSearchOptions.ts`, `searchFilterCriteria.ts` | The filters of the search: what they offer, and their criteria |
 | `searchHit.ts` | Translates DTOs into results of a search |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
 | `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one |
@@ -67,6 +68,10 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **The full-text search fails on a backslash** (`searchGlobally`), escaped or not, so `parseSearchWords` leaves it out. The search also reduces English words to their stem: "dots" finds "dot", and the value it names then does not contain the word.
 - **Two texts in one full-text search are hardly ever found.** openBIS compares the results of both including their scores, and keeps only the equal ones.
 - **On openBIS 7, a search in all properties also finds an object by the values of the objects it links to.** 20.10 finds it only by their ids.
+- **A search for a property fails if the data type does not fit**, e.g. a number for a `VARCHAR`, or if no property has the code. A `DATE` must have no time zone, a `TIMESTAMP` needs one; without it, the zone of the server counts.
+- **`SamplePropertySearchCriteria` is of no use.** 20.10 ignores its content and finds every object with a value, 7 accepts only the code and the permId. A `StringPropertySearchCriteria` finds a linked object by code and permId on both.
+- **Spaces have no modifier and no date of the last change**, and spaces and projects no tags. Searching for these is an SQL error.
+- **No text can end with a backslash** in a search, however it is escaped. `searchCriteria.ts` sends `?` for each, which stands for any character.
 - **20.10 has no search for the permId of a dataset**, and answers with an error. It is the code of the dataset, so search for that.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
 - **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.

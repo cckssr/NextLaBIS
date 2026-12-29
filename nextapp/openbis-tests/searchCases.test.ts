@@ -3,18 +3,24 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import {
   callOpenbis,
+  dto,
   callPublic,
   type OpenbisSession,
 } from "@/lib/openbis/rpc";
+import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
+import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
+import { getFilterFields, resolveFilters } from "@/lib/search/searchFilters";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import type { SearchResultPage } from "@/lib/search/model";
 import { EMPTY_SEARCH, type SearchQuery } from "@/lib/search/searchQuery";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
-import { categoryOf, connect, server } from "./connection";
+import { categoryOf, connect, server, userId } from "./connection";
 import {
   createSearchData,
+  DATA_TYPES,
   type SearchData,
   type TestObject,
+  type TestProperty,
 } from "./searchData";
 import { mayWrite } from "./testSpace";
 
@@ -46,15 +52,20 @@ const OBJECTS: TestObject[] = [
   { code: "EMOJI", values: { TEXT: `${KEY} flask🧪red` } },
   { code: "LINES", values: { NOTE: `${KEY} first line\nsecond line` } },
   { code: "LONG", values: { NOTE: `${"filler ".repeat(3000)}${KEY} endword` } },
-  { code: "NUMBERS", values: { TEXT: KEY, COUNT: "8675309", VALUE: "2.75" } },
+  {
+    code: "NUMBERS",
+    values: { TEXT: KEY, COUNT: "8675309", VALUE: "2.75", FLAG: "true" },
+  },
   {
     code: "NEGATIVE",
-    values: { TEXT: KEY, COUNT: "-7418529", VALUE: "-98.25" },
+    values: { TEXT: KEY, COUNT: "-7418529", VALUE: "-98.25", FLAG: "false" },
   },
   {
     code: "DATES",
     values: { TEXT: KEY, DAY: "2031-02-03", TIME: "2031-04-05 06:07:08 +0000" },
   },
+  // The last seconds of a day in UTC
+  { code: "LATE", values: { TIME: "2031-04-06 23:59:59 +0000" } },
   { code: "TERM", values: { TEXT: KEY, TERM: "T_TWO" } },
   { code: "LINKED", values: { TEXT: "nothing else" } },
   { code: "LINK", values: { TEXT: KEY, LINK: "LINKED" } },
@@ -148,7 +159,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     expect(await quick(KEY.slice(0, -1))).toHaveLength(8);
     expect(await quick(KEY.slice(1))).toEqual([]);
     expect(codesOf(await searchPage({ text: KEY.slice(1) }))).toHaveLength(
-      OBJECTS.length - 2,
+      OBJECTS.length - 3,
     );
     // Any part of a code.
     expect(await quick("ILDCARD_NO")).toEqual(["WILDCARD_NOT"]);
@@ -172,6 +183,194 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     const long = await match("endword");
     expect(long).toMatchObject({ text: expect.stringContaining("endword") });
     expect((long as { text: string }).text.length).toBeLessThan(200);
+  });
+
+  describe("with filters", () => {
+    /** As the page does, with the filters that the type offers. */
+    async function filtered(
+      filters: Partial<Record<TestProperty | (string & {}), string>>,
+      patch: Partial<SearchQuery> = {},
+    ) {
+      const query: SearchQuery = {
+        ...EMPTY_SEARCH,
+        kind: "OBJECT",
+        ...patch,
+        filters: [
+          { id: "type", value: data.typeCode },
+          ...Object.entries(filters).map(([id, value = ""]) => ({
+            id:
+              id in DATA_TYPES
+                ? `p.${data.propertyCode(id as TestProperty)}`
+                : id,
+            value,
+          })),
+        ],
+      };
+      const options = await fetchSearchOptions(session, query.kind, [
+        data.typeCode,
+      ]);
+      const fields = getFilterFields(query.kind ?? "OBJECT", options);
+      const { active, problems } = resolveFilters(fields, query.filters);
+      expect(problems).toEqual([]);
+      return fetchSearchPage(session, query, active);
+    }
+
+    it.concurrent.for<
+      [filters: Partial<Record<TestProperty, string>>, codes: string[]]
+    >([
+      // Both ends belong to a range.
+      [{ COUNT: "8675309" }, ["NUMBERS"]],
+      [{ COUNT: "8675310.." }, []],
+      [{ COUNT: "..8675308.5" }, ["NEGATIVE"]],
+      [{ COUNT: "-7418529..8675309" }, ["NEGATIVE", "NUMBERS"]],
+      [{ COUNT: "9..1" }, []],
+      [{ COUNT: "..1e19" }, ["NEGATIVE", "NUMBERS"]],
+      [{ VALUE: "2.75" }, ["NUMBERS"]],
+      [{ VALUE: "2.7500001.." }, []],
+      [{ VALUE: "..-98.25" }, ["NEGATIVE"]],
+      [{ VALUE: "-1e300..1e300" }, ["NEGATIVE", "NUMBERS"]],
+      // Days, and the last second of a day
+      [{ DAY: "2031-02-03" }, ["DATES"]],
+      [{ DAY: "2031-02-04.." }, []],
+      [{ DAY: "..2031-02-02" }, []],
+      [{ TIME: "2031-04-05" }, ["DATES"]],
+      [{ TIME: "2031-04-06.." }, ["LATE"]],
+      [{ TIME: "2031-04-06" }, ["LATE"]],
+      [{ TIME: "2031-04-07" }, []],
+      // One of several terms, not a part of one
+      [{ TERM: "T_TWO" }, ["TERM"]],
+      [{ TERM: "T_ONE,T_THREE" }, []],
+      [{ TERM: "T_ONE,T_TWO" }, ["TERM"]],
+      [{ FLAG: "true" }, ["NUMBERS"]],
+      [{ FLAG: "false" }, ["NEGATIVE"]],
+      // Any part of a text, with its signs
+      [{ TEXT: "PECTRO" }, ["PLAIN"]],
+      [{ TEXT: "spectrometer cali" }, ["PLAIN"]],
+      [{ TEXT: "calibration spectrometer" }, []],
+      [{ TEXT: "max%" }, ["PERCENT"]],
+      [{ TEXT: "a%d" }, []],
+      [{ TEXT: "what?" }, ["WILDCARD"]],
+      [{ TEXT: "st*r" }, ["WILDCARD"]],
+      [{ TEXT: "run_7b" }, ["UNDERSCORE"]],
+      [{ TEXT: 'it\'s the "best"' }, ["QUOTES"]],
+      [{ TEXT: "C:\\data\\" }, ["BACKSLASH"]],
+      [{ TEXT: "C:\\data" }, ["BACKSLASH"]],
+      [{ TEXT: "ata\\run" }, ["BACKSLASH"]],
+      [{ TEXT: "größe" }, ["UMLAUT"]],
+      [{ TEXT: "日本" }, ["JAPANESE"]],
+      [{ NOTE: "endword" }, ["LONG"]],
+      [{ LINK: "LINKED" }, ["LINK"]],
+      [{ LINK: "PLAIN" }, []],
+      // All filters have to match.
+      [{ COUNT: "0..", FLAG: "true", VALUE: "2..3" }, ["NUMBERS"]],
+      [{ COUNT: "0..", FLAG: "false" }, []],
+    ])("%j finds %j", async ([filters, codes]) => {
+      const page = await filtered(filters);
+      expect(codesOf(page)).toEqual(codes);
+      expect(page.counts.OBJECT).toBe(codes.length);
+    });
+
+    it("reads days in the time zone of the search", async () => {
+      // The last second of the day in UTC is the next day in Berlin, and the same in New York.
+      const on = async (day: string, timeZone: string) =>
+        codesOf(await filtered({ TIME: day }, { timeZone }));
+      expect(await on("2031-04-07", "Europe/Berlin")).toEqual(["LATE"]);
+      expect(await on("2031-04-06", "Europe/Berlin")).toEqual([]);
+      expect(await on("2031-04-06", "America/New_York")).toEqual(["LATE"]);
+    });
+
+    it("combines a text, filters, and the values of the properties", async () => {
+      const { rows } = await filtered({ VALUE: "..3" }, { text: KEY });
+      expect(codesOf({ rows })).toEqual(["NEGATIVE", "NUMBERS"]);
+      const [row] = rows.filter(({ code }) => code === "NUMBERS");
+      expect(Number(row.values[data.propertyCode("VALUE")])).toBe(2.75);
+      expect(Object.keys(row.values)).toHaveLength(1);
+    });
+
+    it("finds by place, person, and date", async () => {
+      const count = async (filters: Record<string, string>) =>
+        (await filtered(filters)).counts.OBJECT;
+      const { code, projectId } = data.space;
+      expect(await count({ in: `/space/${code}` })).toBe(OBJECTS.length);
+      expect(await count({ in: `/project/${projectId}` })).toBe(OBJECTS.length);
+      expect(await count({ in: `/collection/${data.collectionId}` })).toBe(
+        OBJECTS.length - 1,
+      );
+      expect(await count({ in: "/space/NLB_NOWHERE" })).toBe(0);
+      expect(await count({ in: `/object/${data.ids.PLAIN}` })).toBe(0);
+      expect(await count({ by: userId })).toBe(OBJECTS.length);
+      expect(await count({ changedBy: "nobody" })).toBe(0);
+      const day = (offset: number) =>
+        new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+      expect(await count({ created: `${day(-1)}..${day(1)}` })).toBe(
+        OBJECTS.length,
+      );
+      expect(await count({ created: `${day(2)}..` })).toBe(0);
+      expect(await count({ modified: `..${day(-2)}` })).toBe(0);
+    });
+
+    it("finds by one of several tags, in every kind that has tags", async () => {
+      const tags = [`${data.prefix}_A`, `${data.prefix}_B`];
+      await sendTagPatch(session, "OBJECT", data.ids.PLAIN, {
+        add: [tags[0]],
+        remove: [],
+      });
+      await sendTagPatch(session, "OBJECT", data.ids.LONG, {
+        add: [tags[1]],
+        remove: [],
+      });
+      expect(codesOf(await filtered({ tag: tags[0] }))).toEqual(["PLAIN"]);
+      expect(codesOf(await filtered({ tag: tags.join(",") }))).toEqual([
+        "LONG",
+        "PLAIN",
+      ]);
+      expect(codesOf(await filtered({ tag: `${tags[0]}X` }))).toEqual([]);
+      await callOpenbis(session, "deleteTags", [
+        tags.map((tag) =>
+          dto("tag.id.TagPermId", { permId: `/${userId}/${tag}` }),
+        ),
+        dto("tag.delete.TagDeletionOptions", { reason: "Test of the search" }),
+      ]);
+    });
+
+    it("accepts filters for every kind", async () => {
+      const day = "2000-01-01..";
+      const place = `/space/${data.space.code}`;
+      for (const filters of [
+        { created: day },
+        { modified: day },
+        { by: userId },
+        { changedBy: userId },
+        { in: place },
+        { in: `/project/${data.space.projectId}` },
+        { in: `/collection/${data.collectionId}` },
+        { tag: "NLB_NONE" },
+      ]) {
+        const query: SearchQuery = {
+          ...EMPTY_SEARCH,
+          filters: Object.entries(filters).map(([id, value]) => ({
+            id,
+            value,
+          })),
+        };
+        const fields = getFilterFields(
+          "OBJECT",
+          await fetchSearchOptions(session, null, []),
+        );
+        const { active } = resolveFilters(fields, query.filters);
+        expect(active).toHaveLength(1);
+        const { counts } = await fetchSearchPage(session, query, active);
+        if ("created" in filters)
+          expect(Math.min(...Object.values(counts))).toBeGreaterThan(0);
+        if (filters.in === place)
+          expect(counts).toMatchObject({
+            SPACE: 0,
+            PROJECT: 1,
+            COLLECTION: 1,
+            OBJECT: OBJECTS.length,
+          });
+      }
+    });
   });
 
   it("finds an object by its ids", async () => {

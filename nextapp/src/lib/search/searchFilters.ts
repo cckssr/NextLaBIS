@@ -1,0 +1,354 @@
+/** The filters of the search page: which there are, and what a value means. */
+import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import {
+  parseDateText,
+  parseTimestampText,
+} from "@/lib/properties/format/dateTime";
+import type {
+  PropertyAssignment,
+  PropertyDataType,
+  PropertyTypeDefinition,
+  RawPropertyValues,
+} from "@/lib/properties/model";
+import { entityHref } from "@/lib/utils/entityHref";
+import { formatUserName } from "@/lib/utils/userFunctions";
+import type { SearchOptions } from "./model";
+import {
+  isOfKind,
+  PROPERTY_PREFIX,
+  SEARCH_KINDS,
+  type SearchFilter,
+  type SearchQuery,
+} from "./searchQuery";
+import { MAX_SEARCH_LENGTH } from "./searchWords";
+
+/** How a filter is entered. */
+export type FilterForm = "choice" | "numbers" | "days" | "text";
+
+export interface FilterChoice {
+  value: string;
+  label: string;
+}
+
+/** A filter the user can set. */
+export interface FilterField {
+  /** As in `SearchFilter`. */
+  id: string;
+  label: string;
+  form: FilterForm;
+  /** For a choice. */
+  choices?: FilterChoice[];
+  /** Several choices; one of them has to match. */
+  isMultiple?: boolean;
+  /** What to enter, if the label does not say it. */
+  hint?: string;
+  /** For a property. */
+  propertyType?: PropertyTypeDefinition;
+}
+
+/** Both ends belong to it; `null` for an open one. */
+export interface Range<T> {
+  from: T | null;
+  to: T | null;
+}
+
+/** What a filter asks for. */
+export type FilterCondition =
+  | { form: "choice"; values: string[] }
+  | { form: "numbers"; range: Range<number> }
+  | { form: "days"; range: Range<string> }
+  | { form: "text"; text: string };
+
+/** A filter that can be applied. */
+export interface ActiveFilter {
+  field: FilterField;
+  condition: FilterCondition;
+}
+
+/** The properties that the results show, because a filter is about them. */
+export const propertyCodesOf = (filters: readonly ActiveFilter[]) =>
+  filters.flatMap(({ field }) => field.propertyType?.code ?? []);
+
+export const pickValues = (
+  properties: RawPropertyValues,
+  codes: readonly string[],
+): RawPropertyValues =>
+  Object.fromEntries(codes.map((code) => [code, properties[code]]));
+
+/** Not for the types and properties of one kind of entities. */
+export const isForAllKinds = ({ field }: ActiveFilter) => !isOfKind(field.id);
+
+/** `null`: openBIS does not search these values. */
+const PROPERTY_FORMS: Record<PropertyDataType, FilterForm | null> = {
+  INTEGER: "numbers",
+  REAL: "numbers",
+  BOOLEAN: "choice",
+  CONTROLLEDVOCABULARY: "choice",
+  DATE: "days",
+  TIMESTAMP: "days",
+  VARCHAR: "text",
+  MULTILINE_VARCHAR: "text",
+  HYPERLINK: "text",
+  XML: "text",
+  JSON: "text",
+  OBJECT: "text",
+  MATERIAL: null,
+  ARRAY_INTEGER: null,
+  ARRAY_REAL: null,
+  ARRAY_STRING: null,
+  ARRAY_TIMESTAMP: null,
+};
+
+const BOOLEAN_CHOICES = [
+  { value: "true", label: "Yes" },
+  { value: "false", label: "No" },
+];
+
+function toPropertyField({ propertyType }: PropertyAssignment): FilterField[] {
+  const { code, label, dataType, vocabularyTerms = [] } = propertyType;
+  const form = PROPERTY_FORMS[dataType];
+  if (form === null) return [];
+  const field = { id: `${PROPERTY_PREFIX}${code}`, label, form, propertyType };
+  if (dataType === "BOOLEAN") return [{ ...field, choices: BOOLEAN_CHOICES }];
+  if (dataType === "OBJECT")
+    return [{ ...field, hint: "Code of the linked object" }];
+  if (form !== "choice") return [field];
+  const choices = vocabularyTerms.map((term) => ({
+    value: term.code,
+    label: term.label,
+  }));
+  return [{ ...field, choices, isMultiple: true }];
+}
+
+/** The properties that every one of the types has. */
+export function commonAssignments(
+  types: readonly (readonly PropertyAssignment[])[],
+): PropertyAssignment[] {
+  const [first = [], ...others] = types;
+  return first.filter(({ propertyType: { code } }) =>
+    others.every((assignments) =>
+      assignments.some(({ propertyType }) => propertyType.code === code),
+    ),
+  );
+}
+
+/**
+ * All filters for the entities of a kind, those of all kinds first. Without a
+ * kind, for the one that is shown first.
+ */
+export function getFilterFields(
+  chosenKind: OpenbisEntityKind | null,
+  { types, assignments, places, tags, persons }: SearchOptions,
+): FilterField[] {
+  const kind = chosenKind ?? SEARCH_KINDS[0];
+  const hasTypes = kind !== "SPACE" && kind !== "PROJECT";
+  const personChoices = persons.map((person) => {
+    const name = formatUserName(person);
+    return {
+      value: person.userId,
+      label: name === person.userId ? name : `${name} (${person.userId})`,
+    };
+  });
+  const placeChoices = places
+    .filter(
+      (place) =>
+        place.kind === "SPACE" ||
+        (kind !== "PROJECT" &&
+          (place.kind === "PROJECT" || kind !== "COLLECTION")),
+    )
+    .map((place) => ({
+      value: entityHref(place.kind, place.permId),
+      label: place.identifier ?? `/${place.code}`,
+    }));
+  const choice = (
+    id: string,
+    label: string,
+    choices: FilterChoice[],
+    isMultiple = false,
+  ): FilterField => ({ id, label, form: "choice", choices, isMultiple });
+  return [
+    ...(hasTypes
+      ? [
+          choice(
+            "type",
+            "Type",
+            types[kind].map(({ code }) => ({ value: code, label: code })),
+            true,
+          ),
+        ]
+      : []),
+    ...(kind === "SPACE" ? [] : [choice("in", "Place", placeChoices)]),
+    ...(hasTypes
+      ? [
+          choice(
+            "tag",
+            "Tag",
+            tags.map((tag) => ({ value: tag, label: tag })),
+            true,
+          ),
+        ]
+      : []),
+    { id: "created", label: "Created", form: "days" },
+    choice("by", "Created by", personChoices),
+    ...(kind === "SPACE"
+      ? []
+      : [
+          { id: "modified", label: "Modified", form: "days" } as const,
+          choice("changedBy", "Modified by", personChoices),
+        ]),
+    ...(hasTypes ? assignments.flatMap(toPropertyField) : []),
+  ];
+}
+
+const RANGE_SEPARATOR = "..";
+
+/** `2..8`, `2..`, `..8`, or a single value for both ends. */
+function parseRange<T>(
+  text: string,
+  parse: (end: string) => T | undefined,
+): Range<T> | null {
+  const [from, to = from, ...rest] = text
+    .split(RANGE_SEPARATOR)
+    .map((end) => end.trim());
+  if (rest.length > 0 || (!from && !to)) return null;
+  const range = {
+    from: from ? parse(from) : null,
+    to: to ? parse(to) : null,
+  };
+  if (range.from === undefined || range.to === undefined) return null;
+  return range as Range<T>;
+}
+
+/** The value of a filter for a range; `null` without any end. */
+export function toRangeValue(from: string, to: string): string | null {
+  if (!from && !to) return null;
+  return from === to ? from : `${from}${RANGE_SEPARATOR}${to}`;
+}
+
+const toNumber = (text: string) => {
+  const number = Number(text);
+  return Number.isFinite(number) ? number : undefined;
+};
+
+const toDay = (text: string) => {
+  const day = parseDateText(text);
+  // Only the form that the address has, not all that a user can type.
+  return day.ok && day.value === text ? text : undefined;
+};
+
+/** What the value of a filter asks for; `null` if it makes no sense. */
+export function parseFilterValue(
+  { form, choices, isMultiple, propertyType }: FilterField,
+  value: string,
+): FilterCondition | null {
+  switch (form) {
+    case "choice": {
+      const values = isMultiple
+        ? [...new Set(value.split(",").filter(Boolean))]
+        : [value];
+      // Of a property, all are known. The list of tags or persons can lack one.
+      const isKnown = values.every((v) => choices?.some((c) => c.value === v));
+      if (values.length === 0 || (propertyType && !isKnown)) return null;
+      return { form, values };
+    }
+    case "numbers": {
+      const range = parseRange(value, toNumber);
+      return range && { form, range };
+    }
+    case "days": {
+      const range = parseRange(value, toDay);
+      return range && { form, range };
+    }
+    case "text": {
+      const text = value.trim().slice(0, MAX_SEARCH_LENGTH);
+      return text ? { form, text } : null;
+    }
+  }
+}
+
+/** Splits the filters of a search into those that fit the fields, and others. */
+export function resolveFilters(
+  fields: readonly FilterField[],
+  filters: readonly SearchFilter[],
+): { active: ActiveFilter[]; problems: string[] } {
+  const active: ActiveFilter[] = [];
+  const problems: string[] = [];
+  for (const { id, value } of filters) {
+    const field = fields.find((f) => f.id === id);
+    const condition = field && parseFilterValue(field, value);
+    if (condition) active.push({ field, condition });
+    else if (field) problems.push(`${field.label} cannot be “${value}”.`);
+    else
+      problems.push(
+        `There is no filter ${id.replace(PROPERTY_PREFIX, "")} for these results.`,
+      );
+  }
+  return { active, problems };
+}
+
+/** The types a search is limited to. */
+export const chosenTypes = ({ filters }: SearchQuery) =>
+  filters.find(({ id }) => id === "type")?.value.split(",") ?? [];
+
+/** The search without the filters that do not fit, and what is wrong with them. */
+export function resolveSearch(query: SearchQuery, options: SearchOptions) {
+  const { active, problems } = resolveFilters(
+    getFilterFields(query.kind, options),
+    query.filters,
+  );
+  const filters = query.filters.filter(({ id }) =>
+    active.some(({ field }) => field.id === id),
+  );
+  return { query: { ...query, filters }, active, problems };
+}
+
+/** Days as instants in UTC (`2026-02-12T23:00:00+00:00`), to the last second. */
+export function toInstants(
+  { from, to }: Range<string>,
+  timeZone: string,
+): Range<string> {
+  const instant = (day: string | null, time: string) => {
+    if (day === null) return null;
+    const parsed = parseTimestampText(`${day} ${time}`, timeZone);
+    return parsed.ok ? parsed.value : null;
+  };
+  return { from: instant(from, "00:00:00"), to: instant(to, "23:59:59") };
+}
+
+/** The value of a filter as one line of text. */
+export function formatFilterValue(
+  field: FilterField,
+  value: string,
+  formatDay: (day: string) => string,
+  formatNumber: (number: number) => string,
+): string {
+  const condition = parseFilterValue(field, value);
+  if (!condition) return value;
+  switch (condition.form) {
+    case "choice": {
+      const labels = condition.values.map(
+        (v) => field.choices?.find((c) => c.value === v)?.label ?? v,
+      );
+      return labels.length > 2
+        ? `${labels[0]} or ${labels.length - 1} others`
+        : labels.join(" or ");
+    }
+    case "numbers":
+      return formatRange(condition.range, formatNumber, "at least", "at most");
+    case "days":
+      return formatRange(condition.range, formatDay, "from", "until");
+    case "text":
+      return `“${condition.text}”`;
+  }
+}
+
+function formatRange<T>(
+  { from, to }: Range<T>,
+  format: (end: T) => string,
+  atLeast: string,
+  atMost: string,
+): string {
+  if (from === null) return `${atMost} ${format(to as T)}`;
+  if (to === null) return `${atLeast} ${format(from)}`;
+  return from === to ? format(from) : `${format(from)} – ${format(to)}`;
+}

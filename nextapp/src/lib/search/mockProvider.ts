@@ -13,13 +13,20 @@ import {
   withMockName,
 } from "@/lib/mocks/mockEntityProperties";
 import type {
+  EntityTypeRef,
   OpenbisCollection,
   OpenbisDataset,
   OpenbisObject,
   OpenbisProject,
   OpenbisSpace,
 } from "@/lib/model/OpenBISModel";
-import type { SearchResult, SearchResultPage } from "./model";
+import { getOwnTagsMock } from "@/lib/entities/entityActionsMock";
+import type {
+  SearchPageData,
+  SearchOptions,
+  SearchResult,
+  SearchResultPage,
+} from "./model";
 import {
   findMatch,
   idsOf,
@@ -28,10 +35,22 @@ import {
   rankHits,
 } from "./searchHits";
 import {
+  canSearch,
   SEARCH_KINDS,
   SEARCH_PAGE_SIZE,
   type SearchQuery,
 } from "./searchQuery";
+import {
+  chosenTypes,
+  commonAssignments,
+  getFilterFields,
+  resolveSearch,
+  isForAllKinds,
+  pickValues,
+  propertyCodesOf,
+  type ActiveFilter,
+} from "./searchFilters";
+import { matchesFilter } from "./searchFilterMock";
 import { toSearchValues } from "./searchValues";
 import { parseSearchWords } from "./searchWords";
 
@@ -42,8 +61,9 @@ function placeHit(entity: OpenbisSpace | OpenbisProject) {
     entity.kind === "PROJECT" ? placeOfIdentifier(entity.identifier) : "";
   return {
     hit: { kind, permId, code, name: null, place },
+    entity,
     values: [],
-    modificationDate: entity.modificationDate,
+    properties: {},
   };
 }
 
@@ -67,8 +87,9 @@ function entityHit(entity: OpenbisCollection | OpenbisObject | OpenbisDataset) {
   const { assignments, properties } = getMockProperties(entity);
   return {
     hit: { ...hit, place: place ?? "" },
+    entity,
     values: toSearchValues(assignments, properties),
-    modificationDate: entity.modificationDate,
+    properties,
   };
 }
 
@@ -144,17 +165,86 @@ const SORT_KEY: Record<
 > = {
   code: ({ hit }) => hit.code,
   type: ({ hit }) => ("typeCode" in hit ? hit.typeCode : ""),
-  modified: ({ modificationDate }) => modificationDate.toISOString(),
+  modified: ({ entity }) => entity.modificationDate.toISOString(),
 };
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** See `getSearchPage`. */
-export function getSearchPageMock(query: SearchQuery): SearchResultPage {
-  const words = parseSearchWords(query.text);
-  const found = getCandidates().filter((candidate) =>
-    matches(candidate, words, isPartOf),
+const toTypes = (entities: readonly { type: EntityTypeRef }[]) =>
+  [...new Map(entities.map(({ type }) => [type.code, type])).values()].sort(
+    (a, b) => compare(a.code, b.code),
   );
+
+/** What the filters offer: what the mock entities use. */
+function getSearchOptionsMock(
+  kind: SearchQuery["kind"],
+  typeCodes: readonly string[],
+): SearchOptions {
+  const spaces = getMockSpaces();
+  const projects = getMockProjects();
+  const byKind = {
+    COLLECTION: getMockCollections(),
+    OBJECT: getMockObjects(),
+    DATASET: getMockDatasets(),
+  };
+  const entities =
+    kind === null || kind === "SPACE" || kind === "PROJECT" ? [] : byKind[kind];
+  const chosen = typeCodes.flatMap(
+    (code) => entities.find(({ type }) => type.code === code) ?? [],
+  );
+  const all = [...spaces, ...projects, ...Object.values(byKind).flat()];
+  const persons = all.flatMap((entity) => [
+    entity.registrator ?? [],
+    ("modifier" in entity && entity.modifier) || [],
+  ]);
+  return {
+    types: {
+      COLLECTION: toTypes(byKind.COLLECTION),
+      OBJECT: toTypes(byKind.OBJECT),
+      DATASET: toTypes(byKind.DATASET),
+    },
+    assignments: commonAssignments(
+      chosen.map((entity) => getMockProperties(entity).assignments),
+    ),
+    places: [...spaces, ...projects, ...byKind.COLLECTION]
+      .map((place) => ({
+        kind: place.kind,
+        permId: place.permId,
+        code: place.code,
+        identifier: place.kind === "SPACE" ? undefined : place.identifier,
+      }))
+      .sort((a, b) =>
+        compare(a.identifier ?? `/${a.code}`, b.identifier ?? `/${b.code}`),
+      ),
+    tags: getOwnTagsMock().toSorted(compare),
+    persons: [
+      ...new Map(
+        persons.flat().map((person) => [person.userId, person]),
+      ).values(),
+    ].sort((a, b) => compare(a.userId, b.userId)),
+  };
+}
+
+/** One page of the results. */
+export function getSearchPageMock(
+  query: SearchQuery,
+  filters: readonly ActiveFilter[] = [],
+): SearchResultPage {
+  const words = parseSearchWords(query.text);
+  const objectsById = new Map(getMockObjects().map((o) => [o.permId, o.code]));
+  const found = getCandidates().filter(
+    (candidate) =>
+      matches(candidate, words, isPartOf) &&
+      filters
+        .filter(
+          (filter) =>
+            candidate.hit.kind === query.kind || isForAllKinds(filter),
+        )
+        .every((filter) =>
+          matchesFilter(candidate, filter, query.timeZone, objectsById),
+        ),
+  );
+  const valueCodes = propertyCodesOf(filters);
   const ofKind = (kind: Candidate["hit"]["kind"]) =>
     found.filter(({ hit }) => hit.kind === kind);
   const counts = {
@@ -176,10 +266,22 @@ export function getSearchPageMock(query: SearchQuery): SearchResultPage {
         compare(a.hit.code, b.hit.code),
     )
     .slice(start, start + SEARCH_PAGE_SIZE)
-    .map(({ hit, values, modificationDate }) => ({
+    .map(({ hit, entity, values, properties }) => ({
       ...hit,
       match: findMatch(hit, values, words),
-      modificationDate,
+      modificationDate: entity.modificationDate,
+      values: pickValues(properties, valueCodes),
     }));
   return { kind, counts, rows };
+}
+
+/** See `getSearchPage`. */
+export function getSearchPageDataMock(query: SearchQuery): SearchPageData {
+  const options = getSearchOptionsMock(query.kind, chosenTypes(query));
+  const { active, ...search } = resolveSearch(query, options);
+  const result = canSearch(search.query)
+    ? getSearchPageMock(search.query, active)
+    : null;
+  const fields = getFilterFields(result?.kind ?? query.kind, options);
+  return { ...search, fields, result };
 }

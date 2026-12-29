@@ -74,8 +74,100 @@ const propertySearch = (code: string, fieldValue: unknown) =>
     fieldValue,
   });
 
-/** openBIS reads `?` and `*` as wildcards. */
-const escapeWildcards = (text: string) => text.replace(/[\\?*]/g, "\\$&");
+/** The value contains the text; a linked object is found by code and permId. */
+export const withPropertyPart = (code: string, text: string) =>
+  propertySearch(code, contains(text));
+
+/** Which end of a range a value is; it belongs to the range. */
+type RangeEnd = "from" | "to";
+
+/** Fails if the property holds no numbers. */
+export const withNumberProperty = (
+  code: string,
+  end: RangeEnd,
+  value: number,
+) =>
+  dto("common.search.NumberPropertySearchCriteria", {
+    fieldName: code,
+    fieldType: "PROPERTY",
+    fieldValue: dto(
+      end === "from"
+        ? "common.search.NumberGreaterThanOrEqualToValue"
+        : "common.search.NumberLessThanOrEqualToValue",
+      { value },
+    ),
+  });
+
+/** Without it, openBIS reads a time in the zone of the server. */
+const UTC = dto("common.search.TimeZone", { hourOffset: 0 });
+
+/** @param value A day, or an instant in UTC such as `2026-02-12T23:00:00Z` */
+const dateValue = (end: RangeEnd, value: string) =>
+  dto(
+    end === "from"
+      ? "common.search.DateLaterThanOrEqualToValue"
+      : "common.search.DateEarlierThanOrEqualToValue",
+    { value: value.slice(0, 19).replace("T", " ") },
+  );
+
+/**
+ * Fails if the property holds no dates.
+ *
+ * @param value A day for a DATE, an instant for a TIMESTAMP
+ */
+export const withDateProperty = (code: string, end: RangeEnd, value: string) =>
+  dto("common.search.DatePropertySearchCriteria", {
+    fieldName: code,
+    fieldType: "PROPERTY",
+    // openBIS refuses a time zone for days.
+    ...(value.includes("T") && { timeZone: UTC }),
+    fieldValue: dateValue(end, value),
+  });
+
+/** Fails if the property is not a BOOLEAN. */
+export const withBooleanProperty = (code: string, fieldValue: boolean) =>
+  dto("common.search.BooleanPropertySearchCriteria", {
+    fieldName: code,
+    fieldType: "PROPERTY",
+    fieldValue,
+  });
+
+/** When an entity was created, or last changed. Spaces have only the first. */
+export const withDate = (isCreated: boolean, end: RangeEnd, value: string) =>
+  dto(
+    isCreated
+      ? "common.search.RegistrationDateSearchCriteria"
+      : "common.search.ModificationDateSearchCriteria",
+    {
+      fieldName: isCreated ? "registration_date" : "modification_date",
+      fieldType: "ATTRIBUTE",
+      timeZone: UTC,
+      fieldValue: dateValue(end, value),
+    },
+  );
+
+/** Who created an entity, or last changed it. Spaces have only the first. */
+export const withPerson = (role: "Registrator" | "Modifier", userId: string) =>
+  dto(`person.search.${role}SearchCriteria`, {
+    criteria: [
+      dto("person.search.UserIdSearchCriteria", {
+        fieldName: "userId",
+        fieldType: "ATTRIBUTE",
+        fieldValue: equals(userId),
+      }),
+    ],
+  });
+
+/** A tag of the user. Fails for spaces and projects, which have none. */
+export const withTag = (code: string) =>
+  dto("tag.search.TagSearchCriteria", { criteria: [withCode(code)] });
+
+/**
+ * openBIS reads `?` and `*` as wildcards. It cannot find a backslash at the end
+ * of a text, however it is escaped, so `?` stands for each: any one character.
+ */
+const escapeWildcards = (text: string) =>
+  text.replace(/[\\?*]/g, (sign) => (sign === "\\" ? "?" : `\\${sign}`));
 
 /** In upper or lower case. */
 const contains = (text: string) =>
@@ -128,6 +220,11 @@ export const withObjectTypePart = (text: string) =>
 export const withDatasetTypePart = (text: string) =>
   dto("dataset.search.DataSetTypeSearchCriteria", {
     criteria: [withCodePart(text)],
+  });
+
+export const withDatasetType = (code: string) =>
+  dto("dataset.search.DataSetTypeSearchCriteria", {
+    criteria: [withCode(code)],
   });
 
 export const withCollectionType = (code: string) =>

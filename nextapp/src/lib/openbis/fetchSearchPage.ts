@@ -1,5 +1,11 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import type { SearchResultPage, SearchRow } from "@/lib/search/model";
+import {
+  isForAllKinds,
+  pickValues,
+  propertyCodesOf,
+  type ActiveFilter,
+} from "@/lib/search/searchFilters";
 import { findMatch } from "@/lib/search/searchHits";
 import {
   SEARCH_KINDS,
@@ -28,15 +34,9 @@ import {
   type Hit,
 } from "./searchHit";
 import {
-  anyCollections,
-  anyDatasets,
-  anyObjects,
   anyProjects,
   collections,
-  datasets,
   objects,
-  projects,
-  spaces,
   withAnyPropertyPart,
   withAnyPropertyWord,
   withCodePart,
@@ -46,14 +46,12 @@ import {
   withObjectTypePart,
   withPermId,
 } from "./searchCriteria";
+import { KIND_CRITERIA, oneOf, toFilterCriteria } from "./searchFilterCriteria";
 import { toAssignments, toProperties } from "./toModel";
-
-type Criteria = (...criteria: unknown[]) => unknown;
 
 /** How entities of one kind are searched. */
 interface KindSearch {
   method: string;
-  all: Criteria;
   /** Every entity that has the word somewhere. */
   withWord: (word: string) => unknown;
   row: Record<string, unknown>;
@@ -62,13 +60,6 @@ interface KindSearch {
   tieField: "CODE" | "IDENTIFIER";
   toHit: (reader: DtoReader, ref: Ref<unknown>) => Hit;
 }
-
-/**
- * At least one of the criteria. Each is in a search of its own: side by side,
- * five criteria for properties kept openBIS 7 busy for more than 25 s.
- */
-const oneOf = (any: Criteria, all: Criteria, criteria: unknown[]) =>
-  any(...criteria.map((criterion) => all(criterion)));
 
 /** Any part of a value, and other forms of an English word. */
 const inProperties = (word: string) => [
@@ -79,7 +70,6 @@ const inProperties = (word: string) => [
 const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   SPACE: {
     method: "searchSpaces",
-    all: spaces,
     withWord: withCodePart,
     row: dto("space.fetchoptions.SpaceFetchOptions"),
     sortKind: "space",
@@ -88,7 +78,6 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   PROJECT: {
     method: "searchProjects",
-    all: projects,
     withWord: (word) =>
       anyProjects(
         withCodePart(word),
@@ -103,9 +92,8 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   COLLECTION: {
     method: "searchExperiments",
-    all: collections,
     withWord: (word) =>
-      oneOf(anyCollections, collections, [
+      oneOf("COLLECTION", [
         withIdentifierPart(word),
         ...inProperties(word),
         withCollectionTypePart(word),
@@ -118,9 +106,8 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   OBJECT: {
     method: "searchSamples",
-    all: objects,
     withWord: (word) =>
-      oneOf(anyObjects, objects, [
+      oneOf("OBJECT", [
         withIdentifierPart(word),
         // The identifier of an object does not name its collection.
         collections(withCodePart(word)),
@@ -135,9 +122,8 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   DATASET: {
     method: "searchDataSets",
-    all: datasets,
     withWord: (word) =>
-      oneOf(anyDatasets, datasets, [
+      oneOf("DATASET", [
         // Also its permId; 20.10 has no search for that.
         withCodePart(word),
         objects(withIdentifierPart(word)),
@@ -178,15 +164,20 @@ function valuesOf(reader: DtoReader, entity: object) {
  * The results of a kind that have all the words.
  *
  * @param range The rows to load; without it, only the number is found
+ * @param filters What else has to match, and the properties the rows need
  */
 export async function searchKind(
   session: OpenbisSession,
   kind: OpenbisEntityKind,
   { text, sort }: Pick<SearchQuery, "text" | "sort">,
   range?: { from: number; count: number },
+  filters: { criteria: unknown[]; valueCodes: string[] } = {
+    criteria: [],
+    valueCodes: [],
+  },
 ): Promise<{ total: number; rows: SearchRow[] }> {
-  const { method, all, withWord, row, sortKind, tieField, toHit } =
-    SEARCH[kind];
+  const { method, withWord, row, sortKind, tieField, toHit } = SEARCH[kind];
+  const { all } = KIND_CRITERIA[kind];
   const words = parseSearchWords(text);
   // Spaces and projects have no type.
   const hasField =
@@ -195,7 +186,7 @@ export async function searchKind(
     session,
     method,
     [
-      all(...words.map(withWord)),
+      all(...filters.criteria, ...words.map(withWord)),
       range
         ? {
             ...row,
@@ -226,6 +217,13 @@ export async function searchKind(
         ...hit,
         match: findMatch(hit, valuesOf(reader, entity), words),
         modificationDate: new Date(entity.modificationDate),
+        values:
+          "properties" in entity
+            ? pickValues(
+                toProperties(reader, entity as SampleDto),
+                filters.valueCodes,
+              )
+            : {},
       };
     }),
   };
@@ -239,25 +237,35 @@ export async function searchKind(
 export async function fetchSearchPage(
   session: OpenbisSession,
   query: SearchQuery,
+  filters: readonly ActiveFilter[] = [],
 ): Promise<SearchResultPage> {
   const expected = query.kind ?? SEARCH_KINDS[0];
-  const range = {
-    from: (query.page - 1) * SEARCH_PAGE_SIZE,
-    count: SEARCH_PAGE_SIZE,
+  const valueCodes = propertyCodesOf(filters);
+  const search = async (kind: OpenbisEntityKind, withRows: boolean) => {
+    const criteria = toFilterCriteria(
+      kind,
+      // Types and their properties belong to the chosen kind.
+      kind === query.kind ? filters : filters.filter(isForAllKinds),
+      query.timeZone,
+    );
+    if (!criteria) return { total: 0, rows: [] };
+    const range = {
+      from: (query.page - 1) * SEARCH_PAGE_SIZE,
+      count: SEARCH_PAGE_SIZE,
+    };
+    return searchKind(session, kind, query, withRows ? range : undefined, {
+      criteria,
+      valueCodes,
+    });
   };
   const found = Object.fromEntries(
     await Promise.all(
       SEARCH_KINDS.map(async (kind) => [
         kind,
-        await searchKind(
-          session,
-          kind,
-          query,
-          kind === expected ? range : undefined,
-        ),
+        await search(kind, kind === expected),
       ]),
     ),
-  ) as Record<OpenbisEntityKind, Awaited<ReturnType<typeof searchKind>>>;
+  ) as Record<OpenbisEntityKind, Awaited<ReturnType<typeof search>>>;
   const counts = {
     SPACE: found.SPACE.total,
     PROJECT: found.PROJECT.total,
@@ -267,9 +275,6 @@ export async function fetchSearchPage(
   };
   const kind =
     query.kind ?? SEARCH_KINDS.find((k) => counts[k] > 0) ?? expected;
-  const { rows } =
-    kind === expected
-      ? found[kind]
-      : await searchKind(session, kind, query, range);
+  const { rows } = kind === expected ? found[kind] : await search(kind, true);
   return { kind, counts, rows };
 }

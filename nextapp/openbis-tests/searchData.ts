@@ -4,7 +4,7 @@ import { createTestSpace, type TestSpace } from "./testSpace";
 const REASON = { reason: "Test of the search" };
 
 /** The properties of the test objects, one for each data type. */
-const DATA_TYPES = {
+export const DATA_TYPES = {
   TEXT: "VARCHAR",
   NOTE: "MULTILINE_VARCHAR",
   COUNT: "INTEGER",
