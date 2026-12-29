@@ -268,10 +268,10 @@ Only for objects, because they come in series:
 | ------------------------ | ---------------------------------------------------------------------- |
 | `Header`                 | Title and create button                                                |
 | `DashboardSkeleton`      | The dashboard while its spaces load                                    |
-| `SearchCard`             | Search input                                                           |
 | `SpacesOverviewCard`     | The spaces changed last, with a link that shows all of them (`/dashboard?spaces=all`) |
 | `LinkButton` | Link that looks like a button, for Server Components |
 | `SpaceCard`              | One space: description, counts, tags (extra tags collapse into "+N"), rights if known; links to the space page |
+| `RecentPagesCard`        | The pages opened last in this browser                                  |
 | `ActivitiesOverviewCard` | Recent activities                                                      |
 
 New views use the entity model from `nextapp/src/lib/model/OpenBISModel.ts`, not the older view models in `nextapp/src/types/openbis.ts`.

@@ -1,0 +1,31 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  gap: var(--mantine-spacing-sm);
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+}
+
+@media (hover: hover) {
+  a.link:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+.icon {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}

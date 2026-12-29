@@ -24,11 +24,12 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Menu of an entity | Tags, moving, freezing, and deleting built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts |
 | History of an entity, and its state at an earlier time | Built for projects, collections, objects, and datasets, also with `OPENBIS_URL`; with mock data, only a few entities have past changes |
 | New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
-| Dashboard | Spaces |
-| Search, settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
+| Dashboard | Spaces, and the pages opened last |
+| Quick search in the header | Built, also with `OPENBIS_URL` |
+| Search page, settings, user pages | Placeholder; nothing links to the search page |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
-| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, pages of long lists, and download of a file |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, search for entities of every kind, pages of long lists, and download of a file |
 
 ## Known gaps
 
@@ -39,7 +40,7 @@ A gap is removed from this list in the PR that closes it.
 | No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |
+| Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). It does not delete the recent searches either. The pages opened last and the open tabs have no user in their key | no issue yet |
 | The tree loads all objects of an open collection on the server, because openBIS cannot sort by name; 3000 objects take 0.4 s. Pages load all files, parents, children, and datasets of an object at once | no issue yet |
 | The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
 | The pages behind the header links other than the dashboard are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
@@ -48,7 +49,7 @@ A gap is removed from this list in the PR that closes it.
 | The tree shows what other users changed only after a reload, and an open tab keeps the old name of its entity | no issue yet |
 | The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
 | Parents and children ignore the ELN settings of the object type: name of the section, disabled section, and allowed and mandatory types | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
-| Search on the dashboard has no function | [#275](https://github.com/cckssr/NextLaBIS/issues/275) |
+| The quick search shows only the best eight results, and there is no page with all of them | [#276](https://github.com/cckssr/NextLaBIS/issues/276) |
 | Activities on the dashboard: heading only, no activity model | no issue yet |
 | The numbers of projects and collections on the dashboard do not include new ones, because its mock data is fixed | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |

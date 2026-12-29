@@ -35,6 +35,8 @@ export const filesOfDataset = (permId: string) =>
   });
 
 /** Those that match at least one of the criteria. */
+export const anyProjects = (...criteria: unknown[]) =>
+  search("project.search.ProjectSearchCriteria", criteria, "OR");
 export const anyCollections = (...criteria: unknown[]) =>
   search("experiment.search.ExperimentSearchCriteria", criteria, "OR");
 export const anyObjects = (...criteria: unknown[]) =>
@@ -121,3 +123,27 @@ export const WITHOUT_PROJECT = dto("project.search.NoProjectSearchCriteria");
 export const WITHOUT_COLLECTION = dto(
   "experiment.search.NoExperimentSearchCriteria",
 );
+
+/**
+ * Collections, objects, and datasets with all the words in any of their values.
+ * Each has to start a word there: finding any part of a text took openBIS 7 up
+ * to 5 s with 35,000 objects, and the results had no order.
+ *
+ * @param words Without a backslash, which this search cannot read
+ */
+export const everywhere = (words: readonly string[]) =>
+  dto("global.search.GlobalSearchCriteria", {
+    operator: "AND",
+    criteria: [
+      ...words.map((value) =>
+        dto("global.search.GlobalSearchTextCriteria", {
+          fieldName: "anything",
+          fieldType: "ANY_FIELD",
+          fieldValue: dto("common.search.StringStartsWithValue", { value }),
+        }),
+      ),
+      dto("global.search.GlobalSearchObjectKindCriteria", {
+        objectKinds: ["SAMPLE", "EXPERIMENT", "DATA_SET"],
+      }),
+    ],
+  });
