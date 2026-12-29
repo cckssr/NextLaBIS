@@ -131,8 +131,11 @@ describe.runIf(isAllowed)("tags and freezing", () => {
     async (kind) => {
       const before = await load[kind]();
       if (!canFilesBeFrozen(before)) {
-        // 20.10 has no such files, and does not say so either.
+        // 20.10 has no such files, and would not say so either.
         expect(before).not.toHaveProperty("frozenForFiles");
+        expect(
+          await categoryOf(sendFreeze(session, kind, ids[kind], ONLY_FILES)),
+        ).toBe("validation");
         return;
       }
       await sendFreeze(session, kind, ids[kind], ONLY_FILES);

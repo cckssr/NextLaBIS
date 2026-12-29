@@ -28,6 +28,7 @@ sequenceDiagram
   participant S as SessionStore
   participant O as openBIS
   B->>R: user and password
+  R->>O: supported version?
   R->>O: login
   O-->>R: openBIS token
   R->>S: is the user signed in elsewhere?
@@ -37,6 +38,7 @@ sequenceDiagram
 ```
 
 - **The browser only gets a random id**, in a cookie that scripts cannot read. The openBIS token stays on the server ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)).
+- **An unsupported server is refused with its own message.** `login` asks for the API version first, so the password never goes to a server with another one. Releases before 20.10 can have the same API version, so it also checks the release after the login, and ends the session if it is not supported ([decision 13](../decisions/0013-support-openbis-20-10-and-7.md)).
 - **All browsers of a user share one openBIS session.** The password is checked by openBIS each time; if there is a session already, the new one is ended again. Signing out ends the openBIS session only with the last browser.
 - **After the login the page is loaded anew**, so that nothing of another user stays in the router. The page the user wanted is in the parameter `from`; `toReturnPath` accepts only pages of this app.
 

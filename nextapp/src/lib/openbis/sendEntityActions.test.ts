@@ -34,11 +34,20 @@ it("always freezes the entity itself, besides the flags", async () => {
 });
 
 it("freezes only the files, not the entity", async () => {
-  const request = recordRequest();
+  // The answer to the question for the version.
+  const request = recordRequest(7);
   await sendFreeze(session, "OBJECT", "1-1", "FILES");
   const [update] = request().updates;
   expect(update).toMatchObject({ immutableData: true });
   expect(update).not.toHaveProperty("freeze");
+});
+
+it("does not ask openBIS 20.10 to freeze only the files", async () => {
+  const request = recordRequest(3);
+  await expect(
+    sendFreeze(session, "OBJECT", "1-1", "FILES"),
+  ).rejects.toMatchObject({ category: "validation" });
+  expect(request().method).toBe("getMajorVersion");
 });
 
 it("creates a tag, or changes the one the user has", async () => {
