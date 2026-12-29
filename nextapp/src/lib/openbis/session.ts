@@ -1,6 +1,7 @@
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import type { PersonDto, Ref } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { checkRelease, getServerCapabilities } from "./getServerCapabilities";
 import { OpenbisError } from "./OpenbisError";
 import {
   callOpenbis,
@@ -11,16 +12,32 @@ import {
 import { toPerson } from "./toModel";
 
 /**
- * Opens a new openBIS session.
+ * Opens a new openBIS session. A server with another API version never gets
+ * the password.
  *
  * @returns Its token; `null` if user or password is wrong
+ * @throws UnsupportedServerError if NextLaBIS does not support the server
  */
-export function login(
+export async function login(
   server: OpenbisServer,
   userId: string,
   password: string,
 ): Promise<string | null> {
-  return callPublic(server, "login", [userId, password]);
+  await getServerCapabilities(server);
+  const token = await callPublic<string | null>(server, "login", [
+    userId,
+    password,
+  ]);
+  if (token === null) return null;
+  const session = { ...server, token };
+  try {
+    await checkRelease(session);
+  } catch (error) {
+    // Nobody would use the session; the first error says more.
+    await logout(session).catch(() => undefined);
+    throw error;
+  }
+  return token;
 }
 
 /** Ends an openBIS session. No error if it has already ended. */

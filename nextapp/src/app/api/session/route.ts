@@ -8,6 +8,7 @@ import { SESSION_COOKIE } from "@/lib/auth/sessionCookie";
 import type { Credentials } from "@/lib/auth/sessionRequests";
 import { logger } from "@/lib/logging/logger";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
+import { UnsupportedServerError } from "@/lib/openbis/OpenbisError";
 import { login } from "@/lib/openbis/session";
 
 /** An answer without content. */
@@ -25,7 +26,10 @@ function isHttps(request: NextRequest): boolean {
   return (forwarded ?? request.nextUrl.protocol).startsWith("https");
 }
 
-/** Signs the browser in. 401 for a wrong password, 502 if openBIS fails. */
+/**
+ * Signs the browser in. 401 for a wrong password, 501 if NextLaBIS does not
+ * support the openBIS version, 502 if openBIS fails.
+ */
 export async function POST(request: NextRequest) {
   const server = getOpenbisServer();
   if (!server) return answer(404);
@@ -50,7 +54,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     logger.error("Login failed", error);
-    return answer(502);
+    return answer(error instanceof UnsupportedServerError ? 501 : 502);
   }
 }
 

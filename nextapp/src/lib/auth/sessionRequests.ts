@@ -6,8 +6,11 @@ export interface Credentials {
   password: string;
 }
 
-/** Why a login failed: wrong user or password, or openBIS does not answer. */
-export type SignInFailure = "rejected" | "unavailable";
+/**
+ * Why a login failed: wrong user or password, openBIS does not answer, or it
+ * has a version that NextLaBIS does not support.
+ */
+export type SignInFailure = "rejected" | "unavailable" | "unsupported";
 
 const SESSION_ROUTE = "/api/session";
 
@@ -27,6 +30,7 @@ export async function signIn(
       body: JSON.stringify(credentials),
     });
     if (response.status === 401) return "rejected";
+    if (response.status === 501) return "unsupported";
     if (!response.ok) return "unavailable";
   } catch {
     return "unavailable";

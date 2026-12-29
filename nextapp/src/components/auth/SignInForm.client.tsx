@@ -25,6 +25,8 @@ import {
 const MESSAGES: Record<SignInFailure, string> = {
   rejected: "User or password is wrong.",
   unavailable: "openBIS does not answer. Try again in a minute.",
+  unsupported:
+    "NextLaBIS does not support the version of this openBIS server. It needs openBIS 20.10 or 7.",
 };
 
 export interface SignInFormProps {

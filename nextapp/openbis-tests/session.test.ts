@@ -3,7 +3,8 @@ import { expect, it } from "vitest";
 import { getServerCapabilities } from "@/lib/openbis/getServerCapabilities";
 import { OpenbisError } from "@/lib/openbis/OpenbisError";
 import { callOpenbis, callPublic, dto } from "@/lib/openbis/rpc";
-import { categoryOf, connect, server, userId } from "./connection";
+import { login, logout } from "@/lib/openbis/session";
+import { categoryOf, connect, password, server, userId } from "./connection";
 
 it("knows the version of the server", async () => {
   const session = await connect();
@@ -18,9 +19,14 @@ it("knows the version of the server", async () => {
   expect(Number(information["api-version"].split(".")[0])).toBe(majorVersion);
 });
 
+it("signs in to a supported server", async () => {
+  const token = await login(server, userId, password);
+  expect(token).toBeTruthy();
+  await logout({ ...server, token: token! });
+});
+
 it("returns null for a wrong password", async () => {
-  const token = await callPublic(server, "login", [userId, "wrong password"]);
-  expect(token).toBeNull();
+  expect(await login(server, userId, "wrong password")).toBeNull();
 });
 
 it("recognizes a session that has ended", async () => {

@@ -14,7 +14,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | File | Content |
 | --- | --- |
 | `rpc.ts` | `callOpenbis` (with a session) and `callPublic` (without one, e.g. for the login); `dto` builds a DTO of a request |
-| `getServerCapabilities.ts` | Version of the server, known before login ([decision 13](../decisions/0013-support-openbis-20-10-and-7.md)) |
+| `getServerCapabilities.ts` | Version of the server, known before login, and `checkRelease` for the exact release, known only after it ([decision 13](../decisions/0013-support-openbis-20-10-and-7.md)) |
 | `getOpenbisServer.ts` | Address of the server from `OPENBIS_URL` ([Authentication](auth.md)) |
 | `session.ts` | Login, logout, and the user of a session |
 | `classifyError.ts`, `OpenbisError.ts` | Category of an error ([decision 17](../decisions/0017-classify-server-errors.md)) |

@@ -23,3 +23,15 @@ export class OpenbisError extends Error {
     this.propertyCode = options?.propertyCode;
   }
 }
+
+/** The server runs a version that NextLaBIS does not support (decision 13). */
+export class UnsupportedServerError extends OpenbisError {
+  /** @param version What the server says, for the log */
+  constructor(version: string) {
+    super(
+      "server",
+      `NextLaBIS supports openBIS 20.10 and 7, but this server has ${version}`,
+    );
+    this.name = "UnsupportedServerError";
+  }
+}

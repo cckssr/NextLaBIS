@@ -80,6 +80,25 @@ export const Unavailable: Story = {
   },
 };
 
+/**
+ * The server runs another version than openBIS 20.10 or 7. Trying again does
+ * not help, so the contact matters here
+ * ([#665](https://github.com/cckssr/NextLaBIS/issues/665)).
+ */
+export const UnsupportedVersion: Story = {
+  args: {
+    info: { contactEmail: "openbis-support@example.org" },
+    onSignIn: fn<OnSignIn>(async () => "unsupported"),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/^User/), "jane.doe");
+    await userEvent.type(canvas.getByLabelText(/^Password/), "secret{Enter}");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "needs openBIS 20.10 or 7",
+    );
+  },
+};
+
 /** The name of the server wraps. */
 export const LongServerName: Story = {
   args: {

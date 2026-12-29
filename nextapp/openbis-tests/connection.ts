@@ -16,7 +16,7 @@ function required(name: string): string {
 
 export const server = { baseUrl: required("OPENBIS_URL") };
 export const userId = required("OPENBIS_TEST_USER");
-const password = required("OPENBIS_TEST_PASSWORD");
+export const password = required("OPENBIS_TEST_PASSWORD");
 
 /** Opens a session of its own; end it with `logout`. */
 export async function connect(): Promise<OpenbisSession> {
