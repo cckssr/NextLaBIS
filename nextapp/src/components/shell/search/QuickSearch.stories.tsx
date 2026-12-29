@@ -117,13 +117,13 @@ export const ArrowKeys: Story = {
   },
 };
 
-/** More match than the list has room for. */
+/** More match than the list has room for; the search page has all of them. */
 export const ManyResults: Story = {
   play: async ({ userEvent }) => {
     await userEvent.type(await findField(), "qd");
     await expect(
-      await screen.findByText(/There are more results/),
-    ).toBeVisible();
+      await screen.findByRole("link", { name: "Show all results" }),
+    ).toHaveAttribute("href", "/search?q=qd");
     await expect((await findResults()).getAllByRole("link")).toHaveLength(8);
   },
 };
@@ -157,11 +157,14 @@ export const ClearRecentSearches: Story = {
   },
 };
 
-/** Says what can be done about it. */
+/** Says what can be done about it; Enter leads to the search page. */
 export const NothingFound: Story = {
   play: async ({ userEvent }) => {
     await userEvent.type(await findField(), "quantun");
     await expect(await screen.findByText(/Nothing found/)).toBeVisible();
+    await expect(
+      screen.getByRole("link", { name: "Search for any part of a word" }),
+    ).toHaveAttribute("href", "/search?q=quantun");
   },
 };
 

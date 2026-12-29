@@ -1,11 +1,6 @@
-import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import type { SearchHit, SearchMatch, SearchResult } from "@/lib/search/model";
-import {
-  findMatch,
-  MAX_HITS,
-  placeOfIdentifier,
-  rankHits,
-} from "@/lib/search/searchHits";
+import { findMatch, MAX_HITS, rankHits } from "@/lib/search/searchHits";
+import { DEFAULT_SEARCH_SORT } from "@/lib/search/searchQuery";
 import { parseSearchWords } from "@/lib/search/searchWords";
 import type {
   DataSetDto,
@@ -18,6 +13,7 @@ import type {
 } from "./dto";
 import { createDtoReader, type DtoReader } from "./dtoReader";
 import { ROW, sortBy } from "./fetchOptions";
+import { searchKind } from "./fetchSearchPage";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
   anyCollections,
@@ -36,7 +32,13 @@ import {
   withNamePart,
   withPermId,
 } from "./searchCriteria";
-import { toCollectionRow, toDatasetRow, toObjectRow, toRef } from "./toModel";
+import {
+  toCollectionHit,
+  toDatasetHit,
+  toObjectHit,
+  toPlaceHit,
+  type Hit,
+} from "./searchHit";
 
 const FIRST = { from: 0, count: MAX_HITS };
 
@@ -68,44 +70,6 @@ export function parseMatches(match: string): SearchMatch[] {
   return values;
 }
 
-type Hit = Omit<SearchHit, "match">;
-
-function toPlaceHit(
-  reader: DtoReader,
-  kind: Extract<OpenbisEntityKind, "SPACE" | "PROJECT">,
-  ref: Ref<SpaceDto> | Ref<ProjectDto>,
-): Hit {
-  const { permId, code, identifier } = toRef(reader, kind, ref);
-  return {
-    kind,
-    permId,
-    code,
-    name: null,
-    place: placeOfIdentifier(identifier ?? ""),
-  };
-}
-
-function toCollectionHit(reader: DtoReader, ref: Ref<ExperimentDto>): Hit {
-  const row = toCollectionRow(reader, ref);
-  const { kind, permId, code, name, type, identifier } = row;
-  const place = placeOfIdentifier(identifier);
-  return { kind, permId, code, name, typeCode: type.code, place };
-}
-
-function toObjectHit(reader: DtoReader, ref: Ref<SampleDto>): Hit {
-  const row = toObjectRow(reader, ref);
-  const { kind, permId, code, name, type, identifier, collection } = row;
-  const place = collection?.identifier ?? placeOfIdentifier(identifier);
-  return { kind, permId, code, name, typeCode: type.code, place };
-}
-
-function toDatasetHit(reader: DtoReader, ref: Ref<DataSetDto>): Hit {
-  const row = toDatasetRow(reader, ref);
-  const { kind, permId, code, name, type, object, collection } = row;
-  const place = (object ?? collection)?.identifier ?? "";
-  return { kind, permId, code, name, typeCode: type.code, place };
-}
-
 function toGlobalHit(
   reader: DtoReader,
   { sample, experiment, dataSet }: GlobalSearchObjectDto,
@@ -128,13 +92,13 @@ interface Found {
  */
 async function searchTexts(
   session: OpenbisSession,
-  words: string[],
+  word: string,
 ): Promise<Found> {
   const result = await callOpenbis<SearchResultDto<GlobalSearchObjectDto>>(
     session,
     "searchGlobally",
     [
-      everywhere(words),
+      everywhere(word),
       dto("global.fetchoptions.GlobalSearchObjectFetchOptions", {
         ...FIRST,
         match: dto("global.fetchoptions.MatchFetchOptions"),
@@ -158,7 +122,7 @@ async function searchTexts(
     const hit = toGlobalHit(reader, found);
     if (!hit) return [];
     const values = parseMatches(found.match);
-    return [{ ...hit, match: findMatch(hit, values, words) }];
+    return [{ ...hit, match: findMatch(hit, values, [word]) }];
   });
   return { hits, hasMore: result.totalCount > result.objects.length };
 }
@@ -182,6 +146,21 @@ async function searchNames<T>(
   };
 }
 
+/**
+ * Entities with all of several words. The full-text search cannot do that: it
+ * keeps only those that every word fits equally well, and none for a word like
+ * "of".
+ */
+async function searchValues(
+  session: OpenbisSession,
+  kind: "OBJECT" | "COLLECTION" | "DATASET",
+  text: string,
+): Promise<Found> {
+  const query = { text, sort: DEFAULT_SEARCH_SORT };
+  const { total, rows } = await searchKind(session, kind, query, FIRST);
+  return { hits: rows, hasMore: total > rows.length };
+}
+
 /** Only a word with a slash can be a path; others would find whole spaces. */
 const withPath = (word: string) =>
   word.includes("/") ? [withIdentifierPart(word)] : [];
@@ -189,8 +168,8 @@ const withPath = (word: string) =>
 const LAST_CHANGED = { field: "MODIFICATION_DATE", descending: true };
 
 /**
- * Finds entities of every kind. The full-text search is combined with searches
- * for a part of the code or name, which it does not find.
+ * Finds entities of every kind. A single word is looked up in the full-text
+ * search, which finds only the start of a word, and in codes and names.
  */
 export async function searchAllKinds(
   session: OpenbisSession,
@@ -236,9 +215,13 @@ export async function searchAllKinds(
     ),
     // The object with exactly this code can be older than many others.
     ...(words.length === 1
-      ? [searchObjectNames(objects(withCode(words[0])))]
-      : []),
-    searchTexts(session, words),
+      ? [
+          searchObjectNames(objects(withCode(words[0]))),
+          searchTexts(session, words[0]),
+        ]
+      : (["OBJECT", "COLLECTION", "DATASET"] as const).map((kind) =>
+          searchValues(session, kind, text),
+        )),
     searchNames<ExperimentDto>(
       session,
       "searchExperiments",

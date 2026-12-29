@@ -13,7 +13,8 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconHistory, IconSearch } from "@tabler/icons-react";
+import { IconArrowRight, IconHistory, IconSearch } from "@tabler/icons-react";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -29,6 +30,7 @@ import {
   rememberSearch,
 } from "@/lib/search/recentSearches";
 import { isExactHit } from "@/lib/search/searchHits";
+import { searchHref } from "@/lib/search/searchQuery";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./QuickSearch.module.css";
@@ -50,7 +52,8 @@ export interface QuickSearchProps {
  * Search for entities of every kind, in a window above the page; on phones it
  * covers the screen. Searches while the user types.
  *
- * - Enter opens the first result, the arrow keys lead to the others.
+ * - Enter opens the first result, the arrow keys lead to the others, and to
+ *   the search page with all of them.
  * - The results are links, so that they open in a new tab, and a page with
  *   unsaved changes can ask before it is left.
  * - The browser remembers the texts that led to a result.
@@ -84,12 +87,12 @@ function QuickSearchContent({
   const [text, setText] = useState("");
   const [recent, setRecent] = useState(() => readRecentSearches(userId));
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLUListElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   /** Enter was pressed before the search was done, e.g. by a scanner. */
   const isConfirmed = useRef(false);
 
   const links = () => [
-    ...(list.current?.querySelectorAll<HTMLElement>("a, button") ?? []),
+    ...(body.current?.querySelectorAll<HTMLElement>("a, li button") ?? []),
   ];
 
   const { words, result, isCurrent, failed } = useSearch(text, onSearch);
@@ -161,10 +164,9 @@ function QuickSearchContent({
         />
         <CloseButton aria-label="Close search" onClick={onClose} />
       </div>
-      <div className={classes.body}>
+      <div ref={body} className={classes.body}>
         {words.length === 0 ? (
           <SearchStart
-            listRef={list}
             recent={recent}
             onSelect={(search) => {
               handleChange(search);
@@ -176,7 +178,6 @@ function QuickSearchContent({
           <SearchResults result={result} isCurrent={isCurrent} failed={failed}>
             {result && result.hits.length > 0 && (
               <ul
-                ref={list}
                 className={classes.list}
                 aria-label="Results"
                 data-outdated={!isCurrent || undefined}
@@ -193,6 +194,28 @@ function QuickSearchContent({
                 ))}
               </ul>
             )}
+            {/* The search page finds more: any part of a word, and all pages. */}
+            {isCurrent && !failed && (
+              <UnstyledButton
+                component={Link}
+                href={searchHref({ text })}
+                prefetch={false}
+                className={classes.hit}
+                onClick={handleOpen}
+              >
+                <IconArrowRight
+                  size={18}
+                  stroke={1.5}
+                  className={classes.icon}
+                  aria-hidden
+                />
+                <Text size="sm" className={classes.text}>
+                  {result?.hits.length
+                    ? "Show all results"
+                    : "Search for any part of a word"}
+                </Text>
+              </UnstyledButton>
+            )}
           </SearchResults>
         )}
       </div>
@@ -201,14 +224,13 @@ function QuickSearchContent({
 }
 
 interface SearchStartProps {
-  listRef: React.Ref<HTMLUListElement>;
   recent: string[];
   onSelect: (search: string) => void;
   onClear: () => void;
 }
 
 /** Before anything is searched: the recent searches, and how to search. */
-function SearchStart({ listRef, recent, onSelect, onClear }: SearchStartProps) {
+function SearchStart({ recent, onSelect, onClear }: SearchStartProps) {
   return (
     <>
       {recent.length > 0 && (
@@ -223,11 +245,7 @@ function SearchStart({ listRef, recent, onSelect, onClear }: SearchStartProps) {
             </Button>
           </Group>
           {/* Each one searches again. */}
-          <ul
-            ref={listRef}
-            className={classes.list}
-            aria-label="Recent searches"
-          >
+          <ul className={classes.list} aria-label="Recent searches">
             {recent.map((search) => (
               <li key={search}>
                 <UnstyledButton
@@ -262,7 +280,7 @@ interface SearchResultsProps {
   result: SearchResult | null;
   isCurrent: boolean;
   failed: boolean;
-  /** The list of results. */
+  /** The list of results, and the way to all of them. */
   children: React.ReactNode;
 }
 
@@ -276,7 +294,6 @@ function SearchResults({
   const count = result?.hits.length ?? 0;
   return (
     <>
-      {children}
       <div role="status">
         {!result && !isCurrent && (
           <Text size="sm" c="dimmed" px="sm" py={6}>
@@ -300,12 +317,8 @@ function SearchResults({
         {isCurrent && count > 0 && (
           <VisuallyHidden>{formatCount(count, "result")}</VisuallyHidden>
         )}
-        {count > 0 && result?.hasMore && (
-          <Text size="xs" c="dimmed" px="sm" py={6}>
-            There are more results. Add a word to narrow them down.
-          </Text>
-        )}
       </div>
+      {children}
     </>
   );
 }

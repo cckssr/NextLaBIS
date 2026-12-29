@@ -3,9 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SampleDto, SearchResultDto } from "@/lib/openbis/dto";
 import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import { ROW } from "@/lib/openbis/fetchOptions";
 import { toObjectRow } from "@/lib/openbis/toModel";
+import {
+  EMPTY_SEARCH,
+  SEARCH_KINDS,
+  SEARCH_PAGE_SIZE,
+  type SearchQuery,
+} from "@/lib/search/searchQuery";
 import { connect } from "./connection";
 
 let session: OpenbisSession;
@@ -28,6 +35,8 @@ afterAll(async () => {
 });
 
 const search = (text: string) => searchAllKinds(session, text);
+const searchPage = (patch: Partial<SearchQuery>) =>
+  fetchSearchPage(session, { ...EMPTY_SEARCH, ...patch });
 
 it("finds an object by code, permId, identifier, and a part of its code", async ({
   skip,
@@ -83,6 +92,62 @@ describe("a text with special characters", () => {
   ])("%j finds nothing", async (text) => {
     const started = Date.now();
     expect(await search(text)).toEqual({ hits: [], hasMore: false });
-    expect(Date.now() - started).toBeLessThan(5_000);
+    const { counts } = await searchPage({ text });
+    expect(Math.max(...Object.values(counts))).toBe(0);
+    expect(Date.now() - started).toBeLessThan(9_000);
+  });
+});
+
+describe("the search page", () => {
+  it("has what the quick search finds", async ({ skip }) => {
+    const { hits } = await search(objects[0]?.code ?? "");
+    if (hits.length === 0) return skip("There is no object");
+    for (const { kind, permId, code } of hits) {
+      const { rows, counts } = await searchPage({ text: code, kind });
+      expect(counts[kind]).toBeGreaterThan(0);
+      if (counts[kind] <= SEARCH_PAGE_SIZE)
+        expect(rows.map((row) => row.permId)).toContain(permId);
+    }
+  });
+
+  it("has pages without gaps or repetitions, in every order", async ({
+    skip,
+  }) => {
+    // Many entities have the same type, and many the same date.
+    const text = "00";
+    const { counts } = await searchPage({ text });
+    if (counts.OBJECT <= SEARCH_PAGE_SIZE) return skip("There are few objects");
+    for (const field of ["code", "type", "modified"] as const) {
+      const pages = await Promise.all(
+        [1, 2, 3].map((page) =>
+          searchPage({
+            text,
+            kind: "OBJECT",
+            page,
+            sort: { field, descending: true },
+          }),
+        ),
+      );
+      const ids = pages.flatMap(({ rows }) => rows.map((row) => row.permId));
+      expect(new Set(ids).size, field).toBe(
+        Math.min(counts.OBJECT, 3 * SEARCH_PAGE_SIZE),
+      );
+    }
+  });
+
+  it("sorts every kind by every field", async () => {
+    for (const kind of SEARCH_KINDS)
+      for (const field of ["code", "type", "modified"] as const) {
+        const { rows, counts } = await searchPage({
+          // A letter pair of the codes openBIS creates itself.
+          text: "de",
+          kind,
+          sort: { field, descending: false },
+        });
+        expect(rows.length).toBe(Math.min(counts[kind], SEARCH_PAGE_SIZE));
+        if (field !== "modified") continue;
+        const times = rows.map((row) => row.modificationDate.getTime());
+        expect(times).toEqual(times.toSorted((a, b) => a - b));
+      }
   });
 });

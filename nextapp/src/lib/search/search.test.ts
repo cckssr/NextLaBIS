@@ -119,6 +119,17 @@ describe("searchEntitiesMock", () => {
     expect(find("rgon")).toEqual([]);
   });
 
+  it("finds any part of several words", () => {
+    expect(find("dse eferenc").length).toBeGreaterThan(0);
+  });
+
+  it("finds an object by its identifier, also in a collection", () => {
+    expect(find("/space_one/qd_char_2024/qd_b1_001")[0]).toMatchObject({
+      code: "QD_B1_001",
+      match: null,
+    });
+  });
+
   it("needs every word and says where it was found", () => {
     const [found] = find("QD_B1_001 washed");
     expect(found.code).toBe("QD_B1_001");

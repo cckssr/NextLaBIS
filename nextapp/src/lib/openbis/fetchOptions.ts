@@ -72,22 +72,27 @@ export const ROW = {
   }),
 };
 
+const SORT_OPTIONS = {
+  space: "Space",
+  project: "Project",
+  experiment: "Experiment",
+  sample: "Sample",
+  dataset: "DataSet",
+};
+
 /**
  * Sorts a search by these fields: the first one decides, the others only for
  * equal values. openBIS ignores a field it does not know.
  */
 export const sortBy = (
-  kind: "sample" | "dataset",
+  kind: keyof typeof SORT_OPTIONS,
   ...fields: { field: string; descending?: boolean }[]
 ) =>
-  dto(
-    `${kind}.fetchoptions.${kind === "sample" ? "Sample" : "DataSet"}SortOptions`,
-    {
-      sortings: fields.map(({ field, descending = false }) =>
-        dto("common.fetchoptions.Sorting", {
-          field,
-          order: dto("common.fetchoptions.SortOrder", { asc: !descending }),
-        }),
-      ),
-    },
-  );
+  dto(`${kind}.fetchoptions.${SORT_OPTIONS[kind]}SortOptions`, {
+    sortings: fields.map(({ field, descending = false }) =>
+      dto("common.fetchoptions.Sorting", {
+        field,
+        order: dto("common.fetchoptions.SortOrder", { asc: !descending }),
+      }),
+    ),
+  });
