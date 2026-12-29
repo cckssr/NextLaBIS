@@ -38,7 +38,7 @@ Storybook and this site are two separate builds that are published together:
 ## Conventions
 
 - One file `<Name>.stories.tsx` next to each component. `npm run check-stories` enforces it.
-- `title` is `<Area>/<Component>`, e.g. `Dashboard/SpaceCard`. Larger areas have groups in between: `Shell/Header`, `Shell/Tabs`, `Shell/Navigation`, `Entities/Page`, `Entities/Tables`, `Entities/Create`, `Properties/Fields`, `Properties/Form`, `Properties/Building blocks`, `Shared/EntityEdit`. `storySorts` in `nextapp/.storybook/main.ts` sets their order; add a new group there.
+- `title` is `<Area>/<Component>`, e.g. `Dashboard/SpaceCard`. Larger areas have groups in between: `Shell/Header`, `Shell/Tabs`, `Shell/Navigation`, `Entities/Page`, `Entities/Tables`, `Entities/History`, `Entities/Create`, `Properties/Fields`, `Properties/Form`, `Properties/Building blocks`, `Shared/EntityEdit`. `storySorts` in `nextapp/.storybook/main.ts` sets their order; add a new group there.
 - One story per meaningful state: default, each variant, empty, long text, overflow, error.
 - A story that reproduces a bug is named after it and mentions the issue.
 - Data comes from `nextapp/src/lib/mocks/`.

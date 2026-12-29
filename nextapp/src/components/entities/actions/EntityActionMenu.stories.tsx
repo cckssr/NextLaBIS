@@ -85,9 +85,13 @@ export const Default: Story = {
       "Duplicate",
       "Edit tags",
       "Move",
+      "Show history",
       "Freeze",
       "Delete",
     ]);
+    await expect(
+      screen.getByRole("menuitem", { name: "Show history" }),
+    ).toHaveAttribute("href", `/object/${permId}/history`);
     await expect(
       screen.getByRole("menuitem", { name: "New child" }),
     ).toHaveAttribute(
@@ -223,7 +227,10 @@ export const DeleteObjectAndUndo: Story = {
 export const ReadOnly: Story = {
   args: { canCreateChild: false, canDuplicate: false, rights: noRights },
   play: async ({ canvas, userEvent }) => {
-    await expect(await openMenu(canvas, userEvent)).toEqual(["Edit tags"]);
+    await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Edit tags",
+      "Show history",
+    ]);
   },
 };
 
@@ -238,6 +245,7 @@ export const Frozen: Story = {
       "Duplicate",
       "Edit tags",
       "Move",
+      "Show history",
       "Lock more",
       "DeleteFrozen",
     ]);
@@ -274,6 +282,7 @@ export const Collection: Story = {
     await expect(await openMenu(canvas, userEvent)).toEqual([
       "Edit tags",
       "Move",
+      "Show history",
       "Freeze",
       "Delete",
     ]);
@@ -286,6 +295,7 @@ export const ProjectWithContent: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual([
       "Move",
+      "Show history",
       "Freeze",
       "DeleteOnly possible when empty",
     ]);
@@ -328,7 +338,7 @@ export const Space: Story = {
   },
 };
 
-/** Without any action there is no menu. */
+/** Without any action there is no menu; a space has no history. */
 export const NoActions: Story = {
   args: { entity: space, rights: noRights },
   play: async ({ canvas }) => {

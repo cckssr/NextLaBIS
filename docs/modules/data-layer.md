@@ -47,6 +47,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `collections` | `getCollectionOverview` | Collection page                      |
 | `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
+| `history`     | `getEntityHistory`      | [History](entity-views.md#history) of all entities but spaces |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -82,6 +83,7 @@ Property values come in the raw form openBIS 7.1 returns them: strings for singl
 | `mocks/entityBuilders.ts` | Builders for mock entities (`mockObject`, `mockDataset`, …). They derive identifier and references from the parent, so a mock only states what is special about it. |
 | `mocks/mockEntities.ts` | All entities the mock providers can find, including the lab stock and the entity shapes. Objects state only parents and container, datasets only parents and components; the other ends are derived here, so both agree. `mockServer` is the server the data stands for. |
 | `mocks/createdEntities.ts` | Projects, collections, and objects the user created, and what the user changed: links between objects, tags, comments, and frozen, moved, and deleted entities. `getMockSpaces`, `getMockProjects`, `getMockCollections`, `getMockObjects`, and `getMockDatasets` in `mockEntities.ts` return them with the others; every provider reads through these. |
+| `mocks/mockPastEdits.ts`, `mockHistory.ts` | What users changed in some mock entities before today, and histories for stories. The mock provider of the history derives everything else from the entities themselves and from what the user changed since the server started. |
 | `mocks/newEntityChecks.ts` | What the mock providers for new entities share: places, types to choose from, and the checks of property values that openBIS does. |
 | `mocks/creatableTypes.ts` | The types a new object or collection can have, including those of the lab stock, which have only a name, and collection types without properties. |
 | `mocks/mockLabStock.ts` | The space `LAB` with the instruments, chemicals and devices that `OBJECT` properties point to, so their links lead to a page. |

@@ -1,0 +1,44 @@
+.root {
+  container: history-changes / inline-size;
+}
+
+.list {
+  display: grid;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.list dt,
+.list dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list dt {
+  color: var(--mantine-color-dimmed);
+}
+
+.list dd + dt {
+  margin-top: 4px;
+}
+
+/* Labels next to the values as soon as both have room. */
+@container history-changes (min-width: 480px) {
+  .list {
+    grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  }
+
+  .list dd + dt {
+    margin-top: 0;
+  }
+}
+
+.arrow {
+  margin-inline: 6px;
+  vertical-align: -2px;
+}
+
+.comment {
+  white-space: pre-wrap;
+}
