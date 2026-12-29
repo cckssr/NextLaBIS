@@ -20,7 +20,10 @@ const stopNavigation = (event: MouseEvent) => {
 const meta = {
   title: "Shell/Search/QuickSearch",
   component: QuickSearch,
-  parameters: { layout: "fullscreen", docs: { story: { inline: false } } },
+  parameters: {
+    layout: "fullscreen",
+    docs: { story: { inline: false, height: "600px" } },
+  },
   args: {
     opened: true,
     onClose: fn(),
