@@ -1,0 +1,27 @@
+/*
+ * Mantine cuts a long pill off, and its text cannot be selected. Here nothing
+ * else shows the whole text, so a long pill wraps.
+ */
+.pill {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: var(--pill-height);
+  padding-block: 3px;
+  border-radius: calc(var(--pill-height) / 2);
+  user-select: text;
+}
+
+.pillLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The entries can hold line breaks. */
+.entry {
+  white-space: pre-wrap;
+}

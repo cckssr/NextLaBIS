@@ -8,46 +8,48 @@ Every openBIS property data type gets its own field component in `src/components
 
 Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606](https://github.com/cckssr/NextLaBIS/issues/606) · Widget layer: [#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247) · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
 
-**Contents**: [Fields](#fields) · [Building blocks](#building-blocks) · [General decisions](#general-decisions) · [Story checklist](#story-checklist-for-every-field) · [INTEGER and REAL](#integer-and-real) · [BOOLEAN](#boolean) · [VARCHAR](#varchar) · [MULTILINE_VARCHAR](#multiline_varchar) · [Rich text](#rich-text) · [HYPERLINK](#hyperlink) · [DATE and TIMESTAMP](#date-and-timestamp) · [CONTROLLEDVOCABULARY](#controlledvocabulary) · [OBJECT](#object) · [MATERIAL](#material-legacy) · [XML](#xml) · [JSON](#json)
+**Contents**: [Fields](#fields) · [Building blocks](#building-blocks) · [General decisions](#general-decisions) · [Story checklist](#story-checklist-for-every-field) · [INTEGER and REAL](#integer-and-real) · [BOOLEAN](#boolean) · [VARCHAR](#varchar) · [MULTILINE_VARCHAR](#multiline_varchar) · [Rich text](#rich-text) · [HYPERLINK](#hyperlink) · [DATE and TIMESTAMP](#date-and-timestamp) · [CONTROLLEDVOCABULARY](#controlledvocabulary) · [OBJECT](#object) · [MATERIAL](#material-legacy) · [XML](#xml) · [JSON](#json) · [Lists](#lists)
 
 ## Fields
 
 What is missing is on the page [Project status](https://cckssr.github.io/NextLaBIS/status/).
 
-| Data type            | Field                 | Issue                                                  | Stories                                                                                                                                       |
-| -------------------- | --------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| INTEGER, REAL        | Numeric input         | [#215](https://github.com/cckssr/NextLaBIS/issues/215) | [Integer](?path=/docs/properties-fields-integerpropertyfield--docs) · [Real](?path=/docs/properties-fields-realpropertyfield--docs)           |
-| BOOLEAN              | Chip                  | [#214](https://github.com/cckssr/NextLaBIS/issues/214) | [Boolean](?path=/docs/properties-fields-booleanpropertyfield--docs)                                                                           |
-| VARCHAR              | Text input            | [#209](https://github.com/cckssr/NextLaBIS/issues/209) | [Varchar](?path=/docs/properties-fields-varcharpropertyfield--docs)                                                                           |
-| MULTILINE_VARCHAR    | Text area             | [#210](https://github.com/cckssr/NextLaBIS/issues/210) | [Multiline](?path=/docs/properties-fields-multilinevarcharpropertyfield--docs)                                                                |
-| Rich text            | Rich text editor      | [#211](https://github.com/cckssr/NextLaBIS/issues/211) | [Rich text](?path=/docs/properties-fields-richtextpropertyfield--docs)                                                                        |
-| HYPERLINK            | Link input            | [#216](https://github.com/cckssr/NextLaBIS/issues/216) | [Hyperlink](?path=/docs/properties-fields-hyperlinkpropertyfield--docs)                                                                       |
-| DATE, TIMESTAMP      | Date / date-time      | [#212](https://github.com/cckssr/NextLaBIS/issues/212) | [Date](?path=/docs/properties-fields-datepropertyfield--docs) · [Timestamp](?path=/docs/properties-fields-timestamppropertyfield--docs)       |
-| CONTROLLEDVOCABULARY | Searchable dropdown   | [#213](https://github.com/cckssr/NextLaBIS/issues/213) | [Vocabulary](?path=/docs/properties-fields-vocabularypropertyfield--docs)                                                                     |
-| OBJECT               | Object picker         | [#217](https://github.com/cckssr/NextLaBIS/issues/217) | [Object](?path=/docs/properties-fields-objectpropertyfield--docs)                                                                             |
-| MATERIAL             | Display only (legacy) | [#218](https://github.com/cckssr/NextLaBIS/issues/218) | [Material](?path=/docs/properties-fields-materialpropertyfield--docs)                                                                         |
-| JSON                 | JSON editor           | [#219](https://github.com/cckssr/NextLaBIS/issues/219) | [Json](?path=/docs/properties-fields-jsonpropertyfield--docs)                                                                                 |
-| XML                  | XML source            | [#220](https://github.com/cckssr/NextLaBIS/issues/220) | [Xml](?path=/docs/properties-fields-xmlpropertyfield--docs)                                                                                   |
-| –                    | Form assembly         | [#221](https://github.com/cckssr/NextLaBIS/issues/221) | [EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs) · [PropertyField](?path=/docs/properties-form-propertyfield--docs) |
+| Data type              | Field                 | Issue                                                                                                          | Stories                                                                                                                                       |
+| ---------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| INTEGER, REAL          | Numeric input         | [#215](https://github.com/cckssr/NextLaBIS/issues/215)                                                         | [Integer](?path=/docs/properties-fields-integerpropertyfield--docs) · [Real](?path=/docs/properties-fields-realpropertyfield--docs)           |
+| BOOLEAN                | Chip                  | [#214](https://github.com/cckssr/NextLaBIS/issues/214)                                                         | [Boolean](?path=/docs/properties-fields-booleanpropertyfield--docs)                                                                           |
+| VARCHAR                | Text input            | [#209](https://github.com/cckssr/NextLaBIS/issues/209)                                                         | [Varchar](?path=/docs/properties-fields-varcharpropertyfield--docs)                                                                           |
+| MULTILINE_VARCHAR      | Text area             | [#210](https://github.com/cckssr/NextLaBIS/issues/210)                                                         | [Multiline](?path=/docs/properties-fields-multilinevarcharpropertyfield--docs)                                                                |
+| Rich text              | Rich text editor      | [#211](https://github.com/cckssr/NextLaBIS/issues/211)                                                         | [Rich text](?path=/docs/properties-fields-richtextpropertyfield--docs)                                                                        |
+| HYPERLINK              | Link input            | [#216](https://github.com/cckssr/NextLaBIS/issues/216)                                                         | [Hyperlink](?path=/docs/properties-fields-hyperlinkpropertyfield--docs)                                                                       |
+| DATE, TIMESTAMP        | Date / date-time      | [#212](https://github.com/cckssr/NextLaBIS/issues/212)                                                         | [Date](?path=/docs/properties-fields-datepropertyfield--docs) · [Timestamp](?path=/docs/properties-fields-timestamppropertyfield--docs)       |
+| CONTROLLEDVOCABULARY   | Searchable dropdown   | [#213](https://github.com/cckssr/NextLaBIS/issues/213)                                                         | [Vocabulary](?path=/docs/properties-fields-vocabularypropertyfield--docs)                                                                     |
+| OBJECT                 | Object picker         | [#217](https://github.com/cckssr/NextLaBIS/issues/217)                                                         | [Object](?path=/docs/properties-fields-objectpropertyfield--docs)                                                                             |
+| MATERIAL               | Display only (legacy) | [#218](https://github.com/cckssr/NextLaBIS/issues/218)                                                         | [Material](?path=/docs/properties-fields-materialpropertyfield--docs)                                                                         |
+| JSON                   | JSON editor           | [#219](https://github.com/cckssr/NextLaBIS/issues/219)                                                         | [Json](?path=/docs/properties-fields-jsonpropertyfield--docs)                                                                                 |
+| XML                    | XML source            | [#220](https://github.com/cckssr/NextLaBIS/issues/220)                                                         | [Xml](?path=/docs/properties-fields-xmlpropertyfield--docs)                                                                                   |
+| `ARRAY_*`, multi-value | List                  | [#607](https://github.com/cckssr/NextLaBIS/issues/607), [#749](https://github.com/cckssr/NextLaBIS/issues/749) | [List](?path=/docs/properties-fields-listpropertyfield--docs)                                                                                 |
+| –                      | Form assembly         | [#221](https://github.com/cckssr/NextLaBIS/issues/221)                                                         | [EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs) · [PropertyField](?path=/docs/properties-form-propertyfield--docs) |
 
 ## Building blocks
 
 The files that all data types share, and the folders, are listed on the page [Property fields](https://cckssr.github.io/NextLaBIS/modules/properties/) of the documentation; [Property system](https://cckssr.github.io/NextLaBIS/architecture/property-system/) shows how a value travels between openBIS and a field. The files of each data type:
 
-| Data type            | Component · state hook                                                        | Codec, validator, and helpers         |
-| -------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
-| INTEGER, REAL        | `IntegerPropertyField`, `RealPropertyField`<br />`useNumericPropertyField`    | `numericCodecs.ts`, `numberFormat.ts` |
-| BOOLEAN              | `BooleanPropertyField`<br />`useBooleanPropertyField`                         | `booleanCodecs.ts`                    |
-| VARCHAR              | `VarcharPropertyField`<br />`useTextPropertyField`                            | `textCodecs.ts`                       |
-| MULTILINE_VARCHAR    | `MultilineVarcharPropertyField`<br />`useTextPropertyField`                   | `textCodecs.ts`                       |
-| Rich text            | `RichTextPropertyField`<br />`useRichTextEditor`                              | `textCodecs.ts`                       |
-| HYPERLINK            | `HyperlinkPropertyField`<br />`useDraftPropertyField`                         | `hyperlinkCodecs.ts`                  |
-| DATE, TIMESTAMP      | `DatePropertyField`, `TimestampPropertyField`<br />`useDateTimePropertyField` | `dateTimeCodecs.ts`, `dateTime.ts`    |
-| CONTROLLEDVOCABULARY | `VocabularyPropertyField`<br />`usePropertySelect`                            | `vocabularyCodecs.ts`                 |
-| OBJECT               | `ObjectPropertyField`<br />`useObjectSearch`                                  | `objectCodecs.ts`                     |
-| MATERIAL             | `MaterialPropertyField`<br />none (stateless)                                 | `materialCodecs.ts`                   |
-| XML                  | `XmlPropertyField`<br />`useDraftPropertyField`                               | `xmlCodecs.ts`, `xmlSyntax.ts`        |
-| JSON                 | `JsonPropertyField`<br />`useDraftPropertyField`                              | `jsonCodecs.ts`, `jsonSyntax.ts`      |
+| Data type              | Component · state hook                                                        | Codec, validator, and helpers         |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
+| INTEGER, REAL          | `IntegerPropertyField`, `RealPropertyField`<br />`useNumericPropertyField`    | `numericCodecs.ts`, `numberFormat.ts` |
+| BOOLEAN                | `BooleanPropertyField`<br />`useBooleanPropertyField`                         | `booleanCodecs.ts`                    |
+| VARCHAR                | `VarcharPropertyField`<br />`useTextPropertyField`                            | `textCodecs.ts`                       |
+| MULTILINE_VARCHAR      | `MultilineVarcharPropertyField`<br />`useTextPropertyField`                   | `textCodecs.ts`                       |
+| Rich text              | `RichTextPropertyField`<br />`useRichTextEditor`                              | `textCodecs.ts`                       |
+| HYPERLINK              | `HyperlinkPropertyField`<br />`useDraftPropertyField`                         | `hyperlinkCodecs.ts`                  |
+| DATE, TIMESTAMP        | `DatePropertyField`, `TimestampPropertyField`<br />`useDateTimePropertyField` | `dateTimeCodecs.ts`, `dateTime.ts`    |
+| CONTROLLEDVOCABULARY   | `VocabularyPropertyField`<br />`usePropertySelect`                            | `vocabularyCodecs.ts`                 |
+| OBJECT                 | `ObjectPropertyField`<br />`useObjectSearch`                                  | `objectCodecs.ts`                     |
+| MATERIAL               | `MaterialPropertyField`<br />none (stateless)                                 | `materialCodecs.ts`                   |
+| XML                    | `XmlPropertyField`<br />`useDraftPropertyField`                               | `xmlCodecs.ts`, `xmlSyntax.ts`        |
+| JSON                   | `JsonPropertyField`<br />`useDraftPropertyField`                              | `jsonCodecs.ts`, `jsonSyntax.ts`      |
+| `ARRAY_*`, multi-value | `ListPropertyField`<br />none (stateless)                                     | `listProperty.ts`                     |
 
 ## General decisions
 
@@ -89,7 +91,7 @@ The files that all data types share, and the folders, are listed on the page [Pr
 ### OpenBIS details to keep in mind
 
 18. **Data type spelling from API.** Data types are spelled as in the API, except that the object reference type is `OBJECT`: this project uses the current openBIS terms everywhere (Object, Collection, Dataset), and the Phase 2 API adapter maps the legacy API names. The terms and their API names are in `docs/glossary.md`. `JSON` and `ARRAY_*` exist from openBIS 7 on. There is no `ENUM` type: enumerations are `CONTROLLEDVOCABULARY`.
-19. **`multiValue` is a list.** The `multiValue` switch on property type level (openBIS 7) turns any data type into a list. It needs a separate variant per field, not a prop of the single-value field.
+19. **`multiValue` is a list.** The `multiValue` switch on property type level (openBIS 7) turns any data type into a list. Such lists and those of the `ARRAY_*` types share one field (section [Lists](#lists)); the single-value fields know nothing of lists.
 20. **History is per property.** The API returns `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`), so a per-field history (e.g. an indicator in the shell's label row with a popover) is possible, view-only. It belongs to [#72](https://github.com/cckssr/NextLaBIS/issues/72).
 21. **Units only in label.** Users write the unit in the label. Conversion is the job of a unit-aware widget ([#509](https://github.com/cckssr/NextLaBIS/issues/509)), not of the field: the server stores the value in one defined unit (kept in the property type's `metaData`, like openBIS' `custom_widget`), the user enters and reads it in any compatible unit, and the client converts.
 22. **INTEGER is a `bigint`.** openBIS stores a Java long (−2^63 to 2^63−1). A JavaScript `number` rounds beyond 2^53, so the typed value is a `bigint` and every value in the range is shown, edited and saved exactly.
@@ -378,3 +380,15 @@ Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](
 - **Stored values**: a string must be valid JSON, otherwise it is an invalid stored value, shown as stored with its error (decision 23). A native number, boolean or list is a valid document itself and is read as its JSON text. openBIS 7.1 sends a string and rejects a native JSON object on writing.
 - **View mode shows the document formatted** in a code block (display only; the stored text stays as is). Long lines wrap; documents taller than about 18 lines collapse behind "Show more" on every screen size, unlike MULTILINE_VARCHAR: JSON from instruments can be thousands of lines. The same applies to read-only edit mode.
 - **No syntax highlighting and no schema validation.** Highlighting would need a new dependency (`@mantine/code-highlight` or an editor such as CodeMirror); openBIS has no JSON schema on the property type.
+
+### Lists
+
+Issues [#607](https://github.com/cckssr/NextLaBIS/issues/607) (`ARRAY_*`) and [#749](https://github.com/cckssr/NextLaBIS/issues/749) (multi-value) · Stories: [List](?path=/docs/properties-fields-listpropertyfield--docs).
+
+- **Two kinds of lists.** `ARRAY_*` is a data type, and its value is one array. `multiValue` is a switch on the property type and makes a list of any data type, also of an array: such a value is a list of lists. `getEntryType` gives the type of an entry, so that an entry is read, checked and written like a single value.
+- **Semicolons separate numbers**, in every locale. A comma can be a decimal separator, so `1,5, 2,5` would be ambiguous. Brackets as in the ELN never show: they are the notation of the API.
+- **The entries decide the layout** (`getListLayout`). The numbers of an array follow each other in a line. Terms and VARCHAR values of a multi-value property are pills, with a mark at an unofficial term. Everything else has a line per entry, because it can contain a semicolon or is long: texts and timestamps of an array, objects, links, and whole arrays. Where there is only one line, e.g. in the history, semicolons separate the entries and `|` the arrays.
+- **Long lists are cut** after 50 entries, with the number of those not shown. The copy button has all of them, one per line and as stored, so that a spreadsheet takes them as a column; each array of a multi-value array fills a row.
+- **Errors name the entry**: `Entry 2: Stored value "58x" is not a number`. The checks are those of the single value. openBIS accepts `NaN` and `Infinity` in an array, which no REAL can hold; they are shown as stored, with the error. An empty text is an entry of its own and shows as _(empty)_.
+- **Order counts in an array, not among several values.** The history of openBIS returns the values of a multi-value property in any order, so only a new order in an `ARRAY_*` is a change there.
+- **Large whole numbers keep their digits.** openBIS sends the numbers of an array as JSON numbers, up to 2^63. The API adapter reads those above 2^53 as text (`parseJson`).

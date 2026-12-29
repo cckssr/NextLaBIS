@@ -99,7 +99,7 @@ export function HistoryChanges({
     if (isEmptyRawValue(value)) return null;
     const type = types.get(code);
     // A property the type does not have any more.
-    if (!type) return Array.isArray(value) ? value.join(", ") : String(value);
+    if (!type) return Array.isArray(value) ? value.join("; ") : String(value);
     if (type.dataType !== "OBJECT")
       return formatPropertyValue(type, value, {
         locale,
@@ -108,7 +108,7 @@ export function HistoryChanges({
       });
     return [value].flat(2).map((permId, index) => (
       <Fragment key={index}>
-        {index > 0 && ", "}
+        {index > 0 && "; "}
         <EntityLink
           entity={{ kind: "OBJECT", permId: String(permId) }}
           names={names}

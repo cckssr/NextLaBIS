@@ -413,7 +413,7 @@ export const propertyValueCases = {
 } satisfies Partial<Record<PropertyDataType, PropertyValueCase[]>>;
 
 /**
- * Raw forms of the types without a codec yet (`ARRAY_*`, multi-value), as
+ * Raw forms of lists (`ARRAY_*`, multi-value), which have no codec yet, as
  * the server returns them. For the array and multi-value fields (#607).
  */
 export const listValueCases = {
