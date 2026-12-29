@@ -69,6 +69,10 @@ export function SearchPage({
       <SearchField
         text={text}
         isLoading={isLoading}
+        // Also with only a place, from "Search in this space".
+        hasInitialFocus={
+          query.text === "" && query.filters.every(({ id }) => id === "in")
+        }
         onChange={setText}
         onSearch={() => search({ text })}
       />

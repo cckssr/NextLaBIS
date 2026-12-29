@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { getFreezeState } from "@/lib/entities/freezeState";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
+import { searchTagHref } from "@/lib/search/searchQuery";
 import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
 import { TagPill } from "@/components/shared/TagPill/TagPill";
 import { ENTITY_KIND_ICONS } from "@/components/shared/entityKindIcons";
@@ -130,12 +131,17 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
               {type}
             </Text>
           )}
-          {/* openBIS sends only the tags of the user. */}
+          {/* Each leads to what else has it. openBIS sends only the tags of the
+              user. */}
           {tags.length > 0 && (
             <Tooltip label="Your tags, only you see them" withArrow>
               <Group gap="xs" role="group" aria-label="Your tags">
                 {tags.map((tag) => (
-                  <TagPill key={tag} label={tag} />
+                  <TagPill
+                    key={tag}
+                    label={tag}
+                    href={searchTagHref(entity.kind, tag)}
+                  />
                 ))}
               </Group>
             </Tooltip>

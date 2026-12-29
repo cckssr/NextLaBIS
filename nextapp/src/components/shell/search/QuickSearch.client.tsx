@@ -30,7 +30,13 @@ import {
   rememberSearch,
 } from "@/lib/search/recentSearches";
 import { isExactHit } from "@/lib/search/searchHits";
-import { searchHref } from "@/lib/search/searchQuery";
+import {
+  isSearchPlace,
+  searchHref,
+  searchInHref,
+} from "@/lib/search/searchQuery";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import type { EntityPageId } from "@/lib/utils/entityHref";
 import { SEARCHED_FIELDS } from "@/lib/search/searchTips";
 import {
   hasTooManyWords,
@@ -51,6 +57,8 @@ export interface QuickSearchProps {
   onSearch: SearchEntities;
   /** Whose recent searches are shown; nobody in particular with mock data. */
   userId?: string;
+  /** The entity of the open page; offers to search only in it. */
+  page?: EntityPageId | null;
 }
 
 /**
@@ -88,6 +96,7 @@ function QuickSearchContent({
   onClose,
   onSearch,
   userId,
+  page = null,
 }: Omit<QuickSearchProps, "opened">) {
   const [text, setText] = useState("");
   const [recent, setRecent] = useState(() => readRecentSearches(userId));
@@ -207,32 +216,57 @@ function QuickSearchContent({
             {/* The search page finds more: also types, any part of a word, and
                 all pages. For several words, both look for the same. */}
             {isCurrent && !failed && (
-              <UnstyledButton
-                component={Link}
-                href={searchHref({ text })}
-                prefetch={false}
-                className={classes.hit}
+              <SearchPageLink href={searchHref({ text })} onClick={handleOpen}>
+                {result?.hits.length
+                  ? "Show all results"
+                  : words.length > 1
+                    ? "Open the search page"
+                    : "Search for any part of a word, also in types"}
+              </SearchPageLink>
+            )}
+            {/* The same, only for what is in the open page. */}
+            {isCurrent && !failed && page && isSearchPlace(page) && (
+              <SearchPageLink
+                href={searchInHref(page, text)}
                 onClick={handleOpen}
               >
-                <IconArrowRight
-                  size={18}
-                  stroke={1.5}
-                  className={classes.icon}
-                  aria-hidden
-                />
-                <Text size="sm" className={classes.text}>
-                  {result?.hits.length
-                    ? "Show all results"
-                    : words.length > 1
-                      ? "Open the search page"
-                      : "Search for any part of a word, also in types"}
-                </Text>
-              </UnstyledButton>
+                Search only in this{" "}
+                {ENTITY_KIND_LABELS[page.kind].toLowerCase()}
+              </SearchPageLink>
             )}
           </SearchResults>
         )}
       </div>
     </search>
+  );
+}
+
+interface SearchPageLinkProps {
+  href: string;
+  onClick: (event: MouseEvent) => void;
+  children: React.ReactNode;
+}
+
+/** A way to the search page, below the results. */
+function SearchPageLink({ href, onClick, children }: SearchPageLinkProps) {
+  return (
+    <UnstyledButton
+      component={Link}
+      href={href}
+      prefetch={false}
+      className={classes.hit}
+      onClick={onClick}
+    >
+      <IconArrowRight
+        size={18}
+        stroke={1.5}
+        className={classes.icon}
+        aria-hidden
+      />
+      <Text size="sm" className={classes.text}>
+        {children}
+      </Text>
+    </UnstyledButton>
   );
 }
 

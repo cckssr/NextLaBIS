@@ -82,6 +82,7 @@ export const TooManyWords: Story = {
 export const Empty: Story = {
   args: argsOf({}),
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("searchbox")).toHaveFocus();
     await expect(canvas.getByRole("link", { name: "spectro" })).toHaveAttribute(
       "href",
       "/search?q=spectro",

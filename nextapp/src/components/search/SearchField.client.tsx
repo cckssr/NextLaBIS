@@ -11,6 +11,8 @@ export interface SearchFieldProps {
   /** As typed so far. */
   text: string;
   isLoading?: boolean;
+  /** Typing is what comes next, e.g. on the empty page. */
+  hasInitialFocus?: boolean;
   onChange: (text: string) => void;
   onSearch: () => void;
 }
@@ -22,6 +24,7 @@ export interface SearchFieldProps {
 export function SearchField({
   text,
   isLoading = false,
+  hasInitialFocus = false,
   onChange,
   onSearch,
 }: SearchFieldProps) {
@@ -40,6 +43,7 @@ export function SearchField({
           aria-label="Search for"
           placeholder="Name, code, or any text"
           maxLength={MAX_SEARCH_LENGTH}
+          autoFocus={hasInitialFocus}
           autoComplete="off"
           spellCheck={false}
           value={text}

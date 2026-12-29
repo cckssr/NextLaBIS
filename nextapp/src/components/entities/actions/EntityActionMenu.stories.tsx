@@ -280,6 +280,7 @@ export const Collection: Story = {
   args: { entity: qdCharCollections[0] },
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Search in this collection",
       "Edit tags",
       "Move",
       "Show history",
@@ -294,6 +295,7 @@ export const ProjectWithContent: Story = {
   args: { entity: projects[0], contents: ["2 collections"] },
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Search in this project",
       "Move",
       "Show history",
       "Freeze",
@@ -332,16 +334,23 @@ export const Space: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await expect(await openMenu(canvas, userEvent)).toEqual([
+      "Search in this space",
       "Freeze",
       "Delete",
     ]);
   },
 };
 
-/** Without any action there is no menu; a space has no history. */
-export const NoActions: Story = {
+/** Without any right, what is in the space can still be searched. */
+export const NoRights: Story = {
   args: { entity: space, rights: noRights },
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button")).toBeNull();
+  play: async ({ canvas, userEvent }) => {
+    await openMenu(canvas, userEvent);
+    await expect(
+      screen.getByRole("menuitem", { name: "Search in this space" }),
+    ).toHaveAttribute(
+      "href",
+      `/search?in=${encodeURIComponent(`/space/${space.permId}`)}`,
+    );
   },
 };

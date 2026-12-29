@@ -168,6 +168,17 @@ export const NothingFound: Story = {
   },
 };
 
+/** On the page of a space, project, or collection: also only in there. */
+export const OnProjectPage: Story = {
+  args: { page: { kind: "PROJECT", id: "20240101-1" } },
+  play: async ({ userEvent }) => {
+    await userEvent.type(await findField(), "cdse");
+    await expect(
+      await screen.findByRole("link", { name: "Search only in this project" }),
+    ).toHaveAttribute("href", "/search?q=cdse&in=%2Fproject%2F20240101-1");
+  },
+};
+
 export const Searching: Story = {
   args: { onSearch: () => new Promise(() => {}) },
   play: async ({ userEvent }) => {

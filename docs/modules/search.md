@@ -37,7 +37,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The browser remembers the last five texts** that led to a result, for each user ([decision 19](../decisions/0019-key-local-drafts-by-server-and-user.md)). The window can clear them.
 
 - **It says where it looks** before anything is typed.
-- **A link leads to the search page** with the same text.
+- **A link leads to the search page** with the same text. On the page of a space, project, or collection, a second one searches only in there.
 
 ## The search page
 
@@ -47,6 +47,12 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
 - **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
 - **"Found in" names the value** with the words, unless another column shows them.
+
+## Ways to a search
+
+- **"Search in this space"** (or project, or collection) in the menu of its page lists what is in it, ready for a text.
+- **A tag in the header of an entity** leads to all entities of this kind that have it.
+- `searchInHref` and `searchTagHref` in `searchQuery.ts` make these links; others can use them, too.
 
 ## Filters
 
