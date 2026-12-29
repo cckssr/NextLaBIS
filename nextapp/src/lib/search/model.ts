@@ -10,7 +10,7 @@ import type {
   PropertyAssignment,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import type { FilterField } from "./searchFilters";
+import type { FilterChoice, FilterField } from "./searchFilters";
 import type { SearchQuery } from "./searchQuery";
 import type { RelationId } from "./searchRelations";
 
@@ -66,6 +66,18 @@ export interface SearchResultPage {
   rows: SearchRow[];
 }
 
+/** Choices that are loaded when they are needed; `projects` with their spaces. */
+export const CHOICE_SOURCES = [
+  "spaces",
+  "projects",
+  "collections",
+  "persons",
+] as const;
+export type ChoiceSource = (typeof CHOICE_SOURCES)[number];
+export type LoadFilterChoices = (
+  source: ChoiceSource,
+) => Promise<FilterChoice[]>;
+
 /** What filters offer to choose from. */
 export interface SearchOptions {
   types: Record<TypedKind, EntityTypeRef[]>;
@@ -73,11 +85,11 @@ export interface SearchOptions {
   assignments: PropertyAssignment[];
   /** The same for the chosen types of related entities, e.g. of the parents. */
   related: Partial<Record<RelationId, PropertyAssignment[]>>;
-  /** Without `identifier` for a space. */
+  /** The chosen ones. Without `identifier` for a space. */
   places: Pick<EntityRef, "kind" | "permId" | "code" | "identifier">[];
   /** Those of the user. */
   tags: string[];
-  /** Whom the user may see. */
+  /** The chosen ones. */
   persons: PersonRef[];
 }
 

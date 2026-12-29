@@ -1,14 +1,21 @@
 import { loginHref } from "@/lib/auth/returnPath";
-import type { SearchEntities } from "./model";
+import type { LoadFilterChoices, SearchEntities } from "./model";
 
-/** Searches on the server. Opens the login if the session has ended. */
-export const requestSearch: SearchEntities = async (text) => {
-  const params = new URLSearchParams({ q: text });
-  const response = await fetch(`/api/search?${params}`);
+/** Opens the login if the session has ended. */
+async function load(route: string) {
+  const response = await fetch(route);
   if (response.status === 401) {
     const { pathname, search } = window.location;
     window.location.assign(loginHref(pathname + search));
   }
   if (!response.ok) throw new Error(`HTTP status ${response.status}`);
   return response.json();
-};
+}
+
+/** Searches on the server. */
+export const requestSearch: SearchEntities = (text) =>
+  load(`/api/search?${new URLSearchParams({ q: text })}`);
+
+/** What a filter offers. */
+export const requestFilterChoices: LoadFilterChoices = (source) =>
+  load(`/api/search/choices?of=${source}`);

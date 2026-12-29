@@ -15,10 +15,12 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 
+import type { LoadFilterChoices } from "@/lib/search/model";
 import { chosenTypes, type FilterField } from "@/lib/search/searchFilters";
 import { setFilter, type SearchFilter } from "@/lib/search/searchQuery";
 import type { Relation, RelationId } from "@/lib/search/searchRelations";
 import { FilterPill } from "./FilterPill.client";
+import { useFilterChoices } from "./useFilterChoices";
 
 /** More rows than there can be. */
 const ALL_ROWS = 100;
@@ -39,6 +41,8 @@ export interface FilterBarProps {
   fields: FilterField[];
   filters: SearchFilter[];
   onChange: (filters: SearchFilter[]) => void;
+  /** Loads the choices of a filter that has only the chosen ones. */
+  onLoadChoices: LoadFilterChoices;
 }
 
 /**
@@ -48,7 +52,13 @@ export interface FilterBarProps {
  *
  * Client Component: remembers the filter being added, and what the menu shows.
  */
-export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
+export function FilterBar({
+  fields,
+  filters,
+  onChange,
+  onLoadChoices,
+}: FilterBarProps) {
+  const { loadChoices, withChoices } = useFilterChoices(onLoadChoices);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [menu, setMenu] = useState<MenuView>(FIRST_VIEW);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -180,7 +190,8 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
             field && (
               <FilterPill
                 key={id}
-                field={field}
+                field={withChoices(field)}
+                onLoadChoices={loadChoices}
                 value={value}
                 onChange={(next) => {
                   setAddedId(null);

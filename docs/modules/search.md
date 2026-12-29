@@ -74,6 +74,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **Other filters are the place, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag.
 - **Parents, children, and the object of a dataset can be filtered, too:** by their type, code or name, and properties. One and the same parent has to match all filters for the parent. There is only this one level.
 - **A filter can be turned around** (*Exclude*). Then it finds everything else, also what has no value for the property. Spaces, projects, and filters for parents, children, or the object of a dataset do not have this, because openBIS cannot search for it. The kinds that lack it leave such a filter out, also in their number of results.
+- **Places and persons are loaded when their filter is opened** (`getFilterChoices`), as there can be thousands of collections. The page itself loads only the names of those that are chosen, so it opens as fast with 5000 collections as with a few.
 - **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.

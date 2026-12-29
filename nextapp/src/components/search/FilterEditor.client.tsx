@@ -4,12 +4,14 @@ import {
   Button,
   Checkbox,
   Group,
+  Loader,
   MultiSelect,
   Select,
   TextInput,
 } from "@mantine/core";
-import { useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 
+import type { ChoiceSource } from "@/lib/search/model";
 import { parseNumberInput } from "@/lib/properties/format/numberFormat";
 import {
   joinExcluded,
@@ -54,6 +56,8 @@ export interface FilterEditorProps {
   field: FilterField;
   /** As in `SearchFilter`; empty for a new filter. */
   value: string;
+  /** Called at the start if the field has a `choiceSource`. */
+  onLoadChoices?: (source: ChoiceSource) => void;
   /** `null` if nothing was entered. */
   onApply: (value: string | null) => void;
 }
@@ -64,7 +68,12 @@ export interface FilterEditorProps {
  *
  * Client Component: keeps what is entered.
  */
-export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
+export function FilterEditor({
+  field,
+  value,
+  onLoadChoices,
+  onApply,
+}: FilterEditorProps) {
   const { isExcluded: wasExcluded, value: ownValue } = splitExcluded(value);
   const [parts, setParts] = useState(() => toParts(field, ownValue));
   const [isExcluded, setIsExcluded] = useState(wasExcluded);
@@ -74,6 +83,13 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
   const [errors, setErrors] = useState<(string | null)[]>([]);
   const { form, label, choices = [], isMultiple, hint } = field;
   const [first = "", second = ""] = parts;
+
+  const { choiceSource, hasFailed } = field;
+  const isLoading = choiceSource !== undefined && !hasFailed;
+  const load = useEffectEvent(() => {
+    if (choiceSource) onLoadChoices?.(choiceSource);
+  });
+  useEffect(() => load(), []);
 
   function changeEnd(index: number, input: string) {
     setErrors([]);
@@ -124,6 +140,8 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     selectFirstOptionOnChange: true,
     flex: 1,
     miw: 0,
+    // The end of a path says which place it is.
+    styles: { option: { overflowWrap: "anywhere" } } as const,
     "data-autofocus": true,
   };
 
@@ -150,6 +168,15 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           ) : (
             <Select
               {...choiceProps}
+              // Starts again with all choices, and with the focus.
+              key={isLoading ? "loading" : "loaded"}
+              autoFocus={!isLoading}
+              disabled={isLoading}
+              placeholder={isLoading ? "Loading…" : undefined}
+              rightSection={isLoading ? <Loader size={16} /> : undefined}
+              error={
+                hasFailed && "Could not be loaded. Open it again to retry."
+              }
               value={first || null}
               onChange={(choice) => setParts(choice === null ? [] : [choice])}
             />

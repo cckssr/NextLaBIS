@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
-import { getSearchPageDataMock } from "@/lib/search/mockProvider";
+import {
+  getFilterChoicesMock,
+  getSearchPageDataMock,
+} from "@/lib/search/mockProvider";
 import { EMPTY_SEARCH } from "@/lib/search/searchQuery";
 import { FilterEditor } from "./FilterEditor.client";
 
@@ -138,7 +141,14 @@ export const LinkedObject: Story = { args: { field: fieldOf("Precursor") } };
 
 /** Typing and Enter replace the place, a second Enter applies it. */
 export const Place: Story = {
-  args: { field: fieldOf("Place"), value: "/space/SPACE_ONE" },
+  args: {
+    field: {
+      ...fieldOf("Place"),
+      choices: getFilterChoicesMock("collections"),
+      choiceSource: undefined,
+    },
+    value: "/space/SPACE_ONE",
+  },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox");
     await expect(field).toHaveValue("/SPACE_ONE");
@@ -147,4 +157,17 @@ export const Place: Story = {
     await userEvent.keyboard("{Enter}{Enter}");
     await expect(args.onApply).toHaveBeenLastCalledWith("/space/NANO_LAB");
   },
+};
+
+/** There can be thousands of places, so they are loaded only now. */
+export const LoadingChoices: Story = {
+  args: { field: fieldOf("Place"), onLoadChoices: fn() },
+  play: async ({ args, canvas }) => {
+    await expect(args.onLoadChoices).toHaveBeenCalledWith("collections");
+    await expect(canvas.getByRole("combobox")).toBeDisabled();
+  },
+};
+
+export const ChoicesFailed: Story = {
+  args: { field: { ...fieldOf("Place"), hasFailed: true } },
 };

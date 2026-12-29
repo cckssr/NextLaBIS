@@ -7,17 +7,17 @@ import {
   callPublic,
   type OpenbisSession,
 } from "@/lib/openbis/rpc";
+import { fetchFilterChoices } from "@/lib/openbis/fetchFilterChoices";
 import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
 import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
 import { getFilterFields, resolveFilters } from "@/lib/search/searchFilters";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
-import type { SearchResultPage } from "@/lib/search/model";
+import { CHOICE_SOURCES, type SearchResultPage } from "@/lib/search/model";
 import {
   EMPTY_SEARCH,
   type SearchFilter,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
-import { entityHref } from "@/lib/utils/entityHref";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
 import { categoryOf, connect, server, userId } from "./connection";
 import {
@@ -447,17 +447,16 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           return (await fetchSearchPage(session, first, active)).counts;
         };
         const all = await count();
+        const places = await fetchFilterChoices(session, "projects");
+        const projects = places.filter(({ value }) =>
+          value.startsWith("/project/"),
+        );
         const types = options.types[kind].map(({ code }) => code);
         for (const [id, value] of [
           ["type", types[0]],
           ["type", types.slice(0, 3).join(",")],
           ["in", "/space/DEFAULT"],
-          ...options.places
-            .filter(
-              (place) => kind !== "COLLECTION" || place.kind !== "COLLECTION",
-            )
-            .slice(-1)
-            .map((place) => ["in", entityHref(place.kind, place.permId)]),
+          ["in", projects.at(-1)?.value ?? ""],
           ["created", "2020-01-01.."],
           ["created", "..2010-01-01"],
           ["by", userId],
@@ -474,6 +473,42 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           expect(others.PROJECT).toBe(all.PROJECT);
         }
       }
+    });
+
+    it("offers the places and persons, but names only the chosen ones at first", async () => {
+      const { code, projectId } = data.space;
+      const chosen = {
+        in: `/project/${projectId}`,
+        by: userId,
+        changedBy: "nobody",
+      };
+      const options = await fetchSearchOptions(session, {
+        kind: "OBJECT",
+        filters: Object.entries(chosen).map(([id, value]) => ({ id, value })),
+      });
+      expect(options.places).toMatchObject([
+        { kind: "PROJECT", identifier: `/${code}/PROJECT` },
+      ]);
+      expect(options.persons.map((person) => person.userId)).toEqual([userId]);
+
+      const [spaces, projects, collections, persons] = await Promise.all(
+        CHOICE_SOURCES.map(async (source) =>
+          (await fetchFilterChoices(session, source))
+            .map(({ value }) => value)
+            .filter((value) =>
+              [
+                `/space/${code}`,
+                chosen.in,
+                `/collection/${data.collectionId}`,
+                userId,
+              ].includes(value),
+            ),
+        ),
+      );
+      expect(spaces).toHaveLength(1);
+      expect(projects).toHaveLength(2);
+      expect(collections).toHaveLength(3);
+      expect(persons).toEqual([userId]);
     });
 
     it("accepts filters for related datasets and objects", async () => {
@@ -652,6 +687,20 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     ]);
     if (!token) throw new Error("The other user could not sign in");
     const other = { ...server, token };
+    // Such a filter can come with a link.
+    const options = await fetchSearchOptions(other, {
+      kind: "OBJECT",
+      filters: [
+        { id: "in", value: `/project/${data.space.projectId}` },
+        { id: "by", value: userId },
+      ],
+    });
+    expect(options.places).toEqual([]);
+    const places = await fetchFilterChoices(other, "collections");
+    expect(places.map(({ value }) => value)).not.toContain(
+      `/collection/${data.collectionId}`,
+    );
+    expect(await fetchFilterChoices(other, "persons")).not.toEqual([]);
     const query = { ...EMPTY_SEARCH, text: KEY };
     const { counts, rows } = await fetchSearchPage(other, query);
     expect(rows).toEqual([]);

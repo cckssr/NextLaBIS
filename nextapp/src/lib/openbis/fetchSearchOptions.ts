@@ -5,23 +5,22 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import type { PropertyAssignment } from "@/lib/properties/model";
 import type { SearchOptions } from "@/lib/search/model";
-import { chosenTypes, commonAssignments } from "@/lib/search/searchFilters";
+import {
+  chosenTypes,
+  commonAssignments,
+  splitExcluded,
+} from "@/lib/search/searchFilters";
 import type { SearchQuery } from "@/lib/search/searchQuery";
 import { relationsOf } from "@/lib/search/searchRelations";
-import type {
-  EntityTypeDto,
-  ExperimentDto,
-  PersonDto,
-  ProjectDto,
-  SearchResultDto,
-  SpaceDto,
-} from "./dto";
-import { createDtoReader, type DtoReader } from "./dtoReader";
-import { PAGE_TYPE, PERSON } from "./fetchOptions";
+import { parseEntityHref } from "@/lib/utils/entityHref";
+import type { EntityTypeDto, SearchResultDto } from "./dto";
+import { createDtoReader } from "./dtoReader";
+import { fetchEntityPath } from "./fetchEntityPath";
+import { fetchPersons, searchAll } from "./fetchFilterChoices";
+import { PAGE_TYPE } from "./fetchOptions";
 import { fetchOwnTags } from "./fetchOwnTags";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
-import { collections, projects, spaces } from "./searchCriteria";
-import { toAssignments, toPerson, toRef } from "./toModel";
+import { toAssignments } from "./toModel";
 
 /** How the types of each kind are found. */
 const TYPES: Record<
@@ -36,22 +35,6 @@ const TYPES: Record<
   },
   DATASET: { name: "DataSet", area: "dataset", entityKind: "DATA_SET" },
 };
-
-/** Everything a search finds, each translated. */
-async function searchAll<TDto, T>(
-  session: OpenbisSession,
-  method: string,
-  criteria: unknown,
-  fetchOptions: unknown,
-  translate: (reader: DtoReader, ref: TDto) => T,
-): Promise<T[]> {
-  const result = await callOpenbis<{ objects: TDto[] }>(session, method, [
-    criteria,
-    fetchOptions,
-  ]);
-  const reader = createDtoReader(result);
-  return result.objects.map((ref) => translate(reader, ref));
-}
 
 const byCode = (a: { code: string }, b: { code: string }) =>
   a.code.localeCompare(b.code);
@@ -100,47 +83,27 @@ async function fetchAssignments(
   );
 }
 
-type Place = SearchOptions["places"][number];
-
-/** All spaces, projects, and collections, in the order of their paths. */
-async function fetchPlaces(session: OpenbisSession): Promise<Place[]> {
-  const found = await Promise.all([
-    searchAll(
-      session,
-      "searchSpaces",
-      spaces(),
-      dto("space.fetchoptions.SpaceFetchOptions"),
-      (reader, ref: SearchResultDto<SpaceDto>["objects"][number]): Place =>
-        toRef(reader, "SPACE", ref),
+/** The chosen ones have a label; all others are loaded when they are needed. */
+const fetchChosen = async (
+  session: OpenbisSession,
+  { filters }: Pick<SearchQuery, "filters">,
+) => {
+  const valuesOf = (...ids: string[]) =>
+    filters
+      .filter(({ id }) => ids.includes(id))
+      .map(({ value }) => splitExcluded(value).value);
+  const [places, persons] = await Promise.all([
+    Promise.all(
+      valuesOf("in")
+        .flatMap((href) => parseEntityHref(href) ?? [])
+        .map(async ({ kind, id }) =>
+          (await fetchEntityPath(session, kind, id)).slice(-1),
+        ),
     ),
-    searchAll(
-      session,
-      "searchProjects",
-      projects(),
-      dto("project.fetchoptions.ProjectFetchOptions"),
-      (reader, ref: SearchResultDto<ProjectDto>["objects"][number]): Place =>
-        toRef(reader, "PROJECT", ref),
-    ),
-    searchAll(
-      session,
-      "searchExperiments",
-      collections(),
-      dto("experiment.fetchoptions.ExperimentFetchOptions"),
-      (reader, ref: SearchResultDto<ExperimentDto>["objects"][number]): Place =>
-        toRef(reader, "COLLECTION", ref),
-    ),
+    fetchPersons(session, valuesOf("by", "changedBy")),
   ]);
-  const pathOf = ({ identifier, code }: Place) => identifier ?? `/${code}`;
-  return found
-    .flat()
-    .map(({ kind, permId, code, identifier }) => ({
-      kind,
-      permId,
-      code,
-      identifier,
-    }))
-    .sort((a, b) => pathOf(a).localeCompare(pathOf(b)));
-}
+  return { places: places.flat(), persons };
+};
 
 /**
  * Loads what the filters of a search offer. The types that are already chosen
@@ -156,9 +119,8 @@ export async function fetchSearchOptions(
     ofDatasets,
     assignments,
     related,
-    places,
+    chosen,
     tags,
-    persons,
   ] = await Promise.all([
     fetchTypes(session, "OBJECT"),
     fetchTypes(session, "COLLECTION"),
@@ -170,16 +132,8 @@ export async function fetchSearchOptions(
         await fetchAssignments(session, kind, chosenTypes(query, `${id}.`)),
       ]),
     ),
-    fetchPlaces(session),
+    fetchChosen(session, query),
     fetchOwnTags(session),
-    searchAll(
-      session,
-      "searchPersons",
-      dto("person.search.PersonSearchCriteria"),
-      PERSON,
-      (reader, ref: SearchResultDto<PersonDto>["objects"][number]) =>
-        toPerson(reader, ref),
-    ),
   ]);
   return {
     types: {
@@ -189,8 +143,7 @@ export async function fetchSearchOptions(
     },
     assignments,
     related: Object.fromEntries(related),
-    places,
+    ...chosen,
     tags: tags.toSorted((a, b) => a.localeCompare(b)),
-    persons: persons.filter((person) => person !== undefined),
   };
 }

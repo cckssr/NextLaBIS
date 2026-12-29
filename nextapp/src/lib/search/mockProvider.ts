@@ -22,6 +22,7 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import { getOwnTagsMock } from "@/lib/entities/entityActionsMock";
 import type {
+  ChoiceSource,
   SearchPageData,
   SearchOptions,
   SearchResult,
@@ -49,6 +50,10 @@ import {
   filtersFor,
   pickValues,
   propertyCodesOf,
+  splitExcluded,
+  toPersonChoice,
+  toPlaceChoice,
+  type FilterChoice,
   type ActiveFilter,
 } from "./searchFilters";
 import { relationsOf } from "./searchRelations";
@@ -181,8 +186,7 @@ const toTypes = (entities: readonly { type: EntityTypeRef }[]) =>
 function getSearchOptionsMock(
   query: Pick<SearchQuery, "kind" | "filters">,
 ): SearchOptions {
-  const spaces = getMockSpaces();
-  const projects = getMockProjects();
+  const chosen = query.filters.map(({ value }) => splitExcluded(value).value);
   const byKind = {
     COLLECTION: getMockCollections(),
     OBJECT: getMockObjects(),
@@ -198,11 +202,6 @@ function getSearchOptionsMock(
         .map((entity) => getMockProperties(entity).assignments),
     );
   };
-  const all = [...spaces, ...projects, ...Object.values(byKind).flat()];
-  const persons = all.flatMap((entity) => [
-    entity.registrator ?? [],
-    ("modifier" in entity && entity.modifier) || [],
-  ]);
   return {
     types: {
       COLLECTION: toTypes(byKind.COLLECTION),
@@ -216,23 +215,46 @@ function getSearchOptionsMock(
         assignmentsOf(kind, chosenTypes(query, `${id}.`)),
       ]),
     ),
-    places: [...spaces, ...projects, ...byKind.COLLECTION]
-      .map((place) => ({
-        kind: place.kind,
-        permId: place.permId,
-        code: place.code,
-        identifier: place.kind === "SPACE" ? undefined : place.identifier,
-      }))
-      .sort((a, b) =>
-        compare(a.identifier ?? `/${a.code}`, b.identifier ?? `/${b.code}`),
-      ),
+    places: getMockPlaces().filter((place) =>
+      chosen.includes(toPlaceChoice(place).value),
+    ),
     tags: getOwnTagsMock().toSorted(compare),
-    persons: [
-      ...new Map(
-        persons.flat().map((person) => [person.userId, person]),
-      ).values(),
-    ].sort((a, b) => compare(a.userId, b.userId)),
+    persons: getMockPersons().filter(({ userId }) => chosen.includes(userId)),
   };
+}
+
+const getMockPlaces = () => [
+  ...getMockSpaces(),
+  ...getMockProjects(),
+  ...getMockCollections(),
+];
+
+function getMockPersons() {
+  const persons = getCandidates().flatMap(({ entity }) => [
+    entity.registrator ?? [],
+    ("modifier" in entity && entity.modifier) || [],
+  ]);
+  return [
+    ...new Map(
+      persons.flat().map((person) => [person.userId, person]),
+    ).values(),
+  ];
+}
+
+/** See `getFilterChoices`. */
+export function getFilterChoicesMock(source: ChoiceSource): FilterChoice[] {
+  const choices =
+    source === "persons"
+      ? getMockPersons().map(toPersonChoice)
+      : getMockPlaces()
+          .filter(
+            ({ kind }) =>
+              kind === "SPACE" ||
+              source === "collections" ||
+              (kind === "PROJECT" && source === "projects"),
+          )
+          .map(toPlaceChoice);
+  return choices.sort((a, b) => compare(a.label, b.label));
 }
 
 /** One page of the results. */

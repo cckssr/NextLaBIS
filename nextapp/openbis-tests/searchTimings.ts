@@ -3,6 +3,7 @@ import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { ROW } from "@/lib/openbis/fetchOptions";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { fetchFilterChoices } from "@/lib/openbis/fetchFilterChoices";
 import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import { toObjectRow } from "@/lib/openbis/toModel";
@@ -144,6 +145,11 @@ function getCases(
         const options = await fetchSearchOptions(session, ofType);
         return getFilterFields("OBJECT", options).length;
       },
+    },
+    {
+      name: "choices of the place, on demand",
+      run: async () =>
+        (await fetchFilterChoices(session, "collections")).length,
     },
     { name: "whole page: three filters", run: filtered("") },
     { name: "whole page: filters and word", run: filtered(first) },

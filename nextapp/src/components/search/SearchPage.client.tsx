@@ -14,6 +14,7 @@ import {
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { hasTooManyWords, MAX_WORDS } from "@/lib/search/searchWords";
+import { requestFilterChoices } from "@/lib/search/searchRequests";
 import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
@@ -87,6 +88,7 @@ export function SearchPage({
       <FilterBar
         fields={fields}
         filters={wanted.filters}
+        onLoadChoices={requestFilterChoices}
         onChange={(filters) =>
           search({
             // Also what was typed, but not searched for yet.
