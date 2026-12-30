@@ -10,13 +10,13 @@ import type {
   PropertyTypeDefinition,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import { entityHref } from "@/lib/utils/entityHref";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import type { ChoiceSource, SearchOptions } from "./model";
 import {
   EXCLUDED_SIGN,
   hasTypes,
   isOfKind,
+  PLACE_KINDS,
   PROPERTY_PREFIX,
   SEARCH_KINDS,
   type SearchFilter,
@@ -190,17 +190,29 @@ export function toPersonChoice(person: PersonRef): FilterChoice {
   };
 }
 
-export const toPlaceChoice = (
-  place: SearchOptions["places"][number],
-): FilterChoice => ({
-  value: entityHref(place.kind, place.permId),
-  label: place.identifier ?? `/${place.code}`,
+/** With the path, as projects and collections in several places can have one code. */
+export const toPlaceChoice = ({
+  permId,
+  code,
+  identifier,
+}: SearchOptions["places"][number]): FilterChoice => ({
+  value: permId,
+  label: identifier ?? code,
 });
 
-/** The places that can have entities of a kind in them. */
-const placeSource = (kind: OpenbisEntityKind): ChoiceSource => {
-  if (kind === "PROJECT") return "spaces";
-  return kind === "COLLECTION" ? "projects" : "collections";
+const PLACE_LABELS = {
+  space: "Space",
+  project: "Project",
+  collection: "Collection",
+};
+
+/** Where the entities of a kind can be. */
+const PLACE_FILTERS: Record<OpenbisEntityKind, (keyof typeof PLACE_KINDS)[]> = {
+  SPACE: [],
+  PROJECT: ["space"],
+  COLLECTION: ["space", "project"],
+  OBJECT: ["space", "project", "collection"],
+  DATASET: ["space", "project", "collection"],
 };
 
 /**
@@ -241,14 +253,16 @@ export function getFilterFields(
     }));
   const fields: FilterField[] = [
     ...(isTyped ? [typeField(kind)] : []),
-    ...(kind === "SPACE"
-      ? []
-      : [
-          {
-            ...choice("in", "Place", places.map(toPlaceChoice)),
-            choiceSource: placeSource(kind),
-          },
-        ]),
+    ...PLACE_FILTERS[kind].map((id) => ({
+      ...choice(
+        id,
+        PLACE_LABELS[id],
+        places
+          .filter((place) => place.kind === PLACE_KINDS[id])
+          .map(toPlaceChoice),
+      ),
+      choiceSource: id,
+    })),
     ...(isTyped
       ? [
           choice(

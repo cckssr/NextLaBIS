@@ -66,11 +66,11 @@ export interface SearchResultPage {
   rows: SearchRow[];
 }
 
-/** Choices that are loaded when they are needed; `projects` with their spaces. */
+/** Choices that are loaded when they are needed. */
 export const CHOICE_SOURCES = [
-  "spaces",
-  "projects",
-  "collections",
+  "space",
+  "project",
+  "collection",
   "persons",
 ] as const;
 export type ChoiceSource = (typeof CHOICE_SOURCES)[number];

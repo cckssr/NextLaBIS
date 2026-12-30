@@ -20,7 +20,7 @@ function argsOf(filters: SearchFilter[]) {
 const TYPE = { id: "type", value: "QUANTUM_DOT_SAMPLE" };
 const MANY = [
   TYPE,
-  { id: "in", value: "/space/SPACE_ONE" },
+  { id: "space", value: "SPACE_ONE" },
   { id: "created", value: "2024-01-01.." },
   { id: "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM", value: "2..8" },
   { id: "p.QUANTUM_DOT_SAMPLE.CORE_MATERIAL", value: "CDSE,INP" },
@@ -67,19 +67,19 @@ export const ChoicesOnDemand: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Place" }),
+      await screen.findByRole("menuitem", { name: "Space" }),
     );
     await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: "Place" })).toHaveFocus(),
+      expect(screen.getByRole("combobox", { name: "Space" })).toHaveFocus(),
     );
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Place" }),
+      screen.getByRole("combobox", { name: "Space" }),
       "nano_lab",
     );
     await userEvent.keyboard("{Enter}{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith([
       { id: "by", value: "john.doe" },
-      { id: "in", value: "/space/NANO_LAB" },
+      { id: "space", value: "NANO_LAB" },
     ]);
   },
 };
@@ -95,7 +95,7 @@ export const ChoicesFailed: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Place" }),
+      await screen.findByRole("menuitem", { name: "Space" }),
     );
     await screen.findByText(/Could not be loaded/);
   },

@@ -38,6 +38,7 @@ import {
 import {
   canSearch,
   hasTypes,
+  PLACE_KINDS,
   SEARCH_KINDS,
   SEARCH_PAGE_SIZE,
   type SearchQuery,
@@ -215,9 +216,7 @@ function getSearchOptionsMock(
         assignmentsOf(kind, chosenTypes(query, `${id}.`)),
       ]),
     ),
-    places: getMockPlaces().filter((place) =>
-      chosen.includes(toPlaceChoice(place).value),
-    ),
+    places: getMockPlaces().filter(({ permId }) => chosen.includes(permId)),
     tags: getOwnTagsMock().toSorted(compare),
     persons: getMockPersons().filter(({ userId }) => chosen.includes(userId)),
   };
@@ -247,12 +246,7 @@ export function getFilterChoicesMock(source: ChoiceSource): FilterChoice[] {
     source === "persons"
       ? getMockPersons().map(toPersonChoice)
       : getMockPlaces()
-          .filter(
-            ({ kind }) =>
-              kind === "SPACE" ||
-              source === "collections" ||
-              (kind === "PROJECT" && source === "projects"),
-          )
+          .filter(({ kind }) => kind === PLACE_KINDS[source])
           .map(toPlaceChoice);
   return choices.sort((a, b) => compare(a.label, b.label));
 }

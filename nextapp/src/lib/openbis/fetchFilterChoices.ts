@@ -5,6 +5,7 @@ import {
   toPlaceChoice,
   type FilterChoice,
 } from "@/lib/search/searchFilters";
+import { PLACE_KINDS } from "@/lib/search/searchQuery";
 import type {
   ExperimentDto,
   PersonDto,
@@ -18,24 +19,24 @@ import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { collections, projects, spaces } from "./searchCriteria";
 import { toPerson, toRef } from "./toModel";
 
-type PlaceKind = "SPACE" | "PROJECT" | "COLLECTION";
+type PlaceFilter = Exclude<ChoiceSource, "persons">;
 type PlaceDto = SpaceDto | ProjectDto | ExperimentDto;
 
 const PLACES: Record<
-  PlaceKind,
+  PlaceFilter,
   { name: string; criteria: unknown; row: unknown }
 > = {
-  SPACE: {
+  space: {
     name: "Spaces",
     criteria: spaces(),
     row: dto("space.fetchoptions.SpaceFetchOptions"),
   },
-  PROJECT: {
+  project: {
     name: "Projects",
     criteria: projects(),
     row: dto("project.fetchoptions.ProjectFetchOptions"),
   },
-  COLLECTION: {
+  collection: {
     name: "Experiments",
     criteria: collections(),
     row: dto("experiment.fetchoptions.ExperimentFetchOptions"),
@@ -60,22 +61,15 @@ export async function searchAll<TDto, T>(
 
 const fetchPlaces = (
   session: OpenbisSession,
-  kind: PlaceKind,
+  id: PlaceFilter,
 ): Promise<EntityRef[]> =>
   searchAll(
     session,
-    `search${PLACES[kind].name}`,
-    PLACES[kind].criteria,
-    PLACES[kind].row,
-    (reader, ref: Ref<PlaceDto>) => toRef(reader, kind, ref),
+    `search${PLACES[id].name}`,
+    PLACES[id].criteria,
+    PLACES[id].row,
+    (reader, ref: Ref<PlaceDto>) => toRef(reader, PLACE_KINDS[id], ref),
   );
-
-/** What a place holds is not a place for all kinds of entities. */
-const PLACE_KINDS: Record<Exclude<ChoiceSource, "persons">, PlaceKind[]> = {
-  spaces: ["SPACE"],
-  projects: ["SPACE", "PROJECT"],
-  collections: ["SPACE", "PROJECT", "COLLECTION"],
-};
 
 /** All choices of a filter: the places in the order of their paths, or persons. */
 export async function fetchFilterChoices(
@@ -93,9 +87,7 @@ export async function fetchFilterChoices(
         ).then((persons) =>
           persons.flatMap((person) => (person ? toPersonChoice(person) : [])),
         )
-      : await Promise.all(
-          PLACE_KINDS[source].map((kind) => fetchPlaces(session, kind)),
-        ).then((places) => places.flat().map(toPlaceChoice));
+      : (await fetchPlaces(session, source)).map(toPlaceChoice);
   return choices.sort((a, b) => a.label.localeCompare(b.label));
 }
 

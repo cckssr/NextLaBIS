@@ -140,34 +140,34 @@ export const TextValue: Story = {
 export const LinkedObject: Story = { args: { field: fieldOf("Precursor") } };
 
 /** Typing and Enter replace the place, a second Enter applies it. */
-export const Place: Story = {
+export const Space: Story = {
   args: {
     field: {
-      ...fieldOf("Place"),
-      choices: getFilterChoicesMock("collections"),
+      ...fieldOf("Space"),
+      choices: getFilterChoicesMock("space"),
       choiceSource: undefined,
     },
-    value: "/space/SPACE_ONE",
+    value: "SPACE_ONE",
   },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox");
-    await expect(field).toHaveValue("/SPACE_ONE");
+    await expect(field).toHaveValue("SPACE_ONE");
     await userEvent.clear(field);
     await userEvent.type(field, "nano_lab");
     await userEvent.keyboard("{Enter}{Enter}");
-    await expect(args.onApply).toHaveBeenLastCalledWith("/space/NANO_LAB");
+    await expect(args.onApply).toHaveBeenLastCalledWith("NANO_LAB");
   },
 };
 
-/** There can be thousands of places, so they are loaded only now. */
+/** There can be thousands of collections, so they are loaded only now. */
 export const LoadingChoices: Story = {
-  args: { field: fieldOf("Place"), onLoadChoices: fn() },
+  args: { field: fieldOf("Collection"), onLoadChoices: fn() },
   play: async ({ args, canvas }) => {
-    await expect(args.onLoadChoices).toHaveBeenCalledWith("collections");
+    await expect(args.onLoadChoices).toHaveBeenCalledWith("collection");
     await expect(canvas.getByRole("combobox")).toBeDisabled();
   },
 };
 
 export const ChoicesFailed: Story = {
-  args: { field: { ...fieldOf("Place"), hasFailed: true } },
+  args: { field: { ...fieldOf("Collection"), hasFailed: true } },
 };

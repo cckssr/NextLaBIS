@@ -10,9 +10,8 @@ import {
   commonAssignments,
   splitExcluded,
 } from "@/lib/search/searchFilters";
-import type { SearchQuery } from "@/lib/search/searchQuery";
+import { PLACE_KINDS, type SearchQuery } from "@/lib/search/searchQuery";
 import { relationsOf } from "@/lib/search/searchRelations";
-import { parseEntityHref } from "@/lib/utils/entityHref";
 import type { EntityTypeDto, SearchResultDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
 import { fetchEntityPath } from "./fetchEntityPath";
@@ -94,11 +93,11 @@ const fetchChosen = async (
       .map(({ value }) => splitExcluded(value).value);
   const [places, persons] = await Promise.all([
     Promise.all(
-      valuesOf("in")
-        .flatMap((href) => parseEntityHref(href) ?? [])
-        .map(async ({ kind, id }) =>
-          (await fetchEntityPath(session, kind, id)).slice(-1),
+      Object.entries(PLACE_KINDS).flatMap(([id, kind]) =>
+        valuesOf(id).map(async (permId) =>
+          (await fetchEntityPath(session, kind, permId)).slice(-1),
         ),
+      ),
     ),
     fetchPersons(session, valuesOf("by", "changedBy")),
   ]);

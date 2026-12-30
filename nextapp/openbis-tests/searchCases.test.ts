@@ -372,13 +372,20 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       const count = async (filters: Record<string, string>) =>
         (await filtered(filters)).counts.OBJECT;
       const { code, projectId } = data.space;
-      expect(await count({ in: `/space/${code}` })).toBe(OBJECTS.length);
-      expect(await count({ in: `/project/${projectId}` })).toBe(OBJECTS.length);
-      expect(await count({ in: `/collection/${data.collectionId}` })).toBe(
+      expect(await count({ space: code })).toBe(OBJECTS.length);
+      expect(await count({ project: projectId })).toBe(OBJECTS.length);
+      expect(await count({ collection: data.collectionId })).toBe(
         OBJECTS.length - 1,
       );
-      expect(await count({ in: "/space/NLB_NOWHERE" })).toBe(0);
-      expect(await count({ in: `/object/${data.ids.PLAIN}` })).toBe(0);
+      expect(await count({ space: "NLB_NOWHERE" })).toBe(0);
+      expect(
+        await count({
+          space: code,
+          project: projectId,
+          collection: data.collectionId,
+        }),
+      ).toBe(OBJECTS.length - 1);
+      expect(await count({ space: "DEFAULT", project: projectId })).toBe(0);
       expect(await count({ by: userId })).toBe(OBJECTS.length);
       expect(await count({ changedBy: "nobody" })).toBe(0);
       const day = (offset: number) =>
@@ -447,16 +454,13 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           return (await fetchSearchPage(session, first, active)).counts;
         };
         const all = await count();
-        const places = await fetchFilterChoices(session, "projects");
-        const projects = places.filter(({ value }) =>
-          value.startsWith("/project/"),
-        );
+        const projects = await fetchFilterChoices(session, "project");
         const types = options.types[kind].map(({ code }) => code);
         for (const [id, value] of [
           ["type", types[0]],
           ["type", types.slice(0, 3).join(",")],
-          ["in", "/space/DEFAULT"],
-          ["in", projects.at(-1)?.value ?? ""],
+          ["space", "DEFAULT"],
+          ["project", projects.at(-1)?.value ?? ""],
           ["created", "2020-01-01.."],
           ["created", "..2010-01-01"],
           ["by", userId],
@@ -478,7 +482,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     it("offers the places and persons, but names only the chosen ones at first", async () => {
       const { code, projectId } = data.space;
       const chosen = {
-        in: `/project/${projectId}`,
+        project: projectId,
         by: userId,
         changedBy: "nobody",
       };
@@ -552,8 +556,8 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         { by: userId },
         { changedBy: userId },
         { in: place },
-        { in: `/project/${data.space.projectId}` },
-        { in: `/collection/${data.collectionId}` },
+        { project: data.space.projectId },
+        { collection: data.collectionId },
         { tag: "NLB_NONE" },
       ]) {
         const query: SearchQuery = {
@@ -691,15 +695,13 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     const options = await fetchSearchOptions(other, {
       kind: "OBJECT",
       filters: [
-        { id: "in", value: `/project/${data.space.projectId}` },
+        { id: "project", value: data.space.projectId },
         { id: "by", value: userId },
       ],
     });
     expect(options.places).toEqual([]);
-    const places = await fetchFilterChoices(other, "collections");
-    expect(places.map(({ value }) => value)).not.toContain(
-      `/collection/${data.collectionId}`,
-    );
+    const places = await fetchFilterChoices(other, "collection");
+    expect(places.map(({ value }) => value)).not.toContain(data.collectionId);
     expect(await fetchFilterChoices(other, "persons")).not.toEqual([]);
     const query = { ...EMPTY_SEARCH, text: KEY };
     const { counts, rows } = await fetchSearchPage(other, query);

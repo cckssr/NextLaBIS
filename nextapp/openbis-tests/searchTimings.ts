@@ -147,9 +147,8 @@ function getCases(
       },
     },
     {
-      name: "choices of the place, on demand",
-      run: async () =>
-        (await fetchFilterChoices(session, "collections")).length,
+      name: "choices of the collection, on demand",
+      run: async () => (await fetchFilterChoices(session, "collection")).length,
     },
     { name: "whole page: three filters", run: filtered("") },
     { name: "whole page: filters and word", run: filtered(first) },

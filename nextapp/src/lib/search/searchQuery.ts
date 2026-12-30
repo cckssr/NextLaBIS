@@ -2,7 +2,6 @@
 import { LIST_SORT_FIELDS, type ListSort } from "@/lib/entities/entityList";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import {
-  entityHref,
   entityKindPath,
   parseEntityKind,
   type EntityPageId,
@@ -35,7 +34,7 @@ export const DEFAULT_SEARCH_SORT: ListSort = {
 /** One filter; `searchFilters.ts` says which there are and what they mean. */
 export interface SearchFilter {
   /**
-   * `type`, `in`, …, or `p.CODE` for a property. After `parent.`, `child.`, or
+   * `type`, `space`, …, or `p.CODE` for a property. After `parent.`, `child.`, or
    * `object.`, it is about an entity next to the result.
    */
   id: string;
@@ -73,7 +72,17 @@ export const EMPTY_SEARCH: SearchQuery = {
 
 export const PROPERTY_PREFIX = "p.";
 
-const COMMON_FILTERS = ["in", "tag", "created", "modified", "by", "changedBy"];
+/** The filters for where an entity is, from the outside in. */
+export const PLACE_KINDS = {
+  space: "SPACE",
+  project: "PROJECT",
+  collection: "COLLECTION",
+} as const;
+
+export const isPlaceFilter = (id: string): id is keyof typeof PLACE_KINDS =>
+  Object.hasOwn(PLACE_KINDS, id);
+
+const COMMON_FILTERS = ["tag", "created", "modified", "by", "changedBy"];
 
 const isTypeOrProperty = (id: string) =>
   id === "type" || id.startsWith(PROPERTY_PREFIX);
@@ -100,7 +109,8 @@ function isFilter(id: string): boolean {
   const prefix = relationPrefix(id);
   const ownId = id.slice(prefix.length);
   if (isTypeOrProperty(ownId)) return true;
-  return prefix ? ownId === "text" : COMMON_FILTERS.includes(ownId);
+  if (prefix) return ownId === "text";
+  return COMMON_FILTERS.includes(ownId) || isPlaceFilter(ownId);
 }
 
 /** The same search in another kind, without what only the old one has. */
@@ -216,7 +226,10 @@ export const isSearchPlace = ({ kind }: EntityPageId) =>
 
 /** The search in a space, project, or collection; without a text, all of it. */
 export const searchInHref = ({ kind, id }: EntityPageId, text = "") =>
-  searchHref({ text, filters: [{ id: "in", value: entityHref(kind, id) }] });
+  searchHref({
+    text,
+    filters: [{ id: entityKindPath(kind).slice(1), value: id }],
+  });
 
 /** The entities of a kind that the user gave this tag. */
 export const searchTagHref = (kind: OpenbisEntityKind, tag: string) =>
