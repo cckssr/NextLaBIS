@@ -34,13 +34,13 @@ npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.stor
 npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
 npm run test-unit        # Unit tests of pure functions in src/lib (Vitest, no browser)
-npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md), not in CI
+npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md); CI starts its own
 npm run seed-openbis     # Create the mock data on an openBIS test server (docs/modules/openbis.md)
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
 
-Automated tests are the Storybook story tests and unit tests for pure functions in `src/lib/` (`<name>.test.ts` next to the code). Components are tested through their stories. The story tests need a browser (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → test-unit → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
+Automated tests are the Storybook story tests and unit tests for pure functions in `src/lib/` (`<name>.test.ts` next to the code). Components are tested through their stories. The story tests need a browser (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → test-unit → build` plus a separate Storybook job (`test-storybook → build-storybook`) on every PR that changes `nextapp/`, and an openBIS job per version (`seed-openbis → test-openbis`) when the API adapter changes. PRs into `main`, pushes to `main`, and a nightly run on `develop` run everything (`docs/workflows/ci.md`).
 
 ## Architecture
 
