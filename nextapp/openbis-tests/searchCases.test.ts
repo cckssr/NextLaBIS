@@ -290,13 +290,20 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       const count = async (filters: Record<string, string>) =>
         (await filtered(filters)).counts.OBJECT;
       const { code, projectId } = data.space;
-      expect(await count({ in: `/space/${code}` })).toBe(OBJECTS.length);
-      expect(await count({ in: `/project/${projectId}` })).toBe(OBJECTS.length);
-      expect(await count({ in: `/collection/${data.collectionId}` })).toBe(
+      expect(await count({ space: code })).toBe(OBJECTS.length);
+      expect(await count({ project: projectId })).toBe(OBJECTS.length);
+      expect(await count({ collection: data.collectionId })).toBe(
         OBJECTS.length - 1,
       );
-      expect(await count({ in: "/space/NLB_NOWHERE" })).toBe(0);
-      expect(await count({ in: `/object/${data.ids.PLAIN}` })).toBe(0);
+      expect(await count({ space: "NLB_NOWHERE" })).toBe(0);
+      expect(
+        await count({
+          space: code,
+          project: projectId,
+          collection: data.collectionId,
+        }),
+      ).toBe(OBJECTS.length - 1);
+      expect(await count({ space: "DEFAULT", project: projectId })).toBe(0);
       expect(await count({ by: userId })).toBe(OBJECTS.length);
       expect(await count({ changedBy: "nobody" })).toBe(0);
       const day = (offset: number) =>
@@ -356,7 +363,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         { changedBy: userId },
         { in: place },
         { in: `/project/${data.space.projectId}` },
-        { in: `/collection/${data.collectionId}` },
+        { collection: data.collectionId },
         { tag: "NLB_NONE" },
       ]) {
         const query: SearchQuery = {

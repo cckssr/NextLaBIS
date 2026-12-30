@@ -33,7 +33,7 @@ export const DEFAULT_SEARCH_SORT: ListSort = {
 
 /** One filter; `searchFilters.ts` says which there are and what they mean. */
 export interface SearchFilter {
-  /** `type`, `in`, …, or `p.CODE` for a property. */
+  /** `type`, `space`, …, or `p.CODE` for a property. */
   id: string;
   /** `A,B` for several choices, `2..8` for a range, otherwise a text. */
   value: string;
@@ -66,13 +66,24 @@ export const EMPTY_SEARCH: SearchQuery = {
 
 export const PROPERTY_PREFIX = "p.";
 
-const COMMON_FILTERS = ["in", "tag", "created", "modified", "by", "changedBy"];
+/** The filters for where an entity is, from the outside in. */
+export const PLACE_KINDS = {
+  space: "SPACE",
+  project: "PROJECT",
+  collection: "COLLECTION",
+} as const;
+
+export const isPlaceFilter = (id: string): id is keyof typeof PLACE_KINDS =>
+  Object.hasOwn(PLACE_KINDS, id);
+
+const COMMON_FILTERS = ["tag", "created", "modified", "by", "changedBy"];
 
 /** Types and their properties belong to one kind of entities. */
 export const isOfKind = (id: string) =>
   id === "type" || id.startsWith(PROPERTY_PREFIX);
 
-const isFilter = (id: string) => COMMON_FILTERS.includes(id) || isOfKind(id);
+const isFilter = (id: string) =>
+  COMMON_FILTERS.includes(id) || isPlaceFilter(id) || isOfKind(id);
 
 /** The same search in another kind, without what only the old one has. */
 export const withKind = (
