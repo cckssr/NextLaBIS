@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { getBrandingFolder } from "./getBrandingFolder";
 import type { BrandTheme } from "./model";
 import { readThemeFile } from "./readThemeFile";
 
@@ -10,6 +11,6 @@ import { readThemeFile } from "./readThemeFile";
  */
 export async function getBrandTheme(): Promise<BrandTheme> {
   await connection();
-  const folder = process.env.BRANDING_DIR?.trim();
+  const folder = getBrandingFolder();
   return folder ? readThemeFile(folder) : {};
 }

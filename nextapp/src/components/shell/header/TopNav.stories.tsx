@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
 import { commonUsers } from "@/lib/mocks/commonUsers";
+import { mockBrandLogo } from "@/lib/mocks/mockBrandLogo";
 import { TopNav } from "./TopNav.client";
 
 const meta = {
@@ -45,6 +46,11 @@ export const SettingsActive: Story = {
 /** A view without its own nav button (e.g. an entity page): none is active. */
 export const NoActiveView: Story = {
   args: { currentView: { type: "space" } },
+};
+
+/** Logo from the branding folder of the operator. */
+export const Branded: Story = {
+  args: { title: "Physics Lab", logo: mockBrandLogo },
 };
 
 /** Connected to openBIS: the user has a menu, see [Shell/Header/UserMenu](?path=/docs/shell-header-usermenu--docs). */

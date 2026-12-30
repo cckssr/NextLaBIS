@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
+import { mockBrandLogo } from "@/lib/mocks/mockBrandLogo";
 import { SignInForm, type SignInFormProps } from "./SignInForm.client";
 
 type OnSignIn = NonNullable<SignInFormProps["onSignIn"]>;
@@ -21,6 +22,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** Logo from the branding folder of the operator. */
+export const Branded: Story = {
+  args: { title: "Physics Lab", logo: mockBrandLogo },
+};
 
 /** The button stays busy until the next page has loaded. */
 export const SigningIn: Story = {

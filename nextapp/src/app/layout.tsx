@@ -5,6 +5,8 @@ import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
+import { createFontFaces } from "@/lib/branding/createFontFaces";
+import { getBrandFiles } from "@/lib/branding/getBrandFiles";
 import { getBrandTheme } from "@/lib/branding/getBrandTheme";
 import { getAppConfig } from "@/lib/config/getAppConfig";
 
@@ -14,10 +16,12 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = await getAppConfig();
+  const { favicon } = await getBrandFiles();
   return {
     title: { default: title, template: `%s | ${title}` },
     applicationName: title,
     description,
+    ...(favicon && { icons: { icon: favicon } }),
   };
 }
 
@@ -26,11 +30,20 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const brand = await getBrandTheme();
+  const [brand, { fonts }] = await Promise.all([
+    getBrandTheme(),
+    getBrandFiles(),
+  ]);
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript />
+        {/* Fonts of the operator. */}
+        {fonts.length > 0 && (
+          <style
+            dangerouslySetInnerHTML={{ __html: createFontFaces(fonts) }}
+          />
+        )}
       </head>
       <body>
         <ThemeProvider brand={brand}>
