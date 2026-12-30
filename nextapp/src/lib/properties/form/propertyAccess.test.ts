@@ -32,7 +32,6 @@ describe("getPropertyLock", () => {
   it.each([
     ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", "computed"],
     ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", "hidden"],
-    ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "unsupported"],
     ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "unsupported"],
   ])("locks %s (%s)", (code, reason) => {
     expect(lockOf(code)).toBe(reason);
@@ -41,6 +40,7 @@ describe("getPropertyLock", () => {
   it.each([
     "QUANTUM_DOT_SAMPLE.SAMPLE_NAME",
     "QUANTUM_DOT_SAMPLE.TEM_OPERATOR",
+    "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
     "QUANTUM_DOT_SAMPLE.MEASUREMENT_SETTINGS",
   ])("leaves %s editable", (code) => {
     expect(lockOf(code)).toBeNull();

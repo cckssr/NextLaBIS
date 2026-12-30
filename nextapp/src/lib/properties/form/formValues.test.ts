@@ -79,11 +79,18 @@ describe("toFormState", () => {
   });
 
   it("leaves out properties without a codec", () => {
-    const { values, invalid } = toFormState(
-      assignments,
-      objectDetailMock.properties,
-    );
-    const field = key("QUANTUM_DOT_SAMPLE.SHELL_MATERIALS");
+    // Several XML documents have no field.
+    const [assignment] = assignments;
+    const propertyType = {
+      code: "MANUALS",
+      label: "Manuals",
+      dataType: "XML",
+      multiValue: true,
+    } as const;
+    const { values, invalid } = toFormState([{ ...assignment, propertyType }], {
+      MANUALS: ["<a/>"],
+    });
+    const field = key("MANUALS");
     expect(values).not.toHaveProperty([field]);
     expect(invalid).not.toHaveProperty([field]);
   });
@@ -172,7 +179,6 @@ describe("toPropertyPatch", () => {
 
   it.each([
     ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", 3],
-    ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "CDSE"],
     ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "<a/>"],
     ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", { code: "A", typeCode: "B" }],
   ])("never writes the locked property %s", (code, value) => {

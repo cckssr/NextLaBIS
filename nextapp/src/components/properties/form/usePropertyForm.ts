@@ -256,9 +256,7 @@ export function usePropertyForm({
         delete nextInvalid[key];
       }
     }
-    setPicked(
-      Object.values(restore).flatMap(({ object }) => (object ? [object] : [])),
-    );
+    setPicked(Object.values(restore).flatMap(({ objects }) => objects ?? []));
     form.setValues(values);
     resetStatus();
     setInvalid(nextInvalid);

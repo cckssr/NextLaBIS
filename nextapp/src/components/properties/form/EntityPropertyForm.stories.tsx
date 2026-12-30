@@ -87,8 +87,9 @@ export const View: Story = {
 };
 
 /**
- * Every data type as an input. Computed, multi-value and spreadsheet properties are read-only; the legacy material is hidden in
- * edit forms (`showInEditView = false`).
+ * Every data type as an input. Computed and spreadsheet properties are
+ * read-only; the legacy material is hidden in edit forms
+ * (`showInEditView = false`).
  */
 export const Edit: Story = {
   args: { initialMode: "edit" },
@@ -103,7 +104,6 @@ export const Edit: Story = {
     ).toBeNull();
     const locked = [
       ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", PROPERTY_LOCK_TEXT.computed],
-      ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", PROPERTY_LOCK_TEXT.unsupported],
       ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", PROPERTY_LOCK_TEXT.unsupported],
     ];
     for (const [code, reason] of locked) {
@@ -791,7 +791,7 @@ export const DraftWithPickedObject: Story = {
         dataType: "OBJECT",
         base: null,
         value: pickedObject.permId,
-        object: pickedObject,
+        objects: [pickedObject],
       },
     }),
   ),
