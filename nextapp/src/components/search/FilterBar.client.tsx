@@ -143,7 +143,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
               <Menu.Divider />
             </>
           )}
-          <ScrollArea.Autosize mah={360} type="auto">
+          <ScrollArea.Autosize mah={400} type="auto">
             {toItems(shownRelation)}
           </ScrollArea.Autosize>
           {/* What is next to the results; its filters replace this list. */}
