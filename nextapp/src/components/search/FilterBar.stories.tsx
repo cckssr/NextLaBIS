@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
 import {
@@ -99,6 +100,32 @@ export const ProjectsOfSpace: Story = {
     const options = await screen.findAllByRole("option");
     for (const option of options)
       await expect(option).toHaveTextContent(/^\/LAB\//);
+  },
+};
+
+/** The page still loads the search with the new space, so `fields` are old. */
+export const ProjectsOfNewSpace: Story = {
+  args: argsOf([]),
+  render: function Render(args) {
+    const [filters, setFilters] = useState(args.filters);
+    return <FilterBar {...args} filters={filters} onChange={setFilters} />;
+  },
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Space" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Space" })).toHaveFocus(),
+    );
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "Space" }),
+      "lab",
+    );
+    await userEvent.click(await screen.findByRole("option", { name: "LAB" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await ProjectsOfSpace.play?.(context);
   },
 };
 

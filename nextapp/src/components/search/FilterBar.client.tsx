@@ -194,7 +194,12 @@ export function FilterBar({
             field && (
               <FilterPill
                 key={id}
-                field={narrowPlaces(withChoices(field), fields, filters)}
+                field={narrowPlaces(
+                  withChoices(field),
+                  // While a search loads, only the loaded choices name a new space.
+                  fields.map(withChoices),
+                  filters,
+                )}
                 onLoadChoices={loadChoices}
                 value={value}
                 onChange={(next) => {

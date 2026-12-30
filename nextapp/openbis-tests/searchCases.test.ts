@@ -10,7 +10,11 @@ import {
 import { fetchFilterChoices } from "@/lib/openbis/fetchFilterChoices";
 import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
 import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
-import { getFilterFields, resolveFilters } from "@/lib/search/searchFilters";
+import {
+  getFilterFields,
+  narrowPlaces,
+  resolveFilters,
+} from "@/lib/search/searchFilters";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import { CHOICE_SOURCES, type SearchResultPage } from "@/lib/search/model";
 import {
@@ -508,6 +512,33 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       expect(projects).toEqual([projectId]);
       expect(collections).toEqual([data.collectionId]);
       expect(persons).toEqual([userId]);
+    });
+
+    it("offers only what is in the chosen space and project", async () => {
+      const { code, projectId } = data.space;
+      const offered = async (
+        source: "project" | "collection",
+        filters: SearchFilter[],
+      ) => {
+        const fields = getFilterFields(
+          null,
+          await fetchSearchOptions(session, { kind: null, filters }),
+        );
+        const field = fields.find(({ id }) => id === source);
+        if (!field) throw new Error(`No filter ${source}`);
+        const choices = await fetchFilterChoices(session, source);
+        return narrowPlaces({ ...field, choices }, fields, filters).choices;
+      };
+      const inSpace = { id: "space", value: code };
+      const inProject = { id: "project", value: projectId };
+      const project = [{ value: projectId, label: `/${code}/PROJECT` }];
+      const collection = [
+        expect.objectContaining({ value: data.collectionId }),
+      ];
+      expect(await offered("project", [inSpace])).toEqual(project);
+      expect(await offered("collection", [inSpace])).toEqual(collection);
+      expect(await offered("collection", [inProject])).toEqual(collection);
+      expect((await offered("project", []))?.length).toBeGreaterThan(1);
     });
 
     it("accepts filters for related datasets and objects", async () => {
