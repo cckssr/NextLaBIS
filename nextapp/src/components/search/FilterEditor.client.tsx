@@ -4,8 +4,10 @@ import {
   Button,
   Checkbox,
   Group,
+  Input,
   MultiSelect,
   Select,
+  Text,
   TextInput,
 } from "@mantine/core";
 import { useState, type FormEvent } from "react";
@@ -127,9 +129,18 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     "data-autofocus": true,
   };
 
+  const isRange = form === "numbers" || form === "days";
+
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <Group gap="xs" wrap="nowrap" align="flex-end">
+      {/* Of both ends: a long label beside another one would wrap. */}
+      {isRange && <Input.Label labelElement="div">{label}</Input.Label>}
+      <Group
+        gap="xs"
+        wrap="nowrap"
+        // Errors of a range are below the inputs, other labels above them.
+        align={isRange ? "flex-start" : "flex-end"}
+      >
         {/* One or several of the known values. */}
         {form === "choice" &&
           (isMultiple ? (
@@ -167,12 +178,11 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           />
         )}
         {/* Both ends of a range, each optional. */}
-        {(form === "numbers" || form === "days") && (
+        {isRange && (
           <Group
             component="fieldset"
             aria-label={label}
             gap="xs"
-            wrap="nowrap"
             align="flex-start"
             p={0}
             m={0}
@@ -181,20 +191,35 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
             miw={0}
           >
             {["from", "to"].map((end, index) => (
-              <TextInput
+              <Group
                 key={end}
+                gap="xs"
+                wrap="nowrap"
+                align="flex-start"
                 flex={1}
-                miw={0}
-                type={form === "days" ? "date" : "text"}
-                inputMode={form === "numbers" ? "decimal" : undefined}
-                label={`${label} ${end}`}
-                value={[first, second][index]}
-                onChange={(event) =>
-                  changeEnd(index, event.currentTarget.value)
-                }
-                error={errors[index]}
-                data-autofocus={index === 0 || undefined}
-              />
+                // Enough for a whole date; on phones the end is in a second row.
+                miw={form === "days" ? 132 + index * 24 : 0}
+              >
+                {/* As high as an input, so that it is in the middle. */}
+                {index > 0 && (
+                  <Text size="sm" c="dimmed" lh="2.25rem">
+                    to
+                  </Text>
+                )}
+                <TextInput
+                  flex={1}
+                  miw={0}
+                  type={form === "days" ? "date" : "text"}
+                  inputMode={form === "numbers" ? "decimal" : undefined}
+                  aria-label={`${label} ${end}`}
+                  value={[first, second][index]}
+                  onChange={(event) =>
+                    changeEnd(index, event.currentTarget.value)
+                  }
+                  error={errors[index]}
+                  data-autofocus={index === 0 || undefined}
+                />
+              </Group>
             ))}
           </Group>
         )}
