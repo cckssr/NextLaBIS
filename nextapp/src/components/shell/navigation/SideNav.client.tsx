@@ -16,7 +16,7 @@ import {
 import type { EntityPageId } from "@/lib/utils/entityHref";
 import { NavigationTree } from "./NavigationTree.client";
 import { useNavigationPath } from "./useNavigationPath";
-import { useNavigationEntities } from "./useRecentPages";
+import { useNavigationEntities } from "@/components/shared/useRecentPages";
 
 export interface SideNavProps {
   loadChildren: LoadNavigationChildren;

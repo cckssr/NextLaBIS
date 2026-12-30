@@ -16,6 +16,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/navigation/`
 | – | `PageError` | Message when a page could not be loaded or failed in the browser ([Errors and logging](logging.md)) |
 | `header/` | `TopNav` | Header with title, main navigation, and user |
 | `header/` | `UserMenu` | The user who is signed in, and "Sign out" |
+| `search/` | `QuickSearch` | [Search](search.md) for entities of every kind, in a window above the page |
 | `tabs/` | `EntityTabs` | The entity pages that are open, second row of the header on wide screens |
 | `tabs/` | `EntityTabsMenu` | All open pages in a list, and "Close all"; replaces the tabs on phones |
 | `navigation/` | `SideNav` | Tree of the current page, with what the browser remembers |
@@ -33,6 +34,7 @@ Pages that exist are links, not buttons with `router.push`: they open in a new t
 ## Header
 
 - **The title leads to the dashboard.** It is the name of the installation ([Configuration](configuration.md)), so it can have any length: it ends with "…" where the space ends, and only the logo stays if there is hardly any.
+- **"Search" is a button, not a link:** it opens the [quick search](search.md) above the current page.
 - **On phones the header has one row.** The title replaces the button to the dashboard, and a button with the number of open pages replaces the row of tabs. Its menu lists the pages and can keep or close the current one.
 
 ## Tabs of open pages
@@ -66,7 +68,7 @@ The page is centered in the window, not in the space beside the navigation. Open
 The tree keeps the nesting of openBIS, but no level can push the others out of view:
 
 - **Long levels are shortened.** A level with more than 12 entries shows the first ten. "Show 20 more" makes it longer in place; "Show all" opens the whole level in a drawer next to the tree, with codes and dates. The entity of the current page is always shown, even if it is further down, and scrolled into view when the page opens.
-- **The pages opened last are above the tree.** Five at most, without the current page. The browser stores only their ids (`lib/navigation/recentPages.ts`); names are loaded each time, so they are current, and entities that are gone or not readable are left out. While filtering, the matches get the space.
+- **The pages opened last are above the tree.** Five at most, without the current page. The dashboard lists them, too (`useRecentPages` in `components/shared`). The browser stores only their ids (`lib/navigation/recentPages.ts`); names are loaded each time, so they are current, and entities that are gone or not readable are left out. While filtering, the matches get the space.
 - **One filter for the whole tree.** It stays above the tree and also finds entries in levels that were not open. Matches keep their parents; long levels stay shortened. Without the filter the tree is as it was before. "Show all" takes the filter over.
 - **The drawer covers the page only while it is open.** It lies beside the navigation, so the page keeps its width, and it closes when an entry is opened.
 - **Lab notebook and inventory are separate sections.** openBIS has no such separation, so each space carries its section as data (`section` of `NavigationNode`). Spaces without one follow below. The section titles stay in view while the tree scrolls, and a click on one scrolls to its section. Each section can be closed; the current page and matches of the filter open it.

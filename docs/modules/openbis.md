@@ -48,6 +48,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
+| `searchAllKinds.ts` | The [search](search.md) for entities of every kind |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
 | `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
@@ -62,6 +63,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A permId is unique only within a kind.** On 20.10, a project and a collection can have the same one, as `/DEFAULT/DEFAULT` and its collection do. Compare the kind as well (`navigationKey`, `toPlaceId`).
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
+- **The full-text search fails on a backslash** (`searchGlobally`), escaped or not, so `parseSearchWords` leaves it out. The search also reduces English words to their stem: "dots" finds "dot", and the value it names then does not contain the word.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
 - **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
