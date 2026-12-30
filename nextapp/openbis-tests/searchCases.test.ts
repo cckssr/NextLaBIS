@@ -500,18 +500,13 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           (await fetchFilterChoices(session, source))
             .map(({ value }) => value)
             .filter((value) =>
-              [
-                `/space/${code}`,
-                chosen.in,
-                `/collection/${data.collectionId}`,
-                userId,
-              ].includes(value),
+              [code, projectId, data.collectionId, userId].includes(value),
             ),
         ),
       );
-      expect(spaces).toHaveLength(1);
-      expect(projects).toHaveLength(2);
-      expect(collections).toHaveLength(3);
+      expect(spaces).toEqual([code]);
+      expect(projects).toEqual([projectId]);
+      expect(collections).toEqual([data.collectionId]);
       expect(persons).toEqual([userId]);
     });
 
