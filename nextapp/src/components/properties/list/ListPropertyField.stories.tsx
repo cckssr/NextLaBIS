@@ -15,7 +15,7 @@ import { ListPropertyField } from "./ListPropertyField.client";
 
 /** The props a form passes to the field for this case. */
 function caseArgs({ assignment, raw }: PropertyFieldCase) {
-  const lock = getPropertyLock(assignment);
+  const lock = getPropertyLock(assignment, raw);
   return {
     id: assignment.propertyType.code,
     propertyType: assignment.propertyType,
@@ -156,12 +156,22 @@ export const UnknownTerm: Story = { args: caseArgs(listCases.unknownTerm) };
 /** An entry that names no object. */
 export const InvalidObject: Story = { args: caseArgs(listCases.invalidObject) };
 
-/** In edit mode the list has a lock that says why. */
+/** In edit mode a list without an input has a lock that says why. */
 export const Locked: Story = {
-  args: { mode: "edit" },
+  args: { ...caseArgs(listCases.objects), mode: "edit" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Not editable: /)).toBeInTheDocument();
     await expect(canvas.queryByRole("textbox")).toBeNull();
+  },
+};
+
+/** An array whose entries would not survive its text field is locked as well. */
+export const LockedTexts: Story = {
+  args: { ...caseArgs(listCases.texts), mode: "edit" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(`Not editable: ${PROPERTY_LOCK_TEXT.lossy}`),
+    ).toBeInTheDocument();
   },
 };
 

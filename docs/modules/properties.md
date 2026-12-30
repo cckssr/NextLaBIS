@@ -94,6 +94,7 @@ The behaviour of the form is described in [Property fields and the form](../arch
 | `getFieldSpans` | `form/fieldSpans.ts` | Returns the columns of each field in its row [15] |
 | `formatPropertyValue` | `format/formatPropertyValue.ts` | Text of a stored value, for the comparison with a changed field and for the layout |
 | `getEntryType`, `getListLayout`, `findListError` | `listProperty.ts` | Type of an entry of a list (`ARRAY_*`, multi-value), how the list is laid out, and which entry has an error |
+| `parseNumberList`, `parseLineList` | `format/listText.ts` | Read the text of an array, and tell where in it the wrong entries are |
 | `isSamePropertyValue` | `form/formValues.ts` | Compares two raw values, to detect concurrent changes |
 | `toDraftEntries` | `form/propertyDraft.ts` | Returns the content of the local draft: every unsaved change with the value it is based on |
 | `PropertySaveResult` (type) | `form/propertySave.ts` | Result of a save, with errors per property and for the entity |

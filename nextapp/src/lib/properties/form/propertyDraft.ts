@@ -138,7 +138,7 @@ export function planDraftRestore(
       frozen ||
       !assignment ||
       assignment.propertyType.dataType !== entry.dataType ||
-      getPropertyLock(assignment) !== null
+      getPropertyLock(assignment, current) !== null
     ) {
       dropChange(plan, assignment?.propertyType.label ?? code, entry);
       continue;
@@ -168,6 +168,10 @@ function dropChange(
 ) {
   plan.dropped.push({
     label,
-    text: entry.input?.text ?? String(entry.value ?? "(emptied)"),
+    text:
+      entry.input?.text ??
+      (Array.isArray(entry.value)
+        ? entry.value.join("; ")
+        : String(entry.value ?? "(emptied)")),
   });
 }

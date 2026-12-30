@@ -1,5 +1,12 @@
 import { getPropertyCodec } from "../codecs/codecRegistry";
-import type { PropertyAssignment } from "../model";
+import { normalizeTextInput } from "../codecs/textCodecs";
+import { toEntries } from "../listEntries";
+import { getEntryType } from "../listProperty";
+import type {
+  PropertyAssignment,
+  PropertyTypeDefinition,
+  RawPropertyValue,
+} from "../model";
 
 /**
  * Why a property cannot be edited:
@@ -9,10 +16,21 @@ import type { PropertyAssignment } from "../model";
  * - `hidden`: the type's settings keep it out of edit forms, or it is the
  *   comment log, which has a section of its own;
  * - `legacy`: a MATERIAL reference, removed in openBIS 7;
- * - `unsupported`: NextLaBIS has no editor that keeps the value intact yet.
+ * - `unsupported`: NextLaBIS has no editor that keeps the value intact yet;
+ * - `lossy`: the text field of an array would change entries nobody touched;
+ * - `long`: the array is too long to be edited as text.
  */
 export type PropertyLockReason =
-  "computed" | "managed" | "hidden" | "legacy" | "unsupported";
+  | "computed"
+  | "managed"
+  | "hidden"
+  | "legacy"
+  | "unsupported"
+  | "lossy"
+  | "long";
+
+/** Longer arrays make typing slow, and nobody edits them by hand. */
+export const MAX_EDITABLE_ENTRIES = 1000;
 
 /** Completes "Not editable: …" for the user. */
 export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
@@ -21,7 +39,26 @@ export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
   hidden: "openBIS hides this property in forms",
   legacy: "materials are deprecated in openBIS",
   unsupported: "NextLaBIS has no editor for this kind of value yet",
+  lossy:
+    "an entry is empty, or has line breaks or outer spaces that would get lost",
+  long: `the list has more than ${MAX_EDITABLE_ENTRIES} entries`,
 };
+
+/** Why this stored list cannot be edited, although its type can. */
+function getListLock(
+  { dataType }: PropertyTypeDefinition,
+  raw: RawPropertyValue,
+): PropertyLockReason | null {
+  const entries = toEntries(raw);
+  if (entries.length > MAX_EDITABLE_ENTRIES) return "long";
+  // The field has a line per text.
+  const isKept = (text: string) =>
+    normalizeTextInput(text) === text && !/[\r\n]/.test(text);
+  return dataType === "ARRAY_STRING" &&
+    entries.some((entry) => !isKept(String(entry ?? "")))
+    ? "lossy"
+    : null;
+}
 
 /**
  * Tells why a property is not editable, or returns `null` when it is. The one
@@ -29,9 +66,12 @@ export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
  * write a locked property. `managedInternally` does not lock (it protects
  * the definition, not the value). A frozen entity is locked as a whole by the
  * form.
+ *
+ * @param raw The stored value, for which an array can be locked as well
  */
 export function getPropertyLock(
   assignment: PropertyAssignment,
+  raw?: RawPropertyValue,
 ): PropertyLockReason | null {
   const { propertyType, plugin, showInEditView } = assignment;
   if (plugin?.type === "DYNAMIC_PROPERTY") return "computed";
@@ -40,7 +80,9 @@ export function getPropertyLock(
   if (propertyType.dataType === "MATERIAL") return "legacy";
   if (getPropertyCodec(propertyType) === null) return "unsupported";
   if (isSpreadsheet(assignment)) return "unsupported";
-  return null;
+  return getEntryType(propertyType)
+    ? getListLock(propertyType, raw ?? null)
+    : null;
 }
 
 /**

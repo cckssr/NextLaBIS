@@ -87,8 +87,7 @@ export const View: Story = {
 };
 
 /**
- * Every data type as an input. Computed, multi-value, `ARRAY_*` and
- * spreadsheet properties are read-only; the legacy material is hidden in
+ * Every data type as an input. Computed, multi-value and spreadsheet properties are read-only; the legacy material is hidden in
  * edit forms (`showInEditView = false`).
  */
 export const Edit: Story = {
@@ -105,10 +104,6 @@ export const Edit: Story = {
     const locked = [
       ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", PROPERTY_LOCK_TEXT.computed],
       ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", PROPERTY_LOCK_TEXT.unsupported],
-      [
-        "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
-        PROPERTY_LOCK_TEXT.unsupported,
-      ],
       ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", PROPERTY_LOCK_TEXT.unsupported],
     ];
     for (const [code, reason] of locked) {
@@ -116,6 +111,17 @@ export const Edit: Story = {
       await expect(field).toHaveTextContent(`Not editable: ${reason}`);
       await expect(field?.querySelector("input, textarea")).toBeNull();
     }
+  },
+};
+
+/** Text of an array that does not parse stays when another field changes. */
+export const KeepsInvalidArray: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const peaks = canvas.getByLabelText(/^Absorption peaks/);
+    await userEvent.type(peaks, "; 6x");
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "!");
+    await expect(peaks).toHaveValue("412.5; 587.1; 6x");
   },
 };
 

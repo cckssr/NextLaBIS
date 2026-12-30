@@ -83,13 +83,29 @@ describe("toFormState", () => {
       assignments,
       objectDetailMock.properties,
     );
-    for (const code of [
-      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
-      "QUANTUM_DOT_SAMPLE.SYNONYMS",
-    ]) {
-      expect(values).not.toHaveProperty([key(code)]);
-      expect(invalid).not.toHaveProperty([key(code)]);
-    }
+    const field = key("QUANTUM_DOT_SAMPLE.SHELL_MATERIALS");
+    expect(values).not.toHaveProperty([field]);
+    expect(invalid).not.toHaveProperty([field]);
+  });
+
+  it("compares arrays by their entries for the patch", () => {
+    const code = "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM";
+    const initial = toFormState(assignments, { [code]: [412.5, 587.1] });
+    const withValue = (value: number[]) => ({
+      ...initial,
+      values: { ...initial.values, [key(code)]: value },
+    });
+    expect(
+      toPropertyPatch(assignments, initial, withValue([412.5, 587.1])),
+    ).toEqual({});
+    expect(
+      toPropertyPatch(assignments, initial, withValue([587.1, 412.5])),
+    ).toEqual({ [code]: ["587.1", "412.5"] });
+    const { propertyType } = assignments.find(
+      (a) => a.propertyType.code === code,
+    )!;
+    expect(isSamePropertyValue(propertyType, [1.5], ["1.50"])).toBe(true);
+    expect(isSamePropertyValue(propertyType, [1, 2], [2, 1])).toBe(false);
   });
 });
 

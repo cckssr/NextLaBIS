@@ -17,10 +17,22 @@ function lockOf(code: string) {
 
 describe("getPropertyLock", () => {
   it.each([
+    [["CdSe-1", "a; b"], null],
+    [["a\nb"], "lossy"],
+    [["a", ""], "lossy"],
+    [[" a"], "lossy"],
+    [Array.from({ length: 1001 }, () => "a"), "long"],
+  ])("tells whether the texts %j can be edited", (raw, reason) => {
+    const assignment = objectDetailAssignments.find(
+      (a) => a.propertyType.code === "QUANTUM_DOT_SAMPLE.SYNONYMS",
+    )!;
+    expect(getPropertyLock(assignment, raw)).toBe(reason);
+  });
+
+  it.each([
     ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", "computed"],
     ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", "hidden"],
     ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "unsupported"],
-    ["QUANTUM_DOT_SAMPLE.SYNONYMS", "unsupported"],
     ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "unsupported"],
   ])("locks %s (%s)", (code, reason) => {
     expect(lockOf(code)).toBe(reason);
