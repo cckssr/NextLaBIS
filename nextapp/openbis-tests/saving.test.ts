@@ -14,7 +14,6 @@ import { fetchPersons } from "@/lib/openbis/fetchPersons";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
-import { HIDDEN_LINK_ERRORS } from "@/lib/openbis/findHiddenLinks";
 import { searchLinkableObjects } from "@/lib/openbis/searchLinkableObjects";
 import { fetchSessionUser } from "@/lib/openbis/session";
 import { updateEntity } from "@/lib/openbis/updateEntity";
@@ -435,7 +434,9 @@ describe.runIf(mayWrite)("saving", () => {
     expect(await valueOf()).toEqual([a]);
     const refused = {
       ok: false,
-      propertyErrors: { [code]: HIDDEN_LINK_ERRORS.hidden(1) },
+      propertyErrors: {
+        [code]: expect.stringMatching(/an object in the trash \(linked on /),
+      },
     };
     expect(await write(null)).toEqual(refused);
 

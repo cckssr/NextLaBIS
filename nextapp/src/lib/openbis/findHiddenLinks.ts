@@ -1,18 +1,44 @@
 import type { StoredHistory } from "@/lib/history/model";
-import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import type { OpenbisEntityKind, PersonRef } from "@/lib/model/OpenBISModel";
 import { toEntries } from "@/lib/properties/listEntries";
 import type {
   PropertyAssignment,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import { formatCount } from "@/lib/utils/pluralize";
+import { formatUserName } from "@/lib/utils/userFunctions";
 import { fetchHistory } from "./fetchHistory";
 import { OpenbisError } from "./OpenbisError";
 import type { OpenbisSession } from "./rpc";
 
+/** A current link to an object that openBIS does not show to the user. */
+export interface HiddenLink {
+  /**
+   * The permId of the object. In the trash it has only a number in the
+   * history, from which nobody can tell which object it was.
+   */
+  reference: string;
+  /** When it was linked, in milliseconds, and by whom. */
+  from: number;
+  author: PersonRef | null;
+}
+
+/** Most links that the error names. */
+const MAX_NAMED = 3;
+
+/** Says as much as openBIS tells, so that the user can ask the right person. */
+function describe({ reference, from, author }: HiddenLink): string {
+  if (!/^\d+$/.test(reference)) return `${reference} (no access)`;
+  const date = new Date(from).toISOString().slice(0, 10);
+  const by = author ? ` by ${formatUserName(author)}` : "";
+  return `an object in the trash (linked on ${date}${by})`;
+}
+
 export const HIDDEN_LINK_ERRORS = {
-  hidden: (count: number) =>
-    `This property also links to ${formatCount(count, "object")} hidden from you (no access, or in the trash). Saving would remove ${count === 1 ? "this link" : "these links"}.`,
+  hidden: (links: readonly HiddenLink[]) => {
+    const named = links.slice(0, MAX_NAMED).map(describe);
+    const more = links.length - named.length;
+    return `Not possible, because saving would remove links to objects hidden from you: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`;
+  },
   unknown:
     "openBIS cannot tell whether this property links to objects hidden from you. Saving could remove such links.",
 } as const;
@@ -66,16 +92,17 @@ export async function findHiddenLinks(
   const errors: Record<string, string> = {};
   for (const code of codes) {
     const visible = new Set(toEntries(values[code]).map(String));
-    const hidden = new Set(
-      (history?.entries ?? []).flatMap((entry) =>
-        entry.type === "value" && entry.code === code && entry.to === null
-          ? toEntries(entry.value)
-              .map(String)
-              .filter((value) => !visible.has(value))
-          : [],
-      ),
-    );
-    if (hidden.size > 0) errors[code] = HIDDEN_LINK_ERRORS.hidden(hidden.size);
+    const hidden = new Map<string, HiddenLink>();
+    for (const entry of history?.entries ?? []) {
+      if (entry.type !== "value" || entry.code !== code || entry.to !== null)
+        continue;
+      const { from, author } = entry;
+      for (const reference of toEntries(entry.value).map(String))
+        if (!visible.has(reference))
+          hidden.set(reference, { reference, from, author });
+    }
+    if (hidden.size > 0)
+      errors[code] = HIDDEN_LINK_ERRORS.hidden([...hidden.values()]);
   }
   return Object.keys(errors).length > 0 ? errors : null;
 }

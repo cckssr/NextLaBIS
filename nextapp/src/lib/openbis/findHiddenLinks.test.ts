@@ -20,6 +20,8 @@ const entry = (value: string, to: number | null = null): HistoryEntry => ({
   author: null,
 });
 
+const hidden = (reference: string) => ({ reference, from: 1, author: null });
+
 function find(
   entries: HistoryEntry[],
   changed: Record<string, RawPropertyValue> = { [code]: ["A"] },
@@ -42,12 +44,14 @@ it("counts each hidden object once", async () => {
   // An object restored from the trash can have two entries. One in the trash
   // has a number instead of its permId.
   const entries = [entry("A"), entry("B"), entry("C"), entry("C"), entry("8")];
-  expect(await find(entries)).toEqual({ [code]: HIDDEN_LINK_ERRORS.hidden(2) });
+  expect(await find(entries)).toEqual({
+    [code]: HIDDEN_LINK_ERRORS.hidden([hidden("C"), hidden("8")]),
+  });
 });
 
 it("checks also when the property is cleared", async () => {
   expect(await find([entry("C")], { [code]: null })).toEqual({
-    [code]: HIDDEN_LINK_ERRORS.hidden(1),
+    [code]: HIDDEN_LINK_ERRORS.hidden([hidden("C")]),
   });
 });
 
@@ -65,4 +69,18 @@ it("refuses to save if the history does not load", async () => {
       changed: { [code]: ["A"] },
     }),
   ).toEqual({ [code]: HIDDEN_LINK_ERRORS.unknown });
+});
+
+it("names what openBIS tells about a hidden object", () => {
+  const from = Date.parse("2026-02-12T10:00:00Z");
+  const author = { userId: "anna", firstName: "Anna", lastName: "Li" };
+  const [noAccess, trash] = ["20260110101500018-7018", "8"].map(
+    (reference) => ({ reference, from, author }),
+  );
+  expect(HIDDEN_LINK_ERRORS.hidden([noAccess, trash])).toBe(
+    "Not possible, because saving would remove links to objects hidden from you: 20260110101500018-7018 (no access), an object in the trash (linked on 2026-02-12 by Anna Li).",
+  );
+  expect(HIDDEN_LINK_ERRORS.hidden(Array(5).fill(noAccess))).toMatch(
+    /, and 2 more\.$/,
+  );
 });
