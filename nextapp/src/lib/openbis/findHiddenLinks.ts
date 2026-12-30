@@ -37,7 +37,9 @@ export const HIDDEN_LINK_ERRORS = {
   hidden: (links: readonly HiddenLink[]) => {
     const named = links.slice(0, MAX_NAMED).map(describe);
     const more = links.length - named.length;
-    return `Not possible, because saving would remove links to objects hidden from you: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`;
+    const what =
+      links.length === 1 ? "the link to an object" : "the links to objects";
+    return `Not possible, because saving would remove ${what} hidden from you: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`;
   },
   unknown:
     "openBIS cannot tell whether this property links to objects hidden from you. Saving could remove such links.",
@@ -46,11 +48,12 @@ export const HIDDEN_LINK_ERRORS = {
 /**
  * Finds the changed properties that link to objects the user cannot see.
  *
- * openBIS leaves those objects out of a multi-value OBJECT property without a
- * word. Saving the list as the user sees it would remove the links for good.
- * The history still has them: a value that has not ended but is not in the
- * property. An object in the trash is there as well, though with a number
- * instead of its permId.
+ * openBIS leaves those objects out of an OBJECT property without a word: a list
+ * is shorter, and a single value looks unset. Saving what the user then enters
+ * would remove the links for good. The history still has them: a value that has
+ * not ended but is not in the property. An object in the trash is there as
+ * well, though with a number instead of its permId. One deleted for good is
+ * not, because openBIS ends its value.
  *
  * @returns Errors by property code, or `null` if nothing is hidden
  */
@@ -71,9 +74,14 @@ export async function findHiddenLinks(
 ): Promise<Record<string, string> | null> {
   const codes = assignments
     .map(({ propertyType }) => propertyType)
-    .filter(({ dataType, multiValue }) => dataType === "OBJECT" && multiValue)
-    .map(({ code }) => code)
-    .filter((code) => code in changed);
+    .filter(
+      ({ code, dataType, multiValue }) =>
+        dataType === "OBJECT" &&
+        code in changed &&
+        // A single value that the user sees hides no other.
+        (multiValue || toEntries(values[code]).length === 0),
+    )
+    .map(({ code }) => code);
   // A space has neither properties nor a history.
   if (codes.length === 0 || kind === "SPACE") return null;
 
