@@ -75,7 +75,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
-          <ScrollArea.Autosize mah={360} type="auto">
+          <ScrollArea.Autosize mah={400} type="auto">
             {common.map(toItem)}
             {hasTypes && <Menu.Label>Properties</Menu.Label>}
             {properties.map(toItem)}
