@@ -278,7 +278,10 @@ export function usePropertyForm({
   function propose({ code, value, objects: referred }: PropertyProposal) {
     const assignment = assignments.find((a) => a.propertyType.code === code);
     const codec = assignment && getPropertyCodec(assignment.propertyType);
-    if (!codec || getPropertyLock(assignment) !== null) return false;
+    if (!codec) return false;
+    // Neither the stored value nor the new one may be locked.
+    for (const raw of [storedRaw[code], value])
+      if (getPropertyLock(assignment, raw) !== null) return false;
     const key = propertyFieldKey(code);
     const field = rawToFieldState(codec, value);
     if (field.invalidValue === undefined) setValue(key, field.value);

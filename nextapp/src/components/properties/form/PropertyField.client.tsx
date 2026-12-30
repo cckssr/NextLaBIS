@@ -28,6 +28,11 @@ import { RealPropertyField } from "../scalar/RealPropertyField.client";
 import { TimestampPropertyField } from "../scalar/TimestampPropertyField.client";
 import { VarcharPropertyField } from "../scalar/VarcharPropertyField.client";
 import type { PropertyFieldMode } from "../base/PropertyFieldProps";
+import {
+  ArrayPropertyField,
+  isArrayType,
+  type ArrayValue,
+} from "../list/ArrayPropertyField.client";
 import { ListPropertyField } from "../list/ListPropertyField.client";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
@@ -73,7 +78,8 @@ export interface PropertyFieldComponentProps {
  * field here leaves the choice to the data type.
  *
  * Locked properties (`getPropertyLock`) are read-only and name the reason.
- * Multi-value and `ARRAY_*` properties share the field for lists.
+ * Multi-value and `ARRAY_*` properties share the field that shows lists; to
+ * edit an array there is another one.
  *
  * Memoized: in a form with 100 properties, typing renders only one field.
  */
@@ -94,7 +100,7 @@ export const PropertyField = memo(function PropertyField({
   onInvalidInput,
 }: PropertyFieldComponentProps) {
   const { propertyType, mandatory } = assignment;
-  const lock = getPropertyLock(assignment);
+  const lock = getPropertyLock(assignment, raw);
   const readOnly = lock !== null;
   const readOnlyReason = lock === null ? undefined : PROPERTY_LOCK_TEXT[lock];
 
@@ -119,6 +125,15 @@ export const PropertyField = memo(function PropertyField({
   const text = value as string | null;
 
   if (getEntryType(propertyType)) {
+    if (mode === "edit" && !readOnly && isArrayType(propertyType.dataType)) {
+      return (
+        <ArrayPropertyField
+          {...common}
+          dataType={propertyType.dataType}
+          value={value as ArrayValue | null}
+        />
+      );
+    }
     return (
       <ListPropertyField
         id={id}

@@ -42,6 +42,14 @@ export const listCases = {
   texts: fieldCase(scintillationType, "SCINTILLATION.OPERATORS", {
     raw: ["Wilson, Alice", "", "Davis, Prof. Charles (second shift)"],
   }),
+  /** Names of people, one per line in the field. */
+  operators: fieldCase(scintillationType, "SCINTILLATION.OPERATORS", {
+    raw: ["Wilson, Alice", "Davis; Charles"],
+  }),
+  /** Unset texts. */
+  operatorsEmpty: fieldCase(scintillationType, "SCINTILLATION.OPERATORS", {
+    raw: undefined,
+  }),
   /** Points in time. */
   timestamps: fieldCase(scintillationType, "SCINTILLATION.IRRADIATION_STARTS", {
     object: "QD_PL_SCINT_001",
@@ -79,4 +87,10 @@ export const listCases = {
   arrays: fieldCase(xrayDiffractionType, "XRD.OBSERVED_REFLECTIONS_HKL", {
     object: "QD_MO_XRD_001",
   }),
+  /** As many numbers as can be edited. */
+  longestEditable: fieldCase(
+    electricalCharacterizationType,
+    "ELECTRICAL_CHARACTERIZATION.SWEEP_POINTS",
+    { raw: Array.from({ length: 1000 }, (_, i) => (i - 500) / 100) },
+  ),
 } satisfies Record<string, PropertyFieldCase>;

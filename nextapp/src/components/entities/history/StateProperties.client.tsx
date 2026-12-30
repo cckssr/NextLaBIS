@@ -58,7 +58,7 @@ export function StateProperties({ state }: StatePropertiesProps) {
     if (!difference) return null;
     const canUse =
       canEdit &&
-      getPropertyLock(assignment) === null &&
+      getPropertyLock(assignment, properties[code]) === null &&
       !isEmptyRawValue(properties[code]);
     return (
       <StateValueNote

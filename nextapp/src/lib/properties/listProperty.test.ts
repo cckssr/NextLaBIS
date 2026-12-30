@@ -4,9 +4,9 @@ import {
   findListError,
   getEntryType,
   getListLayout,
-  toEntries,
   toListCopyText,
 } from "./listProperty";
+import { toEntries } from "./listEntries";
 import type { PropertyDataType, PropertyTypeDefinition } from "./model";
 
 const type = (
