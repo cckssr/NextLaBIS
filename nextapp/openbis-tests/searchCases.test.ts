@@ -476,9 +476,18 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           expect(matching[kind] + others[kind], `${kind} ${id}=${value}`).toBe(
             all[kind],
           );
-          // The filter does not fit them, and openBIS would ignore the sign.
-          expect(others.SPACE).toBe(all.SPACE);
-          expect(others.PROJECT).toBe(all.PROJECT);
+          // openBIS would ignore the sign for them.
+          expect(others).toMatchObject({ SPACE: 0, PROJECT: 0 });
+          if (id !== "type") continue;
+          // Only this kind has the type.
+          expect(matching).toEqual({
+            SPACE: 0,
+            PROJECT: 0,
+            COLLECTION: 0,
+            OBJECT: 0,
+            DATASET: 0,
+            [kind]: matching[kind],
+          });
         }
       }
     });

@@ -48,7 +48,7 @@ import {
   commonAssignments,
   getFilterFields,
   resolveSearch,
-  filtersFor,
+  canMatch,
   pickValues,
   propertyCodesOf,
   splitExcluded,
@@ -264,12 +264,8 @@ export function getSearchPageMock(
   const found = candidates.filter(
     (candidate) =>
       matches(candidate, words, isPartOf) &&
-      matchesFilters(
-        candidate,
-        filtersFor(candidate.hit.kind, filters, query.kind),
-        query.timeZone,
-        byId,
-      ),
+      canMatch(candidate.hit.kind, filters, query.kind) &&
+      matchesFilters(candidate, filters, query.timeZone, byId),
   );
   const valueCodes = propertyCodesOf(filters);
   const ofKind = (kind: Candidate["hit"]["kind"]) =>

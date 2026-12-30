@@ -19,7 +19,6 @@ import {
   parseSearchQuery,
   searchHref,
   setFilter,
-  withKind,
   type SearchFilter,
   type SearchQuery,
 } from "./searchQuery";
@@ -79,12 +78,10 @@ describe("filters in the address", () => {
     expect(parseSearchQuery({ kind: "space", type: "A" }).filters).toEqual([]);
   });
 
-  it("removes types and properties together, and in another kind", () => {
+  it("removes types and properties together", () => {
     const filters = [TYPE, { id: "tag", value: "a" }, property("X", "1")];
     const left = [{ id: "tag", value: "a" }];
     expect(setFilter(filters, "type", null)).toEqual(left);
-    expect(withKind(query(filters), "DATASET").filters).toEqual(left);
-    expect(withKind(query(filters), "OBJECT").filters).toEqual(filters);
     // An excluded type offers no properties.
     expect(setFilter(filters, "type", "!A")).toEqual([
       { id: "type", value: "!A" },
@@ -108,8 +105,6 @@ describe("filters in the address", () => {
     expect(parseSearchQuery({ tag: "!a", kind: "dataset" }).filters).toEqual(
       filters,
     );
-    expect(withKind(query(filters), "COLLECTION").filters).toEqual(filters);
-    expect(withKind(query(filters), "PROJECT").filters).toEqual([]);
   });
 });
 
@@ -309,11 +304,28 @@ describe("a search with filters", () => {
     expect(search.filters).toEqual([TYPE]);
   });
 
-  it("counts other kinds without the type", () => {
-    const { result } = find([TYPE, { id: "space", value: "SPACE_ONE" }]);
-    expect(result?.counts.PROJECT).toBeGreaterThan(0);
+  it.each([
+    TYPE,
+    { id: "parent.type", value: "QUANTUM_DOT_SAMPLE" },
+    { id: "child.text", value: "QD" },
+  ])("finds no other kind with a filter that only objects have: $id", (own) => {
+    const inSpace = { id: "space", value: "SPACE_ONE" };
+    const without = find([inSpace]).result?.counts;
+    expect(without?.PROJECT).toBeGreaterThan(0);
+    expect(without?.COLLECTION).toBeGreaterThan(0);
+    expect(find([inSpace, own]).result?.counts).toEqual({
+      OBJECT: expect.any(Number),
+      COLLECTION: 0,
+      DATASET: 0,
+      PROJECT: 0,
+      SPACE: 0,
+    });
+  });
+
+  it("finds no spaces and projects if something is excluded", () => {
+    const { result } = find([{ id: "tag", value: "!NONE" }]);
     expect(result?.counts.COLLECTION).toBeGreaterThan(0);
-    expect(result?.counts.SPACE).toBe(0);
+    expect(result?.counts).toMatchObject({ PROJECT: 0, SPACE: 0 });
   });
 
   it("has a filter for each place an entity can be in", () => {
