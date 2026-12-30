@@ -1,0 +1,120 @@
+name: Release
+
+# Every push to main runs all tests. If the version in nextapp/package.json has
+# no tag yet, they are followed by the release: container image, tag, and
+# GitHub release with the archive. See docs/workflows/git-and-releases.md
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ghcr.io/cckssr/nextlabis
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the merge commit and its parents
+
+      - name: Find out whether the version is new
+        id: version
+        run: |
+          version=$(node --print "require('./nextapp/package.json').version")
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already released." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The tag must be in the history of develop, where the next release looks
+          # for it, so it goes to the merged commit. Its files are the tested ones.
+          if ! git diff --quiet HEAD^2 HEAD; then
+            echo "::error::The release was not merged with a merge commit, or main had other changes"
+            exit 1
+          fi
+          echo "commit=$(git rev-parse HEAD^2)" >> "$GITHUB_OUTPUT"
+          echo "new=$version" >> "$GITHUB_OUTPUT"
+
+      # The archive that the tests have installed, not another build.
+      - name: Get the tested archive
+        if: steps.version.outputs.new
+        uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+
+      - name: Prepare the files of the release
+        if: steps.version.outputs.new
+        env:
+          VERSION: ${{ steps.version.outputs.new }}
+        run: |
+          packaging/release-notes.sh "$VERSION" > notes.md
+          cat >> notes.md <<EOF
+
+          ### Installation
+
+          [Installation guide](https://cckssr.github.io/NextLaBIS/operation/installation/), also for upgrades. Container image: \`$IMAGE:$VERSION\`
+          EOF
+          cd dist
+          tar --extract --gzip --file "nextlabis-$VERSION.tar.gz"
+          cp "nextlabis-$VERSION"/examples/{compose.yaml,nextlabis.env,nextlabis.service,nginx.conf} .
+          sha256sum -- *.tar.gz compose.yaml nextlabis.env nextlabis.service nginx.conf > SHA256SUMS
+
+      - name: Set up Docker Buildx
+        if: steps.version.outputs.new
+        uses: docker/setup-buildx-action@v4
+
+      - name: Sign in to the container registry
+        if: steps.version.outputs.new
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # The Dockerfile only copies files, so no emulation is needed for ARM.
+      - name: Publish the container image
+        if: steps.version.outputs.new
+        env:
+          VERSION: ${{ steps.version.outputs.new }}
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: |
+          tags=(--tag "$IMAGE:$VERSION")
+          [[ "$VERSION" == *-* ]] || tags+=(--tag "$IMAGE:latest")
+          docker buildx build --push --platform linux/amd64,linux/arm64 "${tags[@]}" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$COMMIT" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --file packaging/Dockerfile "dist/nextlabis-$VERSION"
+
+      # Last, because it also creates the tag: if a step above fails, running the
+      # job again repeats the release.
+      - name: Publish the release
+        if: steps.version.outputs.new
+        env:
+          VERSION: ${{ steps.version.outputs.new }}
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: |
+          options=()
+          [[ "$VERSION" == 0.* || "$VERSION" == *-* ]] && options+=(--prerelease)
+          gh release create "v$VERSION" "${options[@]}" --target "$COMMIT" \
+            --title "NextLaBIS $VERSION" --notes-file notes.md \
+            dist/*.tar.gz dist/SHA256SUMS dist/{compose.yaml,nextlabis.env,nextlabis.service,nginx.conf}
