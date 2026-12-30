@@ -257,5 +257,9 @@ export const Mobile: Story = {
     await Results.play?.(context);
     const { width } = screen.getByRole("dialog").getBoundingClientRect();
     await expect(width).toBe(window.innerWidth);
+    // Only an icon here.
+    await expect(
+      screen.getByRole("link", { name: "Advanced search" }),
+    ).toHaveTextContent(/^$/);
   },
 };

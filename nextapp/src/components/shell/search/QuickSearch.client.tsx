@@ -164,6 +164,8 @@ function QuickSearchContent({
     input.current?.focus();
   }
 
+  const advancedIcon = <IconAdjustmentsHorizontal size={16} aria-hidden />;
+
   return (
     <search onKeyDown={handleKeyDown}>
       {/* Text to search for, the way to the search page, and the button to close. */}
@@ -195,17 +197,16 @@ function QuickSearchContent({
           variant="default"
           // As high as the field.
           size="md"
-          px="sm"
+          px={isPhone ? 12 : "sm"}
           fz="sm"
           flex="none"
-          leftSection={
-            // On phones the field needs the space.
-            !isPhone && <IconAdjustmentsHorizontal size={16} aria-hidden />
-          }
+          aria-label="Advanced search"
+          title="Advanced search"
+          leftSection={!isPhone && advancedIcon}
           onClick={handleOpen}
         >
-          Advanced
-          <VisuallyHidden>&nbsp;search</VisuallyHidden>
+          {/* On phones the field needs the space. */}
+          {isPhone ? advancedIcon : "Advanced"}
         </Button>
         <CloseButton aria-label="Close search" onClick={onClose} />
       </div>
