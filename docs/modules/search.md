@@ -64,11 +64,11 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `MATERIAL`, `ARRAY_*` | None, because openBIS does not search them |
 
 - **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
-- **Other filters are the place, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag.
+- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag. The three places are filters of their own, so each has a short list, and it is clear what was chosen.
 - **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
-- **In the address**, a filter is e.g. `type=A,B`, `in=/project/<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. The page leaves out a filter that does not fit, and says so.
+- **In the address**, a filter is e.g. `type=A,B`, `project=<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. The page leaves out a filter that does not fit, and says so.
 
 ## What is found
 

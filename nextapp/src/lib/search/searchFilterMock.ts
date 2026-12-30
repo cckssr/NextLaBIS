@@ -1,18 +1,21 @@
 /** Applies the filters of the search page to mock data, as openBIS would. */
 import { getMockProjects } from "@/lib/mocks/mockEntities";
-import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
+import type {
+  OpenbisEntity,
+  OpenbisEntityKind,
+} from "@/lib/model/OpenBISModel";
 import type {
   RawPropertyValue,
   RawPropertyValues,
 } from "@/lib/properties/model";
 import { parseRawTimestamp } from "@/lib/properties/format/dateTime";
-import { parseEntityHref, type EntityPageId } from "@/lib/utils/entityHref";
 import {
   toInstants,
   type ActiveFilter,
   type FilterCondition,
   type Range,
 } from "./searchFilters";
+import { PLACE_KINDS } from "./searchQuery";
 
 /** Both ends belong to the range. */
 const isWithin = <T extends string | number>(
@@ -23,7 +26,10 @@ const isWithin = <T extends string | number>(
 /** Without fractions of a second, as the ends of a range. */
 const toInstant = (date: Date) => `${date.toISOString().slice(0, 19)}+00:00`;
 
-function isInPlace(entity: OpenbisEntity, place: EntityPageId): boolean {
+function isInPlace(
+  entity: OpenbisEntity,
+  place: { kind: OpenbisEntityKind; id: string },
+): boolean {
   if (entity.kind === "SPACE") return false;
   if (place.kind === "SPACE" || place.kind === "PROJECT") {
     // The path of a space or project starts all that is in it.
@@ -120,10 +126,10 @@ export function matchesFilter(
       return entity.registrator?.userId === values[0];
     case "changedBy":
       return "modifier" in entity && entity.modifier?.userId === values[0];
-    case "in": {
-      const place = parseEntityHref(values[0]);
-      return place !== null && isInPlace(entity, place);
-    }
+    case "space":
+    case "project":
+    case "collection":
+      return isInPlace(entity, { kind: PLACE_KINDS[id], id: values[0] });
     default:
       return false;
   }
