@@ -59,7 +59,7 @@ The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` 
 
 The page is centered in the window, not in the space beside the navigation. Opening or widening the navigation moves the page only as far as the space is needed; on wide screens it does not move at all. The rule is in `AppShellContent.module.css`; pages set no outer width themselves.
 
-**The scrollbar does not move the page.** The shell always shows it, also on pages that are too short to scroll. Only behind a modal it does not: there Mantine removes the scrollbar and fills its room.
+**The scrollbar does not move the page.** The shell always leaves room for it. On pages that are too short to scroll it is invisible; browsers without scroll-driven animations show an empty scrollbar there. Behind a modal, Mantine removes the scrollbar and fills its room.
 
 **The headers never cover the focus.** `AppShellContent.module.css` gives everything on the page that can have the focus a scroll margin of the height of the header, plus `--entity-sticky-header-height` if the page has a sticky header. The bar for saving adds a scroll padding below. A new part that sticks to the window takes back both for its own buttons, or the page moves with every step of the Tab key.
 

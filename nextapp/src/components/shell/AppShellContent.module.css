@@ -35,12 +35,38 @@
 }
 
 /*
- * Always shows the scrollbar, so that long and short pages have the same place.
- * Not behind a modal: Mantine takes it away there and fills its room. With
- * `scrollbar-gutter` it would not know the width of that room on short pages.
+ * Always leaves room for the scrollbar, so that long and short pages have the
+ * same place. Not behind a modal: Mantine takes the scrollbar away there and
+ * fills its room. `scrollbar-gutter` would leave room as well, but on short
+ * pages Mantine could not measure it, and the page would move with the modal.
  */
 :global(html):has(.page):not(:has(:global(body[data-scroll-locked]))) {
   overflow-y: scroll;
+}
+
+/*
+ * On a page too short to scroll, the scrollbar is invisible: the animation only
+ * runs if there is something to scroll. Browsers that do not know it show an
+ * empty scrollbar.
+ */
+@supports (animation-timeline: scroll()) {
+  :global(html):has(.page) {
+    scrollbar-color: transparent transparent;
+    animation: show-scrollbar linear both;
+    animation-timeline: scroll(self);
+  }
+
+  /* Parts of the page that scroll keep their scrollbars. */
+  :global(html):has(.page) > :global(body) {
+    scrollbar-color: auto;
+  }
+}
+
+@keyframes show-scrollbar {
+  from,
+  to {
+    scrollbar-color: auto;
+  }
 }
 
 /* Only gets the focus from the skip link, or after closing the last tab. */
