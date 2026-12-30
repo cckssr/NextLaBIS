@@ -5,6 +5,7 @@ import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { ThemeProvider } from "./styles/theme-provider.client";
+import { getBrandTheme } from "@/lib/branding/getBrandTheme";
 import { getAppConfig } from "@/lib/config/getAppConfig";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
@@ -20,18 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const brand = await getBrandTheme();
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript />
       </head>
       <body>
-        <ThemeProvider>
+        <ThemeProvider brand={brand}>
           {children}
           <Notifications />
         </ThemeProvider>

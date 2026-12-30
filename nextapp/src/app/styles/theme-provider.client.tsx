@@ -6,6 +6,10 @@ import {
   type MantineProviderProps,
   type VariantColorsResolver,
 } from "@mantine/core";
+import { useMemo } from "react";
+
+import type { BrandTheme } from "@/lib/branding/model";
+import { applyBrand, getBrandVariables } from "./brand";
 import { theme } from "./theme";
 
 /** The darkest shade of a palette, darker still. */
@@ -45,6 +49,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     // 3.3 : 1 on white; WCAG asks for 3 : 1.
     "--app-input-border": "var(--mantine-color-gray-6)",
     "--app-input-focus": "var(--mantine-primary-color-filled)",
+    "--app-action-contrast": "var(--mantine-color-white)",
     // Links without `Anchor`, e.g. in the rich text editor.
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#616971",
@@ -68,6 +73,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     // 3.5 : 1 on an input, 4 : 1 on the body.
     "--app-input-border": "var(--mantine-color-dark-2)",
     "--app-input-focus": "var(--mantine-color-dark-0)",
+    "--app-action-contrast": "var(--mantine-color-black)",
     "--mantine-color-anchor": "var(--mantine-color-text)",
     "--mantine-color-dimmed": "#a6a6a6",
     "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
@@ -87,15 +93,11 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   },
 });
 
-/** Dark text on the light buttons of the main action in the dark scheme. */
+/** Dark text on light buttons of the main action, e.g. in the dark scheme. */
 const variantColorResolver: VariantColorsResolver = (input) => {
   const colors = defaultVariantColorsResolver(input);
   return input.variant === "filled" && input.color === "action"
-    ? {
-        ...colors,
-        color:
-          "light-dark(var(--mantine-color-white), var(--mantine-color-black))",
-      }
+    ? { ...colors, color: "var(--app-action-contrast)" }
     : colors;
 };
 
@@ -103,13 +105,19 @@ const variantColorResolver: VariantColorsResolver = (input) => {
 const themeWithResolver = { ...theme, variantColorResolver };
 
 /** Props of {@link ThemeProvider}: those of MantineProvider without the theme. */
-export type ThemeProviderProps = Omit<
+export interface ThemeProviderProps extends Omit<
   MantineProviderProps,
   "theme" | "cssVariablesResolver"
->;
+> {
+  /** What the operator of this server has changed. */
+  brand?: BrandTheme;
+}
+
+const NO_BRAND: BrandTheme = {};
 
 /**
- * MantineProvider with the app theme and the readable text colours above.
+ * MantineProvider with the app theme and the readable text colours above,
+ * and over them the brand of the operator (`docs/modules/branding.md`).
  *
  * Server/Client:
  * - Client Component: the resolvers are functions, which a Server Component
@@ -117,12 +125,27 @@ export type ThemeProviderProps = Omit<
  * - Used by the root layout and by `.storybook/preview.ts`, so the app and
  *   the stories render with the same theme.
  */
-export function ThemeProvider(props: ThemeProviderProps) {
+export function ThemeProvider({
+  brand = NO_BRAND,
+  ...props
+}: ThemeProviderProps) {
+  const branded = useMemo(() => {
+    const variables = getBrandVariables(brand);
+    const resolver: CSSVariablesResolver = (mantineTheme) => {
+      const base = cssVariablesResolver(mantineTheme);
+      return {
+        variables: base.variables,
+        light: { ...base.light, ...variables.light },
+        dark: { ...base.dark, ...variables.dark },
+      };
+    };
+    return { theme: applyBrand(themeWithResolver, brand), resolver };
+  }, [brand]);
   return (
     <MantineProvider
       {...props}
-      theme={themeWithResolver}
-      cssVariablesResolver={cssVariablesResolver}
+      theme={branded.theme}
+      cssVariablesResolver={branded.resolver}
     />
   );
 }
