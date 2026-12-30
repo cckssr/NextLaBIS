@@ -74,6 +74,7 @@ function getViewType(pathname: string): string {
  * @property navigation - How the side navigation loads and starts
  * @property onSearch - Finds entities for the quick search
  * @property user - Who is signed in
+ * @property version - Version of NextLaBIS
  * @property {React.ReactNode} children - The main content of the application
  */
 export interface AppShellContentProps {
@@ -96,6 +97,8 @@ export interface AppShellContentProps {
   onSearch?: SearchEntities;
   /** Who is signed in, see `TopNav`. */
   user?: PersonRef;
+  /** Version of NextLaBIS, see `TopNav`. */
+  version?: string;
   children: React.ReactNode;
 }
 
@@ -120,6 +123,7 @@ export default function AppShellContent({
   navigation,
   onSearch = requestSearch,
   user,
+  version,
   children,
 }: AppShellContentProps) {
   const pathname = usePathname();
@@ -284,6 +288,7 @@ export default function AppShellContent({
         }}
         onOpenSearch={() => setSearchOpen(true)}
         user={user}
+        version={version}
         compactChildren={
           entityTabs.tabs.length > 0 && (
             <EntityTabsMenu

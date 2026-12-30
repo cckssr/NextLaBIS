@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getCurrentUser } from "@/lib/auth/getSession";
 import { getAppConfig } from "@/lib/config/getAppConfig";
+import { APP_VERSION } from "@/lib/config/version";
 import {
   HAS_TABS_COOKIE,
   NAVIGATION_OPEN_COOKIE,
@@ -24,6 +25,7 @@ export default async function AppLayout({
     <AppShellContent
       title={title}
       user={user}
+      version={APP_VERSION}
       navigation={{
         defaultOpen: cookieStore.get(NAVIGATION_OPEN_COOKIE)?.value === "true",
         defaultWidth: parseNavigationWidth(
