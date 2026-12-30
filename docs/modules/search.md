@@ -59,7 +59,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## Filters
 
-- **Every filter has to match,** together with the text or without one.
+- **Every filter has to match,** together with the text or without one. So a kind that lacks one of the filters has no results and is not shown, e.g. collections with a filter for the parent, or spaces with a tag. Changing the kind keeps all filters.
 - **The data type of a property decides how it is filtered**, so nobody has to choose an operator:
 
 | Data type | Filter |
@@ -72,10 +72,10 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `OBJECT` | Any part of the code of the linked object, or its permId |
 | `MATERIAL`, `ARRAY_*` | None, because openBIS does not search them |
 
-- **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
-- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag. The three places are filters of their own, so each has a short list, and it is clear what was chosen.
+- **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so no other kind is offered then.
+- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** The three places are filters of their own, so each has a short list, and it is clear what was chosen.
 - **Parents, children, and the object of a dataset can be filtered, too:** by their type, code or name, and properties. One and the same parent has to match all filters for the parent. There is only this one level.
-- **A filter can be turned around** (*Exclude*). Then it finds everything else, also what has no value for the property. Spaces, projects, and filters for parents, children, or the object of a dataset do not have this, because openBIS cannot search for it. The kinds that lack it leave such a filter out, also in their number of results.
+- **A filter can be turned around** (*Exclude*). Then it finds everything else, also what has no value for the property. Spaces, projects, and filters for parents, children, or the object of a dataset do not have this, because openBIS cannot search for it. So spaces and projects have no results with an excluded filter.
 - **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.

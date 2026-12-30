@@ -148,6 +148,18 @@ export const Filtered: Story = {
   },
 };
 
+/** Only objects have such parents, so no other kind is offered. */
+export const FilteredByParent: Story = {
+  args: argsOf({
+    kind: "OBJECT",
+    filters: [{ id: "parent.type", value: "QUANTUM_DOT_SAMPLE" }],
+  }),
+  play: async ({ canvas }) => {
+    const kinds = canvas.getByRole("navigation", { name: "Kinds of results" });
+    await expect(kinds).toHaveTextContent(/^Objects[1-9]\d*$/);
+  },
+};
+
 /** A new filter starts with its inputs; it is applied with the button. */
 export const AddFilter: Story = {
   play: async ({ canvas, userEvent }) => {

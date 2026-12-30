@@ -90,20 +90,19 @@ export const pickValues = (
   Object.fromEntries(codes.map((code) => [code, properties[code]]));
 
 /**
- * The filters that apply to a kind, while another one is chosen: not the types,
- * properties, and relations of the chosen one.
+ * Whether entities of a kind can match, while another one is chosen: they have
+ * none of its types, properties, and relations.
  */
-export const filtersFor = (
+export const canMatch = (
   kind: OpenbisEntityKind,
   filters: readonly ActiveFilter[],
   chosenKind: OpenbisEntityKind | null,
 ) =>
-  kind === chosenKind
-    ? filters
-    : filters.filter(
-        ({ field, isExcluded }) =>
-          !isOfKind(field.id) && (!isExcluded || hasTypes(kind)),
-      );
+  kind === chosenKind ||
+  filters.every(
+    ({ field, isExcluded }) =>
+      !isOfKind(field.id) && (!isExcluded || hasTypes(kind)),
+  );
 
 /**
  * The filters about related entities, together for each relation, because the
