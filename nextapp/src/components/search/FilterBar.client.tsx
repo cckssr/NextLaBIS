@@ -13,6 +13,7 @@ import { useState } from "react";
 
 import type { FilterField } from "@/lib/search/searchFilters";
 import { setFilter, type SearchFilter } from "@/lib/search/searchQuery";
+import classes from "./FilterBar.module.css";
 import { FilterPill } from "./FilterPill.client";
 
 /** More rows than there can be. */
@@ -58,8 +59,8 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
     <Group
       role="group"
       aria-label="Filters"
+      className={classes.bar}
       gap="xs"
-      wrap="nowrap"
       align="flex-start"
     >
       {/* Everything that can still be filtered by. */}
@@ -91,8 +92,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
       </Menu>
       {/* The filters that are set, and the one being added. */}
       <OverflowList
-        flex={1}
-        miw={0}
+        className={classes.filters}
         gap="xs"
         data={shown}
         getItemKey={({ id }) => id}
