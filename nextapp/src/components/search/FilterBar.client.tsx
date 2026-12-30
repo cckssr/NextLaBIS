@@ -41,7 +41,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
   const free = fields.filter(({ id }) => !isSet(id));
   const common = free.filter(({ propertyType }) => !propertyType);
   const properties = free.filter(({ propertyType }) => propertyType);
-  const hasTypes = fields.some(({ id }) => id === "type");
+  const typeField = fields.find(({ id }) => id === "type");
   const shown =
     addedId !== null && !isSet(addedId)
       ? [{ id: addedId, value: "" }, ...filters]
@@ -78,13 +78,13 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
         <Menu.Dropdown>
           <ScrollArea.Autosize mah={400} type="auto">
             {common.map(toItem)}
-            {hasTypes && <Menu.Label>Properties</Menu.Label>}
+            {typeField && <Menu.Label>Properties</Menu.Label>}
             {properties.map(toItem)}
-            {hasTypes && properties.length === 0 && (
+            {typeField && properties.length === 0 && (
               <Text size="sm" c="dimmed" px="sm" pb="xs">
                 {isSet("type")
                   ? "No other property that all chosen types have"
-                  : "Choose an object type first"}
+                  : `Choose the ${typeField.label.toLowerCase()} first`}
               </Text>
             )}
           </ScrollArea.Autosize>

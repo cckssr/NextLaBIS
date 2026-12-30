@@ -60,7 +60,7 @@ export const QuickChanges: Story = {
       canvas.getByRole("button", { name: "Remove filter Space" }),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Remove filter Created" }),
+      canvas.getByRole("button", { name: "Remove filter Creation date" }),
     );
     await expect(getRouter().push).toHaveBeenLastCalledWith(
       "/search?q=qd+dots&kind=object",
@@ -139,7 +139,7 @@ export const Filtered: Story = {
     ).toBeVisible();
     // The properties belong to the type, so they go with it.
     await userEvent.click(
-      canvas.getByRole("button", { name: "Remove filter Type" }),
+      canvas.getByRole("button", { name: "Remove filter Object type" }),
     );
     await expect(getRouter().push).toHaveBeenLastCalledWith(
       "/search?kind=object",
@@ -153,9 +153,9 @@ export const AddFilter: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Created" }),
+      await screen.findByRole("menuitem", { name: "Creation date" }),
     );
-    const from = await screen.findByLabelText("Created from");
+    const from = await screen.findByLabelText("Creation date from");
     await userEvent.type(from, "2024-01-15");
     await userEvent.click(screen.getByRole("button", { name: "Apply" }));
     await expect(getRouter().push).toHaveBeenLastCalledWith(
