@@ -33,4 +33,13 @@ for path in $paths; do
     sleep 2
   done
 done
+# The image sets the password of admin last, after it has started everything.
+login="{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"login\",
+  \"params\":[\"admin\",\"${OPENBIS_TEST_PASSWORD:-nextlabis-test}\"]}"
+for attempt in $(seq 60); do
+  curl --silent --header 'Content-Type: application/json' --data "$login" \
+    "$url/openbis/openbis/rmi-application-server-v3.json" | grep -q '"admin-' && break
+  [[ "$attempt" == 60 ]] && { echo "admin cannot sign in to $url" >&2; exit 1; }
+  sleep 2
+done
 echo "openBIS $OPENBIS_VERSION: $url"
