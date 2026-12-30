@@ -135,6 +135,16 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     ["a|b", ["SIGNS"]],
     ["(core) [shell] {layer}", ["SIGNS"]],
     ["C:\\data\\run7", ["BACKSLASH"]],
+    // In quotes, exactly this text
+    ['"spectrometer calibration"', ["PLAIN"]],
+    ['"calibration spectrometer"', []],
+    ['"trometer calib"', ["PLAIN"]],
+    ['"max% done"', ["PERCENT"]],
+    ['"what?"', ["WILDCARD"]],
+    ['"data\\run7"', ["BACKSLASH"]],
+    // openBIS finds the label of a term only by its words.
+    ['"zinc oxide"', []],
+    ['"the of"', []],
     // Lines, and long texts
     ["first second", ["LINES"]],
     ["endword", ["LONG"]],
@@ -169,6 +179,9 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       OBJECTS.filter(({ values }) => JSON.stringify(values).includes(KEY))
         .length,
     );
+    const exact = `"${KEY} what?"`;
+    expect(await quick(exact)).toEqual(["WILDCARD"]);
+    expect(codesOf(await searchPage({ text: exact }))).toEqual(["WILDCARD"]);
     // Any part of a code.
     expect(await quick("ILDCARD_NO")).toEqual(["WILDCARD_NOT"]);
   });

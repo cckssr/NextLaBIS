@@ -74,7 +74,8 @@ function rankOf(
 ): number {
   const { code, name } = hit;
   const names = [code, name ?? ""].map((value) => value.toLowerCase());
-  const query = text.trim().toLowerCase();
+  // Without the quotes around a text.
+  const query = (words.length === 1 ? words[0] : text.trim()).toLowerCase();
   const ids = idsOf(hit).map((id) => id.toLowerCase());
   if ([...names, ...ids].includes(query)) return 0;
   if (names.some((value) => value.startsWith(query))) return 1;

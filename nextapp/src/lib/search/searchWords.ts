@@ -8,9 +8,10 @@ export const MAX_WORDS = 6;
 export const MAX_SEARCH_LENGTH = 200;
 
 /**
- * The words of a search text, each of which has to match.
+ * The words of a search text, each of which has to match. What is in quotes is
+ * one of them, exactly as it is: `"quantum dot"`.
  *
- * Quotes, brackets, and other signs around a word are left out, as nobody means
+ * Brackets, a single quote, and other signs around a word are left out, as nobody means
  * them; a slash at the start belongs to an identifier. The backslash is left
  * out everywhere: the full-text search of openBIS cannot read it and fails.
  *
@@ -25,12 +26,30 @@ export function parseSearchWords(text: string): string[] {
 export const hasTooManyWords = (text: string) =>
   splitWords(text).length > MAX_WORDS;
 
+/** Without the signs around it. */
+const trimSigns = (word: string) =>
+  word.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}]+$/gu, "");
+
+/**
+ * Not something in quotes that only a search for exactly this text finds: other
+ * searches read several words as alternatives, and leave out signs.
+ */
+export const isPlainWord = (word: string) =>
+  word === trimSigns(word) && !/[\s\\]/.test(word);
+
+/** The only search that the full-text search of openBIS is good for. */
+export const isSingleWord = (words: readonly string[]) =>
+  words.length === 1 && isPlainWord(words[0]);
+
+/** Also the quotes that a phone or a text editor writes. Not `5" and 6"`. */
+const QUOTED = /(?<![\p{L}\p{N}])["“”„«]([^"“”„«»]+)["“”»](?![\p{L}\p{N}])/gu;
+
 function splitWords(text: string): string[] {
-  const words = text
-    .slice(0, MAX_SEARCH_LENGTH)
-    .replace(/[\\\p{Cc}]/gu, " ")
-    .split(/\s+/)
-    .map((word) => word.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}]+$/gu, ""))
-    .filter(Boolean);
-  return [...new Set(words)];
+  const line = text.slice(0, MAX_SEARCH_LENGTH).replace(/[\s\p{Cc}]+/gu, " ");
+  // Every second part was in quotes.
+  const words = line.split(QUOTED).flatMap((part, index) => {
+    if (index % 2 === 0) return part.split(/[\s\\]+/).map(trimSigns);
+    return /[\p{L}\p{N}]/u.test(part) ? part.trim() : [];
+  });
+  return [...new Set(words.filter(Boolean))];
 }

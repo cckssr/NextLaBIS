@@ -84,6 +84,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 ## What is found
 
 - **Every word has to match,** in any order, and each one can be in another value of the entity.
+- **What is in quotes has to be there exactly so,** with its signs, in one value: `"quantum dot"`. A text with formatting can have more between two words than it shows, e.g. where bold text starts, and is not found then. The labels of vocabulary terms are not found in quotes either, because openBIS searches them only by words.
 - **Any part of a word is enough.** Only for a single word, the window finds just the start of a word, except in codes and names. The search page has no such limit.
 - **There is no search for similar words.** openBIS has none, and guessed results are hard to tell from real ones.
 - **Codes, names, permIds, identifiers, and all properties are searched,** for spaces and projects only the codes and identifiers. The search page also searches types, and so does the window for several words. Neither searches tags or files.
@@ -95,8 +96,8 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 The window needs an answer while the user types, the page all results. So `searchAllKinds` combines several searches that run at the same time:
 
-- **The full-text search** (`searchGlobally`), only for a single word. It covers all properties and sorts by relevance. It finds only the start of words, and neither spaces nor projects. Searching it for any part of a word takes seconds instead of a fraction of one. With several words it is of no use: it keeps only entities that all words fit equally well, and none for words like "of".
-- **For several words, the first results of the search page.**
+- **The full-text search** (`searchGlobally`), only for a single word without quotes. It covers all properties and sorts by relevance. It finds only the start of words, and neither spaces nor projects. Searching it for any part of a word takes seconds instead of a fraction of one. With several words it is of no use: it keeps only entities that all words fit equally well, and none for words like "of".
+- **For several words or a text in quotes, the first results of the search page.**
 - **One search per kind** finds parts of codes and names, and the spaces and projects.
 - **One for the exact code of an object,** which can be older than many objects with a similar code.
 
