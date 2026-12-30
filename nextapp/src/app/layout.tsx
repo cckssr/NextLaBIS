@@ -30,7 +30,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [brand, { fonts }] = await Promise.all([
+  const [brand, { fonts, stylesheet }] = await Promise.all([
     getBrandTheme(),
     getBrandFiles(),
   ]);
@@ -47,6 +47,8 @@ export default async function RootLayout({
       </head>
       <body>
         <ThemeProvider brand={brand}>
+          {/* CSS of the operator, after the variables of the theme to win. */}
+          {stylesheet && <link rel="stylesheet" href={stylesheet} />}
           {children}
           <Notifications />
         </ThemeProvider>

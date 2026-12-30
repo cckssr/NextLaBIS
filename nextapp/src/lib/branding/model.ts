@@ -53,5 +53,7 @@ export interface BrandFiles {
   logo?: BrandLogo;
   /** Address of the icon in the browser tab. */
   favicon?: string;
+  /** Address of `custom.css`. */
+  stylesheet?: string;
   fonts: BrandFont[];
 }

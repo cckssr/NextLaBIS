@@ -1,0 +1,30 @@
+/*
+ * The variables below are guaranteed within a major version. Keep only those
+ * that you change: a value written here also replaces later improvements.
+ * Both selectors are needed, one for each colour scheme.
+ */
+:root[data-mantine-color-scheme="light"] {
+  /* Page, and the text on it */
+  --mantine-color-body: #ffffff;
+  --mantine-color-text: #000000;
+  --mantine-color-dimmed: #616971;
+  /* Lines, and borders of cards */
+  --mantine-color-default-border: #ced4da;
+  /* Header and side navigation */
+  --app-header-background: #eef6f6;
+  --app-navigation-background: #ffffff;
+  /* Inputs: border, and ring around the focused one */
+  --app-input-border: #868e96;
+  --app-input-focus: #0b6e6e;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-body: #242424;
+  --mantine-color-text: #c9c9c9;
+  --mantine-color-dimmed: #a6a6a6;
+  --mantine-color-default-border: #424242;
+  --app-header-background: #1c2b2b;
+  --app-navigation-background: #242424;
+  --app-input-border: #828282;
+  --app-input-focus: #5cc2c2;
+}

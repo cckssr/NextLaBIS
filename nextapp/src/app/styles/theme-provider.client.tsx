@@ -44,7 +44,11 @@ const darkened = (color: string) =>
  * The Storybook page App/Theme shows all colours with their contrast.
  */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
+  // Only to be changed by operators, see `docs/modules/branding.md`.
+  variables: {
+    "--app-header-background": "var(--mantine-color-body)",
+    "--app-navigation-background": "var(--mantine-color-body)",
+  },
   light: {
     // 3.3 : 1 on white; WCAG asks for 3 : 1.
     "--app-input-border": "var(--mantine-color-gray-6)",
