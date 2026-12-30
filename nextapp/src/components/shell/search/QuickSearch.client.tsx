@@ -13,7 +13,12 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconArrowRight, IconHistory, IconSearch } from "@tabler/icons-react";
+import {
+  IconAdjustmentsHorizontal,
+  IconArrowRight,
+  IconHistory,
+  IconSearch,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import {
   useEffect,
@@ -30,7 +35,13 @@ import {
   rememberSearch,
 } from "@/lib/search/recentSearches";
 import { isExactHit } from "@/lib/search/searchHits";
-import { searchHref } from "@/lib/search/searchQuery";
+import {
+  isSearchPlace,
+  searchHref,
+  searchInHref,
+} from "@/lib/search/searchQuery";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import type { EntityPageId } from "@/lib/utils/entityHref";
 import { SEARCHED_FIELDS } from "@/lib/search/searchTips";
 import {
   hasTooManyWords,
@@ -51,6 +62,8 @@ export interface QuickSearchProps {
   onSearch: SearchEntities;
   /** Whose recent searches are shown; nobody in particular with mock data. */
   userId?: string;
+  /** The entity of the open page; offers to search only in it. */
+  page?: EntityPageId | null;
 }
 
 /**
@@ -59,6 +72,7 @@ export interface QuickSearchProps {
  *
  * - Enter opens the first result, the arrow keys lead to the others, and to
  *   the search page with all of them.
+ * - "Advanced" is always there and leads to the search page, with the text.
  * - The results are links, so that they open in a new tab, and a page with
  *   unsaved changes can ask before it is left.
  * - The browser remembers the texts that led to a result.
@@ -88,7 +102,9 @@ function QuickSearchContent({
   onClose,
   onSearch,
   userId,
+  page = null,
 }: Omit<QuickSearchProps, "opened">) {
+  const isPhone = useMediaQuery(PHONE);
   const [text, setText] = useState("");
   const [recent, setRecent] = useState(() => readRecentSearches(userId));
   const input = useRef<HTMLInputElement>(null);
@@ -123,7 +139,11 @@ function QuickSearchContent({
     if (event.key === "ArrowDown") entries[index + 1]?.focus();
     else if (event.key === "ArrowUp" && index >= 0)
       (entries[index - 1] ?? input.current)?.focus();
-    else if (event.key === "Enter" && index < 0 && words.length > 0) {
+    else if (
+      event.key === "Enter" &&
+      document.activeElement === input.current &&
+      words.length > 0
+    ) {
       if (event.nativeEvent.isComposing) return;
       if (isCurrent) entries[0]?.click();
       else isConfirmed.current = true;
@@ -132,7 +152,7 @@ function QuickSearchContent({
   }
 
   function handleOpen(event: MouseEvent) {
-    rememberSearch(userId, text);
+    if (words.length > 0) rememberSearch(userId, text);
     // In a new tab: the user may want to open others, too.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     onClose();
@@ -144,9 +164,11 @@ function QuickSearchContent({
     input.current?.focus();
   }
 
+  const advancedIcon = <IconAdjustmentsHorizontal size={16} aria-hidden />;
+
   return (
     <search onKeyDown={handleKeyDown}>
-      {/* Text to search for, and the button to close the window. */}
+      {/* Text to search for, the way to the search page, and the button to close. */}
       <div className={classes.field}>
         <TextInput
           ref={input}
@@ -167,6 +189,25 @@ function QuickSearchContent({
             words.length > 0 && !isCurrent ? <Loader size="xs" /> : undefined
           }
         />
+        {/* The search page with its filters; takes the text along. */}
+        <Button
+          component={Link}
+          href={searchHref({ text })}
+          prefetch={false}
+          variant="default"
+          // As high as the field.
+          size="md"
+          px={isPhone ? 12 : "sm"}
+          fz="sm"
+          flex="none"
+          aria-label="Advanced search"
+          title="Advanced search"
+          leftSection={!isPhone && advancedIcon}
+          onClick={handleOpen}
+        >
+          {/* On phones the field needs the space. */}
+          {isPhone ? advancedIcon : "Advanced"}
+        </Button>
         <CloseButton aria-label="Close search" onClick={onClose} />
       </div>
       <div ref={body} className={classes.body}>
@@ -207,32 +248,57 @@ function QuickSearchContent({
             {/* The search page finds more: also types, any part of a word, and
                 all pages. For several words, both look for the same. */}
             {isCurrent && !failed && (
-              <UnstyledButton
-                component={Link}
-                href={searchHref({ text })}
-                prefetch={false}
-                className={classes.hit}
+              <SearchPageLink href={searchHref({ text })} onClick={handleOpen}>
+                {result?.hits.length
+                  ? "Show all results"
+                  : words.length > 1
+                    ? "Open the search page"
+                    : "Search for any part of a word, also in types"}
+              </SearchPageLink>
+            )}
+            {/* The same, only for what is in the open page. */}
+            {isCurrent && !failed && page && isSearchPlace(page) && (
+              <SearchPageLink
+                href={searchInHref(page, text)}
                 onClick={handleOpen}
               >
-                <IconArrowRight
-                  size={18}
-                  stroke={1.5}
-                  className={classes.icon}
-                  aria-hidden
-                />
-                <Text size="sm" className={classes.text}>
-                  {result?.hits.length
-                    ? "Show all results"
-                    : words.length > 1
-                      ? "Open the search page"
-                      : "Search for any part of a word, also in types"}
-                </Text>
-              </UnstyledButton>
+                Search only in this{" "}
+                {ENTITY_KIND_LABELS[page.kind].toLowerCase()}
+              </SearchPageLink>
             )}
           </SearchResults>
         )}
       </div>
     </search>
+  );
+}
+
+interface SearchPageLinkProps {
+  href: string;
+  onClick: (event: MouseEvent) => void;
+  children: React.ReactNode;
+}
+
+/** A way to the search page, below the results. */
+function SearchPageLink({ href, onClick, children }: SearchPageLinkProps) {
+  return (
+    <UnstyledButton
+      component={Link}
+      href={href}
+      prefetch={false}
+      className={classes.hit}
+      onClick={onClick}
+    >
+      <IconArrowRight
+        size={18}
+        stroke={1.5}
+        className={classes.icon}
+        aria-hidden
+      />
+      <Text size="sm" className={classes.text}>
+        {children}
+      </Text>
+    </UnstyledButton>
   );
 }
 

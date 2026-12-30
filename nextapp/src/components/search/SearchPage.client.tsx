@@ -8,6 +8,7 @@ import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneConte
 import type { SearchPageData } from "@/lib/search/model";
 import {
   canSearch,
+  isPlaceFilter,
   SEARCH_KINDS,
   searchHref,
   type SearchQuery,
@@ -69,6 +70,11 @@ export function SearchPage({
       <SearchField
         text={text}
         isLoading={isLoading}
+        // Also with only a place, from "Search in this space".
+        hasInitialFocus={
+          query.text === "" &&
+          query.filters.every(({ id }) => isPlaceFilter(id))
+        }
         onChange={setText}
         onSearch={() => search({ text })}
       />

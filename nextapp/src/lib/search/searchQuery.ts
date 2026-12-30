@@ -1,7 +1,11 @@
 /** What the search page looks for, as it is in its address. */
 import { LIST_SORT_FIELDS, type ListSort } from "@/lib/entities/entityList";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import { entityKindPath, parseEntityKind } from "@/lib/utils/entityHref";
+import {
+  entityKindPath,
+  parseEntityKind,
+  type EntityPageId,
+} from "@/lib/utils/entityHref";
 import { firstParam } from "@/lib/utils/firstParam";
 import { MAX_SEARCH_LENGTH, parseSearchWords } from "./searchWords";
 
@@ -181,6 +185,21 @@ export function searchHref(query: Partial<SearchQuery>): string {
   if (page > 1) params.set("page", String(page));
   return ["/search", params.toString()].filter(Boolean).join("?");
 }
+
+/** Whether entities can be in it; an object is no place for a search. */
+export const isSearchPlace = ({ kind }: EntityPageId) =>
+  kind === "SPACE" || kind === "PROJECT" || kind === "COLLECTION";
+
+/** The search in a space, project, or collection; without a text, all of it. */
+export const searchInHref = ({ kind, id }: EntityPageId, text = "") =>
+  searchHref({
+    text,
+    filters: [{ id: entityKindPath(kind).slice(1), value: id }],
+  });
+
+/** The entities of a kind that the user gave this tag. */
+export const searchTagHref = (kind: OpenbisEntityKind, tag: string) =>
+  searchHref({ kind, filters: [{ id: "tag", value: tag }] });
 
 /** Whether there is something to search for. */
 export const canSearch = ({ text, filters }: SearchQuery) =>

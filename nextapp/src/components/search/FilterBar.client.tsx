@@ -13,6 +13,7 @@ import { useState } from "react";
 
 import type { FilterField } from "@/lib/search/searchFilters";
 import { setFilter, type SearchFilter } from "@/lib/search/searchQuery";
+import classes from "./FilterBar.module.css";
 import { FilterPill } from "./FilterPill.client";
 
 /** More rows than there can be. */
@@ -40,7 +41,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
   const free = fields.filter(({ id }) => !isSet(id));
   const common = free.filter(({ propertyType }) => !propertyType);
   const properties = free.filter(({ propertyType }) => propertyType);
-  const hasTypes = fields.some(({ id }) => id === "type");
+  const typeField = fields.find(({ id }) => id === "type");
   const shown =
     addedId !== null && !isSet(addedId)
       ? [{ id: addedId, value: "" }, ...filters]
@@ -58,8 +59,8 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
     <Group
       role="group"
       aria-label="Filters"
+      className={classes.bar}
       gap="xs"
-      wrap="nowrap"
       align="flex-start"
     >
       {/* Everything that can still be filtered by. */}
@@ -77,13 +78,13 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
         <Menu.Dropdown>
           <ScrollArea.Autosize mah={400} type="auto">
             {common.map(toItem)}
-            {hasTypes && <Menu.Label>Properties</Menu.Label>}
+            {typeField && <Menu.Label>Properties</Menu.Label>}
             {properties.map(toItem)}
-            {hasTypes && properties.length === 0 && (
+            {typeField && properties.length === 0 && (
               <Text size="sm" c="dimmed" px="sm" pb="xs">
                 {isSet("type")
                   ? "No other property that all chosen types have"
-                  : "Choose a type first"}
+                  : `Choose the ${typeField.label.toLowerCase()} first`}
               </Text>
             )}
           </ScrollArea.Autosize>
@@ -91,8 +92,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
       </Menu>
       {/* The filters that are set, and the one being added. */}
       <OverflowList
-        flex={1}
-        miw={0}
+        className={classes.filters}
         gap="xs"
         data={shown}
         getItemKey={({ id }) => id}

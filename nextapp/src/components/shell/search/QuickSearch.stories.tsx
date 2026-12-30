@@ -87,6 +87,28 @@ export const OpenWithEnter: Story = {
   },
 };
 
+/** With Tab after the field, also before typing; it takes the text along. */
+export const AdvancedSearch: Story = {
+  play: async ({ args, userEvent }) => {
+    const field = await findField();
+    await waitFor(() => expect(field).toHaveFocus());
+    const link = screen.getByRole("link", { name: "Advanced search" });
+    await expect(link).toHaveAttribute("href", "/search");
+    await expect(link.offsetHeight).toBe(field.offsetHeight);
+    await userEvent.type(field, "cdse dots");
+    await findResults();
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(link).toHaveAttribute("href", "/search?q=cdse+dots");
+    // Enter opens this link then, not the first result.
+    let opened: string | null = null;
+    link.addEventListener("click", () => (opened = link.getAttribute("href")));
+    await userEvent.keyboard("{Enter}");
+    await expect(opened).toBe("/search?q=cdse+dots");
+    await expect(args.onClose).toHaveBeenCalledOnce();
+  },
+};
+
 /** Enter right after a code, before the results are there. */
 export const Scanner: Story = {
   play: async ({ args, userEvent }) => {
@@ -171,6 +193,17 @@ export const NothingFound: Story = {
   },
 };
 
+/** On the page of a space, project, or collection: also only in there. */
+export const OnProjectPage: Story = {
+  args: { page: { kind: "PROJECT", id: "20240101-1" } },
+  play: async ({ userEvent }) => {
+    await userEvent.type(await findField(), "cdse");
+    await expect(
+      await screen.findByRole("link", { name: "Search only in this project" }),
+    ).toHaveAttribute("href", "/search?q=cdse&project=20240101-1");
+  },
+};
+
 export const Searching: Story = {
   args: { onSearch: () => new Promise(() => {}) },
   play: async ({ userEvent }) => {
@@ -224,5 +257,9 @@ export const Mobile: Story = {
     await Results.play?.(context);
     const { width } = screen.getByRole("dialog").getBoundingClientRect();
     await expect(width).toBe(window.innerWidth);
+    // Only an icon here.
+    await expect(
+      screen.getByRole("link", { name: "Advanced search" }),
+    ).toHaveTextContent(/^$/);
   },
 };

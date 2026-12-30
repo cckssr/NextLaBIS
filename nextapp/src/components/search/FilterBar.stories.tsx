@@ -39,7 +39,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
-    await expect(screen.queryByRole("menuitem", { name: "Type" })).toBeNull();
+    await expect(
+      screen.queryByRole("menuitem", { name: "Object type" }),
+    ).toBeNull();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Preparation notes" }),
     );
@@ -58,7 +60,7 @@ export const NoFilters: Story = {
   args: argsOf([]),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
-    const hint = await screen.findByText("Choose a type first");
+    const hint = await screen.findByText("Choose the object type first");
     await waitFor(() => expect(hint).toBeVisible());
   },
 };
@@ -85,6 +87,28 @@ export const Overflow: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
     await expect(args.onChange).toHaveBeenLastCalledWith([]);
   },
+};
+
+/** The filters have a row of their own, so no button covers a long one. */
+export const MobileFilters: Story = {
+  args: argsOf(MANY),
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(async () => {
+      const more = canvas.queryByRole("button", { name: /(more|\d filters)$/ });
+      if (more) await userEvent.click(more);
+      await expect(
+        canvas.getByRole("button", { name: /^Preparation notes/ }),
+      ).toBeVisible();
+    });
+    const { bottom } = canvas
+      .getByRole("button", { name: "Clear all" })
+      .getBoundingClientRect();
+    const { top } = canvas
+      .getByRole("button", { name: /^Object type/ })
+      .getBoundingClientRect();
+    await expect(top).toBeGreaterThanOrEqual(bottom);
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
 export const Mobile: Story = {

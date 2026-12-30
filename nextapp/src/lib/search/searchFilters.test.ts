@@ -44,6 +44,16 @@ const find = (...args: Parameters<typeof query>) =>
 const codes = (...args: Parameters<typeof query>) =>
   find(...args).result?.rows.map(({ code }) => code) ?? [];
 
+it.each([
+  ["OBJECT", "Object type"],
+  ["COLLECTION", "Collection type"],
+  ["DATASET", "Dataset type"],
+  ["PROJECT", undefined],
+] as const)("names the type filter after the kind %s", (kind, label) => {
+  const { fields } = getSearchPageDataMock(query([], { kind }));
+  expect(fields.find(({ id }) => id === "type")?.label).toBe(label);
+});
+
 describe("filters in the address", () => {
   const paramsOf = (href: string) =>
     Object.fromEntries(new URL(href, "http://localhost").searchParams);

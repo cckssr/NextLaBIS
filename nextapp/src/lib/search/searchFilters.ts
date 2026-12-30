@@ -1,4 +1,5 @@
 /** The filters of the search page: which there are, and what a value means. */
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import {
   parseDateText,
@@ -185,7 +186,7 @@ export function getFilterFields(
       ? [
           choice(
             "type",
-            "Type",
+            `${ENTITY_KIND_LABELS[kind]} type`,
             types[kind].map(({ code }) => ({ value: code, label: code })),
             true,
           ),
@@ -210,12 +211,12 @@ export function getFilterFields(
           ),
         ]
       : []),
-    { id: "created", label: "Created", form: "days" },
+    { id: "created", label: "Creation date", form: "days" },
     choice("by", "Created by", personChoices),
     ...(kind === "SPACE"
       ? []
       : [
-          { id: "modified", label: "Modified", form: "days" } as const,
+          { id: "modified", label: "Modification date", form: "days" } as const,
           choice("changedBy", "Modified by", personChoices),
         ]),
     ...(hasTypes ? assignments.flatMap(toPropertyField) : []),
