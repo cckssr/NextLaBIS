@@ -221,6 +221,35 @@ export const PageBesideNavigation: Story = {
   },
 };
 
+/**
+ * A short page leaves room for the scrollbar without showing it. Checks the
+ * style, because the browser of the tests hides all scrollbars.
+ */
+export const RoomForScrollbar: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const root = getComputedStyle(document.documentElement);
+    await expect(root.overflowY).toBe("scroll");
+    await expect(root.scrollbarColor).toBe("rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(document.body).scrollbarColor).toBe("auto");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
+    await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(root.overflowY).not.toBe("scroll"));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(root.overflowY).toBe("scroll"));
+  },
+};
+
+/** The scrollbar is visible as soon as there is something to scroll. */
+export const ScrollbarOnLongPage: Story = {
+  args: { children: <PageContent sections={30} /> },
+  play: async () => {
+    const root = getComputedStyle(document.documentElement);
+    await waitFor(() => expect(root.scrollbarColor).toBe("auto"));
+  },
+};
+
 /** Closed, its links can neither get the focus nor be read out. */
 export const NavigationClosedAgain: Story = {
   play: async (context) => {

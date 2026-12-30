@@ -55,6 +55,35 @@ export const Days: Story = {
   },
 };
 
+/** Both inputs and the button stay on one line, also with an error. */
+export const LongLabel: Story = {
+  args: {
+    field: {
+      ...fieldOf("Synthesis date"),
+      label: "Date of the last calibration of the instrument",
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 396 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const from = canvas.getByLabelText(/from$/);
+    const to = canvas.getByLabelText(/ to$/);
+    const apply = canvas.getByRole("button", { name: "Apply" });
+    await userEvent.type(from, "2024-02-01");
+    await userEvent.type(to, "2024-01-15");
+    await userEvent.click(apply);
+    await expect(canvas.getByText("Before from")).toBeVisible();
+    const topOf = (element: Element) => element.getBoundingClientRect().top;
+    await expect(topOf(to)).toBe(topOf(from));
+    await expect(topOf(apply)).toBe(topOf(from));
+  },
+};
+
 /** Nothing is between these ends, so it is not even searched. */
 export const ReversedRange: Story = {
   args: { field: fieldOf("Synthesis date") },
