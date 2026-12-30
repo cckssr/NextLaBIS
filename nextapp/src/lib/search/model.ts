@@ -22,6 +22,8 @@ export interface SearchHit {
   typeCode?: string;
   /** What the entity is in, e.g. `/LAB/PROJECT`; empty for a space. */
   place: string;
+  /** Its path, if that is not the place and the code: an object in a collection. */
+  identifier?: string;
   /**
    * Why it was found: `null` if the other fields say it, "elsewhere" if openBIS
    * does not say it, e.g. for the name of a linked object or of a user.
@@ -34,6 +36,21 @@ export interface SearchResult {
   hits: SearchHit[];
   /** More entities match than there are hits. */
   hasMore: boolean;
+}
+
+/** A result as the search page lists it. */
+export interface SearchRow extends SearchHit {
+  modificationDate: Date;
+}
+
+/** What the search page shows. */
+export interface SearchResultPage {
+  /** The kind of the rows. */
+  kind: OpenbisEntityKind;
+  /** How many entities of each kind match. */
+  counts: Record<OpenbisEntityKind, number>;
+  /** One page of them. */
+  rows: SearchRow[];
 }
 
 export type SearchEntities = (text: string) => Promise<SearchResult>;

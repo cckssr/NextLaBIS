@@ -29,7 +29,7 @@ Move a component to `shared` when a second area needs it, not in advance. A shar
 
 `SortableTable` tells screen readers by which column it is sorted, and how many rows a search has found.
 
-`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. With `server`, it has only a part of the rows and leaves both to the server. A column with `linkKey` links its cells to the URL in that field, and with `download` the link saves a file. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`.
+`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. With `server`, it has only a part of the rows and leaves both to the server. A column with `linkKey` links its cells to the URL in that field, and with `download` the link saves a file. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`. `highlight` shows words in bold, e.g. those of a search.
 
 ## Rich text
 

@@ -74,15 +74,31 @@ const propertySearch = (code: string, fieldValue: unknown) =>
     fieldValue,
   });
 
-/** In upper or lower case. openBIS reads `?` and `*` as wildcards. */
+/** openBIS reads `?` and `*` as wildcards. */
+const escapeWildcards = (text: string) => text.replace(/[\\?*]/g, "\\$&");
+
+/** In upper or lower case. */
 const contains = (text: string) =>
-  dto("common.search.StringContainsValue", {
-    value: text.replace(/[\\?*]/g, "\\$&"),
-  });
+  dto("common.search.StringContainsValue", { value: escapeWildcards(text) });
 
 const startsWith = (value: string) =>
   dto("common.search.StringStartsWithValue", {
-    value: value.replace(/[\\?*]/g, "\\$&"),
+    value: escapeWildcards(value),
+  });
+
+/** Any property with this text, or with other forms of an English word. */
+export const withAnyPropertyPart = (text: string) =>
+  anyPropertySearch(contains(text));
+export const withAnyPropertyWord = (text: string) =>
+  anyPropertySearch(
+    dto("common.search.StringMatchesValue", { value: escapeWildcards(text) }),
+  );
+
+const anyPropertySearch = (fieldValue: unknown) =>
+  dto("common.search.AnyPropertySearchCriteria", {
+    fieldName: "any",
+    fieldType: "ANY_PROPERTY",
+    fieldValue,
   });
 
 export const withCodePart = (text: string) => codeSearch(contains(text));
@@ -119,29 +135,32 @@ export const withCollectionType = (code: string) =>
     criteria: [withCode(code)],
   });
 
+export const withCollectionTypePart = (text: string) =>
+  dto("experiment.search.ExperimentTypeSearchCriteria", {
+    criteria: [withCodePart(text)],
+  });
+
 export const WITHOUT_PROJECT = dto("project.search.NoProjectSearchCriteria");
 export const WITHOUT_COLLECTION = dto(
   "experiment.search.NoExperimentSearchCriteria",
 );
 
 /**
- * Collections, objects, and datasets with all the words in any of their values.
- * Each has to start a word there: finding any part of a text took openBIS 7 up
+ * Collections, objects, and datasets with the word in any of their values. It
+ * has to start a word there: finding any part of a text took openBIS 7 up
  * to 5 s with 35,000 objects, and the results had no order.
  *
- * @param words Without a backslash, which this search cannot read
+ * @param value Without a backslash, which this search cannot read
  */
-export const everywhere = (words: readonly string[]) =>
+export const everywhere = (value: string) =>
   dto("global.search.GlobalSearchCriteria", {
     operator: "AND",
     criteria: [
-      ...words.map((value) =>
-        dto("global.search.GlobalSearchTextCriteria", {
-          fieldName: "anything",
-          fieldType: "ANY_FIELD",
-          fieldValue: dto("common.search.StringStartsWithValue", { value }),
-        }),
-      ),
+      dto("global.search.GlobalSearchTextCriteria", {
+        fieldName: "anything",
+        fieldType: "ANY_FIELD",
+        fieldValue: dto("common.search.StringStartsWithValue", { value }),
+      }),
       dto("global.search.GlobalSearchObjectKindCriteria", {
         objectKinds: ["SAMPLE", "EXPERIMENT", "DATA_SET"],
       }),

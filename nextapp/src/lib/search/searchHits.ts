@@ -37,8 +37,8 @@ export function findMatch(
   values: readonly SearchMatch[],
   words: readonly string[],
 ): SearchHit["match"] {
-  const { code, name, typeCode = "", place, permId } = hit;
-  const shown = [code, name ?? "", typeCode, place, permId];
+  const { code, name, typeCode = "", place } = hit;
+  const shown = [code, name ?? "", typeCode, place, ...idsOf(hit)];
   const hidden = words.filter(
     (word) => !shown.some((text) => includes(text, word)),
   );
@@ -58,16 +58,25 @@ export function findMatch(
     : { label: first.label, text: toExcerpt(first.text, hidden) };
 }
 
+/** The texts that name only this entity. */
+export const idsOf = ({
+  permId,
+  place,
+  code,
+  identifier = `${place}/${code}`,
+}: Omit<SearchHit, "match">) => [permId, identifier];
+
 /** The lower, the better the text fits to what names the entity. */
 function rankOf(
-  { code, name, permId, place }: SearchHit,
+  hit: SearchHit,
   text: string,
   words: readonly string[],
 ): number {
+  const { code, name } = hit;
   const names = [code, name ?? ""].map((value) => value.toLowerCase());
   const query = text.trim().toLowerCase();
-  if ([...names, permId.toLowerCase()].includes(query)) return 0;
-  if (`${place}/${code}`.toLowerCase() === query) return 0;
+  const ids = idsOf(hit).map((id) => id.toLowerCase());
+  if ([...names, ...ids].includes(query)) return 0;
   if (names.some((value) => value.startsWith(query))) return 1;
   if (words.every((word) => names.some((value) => includes(value, word))))
     return 2;
@@ -97,7 +106,7 @@ export function rankHits(
 
 /** Whether the text is the code, permId, or identifier of the hit. */
 export const isExactHit = (hit: SearchHit, text: string) =>
-  [hit.code, hit.permId, `${hit.place}/${hit.code}`].some(
+  [hit.code, ...idsOf(hit)].some(
     (id) => id.toLowerCase() === text.trim().toLowerCase(),
   );
 

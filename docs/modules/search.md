@@ -1,26 +1,31 @@
 ---
 title: Search
-description: How the quick search finds entities of every kind, and the rules for searches in openBIS.
+description: How the quick search and the search page find entities of every kind, and the rules for searches in openBIS.
 sidebar:
   order: 11
 covers:
   - nextapp/src/lib/search
+  - nextapp/src/components/search
 ---
 
-Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`
+Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/components/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`, `nextapp/src/lib/openbis/fetchSearchPage.ts`
 
 | File or component | Role |
 | --- | --- |
 | `QuickSearch` | Window with the text field, the results, and the recent searches |
 | `SearchHitLink` | One result: name, code, type, place, and why it was found |
 | `useSearch` | Searches while the user types, and drops outdated answers |
-| `searchEntities.ts` | Domain function, called by `GET /api/search?q=`; the swap point between mock data and openBIS |
+| `SearchPage` | The page `/search`: text field, kinds, and results |
+| `searchEntities.ts` | Domain function of the window, called by `GET /api/search?q=`; the swap point between mock data and openBIS |
+| `getSearchPage.ts` | The same for the search page |
+| `searchQuery.ts` | What the page looks for, read from its address and written to it |
 | `searchWords.ts` | The words of a text |
+| `searchTips.ts` | Examples for the help; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
 | `recentSearches.ts` | The recent searches in the browser |
 
-Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell/Search*.
+Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Shell/Search* and *Search*.
 
 ## The window
 
@@ -30,10 +35,20 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **Enter before the results are there is remembered.** A scanner types a code and Enter at once. The result then opens only if it is the only one or has exactly this code, because the user has not seen the others.
 - **The browser remembers the last five texts** that led to a result, for each user ([decision 19](../decisions/0019-key-local-drafts-by-server-and-user.md)). The window can clear them.
 
+- **A link leads to the search page** with the same text.
+
+## The search page
+
+- **The address holds the whole search,** e.g. `/search?q=cdse&kind=dataset&sort=code`. So the back button returns to the results, and a search can be sent to others as a link. `searchHref` leaves out what is not set, `parseSearchQuery` ignores what makes no sense.
+- **It searches on Enter,** not while typing, because each search costs the server more than that of the window.
+- **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
+- **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
+- **"Found in" names the value** with the words, unless another column shows them.
+
 ## What is found
 
 - **Every word has to match,** in any order, and each one can be in another value of the entity.
-- **The start of a word is enough.** In codes and names, any part of it is.
+- **Any part of a word is enough.** Only for a single word, the window finds just the start of a word, except in codes and names. The search page has no such limit.
 - **There is no search for similar words.** openBIS has none, and guessed results are hard to tell from real ones.
 - **Codes, names, permIds, identifiers, and all properties are searched,** for spaces and projects only the codes and identifiers.
 - **An exact code or permId comes first,** then matches in the code or the name, then those in other values. Within these groups, the order of openBIS stays.
@@ -42,13 +57,18 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## How openBIS is searched
 
-`searchAllKinds` combines several searches that run at the same time:
+The window needs an answer while the user types, the page all results. So `searchAllKinds` combines several searches that run at the same time:
 
-- **The full-text search** (`searchGlobally`) covers all properties and sorts by relevance. It finds only the start of words, and neither spaces nor projects. Searching it for any part of a word takes seconds instead of a fraction of one.
+- **The full-text search** (`searchGlobally`), only for a single word. It covers all properties and sorts by relevance. It finds only the start of words, and neither spaces nor projects. Searching it for any part of a word takes seconds instead of a fraction of one. With several words it is of no use: it keeps only entities that all words fit equally well, and none for words like "of".
+- **For several words, the first results of the search page.**
 - **One search per kind** finds parts of codes and names, and the spaces and projects.
 - **One for the exact code of an object,** which can be older than many objects with a similar code.
 
+`fetchSearchPage` searches each kind on its own, because only these searches can be counted, sorted, and read page by page. Each word can be in the identifier, a property, the type, or the permId, for objects and datasets also in the place. It takes openBIS 7 about 0.5 s per word with 15,000 objects, and 20.10 less than 0.1 s; `npm run time-openbis-search` [measures it](openbis.md#tests-against-a-real-server).
+
 ## Rules for every search
+
+- **Each criterion of an OR is in a search of its own.** Five criteria for properties side by side kept openBIS 7 busy for more than 25 s.
 
 - **The text of a user is only ever a value of a criterion.** openBIS passes it to the database as a parameter. Fields to sort by, property codes, and the names of criteria come from lists in the code or from the types of the server, never from a request.
 - **The length and the number of words are limited** (`searchWords.ts`), because each word costs time on the server.

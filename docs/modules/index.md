@@ -13,6 +13,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/components/shell/`       | App frame: header, tabs, side navigation        | [App shell](shell.md)                     |
 | `nextapp/src/components/entities/`    | Frame of every entity page                      | [Entity views](entity-views.md)           |
 | `nextapp/src/components/dashboard/`   | Cards of the dashboard                          | [Entity views](entity-views.md)           |
+| `nextapp/src/components/search/`      | Search page                                     | [Search](search.md)                       |
 | `nextapp/src/components/auth/`        | Login form                                      | [Authentication](auth.md)                 |
 | `nextapp/src/components/properties/`  | One field per openBIS data type, and the form   | [Property fields](properties.md)          |
 | `nextapp/src/components/shared/`      | Components used by several areas                | [Shared components](shared-components.md) |

@@ -19,6 +19,7 @@ import {
   Anchor,
   Center,
   Group,
+  Highlight,
   ScrollArea,
   Table,
   Text,
@@ -45,6 +46,8 @@ export interface ColumnDef extends TableColumn {
   linkKey?: string;
   /** The link saves a file instead of opening a page. @default false */
   download?: boolean;
+  /** Words to set in bold in the cells. */
+  highlight?: string[];
   /** CSS width; without it, the content decides. */
   width?: string | number;
   /** Keeps the sort icon next to the heading. @default "120px" */
@@ -117,6 +120,26 @@ interface ThProps {
   sortable: boolean;
   onSort: () => void;
   style?: CSSProperties;
+}
+
+/** The text of a cell, with the words of its column in bold. */
+function CellText({ row, column }: { row: TableRow; column: ColumnDef }) {
+  const text = cellText(row, column);
+  if (!column.highlight?.length || text === undefined) return text;
+  return (
+    <Highlight
+      component="span"
+      inherit
+      highlight={column.highlight}
+      highlightStyles={{
+        background: "none",
+        color: "inherit",
+        fontWeight: 700,
+      }}
+    >
+      {String(text)}
+    </Highlight>
+  );
 }
 
 /** Column heading; a click sorts by it, and its icon shows the direction. */
@@ -223,10 +246,10 @@ export function SortableTable<T extends TableRow>({
         <Table.Td key={col.key} style={columnWidth(col)}>
           {col.linkKey && row[col.linkKey] && cellText(row, col) ? (
             <CellLink href={String(row[col.linkKey])} download={col.download}>
-              {cellText(row, col)}
+              <CellText row={row} column={col} />
             </CellLink>
           ) : (
-            cellText(row, col)
+            <CellText row={row} column={col} />
           )}
         </Table.Td>
       ))}

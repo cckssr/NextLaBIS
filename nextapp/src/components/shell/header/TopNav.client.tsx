@@ -62,7 +62,7 @@ const VIEWS: {
     label: "Dashboard",
     viewType: "dashboard",
   },
-  { icon: IconSearch, label: "Search" },
+  { icon: IconSearch, label: "Search", viewType: "search" },
   {
     href: "/create",
     icon: IconSquareRoundedPlus,
@@ -199,7 +199,7 @@ export function TopNav({
 }
 
 interface NavigationButtonProps {
-  /** The search has no page of its own. */
+  /** Without it, a button: the search opens above the page. */
   href?: string;
   icon: Icon;
   label: string;

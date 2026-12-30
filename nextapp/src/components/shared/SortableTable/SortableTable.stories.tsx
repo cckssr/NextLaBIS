@@ -126,6 +126,22 @@ export const SortedAndSearched: Story = {
   },
 };
 
+/** The words of a search, in the columns that name them. */
+export const Highlighted: Story = {
+  args: {
+    data: users,
+    columns: [
+      { key: "name", label: "Name", highlight: ["athena"] },
+      { key: "company", label: "Company" },
+    ],
+    rowKey: "id",
+    showSearch: false,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Athena")).toBeVisible();
+  },
+};
+
 /**
  * Table without any search input visible.
  * Use this when you want to provide search from an external component.
