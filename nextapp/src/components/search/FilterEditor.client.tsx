@@ -14,6 +14,8 @@ import {
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 
 import type { ChoiceSource } from "@/lib/search/model";
+import { PropertyDatePopover } from "@/components/properties/scalar/PropertyDatePopover.client";
+import { parseDateText } from "@/lib/properties/format/dateTime";
 import { parseNumberInput } from "@/lib/properties/format/numberFormat";
 import {
   joinExcluded,
@@ -21,6 +23,7 @@ import {
   splitExcluded,
   toRangeValue,
   type FilterField,
+  type FilterForm,
 } from "@/lib/search/searchFilters";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
 
@@ -48,10 +51,12 @@ function toParts(field: FilterField, value: string): string[] {
   }
 }
 
-/** The number as the address has it, `null` if it is none. */
-function toPlainNumber(text: string): string | null {
-  const parsed = parseNumberInput(text);
-  return parsed.ok ? String(parsed.value ?? "") : null;
+/** One end of a range as the address has it, or what is wrong with it. */
+function parseEnd(form: FilterForm, text: string) {
+  const parsed = form === "days" ? parseDateText(text) : parseNumberInput(text);
+  if (parsed.ok) return { value: String(parsed.value ?? ""), error: null };
+  const error = form === "days" ? parsed.error : "Enter a number";
+  return { value: "", error };
 }
 
 export interface FilterEditorProps {
@@ -102,23 +107,13 @@ export function FilterEditor({
     onApply(next && joinExcluded(isExcluded, next));
 
   /** Applies a range if both ends make sense. */
-  function applyRange(event: FormEvent<HTMLFormElement>) {
-    const inputs = [...event.currentTarget.querySelectorAll("input")];
-    const ends = [first, second].map((end, index) =>
-      form === "numbers"
-        ? toPlainNumber(end)
-        : // An unfinished date looks like an empty one.
-          inputs[index]?.validity.badInput
-          ? null
-          : end,
-    );
-    const [from, to] = ends;
-    if (from === null || to === null) {
-      const error = form === "numbers" ? "Enter a number" : "Enter a full date";
-      setErrors(ends.map((end) => (end === null ? error : null)));
+  function applyRange() {
+    const [from, to] = [first, second].map((end) => parseEnd(form, end));
+    if (from.error || to.error) {
+      setErrors([from.error, to.error]);
       return;
     }
-    const range = toRangeValue(from, to);
+    const range = toRangeValue(from.value, to.value);
     if (range !== null && !parseFilterValue(field, range))
       setErrors([null, form === "numbers" ? "Less than from" : "Before from"]);
     else apply(range);
@@ -128,7 +123,7 @@ export function FilterEditor({
     event.preventDefault();
     if (form === "choice") apply(parts.join(",") || null);
     else if (form === "text") apply(first.trim() || null);
-    else applyRange(event);
+    else applyRange();
   }
 
   const choiceProps = {
@@ -225,7 +220,7 @@ export function FilterEditor({
                 align="flex-start"
                 flex={1}
                 // Enough for a whole date; on phones the end is in a second row.
-                miw={form === "days" ? 132 + index * 24 : 0}
+                miw={form === "days" ? 142 + index * 24 : 0}
               >
                 {/* As high as an input, so that it is in the middle. */}
                 {index > 0 && (
@@ -236,14 +231,27 @@ export function FilterEditor({
                 <TextInput
                   flex={1}
                   miw={0}
-                  type={form === "days" ? "date" : "text"}
                   inputMode={form === "numbers" ? "decimal" : undefined}
+                  placeholder={form === "days" ? "YYYY-MM-DD" : undefined}
                   aria-label={`${label} ${end}`}
                   value={[first, second][index]}
                   onChange={(event) =>
                     changeEnd(index, event.currentTarget.value)
                   }
                   error={errors[index]}
+                  // The same as for the properties.
+                  rightSection={
+                    form === "days" && (
+                      <PropertyDatePopover
+                        label={`Pick a date for ${label} ${end}`}
+                        value={
+                          parseEnd(form, [first, second][index]).value || null
+                        }
+                        onPick={(day) => changeEnd(index, day)}
+                        isNested
+                      />
+                    )
+                  }
                   data-autofocus={index === 0 || undefined}
                 />
               </Group>
