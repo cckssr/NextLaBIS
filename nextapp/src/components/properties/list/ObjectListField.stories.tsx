@@ -203,7 +203,15 @@ export const UnresolvedEntry: Story = {
 
 /** Saving is refused, because it would remove links the user cannot see. */
 export const HiddenLinks: Story = {
-  args: { error: HIDDEN_LINK_ERRORS.hidden(1) },
+  args: {
+    error: HIDDEN_LINK_ERRORS.hidden(
+      ["20260110101500018-7018", "8"].map((reference) => ({
+        reference,
+        from: Date.parse("2026-02-12T10:00:00Z"),
+        author: { userId: "anna", firstName: "Anna", lastName: "Example" },
+      })),
+    ),
+  },
 };
 
 /** An error of the form. */
