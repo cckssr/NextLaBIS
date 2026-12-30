@@ -55,6 +55,39 @@ it("checks also when the property is cleared", async () => {
   });
 });
 
+it("protects a single object that looks unset", async () => {
+  const single = "INSTRUMENT";
+  const assignments = magnetometryType.assignments
+    .filter(({ propertyType }) => propertyType.code === code)
+    .map((assignment) => ({
+      ...assignment,
+      propertyType: {
+        ...assignment.propertyType,
+        code: single,
+        multiValue: false,
+      },
+    }));
+  const find = (stored: string | null) =>
+    findHiddenLinks({ baseUrl: "", token: "" }, "OBJECT", "1", {
+      assignments,
+      values: { [single]: stored },
+      changed: { [single]: "A" },
+    });
+  vi.mocked(fetchHistory)
+    .mockReset()
+    .mockResolvedValue({
+      entries: [{ ...entry("C"), code: single }],
+    } as Awaited<ReturnType<typeof fetchHistory>>);
+
+  expect(await find(null)).toEqual({
+    [single]: HIDDEN_LINK_ERRORS.hidden([hidden("C")]),
+  });
+  // A value that the user sees hides no other, so no history is needed.
+  vi.mocked(fetchHistory).mockClear();
+  expect(await find("B")).toBeNull();
+  expect(fetchHistory).not.toHaveBeenCalled();
+});
+
 it("loads no history for other properties", async () => {
   expect(await find([entry("C")], { OTHER: "x" })).toBeNull();
   expect(fetchHistory).not.toHaveBeenCalled();
@@ -78,7 +111,7 @@ it("names what openBIS tells about a hidden object", () => {
     (reference) => ({ reference, from, author }),
   );
   expect(HIDDEN_LINK_ERRORS.hidden([noAccess, trash])).toBe(
-    "Not possible, because saving would remove links to objects hidden from you: 20260110101500018-7018 (no access), an object in the trash (linked on 2026-02-12 by Anna Li).",
+    "Not possible, because saving would remove the links to objects hidden from you: 20260110101500018-7018 (no access), an object in the trash (linked on 2026-02-12 by Anna Li).",
   );
   expect(HIDDEN_LINK_ERRORS.hidden(Array(5).fill(noAccess))).toMatch(
     /, and 2 more\.$/,

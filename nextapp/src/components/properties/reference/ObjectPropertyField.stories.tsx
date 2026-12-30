@@ -13,6 +13,7 @@ import { searchObjectsMock } from "@/lib/objects/linkProvider";
 import type { ObjectSearchQuery } from "@/lib/objects/model";
 import { allMockReferenceObjects } from "@/lib/mocks/objectTypes/mockObjectTypes";
 import { PROPERTY_FIELD_MIN_WIDTH } from "@/lib/properties/model";
+import { HIDDEN_LINK_ERRORS } from "@/lib/openbis/findHiddenLinks";
 import { objectCodec } from "@/lib/properties/codecs/objectCodecs";
 import {
   ObjectPropertyField,
@@ -292,6 +293,23 @@ export const UnresolvedInView: Story = {
     await expect(canvas.queryByRole("link")).toBeNull();
     // A value shown with an error is not offered for copying (decision 31).
     await expect(canvas.queryByRole("button", { name: /^Copy/ })).toBeNull();
+  },
+};
+
+/**
+ * The field looks unset, but openBIS links to an object the user cannot see.
+ * Saving is refused, because it would remove that link.
+ */
+export const HiddenLink: Story = {
+  args: {
+    ...caseArgs(objectCases.empty),
+    error: HIDDEN_LINK_ERRORS.hidden([
+      {
+        reference: "20260110101500018-7018",
+        from: Date.parse("2026-02-12T10:00:00Z"),
+        author: null,
+      },
+    ]),
   },
 };
 
