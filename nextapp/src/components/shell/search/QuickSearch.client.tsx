@@ -13,7 +13,12 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconArrowRight, IconHistory, IconSearch } from "@tabler/icons-react";
+import {
+  IconAdjustmentsHorizontal,
+  IconArrowRight,
+  IconHistory,
+  IconSearch,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import {
   useEffect,
@@ -67,6 +72,7 @@ export interface QuickSearchProps {
  *
  * - Enter opens the first result, the arrow keys lead to the others, and to
  *   the search page with all of them.
+ * - "Advanced" is always there and leads to the search page, with the text.
  * - The results are links, so that they open in a new tab, and a page with
  *   unsaved changes can ask before it is left.
  * - The browser remembers the texts that led to a result.
@@ -132,7 +138,11 @@ function QuickSearchContent({
     if (event.key === "ArrowDown") entries[index + 1]?.focus();
     else if (event.key === "ArrowUp" && index >= 0)
       (entries[index - 1] ?? input.current)?.focus();
-    else if (event.key === "Enter" && index < 0 && words.length > 0) {
+    else if (
+      event.key === "Enter" &&
+      document.activeElement === input.current &&
+      words.length > 0
+    ) {
       if (event.nativeEvent.isComposing) return;
       if (isCurrent) entries[0]?.click();
       else isConfirmed.current = true;
@@ -141,7 +151,7 @@ function QuickSearchContent({
   }
 
   function handleOpen(event: MouseEvent) {
-    rememberSearch(userId, text);
+    if (words.length > 0) rememberSearch(userId, text);
     // In a new tab: the user may want to open others, too.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     onClose();
@@ -155,7 +165,7 @@ function QuickSearchContent({
 
   return (
     <search onKeyDown={handleKeyDown}>
-      {/* Text to search for, and the button to close the window. */}
+      {/* Text to search for, the way to the search page, and the button to close. */}
       <div className={classes.field}>
         <TextInput
           ref={input}
@@ -176,6 +186,20 @@ function QuickSearchContent({
             words.length > 0 && !isCurrent ? <Loader size="xs" /> : undefined
           }
         />
+        {/* The search page with its filters; takes the text along. */}
+        <Button
+          component={Link}
+          href={searchHref({ text })}
+          prefetch={false}
+          variant="default"
+          size="xs"
+          flex="none"
+          leftSection={<IconAdjustmentsHorizontal size={16} aria-hidden />}
+          onClick={handleOpen}
+        >
+          Advanced
+          <VisuallyHidden>&nbsp;search</VisuallyHidden>
+        </Button>
         <CloseButton aria-label="Close search" onClick={onClose} />
       </div>
       <div ref={body} className={classes.body}>
