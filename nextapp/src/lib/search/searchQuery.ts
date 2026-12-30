@@ -2,7 +2,6 @@
 import { LIST_SORT_FIELDS, type ListSort } from "@/lib/entities/entityList";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import {
-  entityHref,
   entityKindPath,
   parseEntityKind,
   type EntityPageId,
@@ -193,7 +192,10 @@ export const isSearchPlace = ({ kind }: EntityPageId) =>
 
 /** The search in a space, project, or collection; without a text, all of it. */
 export const searchInHref = ({ kind, id }: EntityPageId, text = "") =>
-  searchHref({ text, filters: [{ id: "in", value: entityHref(kind, id) }] });
+  searchHref({
+    text,
+    filters: [{ id: entityKindPath(kind).slice(1), value: id }],
+  });
 
 /** The entities of a kind that the user gave this tag. */
 export const searchTagHref = (kind: OpenbisEntityKind, tag: string) =>

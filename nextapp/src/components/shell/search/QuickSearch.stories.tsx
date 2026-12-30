@@ -200,7 +200,7 @@ export const OnProjectPage: Story = {
     await userEvent.type(await findField(), "cdse");
     await expect(
       await screen.findByRole("link", { name: "Search only in this project" }),
-    ).toHaveAttribute("href", "/search?q=cdse&in=%2Fproject%2F20240101-1");
+    ).toHaveAttribute("href", "/search?q=cdse&project=20240101-1");
   },
 };
 
