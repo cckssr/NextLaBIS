@@ -210,6 +210,28 @@ export const Overflow: Story = {
   },
 };
 
+/** The filters have a row of their own, so no button covers a long one. */
+export const MobileFilters: Story = {
+  args: argsOf(MANY),
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(async () => {
+      const more = canvas.queryByRole("button", { name: /(more|\d filters)$/ });
+      if (more) await userEvent.click(more);
+      await expect(
+        canvas.getByRole("button", { name: /^Preparation notes/ }),
+      ).toBeVisible();
+    });
+    const { bottom } = canvas
+      .getByRole("button", { name: "Clear all" })
+      .getBoundingClientRect();
+    const { top } = canvas
+      .getByRole("button", { name: /^Type/ })
+      .getBoundingClientRect();
+    await expect(top).toBeGreaterThanOrEqual(bottom);
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
 export const Mobile: Story = {
   args: argsOf(MANY),
   play: async ({ canvas, userEvent }) => {
