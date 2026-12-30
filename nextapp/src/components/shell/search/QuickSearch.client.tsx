@@ -104,6 +104,7 @@ function QuickSearchContent({
   userId,
   page = null,
 }: Omit<QuickSearchProps, "opened">) {
+  const isPhone = useMediaQuery(PHONE);
   const [text, setText] = useState("");
   const [recent, setRecent] = useState(() => readRecentSearches(userId));
   const input = useRef<HTMLInputElement>(null);
@@ -192,9 +193,15 @@ function QuickSearchContent({
           href={searchHref({ text })}
           prefetch={false}
           variant="default"
-          size="xs"
+          // As high as the field.
+          size="md"
+          px="sm"
+          fz="sm"
           flex="none"
-          leftSection={<IconAdjustmentsHorizontal size={16} aria-hidden />}
+          leftSection={
+            // On phones the field needs the space.
+            !isPhone && <IconAdjustmentsHorizontal size={16} aria-hidden />
+          }
           onClick={handleOpen}
         >
           Advanced

@@ -94,6 +94,7 @@ export const AdvancedSearch: Story = {
     await waitFor(() => expect(field).toHaveFocus());
     const link = screen.getByRole("link", { name: "Advanced search" });
     await expect(link).toHaveAttribute("href", "/search");
+    await expect(link.offsetHeight).toBe(field.offsetHeight);
     await userEvent.type(field, "cdse dots");
     await findResults();
     await userEvent.tab();
