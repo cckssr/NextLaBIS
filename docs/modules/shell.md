@@ -34,7 +34,7 @@ Pages that exist are links, not buttons with `router.push`: they open in a new t
 ## Header
 
 - **The title leads to the dashboard.** It is the name of the installation ([Configuration](configuration.md)), so it can have any length: it ends with "…" where the space ends, and only the logo stays if there is hardly any.
-- **"Search" is a button, not a link:** it opens the [quick search](search.md) above the current page. It is marked on the [search page](search.md#the-search-page), to which the window leads.
+- **"Search" is a button, not a link:** it opens the [quick search](search.md) above the current page. It is marked on the [search page](search.md#the-search-page), to which the window leads. The icon at its right edge links straight to that page; on phones only the window has that link.
 - **On phones the header has one row.** The title replaces the button to the dashboard, and a button with the number of open pages replaces the row of tabs. Its menu lists the pages and can keep or close the current one.
 
 ## Tabs of open pages

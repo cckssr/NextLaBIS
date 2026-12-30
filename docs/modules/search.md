@@ -37,7 +37,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The browser remembers the last five texts** that led to a result, for each user ([decision 19](../decisions/0019-key-local-drafts-by-server-and-user.md)). The window can clear them.
 
 - **It says where it looks** before anything is typed.
-- **A link leads to the search page** with the same text. On the page of a space, project, or collection, a second one searches only in there.
+- **Below the results, a link leads to all of them** on the search page. On the page of a space, project, or collection, a second one searches only in there.
 
 ## The search page
 
@@ -50,6 +50,8 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## Ways to a search
 
+- **The icon beside "Search" in the header** leads straight to the search page, without a text. Phones have no room for it.
+- **"Advanced" beside the field of the window** does the same at any time, and takes along what was typed. Tab leads to it from the field.
 - **"Search in this space"** (or project, or collection) in the menu of its page lists what is in it, ready for a text.
 - **A tag in the header of an entity** leads to all entities of this kind that have it.
 - `searchInHref` and `searchTagHref` in `searchQuery.ts` make these links; others can use them, too.
