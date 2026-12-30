@@ -1,4 +1,5 @@
 /** The filters of the search page: which there are, and what a value means. */
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import {
   parseDateText,
@@ -226,16 +227,16 @@ export function getFilterFields(
     choices: FilterChoice[],
     isMultiple = false,
   ): FilterField => ({ id, label, form: "choice", choices, isMultiple });
-  const typeField = (ofKind: keyof typeof types) =>
+  const typeField = (ofKind: keyof typeof types, label: string) =>
     choice(
       "type",
-      "Type",
+      label,
       types[ofKind].map(({ code }) => ({ value: code, label: code })),
       true,
     );
   const ofRelation = (relation: Relation) =>
     [
-      typeField(relation.kind),
+      typeField(relation.kind, "Type"),
       { id: "text", label: "Code or name", form: "text" } as const,
       ...(related[relation.id] ?? []).flatMap(toPropertyField),
     ].map((field) => ({
@@ -246,7 +247,7 @@ export function getFilterFields(
       relation,
     }));
   const fields: FilterField[] = [
-    ...(isTyped ? [typeField(kind)] : []),
+    ...(isTyped ? [typeField(kind, `${ENTITY_KIND_LABELS[kind]} type`)] : []),
     ...PLACE_FILTERS[kind].map((id) =>
       choice(
         id,
@@ -266,12 +267,12 @@ export function getFilterFields(
           ),
         ]
       : []),
-    { id: "created", label: "Created", form: "days" },
+    { id: "created", label: "Creation date", form: "days" },
     choice("by", "Created by", personChoices),
     ...(kind === "SPACE"
       ? []
       : [
-          { id: "modified", label: "Modified", form: "days" } as const,
+          { id: "modified", label: "Modification date", form: "days" } as const,
           choice("changedBy", "Modified by", personChoices),
         ]),
     ...(isTyped ? assignments.flatMap(toPropertyField) : []),

@@ -63,7 +63,7 @@ export const New: Story = {
 export const OpenRange: Story = { args: { value: "2.5.." } };
 
 export const Days: Story = {
-  args: { field: fieldOf("Created"), value: "2024-01-15..2024-02-01" },
+  args: { field: fieldOf("Creation date"), value: "2024-01-15..2024-02-01" },
 };
 
 export const ManyChoices: Story = {
