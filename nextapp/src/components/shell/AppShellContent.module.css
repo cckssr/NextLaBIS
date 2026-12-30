@@ -34,21 +34,12 @@
     var(--app-shell-transition-timing-function);
 }
 
-/*
- * Always leaves room for the scrollbar, so that long and short pages have the
- * same place. Not behind a modal: Mantine takes the scrollbar away there and
- * fills its room. `scrollbar-gutter` would leave room as well, but on short
- * pages Mantine could not measure it, and the page would move with the modal.
- */
+/* The scrollbar does not move the page, see docs/modules/shell.md. */
 :global(html):has(.page):not(:has(:global(body[data-scroll-locked]))) {
   overflow-y: scroll;
 }
 
-/*
- * On a page too short to scroll, the scrollbar is invisible: the animation only
- * runs if there is something to scroll. Browsers that do not know it show an
- * empty scrollbar.
- */
+/* Invisible if there is nothing to scroll: then the animation does not run. */
 @supports (animation-timeline: scroll()) {
   :global(html):has(.page) {
     scrollbar-color: transparent transparent;
@@ -56,7 +47,7 @@
     animation-timeline: scroll(self);
   }
 
-  /* Parts of the page that scroll keep their scrollbars. */
+  /* Not inherited by the parts of the page. */
   :global(html):has(.page) > :global(body) {
     scrollbar-color: auto;
   }

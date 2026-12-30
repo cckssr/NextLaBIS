@@ -222,17 +222,14 @@ export const PageBesideNavigation: Story = {
 };
 
 /**
- * A page that is too short to scroll leaves room for the scrollbar, but does
- * not show it, so nothing moves on the way to a long page. Behind a modal,
- * Mantine fills the room. Checks the style: the browser of the tests hides all
- * scrollbars.
+ * A short page leaves room for the scrollbar without showing it. Checks the
+ * style, because the browser of the tests hides all scrollbars.
  */
 export const RoomForScrollbar: Story = {
   play: async ({ canvas, userEvent }) => {
     const root = getComputedStyle(document.documentElement);
     await expect(root.overflowY).toBe("scroll");
     await expect(root.scrollbarColor).toBe("rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)");
-    // Not inherited by the parts of the page that scroll
     await expect(getComputedStyle(document.body).scrollbarColor).toBe("auto");
 
     await userEvent.click(canvas.getByRole("button", { name: "Search" }));
