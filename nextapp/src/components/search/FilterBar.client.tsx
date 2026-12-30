@@ -16,7 +16,11 @@ import {
 import { useState } from "react";
 
 import type { LoadFilterChoices } from "@/lib/search/model";
-import { chosenTypes, type FilterField } from "@/lib/search/searchFilters";
+import {
+  chosenTypes,
+  narrowPlaces,
+  type FilterField,
+} from "@/lib/search/searchFilters";
 import { setFilter, type SearchFilter } from "@/lib/search/searchQuery";
 import type { Relation, RelationId } from "@/lib/search/searchRelations";
 import { FilterPill } from "./FilterPill.client";
@@ -190,7 +194,7 @@ export function FilterBar({
             field && (
               <FilterPill
                 key={id}
-                field={withChoices(field)}
+                field={narrowPlaces(withChoices(field), fields, filters)}
                 onLoadChoices={loadChoices}
                 value={value}
                 onChange={(next) => {

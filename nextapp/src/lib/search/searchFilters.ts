@@ -16,6 +16,7 @@ import {
   EXCLUDED_SIGN,
   hasTypes,
   isOfKind,
+  isPlaceFilter,
   PLACE_KINDS,
   PROPERTY_PREFIX,
   SEARCH_KINDS,
@@ -214,6 +215,37 @@ const PLACE_FILTERS: Record<OpenbisEntityKind, (keyof typeof PLACE_KINDS)[]> = {
   OBJECT: ["space", "project", "collection"],
   DATASET: ["space", "project", "collection"],
 };
+
+/**
+ * A filter for a project or collection with only the choices in the space and
+ * project that are set. A chosen one stays, so that it can be seen.
+ */
+export function narrowPlaces(
+  field: FilterField,
+  fields: readonly FilterField[],
+  filters: readonly SearchFilter[],
+): FilterField {
+  if (!isPlaceFilter(field.id)) return field;
+  const valueOf = (id: string) => filters.find((f) => f.id === id)?.value ?? "";
+  const labelOf = (id: string) =>
+    fields
+      .find((f) => f.id === id)
+      ?.choices?.find(({ value }) => value === valueOf(id))?.label;
+  const space = field.id === "space" ? undefined : labelOf("space");
+  const project = field.id === "collection" ? labelOf("project") : undefined;
+  const paths = [
+    ...(space ? [`/${space}/`] : []),
+    ...(project ? [`${project}/`] : []),
+  ];
+  const chosen = splitExcluded(valueOf(field.id)).value;
+  return {
+    ...field,
+    choices: field.choices?.filter(
+      ({ value, label }) =>
+        value === chosen || paths.every((path) => label.startsWith(path)),
+    ),
+  };
+}
 
 /**
  * All filters for the entities of a kind, those of all kinds first. Without a

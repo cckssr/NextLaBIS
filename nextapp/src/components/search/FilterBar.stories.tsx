@@ -84,6 +84,24 @@ export const ChoicesOnDemand: Story = {
   },
 };
 
+/** Only the projects in the space that is set. */
+export const ProjectsOfSpace: Story = {
+  args: argsOf([{ id: "space", value: "LAB" }]),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Project" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Project" })).toHaveFocus(),
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Project" }));
+    const options = await screen.findAllByRole("option");
+    for (const option of options)
+      await expect(option).toHaveTextContent(/^\/LAB\//);
+  },
+};
+
 /** Opening the filter again tries again. */
 export const ChoicesFailed: Story = {
   args: {
