@@ -18,7 +18,8 @@ import type {
  * - `legacy`: a MATERIAL reference, removed in openBIS 7;
  * - `unsupported`: NextLaBIS has no editor that keeps the value intact yet;
  * - `lossy`: the text field of an array would change entries nobody touched;
- * - `long`: the array is too long to be edited as text.
+ * - `long`: the array is too long to be edited as text;
+ * - `many`: too many values to give each an input of its own.
  */
 export type PropertyLockReason =
   | "computed"
@@ -27,10 +28,14 @@ export type PropertyLockReason =
   | "legacy"
   | "unsupported"
   | "lossy"
-  | "long";
+  | "long"
+  | "many";
 
 /** Longer arrays make typing slow, and nobody edits them by hand. */
 export const MAX_EDITABLE_ENTRIES = 1000;
+
+/** Most values of a multi-value property that get an input each. */
+export const MAX_REPEATED_ENTRIES = 200;
 
 /** Completes "Not editable: …" for the user. */
 export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
@@ -42,19 +47,38 @@ export const PROPERTY_LOCK_TEXT: Record<PropertyLockReason, string> = {
   lossy:
     "an entry is empty, or has line breaks or outer spaces that would get lost",
   long: `the list has more than ${MAX_EDITABLE_ENTRIES} entries`,
+  many: `the property has more than ${MAX_REPEATED_ENTRIES} values`,
 };
+
+/**
+ * Whether the field of a multi-value property repeats the one of a single
+ * value. Terms and objects have a picker for all of them.
+ */
+export const isRepeated = ({ dataType, multiValue }: PropertyTypeDefinition) =>
+  multiValue === true &&
+  dataType !== "CONTROLLEDVOCABULARY" &&
+  dataType !== "OBJECT";
 
 /** Why this stored list cannot be edited, although its type can. */
 function getListLock(
-  { dataType }: PropertyTypeDefinition,
+  propertyType: PropertyTypeDefinition,
   raw: RawPropertyValue,
 ): PropertyLockReason | null {
+  const { dataType } = propertyType;
   const entries = toEntries(raw);
   if (entries.length > MAX_EDITABLE_ENTRIES) return "long";
-  // The field has a line per text.
+  if (isRepeated(propertyType)) {
+    if (entries.length > MAX_REPEATED_ENTRIES) return "many";
+    if (dataType.startsWith("ARRAY_")) {
+      const arrayType = { ...propertyType, multiValue: false };
+      const locks = entries.map((entry) => getListLock(arrayType, entry));
+      return locks.find((lock) => lock !== null) ?? null;
+    }
+  }
+  // The input has a line per text.
   const isKept = (text: string) =>
     normalizeTextInput(text) === text && !/[\r\n]/.test(text);
-  return dataType === "ARRAY_STRING" &&
+  return (dataType === "ARRAY_STRING" || dataType === "VARCHAR") &&
     entries.some((entry) => !isKept(String(entry ?? "")))
     ? "lossy"
     : null;

@@ -97,6 +97,11 @@ export const listCases = {
   arrays: fieldCase(xrayDiffractionType, "XRD.OBSERVED_REFLECTIONS_HKL", {
     object: "QD_MO_XRD_001",
   }),
+  /** No short texts yet. */
+  keywordsEmpty: fieldCase(microscopyType, "MICROSCOPY.KEYWORDS", {
+    raw: undefined,
+  }),
+
   /** As many numbers as can be edited. */
   longestEditable: fieldCase(
     electricalCharacterizationType,

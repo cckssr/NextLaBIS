@@ -4,7 +4,7 @@ import {
   objectDetailAssignments,
   specialCaseAssignments,
 } from "@/lib/mocks/mockObjectDetail";
-import type { PropertyAssignment } from "../model";
+import type { PropertyAssignment, RawPropertyValue } from "../model";
 import { getPropertyLock, isCommentLog } from "./propertyAccess";
 
 function lockOf(code: string) {
@@ -28,6 +28,36 @@ describe("getPropertyLock", () => {
     )!;
     expect(getPropertyLock(assignment, raw)).toBe(reason);
   });
+
+  it.each([
+    ["VARCHAR", ["a", "b"], null],
+    ["VARCHAR", ["a", ""], "lossy"],
+    ["VARCHAR", ["a\nb"], "lossy"],
+    ["VARCHAR", Array.from({ length: 201 }, () => "a"), "many"],
+    ["ARRAY_STRING", [["a"], ["b "]], "lossy"],
+    ["ARRAY_INTEGER", [Array.from({ length: 1001 }, () => 1)], "long"],
+    ["OBJECT", Array.from({ length: 201 }, () => "a"), null],
+    ["MULTILINE_VARCHAR", ["a"], "unsupported"],
+    ["XML", ["<a/>"], "unsupported"],
+    ["JSON", ["{}"], "unsupported"],
+  ] as const)(
+    "tells whether several %s can be edited",
+    (dataType, raw, reason) => {
+      const [assignment] = objectDetailAssignments;
+      const propertyType = {
+        code: "X",
+        label: "X",
+        dataType,
+        multiValue: true,
+      };
+      expect(
+        getPropertyLock(
+          { ...assignment, propertyType },
+          raw as unknown as RawPropertyValue,
+        ),
+      ).toBe(reason);
+    },
+  );
 
   it.each([
     ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", "computed"],
