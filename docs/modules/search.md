@@ -51,7 +51,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 ## Ways to a search
 
 - **The icon beside "Search" in the header** leads straight to the search page, without a text. Phones have no room for it.
-- **"Advanced" beside the field of the window** does the same at any time, and takes along what was typed. Tab leads to it from the field.
+- **"Advanced" beside the field of the window** (on phones only its icon) does the same at any time, and takes along what was typed. Tab leads to it from the field.
 - **"Search in this space"** (or project, or collection) in the menu of its page lists what is in it, ready for a text.
 - **A tag in the header of an entity** leads to all entities of this kind that have it.
 - `searchInHref` and `searchTagHref` in `searchQuery.ts` make these links; others can use them, too.
