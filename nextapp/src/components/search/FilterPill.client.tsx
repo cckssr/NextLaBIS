@@ -59,7 +59,7 @@ export function FilterPill({
       opened={isOpen}
       onChange={(opened) => !opened && handleClose()}
       position="bottom-start"
-      width="min(380px, calc(100vw - 32px))"
+      width="min(420px, calc(100vw - 32px))"
       shadow="md"
       trapFocus
       returnFocus
