@@ -56,3 +56,45 @@
     gap: 4px;
   }
 }
+
+/* One button with two halves, and a line between them. */
+.search {
+  gap: 0;
+
+  & > * {
+    border-radius: var(--mantine-radius-default);
+  }
+
+  & > :not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+.advanced {
+  position: relative;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+
+  &::before {
+    position: absolute;
+    inset-block: 20%;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--mantine-color-default-border);
+    content: "";
+  }
+}
+
+/* On phones there is only the first half. */
+@media (max-width: 47.99em) {
+  .search > :not(:last-child) {
+    border-radius: var(--mantine-radius-default);
+  }
+}
+
+/* As the icons beside the labels. */
+@media (min-width: 62em) {
+  .advanced {
+    color: var(--mantine-color-dimmed);
+  }
+}
