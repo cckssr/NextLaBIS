@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { listCodec } from "./listCodec";
+import { listCodec, setCodec } from "./listCodec";
 import { integerCodec, realCodec } from "./numericCodecs";
 import { varcharCodec } from "./textCodecs";
+import { vocabularyCodec } from "./vocabularyCodecs";
 import { listValueCases } from "../../mocks/propertyValueCases";
 
 const reals = listCodec(realCodec, "; ");
@@ -42,5 +43,17 @@ describe("listCodec", () => {
     expect(reals.isSame?.([1, 2], [1, 2])).toBe(true);
     expect(reals.isSame?.([1, 2], [2, 1])).toBe(false);
     expect(reals.isSame?.([1], [1, 2])).toBe(false);
+  });
+});
+
+describe("setCodec", () => {
+  const { isSame } = setCodec(vocabularyCodec, "; ");
+  it.each([
+    [["a", "b"], ["b", "a"], true],
+    [["a", "a"], ["a"], true],
+    [["a", "b"], ["a"], false],
+    [["a", "a"], ["a", "b"], false],
+  ])("compares %j and %j without order and duplicates", (a, b, same) => {
+    expect(isSame?.(a, b)).toBe(same);
   });
 });

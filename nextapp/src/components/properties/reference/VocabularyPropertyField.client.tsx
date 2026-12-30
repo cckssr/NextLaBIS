@@ -39,7 +39,13 @@ export function UnofficialBadge() {
  * One entry of the list. `term` is missing for a stored code that is no term
  * (any more): only its text is shown.
  */
-function TermOption({ label, term }: { label: string; term?: VocabularyTerm }) {
+export function TermOption({
+  label,
+  term,
+}: {
+  label: string;
+  term?: VocabularyTerm;
+}) {
   return (
     <Stack gap={0} miw={0} flex={1}>
       {/* Label, and a badge for an unofficial term. */}
@@ -60,7 +66,7 @@ function TermOption({ label, term }: { label: string; term?: VocabularyTerm }) {
 }
 
 /** Label and code: users know codes like `CDSE` from the ELN. */
-function termSearchText(item: ComboboxItem): string {
+export function termSearchText(item: ComboboxItem): string {
   return `${item.label} ${item.value}`;
 }
 

@@ -14,6 +14,7 @@ import { fetchPersons } from "@/lib/openbis/fetchPersons";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
 import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { HIDDEN_LINK_ERRORS } from "@/lib/openbis/findHiddenLinks";
 import { searchLinkableObjects } from "@/lib/openbis/searchLinkableObjects";
 import { fetchSessionUser } from "@/lib/openbis/session";
 import { updateEntity } from "@/lib/openbis/updateEntity";
@@ -394,6 +395,54 @@ describe.runIf(mayWrite)("saving", () => {
       });
     }
     expect((await load(permId)).object.properties).toEqual(object.properties);
+  });
+
+  it("removes no links to objects the user cannot see", async () => {
+    // Only openBIS 7 has properties with several values.
+    const example = planned.find(
+      ({ kind, properties }) =>
+        kind === "OBJECT" &&
+        Object.keys(properties).some((code) =>
+          code.endsWith("MEASURED_OBJECTS"),
+        ),
+    );
+    if (!example) return;
+    const code = Object.keys(example.properties).find((c) =>
+      c.endsWith("MEASURED_OBJECTS"),
+    )!;
+    const dot = planned.find(
+      ({ typeCode }) => typeCode === "NLB_QUANTUM_DOT_SAMPLE",
+    )!;
+    const [a, b] = [
+      await create("LINK_A", withUniqueValues(dot)),
+      await create("LINK_B", withUniqueValues(dot)),
+    ];
+    const permId = await create("LINKS", withUniqueValues(example));
+    const valueOf = async () =>
+      (await load(permId)).object.properties[code] ?? null;
+    const write = async (value: string[] | null) =>
+      save("OBJECT", permId, {
+        properties: { [code]: value },
+        before: { [code]: await valueOf() },
+      });
+    expect(await write([a, b])).toEqual({ ok: true });
+
+    // An object in the trash is as invisible as one without the right to it.
+    const deletion = await callOpenbis(session, "deleteSamples", [
+      [dto("sample.id.SamplePermId", { permId: b })],
+      dto("sample.delete.SampleDeletionOptions", { reason: "Test" }),
+    ]);
+    expect(await valueOf()).toEqual([a]);
+    const refused = {
+      ok: false,
+      propertyErrors: { [code]: HIDDEN_LINK_ERRORS.hidden(1) },
+    };
+    expect(await write(null)).toEqual(refused);
+
+    await callOpenbis(session, "revertDeletions", [[deletion]]);
+    expect(await valueOf()).toEqual(expect.arrayContaining([a, b]));
+    expect(await write([a])).toEqual({ ok: true });
+    expect(await valueOf()).toEqual([a]);
   });
 
   it("finds objects to link", async () => {

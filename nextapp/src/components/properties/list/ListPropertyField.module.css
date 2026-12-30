@@ -21,6 +21,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Without a width, its icon would count as 300px for the width of the pill. */
+.pillRemove {
+  flex: none;
+  width: 2em;
+}
+
 /* The entries can hold line breaks. */
 .entry {
   white-space: pre-wrap;

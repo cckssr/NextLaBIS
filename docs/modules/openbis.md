@@ -43,6 +43,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchNewEntity.ts`, `fetchTypeChoice.ts` | What the pages for a new object or collection show |
 | `fetchEntityType.ts`, `fetchPlaces.ts`, `fetchParent.ts` | Parts of these pages: a type, the places to choose from, and the object a new one is made from |
 | `cleanRichText.ts` | Cleans the rich text among the values before they are sent |
+| `findHiddenLinks.ts` | Finds links that saving would remove, because openBIS does not show them to the user |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
 | `fetchRights.ts`, `fetchCanEdit.ts` | Whether the user may change or delete an entity |
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
@@ -94,6 +95,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **`frozen` does not stop a move.** The flags of the project or collection do, for moving in, moving out, and deleting what is in it.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
+- **openBIS hides linked objects without a hint**: those the user may not see, and those in the trash. A property with several objects then holds a shorter list, and saving it would remove the hidden links for good. The history still has them, those in the trash as a number instead of a permId. `findHiddenLinks` compares both before saving, so changing such a property loads the history of the entity.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
