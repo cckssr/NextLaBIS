@@ -34,6 +34,32 @@
     var(--app-shell-transition-timing-function);
 }
 
+/* The scrollbar does not move the page, see docs/modules/shell.md. */
+:global(html):has(.page):not(:has(:global(body[data-scroll-locked]))) {
+  overflow-y: scroll;
+}
+
+/* Invisible if there is nothing to scroll: then the animation does not run. */
+@supports (animation-timeline: scroll()) {
+  :global(html):has(.page) {
+    scrollbar-color: transparent transparent;
+    animation: show-scrollbar linear both;
+    animation-timeline: scroll(self);
+  }
+
+  /* Not inherited by the parts of the page. */
+  :global(html):has(.page) > :global(body) {
+    scrollbar-color: auto;
+  }
+}
+
+@keyframes show-scrollbar {
+  from,
+  to {
+    scrollbar-color: auto;
+  }
+}
+
 /* Only gets the focus from the skip link, or after closing the last tab. */
 .main:focus {
   outline: none;
