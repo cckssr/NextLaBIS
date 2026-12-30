@@ -34,6 +34,15 @@
     var(--app-shell-transition-timing-function);
 }
 
+/*
+ * Always shows the scrollbar, so that long and short pages have the same place.
+ * Not behind a modal: Mantine takes it away there and fills its room. With
+ * `scrollbar-gutter` it would not know the width of that room on short pages.
+ */
+:global(html):has(.page):not(:has(:global(body[data-scroll-locked]))) {
+  overflow-y: scroll;
+}
+
 /* Only gets the focus from the skip link, or after closing the last tab. */
 .main:focus {
   outline: none;

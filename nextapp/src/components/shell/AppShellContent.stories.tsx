@@ -221,6 +221,25 @@ export const PageBesideNavigation: Story = {
   },
 };
 
+/**
+ * A page that is too short to scroll has a scrollbar, too, so nothing moves on
+ * the way to a long one. Behind a modal, Mantine takes it away and fills its
+ * room. Checks the style: the browser of the tests hides all scrollbars.
+ */
+export const ScrollbarOnShortPage: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const overflow = () => getComputedStyle(document.documentElement).overflowY;
+    await expect(overflow()).toBe("scroll");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
+    await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(overflow()).not.toBe("scroll"));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(overflow()).toBe("scroll"));
+  },
+};
+
 /** Closed, its links can neither get the focus nor be read out. */
 export const NavigationClosedAgain: Story = {
   play: async (context) => {
