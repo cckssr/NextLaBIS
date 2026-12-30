@@ -20,7 +20,7 @@ Whoever runs NextLaBIS can change its look without changing its code. The change
 | Place | What may be changed | On an update |
 | --- | --- | --- |
 | Environment variables | Name, address of openBIS, texts | Stays |
-| Branding folder | Everything visual | Stays |
+| Branding folder | Everything visual, and a notice to all users | Stays |
 | Folder of the app | Nothing | Is replaced |
 
 `nextapp/branding-example/` is a complete example to copy.
@@ -71,7 +71,7 @@ The colours for errors, warnings, and success cannot be set, because they carry 
 
 The app serves the fonts itself. Nothing is loaded from other servers, such as Google Fonts, so no address of a user leaves the institution. The licence of a font must allow its use on a website.
 
-Everyone who can open the login page can read these files and `custom.css`. `theme.json` and all other files in the folder are not served.
+Everyone who can open the login page can read these files, `custom.css`, and the notice. `theme.json` and all other files in the folder are not served.
 
 ## `custom.css`
 
@@ -97,6 +97,12 @@ They need the selector of a colour scheme, otherwise the default wins:
 The app does not check the contrast of these colours.
 
 Other rules work, but any update can break them. Class names such as `.ZC1QSG_home` are generated and change with the build; names such as `.mantine-Button-root` belong to Mantine.
+
+## Notice to all users
+
+The text in `notice.txt` is shown above every page and on the login page, e.g. for a test system or before maintenance. Line breaks are kept, and HTML is shown as text. Without the file, or with an empty one, there is no notice.
+
+It is a file and not an environment variable, because a change of those needs a restart, which signs out all users ([decision 24](../decisions/0024-keep-browser-sessions-in-memory.md)). Who has the app open sees a change after reloading the page.
 
 ## Mistakes
 

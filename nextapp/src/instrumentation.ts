@@ -1,10 +1,14 @@
 import type { Instrumentation } from "next";
 
+import { parseOperatorLinks } from "@/lib/config/parseOperatorLinks";
 import { logger } from "@/lib/logging/logger";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
 /** Next.js calls this once when the server starts. */
 export function register() {
+  for (const variable of parseOperatorLinks(process.env).invalid)
+    logger.error(`${variable} is not a valid address`);
+
   const server = getOpenbisServer();
   if (!server) {
     logger.info("Server started with mock data");

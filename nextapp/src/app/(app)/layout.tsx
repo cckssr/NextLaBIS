@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getCurrentUser } from "@/lib/auth/getSession";
 import { getBrandFiles } from "@/lib/branding/getBrandFiles";
+import { getNotice } from "@/lib/branding/getNotice";
 import { getAppConfig } from "@/lib/config/getAppConfig";
 import {
   HAS_TABS_COOKIE,
@@ -19,13 +20,16 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const user = getOpenbisServer() ? await getCurrentUser() : undefined;
-  const { title } = await getAppConfig();
+  const { title, links } = await getAppConfig();
   const { logo } = await getBrandFiles();
+  const notice = await getNotice();
   const cookieStore = await cookies();
   return (
     <AppShellContent
       title={title}
       logo={logo}
+      notice={notice}
+      links={links}
       user={user}
       navigation={{
         defaultOpen: cookieStore.get(NAVIGATION_OPEN_COOKIE)?.value === "true",
