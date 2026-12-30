@@ -362,7 +362,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         { by: userId },
         { changedBy: userId },
         { in: place },
-        { in: `/project/${data.space.projectId}` },
+        { project: data.space.projectId },
         { collection: data.collectionId },
         { tag: "NLB_NONE" },
       ]) {
