@@ -23,11 +23,31 @@ The job `changes` of `ci.yml` decides which of the other jobs run:
 | Job | PR into `main`, push to `main`, night | Other PRs |
 | --- | --- | --- |
 | `ci`, `storybook` | always | if `nextapp/` changes |
+| `packages` | always | if something changes that the [release packages](#release-packages) depend on |
 | `openbis (7.1.0)`, `openbis (20.10.13)` | always | if the API adapter, its tests, or the mock data script change |
 
 - **A job that is not needed is skipped**, which counts as passed. All jobs can therefore be required checks.
 - **PRs into other branches are tested as well**, so every PR of a stack has a result of its own.
 - **The openBIS jobs start a server of their own** in containers and fill it with the mock data, see [Tests against a real server](../modules/openbis.md#tests-against-a-real-server).
+
+## Release packages
+
+`packaging/` turns a build into what others [install](../operation/installation.md):
+
+```bash
+cd nextapp && npm run build && cd ..
+packaging/build-archive.sh                         # creates packaging/dist/
+nextapp/openbis-tests/server/start.sh 7.1.0
+packaging/test-packages.sh 7.1.0                   # installs them and signs in
+```
+
+| Part | Content |
+| --- | --- |
+| Archive `nextlabis-<version>.tar.gz` | The app, `INSTALL.md` (the installation page of this version), the changelog, the license, and `examples/` |
+| Container image | The unpacked archive on the official Node.js image |
+| `packaging/examples/` | `compose.yaml`, a systemd unit, and the configuration of nginx. The settings come from `nextapp/.env.example` |
+
+The archive contains only JavaScript, so it runs on every processor. `nextapp/scripts/complete-build.mjs` removes the only native library, `sharp`, which the app does not use. The test also makes sure that no mock data is in it.
 
 ## Which branch a workflow runs from
 

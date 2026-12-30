@@ -30,10 +30,13 @@ See [Project status](docs/status.md) for the current phase, the state of each ar
 2. Install dependencies: `cd nextapp && npm install`.
 3. Run the app with `npm run dev` (<http://localhost:3000>), or the component library with `npm run storybook` (<http://localhost:6006>).
 
+This shows made-up data. To run NextLaBIS with your own openBIS server, follow the [installation guide](docs/operation/installation.md).
+
 ## Documentation
 
 Published at <https://cckssr.github.io/NextLaBIS/>, with the components in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/). The source is in [`docs/`](docs/index.md):
 
+- [Installation](docs/operation/installation.md): run it on a server, connect it to openBIS, upgrade it
 - [Architecture](docs/architecture/overview.md): layers, data flow, property system
 - [Modules](docs/modules/index.md): what each folder does
 - [Workflows](docs/workflows/development.md): building a feature, Git, CI, documentation
@@ -46,6 +49,7 @@ Published at <https://cckssr.github.io/NextLaBIS/>, with the components in [Stor
 NextLaBIS/
 ├── nextapp/     # Next.js application and Storybook
 ├── docs/        # Documentation pages (Markdown)
+├── packaging/   # Container image and archive of a release
 ├── docs-site/   # Builds docs/ into a website (Astro Starlight)
 └── .github/     # Workflows, issue and PR templates
 ```

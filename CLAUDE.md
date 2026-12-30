@@ -15,6 +15,7 @@ NextLaBIS/
 │       ├── lib/      # Data fetching, mock providers, models
 │       └── types/
 ├── docs/             # Architecture, modules, workflows, decisions (Markdown)
+├── packaging/        # Container image, archive, and examples of a release
 ├── docs-site/        # Builds docs/ into the published site (Astro Starlight)
 └── .github/          # CI workflows, issue and PR templates
 ```
