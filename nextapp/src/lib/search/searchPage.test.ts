@@ -39,6 +39,8 @@ describe("the address of a search", () => {
         page: "-1",
       }),
     ).toEqual({ ...EMPTY_SEARCH, text: "cdse" });
+    // More rows than openBIS can count
+    expect(parseSearchQuery({ page: String(2 ** 31) }).page).toBe(1);
   });
 });
 

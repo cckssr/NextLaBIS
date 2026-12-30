@@ -1,3 +1,7 @@
+/** Where a search looks. */
+export const SEARCHED_FIELDS =
+  "Searches all fields, also the properties, but not tags and files.";
+
 /** Examples of searches; a test checks that they work as described. */
 export const SEARCH_TIPS = [
   { example: "cdse quantum", tip: "Both words, in any order and place" },

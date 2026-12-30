@@ -2,16 +2,17 @@
 
 import { ActionIcon, Button, Group, Popover, TextInput } from "@mantine/core";
 import { IconHelpCircle, IconSearch } from "@tabler/icons-react";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
 import { SearchTips } from "./SearchTips.client";
 
 export interface SearchFieldProps {
-  /** What was searched for. */
+  /** As typed so far. */
   text: string;
   isLoading?: boolean;
-  onSearch: (text: string) => void;
+  onChange: (text: string) => void;
+  onSearch: () => void;
 }
 
 /**
@@ -21,13 +22,12 @@ export interface SearchFieldProps {
 export function SearchField({
   text,
   isLoading = false,
+  onChange,
   onSearch,
 }: SearchFieldProps) {
-  const [value, setValue] = useState(text);
-
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    onSearch(value);
+    onSearch();
   }
 
   return (
@@ -42,8 +42,8 @@ export function SearchField({
           maxLength={MAX_SEARCH_LENGTH}
           autoComplete="off"
           spellCheck={false}
-          value={value}
-          onChange={(event) => setValue(event.currentTarget.value)}
+          value={text}
+          onChange={(event) => onChange(event.currentTarget.value)}
           leftSection={<IconSearch size={16} aria-hidden />}
           rightSection={
             <Popover position="bottom-end" width={340} withArrow shadow="md">

@@ -19,5 +19,5 @@ export async function generateMetadata({
 
 export default async function Page({ searchParams }: PageProps) {
   const query = parseSearchQuery(await searchParams);
-  return <SearchPage query={query} result={await getSearchPage(query)} />;
+  return <SearchPage {...await getSearchPage(query)} />;
 }

@@ -10,6 +10,7 @@ import {
   DEFAULT_SEARCH_SORT,
   SEARCH_KINDS,
   searchHref,
+  withKind,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 
@@ -46,8 +47,7 @@ export function SearchKindNav({ query, result }: SearchKindNavProps) {
             key={kind}
             component={Link}
             href={searchHref({
-              ...query,
-              kind,
+              ...withKind(query, kind),
               sort: DEFAULT_SEARCH_SORT,
               page: 1,
             })}

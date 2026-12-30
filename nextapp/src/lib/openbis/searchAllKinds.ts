@@ -1,4 +1,9 @@
-import type { SearchHit, SearchMatch, SearchResult } from "@/lib/search/model";
+import type {
+  SearchHit,
+  SearchMatch,
+  SearchResult,
+  SearchRow,
+} from "@/lib/search/model";
 import { findMatch, MAX_HITS, rankHits } from "@/lib/search/searchHits";
 import { DEFAULT_SEARCH_SORT } from "@/lib/search/searchQuery";
 import { parseSearchWords } from "@/lib/search/searchWords";
@@ -146,6 +151,18 @@ async function searchNames<T>(
   };
 }
 
+/** The browser gets only what the window shows. */
+const toHitOfRow = (row: SearchRow): SearchHit => ({
+  kind: row.kind,
+  permId: row.permId,
+  code: row.code,
+  name: row.name,
+  typeCode: row.typeCode,
+  place: row.place,
+  identifier: row.identifier,
+  match: row.match,
+});
+
 /**
  * Entities with all of several words. The full-text search cannot do that: it
  * keeps only those that every word fits equally well, and none for a word like
@@ -158,7 +175,7 @@ async function searchValues(
 ): Promise<Found> {
   const query = { text, sort: DEFAULT_SEARCH_SORT };
   const { total, rows } = await searchKind(session, kind, query, FIRST);
-  return { hits: rows, hasMore: total > rows.length };
+  return { hits: rows.map(toHitOfRow), hasMore: total > rows.length };
 }
 
 /** Only a word with a slash can be a path; others would find whole spaces. */

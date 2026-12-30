@@ -3,8 +3,10 @@ import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { ROW } from "@/lib/openbis/fetchOptions";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
 import { searchAllKinds } from "@/lib/openbis/searchAllKinds";
 import { toObjectRow } from "@/lib/openbis/toModel";
+import { getFilterFields, resolveSearch } from "@/lib/search/searchFilters";
 import {
   EMPTY_SEARCH,
   SEARCH_PAGE_SIZE,
@@ -54,6 +56,7 @@ async function getSamples(session: OpenbisSession) {
   return {
     total: found.totalCount,
     code: rows.at(-1)?.code ?? "NONE",
+    type: rows.at(-1)?.type.code ?? "UNKNOWN",
     words: [...count]
       .toSorted(([, a], [, b]) => b - a)
       .map(([word]) => word)
@@ -63,7 +66,7 @@ async function getSamples(session: OpenbisSession) {
 
 function getCases(
   session: OpenbisSession,
-  code: string,
+  { code, type }: { code: string; type: string },
   words: string[],
 ): TimedCase[] {
   const [first = "sample"] = words;
@@ -87,6 +90,20 @@ function getCases(
       return counts[kind];
     },
   });
+  const filters = [
+    { id: "type", value: type },
+    { id: "created", value: "2000-01-01.." },
+    { id: "by", value: userId },
+  ];
+  /** As the page does, with loading what the filters offer. */
+  const filtered = (text: string) => async () => {
+    const options = await fetchSearchOptions(session, "OBJECT", [type]);
+    const { query, active } = resolveSearch(
+      { ...EMPTY_SEARCH, kind: "OBJECT", text, filters },
+      options,
+    );
+    return (await fetchSearchPage(session, query, active)).counts.OBJECT;
+  };
   const often = first.slice(0, 2);
   return [
     {
@@ -112,6 +129,15 @@ function getCases(
       }),
     ),
     page("two letters, page 100", { text: often, kind: "OBJECT", page: 100 }),
+    {
+      name: "choices of the filters",
+      run: async () => {
+        const options = await fetchSearchOptions(session, "OBJECT", [type]);
+        return getFilterFields("OBJECT", options).length;
+      },
+    },
+    { name: "whole page: three filters", run: filtered("") },
+    { name: "whole page: filters and word", run: filtered(first) },
   ];
 }
 
@@ -140,7 +166,7 @@ export async function main(args: string[]): Promise<void> {
       `${server.baseUrl} as ${userId}: ${samples.total} objects, ${runs} runs each, ${SEARCH_PAGE_SIZE} rows per page\nWords: ${used.join(" ")}`,
     );
     const rows = [];
-    for (const timed of getCases(session, samples.code, used)) {
+    for (const timed of getCases(session, samples, used)) {
       const { results, times } = await time(timed, runs);
       const median = times[Math.floor(times.length / 2)];
       rows.push({

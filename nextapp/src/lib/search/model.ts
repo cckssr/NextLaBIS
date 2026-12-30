@@ -1,7 +1,17 @@
+import type { TaggableKind as TypedKind } from "@/lib/entities/tags";
 import type {
+  EntityRef,
+  EntityTypeRef,
   OpenbisEntityKind,
   OpenbisPermId,
+  PersonRef,
 } from "@/lib/model/OpenBISModel";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "@/lib/properties/model";
+import type { FilterField } from "./searchFilters";
+import type { SearchQuery } from "./searchQuery";
 
 /** What the search found in a value that the result does not show anyway. */
 export interface SearchMatch {
@@ -41,6 +51,8 @@ export interface SearchResult {
 /** A result as the search page lists it. */
 export interface SearchRow extends SearchHit {
   modificationDate: Date;
+  /** Values of the properties in the filters, by property code. */
+  values: RawPropertyValues;
 }
 
 /** What the search page shows. */
@@ -51,6 +63,31 @@ export interface SearchResultPage {
   counts: Record<OpenbisEntityKind, number>;
   /** One page of them. */
   rows: SearchRow[];
+}
+
+/** What filters offer to choose from. */
+export interface SearchOptions {
+  types: Record<TypedKind, EntityTypeRef[]>;
+  /** The properties that all chosen types have. */
+  assignments: PropertyAssignment[];
+  /** Without `identifier` for a space. */
+  places: Pick<EntityRef, "kind" | "permId" | "code" | "identifier">[];
+  /** Those of the user. */
+  tags: string[];
+  /** Whom the user may see. */
+  persons: PersonRef[];
+}
+
+/** Everything the search page shows. */
+export interface SearchPageData {
+  /** Without the filters that do not fit. */
+  query: SearchQuery;
+  /** What is wrong with filters of the address that were left out. */
+  problems: string[];
+  /** All filters there are for the kind. */
+  fields: FilterField[];
+  /** `null` if there is nothing to search for. */
+  result: SearchResultPage | null;
 }
 
 export type SearchEntities = (text: string) => Promise<SearchResult>;

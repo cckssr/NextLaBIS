@@ -4,7 +4,7 @@ import { searchEntitiesMock } from "./mockProvider";
 import type { SearchHit } from "./model";
 import { addRecentSearch, parseRecentSearches } from "./recentSearches";
 import { findMatch, MAX_HITS, rankHits } from "./searchHits";
-import { parseSearchWords } from "./searchWords";
+import { hasTooManyWords, parseSearchWords } from "./searchWords";
 
 describe("parseSearchWords", () => {
   it.for<[string, string[]]>([
@@ -22,6 +22,11 @@ describe("parseSearchWords", () => {
     ["1 2 3 4 5 6 7 8", ["1", "2", "3", "4", "5", "6"]],
   ])("reads %j", ([text, words]) => {
     expect(parseSearchWords(text)).toEqual(words);
+  });
+
+  it("says when it leaves out words", () => {
+    expect(hasTooManyWords("a b c d e f")).toBe(false);
+    expect(hasTooManyWords("a b c d e f F f f")).toBe(true);
   });
 });
 
