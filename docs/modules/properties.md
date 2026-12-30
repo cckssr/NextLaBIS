@@ -43,7 +43,7 @@ Three hooks carry the shared behaviour: `usePropertyShellProps`, `useDraftProper
 
 `useObjectSearch` in `reference/` is the counterpart of `usePropertySelect` for objects: the server searches. The pickers for [parents and children](entity-views.md) use it too [30].
 
-`CopyTextButton` in `components/shared` is the copy button of the frame, of JSON, and of XML [31]. `PropertyDatePopover` in `scalar/` is the calendar button of both date inputs.
+`CopyTextButton` in `components/shared` is the copy button of the frame, of JSON, and of XML [31]. `PropertyDatePopover` in `scalar/` is the calendar button of both date inputs, and of the date filters of the [search](search.md).
 
 ### Parts of the form
 
