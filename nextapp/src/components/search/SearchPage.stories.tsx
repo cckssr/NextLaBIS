@@ -45,7 +45,7 @@ export const QuickChanges: Story = {
     text: "qd",
     kind: "OBJECT",
     filters: [
-      { id: "in", value: "/space/SPACE_ONE" },
+      { id: "space", value: "SPACE_ONE" },
       { id: "created", value: "2020-01-01.." },
     ],
   }),
@@ -57,7 +57,7 @@ export const QuickChanges: Story = {
     );
     await userEvent.type(canvas.getByRole("searchbox"), " dots");
     await userEvent.click(
-      canvas.getByRole("button", { name: "Remove filter Place" }),
+      canvas.getByRole("button", { name: "Remove filter Space" }),
     );
     await userEvent.click(
       canvas.getByRole("button", { name: "Remove filter Created" }),

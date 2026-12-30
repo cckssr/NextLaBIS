@@ -73,13 +73,13 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `MATERIAL`, `ARRAY_*` | None, because openBIS does not search them |
 
 - **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
-- **Other filters are the place, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag.
+- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag. The three places are filters of their own, so each has a short list, and it is clear what was chosen.
 - **Parents, children, and the object of a dataset can be filtered, too:** by their type, code or name, and properties. One and the same parent has to match all filters for the parent. There is only this one level.
 - **A filter can be turned around** (*Exclude*). Then it finds everything else, also what has no value for the property. Spaces, projects, and filters for parents, children, or the object of a dataset do not have this, because openBIS cannot search for it. The kinds that lack it leave such a filter out, also in their number of results.
 - **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
-- **In the address**, a filter is e.g. `type=A,B`, `in=/project/<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. `parent.`, `child.`, or `object.` in front of `type`, `text`, or `p.<code>` is about a relative, and a `!` in front of the value excludes it (`tag=!a,b`). A text that itself starts with `!` or `=` has a `=` in front. The page leaves out a filter that does not fit, and says so.
+- **In the address**, a filter is e.g. `type=A,B`, `project=<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. `parent.`, `child.`, or `object.` in front of `type`, `text`, or `p.<code>` is about a relative, and a `!` in front of the value excludes it (`tag=!a,b`). A text that itself starts with `!` or `=` has a `=` in front. The page leaves out a filter that does not fit, and says so.
 
 ## What is found
 

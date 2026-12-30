@@ -137,14 +137,14 @@ export const TextValue: Story = {
 export const LinkedObject: Story = { args: { field: fieldOf("Precursor") } };
 
 /** Typing and Enter replace the place, a second Enter applies it. */
-export const Place: Story = {
-  args: { field: fieldOf("Place"), value: "/space/SPACE_ONE" },
+export const Space: Story = {
+  args: { field: fieldOf("Space"), value: "SPACE_ONE" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox");
-    await expect(field).toHaveValue("/SPACE_ONE");
+    await expect(field).toHaveValue("SPACE_ONE");
     await userEvent.clear(field);
     await userEvent.type(field, "nano_lab");
     await userEvent.keyboard("{Enter}{Enter}");
-    await expect(args.onApply).toHaveBeenLastCalledWith("/space/NANO_LAB");
+    await expect(args.onApply).toHaveBeenLastCalledWith("NANO_LAB");
   },
 };

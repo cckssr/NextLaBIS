@@ -348,9 +348,6 @@ export const NoRights: Story = {
     await openMenu(canvas, userEvent);
     await expect(
       screen.getByRole("menuitem", { name: "Search in this space" }),
-    ).toHaveAttribute(
-      "href",
-      `/search?in=${encodeURIComponent(`/space/${space.permId}`)}`,
-    );
+    ).toHaveAttribute("href", `/search?space=${space.permId}`);
   },
 };

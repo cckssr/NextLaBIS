@@ -39,10 +39,9 @@ describe("a filter that a kind does not have", () => {
     ["changedBy", choice("me"), ["SPACE"]],
     ["created", DAY, []],
     ["by", choice("me"), []],
-    ["in", choice("/space/LAB"), ["SPACE"]],
-    ["in", choice("/project/1"), ["PROJECT", "SPACE"]],
-    ["in", choice("/collection/1"), ["COLLECTION", "PROJECT", "SPACE"]],
-    ["in", choice("/object/1"), SEARCH_KINDS],
+    ["space", choice("LAB"), ["SPACE"]],
+    ["project", choice("1"), ["PROJECT", "SPACE"]],
+    ["collection", choice("1"), ["COLLECTION", "PROJECT", "SPACE"]],
   ])("%s %j: %j", (id, condition, missing) => {
     const without = SEARCH_KINDS.filter(
       (kind) => toFilterCriteria(kind, [common(id, condition)], "UTC") === null,
@@ -118,7 +117,7 @@ describe("an excluded filter", () => {
 
   it("leaves everything if nothing of the kind can match", () => {
     expect(
-      criteriaOf("COLLECTION", common("in", choice("/collection/1"))),
+      criteriaOf("COLLECTION", common("collection", choice("1"))),
     ).toEqual([]);
   });
 });

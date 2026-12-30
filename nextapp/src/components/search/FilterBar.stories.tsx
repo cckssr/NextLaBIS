@@ -17,7 +17,7 @@ function argsOf(filters: SearchFilter[]) {
 const TYPE = { id: "type", value: "QUANTUM_DOT_SAMPLE" };
 const MANY = [
   TYPE,
-  { id: "in", value: "/space/SPACE_ONE" },
+  { id: "space", value: "SPACE_ONE" },
   { id: "created", value: "2024-01-01.." },
   { id: "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM", value: "2..8" },
   { id: "p.QUANTUM_DOT_SAMPLE.CORE_MATERIAL", value: "CDSE,INP" },
