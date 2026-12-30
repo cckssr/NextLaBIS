@@ -10,7 +10,6 @@ import {
   DEFAULT_SEARCH_SORT,
   SEARCH_KINDS,
   searchHref,
-  withKind,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 
@@ -29,7 +28,8 @@ export interface SearchKindNavProps {
 
 /**
  * The kinds of entities with the number of results, each a link to them. Kinds
- * without results are left out, except for the one shown.
+ * without results are left out, except for the one shown. So each link keeps the
+ * filters: a kind that lacks one of them has no results.
  */
 export function SearchKindNav({ query, result }: SearchKindNavProps) {
   const { kind: current, counts } = result;
@@ -47,7 +47,8 @@ export function SearchKindNav({ query, result }: SearchKindNavProps) {
             key={kind}
             component={Link}
             href={searchHref({
-              ...withKind(query, kind),
+              ...query,
+              kind,
               sort: DEFAULT_SEARCH_SORT,
               page: 1,
             })}

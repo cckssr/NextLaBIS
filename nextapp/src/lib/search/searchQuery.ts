@@ -113,21 +113,6 @@ function isFilter(id: string): boolean {
   return COMMON_FILTERS.includes(ownId) || isPlaceFilter(ownId);
 }
 
-/** The same search in another kind, without what only the old one has. */
-export const withKind = (
-  query: SearchQuery,
-  kind: OpenbisEntityKind | null,
-): SearchQuery =>
-  kind === query.kind
-    ? query
-    : {
-        ...query,
-        kind,
-        filters: query.filters.filter((filter) =>
-          hasTypes(kind) ? !isOfKind(filter.id) : !needsKind(filter),
-        ),
-      };
-
 /**
  * The filters with another value for one of them, `null` to remove it. Without
  * a type, or if it is excluded, its properties go, too.
