@@ -446,6 +446,55 @@ describe.runIf(mayWrite)("saving", () => {
     expect(await valueOf()).toEqual([a]);
   });
 
+  it("replaces no single link to an object the user cannot see", async () => {
+    const [dot, solution] = [
+      "NLB_QUANTUM_DOT_SAMPLE",
+      "NLB_PRECURSOR_SOLUTION",
+    ].map((type) => planned.find(({ typeCode }) => typeCode === type)!);
+    const code = Object.keys(dot.properties).find((c) =>
+      c.endsWith("PRECURSOR"),
+    )!;
+    const [a, b] = [
+      await create("SINGLE_A", withUniqueValues(solution)),
+      await create("SINGLE_B", withUniqueValues(solution)),
+    ];
+    const permId = await create("SINGLE", withUniqueValues(dot));
+    const valueOf = async () =>
+      (await load(permId)).object.properties[code] ?? null;
+    const write = async (value: string) =>
+      save("OBJECT", permId, {
+        properties: { [code]: value },
+        before: { [code]: await valueOf() },
+      });
+    expect(await write(a)).toEqual({ ok: true });
+
+    const deletion = await callOpenbis(session, "deleteSamples", [
+      [dto("sample.id.SamplePermId", { permId: a })],
+      dto("sample.delete.SampleDeletionOptions", { reason: "Test" }),
+    ]);
+    expect(await valueOf()).toBeNull();
+    expect(await write(b)).toEqual({
+      ok: false,
+      propertyErrors: {
+        // openBIS 20.10 loads no history while a linked object is in the trash.
+        [code]: expect.stringMatching(/objects? hidden from you/),
+      },
+    });
+
+    // Once the object is gone for good, there is nothing left to protect. On
+    // 20.10 that breaks the object with the link, so there it is restored.
+    const isVersion7 = planned.some(({ properties }) =>
+      Object.keys(properties).some((c) => c.endsWith("MEASURED_OBJECTS")),
+    );
+    await callOpenbis(
+      session,
+      isVersion7 ? "confirmDeletions" : "revertDeletions",
+      [[deletion]],
+    );
+    expect(await write(b)).toEqual({ ok: true });
+    expect(await valueOf()).toBe(b);
+  });
+
   it("finds objects to link", async () => {
     const permId = await create("FIND_ME", {
       ...named,
