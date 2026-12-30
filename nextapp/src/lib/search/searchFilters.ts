@@ -14,6 +14,8 @@ import type {
 import { formatUserName } from "@/lib/utils/userFunctions";
 import type { SearchOptions } from "./model";
 import {
+  EXCLUDED_SIGN,
+  hasTypes,
   isOfKind,
   PLACE_KINDS,
   PROPERTY_PREFIX,
@@ -21,6 +23,7 @@ import {
   type SearchFilter,
   type SearchQuery,
 } from "./searchQuery";
+import { relationPrefix, relationsOf, type Relation } from "./searchRelations";
 import { MAX_SEARCH_LENGTH } from "./searchWords";
 
 /** How a filter is entered. */
@@ -45,6 +48,12 @@ export interface FilterField {
   hint?: string;
   /** For a property. */
   propertyType?: PropertyTypeDefinition;
+  /** Results that match can be left out instead. */
+  canExclude?: boolean;
+  /** It is about an entity next to the result; `label` names both. */
+  relation?: Relation;
+  /** The label without the relation. */
+  ownLabel?: string;
 }
 
 /** Both ends belong to it; `null` for an open one. */
@@ -64,11 +73,15 @@ export type FilterCondition =
 export interface ActiveFilter {
   field: FilterField;
   condition: FilterCondition;
+  /** Only what does not match is found. */
+  isExcluded?: boolean;
 }
 
 /** The properties that the results show, because a filter is about them. */
 export const propertyCodesOf = (filters: readonly ActiveFilter[]) =>
-  filters.flatMap(({ field }) => field.propertyType?.code ?? []);
+  filters.flatMap(({ field: { relation, propertyType } }) =>
+    relation || !propertyType ? [] : propertyType.code,
+  );
 
 export const pickValues = (
   properties: RawPropertyValues,
@@ -76,8 +89,40 @@ export const pickValues = (
 ): RawPropertyValues =>
   Object.fromEntries(codes.map((code) => [code, properties[code]]));
 
-/** Not for the types and properties of one kind of entities. */
-export const isForAllKinds = ({ field }: ActiveFilter) => !isOfKind(field.id);
+/**
+ * Whether entities of a kind can match, while another one is chosen: they have
+ * none of its types, properties, and relations.
+ */
+export const canMatch = (
+  kind: OpenbisEntityKind,
+  filters: readonly ActiveFilter[],
+  chosenKind: OpenbisEntityKind | null,
+) =>
+  kind === chosenKind ||
+  filters.every(
+    ({ field, isExcluded }) =>
+      !isOfKind(field.id) && (!isExcluded || hasTypes(kind)),
+  );
+
+/**
+ * The filters about related entities, together for each relation, because the
+ * same parent has to match all of them. They read like filters for that parent.
+ */
+export function groupByRelation(filters: readonly ActiveFilter[]) {
+  const groups = new Map<
+    string,
+    { relation: Relation; filters: ActiveFilter[] }
+  >();
+  for (const { field, ...filter } of filters) {
+    const { relation, ...ownField } = field;
+    if (!relation) continue;
+    const group = groups.get(relation.id) ?? { relation, filters: [] };
+    const id = field.id.slice(relationPrefix(field.id).length);
+    group.filters.push({ ...filter, field: { ...ownField, id } });
+    groups.set(relation.id, group);
+  }
+  return [...groups.values()];
+}
 
 /** `null`: openBIS does not search these values. */
 const PROPERTY_FORMS: Record<PropertyDataType, FilterForm | null> = {
@@ -164,10 +209,10 @@ const PLACE_FILTERS: Record<OpenbisEntityKind, (keyof typeof PLACE_KINDS)[]> = {
  */
 export function getFilterFields(
   chosenKind: OpenbisEntityKind | null,
-  { types, assignments, places, tags, persons }: SearchOptions,
+  { types, assignments, related, places, tags, persons }: SearchOptions,
 ): FilterField[] {
   const kind = chosenKind ?? SEARCH_KINDS[0];
-  const hasTypes = kind !== "SPACE" && kind !== "PROJECT";
+  const isTyped = hasTypes(kind);
   const personChoices = persons.map((person) => {
     const name = formatUserName(person);
     return {
@@ -181,17 +226,27 @@ export function getFilterFields(
     choices: FilterChoice[],
     isMultiple = false,
   ): FilterField => ({ id, label, form: "choice", choices, isMultiple });
-  return [
-    ...(hasTypes
-      ? [
-          choice(
-            "type",
-            `${ENTITY_KIND_LABELS[kind]} type`,
-            types[kind].map(({ code }) => ({ value: code, label: code })),
-            true,
-          ),
-        ]
-      : []),
+  const typeField = (ofKind: keyof typeof types, label: string) =>
+    choice(
+      "type",
+      label,
+      types[ofKind].map(({ code }) => ({ value: code, label: code })),
+      true,
+    );
+  const ofRelation = (relation: Relation) =>
+    [
+      typeField(relation.kind, "Type"),
+      { id: "text", label: "Code or name", form: "text" } as const,
+      ...(related[relation.id] ?? []).flatMap(toPropertyField),
+    ].map((field) => ({
+      ...field,
+      id: `${relation.id}.${field.id}`,
+      label: `${relation.label} › ${field.label}`,
+      ownLabel: field.label,
+      relation,
+    }));
+  const fields: FilterField[] = [
+    ...(isTyped ? [typeField(kind, `${ENTITY_KIND_LABELS[kind]} type`)] : []),
     ...PLACE_FILTERS[kind].map((id) =>
       choice(
         id,
@@ -201,7 +256,7 @@ export function getFilterFields(
           .map(toPlaceChoice),
       ),
     ),
-    ...(hasTypes
+    ...(isTyped
       ? [
           choice(
             "tag",
@@ -219,8 +274,29 @@ export function getFilterFields(
           { id: "modified", label: "Modification date", form: "days" } as const,
           choice("changedBy", "Modified by", personChoices),
         ]),
-    ...(hasTypes ? assignments.flatMap(toPropertyField) : []),
+    ...(isTyped ? assignments.flatMap(toPropertyField) : []),
+    ...relationsOf(kind).flatMap(ofRelation),
   ];
+  return fields.map((field) => ({
+    ...field,
+    // openBIS ignores that a search is negated for the others.
+    canExclude: isTyped && !field.relation,
+  }));
+}
+
+/**
+ * Whether a value names what must not match (`!2..8`), and the value itself. A
+ * text that starts with one of the signs has a `=` in front.
+ */
+export const splitExcluded = (value: string) => ({
+  isExcluded: value.startsWith(EXCLUDED_SIGN),
+  value: value.replace(/^[!=]/, ""),
+});
+
+/** The other way round. */
+export function joinExcluded(isExcluded: boolean, value: string): string {
+  if (isExcluded) return `${EXCLUDED_SIGN}${value}`;
+  return /^[!=]/.test(value) ? `=${value}` : value;
 }
 
 const RANGE_SEPARATOR = "..";
@@ -262,7 +338,10 @@ const toDay = (text: string) => {
   return day.ok && day.value === text ? text : undefined;
 };
 
-/** What the value of a filter asks for; `null` if it makes no sense. */
+/**
+ * What the value of a filter asks for, without the sign of `splitExcluded`;
+ * `null` if it makes no sense.
+ */
 export function parseFilterValue(
   { form, choices, isMultiple, propertyType }: FilterField,
   value: string,
@@ -301,20 +380,33 @@ export function resolveFilters(
   const problems: string[] = [];
   for (const { id, value } of filters) {
     const field = fields.find((f) => f.id === id);
-    const condition = field && parseFilterValue(field, value);
-    if (condition) active.push({ field, condition });
+    const { isExcluded, value: ownValue } = splitExcluded(value);
+    const condition = field && parseFilterValue(field, ownValue);
+    if (condition && isExcluded && !field.canExclude)
+      problems.push(`${field.label} cannot be excluded.`);
+    else if (condition) active.push({ field, condition, isExcluded });
     else if (field) problems.push(`${field.label} cannot be “${value}”.`);
     else
       problems.push(
-        `There is no filter ${id.replace(PROPERTY_PREFIX, "")} for these results.`,
+        `There is no filter ${id.slice(relationPrefix(id).length).replace(PROPERTY_PREFIX, "")} for these results.`,
       );
   }
   return { active, problems };
 }
 
-/** The types a search is limited to. */
-export const chosenTypes = ({ filters }: SearchQuery) =>
-  filters.find(({ id }) => id === "type")?.value.split(",") ?? [];
+/**
+ * The types a search is limited to; they decide which properties there are.
+ *
+ * @param prefix For the types of related entities, e.g. `parent.`
+ */
+export function chosenTypes(
+  { filters }: Pick<SearchQuery, "filters">,
+  prefix = "",
+): string[] {
+  const filter = filters.find(({ id }) => id === `${prefix}type`);
+  const { isExcluded, value } = splitExcluded(filter?.value ?? "");
+  return isExcluded ? [] : value.split(",").filter(Boolean);
+}
 
 /** The search without the filters that do not fit, and what is wrong with them. */
 export function resolveSearch(query: SearchQuery, options: SearchOptions) {
@@ -348,7 +440,10 @@ export function formatFilterValue(
   formatDay: (day: string) => string,
   formatNumber: (number: number) => string,
 ): string {
-  const condition = parseFilterValue(field, value);
+  const { isExcluded, value: ownValue } = splitExcluded(value);
+  if (isExcluded)
+    return `not ${formatFilterValue(field, joinExcluded(false, ownValue), formatDay, formatNumber)}`;
+  const condition = parseFilterValue(field, ownValue);
   if (!condition) return value;
   switch (condition.form) {
     case "choice": {

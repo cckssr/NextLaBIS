@@ -1,7 +1,7 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import type { SearchResultPage, SearchRow } from "@/lib/search/model";
 import {
-  isForAllKinds,
+  canMatch,
   pickValues,
   propertyCodesOf,
   type ActiveFilter,
@@ -242,12 +242,9 @@ export async function fetchSearchPage(
   const expected = query.kind ?? SEARCH_KINDS[0];
   const valueCodes = propertyCodesOf(filters);
   const search = async (kind: OpenbisEntityKind, withRows: boolean) => {
-    const criteria = toFilterCriteria(
-      kind,
-      // Types and their properties belong to the chosen kind.
-      kind === query.kind ? filters : filters.filter(isForAllKinds),
-      query.timeZone,
-    );
+    const criteria =
+      canMatch(kind, filters, query.kind) &&
+      toFilterCriteria(kind, filters, query.timeZone);
     if (!criteria) return { total: 0, rows: [] };
     const range = {
       from: (query.page - 1) * SEARCH_PAGE_SIZE,

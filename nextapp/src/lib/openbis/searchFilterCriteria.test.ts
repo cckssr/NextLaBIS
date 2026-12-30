@@ -87,3 +87,37 @@ describe("the criteria of a property", () => {
     expect(text).toContain(JSON.stringify("a\\*b\\?c?d"));
   });
 });
+
+describe("an excluded filter", () => {
+  const tags = common("tag", { form: "choice", values: ["a", "b"] });
+  const criteriaOf = (kind: "OBJECT" | "COLLECTION", filter: ActiveFilter) =>
+    toFilterCriteria(kind, [{ ...filter, isExcluded: true }], "UTC");
+
+  // openBIS ignores that a search is negated if it has another one in it.
+  it("has a search of its own for each choice", () => {
+    expect(criteriaOf("OBJECT", tags)).toMatchObject([
+      {
+        negated: true,
+        criteria: [{ criteria: [{ fieldValue: { value: "a" } }] }],
+      },
+      {
+        negated: true,
+        criteria: [{ criteria: [{ fieldValue: { value: "b" } }] }],
+      },
+    ]);
+  });
+
+  it("negates both ends of a range together", () => {
+    const [negated, ...others] =
+      criteriaOf("OBJECT", property("DATE", DAY)) ?? [];
+    expect(others).toEqual([]);
+    expect(negated).toMatchObject({ negated: true, operator: "AND" });
+    expect((negated as { criteria: unknown[] }).criteria).toHaveLength(2);
+  });
+
+  it("leaves everything if nothing of the kind can match", () => {
+    expect(
+      criteriaOf("COLLECTION", common("collection", choice("1"))),
+    ).toEqual([]);
+  });
+});

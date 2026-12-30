@@ -65,6 +65,37 @@ export const NoFilters: Story = {
   },
 };
 
+/** The parents have the same filters, which replace the list in the menu. */
+export const ParentFilter: Story = {
+  args: argsOf([TYPE, { id: "parent.type", value: "QUANTUM_DOT_SAMPLE" }]),
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Parent" }),
+    );
+    // The keyboard goes on in the new list.
+    const back = await screen.findByRole("menuitem", { name: "Parent" });
+    await waitFor(() => expect(back).toHaveFocus());
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Preparation notes" }),
+    );
+    await userEvent.type(
+      await screen.findByRole("textbox", {
+        name: "Parent › Preparation notes",
+      }),
+      "washed{Enter}",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith([
+      TYPE,
+      { id: "parent.type", value: "QUANTUM_DOT_SAMPLE" },
+      {
+        id: "parent.p.QUANTUM_DOT_SAMPLE.PREPARATION_NOTES",
+        value: "washed",
+      },
+    ]);
+  },
+};
+
 /** One row; the button shows the others. */
 export const Overflow: Story = {
   args: argsOf(MANY),

@@ -9,6 +9,7 @@ import type { SearchPageData } from "@/lib/search/model";
 import {
   canSearch,
   isPlaceFilter,
+  needsKind,
   SEARCH_KINDS,
   searchHref,
   type SearchQuery,
@@ -94,8 +95,8 @@ export function SearchPage({
             text,
             filters,
             timeZone,
-            // Types belong to the kind that the menu was for.
-            ...(filters.some(({ id }) => id === "type") && {
+            // The menu was for the kind that is shown.
+            ...(filters.some(needsKind) && {
               kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
             }),
           })

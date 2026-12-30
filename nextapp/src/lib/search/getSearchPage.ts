@@ -4,7 +4,7 @@ import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getSearchPageDataMock } from "./mockProvider";
 import type { SearchPageData } from "./model";
-import { chosenTypes, getFilterFields, resolveSearch } from "./searchFilters";
+import { getFilterFields, resolveSearch } from "./searchFilters";
 import { canSearch, type SearchQuery } from "./searchQuery";
 
 /**
@@ -18,11 +18,7 @@ export async function getSearchPage(
 ): Promise<SearchPageData> {
   if (!getOpenbisServer()) return getSearchPageDataMock(query);
   return runAsUser(async (session) => {
-    const options = await fetchSearchOptions(
-      session,
-      query.kind,
-      chosenTypes(query),
-    );
+    const options = await fetchSearchOptions(session, query);
     const { active, ...search } = resolveSearch(query, options);
     const result = canSearch(search.query)
       ? await fetchSearchPage(session, search.query, active)

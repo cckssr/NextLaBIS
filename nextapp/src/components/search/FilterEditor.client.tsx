@@ -2,6 +2,7 @@
 
 import {
   Button,
+  Checkbox,
   Group,
   Input,
   MultiSelect,
@@ -15,7 +16,9 @@ import { PropertyDatePopover } from "@/components/properties/scalar/PropertyDate
 import { parseDateText } from "@/lib/properties/format/dateTime";
 import { parseNumberInput } from "@/lib/properties/format/numberFormat";
 import {
+  joinExcluded,
   parseFilterValue,
+  splitExcluded,
   toRangeValue,
   type FilterField,
   type FilterForm,
@@ -69,7 +72,9 @@ export interface FilterEditorProps {
  * Client Component: keeps what is entered.
  */
 export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
-  const [parts, setParts] = useState(() => toParts(field, value));
+  const { isExcluded: wasExcluded, value: ownValue } = splitExcluded(value);
+  const [parts, setParts] = useState(() => toParts(field, ownValue));
+  const [isExcluded, setIsExcluded] = useState(wasExcluded);
   /** Typed to narrow the list of choices. */
   const [searched, setSearched] = useState("");
   /** What is wrong with each end of a range. */
@@ -82,6 +87,9 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     setParts(index === 0 ? [input, second] : [first, input]);
   }
 
+  const apply = (next: string | null) =>
+    onApply(next && joinExcluded(isExcluded, next));
+
   /** Applies a range if both ends make sense. */
   function applyRange() {
     const [from, to] = [first, second].map((end) => parseEnd(form, end));
@@ -92,13 +100,13 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
     const range = toRangeValue(from.value, to.value);
     if (range !== null && !parseFilterValue(field, range))
       setErrors([null, form === "numbers" ? "Less than from" : "Before from"]);
-    else onApply(range);
+    else apply(range);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (form === "choice") onApply(parts.join(",") || null);
-    else if (form === "text") onApply(first.trim() || null);
+    if (form === "choice") apply(parts.join(",") || null);
+    else if (form === "text") apply(first.trim() || null);
     else applyRange();
   }
 
@@ -133,7 +141,11 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           (isMultiple ? (
             <MultiSelect
               {...choiceProps}
-              description="One of them has to match"
+              description={
+                isExcluded
+                  ? "None of them may match"
+                  : "One of them has to match"
+              }
               // Without a text, Enter applies the filter.
               selectFirstOptionOnChange={searched !== ""}
               searchValue={searched}
@@ -224,6 +236,17 @@ export function FilterEditor({ field, value, onApply }: FilterEditorProps) {
           Apply
         </Button>
       </Group>
+      {/* The opposite of the filter. */}
+      {field.canExclude && (
+        <Checkbox
+          mt="sm"
+          size="xs"
+          label="Exclude"
+          description="Finds everything else, also what has no value"
+          checked={isExcluded}
+          onChange={(event) => setIsExcluded(event.currentTarget.checked)}
+        />
+      )}
     </form>
   );
 }

@@ -20,6 +20,7 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `getSearchPage.ts` | The same for the search page |
 | `searchQuery.ts` | What the page looks for, read from its address and written to it |
 | `searchWords.ts` | The words of a text |
+| `searchRelations.ts` | Which kinds have parents, children, or an object to filter by |
 | `searchFilters.ts` | The filters there are, what their values mean, and their text |
 | `searchTips.ts` | What the help says: the fields that are searched, and examples; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
@@ -58,7 +59,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 
 ## Filters
 
-- **Every filter has to match,** together with the text or without one.
+- **Every filter has to match,** together with the text or without one. So a kind that lacks one of the filters has no results and is not shown, e.g. collections with a filter for the parent, or spaces with a tag. Changing the kind keeps all filters.
 - **The data type of a property decides how it is filtered**, so nobody has to choose an operator:
 
 | Data type | Filter |
@@ -71,12 +72,14 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 | `OBJECT` | Any part of the code of the linked object, or its permId |
 | `MATERIAL`, `ARRAY_*` | None, because openBIS does not search them |
 
-- **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so changing it removes both.
-- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** Kinds that lack one of these have no results, e.g. spaces with a tag. The three places are filters of their own, so each has a short list, and it is clear what was chosen.
+- **Properties need a type.** With several types, only the properties that all of them have can be filtered. Another kind of entities has other types, so no other kind is offered then.
+- **Other filters are the space, project, and collection an entity is in, tags, and who created or changed an entity and when.** The three places are filters of their own, so each has a short list, and it is clear what was chosen.
+- **Parents, children, and the object of a dataset can be filtered, too:** by their type, code or name, and properties. One and the same parent has to match all filters for the parent. There is only this one level.
+- **A filter can be turned around** (*Exclude*). Then it finds everything else, also what has no value for the property. Spaces, projects, and filters for parents, children, or the object of a dataset do not have this, because openBIS cannot search for it. So spaces and projects have no results with an excluded filter.
 - **A range that ends before it starts is refused,** as nothing can be in it.
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
-- **In the address**, a filter is e.g. `type=A,B`, `project=<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. The page leaves out a filter that does not fit, and says so.
+- **In the address**, a filter is e.g. `type=A,B`, `project=<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. `parent.`, `child.`, or `object.` in front of `type`, `text`, or `p.<code>` is about a relative, and a `!` in front of the value excludes it (`tag=!a,b`). A text that itself starts with `!` or `=` has a `=` in front. The page leaves out a filter that does not fit, and says so.
 
 ## What is found
 
@@ -106,4 +109,5 @@ The window needs an answer while the user types, the page all results. So `searc
 - **The text of a user is only ever a value of a criterion.** openBIS passes it to the database as a parameter. Fields to sort by, property codes, and the names of criteria come from lists in the code or from the types of the server, never from a request.
 - **The length and the number of words are limited** (`searchWords.ts`), because each word costs time on the server. Window and page say when they leave out words.
 - **Dates are sent as instants, never as text.** When openBIS reads several dates from text at the same time, it can mix them up: about one in 200 pages failed or had wrong numbers, on 7.1.0 and 20.10.13. It compares a `DATE` with the day in the time zone of the server, so `instantOfDay` picks a time that is on the same day almost everywhere.
+- **Only a plain search can be negated.** openBIS ignores `negated`, without an error, for spaces and projects, and if the search has another one of its kind or one for parents or children in it. So several excluded choices are several negated searches. A negated criterion inside a search for parents finds objects with *any* parent that does not match, not those without a parent that does.
 - **openBIS continues a search after the browser has given up.** So the field waits for a pause in typing.
