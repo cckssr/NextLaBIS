@@ -97,19 +97,19 @@ export function FilterBar({
   function toItems(relation?: Relation) {
     const own = free.filter((field) => field.relation?.id === relation?.id);
     const prefix = relation ? `${relation.id}.` : "";
-    const hasTypes = fields.some(({ id }) => id === `${prefix}type`);
+    const typeField = fields.find(({ id }) => id === `${prefix}type`);
     const hasChosenType = chosenTypes({ filters }, prefix).length > 0;
     const properties = own.filter(({ propertyType }) => propertyType);
     return (
       <>
         {own.filter(({ propertyType }) => !propertyType).map(toItem)}
-        {hasTypes && <Menu.Label>Properties</Menu.Label>}
+        {typeField && <Menu.Label>Properties</Menu.Label>}
         {properties.map(toItem)}
-        {hasTypes && properties.length === 0 && (
+        {typeField && properties.length === 0 && (
           <Text size="sm" c="dimmed" px="sm" pb="xs">
             {hasChosenType
               ? "No other property that all chosen types have"
-              : "Choose a type first"}
+              : `Choose the ${(typeField.ownLabel ?? typeField.label).toLowerCase()} first`}
           </Text>
         )}
       </>

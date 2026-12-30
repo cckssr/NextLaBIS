@@ -47,7 +47,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
-    await expect(screen.queryByRole("menuitem", { name: "Type" })).toBeNull();
+    await expect(
+      screen.queryByRole("menuitem", { name: "Object type" }),
+    ).toBeNull();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Preparation notes" }),
     );
@@ -150,7 +152,7 @@ export const NoFilters: Story = {
   args: argsOf([]),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add filter" }));
-    const hint = await screen.findByText("Choose a type first");
+    const hint = await screen.findByText("Choose the object type first");
     await waitFor(() => expect(hint).toBeVisible());
   },
 };
@@ -225,7 +227,7 @@ export const MobileFilters: Story = {
       .getByRole("button", { name: "Clear all" })
       .getBoundingClientRect();
     const { top } = canvas
-      .getByRole("button", { name: /^Type/ })
+      .getByRole("button", { name: /^Object type/ })
       .getBoundingClientRect();
     await expect(top).toBeGreaterThanOrEqual(bottom);
   },
