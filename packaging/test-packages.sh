@@ -18,7 +18,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-fail() { echo "✗ $1" >&2; exit 1; }
+fail() {
+  echo "✗ $1" >&2
+  # The log of the server says why.
+  tail -n 20 "$work/log" >&2 || true
+  docker compose --project-directory "$work/container" logs --tail 20 >&2 2>/dev/null || true
+  exit 1
+}
 
 # Signs in and opens a page, as a browser does.
 check() {
@@ -66,5 +72,5 @@ networks:
     name: nextlabis-openbis-${openbis//./}_default
 YAML
 docker compose --project-directory "$work/container" up --detach --wait --wait-timeout 60 2> "$work/log" ||
-  { cat "$work/log" >&2; fail "The container does not get healthy"; }
+  fail "The container does not get healthy"
 check "Container" http://localhost:3000
