@@ -516,13 +516,13 @@ describe.runIf(mayWrite)("searches in known objects", () => {
 
     it("accepts filters for every kind", async () => {
       const day = "2000-01-01..";
-      const place = `/space/${data.space.code}`;
+      const { code } = data.space;
       for (const filters of [
         { created: day },
         { modified: day },
         { by: userId },
         { changedBy: userId },
-        { in: place },
+        { space: code },
         { project: data.space.projectId },
         { collection: data.collectionId },
         { tag: "NLB_NONE" },
@@ -541,9 +541,13 @@ describe.runIf(mayWrite)("searches in known objects", () => {
         const { active } = resolveFilters(fields, query.filters);
         expect(active).toHaveLength(1);
         const { counts } = await fetchSearchPage(session, query, active);
-        if ("created" in filters)
-          expect(Math.min(...Object.values(counts))).toBeGreaterThan(0);
-        if (filters.in === place)
+        if ("created" in filters) {
+          // A new server has no datasets.
+          const { DATASET, ...others } = counts;
+          expect(DATASET).toBeGreaterThanOrEqual(0);
+          expect(Math.min(...Object.values(others))).toBeGreaterThan(0);
+        }
+        if (filters.space === code)
           expect(counts).toMatchObject({
             SPACE: 0,
             PROJECT: 1,
