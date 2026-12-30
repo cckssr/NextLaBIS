@@ -84,7 +84,7 @@ export function FilterBar({ fields, filters, onChange }: FilterBarProps) {
               <Text size="sm" c="dimmed" px="sm" pb="xs">
                 {isSet("type")
                   ? "No other property that all chosen types have"
-                  : "Choose a type first"}
+                  : "Choose an object type first"}
               </Text>
             )}
           </ScrollArea.Autosize>

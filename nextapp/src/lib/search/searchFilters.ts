@@ -185,7 +185,7 @@ export function getFilterFields(
       ? [
           choice(
             "type",
-            "Type",
+            "Object Type",
             types[kind].map(({ code }) => ({ value: code, label: code })),
             true,
           ),
@@ -210,12 +210,12 @@ export function getFilterFields(
           ),
         ]
       : []),
-    { id: "created", label: "Created", form: "days" },
+    { id: "created", label: "Creation date", form: "days" },
     choice("by", "Created by", personChoices),
     ...(kind === "SPACE"
       ? []
       : [
-          { id: "modified", label: "Modified", form: "days" } as const,
+          { id: "modified", label: "Modification date", form: "days" } as const,
           choice("changedBy", "Modified by", personChoices),
         ]),
     ...(hasTypes ? assignments.flatMap(toPropertyField) : []),
