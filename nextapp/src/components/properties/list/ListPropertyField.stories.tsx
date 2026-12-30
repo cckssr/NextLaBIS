@@ -158,7 +158,11 @@ export const InvalidObject: Story = { args: caseArgs(listCases.invalidObject) };
 
 /** In edit mode a list without an input has a lock that says why. */
 export const Locked: Story = {
-  args: { ...caseArgs(listCases.objects), mode: "edit" },
+  args: {
+    ...caseArgs(listCases.objects),
+    mode: "edit",
+    readOnlyReason: PROPERTY_LOCK_TEXT.long,
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Not editable: /)).toBeInTheDocument();
     await expect(canvas.queryByRole("textbox")).toBeNull();

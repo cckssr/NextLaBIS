@@ -33,6 +33,8 @@ export interface ObjectSearchOptions<T extends ObjectReferenceOption> {
   selected?: ComboboxItem;
   /** Empty the input after each object, ready for the next one. */
   clearAfterPick?: boolean;
+  /** Leave the list open after each object. */
+  stayOpen?: boolean;
   /** Says the type of each object, where there can be several. */
   withType?: boolean;
 }
@@ -54,6 +56,7 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
   exclude,
   selected,
   clearAfterPick = false,
+  stayOpen = false,
   withType = false,
 }: ObjectSearchOptions<T>) {
   const [input, setInput] = useState("");
@@ -67,6 +70,8 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
   } | null>(null);
   /** Text the user confirmed with Enter before its search was done. */
   const confirmedText = useRef<string | null>(null);
+  /** Mantine closes the list right after an option was picked. */
+  const ignoresClose = useRef(false);
 
   const offered = (objects: T[] | null | undefined) =>
     (objects ?? []).filter(({ permId }) => !exclude?.has(permId));
@@ -78,7 +83,7 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
 
   function pickOnly(objects: T[]) {
     if (objects.length !== 1) return;
-    setOpened(false);
+    if (!stayOpen) setOpened(false);
     pick(objects[0]);
   }
 
@@ -142,12 +147,17 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
       /** For options; clearing is up to the caller. */
       onChange: (permId: string | null) => {
         const object = objects.find((o) => o.permId === permId);
-        if (object) pick(object);
+        if (!object) return;
+        ignoresClose.current = stayOpen;
+        pick(object);
       },
       onKeyDown: handleKeyDown,
       dropdownOpened: opened,
       onDropdownOpen: () => setOpened(true),
-      onDropdownClose: () => setOpened(false),
+      onDropdownClose: () => {
+        if (!ignoresClose.current) setOpened(false);
+        ignoresClose.current = false;
+      },
       renderOption: ({ option }: { option: ComboboxItem }) => {
         const object = objects.find(({ permId }) => permId === option.value);
         return object

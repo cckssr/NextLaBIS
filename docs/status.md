@@ -14,7 +14,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | Area | State |
 | --- | --- |
 | Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, also with `OPENBIS_URL` |
-| Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
+| Property fields | One field per data type, and a rich text editor; for several values one for `ARRAY_*`, terms, and objects |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents, children, and comments, until the server restarts |
@@ -36,7 +36,7 @@ A gap is removed from this list in the PR that closes it.
 
 | Gap | Issue |
 | --- | --- |
-| Multi-value properties are read-only | [#749](https://github.com/cckssr/NextLaBIS/issues/749) |
+| Multi-value properties can be edited only if they hold terms or objects | [#749](https://github.com/cckssr/NextLaBIS/issues/749) |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). The pages opened last and the open tabs have no user in their key either | no issue yet |

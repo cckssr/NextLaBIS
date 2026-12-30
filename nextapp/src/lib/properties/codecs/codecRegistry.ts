@@ -2,7 +2,7 @@ import { booleanCodec } from "./booleanCodecs";
 import { dateCodec, timestampCodec } from "./dateTimeCodecs";
 import { hyperlinkCodec } from "./hyperlinkCodecs";
 import { jsonCodec } from "./jsonCodecs";
-import { listCodec } from "./listCodec";
+import { listCodec, setCodec } from "./listCodec";
 import { materialCodec } from "./materialCodecs";
 import type {
   PropertyCodec,
@@ -37,14 +37,28 @@ const PROPERTY_CODECS: Record<PropertyDataType, PropertyCodec<unknown>> = {
 };
 
 /**
- * The codec of a property type, or `null` when its values cannot be parsed
- * yet. Multi-value properties hold a list whatever their data type is: the
- * codec of the data type would report the list as invalid, and a correction
- * would replace it with one value.
+ * Codec of the list that a multi-value property holds, for the data types
+ * that have a field for it. References are read like codes, without a check
+ * of their form: one wrong entry must not make the whole list invalid, and
+ * the field checks each of them anyway.
+ */
+const MULTI_VALUE_CODECS: Partial<
+  Record<PropertyDataType, PropertyCodec<unknown>>
+> = {
+  CONTROLLEDVOCABULARY: listCodec(vocabularyCodec, "; "),
+  OBJECT: setCodec(vocabularyCodec, "; "),
+};
+
+/**
+ * The codec of a property type, or `null` when its values cannot be edited
+ * yet. The codec of the data type must not read a multi-value property: it
+ * would report the list as invalid, and a correction would replace it with
+ * one value.
  */
 export function getPropertyCodec(
   propertyType: PropertyTypeDefinition,
 ): PropertyCodec<unknown> | null {
-  if (propertyType.multiValue) return null;
+  if (propertyType.multiValue)
+    return MULTI_VALUE_CODECS[propertyType.dataType] ?? null;
   return PROPERTY_CODECS[propertyType.dataType];
 }

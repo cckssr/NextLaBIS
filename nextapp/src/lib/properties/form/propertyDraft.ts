@@ -19,23 +19,25 @@ import {
   findObjectReference,
   type ObjectReferenceOption,
 } from "../codecs/objectCodecs";
+import { toEntries } from "../listEntries";
 import { getPropertyLock } from "./propertyAccess";
 import { getRawPropertyValue } from "../rawPropertyValue";
 
 /** Raise when the format changes; drafts of other versions are ignored. */
-export const PROPERTY_DRAFT_VERSION = 1;
+export const PROPERTY_DRAFT_VERSION = 2;
 
 /** One unsaved change. */
 export interface PropertyDraftEntry {
   dataType: PropertyDataType;
+  multiValue?: boolean;
   /** Raw value stored in openBIS when the user changed it. */
   base: RawPropertyValue;
   /** Raw value to save; `null` unsets the property. */
   value: RawPropertyValue;
   /** Input that does not parse yet, e.g. half-written JSON; wins over `value`. */
   input?: InvalidStoredValue;
-  /** The object `value` refers to, which the entity does not know yet. */
-  object?: ObjectReferenceOption;
+  /** Objects `value` refers to, which the entity does not know yet. */
+  objects?: readonly ObjectReferenceOption[];
 }
 
 /** Changes by property code. */
@@ -63,21 +65,24 @@ export function toDraftEntries(
 ): PropertyDraftEntries | null {
   const entries: PropertyDraftEntries = {};
   for (const { propertyType } of assignments) {
-    const { code, dataType } = propertyType;
+    const { code, dataType, multiValue } = propertyType;
     const input = inputs[propertyFieldKey(code)];
     if (!(code in patch) && !input) continue;
     const base = getRawPropertyValue(stored, code);
     const value = code in patch ? (patch[code] ?? null) : base;
-    const object =
-      dataType === "OBJECT" && typeof value === "string"
-        ? findObjectReference(value, picked)
-        : undefined;
+    const objects =
+      dataType === "OBJECT"
+        ? toEntries(value).flatMap(
+            (entry) => findObjectReference(String(entry), picked) ?? [],
+          )
+        : [];
     entries[code] = {
       dataType,
+      ...(multiValue && { multiValue }),
       base,
       value,
       ...(input && { input }),
-      ...(object && { object }),
+      ...(objects.length > 0 && { objects }),
     };
   }
   return Object.keys(entries).length > 0 ? entries : null;
@@ -138,6 +143,8 @@ export function planDraftRestore(
       frozen ||
       !assignment ||
       assignment.propertyType.dataType !== entry.dataType ||
+      Boolean(assignment.propertyType.multiValue) !==
+        Boolean(entry.multiValue) ||
       getPropertyLock(assignment, current) !== null
     ) {
       dropChange(plan, assignment?.propertyType.label ?? code, entry);

@@ -16,6 +16,7 @@ import type {
 import { cleanRichText } from "./cleanRichText";
 import type { ProjectDto, SampleDto, SpaceDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { findHiddenLinks } from "./findHiddenLinks";
 import { ENTITY_REQUESTS, sendUpdate, toPermId } from "./entityRequests";
 import { OpenbisError } from "./OpenbisError";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
@@ -125,6 +126,12 @@ export async function updateEntity(
       if (cleaned.propertyErrors)
         return { ok: false, propertyErrors: cleaned.propertyErrors };
       changed = cleaned.values;
+
+      const hidden = await findHiddenLinks(session, kind, permId, {
+        ...stored,
+        changed,
+      });
+      if (hidden) return { ok: false, propertyErrors: hidden };
     }
 
     await sendUpdate(session, kind, permId, {
