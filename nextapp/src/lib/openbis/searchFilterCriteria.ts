@@ -8,9 +8,8 @@ import {
   type FilterCondition,
   type Range,
 } from "@/lib/search/searchFilters";
-import { hasTypes } from "@/lib/search/searchQuery";
+import { hasTypes, PLACE_KINDS } from "@/lib/search/searchQuery";
 import type { RelationId } from "@/lib/search/searchRelations";
-import { parseEntityHref, type EntityPageId } from "@/lib/utils/entityHref";
 import {
   anyCollections,
   anyDatasets,
@@ -68,10 +67,11 @@ export function oneOf(kind: OpenbisEntityKind, criteria: unknown[]): unknown {
 /** Criteria that all have to match, and other ways to match the same filter. */
 type Alternatives = unknown[][];
 
-/** What is in a place, without any if nothing of this kind can be. */
+/** What is in a place, by the permId of the place, without any if nothing of this kind can be. */
 function inPlace(
   kind: OpenbisEntityKind,
-  { kind: placeKind, id }: EntityPageId,
+  placeKind: OpenbisEntityKind,
+  id: string,
 ): Alternatives {
   if (placeKind === "SPACE") {
     const space = spaces(withCode(id));
@@ -208,10 +208,10 @@ function toCriteria(
       return [[withPerson("Registrator", values[0])]];
     case "changedBy":
       return kind === "SPACE" ? [] : [[withPerson("Modifier", values[0])]];
-    case "in": {
-      const place = parseEntityHref(values[0]);
-      return place ? inPlace(kind, place) : [];
-    }
+    case "space":
+    case "project":
+    case "collection":
+      return inPlace(kind, PLACE_KINDS[id], values[0]);
     default:
       throw new Error(`Unknown filter ${id}`);
   }

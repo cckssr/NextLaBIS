@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { getMockObjects } from "@/lib/mocks/mockEntities";
 import { PROPERTY_LAYOUT, type PropertyDataType } from "@/lib/properties/model";
 import { getSearchPageDataMock } from "./mockProvider";
 import {
@@ -13,6 +14,7 @@ import {
 } from "./searchFilters";
 import {
   EMPTY_SEARCH,
+  isPlaceFilter,
   parseSearchQuery,
   searchHref,
   setFilter,
@@ -20,6 +22,13 @@ import {
   type SearchFilter,
   type SearchQuery,
 } from "./searchQuery";
+
+const object = getMockObjects().find(({ code }) => code === "QD_B1_001");
+/** Where that object is. */
+const PLACES = {
+  projectId: object?.project?.permId ?? "",
+  collectionId: object?.collection?.permId ?? "",
+};
 
 const TYPE = { id: "type", value: "QUANTUM_DOT_SAMPLE" };
 const property = (code: string, value: string): SearchFilter => ({
@@ -43,7 +52,7 @@ describe("filters in the address", () => {
 
   it.each([
     query([TYPE, property("PREPARATION_NOTES", "a & b=c, 50%")]),
-    query([{ id: "in", value: "/project/2024-1" }], { kind: null }),
+    query([{ id: "project", value: "2024-1" }], { kind: null }),
     query([{ id: "created", value: "2024-01-01.." }], {
       timeZone: "Europe/Berlin",
       page: 2,
@@ -204,7 +213,7 @@ describe("a search with filters", () => {
     property("EXPIRATION_DATE", "2000-01-01.."),
     property("PREPARATION_NOTES", "WASHED"),
     property("PRECURSOR", "PRECURSOR_0"),
-    { id: "in", value: "/space/SPACE_ONE" },
+    { id: "space", value: "SPACE_ONE" },
     { id: "created", value: "2000-01-01.." },
   ])("finds an object by %j, and none outside", (filter) => {
     expect(codes([TYPE, filter])).toContain("QD_B1_001");
@@ -216,7 +225,7 @@ describe("a search with filters", () => {
     property("SYNTHESIS_DATE", "..2000-01-01"),
     property("EXPIRATION_DATE", "..2000-01-01"),
     property("PREPARATION_NOTES", "nowhere"),
-    { id: "in", value: "/space/LAB" },
+    { id: "space", value: "LAB" },
     { id: "modified", value: "..2000-01-01" },
     { id: "by", value: "nobody" },
     { id: "tag", value: "nothing" },
@@ -228,7 +237,7 @@ describe("a search with filters", () => {
     property("PARTICLE_SIZE_NM", "0..100"),
     property("CORE_MATERIAL", "CDSE,INP"),
     property("PREPARATION_NOTES", "washed"),
-    { id: "in", value: "/space/SPACE_ONE" },
+    { id: "space", value: "SPACE_ONE" },
     { id: "tag", value: "nothing" },
   ])("finds either by %j or without it", ({ id, value }) => {
     const count = (...filters: SearchFilter[]) =>
@@ -290,10 +299,34 @@ describe("a search with filters", () => {
   });
 
   it("counts other kinds without the type", () => {
-    const { result } = find([TYPE, { id: "in", value: "/space/SPACE_ONE" }]);
+    const { result } = find([TYPE, { id: "space", value: "SPACE_ONE" }]);
     expect(result?.counts.PROJECT).toBeGreaterThan(0);
     expect(result?.counts.COLLECTION).toBeGreaterThan(0);
     expect(result?.counts.SPACE).toBe(0);
+  });
+
+  it("has a filter for each place an entity can be in", () => {
+    const placesOf = (kind: SearchQuery["kind"]) =>
+      find([], { kind }).fields.flatMap(({ id }) =>
+        isPlaceFilter(id) ? id : [],
+      );
+    expect(placesOf("OBJECT")).toEqual(["space", "project", "collection"]);
+    expect(placesOf("COLLECTION")).toEqual(["space", "project"]);
+    expect(placesOf("PROJECT")).toEqual(["space"]);
+    expect(placesOf("SPACE")).toEqual([]);
+  });
+
+  it("combines the places", () => {
+    const { projectId, collectionId } = PLACES;
+    const inBoth = [
+      { id: "space", value: "SPACE_ONE" },
+      { id: "project", value: projectId },
+      { id: "collection", value: collectionId },
+    ];
+    expect(codes(inBoth)).toContain("QD_B1_001");
+    expect(
+      codes([{ id: "space", value: "NANO_LAB" }, ...inBoth.slice(1)]),
+    ).toEqual([]);
   });
 
   it("offers only the properties that all types have", () => {

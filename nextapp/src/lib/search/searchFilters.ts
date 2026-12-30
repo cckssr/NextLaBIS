@@ -10,13 +10,13 @@ import type {
   PropertyTypeDefinition,
   RawPropertyValues,
 } from "@/lib/properties/model";
-import { entityHref } from "@/lib/utils/entityHref";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import type { SearchOptions } from "./model";
 import {
   EXCLUDED_SIGN,
   hasTypes,
   isOfKind,
+  PLACE_KINDS,
   PROPERTY_PREFIX,
   SEARCH_KINDS,
   type SearchFilter,
@@ -178,6 +178,31 @@ export function commonAssignments(
   );
 }
 
+/** With the path, as projects and collections in several places can have one code. */
+export const toPlaceChoice = ({
+  permId,
+  code,
+  identifier,
+}: SearchOptions["places"][number]): FilterChoice => ({
+  value: permId,
+  label: identifier ?? code,
+});
+
+const PLACE_LABELS = {
+  space: "Space",
+  project: "Project",
+  collection: "Collection",
+};
+
+/** Where the entities of a kind can be. */
+const PLACE_FILTERS: Record<OpenbisEntityKind, (keyof typeof PLACE_KINDS)[]> = {
+  SPACE: [],
+  PROJECT: ["space"],
+  COLLECTION: ["space", "project"],
+  OBJECT: ["space", "project", "collection"],
+  DATASET: ["space", "project", "collection"],
+};
+
 /**
  * All filters for the entities of a kind, those of all kinds first. Without a
  * kind, for the one that is shown first.
@@ -195,17 +220,6 @@ export function getFilterFields(
       label: name === person.userId ? name : `${name} (${person.userId})`,
     };
   });
-  const placeChoices = places
-    .filter(
-      (place) =>
-        place.kind === "SPACE" ||
-        (kind !== "PROJECT" &&
-          (place.kind === "PROJECT" || kind !== "COLLECTION")),
-    )
-    .map((place) => ({
-      value: entityHref(place.kind, place.permId),
-      label: place.identifier ?? `/${place.code}`,
-    }));
   const choice = (
     id: string,
     label: string,
@@ -233,7 +247,15 @@ export function getFilterFields(
     }));
   const fields: FilterField[] = [
     ...(isTyped ? [typeField(kind)] : []),
-    ...(kind === "SPACE" ? [] : [choice("in", "Place", placeChoices)]),
+    ...PLACE_FILTERS[kind].map((id) =>
+      choice(
+        id,
+        PLACE_LABELS[id],
+        places
+          .filter((place) => place.kind === PLACE_KINDS[id])
+          .map(toPlaceChoice),
+      ),
+    ),
     ...(isTyped
       ? [
           choice(
