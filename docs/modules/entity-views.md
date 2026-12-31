@@ -61,10 +61,11 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 
 ## Actions for the whole entity
 
-`EntityActionMenu` in the header holds what concerns the entity as a whole. An entry appears only if the user has the right to it; without any entry there is no menu. What is possible but has to wait, or is ruled out by a frozen entity, stays visible and says why.
+`EntityActionMenu` in the header holds what concerns the entity as a whole. An entry appears only if the user has the right to it. What is possible but has to wait, or is ruled out by a frozen entity, stays visible and says why.
 
 | Entry | For | Shown to |
 | --- | --- | --- |
+| *Search in this space* | Spaces, projects, collections | Everyone who sees the entity |
 | *New child*, *Duplicate* | Objects | Who may create objects at this place |
 | *Edit tags* (`TagsDialog`) | Collections, objects, datasets | Everyone who sees the entity |
 | *Move* (`MoveDialog`) | Projects, collections, objects | Who may change the entity; on openBIS 20.10, power users |
@@ -74,7 +75,7 @@ The trail always takes one line. Levels that do not fit, e.g. on a phone, move i
 
 `getActionRights` in `nextapp/src/lib/entities/` loads who may move, freeze, and delete.
 
-- **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab. *Show history* is a link as well.
+- **New child and Duplicate are links** to the page for a [new object](#creating-entities), so they also open in a new tab. *Show history* and *Search in this space* are links as well.
 - **Tags are personal.** openBIS shows a tag only to its owner, so the dialog says that others do not see it, and suggests the tags the user already has. Changing them does not count as a change of the entity: it needs no right to edit, works on frozen entities, and leaves *Modified* as it is.
 - **Freezing cannot be undone**, not even by an administrator of openBIS. The user therefore types the code of the entity. A notification with *Undo*, as for other actions, is not possible.
 - **Freezing has two parts**, as in openBIS: the entity itself, and one flag for each kind of entity that can be added to it or removed (`FREEZE_FLAGS` in `nextapp/src/lib/entities/freezeState.ts`). As in the ELN, all flags are chosen at first except the one for children, so work with a frozen sample can go on.

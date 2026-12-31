@@ -14,7 +14,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Area | State |
 | --- | --- |
 | Navigation | Header, breadcrumbs, and side navigation with the tree of all entities built, also with `OPENBIS_URL` |
-| Property fields | One field per data type, and a rich text editor; none for `ARRAY_*` and multi-value |
+| Property fields | One field per data type, also for several values, and a rich text editor |
 | Entity form | Built, used on the object, collection, and dataset pages; unsaved changes are kept in the browser |
 | Space page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Object page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only parents, children, and comments, until the server restarts |
@@ -26,7 +26,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, and the pages opened last |
 | Quick search in the header | Built, also with `OPENBIS_URL` |
-| Search page | Text search in every kind, and filters, also with `OPENBIS_URL` |
+| Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
 | Settings, user pages | Placeholder |
 | API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
@@ -38,13 +38,13 @@ A gap is removed from this list in the PR that closes it.
 
 | Gap | Issue |
 | --- | --- |
-| No field for `ARRAY_*` and multi-value properties; their values are read-only | [#607](https://github.com/cckssr/NextLaBIS/issues/607) |
+| Multi-value properties of the types MULTILINE_VARCHAR, XML, and JSON are read-only | no issue yet |
 | The form does not check the pattern of a property (`pattern`, `patternType`); openBIS rejects such a value on saving | [#484](https://github.com/cckssr/NextLaBIS/issues/484) |
 | Rich text: images cannot be added, only kept; their addresses need an openBIS session | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Logout does not delete local drafts ([decision 19](decisions/0019-key-local-drafts-by-server-and-user.md)). It does not delete the recent searches either. The pages opened last and the open tabs have no user in their key | no issue yet |
 | The tree loads all objects of an open collection on the server, because openBIS cannot sort by name; 3000 objects take 0.4 s. Pages load all files, parents, children, and datasets of an object at once | no issue yet |
 | The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
-| Search filters cannot look into the properties of parents, children, or linked objects, and cannot exclude a value | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
+| Searches cannot look into the properties of linked objects. They cannot find objects *without* a certain parent or child, because openBIS cannot search for it. A text in quotes does not find the labels of vocabulary terms | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
 | The pages for the settings and the user are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | *Create New Space* on the dashboard has no function | [#115](https://github.com/cckssr/NextLaBIS/issues/115) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |

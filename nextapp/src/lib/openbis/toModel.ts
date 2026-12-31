@@ -121,7 +121,7 @@ const toTerm = (dto: VocabularyTermDto): VocabularyTerm => ({
   official: dto.official,
 });
 
-function toPropertyType(
+export function toPropertyType(
   reader: DtoReader,
   dto: PropertyTypeDto,
 ): PropertyTypeDefinition {

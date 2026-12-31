@@ -17,6 +17,7 @@ describe("the address of a search", () => {
     {},
     { text: "cdse & dots #1" },
     { text: "qd", kind: "DATASET", page: 3 },
+    { text: "qd", columns: ["A.B", "$NAME"] },
     { text: "qd", sort: { field: "code", descending: false } },
     { text: "qd", sort: { field: "modified", descending: false } },
     { text: "qd", sort: { field: "type", descending: true } },

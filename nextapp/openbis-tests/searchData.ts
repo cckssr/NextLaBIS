@@ -20,12 +20,13 @@ export type TestProperty = keyof typeof DATA_TYPES;
 /** Codes and labels have no word in common. */
 const TERMS = { T_ONE: "Cadmium", T_TWO: "Zinc oxide", T_THREE: "Gold" };
 
-/** `LINK` names the code of an object that is before it in the list. */
+/** `LINK` and `parents` name codes of objects that are before it in the list. */
 export interface TestObject {
   code: string;
   values: Partial<Record<TestProperty, string>>;
   /** Not in the collection `COLLECTION`. */
   isLoose?: boolean;
+  parents?: string[];
 }
 
 /** Objects of a type of their own, in a space of their own. */
@@ -133,7 +134,7 @@ export async function createSearchData(
 
   const ids: Record<string, string> = {};
   // One after the other: a link needs the permId, and the dates differ.
-  for (const { code, values, isLoose } of testObjects) {
+  for (const { code, values, isLoose, parents = [] } of testObjects) {
     const [{ permId }] = await callOpenbis<{ permId: string }[]>(
       session,
       "createSamples",
@@ -149,6 +150,9 @@ export async function createSearchData(
                 permId: collectionId,
               }),
             }),
+            parentIds: parents.map((parent) =>
+              dto("sample.id.SamplePermId", { permId: ids[parent] }),
+            ),
             properties: Object.fromEntries(
               Object.entries(values).map(([property, value]) => [
                 propertyCode(property as TestProperty),

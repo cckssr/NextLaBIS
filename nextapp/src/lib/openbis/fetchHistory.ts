@@ -19,6 +19,7 @@ import type {
 import { createDtoReader, type DtoReader } from "./dtoReader";
 import { ENTITY_REQUESTS, toPermId } from "./entityRequests";
 import { PAGE_TYPE, PERSON, PROPERTIES } from "./fetchOptions";
+import { parseJson } from "./parseJson";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { toAssignments, toName, toPerson } from "./toModel";
 
@@ -92,7 +93,7 @@ const RELATIONS: Record<HistoryKind, Relations> = {
 
 function parseList(text: string): RawPropertyScalar[] | null {
   try {
-    const list: unknown = JSON.parse(text);
+    const list: unknown = parseJson(text);
     return Array.isArray(list) ? list : null;
   } catch {
     return null;

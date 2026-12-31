@@ -6,7 +6,7 @@ import type {
 } from "@/lib/search/model";
 import { findMatch, MAX_HITS, rankHits } from "@/lib/search/searchHits";
 import { DEFAULT_SEARCH_SORT } from "@/lib/search/searchQuery";
-import { parseSearchWords } from "@/lib/search/searchWords";
+import { isSingleWord, parseSearchWords } from "@/lib/search/searchWords";
 import type {
   DataSetDto,
   ExperimentDto,
@@ -164,7 +164,7 @@ const toHitOfRow = (row: SearchRow): SearchHit => ({
 });
 
 /**
- * Entities with all of several words. The full-text search cannot do that: it
+ * Entities with all of several words, or with a text in quotes. The full-text search cannot do that: it
  * keeps only those that every word fits equally well, and none for a word like
  * "of".
  */
@@ -232,10 +232,10 @@ export async function searchAllKinds(
     ),
     // The object with exactly this code can be older than many others.
     ...(words.length === 1
-      ? [
-          searchObjectNames(objects(withCode(words[0]))),
-          searchTexts(session, words[0]),
-        ]
+      ? [searchObjectNames(objects(withCode(words[0])))]
+      : []),
+    ...(isSingleWord(words)
+      ? [searchTexts(session, words[0])]
       : (["OBJECT", "COLLECTION", "DATASET"] as const).map((kind) =>
           searchValues(session, kind, text),
         )),
