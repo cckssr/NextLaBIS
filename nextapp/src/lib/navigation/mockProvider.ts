@@ -36,7 +36,7 @@ type NavigationEntity =
   | OpenbisDataset;
 
 /** Stands for the setting "Inventory Spaces" of the ELN. */
-const INVENTORY_SPACES = [labStockContent.space.code];
+const isInventory = (code: string) => code === labStockContent.space.code;
 
 const loadEntities = (): NavigationEntity[] => [
   ...getMockSpaces(),
@@ -95,9 +95,7 @@ function toNode(entity: NavigationEntity, isParent: boolean): NavigationNode {
     hasChildren: isParent,
   };
   if (kind === "SPACE") {
-    node.section = INVENTORY_SPACES.includes(code)
-      ? "INVENTORY"
-      : "LAB_NOTEBOOK";
+    node.section = isInventory(code) ? "INVENTORY" : "LAB_NOTEBOOK";
   }
   return node;
 }
@@ -128,12 +126,12 @@ function buildTree() {
   return { parentIds, nodes, childrenOf };
 }
 
-let tree = buildTree();
-let builtWith = getMockRevision();
+let tree: ReturnType<typeof buildTree> | undefined;
+let builtWith: ReturnType<typeof getMockRevision> | undefined;
 
 /** The tree, built again after the user changed what it shows. */
 function getTree() {
-  if (builtWith !== getMockRevision()) {
+  if (!tree || builtWith !== getMockRevision()) {
     tree = buildTree();
     builtWith = getMockRevision();
   }

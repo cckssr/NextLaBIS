@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "node scripts/complete-build.mjs",
+    "start": "node --env-file-if-exists=.env.local .next/standalone/server.js",
     "lint": "eslint --config eslint.config.mjs .",
     "check-naming": "node scripts/check-naming.js",
     "check-stories": "node scripts/check-stories.mjs",

@@ -46,6 +46,8 @@ export interface TopNavProps {
   onOpenSearch: () => void;
   /** Who is signed in. Mock data has no login and shows a made-up name. */
   user?: PersonRef;
+  /** Version of NextLaBIS, shown in the menu of the user. */
+  version?: string;
   /** Second row of the header on wide screens, e.g. `EntityTabs`. */
   children?: ReactNode;
   /** Takes the place of the second row on small screens: a button. */
@@ -102,6 +104,7 @@ export function TopNav({
   toggleNavigation,
   onOpenSearch,
   user,
+  version,
   children,
   compactChildren,
 }: TopNavProps) {
@@ -183,7 +186,7 @@ export function TopNav({
         >
           {compactChildren && <Box hiddenFrom="sm">{compactChildren}</Box>}
           {user ? (
-            <UserMenu user={user} />
+            <UserMenu user={user} version={version} />
           ) : (
             <>
               <Text size="sm" c="dimmed" visibleFrom="lg">

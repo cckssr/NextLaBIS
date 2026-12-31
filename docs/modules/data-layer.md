@@ -67,6 +67,8 @@ For spaces, the code is the permId.
 
 ## Mocks
 
+**A production build contains no mock data.** `next.config.ts` replaces every import of `@/lib/mocks/…` with an empty module. The mock providers therefore read mocks only inside functions, never while a module loads, and import them with the alias `@/`; otherwise the build fails.
+
 Fixtures are shared by the app and Storybook, so both show the same data. Good fixtures contain the awkward cases too: long names, empty lists, values that do not parse. Storybook pins "now" to 2026-03-01, so choose dates relative to that.
 
 Property values come in the raw form openBIS 7.1 returns them: strings for single values (REAL in Java notation such as `1.0E-9`, TIMESTAMP in UTC as `2026-02-13 09:15:00 +0000`), JSON arrays for `ARRAY_*` and multi-value properties, permIds for `OBJECT`.
