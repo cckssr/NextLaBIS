@@ -1,3 +1,4 @@
+import { isSameTypedValue } from "../form/fieldState";
 import { toEntries } from "../listEntries";
 import type { PropertyCodec } from "../model";
 
@@ -32,13 +33,14 @@ export function listCodec<TValue>(
     serialize: (values) =>
       values === null || values.length === 0
         ? null
-        : // An entry of a list is never `null`, and here never a list.
+        : // An entry is never `null`. It is a list only in a list of arrays.
           values.map((value) => entryCodec.serialize(value) as string),
     isSame: (a, b) =>
-      a.length === b.length && a.every((value, index) => value === b[index]),
+      a.length === b.length &&
+      a.every((value, index) => isSameTypedValue(entryCodec, value, b[index])),
     toText: (raw) =>
       toEntries(raw)
-        .map((entry) => String(entry ?? ""))
+        .map((entry) => entryCodec.toText?.(entry) ?? String(entry ?? ""))
         .join(separator),
   };
 }

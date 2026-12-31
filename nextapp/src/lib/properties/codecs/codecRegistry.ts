@@ -41,12 +41,26 @@ const PROPERTY_CODECS: Record<PropertyDataType, PropertyCodec<unknown>> = {
  * that have a field for it. References are read like codes, without a check
  * of their form: one wrong entry must not make the whole list invalid, and
  * the field checks each of them anyway.
+ *
+ * In the text of a list, the entries have a line each. Arrays with a line per
+ * text have an empty line between them.
  */
 const MULTI_VALUE_CODECS: Partial<
   Record<PropertyDataType, PropertyCodec<unknown>>
 > = {
+  INTEGER: listCodec(integerCodec, "\n"),
+  REAL: listCodec(realCodec, "\n"),
+  BOOLEAN: listCodec(booleanCodec, "\n"),
+  VARCHAR: listCodec(varcharCodec, "\n"),
+  HYPERLINK: listCodec(hyperlinkCodec, "\n"),
+  DATE: listCodec(dateCodec, "\n"),
+  TIMESTAMP: listCodec(timestampCodec, "\n"),
   CONTROLLEDVOCABULARY: listCodec(vocabularyCodec, "; "),
   OBJECT: setCodec(vocabularyCodec, "; "),
+  ARRAY_INTEGER: listCodec(PROPERTY_CODECS.ARRAY_INTEGER, "\n"),
+  ARRAY_REAL: listCodec(PROPERTY_CODECS.ARRAY_REAL, "\n"),
+  ARRAY_STRING: listCodec(PROPERTY_CODECS.ARRAY_STRING, "\n\n"),
+  ARRAY_TIMESTAMP: listCodec(PROPERTY_CODECS.ARRAY_TIMESTAMP, "\n\n"),
 };
 
 /**

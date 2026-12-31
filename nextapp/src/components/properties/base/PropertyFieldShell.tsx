@@ -28,6 +28,8 @@ export interface PropertyFieldShellProps {
   /** Id of the input the label points to; other ids derive from it. */
   inputId: string;
   label: string;
+  /** Hides the label, and with it the description, from view. */
+  labelHidden?: boolean;
   /** Help text from the property type, shown in a tooltip. */
   description?: string;
   /** Shows the required marker (edit mode only). */
@@ -85,6 +87,7 @@ export interface PropertyFieldShellProps {
 export function PropertyFieldShell({
   inputId,
   label,
+  labelHidden = false,
   description,
   mandatory = false,
   mode,
@@ -113,29 +116,40 @@ export function PropertyFieldShell({
       role={isEditing ? undefined : "group"}
       aria-labelledby={isEditing ? undefined : ids.label}
     >
-      {/* Label, and an info icon with the description. */}
-      <div
-        className={classes.label}
-        data-with-info={Boolean(description) || undefined}
-      >
-        <Input.Label
+      {labelHidden ? (
+        <VisuallyHidden
           id={ids.label}
-          htmlFor={isEditing ? inputId : undefined}
-          labelElement={isEditing ? "label" : "div"}
-          required={mode === "edit" && mandatory}
-          display="inline"
-          onClick={isEditing ? onLabelClick : undefined}
+          {...(isEditing && { component: "label", htmlFor: inputId })}
         >
           {label}
-        </Input.Label>
-        {description && (
-          <PropertyDescription
-            label={label}
-            description={description}
-            inputId={isEditing ? inputId : undefined}
-          />
-        )}
-      </div>
+        </VisuallyHidden>
+      ) : (
+        <>
+          {/* Label, and an info icon with the description. */}
+          <div
+            className={classes.label}
+            data-with-info={Boolean(description) || undefined}
+          >
+            <Input.Label
+              id={ids.label}
+              htmlFor={isEditing ? inputId : undefined}
+              labelElement={isEditing ? "label" : "div"}
+              required={mode === "edit" && mandatory}
+              display="inline"
+              onClick={isEditing ? onLabelClick : undefined}
+            >
+              {label}
+            </Input.Label>
+            {description && (
+              <PropertyDescription
+                label={label}
+                description={description}
+                inputId={isEditing ? inputId : undefined}
+              />
+            )}
+          </div>
+        </>
+      )}
 
       {/* The input, or the value as text. */}
       <Stack gap={4} miw={0}>
