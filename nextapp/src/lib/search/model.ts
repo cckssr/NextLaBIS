@@ -8,8 +8,10 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import type {
   PropertyAssignment,
+  PropertyTypeDefinition,
   RawPropertyValues,
 } from "@/lib/properties/model";
+import type { QueryGroup } from "./advanced/queryTree";
 import type { FilterChoice, FilterField } from "./searchFilters";
 import type { SearchQuery } from "./searchQuery";
 import type { RelationId } from "./searchRelations";
@@ -101,6 +103,21 @@ export interface SearchOptions {
   persons: PersonRef[];
 }
 
+/** The conditions of an advanced search, and what they are about. */
+export interface AdvancedForm {
+  tree: QueryGroup;
+  /** For each kind, also those of related entities; of the properties only those in the tree. */
+  fields: Record<TypedKind, FilterField[]>;
+}
+
+/** All properties of a kind, loaded when they are needed. */
+export interface KindProperties {
+  propertyTypes: PropertyTypeDefinition[];
+  /** Which properties each type has, by its code. */
+  codesOfType: Record<string, string[]>;
+}
+export type LoadKindProperties = (kind: TypedKind) => Promise<KindProperties>;
+
 /** Everything the search page shows. */
 export interface SearchPageData {
   /** Without the filters that do not fit. */
@@ -110,8 +127,10 @@ export interface SearchPageData {
    * them, an advanced search has no result.
    */
   problems: string[];
-  /** All filters there are for the kind. */
+  /** All filters there are for the kind; none for an advanced search. */
   fields: FilterField[];
+  /** What the form for an advanced search starts with. */
+  advanced: AdvancedForm | null;
   /** The properties that are searched, to show their values. */
   columns: FilterField[];
   /** `null` if there is nothing to search for. */

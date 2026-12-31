@@ -1,5 +1,10 @@
 import { loginHref } from "@/lib/auth/returnPath";
-import type { LoadFilterChoices, SearchEntities } from "./model";
+import { entityKindPath } from "@/lib/utils/entityHref";
+import type {
+  LoadFilterChoices,
+  LoadKindProperties,
+  SearchEntities,
+} from "./model";
 
 /** Opens the login if the session has ended. */
 async function load(route: string) {
@@ -15,6 +20,10 @@ async function load(route: string) {
 /** Searches on the server. */
 export const requestSearch: SearchEntities = (text) =>
   load(`/api/search?${new URLSearchParams({ q: text })}`);
+
+/** The properties for the conditions of an advanced search. */
+export const requestKindProperties: LoadKindProperties = (kind) =>
+  load(`/api/search/properties?kind=${entityKindPath(kind).slice(1)}`);
 
 /** What a filter offers. */
 export const requestFilterChoices: LoadFilterChoices = (source) =>

@@ -25,7 +25,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { PersonRef } from "@/lib/model/OpenBISModel";
-import { searchHref } from "@/lib/search/searchQuery";
+import { advancedSearchHref } from "@/lib/search/advanced/convertQuery";
 import classes from "./TopNav.module.css";
 import { UserMenu } from "./UserMenu.client";
 
@@ -249,10 +249,10 @@ function NavigationButton({
       <Group wrap="nowrap" className={classes.search}>
         <Button {...wide} {...buttonProps} pe="xs" />
         <ActionIcon {...small} {...buttonProps} />
-        {/* Straight to the filters. Phones have no room; the window leads there. */}
+        {/* Straight to the form. Phones have no room; the window leads there. */}
         <ActionIcon
           component={Link}
-          href={searchHref({})}
+          href={advancedSearchHref()}
           variant={variant}
           size="input-sm"
           visibleFrom="sm"

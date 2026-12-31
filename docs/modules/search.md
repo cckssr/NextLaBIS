@@ -127,7 +127,7 @@ What openBIS compares in its own way:
 - **"Is exactly" and patterns depend on upper and lower case,** the others do not. Codes are always in upper case, so there it does not matter.
 - **"Has the word" also finds other forms of an English word,** e.g. "calibrations" for "calibration".
 - **Only a condition is negated, never a group.** For "none of A and B", `advancedCriteria.ts` searches for "not A" and "not B", since openBIS ignores the sign on a group.
-- **Each condition costs time,** on openBIS 7 up to 1 s for "any field" with 20,000 objects. So there are at most 20 (`MAX_CONDITIONS`).
+- **Each condition costs time,** on openBIS 7 up to 1 s for "any field" with 20,000 objects. So there are at most 20 (`MAX_CONDITIONS`), with 100 values in all of them.
 
 ## What is found
 

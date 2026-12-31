@@ -14,13 +14,12 @@ export async function fetchAdvancedSearch(
   session: OpenbisSession,
   query: SearchQuery,
 ): Promise<SearchPageData> {
-  const { tree, page: failed } = readWhere(query);
-  if (!tree) return failed;
+  const { tree, error } = readWhere(query);
   const context = {
     ...(await fetchQueryContext(session, tree)),
     now: new Date(),
   };
-  const { kind, search, page } = prepareAdvancedSearch(query, tree, context);
+  const { kind, search, page } = prepareAdvancedSearch(query, { tree, error }, context);
   if (!search) return { ...page, result: null };
   const { total, rows } = await searchKind(
     session,

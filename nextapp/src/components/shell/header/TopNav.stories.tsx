@@ -152,7 +152,7 @@ export const Interactions: Story = {
     for (const [name, href] of [
       ["NextLaBIS, home", "/dashboard"],
       ["Dashboard", "/dashboard"],
-      ["Advanced search", "/search"],
+      ["Advanced search", "/search?kind=object&where="],
       ["Create", "/create"],
       ["Settings", "/settings"],
     ]) {

@@ -9,8 +9,12 @@ import {
   type OpenbisSession,
 } from "@/lib/openbis/rpc";
 import { fetchFilterChoices } from "@/lib/openbis/fetchFilterChoices";
-import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
+import {
+  fetchKindProperties,
+  fetchSearchOptions,
+} from "@/lib/openbis/fetchSearchOptions";
 import { sendTagPatch } from "@/lib/openbis/sendTagPatch";
+import { ADVANCED_EXAMPLES } from "@/lib/search/advanced/examples";
 import {
   getFilterFields,
   narrowPlaces,
@@ -439,6 +443,31 @@ describe.runIf(mayWrite)("searches in known objects", () => {
           }),
         );
       }
+    });
+
+    it("can do its examples", async () => {
+      for (const { where } of ADVANCED_EXAMPLES)
+        expect((await advanced(where)).kind).toBe("OBJECT");
+    });
+
+    it("finds many codes at once", async () => {
+      const codes = ["PLAIN", ...Array.from({ length: 98 }, (_, i) => `X${i}`)];
+      expect(await find(`code in (${codes.join(", ")})`)).toEqual(["PLAIN"]);
+    });
+
+    it("lists the properties of every type", async () => {
+      const { propertyTypes, codesOfType } = await fetchKindProperties(
+        session,
+        "OBJECT",
+      );
+      const own = Object.keys(DATA_TYPES).map((property) =>
+        data.propertyCode(property as TestProperty),
+      );
+      expect(codesOfType[data.typeCode].toSorted()).toEqual(own.toSorted());
+      const term = propertyTypes.find(
+        ({ code }) => code === data.propertyCode("TERM"),
+      );
+      expect(term?.vocabularyTerms).toHaveLength(3);
     });
 
     it("finds datasets by what they belong to", async () => {

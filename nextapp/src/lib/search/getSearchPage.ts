@@ -27,6 +27,6 @@ export async function getSearchPage(
       : null;
     const fields = getFilterFields(result?.kind ?? query.kind, options);
     const columns = columnsOf(active);
-    return { ...search, fields, columns, result };
+    return { ...search, fields, advanced: null, columns, result };
   });
 }

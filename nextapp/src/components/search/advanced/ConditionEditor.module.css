@@ -1,0 +1,40 @@
+/* One line; on a narrow page, or deep in groups, the values get a second one. */
+.condition {
+  container-type: inline-size;
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: 200px 170px minmax(0, 360px) 1fr auto;
+  grid-template-areas: "field comparison value . remove";
+  align-items: start;
+  gap: 6px;
+}
+
+.field {
+  grid-area: field;
+  min-width: 0;
+}
+
+.comparison {
+  grid-area: comparison;
+  min-width: 0;
+}
+
+.value {
+  grid-area: value;
+  min-width: 0;
+}
+
+.remove {
+  grid-area: remove;
+}
+
+@container (max-width: 640px) {
+  .inputs {
+    grid-template-columns: 1fr 1fr auto;
+    grid-template-areas:
+      "field comparison remove"
+      "value value .";
+  }
+}

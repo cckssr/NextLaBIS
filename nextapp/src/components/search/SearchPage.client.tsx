@@ -1,13 +1,23 @@
 "use client";
 
-import { Stack, Text, Title } from "@mantine/core";
+import {
+  Group,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+} from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
-import type { SearchPageData } from "@/lib/search/model";
+import { toAdvanced, toSimple } from "@/lib/search/advanced/convertQuery";
+import { formatQuery } from "@/lib/search/advanced/queryText";
+import type { LoadKindProperties, SearchPageData } from "@/lib/search/model";
 import {
   canSearch,
+  hasTypes,
   isPlaceFilter,
   needsKind,
   SEARCH_KINDS,
@@ -15,14 +25,22 @@ import {
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { hasTooManyWords, MAX_WORDS } from "@/lib/search/searchWords";
-import { requestFilterChoices } from "@/lib/search/searchRequests";
+import {
+  requestFilterChoices,
+  requestKindProperties,
+} from "@/lib/search/searchRequests";
+import { AdvancedExamples } from "./advanced/AdvancedExamples.client";
+import { AdvancedSearch } from "./advanced/AdvancedSearch.client";
 import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
 import { SearchResults } from "./SearchResults.client";
 import { SearchTips } from "./SearchTips.client";
 
-export type SearchPageProps = SearchPageData;
+export interface SearchPageProps extends SearchPageData {
+  /** Loads the properties for an advanced search. */
+  onLoadProperties?: LoadKindProperties;
+}
 
 /**
  * The search page: the text, filters, the kinds of entities, and a table with the
@@ -36,7 +54,9 @@ export function SearchPage({
   problems,
   fields,
   columns,
+  advanced,
   result,
+  onLoadProperties = requestKindProperties,
 }: SearchPageProps) {
   const router = useRouter();
   const timeZone = useDisplayTimeZone();
@@ -66,10 +86,61 @@ export function SearchPage({
     });
   }
 
+  const kind = hasTypes(query.kind) ? query.kind : "OBJECT";
+  /** The same without the form, if text and filters can say it. */
+  const simple = advanced && toSimple(query, advanced.tree, advanced.fields);
+
+  const switchMode = (mode: string) => {
+    if (mode === "advanced")
+      search(
+        toAdvanced(
+          { ...query, timeZone, text, kind: result?.kind ?? query.kind },
+          fields,
+        ),
+      );
+    else if (simple) search(simple);
+  };
+
   return (
     <Stack gap="md">
-      <Title order={1}>Search</Title>
-      {/* What to search for; an advanced search has it only in the address. */}
+      {/* The title, and the way to the other form. */}
+      <Group justify="space-between" gap="xs">
+        <Title order={1}>Search</Title>
+        <Tooltip
+          label="These conditions are possible only in the advanced search"
+          disabled={!advanced || simple !== null}
+          events={{ hover: true, focus: true, touch: true }}
+        >
+          <SegmentedControl
+            size="xs"
+            aria-label="Kind of search"
+            data={[
+              {
+                value: "simple",
+                label: "Simple",
+                disabled: advanced !== null && simple === null,
+              },
+              { value: "advanced", label: "Advanced" },
+            ]}
+            value={wanted.where === null ? "simple" : "advanced"}
+            onChange={switchMode}
+          />
+        </Tooltip>
+      </Group>
+      {/* All of an advanced search. */}
+      {advanced && (
+        <AdvancedSearch
+          kind={kind}
+          form={advanced}
+          isLoading={isLoading}
+          onLoadChoices={requestFilterChoices}
+          onLoadProperties={onLoadProperties}
+          onSearch={(ofKind, tree) =>
+            search({ kind: ofKind, where: formatQuery(tree), timeZone })
+          }
+        />
+      )}
+      {/* What to search for. */}
       {query.where === null && (
         <>
           <SearchField
@@ -131,6 +202,8 @@ export function SearchPage({
             onChange={search}
           />
         </>
+      ) : advanced ? (
+        problems.length === 0 && <AdvancedExamples />
       ) : (
         <SearchTips isTooShort={query.text !== "" && !canSearch(query)} />
       )}

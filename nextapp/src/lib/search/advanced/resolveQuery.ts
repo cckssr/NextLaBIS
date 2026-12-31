@@ -95,7 +95,7 @@ export function operatorsOf({
     case "text":
       return [...TEXT_OPERATORS, ...empty];
     case "numbers":
-      return ["is", "between", "<", "<=", ">", ">=", ...empty];
+      return ["between", "is", "<", "<=", ">", ">=", ...empty];
     case "days":
       return ["between", "is", "<", "<=", ">", ">=", "last", "this", ...empty];
     case "choice":
@@ -113,6 +113,13 @@ export function getQueryFields(
     assignments: [],
     related: {},
   }).filter(({ relation }) => !relation);
+  const withMe = (field: FilterField): FilterField =>
+    field.choiceSource === "persons"
+      ? {
+          ...field,
+          choices: [{ value: ME, label: "Me" }, ...(field.choices ?? [])],
+        }
+      : field;
   const texts = Object.entries(TEXT_FIELDS).map(([id, label]): FilterField => ({
     id,
     label,
@@ -120,7 +127,7 @@ export function getQueryFields(
   }));
   return [
     ...texts,
-    ...common,
+    ...common.map(withMe),
     ...propertyTypes.flatMap((propertyType) =>
       toPropertyField({ propertyType }),
     ),
@@ -156,11 +163,20 @@ function toDays(
 const isTimeUnit = (text: string): text is TimeUnit =>
   (TIME_UNITS as readonly string[]).includes(text);
 
+/** Whether a condition fits its field, except for what only the server knows. */
+export const isComplete = (field: FilterField, condition: Condition) =>
+  operatorsOf(field).includes(condition.operator) &&
+  toTests(field, condition, {
+    timeZone: "UTC",
+    now: new Date(0),
+    userId: ME,
+  }) !== null;
+
 /** What the values of a condition ask for, `null` if they make no sense. */
 function toTests(
   field: FilterField,
   { operator, values }: Condition,
-  { timeZone, now, userId }: QueryContext,
+  { timeZone, now, userId }: Pick<QueryContext, "timeZone" | "now" | "userId">,
 ): ValueTest[] | null {
   if (operator === EMPTY) return [{ type: "exists" }];
   if (values.length === 0) return null;

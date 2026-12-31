@@ -21,9 +21,12 @@ import type {
   OpenbisProject,
   OpenbisSpace,
 } from "@/lib/model/OpenBISModel";
+import type { TaggableKind as TypedKind } from "@/lib/entities/tags";
+import { toKindProperties } from "./advanced/fieldList";
 import { getOwnTagsMock } from "@/lib/entities/entityActionsMock";
 import type {
   ChoiceSource,
+  KindProperties,
   SearchPageData,
   SearchOptions,
   SearchResult,
@@ -311,23 +314,26 @@ function toRows(
 
 /** An advanced search, see `getSearchPage`. */
 function getAdvancedSearchMock(query: SearchQuery): SearchPageData {
-  const { tree, page: failed } = readWhere(query);
-  if (!tree) return failed;
+  const { tree, error } = readWhere(query);
   const codes = propertyCodesIn(tree);
   const candidates = getCandidates();
-  const { kind, search, page } = prepareAdvancedSearch(query, tree, {
-    options: {
-      types: getMockTypes(),
-      places: getMockPlaces(),
-      persons: getMockPersons(),
-      tags: getOwnTagsMock().toSorted(compare),
+  const { kind, search, page } = prepareAdvancedSearch(
+    query,
+    { tree, error },
+    {
+      options: {
+        types: getMockTypes(),
+        places: getMockPlaces(),
+        persons: getMockPersons(),
+        tags: getOwnTagsMock().toSorted(compare),
+      },
+      propertyTypes: getMockPropertyTypes().filter(({ code }) =>
+        codes.includes(code),
+      ),
+      now: new Date(),
+      userId: commonUsers.johnDoe.userId,
     },
-    propertyTypes: getMockPropertyTypes().filter(({ code }) =>
-      codes.includes(code),
-    ),
-    now: new Date(),
-    userId: commonUsers.johnDoe.userId,
-  });
+  );
   if (!search) return { ...page, result: null };
   const mock: MockSearch = {
     timeZone: query.timeZone,
@@ -361,6 +367,22 @@ const getMockTypes = () => ({
   DATASET: toTypes(getMockDatasets()),
 });
 
+/** See `getKindProperties`. */
+export function getKindPropertiesMock(kind: TypedKind): KindProperties {
+  const entities = {
+    COLLECTION: getMockCollections(),
+    OBJECT: getMockObjects(),
+    DATASET: getMockDatasets(),
+  }[kind];
+  return toKindProperties(
+    getMockTypes()[kind].map(({ code }) => {
+      const entity = entities.find(({ type }) => type.code === code);
+      const assignments = entity ? getMockProperties(entity).assignments : [];
+      return { code, assignments };
+    }),
+  );
+}
+
 /** The properties of all types that the mock entities have. */
 const getMockPropertyTypes = () => [
   ...new Map(
@@ -379,5 +401,11 @@ export function getSearchPageDataMock(query: SearchQuery): SearchPageData {
     ? getSearchPageMock(search.query, active)
     : null;
   const fields = getFilterFields(result?.kind ?? query.kind, options);
-  return { ...search, fields, columns: columnsOf(active), result };
+  return {
+    ...search,
+    fields,
+    advanced: null,
+    columns: columnsOf(active),
+    result,
+  };
 }

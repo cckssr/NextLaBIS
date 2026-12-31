@@ -7,6 +7,7 @@ import type {
   PropertyAssignment,
   PropertyTypeDefinition,
 } from "@/lib/properties/model";
+import { toKindProperties } from "@/lib/search/advanced/fieldList";
 import {
   conditionsOf,
   ME,
@@ -14,7 +15,7 @@ import {
   type QueryGroup,
 } from "@/lib/search/advanced/queryTree";
 import type { QueryContext } from "@/lib/search/advanced/resolveQuery";
-import type { SearchOptions } from "@/lib/search/model";
+import type { KindProperties, SearchOptions } from "@/lib/search/model";
 import {
   chosenTypes,
   commonAssignments,
@@ -161,6 +162,25 @@ export async function fetchSearchOptions(
     ...chosen,
     tags,
   };
+}
+
+/** All types of a kind with their properties. */
+export async function fetchKindProperties(
+  session: OpenbisSession,
+  kind: TypedKind,
+): Promise<KindProperties> {
+  const { name, area } = TYPES[kind];
+  const types = await searchAll(
+    session,
+    `search${name}Types`,
+    dto(`${area}.search.${name}TypeSearchCriteria`),
+    PAGE_TYPE[kind],
+    (reader, ref: Ref<EntityTypeDto>) => ({
+      code: reader.read(ref).code,
+      assignments: toAssignments(reader, ref),
+    }),
+  );
+  return toKindProperties(types);
 }
 
 /** The properties with these codes that the server has. */

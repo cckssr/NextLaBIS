@@ -43,7 +43,13 @@ export interface Condition {
   values: string[];
 }
 
-export type QueryRelation = "parent" | "child" | "object" | "collection";
+export const QUERY_RELATIONS = [
+  "parent",
+  "child",
+  "object",
+  "collection",
+] as const;
+export type QueryRelation = (typeof QUERY_RELATIONS)[number];
 
 export interface QueryGroup {
   type: "group";
@@ -61,6 +67,8 @@ export const TEXT_FIELDS = { any: "Any field", code: "Code", name: "Name" };
 
 /** Each condition is a search of its own in openBIS, and costs up to 1 s. */
 export const MAX_CONDITIONS = 20;
+/** In all conditions together, as each one of a list is a search, too. */
+export const MAX_VALUES = 100;
 /** Of groups, with the outermost one. */
 export const MAX_DEPTH = 5;
 

@@ -2,7 +2,7 @@ import type { TaggableKind as TypedKind } from "@/lib/entities/tags";
 import type { SearchPageData } from "../model";
 import { hasTypes, type SearchQuery } from "../searchQuery";
 import { parseQuery } from "./queryText";
-import type { QueryGroup } from "./queryTree";
+import { EMPTY_GROUP, type QueryGroup } from "./queryTree";
 import {
   getQueryFields,
   resolveQuery,
@@ -11,22 +11,19 @@ import {
   type ResolvedGroup,
 } from "./resolveQuery";
 
-/** The tree of an advanced search, or what is wrong with its text. */
-export function readWhere(
-  query: SearchQuery,
-):
-  | { tree: QueryGroup; page?: undefined }
-  | { tree: null; page: SearchPageData } {
-  const { query: tree, error } = parseQuery(query.where ?? "");
-  if (tree) return { tree };
-  const page = { query, problems: [error], fields: [], columns: [] };
-  return { tree: null, page: { ...page, result: null } };
+/** The tree of an advanced search; an empty one if its text has a mistake. */
+export function readWhere({ where }: SearchQuery): {
+  tree: QueryGroup;
+  error?: string;
+} {
+  const { query, error } = parseQuery(where ?? "");
+  return { tree: query ?? EMPTY_GROUP, error };
 }
 
 /** The search page without its result, and what to search for. */
 export function prepareAdvancedSearch(
   query: SearchQuery,
-  tree: QueryGroup,
+  { tree, error }: ReturnType<typeof readWhere>,
   context: Omit<QueryContext, "timeZone">,
 ): {
   kind: TypedKind;
@@ -43,8 +40,16 @@ export function prepareAdvancedSearch(
     search,
     page: {
       query,
-      problems,
-      fields: getQueryFields(kind, context),
+      problems: error ? [error] : problems,
+      fields: [],
+      advanced: {
+        tree,
+        fields: {
+          OBJECT: getQueryFields("OBJECT", context),
+          COLLECTION: getQueryFields("COLLECTION", context),
+          DATASET: getQueryFields("DATASET", context),
+        },
+      },
       columns: search ? resultColumnsOf(search) : [],
     },
   };

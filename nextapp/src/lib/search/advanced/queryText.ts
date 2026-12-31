@@ -4,8 +4,10 @@
  */
 import {
   EMPTY_GROUP,
+  QUERY_RELATIONS,
   MAX_CONDITIONS,
   MAX_DEPTH,
+  MAX_VALUES,
   conditionsOf,
   type Condition,
   type Operator,
@@ -17,14 +19,8 @@ import {
 /** Longer than any search with `MAX_CONDITIONS`; servers cut addresses at 8 KB. */
 export const MAX_QUERY_LENGTH = 4000;
 
-const RELATIONS: readonly QueryRelation[] = [
-  "parent",
-  "child",
-  "object",
-  "collection",
-];
 const isRelation = (text: string): text is QueryRelation =>
-  (RELATIONS as readonly string[]).includes(text);
+  (QUERY_RELATIONS as readonly string[]).includes(text);
 
 /** Operators that are written as they are, with a single value. */
 const SIMPLE_OPERATORS: readonly Operator[] = [
@@ -254,6 +250,8 @@ export function parseQuery(
     const query = new Parser(tokenize(text)).parse();
     if (conditionsOf(query).length > MAX_CONDITIONS)
       throw new QueryError(`It has more than ${MAX_CONDITIONS} conditions.`);
+    if (conditionsOf(query).flatMap(({ values }) => values).length > MAX_VALUES)
+      throw new QueryError(`It has more than ${MAX_VALUES} values.`);
     return { query };
   } catch (error) {
     if (!(error instanceof QueryError)) throw error;
