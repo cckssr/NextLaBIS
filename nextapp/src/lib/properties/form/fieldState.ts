@@ -9,6 +9,16 @@ export interface PropertyFieldState<TValue> {
   error?: string;
 }
 
+/** Whether two typed values of a property are equal. */
+export function isSameTypedValue<TValue>(
+  { isSame }: Pick<PropertyCodec<TValue>, "isSame">,
+  a: TValue | null,
+  b: TValue | null,
+): boolean {
+  if (a === b) return true;
+  return a !== null && b !== null && (isSame?.(a, b) ?? false);
+}
+
 /**
  * Parses a raw openBIS value with the data type's codec. A value that does
  * not parse is kept as `invalidValue`, so the field can show it and the user
@@ -20,5 +30,9 @@ export function rawToFieldState<TValue>(
 ): PropertyFieldState<TValue> {
   const result = codec.parse(raw ?? null);
   if (result.ok) return { value: result.value };
-  return { value: null, invalidValue: String(raw), error: result.error };
+  return {
+    value: null,
+    invalidValue: codec.toText?.(raw ?? null) ?? String(raw),
+    error: result.error,
+  };
 }

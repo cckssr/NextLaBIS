@@ -18,11 +18,11 @@ import {
   toHiddenCountText,
   type PropertyValueFormat,
 } from "@/lib/properties/format/formatPropertyValue";
+import { toEntries } from "@/lib/properties/listEntries";
 import {
   findListError,
   getEntryType,
   getListLayout,
-  toEntries,
   toListCopyText,
 } from "@/lib/properties/listProperty";
 import type {

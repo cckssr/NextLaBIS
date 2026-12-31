@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type ReactNode } from "react";
 
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
+import { isSameTypedValue } from "@/lib/properties/form/fieldState";
 import type { PropertyParseResult } from "@/lib/properties/model";
 import { afterPointerPress } from "./afterPointerPress";
 import type { PropertyFieldShellProps } from "./PropertyFieldShell";
@@ -23,6 +24,8 @@ export interface DraftFieldConfig<TValue> {
    * (decision 31). Omit it for fields with their own copy button.
    */
   toCopyText?(value: TValue): string;
+  /** Equality of values that are no primitives, as in the codec. */
+  isSame?(a: TValue, b: TValue): boolean;
 }
 
 /**
@@ -82,7 +85,7 @@ export function useDraftPropertyField<TValue>(
   );
 
   // Outside change: adjust state while rendering (no effect needed).
-  if (value !== syncedValue) {
+  if (!isSameTypedValue(config, value, syncedValue)) {
     setSyncedValue(value);
     setDraft(valueText);
     setFieldError(null);
@@ -105,7 +108,7 @@ export function useDraftPropertyField<TValue>(
   function commit(next: TValue | null) {
     // Clearing an invalid stored value is a change, although `value` was
     // already `null`.
-    if (next === syncedValue && !storedInvalid) return;
+    if (isSameTypedValue(config, next, syncedValue) && !storedInvalid) return;
     setStoredInvalid(false);
     setSyncedValue(next);
     onChange?.(next);

@@ -1,0 +1,40 @@
+/*
+ * Lies on the text of the input and marks the wrong entries. It repeats the
+ * box and the text of a Mantine `sm` textarea, so that both wrap alike.
+ */
+.marks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid transparent;
+  padding-block: calc(0.34375rem * var(--mantine-scale));
+  padding-inline: calc(0.75rem * var(--mantine-scale));
+  font-size: var(--mantine-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--mantine-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: transparent;
+  pointer-events: none;
+}
+
+.mark {
+  background-color: transparent;
+  color: transparent;
+  text-decoration: underline wavy var(--mantine-color-danger-text);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* The message is a button, but looks like any other error. */
+.error {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
+}
+
+.error:hover {
+  text-decoration: underline;
+}

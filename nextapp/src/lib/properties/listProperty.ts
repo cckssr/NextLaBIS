@@ -3,13 +3,14 @@ import {
   objectReferenceValidator,
   type ObjectReferenceOption,
 } from "./codecs/objectCodecs";
+import { LIST_ERRORS } from "./codecs/listCodec";
 import { vocabularyTermValidator } from "./codecs/vocabularyCodecs";
+import { toEntries } from "./listEntries";
 import type {
   PropertyDataType,
   PropertyTypeDefinition,
   RawPropertyValue,
 } from "./model";
-import { normalizeRawValue } from "./rawPropertyValue";
 
 /** Data type of the entries of each array type. */
 const ARRAY_ENTRY_TYPE: Partial<Record<PropertyDataType, PropertyDataType>> = {
@@ -30,15 +31,6 @@ export function getEntryType(
   if (propertyType.multiValue) return { ...propertyType, multiValue: false };
   const dataType = ARRAY_ENTRY_TYPE[propertyType.dataType];
   return dataType ? { ...propertyType, dataType } : null;
-}
-
-/** The entries of a stored list; none when it is unset. */
-export function toEntries(
-  raw: RawPropertyValue | undefined,
-): RawPropertyValue[] {
-  const value = normalizeRawValue(raw);
-  if (value === null) return [];
-  return Array.isArray(value) ? value : [value];
 }
 
 /**
@@ -97,7 +89,7 @@ export function findListError(
   if (!entryType) return null;
   for (const [index, entry] of toEntries(raw).entries()) {
     const error = findValueError(entryType, entry, objects);
-    if (error !== null) return `Entry ${index + 1}: ${error}`;
+    if (error !== null) return LIST_ERRORS.entry(index, error);
   }
   return null;
 }

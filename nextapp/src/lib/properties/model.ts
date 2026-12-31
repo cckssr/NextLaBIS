@@ -168,6 +168,10 @@ export type PropertyParseResult<TValue> =
 export interface PropertyCodec<TValue> {
   parse(raw: RawPropertyValue): PropertyParseResult<TValue>;
   serialize(value: TValue | null): RawPropertyValue;
+  /** Whether two values are equal; by default they are if they are identical. */
+  isSame?(a: TValue, b: TValue): boolean;
+  /** Text of a raw value that does not parse, to correct it. @default String */
+  toText?(raw: RawPropertyValue): string;
 }
 
 /**
