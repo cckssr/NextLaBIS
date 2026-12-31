@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Popover, Tooltip } from "@mantine/core";
+import { ActionIcon, Box, Popover, Tooltip } from "@mantine/core";
 import { IconHelpCircle } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 
@@ -41,11 +41,15 @@ export function SearchHelpButton({
         </Tooltip>
       </Popover.Target>
       <Popover.Dropdown
+        maw="calc(100vw - 20px)"
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setIsOpen(false);
         }}
       >
-        {children}
+        {/* A long help scrolls. */}
+        <Box mah="min(70dvh, 600px)" style={{ overflowY: "auto" }}>
+          {children}
+        </Box>
       </Popover.Dropdown>
     </Popover>
   );

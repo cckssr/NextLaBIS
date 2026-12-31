@@ -92,8 +92,11 @@ describe("a simple search as an advanced one, and back", () => {
   });
 });
 
-it.each(ADVANCED_EXAMPLES)("example: $label", ({ where }) => {
-  const { problems, result } = getSearchPageDataMock(query({ where }));
-  expect(problems).toEqual([]);
-  expect(result).not.toBeNull();
-});
+it.each(ADVANCED_EXAMPLES.flatMap(({ examples }) => examples))(
+  "example: $label",
+  ({ where }) => {
+    const { problems, result } = getSearchPageDataMock(query({ where }));
+    expect(problems).toEqual([]);
+    expect(result).not.toBeNull();
+  },
+);

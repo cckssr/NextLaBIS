@@ -180,7 +180,7 @@ export function AdvancedSearch({
             )
           }
           actions={
-            <SearchHelpButton label="How to build a search" width={360}>
+            <SearchHelpButton label="How to build a search" width={720}>
               <AdvancedTips />
             </SearchHelpButton>
           }

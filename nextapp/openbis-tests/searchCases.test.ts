@@ -464,7 +464,7 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     });
 
     it("can do its examples", async () => {
-      for (const { where } of ADVANCED_EXAMPLES)
+      for (const { where } of ADVANCED_EXAMPLES.flatMap((t) => t.examples))
         expect((await advanced(where)).kind).toBe("OBJECT");
     });
 
