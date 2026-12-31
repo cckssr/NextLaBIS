@@ -103,10 +103,7 @@ export const SwitchOff: Story = {
   args: { form: formOf("code starts QD and (name is empty or tag is a)") },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "More for this group" }),
-    );
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Switch off" }),
+      canvas.getByRole("button", { name: "Switch group off" }),
     );
     await expect(
       canvas.getByText("Objects where Code starts with “QD”"),

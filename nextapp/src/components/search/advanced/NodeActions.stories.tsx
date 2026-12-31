@@ -31,7 +31,9 @@ export const Default: Story = {
       );
       await userEvent.click(await screen.findByRole("menuitem", { name }));
     };
-    await choose("Switch off");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Switch condition off" }),
+    );
     await expect(args.onChange).toHaveBeenLastCalledWith({
       ...args.node,
       isOff: true,
@@ -63,9 +65,10 @@ export const Limited: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "More for this group" }),
     );
+    await screen.findByRole("menu");
     await expect(
-      await screen.findByRole("menuitem", { name: "Switch on" }),
-    ).toBeEnabled();
+      canvas.getByRole("button", { name: "Switch group on" }),
+    ).toBeInTheDocument();
     for (const name of ["Duplicate", "Move up", "Move down"])
       await expect(screen.getByRole("menuitem", { name })).toBeDisabled();
   },

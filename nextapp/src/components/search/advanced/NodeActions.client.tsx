@@ -42,25 +42,21 @@ export function NodeActions({
 }: NodeActionsProps) {
   const name = node.type === "group" ? "group" : "condition";
   const button = { variant: "subtle", color: "gray", size: 30 } as const;
-  const OffIcon = node.isOff ? IconEye : IconEyeOff;
+  // The icon shows the state, the label what a click does.
+  const OffIcon = node.isOff ? IconEyeOff : IconEye;
+  const offLabel = `Switch ${name} ${node.isOff ? "on" : "off"}`;
   return (
     <Group gap={0} wrap="nowrap">
       {/* Everything that is needed less often. */}
       <Menu position="bottom-end">
         <Menu.Target>
-          <Tooltip label="Switch off, duplicate, or move" withArrow>
+          <Tooltip label="Duplicate or move" withArrow>
             <ActionIcon {...button} aria-label={`More for this ${name}`}>
               <IconDots size={16} aria-hidden />
             </ActionIcon>
           </Tooltip>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<OffIcon size={14} aria-hidden />}
-            onClick={() => onChange({ ...node, isOff: !node.isOff })}
-          >
-            {node.isOff ? "Switch on" : "Switch off"}
-          </Menu.Item>
           <Menu.Item
             leftSection={<IconCopy size={14} aria-hidden />}
             disabled={!canDuplicate}
@@ -94,6 +90,16 @@ export function NodeActions({
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
+      {/* Keeps it in the form, but out of the search. */}
+      <Tooltip label={offLabel} withArrow>
+        <ActionIcon
+          {...button}
+          aria-label={offLabel}
+          onClick={() => onChange({ ...node, isOff: !node.isOff })}
+        >
+          <OffIcon size={16} aria-hidden />
+        </ActionIcon>
+      </Tooltip>
       <Tooltip label={`Remove ${name}`} withArrow>
         <ActionIcon
           {...button}
