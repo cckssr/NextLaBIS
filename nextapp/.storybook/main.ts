@@ -19,6 +19,7 @@ const config: StorybookConfig = {
         "Shell",
         ["AppShellContent", "Header", "Tabs", "Navigation"],
         "Dashboard",
+        "Search",
         "Entities",
         ["Page", "Actions", "Tables", "Relations", "History", "Create"],
         "Properties",

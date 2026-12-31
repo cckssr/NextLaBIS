@@ -14,6 +14,8 @@ import {
 
 import { writeEntityTabs } from "@/lib/navigation/entityTabs";
 import { NAVIGATION_WIDTH } from "@/lib/navigation/navigationState";
+import { clearRecentSearches } from "@/lib/search/recentSearches";
+import { searchEntitiesMock } from "@/lib/search/mockProvider";
 import { toPlainText } from "@/lib/richText/richTextValue";
 
 import AppShellContent from "./AppShellContent.client";
@@ -52,10 +54,14 @@ const meta = {
       loadPath: async (kind, id) => getNavigationPathMock(kind, id),
       loadEntities: async (pages) => getNavigationEntitiesMock(pages),
     },
+    onSearch: async (text) => searchEntitiesMock(text),
     children: <PageContent />,
   },
   // Stories share the storage of the browser tab.
-  beforeEach: () => writeEntityTabs([]),
+  beforeEach: () => {
+    writeEntityTabs([]);
+    clearRecentSearches(undefined);
+  },
 } satisfies Meta<typeof AppShellContent>;
 
 export default meta;
@@ -76,7 +82,7 @@ function route(pathname: string, activeLabel: string | null): Story {
   return {
     parameters: { nextjs: { navigation: { pathname } } },
     play: async ({ canvas }) => {
-      const labels = ["Dashboard", "Search", "Create", "Settings"];
+      const labels = ["Dashboard", "Create", "Settings"];
       for (const name of labels) {
         const link = canvas.getByRole("link", { name });
         if (name === activeLabel) {
@@ -97,14 +103,35 @@ export const EmptyContent: Story = {
   args: { children: null },
 };
 
-export const SearchRoute: Story = route("/search", "Search");
-
 export const CreateRoute: Story = route("/create", "Create");
 
 export const SettingsRoute: Story = route("/settings", "Settings");
 
 /** Entity pages have no nav button of their own: none is active. */
 export const SpaceRoute: Story = route(shellRoutesMock.space, null);
+
+/** The button and Ctrl+K open the search, also while typing somewhere else. */
+export const Search: Story = {
+  args: { children: <input aria-label="Field on the page" /> },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Search" });
+    await userEvent.click(button);
+    const field = await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+
+    await userEvent.click(canvas.getByLabelText("Field on the page"));
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await userEvent.type(
+      await screen.findByRole("searchbox", { name: "Search" }),
+      "QD_B1_001",
+    );
+    const [first] = await screen.findAllByRole("link", { name: /QD_B1_001/ });
+    await expect(first).toHaveAttribute("href", shellRoutesMock.object);
+  },
+};
 
 /** The menu button opens the tree, with the entity of the page marked. */
 export const NavigationOpen: Story = {
@@ -191,6 +218,35 @@ export const PageBesideNavigation: Story = {
     await expect(Math.abs(left - Math.max(right + 16, centered))).toBeLessThan(
       10,
     );
+  },
+};
+
+/**
+ * A short page leaves room for the scrollbar without showing it. Checks the
+ * style, because the browser of the tests hides all scrollbars.
+ */
+export const RoomForScrollbar: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const root = getComputedStyle(document.documentElement);
+    await expect(root.overflowY).toBe("scroll");
+    await expect(root.scrollbarColor).toBe("rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(document.body).scrollbarColor).toBe("auto");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
+    await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(root.overflowY).not.toBe("scroll"));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(root.overflowY).toBe("scroll"));
+  },
+};
+
+/** The scrollbar is visible as soon as there is something to scroll. */
+export const ScrollbarOnLongPage: Story = {
+  args: { children: <PageContent sections={30} /> },
+  play: async () => {
+    const root = getComputedStyle(document.documentElement);
+    await waitFor(() => expect(root.scrollbarColor).toBe("auto"));
   },
 };
 

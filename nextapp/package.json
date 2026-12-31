@@ -14,6 +14,8 @@
     "build-storybook": "storybook build",
     "test-unit": "vitest run --project=unit",
     "test-openbis": "vitest run --project=openbis --project=openbis-writing --disableConsoleIntercept --reporter=verbose",
+    "test-openbis-search": "vitest run --project=openbis --project=openbis-writing --disableConsoleIntercept --reporter=verbose openbis-tests/search",
+    "time-openbis-search": "node scripts/time-openbis-search.mjs",
     "seed-openbis": "node scripts/seed-openbis.mjs",
     "test-storybook": "vitest run --project=storybook"
   },

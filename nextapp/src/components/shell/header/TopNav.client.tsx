@@ -13,6 +13,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import {
+  IconAdjustmentsHorizontal,
   IconDashboard,
   IconSearch,
   IconSquareRoundedPlus,
@@ -24,6 +25,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { PersonRef } from "@/lib/model/OpenBISModel";
+import { advancedSearchHref } from "@/lib/search/advanced/convertQuery";
 import classes from "./TopNav.module.css";
 import { UserMenu } from "./UserMenu.client";
 
@@ -40,6 +42,8 @@ export interface TopNavProps {
    */
   isNavigationOpen: { mobile: boolean; desktop: boolean };
   toggleNavigation: { mobile: () => void; desktop: () => void };
+  /** Opens the search; also done by its shortcut, which the button names. */
+  onOpenSearch: () => void;
   /** Who is signed in. Mock data has no login and shows a made-up name. */
   user?: PersonRef;
   /** Second row of the header on wide screens, e.g. `EntityTabs`. */
@@ -48,14 +52,19 @@ export interface TopNavProps {
   compactChildren?: ReactNode;
 }
 
-const VIEWS = [
+const VIEWS: {
+  href?: string;
+  icon: Icon;
+  label: string;
+  viewType?: string;
+}[] = [
   {
     href: "/dashboard",
     icon: IconDashboard,
     label: "Dashboard",
     viewType: "dashboard",
   },
-  { href: "/search", icon: IconSearch, label: "Search", viewType: "search" },
+  { icon: IconSearch, label: "Search", viewType: "search" },
   {
     href: "/create",
     icon: IconSquareRoundedPlus,
@@ -75,6 +84,7 @@ const VIEWS = [
  *
  * Responsibilities:
  * - Links to the main pages; the title leads to the dashboard
+ * - Button that opens the search, and beside it the link to the advanced one
  * - Toggle sidebar navigation
  * - Display user identity
  *
@@ -90,6 +100,7 @@ export function TopNav({
   navigationId,
   isNavigationOpen,
   toggleNavigation,
+  onOpenSearch,
   user,
   children,
   compactChildren,
@@ -144,7 +155,7 @@ export function TopNav({
           </span>
         </UnstyledButton>
 
-        {/* Main pages */}
+        {/* Main pages, and the search. */}
         <Group
           ml={{ base: "auto", sm: "xl" }}
           className={classes.views}
@@ -153,9 +164,10 @@ export function TopNav({
         >
           {VIEWS.map((view) => (
             <NavigationButton
-              key={view.viewType}
+              key={view.label}
               {...view}
               isActive={currentView.type === view.viewType}
+              onOpenSearch={onOpenSearch}
             />
           ))}
         </Group>
@@ -189,52 +201,88 @@ export function TopNav({
 }
 
 interface NavigationButtonProps {
-  href: string;
+  /** Without it, a button: the search opens above the page. */
+  href?: string;
   icon: Icon;
   label: string;
   isActive: boolean;
+  onOpenSearch: () => void;
 }
 
 /**
  * Link to a main page: icon and label on wide screens, only the icon on small
  * ones. A link, so unsaved changes can stop it. On phones the title replaces
- * the one to the dashboard.
+ * the one to the dashboard. The search looks the same, but is a button, with
+ * the link to the advanced search as its second half.
  */
 function NavigationButton({
   href,
   icon: IconComponent,
   label,
   isActive,
+  onOpenSearch,
 }: NavigationButtonProps) {
+  const variant = isActive ? "light" : "subtle";
+  const wide = {
+    size: "sm",
+    leftSection: <IconComponent stroke={1.5} />,
+    visibleFrom: "md",
+    children: <Text>{label}</Text>,
+  };
+  const small = {
+    "aria-label": label,
+    title: label,
+    size: "lg",
+    hiddenFrom: "md",
+    children: <IconComponent stroke={1.5} />,
+  };
+
+  if (href === undefined) {
+    const buttonProps = {
+      variant,
+      onClick: onOpenSearch,
+      title: `${label} (Ctrl+K or ⌘K)`,
+      "aria-haspopup": "dialog" as const,
+      "aria-keyshortcuts": "Control+K Meta+K",
+    };
+    return (
+      <Group wrap="nowrap" className={classes.search}>
+        <Button {...wide} {...buttonProps} pe="xs" />
+        <ActionIcon {...small} {...buttonProps} />
+        {/* Straight to the form. Phones have no room; the window leads there. */}
+        <ActionIcon
+          component={Link}
+          href={advancedSearchHref()}
+          variant={variant}
+          size="input-sm"
+          visibleFrom="sm"
+          className={classes.advanced}
+          aria-label="Advanced search"
+          title="Advanced search"
+          aria-current={isActive ? "page" : undefined}
+        >
+          <IconAdjustmentsHorizontal size={18} stroke={1.5} />
+        </ActionIcon>
+      </Group>
+    );
+  }
+
   const linkProps = {
     component: Link,
     href,
-    variant: isActive ? "light" : "subtle",
+    variant,
     "aria-current": isActive ? ("page" as const) : undefined,
   };
-
   return (
     <>
       {/* Wide screens: icon and label. */}
-      <Button
-        {...linkProps}
-        size="sm"
-        leftSection={<IconComponent stroke={1.5} />}
-        visibleFrom="md"
-      >
-        <Text>{label}</Text>
-      </Button>
+      <Button {...wide} {...linkProps} />
       {/* Small screens: icon only. */}
       <ActionIcon
+        {...small}
         {...linkProps}
-        aria-label={label}
-        title={label}
-        size="lg"
-        hiddenFrom="md"
         visibleFrom={href === "/dashboard" ? "sm" : undefined}
-      >
-        <IconComponent stroke={1.5} />
-      </ActionIcon>
+      />
     </>
   );
 }

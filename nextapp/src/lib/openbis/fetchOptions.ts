@@ -27,17 +27,23 @@ export const NAMED_TYPE = {
 export const PERSON = dto("person.fetchoptions.PersonFetchOptions");
 export const TAG = dto("tag.fetchoptions.TagFetchOptions");
 
+/** Everything that `toPropertyType` reads. */
+export const PROPERTY_TYPE = dto(
+  "property.fetchoptions.PropertyTypeFetchOptions",
+  {
+    vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
+      terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
+    }),
+    sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
+  },
+);
+
 /** Everything about the properties of a type that `toAssignments` reads. */
 const ALL_ASSIGNMENTS = {
   propertyAssignments: dto(
     "property.fetchoptions.PropertyAssignmentFetchOptions",
     {
-      propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions", {
-        vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
-          terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
-        }),
-        sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
-      }),
+      propertyType: PROPERTY_TYPE,
       plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
     },
   ),
@@ -72,22 +78,27 @@ export const ROW = {
   }),
 };
 
+const SORT_OPTIONS = {
+  space: "Space",
+  project: "Project",
+  experiment: "Experiment",
+  sample: "Sample",
+  dataset: "DataSet",
+};
+
 /**
  * Sorts a search by these fields: the first one decides, the others only for
  * equal values. openBIS ignores a field it does not know.
  */
 export const sortBy = (
-  kind: "sample" | "dataset",
+  kind: keyof typeof SORT_OPTIONS,
   ...fields: { field: string; descending?: boolean }[]
 ) =>
-  dto(
-    `${kind}.fetchoptions.${kind === "sample" ? "Sample" : "DataSet"}SortOptions`,
-    {
-      sortings: fields.map(({ field, descending = false }) =>
-        dto("common.fetchoptions.Sorting", {
-          field,
-          order: dto("common.fetchoptions.SortOrder", { asc: !descending }),
-        }),
-      ),
-    },
-  );
+  dto(`${kind}.fetchoptions.${SORT_OPTIONS[kind]}SortOptions`, {
+    sortings: fields.map(({ field, descending = false }) =>
+      dto("common.fetchoptions.Sorting", {
+        field,
+        order: dto("common.fetchoptions.SortOrder", { asc: !descending }),
+      }),
+    ),
+  });

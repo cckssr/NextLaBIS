@@ -104,7 +104,9 @@ export const KeepsFocus: Story = {
 /** Ctrl+Alt+Shift+arrow moves the current tab, and keeps it open. */
 export const MoveWithKeys: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.keyboard("{Control>}{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}{/Control}");
+    await userEvent.keyboard(
+      "{Control>}{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}{/Control}",
+    );
     await expect(args.onMove).toHaveBeenCalledWith(hrefs[0], 1);
     await expect(args.onPin).toHaveBeenCalledWith(hrefs[0]);
     await expect(canvas.getByRole("status")).toHaveTextContent(

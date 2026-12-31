@@ -3,7 +3,7 @@ import { Card, Grid, GridCol, Skeleton, Stack } from "@mantine/core";
 import { LoadingPage } from "@/components/shared/LoadingPage/LoadingPage";
 import { ActivitiesOverviewCard } from "./ActivitiesOverviewCard.server";
 import { DashboardHeader } from "./DashboardHeader.server";
-import { SearchCard } from "./SearchCard.server";
+import { RecentPagesCard } from "./RecentPagesCard.client";
 
 /** The dashboard while its spaces load. The other parts need no data. */
 export function DashboardSkeleton() {
@@ -11,8 +11,7 @@ export function DashboardSkeleton() {
     <LoadingPage>
       <Stack>
         <DashboardHeader />
-        <SearchCard />
-        {/* Spaces on the left, activities on the right; below each other on phones. */}
+        {/* Spaces on the left, what the user did on the right; below each other on phones. */}
         <Grid mt="md" gap="md">
           <GridCol span={{ base: 12, md: 8 }}>
             <Card withBorder p="lg" radius="lg">
@@ -24,7 +23,10 @@ export function DashboardSkeleton() {
             </Card>
           </GridCol>
           <GridCol span={{ base: 12, md: 4 }}>
-            <ActivitiesOverviewCard />
+            <Stack gap="md">
+              <RecentPagesCard />
+              <ActivitiesOverviewCard />
+            </Stack>
           </GridCol>
         </Grid>
       </Stack>

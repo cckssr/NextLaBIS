@@ -1,6 +1,6 @@
 import { ActivitiesOverviewCard } from "@/components/dashboard/ActivitiesOverviewCard.server";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader.server";
-import { SearchCard } from "@/components/dashboard/SearchCard.server";
+import { RecentPagesCard } from "@/components/dashboard/RecentPagesCard.client";
 import { SpacesOverviewCard } from "@/components/dashboard/SpacesOverviewCard.server";
 import type { Metadata } from "next";
 import { Grid, GridCol, Stack } from "@mantine/core";
@@ -27,8 +27,7 @@ export default async function DashboardPage({
   return (
     <Stack>
       <DashboardHeader />
-      <SearchCard />
-      {/* Spaces on the left, activities on the right; below each other on phones. */}
+      {/* Spaces on the left, what the user did on the right; below each other on phones. */}
       <Grid mt="md" gap="md">
         <GridCol span={{ base: 12, md: 8 }}>
           <SpacesOverviewCard
@@ -38,7 +37,10 @@ export default async function DashboardPage({
           />
         </GridCol>
         <GridCol span={{ base: 12, md: 4 }}>
-          <ActivitiesOverviewCard />
+          <Stack gap="md">
+            <RecentPagesCard />
+            <ActivitiesOverviewCard />
+          </Stack>
         </GridCol>
       </Grid>
     </Stack>

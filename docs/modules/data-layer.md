@@ -48,6 +48,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
 | `history`     | `getEntityHistory`, `getEntityState`, `getPastValues` | [History](entity-views.md#history) of all entities but spaces, their [state at an earlier time](entity-views.md#state-at-an-earlier-time), and old values for the form |
+| `search`      | `getSearchPage`, `searchEntities`, `getFilterChoices` | [Search](search.md) for entities of every kind; the second is called by `/api/search`, the third by `/api/search/choices` |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model

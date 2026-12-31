@@ -7,7 +7,7 @@ import {
   Text,
   useAppShellResize,
 } from "@mantine/core";
-import { useMediaQuery, useMounted } from "@mantine/hooks";
+import { useHotkeys, useMediaQuery, useMounted } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,14 +26,18 @@ import {
   loadNavigationEntities,
   loadNavigationPath,
 } from "@/lib/navigation/navigationRequests";
+import type { SearchEntities } from "@/lib/search/model";
+import { requestSearch } from "@/lib/search/searchRequests";
+import { parseEntityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
 import { EntityTabs } from "./tabs/EntityTabs.client";
 import { EntityTabsMenu } from "./tabs/EntityTabsMenu.client";
 import { SideNav, type SideNavProps } from "./navigation/SideNav.client";
 import { TopNav } from "./header/TopNav.client";
+import { QuickSearch } from "./search/QuickSearch.client";
 import { useEntityTabs } from "./tabs/useEntityTabs";
-import { useRecentPages } from "./navigation/useRecentPages";
+import { useRecentPages } from "@/components/shared/useRecentPages";
 
 /** Of the main navigation, and of the tabs below it on wide screens. */
 const HEADER_HEIGHT = 60;
@@ -69,6 +73,7 @@ function getViewType(pathname: string): string {
  *
  * @property title - Name of this installation, shown in the header
  * @property navigation - How the side navigation loads and starts
+ * @property onSearch - Finds entities for the quick search
  * @property user - Who is signed in
  * @property {React.ReactNode} children - The main content of the application
  */
@@ -88,6 +93,8 @@ export interface AppShellContentProps {
     /** Leaves room for tabs until the browser has said which are open. */
     defaultHasTabs?: boolean;
   };
+  /** Finds entities, by default with the route of the app. */
+  onSearch?: SearchEntities;
   /** Who is signed in, see `TopNav`. */
   user?: PersonRef;
   children: React.ReactNode;
@@ -112,6 +119,7 @@ export interface AppShellContentProps {
 export default function AppShellContent({
   title,
   navigation,
+  onSearch = requestSearch,
   user,
   children,
 }: AppShellContentProps) {
@@ -136,6 +144,10 @@ export default function AppShellContent({
   const [desktopOpen, setDesktopOpen] = useState(defaultOpen);
   const isOpen = mobileOpen || desktopOpen;
   const isPhone = useMediaQuery(PHONE);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Also in a text field, but not in a rich text: there it adds a link.
+  useHotkeys([["mod+K", () => setSearchOpen(true)]], []);
 
   // A link on the page disappears with it, and so does the focus. Without
   // this, the keyboard would start over at the top of the window.
@@ -271,6 +283,7 @@ export default function AppShellContent({
           mobile: () => setMobileOpen(!mobileOpen),
           desktop: toggleDesktop,
         }}
+        onOpenSearch={() => setSearchOpen(true)}
         user={user}
         compactChildren={
           entityTabs.tabs.length > 0 && (
@@ -301,6 +314,15 @@ export default function AppShellContent({
           />
         )}
       </TopNav>
+
+      {/* Opened by the button in the header. */}
+      <QuickSearch
+        opened={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSearch={onSearch}
+        userId={user?.userId}
+        page={parseEntityHref(pathname)}
+      />
 
       {/* Side navigation, opened by the menu button. */}
       <AppShell.Navbar

@@ -49,6 +49,9 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
+| `searchAllKinds.ts`, `fetchSearchPage.ts` | The [search](search.md) for entities of every kind: the best results, and all of one kind page by page |
+| `fetchSearchOptions.ts`, `searchFilterCriteria.ts` | The filters of the search: what they offer, and their criteria |
+| `searchHit.ts` | Translates DTOs into results of a search |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
 | `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
@@ -63,6 +66,14 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **A permId is unique only within a kind.** On 20.10, a project and a collection can have the same one, as `/DEFAULT/DEFAULT` and its collection do. Compare the kind as well (`navigationKey`, `toPlaceId`).
 - **A relation can be limited.** Its fetch options take `from` and `count`, so one related entity is enough to know that there are some. A search with `count: 0` returns only the number.
 - **A search for a part of a text ignores the case.** `?` and `*` are wildcards, and `\` escapes them. On openBIS 7, a search also finds the property `NAME` as `$NAME`.
+- **The full-text search fails on a backslash** (`searchGlobally`), escaped or not, so `parseSearchWords` leaves it out. The search also reduces English words to their stem: "dots" finds "dot", and the value it names then does not contain the word.
+- **Two texts in one full-text search are hardly ever found.** openBIS compares the results of both including their scores, and keeps only the equal ones.
+- **On openBIS 7, a search in all properties also finds an object by the values of the objects it links to.** 20.10 finds it only by their ids.
+- **A search for a property fails if the data type does not fit**, e.g. a number for a `VARCHAR`, or if no property has the code. A `DATE` must have no time zone, a `TIMESTAMP` needs one; without it, the zone of the server counts.
+- **`SamplePropertySearchCriteria` is of no use.** 20.10 ignores its content and finds every object with a value, 7 accepts only the code and the permId. A `StringPropertySearchCriteria` finds a linked object by code and permId on both.
+- **Spaces have no modifier and no date of the last change**, and spaces and projects no tags. Searching for these is an SQL error.
+- **No text can end with a backslash** in a search, however it is escaped. `searchCriteria.ts` sends `?` for each, which stands for any character.
+- **20.10 has no search for the permId of a dataset**, and answers with an error. It is the code of the dataset, so search for that.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
 - **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
@@ -148,6 +159,18 @@ OPENBIS_TEST_PASSWORD=…
 - **The navigation tree is opened completely**: every entity must be below each of its parents, and only there. The filter must find a selection of objects on every level.
 - **The result depends on the data of the server.** The output says how many values of each data type were tested, and which types no object has.
 - **Differences are named** with the object, the field, and both values. They can contain real data, so do not copy them into an issue.
+
+### Only the search
+
+```bash
+npm run test-openbis-search                     # only the tests of the search
+npm run time-openbis-search                     # how long searches take
+npm run time-openbis-search -- --runs=10 cdse quantum
+```
+
+- **The tests of known values need `OPENBIS_TEST_WRITE=1`.** They create a type with a property for most data types, a vocabulary, and objects with special characters, long texts, numbers, dates, and links. Then they compare exactly which objects a text finds, and delete everything again. After an interrupted run, a type and a space `NLB_TEST_SEARCH_…` stay behind.
+- **`OPENBIS_TEST_OTHER_USER` and `OPENBIS_TEST_OTHER_PASSWORD`** name a user with a role in any other space, who must find none of these objects. Without them, this test is skipped.
+- **The times are the median of several runs**, one after the other, from this computer. The script changes nothing, and marks what takes longer than a second. Its words come from the names of objects; other words follow the options.
 
 The tests are in `nextapp/openbis-tests/`. Every function that is added to the adapter gets a test there, next to its recordings.
 

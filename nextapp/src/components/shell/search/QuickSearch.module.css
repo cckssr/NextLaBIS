@@ -1,0 +1,58 @@
+.field {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+
+  /* The field has no border; its focus ring is as high as the button. */
+  & input:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.body {
+  padding: var(--mantine-spacing-xs);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* The results of the last text, until those of the new one are there. */
+  &[data-outdated] {
+    opacity: 0.6;
+  }
+}
+
+.hit {
+  display: flex;
+  gap: var(--mantine-spacing-sm);
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-sm);
+
+  /* What Enter opens, unless the focus is on another one. */
+  .list:not(:focus-within) &[data-next] {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+@media (hover: hover) {
+  .hit:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}

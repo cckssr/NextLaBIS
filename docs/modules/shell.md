@@ -16,6 +16,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/navigation/`
 | – | `PageError` | Message when a page could not be loaded or failed in the browser ([Errors and logging](logging.md)) |
 | `header/` | `TopNav` | Header with title, main navigation, and user |
 | `header/` | `UserMenu` | The user who is signed in, and "Sign out" |
+| `search/` | `QuickSearch` | [Search](search.md) for entities of every kind, in a window above the page |
 | `tabs/` | `EntityTabs` | The entity pages that are open, second row of the header on wide screens |
 | `tabs/` | `EntityTabsMenu` | All open pages in a list, and "Close all"; replaces the tabs on phones |
 | `navigation/` | `SideNav` | Tree of the current page, with what the browser remembers |
@@ -33,6 +34,7 @@ Pages that exist are links, not buttons with `router.push`: they open in a new t
 ## Header
 
 - **The title leads to the dashboard.** It is the name of the installation ([Configuration](configuration.md)), so it can have any length: it ends with "…" where the space ends, and only the logo stays if there is hardly any.
+- **"Search" is a button, not a link:** it opens the [quick search](search.md) above the current page. It is marked on the [search page](search.md#the-search-page), to which the window leads. The icon at its right edge links straight to that page; on phones only the window has that link.
 - **On phones the header has one row.** The title replaces the button to the dashboard, and a button with the number of open pages replaces the row of tabs. Its menu lists the pages and can keep or close the current one.
 
 ## Tabs of open pages
@@ -57,6 +59,8 @@ The rules are pure functions in `lib/navigation/entityTabs.ts`; `useEntityTabs` 
 
 The page is centered in the window, not in the space beside the navigation. Opening or widening the navigation moves the page only as far as the space is needed; on wide screens it does not move at all. The rule is in `AppShellContent.module.css`; pages set no outer width themselves.
 
+**The scrollbar does not move the page.** The shell always leaves room for it. On pages that are too short to scroll it is invisible; browsers without scroll-driven animations show an empty scrollbar there. Behind a modal, Mantine removes the scrollbar and fills its room. `scrollbar-gutter` is no alternative: short pages would move when a modal opens.
+
 **The headers never cover the focus.** `AppShellContent.module.css` gives everything on the page that can have the focus a scroll margin of the height of the header, plus `--entity-sticky-header-height` if the page has a sticky header. The bar for saving adds a scroll padding below. A new part that sticks to the window takes back both for its own buttons, or the page moves with every step of the Tab key.
 
 **After a link on the page was followed, the focus is on the new page.** The link is gone, so the browser would start over at the top of the window. A link in the header or the navigation keeps the focus.
@@ -66,7 +70,7 @@ The page is centered in the window, not in the space beside the navigation. Open
 The tree keeps the nesting of openBIS, but no level can push the others out of view:
 
 - **Long levels are shortened.** A level with more than 12 entries shows the first ten. "Show 20 more" makes it longer in place; "Show all" opens the whole level in a drawer next to the tree, with codes and dates. The entity of the current page is always shown, even if it is further down, and scrolled into view when the page opens.
-- **The pages opened last are above the tree.** Five at most, without the current page. The browser stores only their ids (`lib/navigation/recentPages.ts`); names are loaded each time, so they are current, and entities that are gone or not readable are left out. While filtering, the matches get the space.
+- **The pages opened last are above the tree.** Five at most, without the current page. The dashboard lists them, too (`useRecentPages` in `components/shared`). The browser stores only their ids (`lib/navigation/recentPages.ts`); names are loaded each time, so they are current, and entities that are gone or not readable are left out. While filtering, the matches get the space.
 - **One filter for the whole tree.** It stays above the tree and also finds entries in levels that were not open. Matches keep their parents; long levels stay shortened. Without the filter the tree is as it was before. "Show all" takes the filter over.
 - **The drawer covers the page only while it is open.** It lies beside the navigation, so the page keeps its width, and it closes when an entry is opened.
 - **Lab notebook and inventory are separate sections.** openBIS has no such separation, so each space carries its section as data (`section` of `NavigationNode`). Spaces without one follow below. The section titles stay in view while the tree scrolls, and a click on one scrolls to its section. Each section can be closed; the current page and matches of the filter open it.

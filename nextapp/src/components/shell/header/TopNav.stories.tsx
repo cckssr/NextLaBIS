@@ -24,6 +24,7 @@ const meta = {
     currentView: { type: "dashboard" },
     isNavigationOpen: { mobile: false, desktop: false },
     toggleNavigation: { mobile: fn(), desktop: fn() },
+    onOpenSearch: fn(),
   },
 } satisfies Meta<typeof TopNav>;
 
@@ -33,12 +34,23 @@ type Story = StoryObj<typeof meta>;
 /** Dashboard is the active view. */
 export const Default: Story = {};
 
-export const SearchActive: Story = {
-  args: { currentView: { type: "search" } },
-};
-
 export const CreateActive: Story = {
   args: { currentView: { type: "create-object" } },
+};
+
+/** Both halves of the search are marked on the search page. */
+export const SearchActive: Story = {
+  args: { currentView: { type: "search" } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Advanced search" }),
+    ).toHaveAttribute("aria-current", "page");
+  },
+};
+
+/** Between phones and wide screens there are only icons. */
+export const Tablet: Story = {
+  globals: { viewport: { value: "tablet", isRotated: false } },
 };
 
 export const SettingsActive: Story = {
@@ -104,12 +116,20 @@ export const Mobile: Story = {
     await expect(args.toggleNavigation.mobile).toHaveBeenCalledOnce();
     await expect(args.toggleNavigation.desktop).not.toHaveBeenCalled();
     await expect(canvas.queryByRole("link", { name: "Dashboard" })).toBeNull();
+    // The window of the search leads there.
+    await expect(
+      canvas.queryByRole("link", { name: "Advanced search" }),
+    ).toBeNull();
     await expect(
       canvas.getByRole("link", { name: "NextLaBIS, home" }),
     ).toHaveAttribute("href", "/dashboard");
-    for (const name of ["Search", "Create", "Settings"]) {
-      // The icon-only link: it has no text, so the name is its aria-label.
-      const button = canvas.getByRole("link", { name });
+    for (const [role, name] of [
+      ["button", "Search"],
+      ["link", "Create"],
+      ["link", "Settings"],
+    ]) {
+      // Only an icon: it has no text, so the name is its aria-label.
+      const button = canvas.getByRole(role, { name });
       await expect(button).toHaveAttribute("aria-label", name);
       const { right, bottom } = button.getBoundingClientRect();
       await expect(right).toBeLessThanOrEqual(window.innerWidth);
@@ -118,7 +138,10 @@ export const Mobile: Story = {
   },
 };
 
-/** The main pages are links, so they also open in a new tab. */
+/**
+ * The main pages are links, so they also open in a new tab. The search opens
+ * [above the page](?path=/docs/shell-search-quicksearch--docs).
+ */
 export const Interactions: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
@@ -129,7 +152,7 @@ export const Interactions: Story = {
     for (const [name, href] of [
       ["NextLaBIS, home", "/dashboard"],
       ["Dashboard", "/dashboard"],
-      ["Search", "/search"],
+      ["Advanced search", "/search?kind=object&where="],
       ["Create", "/create"],
       ["Settings", "/settings"],
     ]) {
@@ -138,5 +161,8 @@ export const Interactions: Story = {
         href,
       );
     }
+
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
+    await expect(args.onOpenSearch).toHaveBeenCalledOnce();
   },
 };
