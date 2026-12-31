@@ -110,8 +110,13 @@ export const PickSeveral: Story = {
       first.code,
       second.code,
     ]);
+    // Only the chosen terms have a check mark.
+    const marks = () =>
+      options.slice(0, 3).map((option) => !!option.querySelector("svg"));
+    await expect(marks()).toEqual([true, true, false]);
     // Picking a term again removes it.
     await userEvent.click(options[0]);
+    await expect(marks()).toEqual([false, true, false]);
     await expect(args.onChange).toHaveBeenLastCalledWith([second.code]);
   },
 };

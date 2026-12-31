@@ -54,7 +54,7 @@ export interface ObjectListFieldProps extends PropertyFieldProps<
  * It searches like the
  * [field of a single object](?path=/docs/properties-fields-objectpropertyfield--docs).
  * After an object was picked, the search is empty and stays open for the next
- * one. An entry that does not resolve stays, with its error, until it is
+ * one. Linked objects have a check mark there, and picking one removes it. An entry that does not resolve stays, with its error, until it is
  * removed.
  *
  * Objects the user may not see are missing here without a hint, so saving is
@@ -95,11 +95,21 @@ export function ObjectListField(props: ObjectListFieldProps) {
       onPick?.(object);
       onChange?.([...references, object.permId]);
     },
-    exclude: new Set(entries.flatMap(({ object }) => object?.permId ?? [])),
+    onUnpick: ({ permId }) =>
+      change(
+        references.filter(
+          (_, index) => entries[index].object?.permId !== permId,
+        ),
+      ),
+    picked: new Set(entries.flatMap(({ object }) => object?.permId ?? [])),
     clearAfterPick: true,
     stayOpen: true,
     withType: !objectTypeCode,
   });
+
+  function change(next: readonly string[]) {
+    onChange?.(next.length > 0 ? next : null);
+  }
 
   function remove(index: number) {
     const next = references.toSpliced(index, 1);
@@ -107,7 +117,7 @@ export function ObjectListField(props: ObjectListFieldProps) {
     const buttons = listRef.current?.querySelectorAll("button") ?? [];
     const neighbour = buttons[index + 1] ?? buttons[index - 1];
     (neighbour ?? searchRef.current)?.focus();
-    onChange?.(next.length > 0 ? next : null);
+    change(next);
   }
 
   return (

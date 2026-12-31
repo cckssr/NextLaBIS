@@ -107,26 +107,33 @@ export const Mandatory: Story = {
   },
 };
 
-/** The search stays open after a click, without the objects chosen already. */
+/** The search stays open after a click, with a check mark at chosen objects. */
 export const PickSeveral: Story = {
   args: caseArgs(listCases.objectsEmpty),
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("combobox");
     await userEvent.click(input);
-    const [first] = await screen.findAllByRole("option");
-    const firstText = first.textContent;
-    await userEvent.click(first);
+    await userEvent.click((await screen.findAllByRole("option"))[0]);
     await expect(args.onChange).toHaveBeenLastCalledWith([expect.any(String)]);
     await expect(input).toHaveFocus();
-    const [second] = await screen.findAllByRole("option");
-    await expect(second).toBeVisible();
-    await expect(second.textContent).not.toBe(firstText);
-    await userEvent.click(second);
+    await waitFor(() =>
+      expect(screen.getByRole("option", { name: /, selected$/ })).toBeVisible(),
+    );
+    await userEvent.click(screen.getAllByRole("option")[1]);
     await expect(args.onChange).toHaveBeenLastCalledWith([
       expect.any(String),
       expect.any(String),
     ]);
     await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
+    // Picking an object again removes it.
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("option", { name: /, selected$/ }),
+      ).toHaveLength(2),
+    );
+    await userEvent.click(screen.getAllByRole("option")[0]);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(1);
+    await expect(input).toHaveFocus();
     // Escape closes the search, a click opens it again.
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
@@ -149,6 +156,10 @@ export const ScanSeveral: Story = {
       );
       await expect(input).toHaveValue("");
     }
+    // The same code once more removes nothing.
+    await userEvent.type(input, `${objects[1].permId}{Enter}`);
+    await waitFor(() => expect(input).toHaveValue(""));
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
     await expect(args.onChange).toHaveBeenLastCalledWith(
       objects.map(({ permId }) => permId),
     );
