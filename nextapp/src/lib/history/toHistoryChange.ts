@@ -38,13 +38,19 @@ function toCommentChange(
   };
 }
 
+/** Stored entries in a line; an array among them stays recognizable. */
+const joinEntries = (entries: readonly unknown[]): string =>
+  entries
+    .map((entry) => (Array.isArray(entry) ? entry.join("; ") : String(entry)))
+    .join(entries.some(Array.isArray) ? " | " : "; ");
+
 /** A value as one text, if that is how to compare it; `null` otherwise. */
 function toLongText(
   { propertyType }: PropertyAssignment,
   value: RawPropertyValue,
 ): string | null {
   if (Array.isArray(value))
-    return value.length > LONG_LIST ? value.map(String).join(", ") : null;
+    return value.length > LONG_LIST ? joinEntries(value) : null;
   if (typeof value !== "string") return null;
   switch (propertyType.dataType) {
     case "MULTILINE_VARCHAR":
@@ -60,7 +66,7 @@ function toLongText(
 }
 
 const toText = (value: RawPropertyValue) =>
-  Array.isArray(value) ? value.map(String).join(", ") : String(value);
+  Array.isArray(value) ? joinEntries(value) : String(value);
 
 function toPropertyChange(
   change: Extract<StoredChange, { type: "property" }>,

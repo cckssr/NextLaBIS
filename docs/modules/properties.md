@@ -19,6 +19,7 @@ Read [Property system](../architecture/property-system.md) first for the concept
 | ------------- | ------------------------------------------------------------------------------------------- |
 | `scalar/`     | BOOLEAN, INTEGER, REAL, VARCHAR, MULTILINE_VARCHAR, rich text, HYPERLINK, DATE, TIMESTAMP |
 | `structured/` | JSON, XML                                                                                   |
+| `list/` | `ARRAY_*` and multi-value properties of any type |
 | `reference/`  | CONTROLLEDVOCABULARY, OBJECT, MATERIAL (display only, legacy)                               |
 | `base/`       | What several fields use, see [Shared by all fields](#shared-by-all-fields)                  |
 | `form/`       | The form that puts the fields together, see [Parts of the form](#parts-of-the-form)         |
@@ -92,7 +93,7 @@ The behaviour of the form is described in [Property fields and the form](../arch
 | `groupBySection` | `form/formSections.ts` | Groups assignments by section and orders them by ordinal |
 | `getFieldSpans` | `form/fieldSpans.ts` | Returns the columns of each field in its row [15] |
 | `formatPropertyValue` | `format/formatPropertyValue.ts` | Text of a stored value, for the comparison with a changed field and for the layout |
-| `formatRawList` | `format/formatRawList.ts` | Text of multi-value and `ARRAY_*` values, which have no field |
+| `getEntryType`, `getListLayout`, `findListError` | `listProperty.ts` | Type of an entry of a list (`ARRAY_*`, multi-value), how the list is laid out, and which entry has an error |
 | `isSamePropertyValue` | `form/formValues.ts` | Compares two raw values, to detect concurrent changes |
 | `toDraftEntries` | `form/propertyDraft.ts` | Returns the content of the local draft: every unsaved change with the value it is based on |
 | `PropertySaveResult` (type) | `form/propertySave.ts` | Result of a save, with errors per property and for the entity |

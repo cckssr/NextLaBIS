@@ -27,7 +27,7 @@ export interface VocabularyPropertyFieldProps extends PropertyFieldProps<string>
 }
 
 /** A term the user added that still awaits approval. */
-function UnofficialBadge() {
+export function UnofficialBadge() {
   return (
     <Badge size="xs" variant="outline" color="gray" tt="none" flex="none">
       Unofficial

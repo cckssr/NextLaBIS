@@ -3,7 +3,7 @@
 import { lazy, memo, Suspense } from "react";
 
 import { isRichTextProperty } from "@/lib/richText/richTextValue";
-import { formatRawList } from "@/lib/properties/format/formatRawList";
+import { getEntryType } from "@/lib/properties/listProperty";
 import type { InvalidStoredValue } from "@/lib/properties/form/formValues";
 import type { MaterialReference } from "@/lib/properties/codecs/materialCodecs";
 import type {
@@ -28,7 +28,7 @@ import { RealPropertyField } from "../scalar/RealPropertyField.client";
 import { TimestampPropertyField } from "../scalar/TimestampPropertyField.client";
 import { VarcharPropertyField } from "../scalar/VarcharPropertyField.client";
 import type { PropertyFieldMode } from "../base/PropertyFieldProps";
-import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import { ListPropertyField } from "../list/ListPropertyField.client";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
 
@@ -49,7 +49,7 @@ export interface PropertyFieldComponentProps {
   value: unknown;
   /** Set while the stored value does not parse. */
   invalid?: InvalidStoredValue;
-  /** Raw value, shown when the data type has no field yet. */
+  /** Raw value, which the field of a list shows. */
   raw?: RawPropertyValue;
   mode: PropertyFieldMode;
   /** Form-level or server error. */
@@ -72,8 +72,8 @@ export interface PropertyFieldComponentProps {
  * (`metaData.custom_widget`) is chosen before the data type; one without a
  * field here leaves the choice to the data type.
  *
- * Locked properties (`getPropertyLock`) are read-only and name the reason. Multi-value and
- * `ARRAY_*` properties have no field yet and show their stored values.
+ * Locked properties (`getPropertyLock`) are read-only and name the reason.
+ * Multi-value and `ARRAY_*` properties share the field for lists.
  *
  * Memoized: in a form with 100 properties, typing renders only one field.
  */
@@ -118,20 +118,19 @@ export const PropertyField = memo(function PropertyField({
   // The codec registry guarantees the type of `value` per data type.
   const text = value as string | null;
 
-  const list = (
-    <PropertyFieldShell
-      inputId={id}
-      label={common.label}
-      description={common.description}
-      mode={mode}
-      readOnly
-      readOnlyReason={readOnlyReason}
-      multiline
-      isEmpty={formatRawList(propertyType, raw) === null}
-      viewValue={formatRawList(propertyType, raw)}
-    />
-  );
-  if (propertyType.multiValue) return list;
+  if (getEntryType(propertyType)) {
+    return (
+      <ListPropertyField
+        id={id}
+        propertyType={propertyType}
+        raw={raw}
+        mode={mode}
+        readOnlyReason={readOnlyReason}
+        error={error}
+        objects={objects}
+      />
+    );
+  }
 
   if (isRichTextProperty(propertyType)) {
     return (
@@ -196,6 +195,7 @@ export const PropertyField = memo(function PropertyField({
     case "ARRAY_REAL":
     case "ARRAY_STRING":
     case "ARRAY_TIMESTAMP":
-      return list;
+      // Lists, see above.
+      return null;
   }
 });

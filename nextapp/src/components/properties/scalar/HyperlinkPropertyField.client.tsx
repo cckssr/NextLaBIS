@@ -49,7 +49,7 @@ export function HyperlinkPropertyField(props: HyperlinkPropertyFieldProps) {
  * The URL on one line, cut off with an ellipsis where the width runs out,
  * with the full URL in a tooltip and an external-link icon.
  */
-function HyperlinkView({ url }: { url: string }) {
+export function HyperlinkView({ url }: { url: string }) {
   return (
     <Group gap={4} wrap="nowrap" maw="100%" miw={0}>
       {/* The link, with the full URL in a tooltip. */}

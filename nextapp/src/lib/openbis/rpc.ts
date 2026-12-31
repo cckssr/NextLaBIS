@@ -1,5 +1,6 @@
 import { classifyError, type RpcErrorDto } from "./classifyError";
 import { OpenbisError } from "./OpenbisError";
+import { parseJson } from "./parseJson";
 
 /** V3 API of the application server, which knows all but the files. */
 const API_PATH = "/openbis/openbis/rmi-application-server-v3.json";
@@ -91,7 +92,7 @@ async function callJsonRpc<T>(
     // Errors of the API come with status 200. Another status is from the web
     // server, e.g. 503 while openBIS starts.
     if (!response.ok) throw new Error(`HTTP status ${response.status}`);
-    answer = await response.json();
+    answer = parseJson(await response.text()) as typeof answer;
   } catch (cause) {
     throw new OpenbisError("server", `openBIS did not answer ${method}`, {
       cause,
