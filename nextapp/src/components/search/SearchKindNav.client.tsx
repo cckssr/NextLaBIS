@@ -34,7 +34,7 @@ export interface SearchKindNavProps {
 export function SearchKindNav({ query, result }: SearchKindNavProps) {
   const { kind: current, counts } = result;
   const kinds = SEARCH_KINDS.filter(
-    (kind) => counts[kind] > 0 || kind === query.kind,
+    (kind) => counts[kind] || kind === query.kind,
   );
   if (kinds.length === 0) return null;
   return (

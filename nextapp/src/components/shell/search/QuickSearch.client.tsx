@@ -34,6 +34,7 @@ import {
   readRecentSearches,
   rememberSearch,
 } from "@/lib/search/recentSearches";
+import { advancedSearchHref } from "@/lib/search/advanced/convertQuery";
 import { isExactHit } from "@/lib/search/searchHits";
 import {
   isSearchPlace,
@@ -189,10 +190,10 @@ function QuickSearchContent({
             words.length > 0 && !isCurrent ? <Loader size="xs" /> : undefined
           }
         />
-        {/* The search page with its filters; takes the text along. */}
+        {/* The form for an advanced search; takes the text along. */}
         <Button
           component={Link}
-          href={searchHref({ text })}
+          href={advancedSearchHref(text)}
           prefetch={false}
           variant="default"
           // As high as the field.

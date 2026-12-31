@@ -65,7 +65,7 @@ export function oneOf(kind: OpenbisEntityKind, criteria: unknown[]): unknown {
 }
 
 /** Criteria that all have to match, and other ways to match the same filter. */
-type Alternatives = unknown[][];
+export type Alternatives = unknown[][];
 
 /** What is in a place, by the permId of the place, without any if nothing of this kind can be. */
 function inPlace(
@@ -99,7 +99,7 @@ function inPlace(
 }
 
 /** Those with a related entity that matches all of the criteria. */
-const RELATED: Partial<
+export const RELATED: Partial<
   Record<
     OpenbisEntityKind,
     Partial<Record<RelationId, (criteria: unknown[]) => unknown>>
@@ -142,7 +142,7 @@ function withPropertyFilter(
     case "numbers":
       return [
         ends(condition.range, (end, value) =>
-          withNumberProperty(code, end, value),
+          withNumberProperty(code, end === "from" ? ">=" : "<=", value),
         ),
       ];
     case "days":
@@ -177,7 +177,7 @@ function toInstantEnds(days: Range<string>, timeZone: string): Range<Date> {
 }
 
 /** The criteria of one filter; without any, nothing of this kind can match. */
-function toCriteria(
+export function toCriteria(
   kind: OpenbisEntityKind,
   { field: { id, propertyType }, condition }: ActiveFilter,
   timeZone: string,

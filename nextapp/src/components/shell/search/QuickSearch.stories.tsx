@@ -93,18 +93,21 @@ export const AdvancedSearch: Story = {
     const field = await findField();
     await waitFor(() => expect(field).toHaveFocus());
     const link = screen.getByRole("link", { name: "Advanced search" });
-    await expect(link).toHaveAttribute("href", "/search");
+    await expect(link).toHaveAttribute("href", "/search?kind=object&where=");
     await expect(link.offsetHeight).toBe(field.offsetHeight);
     await userEvent.type(field, "cdse dots");
     await findResults();
     await userEvent.tab();
     await expect(link).toHaveFocus();
-    await expect(link).toHaveAttribute("href", "/search?q=cdse+dots");
+    await expect(link).toHaveAttribute(
+      "href",
+      "/search?kind=object&where=any+contains+cdse+and+any+contains+dots",
+    );
     // Enter opens this link then, not the first result.
     let opened: string | null = null;
     link.addEventListener("click", () => (opened = link.getAttribute("href")));
     await userEvent.keyboard("{Enter}");
-    await expect(opened).toBe("/search?q=cdse+dots");
+    await expect(opened).toBe(link.getAttribute("href"));
     await expect(args.onClose).toHaveBeenCalledOnce();
   },
 };

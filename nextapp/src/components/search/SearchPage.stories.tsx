@@ -3,7 +3,10 @@ import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { startTransition } from "react";
 import { expect, screen } from "storybook/test";
 
-import { getSearchPageDataMock } from "@/lib/search/mockProvider";
+import {
+  getKindPropertiesMock,
+  getSearchPageDataMock,
+} from "@/lib/search/mockProvider";
 import { EMPTY_SEARCH, type SearchQuery } from "@/lib/search/searchQuery";
 import { SearchPage } from "./SearchPage.client";
 
@@ -16,7 +19,10 @@ const meta = {
   title: "Search/SearchPage",
   component: SearchPage,
   parameters: { layout: "padded", nextjs: { appDirectory: true } },
-  args: argsOf({ text: "cdse" }),
+  args: {
+    ...argsOf({ text: "cdse" }),
+    onLoadProperties: async (kind) => getKindPropertiesMock(kind),
+  },
 } satisfies Meta<typeof SearchPage>;
 
 export default meta;
@@ -186,6 +192,89 @@ export const UnknownFilter: Story = {
   }),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toHaveTextContent(/no filter GONE/);
+  },
+};
+
+/** The searched properties are columns; those of the parent are not. */
+export const Advanced: Story = {
+  args: argsOf({
+    kind: "OBJECT",
+    where:
+      "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM between 4 and 6 or parent (code ends 001)",
+  }),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("columnheader", { name: /Particle Size/i }),
+    ).toBeVisible();
+    // A form with "or" cannot become a simple search.
+    await expect(canvas.getByRole("radio", { name: "Simple" })).toBeDisabled();
+  },
+};
+
+/** The filters become conditions, and the other way round. */
+export const ToAdvanced: Story = {
+  args: argsOf({
+    text: "qd",
+    kind: "OBJECT",
+    filters: [
+      { id: "created", value: "2020-01-01.." },
+      { id: "parent.text", value: "A" },
+    ],
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("radio", { name: "Advanced" }));
+    const [href] = getRouter().push.mock.lastCall ?? [];
+    await expect(
+      new URL(href ?? "", "http://a").searchParams.get("where"),
+    ).toBe(
+      "any contains qd and created >= 2020-01-01 and parent (code contains A or name contains A)",
+    );
+  },
+};
+
+export const ToSimple: Story = {
+  args: argsOf({
+    kind: "OBJECT",
+    where: "any contains qd and tag not in (a, b)",
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("radio", { name: "Simple" }));
+    await expect(getRouter().push).toHaveBeenLastCalledWith(
+      "/search?q=qd&kind=object&tag=%21a%2Cb",
+      { scroll: false },
+    );
+  },
+};
+
+/** A chosen property is there even if no result has a value. */
+export const ChosenColumns: Story = {
+  args: argsOf({
+    text: "qd_b1",
+    kind: "OBJECT",
+    columns: [
+      "QUANTUM_DOT_SAMPLE.CORE_MATERIAL",
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
+    ],
+  }),
+  play: async ({ canvas }) => {
+    for (const name of [/core material/i, /quality score/i])
+      await expect(canvas.getByRole("columnheader", { name })).toBeVisible();
+  },
+};
+
+/** What the button in the header leads to. */
+export const AdvancedStart: Story = {
+  args: argsOf({ kind: "OBJECT", where: "" }),
+};
+
+/** Without the wrong condition, it would find something else. */
+export const AdvancedWithMistake: Story = {
+  args: argsOf({ kind: "OBJECT", where: "code starts QD or p.GONE is empty" }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Not searched: There is no field GONE.",
+    );
+    await expect(canvas.queryByRole("table")).toBeNull();
   },
 };
 

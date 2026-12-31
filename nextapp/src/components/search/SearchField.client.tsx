@@ -1,10 +1,11 @@
 "use client";
 
-import { ActionIcon, Button, Group, Popover, TextInput } from "@mantine/core";
-import { IconHelpCircle, IconSearch } from "@tabler/icons-react";
+import { Button, Group, TextInput } from "@mantine/core";
+import { IconSearch } from "@tabler/icons-react";
 import type { FormEvent } from "react";
 
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
+import { SearchHelpButton } from "./SearchHelpButton.client";
 import { SearchTips } from "./SearchTips.client";
 
 export interface SearchFieldProps {
@@ -50,20 +51,9 @@ export function SearchField({
           onChange={(event) => onChange(event.currentTarget.value)}
           leftSection={<IconSearch size={16} aria-hidden />}
           rightSection={
-            <Popover position="bottom-end" width={340} withArrow shadow="md">
-              <Popover.Target>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="How to search"
-                >
-                  <IconHelpCircle size={18} stroke={1.5} aria-hidden />
-                </ActionIcon>
-              </Popover.Target>
-              <Popover.Dropdown>
-                <SearchTips />
-              </Popover.Dropdown>
-            </Popover>
+            <SearchHelpButton label="How to search">
+              <SearchTips />
+            </SearchHelpButton>
           }
         />
         <Button type="submit" loading={isLoading}>

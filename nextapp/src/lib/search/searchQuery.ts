@@ -22,6 +22,9 @@ export const SEARCH_KINDS: readonly OpenbisEntityKind[] = [
 /** Results on one page. */
 export const SEARCH_PAGE_SIZE = 50;
 
+/** More do not fit on a page. */
+export const MAX_COLUMNS = 10;
+
 /** openBIS counts results with 32 bits; no search has that many pages. */
 const MAX_PAGE = 1_000_000;
 
@@ -46,6 +49,11 @@ export interface SearchFilter {
 }
 
 export interface SearchQuery {
+  /**
+   * The advanced search as text (`parseQuery`), instead of `text` and
+   * `filters`. `null` for the simple one, empty for one without conditions yet.
+   */
+  where: string | null;
   /** As typed. */
   text: string;
   /** Every one has to match; each `id` is there only once. */
@@ -55,6 +63,8 @@ export interface SearchQuery {
   /** `null` for the first kind with results. */
   kind: OpenbisEntityKind | null;
   sort: ListSort;
+  /** Codes of properties to show, besides those that are searched. */
+  columns: string[];
   /** From 1. */
   page: number;
 }
@@ -62,11 +72,13 @@ export interface SearchQuery {
 const DEFAULT_TIME_ZONE = "UTC";
 
 export const EMPTY_SEARCH: SearchQuery = {
+  where: null,
   text: "",
   filters: [],
   timeZone: DEFAULT_TIME_ZONE,
   kind: null,
   sort: DEFAULT_SEARCH_SORT,
+  columns: [],
   page: 1,
 };
 
@@ -172,28 +184,43 @@ function parseSort(param: string | undefined): ListSort {
 /** Reads the address made by `searchHref`; what makes no sense is left out. */
 export function parseSearchQuery(params: SearchParams): SearchQuery {
   const page = Number(firstParam(params.page));
+  const where = firstParam(params.where) ?? null;
   const kind = parseEntityKind(firstParam(params.kind) ?? "");
-  return {
+  const simple = {
     text: (firstParam(params.q) ?? "").slice(0, MAX_SEARCH_LENGTH),
     filters: parseFilters(params, kind),
-    timeZone: parseTimeZone(firstParam(params.tz)),
     kind,
+  };
+  const advanced = {
+    text: "",
+    filters: [],
+    kind: hasTypes(kind) ? kind : SEARCH_KINDS[0],
+  };
+  return {
+    where,
+    ...(where === null ? simple : advanced),
+    timeZone: parseTimeZone(firstParam(params.tz)),
     sort: parseSort(firstParam(params.sort)),
+    columns: [
+      ...new Set((firstParam(params.columns) ?? "").split(",").filter(Boolean)),
+    ].slice(0, MAX_COLUMNS),
     page: Number.isInteger(page) && page > 0 && page <= MAX_PAGE ? page : 1,
   };
 }
 
 /** The search page, matching `src/app/(app)/(misc)/search`. */
 export function searchHref(query: Partial<SearchQuery>): string {
-  const { text, filters, timeZone, kind, sort, page } = {
+  const { where, text, filters, timeZone, kind, sort, columns, page } = {
     ...EMPTY_SEARCH,
     ...query,
   };
   const params = new URLSearchParams();
-  if (text.trim()) params.set("q", text.trim());
+  const isSimple = where === null;
+  if (isSimple && text.trim()) params.set("q", text.trim());
   if (kind) params.set("kind", entityKindPath(kind).slice(1));
-  for (const { id, value } of filters) params.set(id, value);
-  if (filters.length > 0 && timeZone !== DEFAULT_TIME_ZONE)
+  if (isSimple) for (const { id, value } of filters) params.set(id, value);
+  else params.set("where", where);
+  if ((where || filters.length > 0) && timeZone !== DEFAULT_TIME_ZONE)
     params.set("tz", timeZone);
   const { field, descending } = sort;
   if (
@@ -201,6 +228,7 @@ export function searchHref(query: Partial<SearchQuery>): string {
     descending !== DEFAULT_SEARCH_SORT.descending
   )
     params.set("sort", `${descending ? "-" : ""}${field}`);
+  if (columns.length > 0) params.set("columns", columns.join(","));
   if (page > 1) params.set("page", String(page));
   return ["/search", params.toString()].filter(Boolean).join("?");
 }

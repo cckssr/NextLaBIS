@@ -1,6 +1,6 @@
 /** The filters of the search page: which there are, and what a value means. */
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
-import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import type { OpenbisEntityKind, PersonRef } from "@/lib/model/OpenBISModel";
 import {
   parseDateText,
   parseTimestampText,
@@ -12,11 +12,12 @@ import type {
   RawPropertyValues,
 } from "@/lib/properties/model";
 import { formatUserName } from "@/lib/utils/userFunctions";
-import type { SearchOptions } from "./model";
+import type { ChoiceSource, SearchOptions } from "./model";
 import {
   EXCLUDED_SIGN,
   hasTypes,
   isOfKind,
+  isPlaceFilter,
   PLACE_KINDS,
   PROPERTY_PREFIX,
   SEARCH_KINDS,
@@ -42,6 +43,10 @@ export interface FilterField {
   form: FilterForm;
   /** For a choice. */
   choices?: FilterChoice[];
+  /** Where to load the choices from, as only those that are set are there. */
+  choiceSource?: ChoiceSource;
+  /** The choices could not be loaded. */
+  hasFailed?: boolean;
   /** Several choices; one of them has to match. */
   isMultiple?: boolean;
   /** What to enter, if the label does not say it. */
@@ -79,9 +84,29 @@ export interface ActiveFilter {
 
 /** The properties that the results show, because a filter is about them. */
 export const propertyCodesOf = (filters: readonly ActiveFilter[]) =>
-  filters.flatMap(({ field: { relation, propertyType } }) =>
-    relation || !propertyType ? [] : propertyType.code,
-  );
+  columnsOf(filters).flatMap(({ propertyType }) => propertyType?.code ?? []);
+
+/** Columns for the searched properties, and for others that the user chose. */
+export const withColumns = (
+  searched: readonly FilterField[],
+  chosen: readonly PropertyTypeDefinition[],
+): FilterField[] => [
+  ...searched,
+  ...chosen
+    .map((propertyType): FilterField => ({
+      id: `${PROPERTY_PREFIX}${propertyType.code}`,
+      label: propertyType.label,
+      form: "text",
+      propertyType,
+    }))
+    .filter(({ id }) => !searched.some((field) => field.id === id)),
+];
+
+/** Those of them that are properties of the results. */
+export const columnsOf = (filters: readonly ActiveFilter[]): FilterField[] =>
+  filters
+    .map(({ field }) => field)
+    .filter(({ relation, propertyType }) => propertyType && !relation);
 
 export const pickValues = (
   properties: RawPropertyValues,
@@ -150,7 +175,9 @@ const BOOLEAN_CHOICES = [
   { value: "false", label: "No" },
 ];
 
-function toPropertyField({ propertyType }: PropertyAssignment): FilterField[] {
+export function toPropertyField({
+  propertyType,
+}: Pick<PropertyAssignment, "propertyType">): FilterField[] {
   const { code, label, dataType, vocabularyTerms = [] } = propertyType;
   const form = PROPERTY_FORMS[dataType];
   if (form === null) return [];
@@ -176,6 +203,14 @@ export function commonAssignments(
       assignments.some(({ propertyType }) => propertyType.code === code),
     ),
   );
+}
+
+export function toPersonChoice(person: PersonRef): FilterChoice {
+  const name = formatUserName(person);
+  return {
+    value: person.userId,
+    label: name === person.userId ? name : `${name} (${person.userId})`,
+  };
 }
 
 /** With the path, as projects and collections in several places can have one code. */
@@ -204,6 +239,37 @@ const PLACE_FILTERS: Record<OpenbisEntityKind, (keyof typeof PLACE_KINDS)[]> = {
 };
 
 /**
+ * A filter for a project or collection with only the choices in the space and
+ * project that are set. A chosen one stays, so that it can be seen.
+ */
+export function narrowPlaces(
+  field: FilterField,
+  fields: readonly FilterField[],
+  filters: readonly SearchFilter[],
+): FilterField {
+  if (!isPlaceFilter(field.id)) return field;
+  const valueOf = (id: string) => filters.find((f) => f.id === id)?.value ?? "";
+  const labelOf = (id: string) =>
+    fields
+      .find((f) => f.id === id)
+      ?.choices?.find(({ value }) => value === valueOf(id))?.label;
+  const space = field.id === "space" ? undefined : labelOf("space");
+  const project = field.id === "collection" ? labelOf("project") : undefined;
+  const paths = [
+    ...(space ? [`/${space}/`] : []),
+    ...(project ? [`${project}/`] : []),
+  ];
+  const chosen = splitExcluded(valueOf(field.id)).value;
+  return {
+    ...field,
+    choices: field.choices?.filter(
+      ({ value, label }) =>
+        value === chosen || paths.every((path) => label.startsWith(path)),
+    ),
+  };
+}
+
+/**
  * All filters for the entities of a kind, those of all kinds first. Without a
  * kind, for the one that is shown first.
  */
@@ -213,13 +279,7 @@ export function getFilterFields(
 ): FilterField[] {
   const kind = chosenKind ?? SEARCH_KINDS[0];
   const isTyped = hasTypes(kind);
-  const personChoices = persons.map((person) => {
-    const name = formatUserName(person);
-    return {
-      value: person.userId,
-      label: name === person.userId ? name : `${name} (${person.userId})`,
-    };
-  });
+  const personChoices = persons.map(toPersonChoice);
   const choice = (
     id: string,
     label: string,
@@ -247,15 +307,16 @@ export function getFilterFields(
     }));
   const fields: FilterField[] = [
     ...(isTyped ? [typeField(kind, `${ENTITY_KIND_LABELS[kind]} type`)] : []),
-    ...PLACE_FILTERS[kind].map((id) =>
-      choice(
+    ...PLACE_FILTERS[kind].map((id) => ({
+      ...choice(
         id,
         PLACE_LABELS[id],
         places
           .filter((place) => place.kind === PLACE_KINDS[id])
           .map(toPlaceChoice),
       ),
-    ),
+      choiceSource: id,
+    })),
     ...(isTyped
       ? [
           choice(
@@ -267,12 +328,15 @@ export function getFilterFields(
         ]
       : []),
     { id: "created", label: "Creation date", form: "days" },
-    choice("by", "Created by", personChoices),
+    { ...choice("by", "Created by", personChoices), choiceSource: "persons" },
     ...(kind === "SPACE"
       ? []
       : [
           { id: "modified", label: "Modification date", form: "days" } as const,
-          choice("changedBy", "Modified by", personChoices),
+          {
+            ...choice("changedBy", "Modified by", personChoices),
+            choiceSource: "persons",
+          } as const,
         ]),
     ...(isTyped ? assignments.flatMap(toPropertyField) : []),
     ...relationsOf(kind).flatMap(ofRelation),

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
-import { getSearchPageDataMock } from "@/lib/search/mockProvider";
+import {
+  getFilterChoicesMock,
+  getSearchPageDataMock,
+} from "@/lib/search/mockProvider";
 import { EMPTY_SEARCH } from "@/lib/search/searchQuery";
 import { FilterEditor } from "./FilterEditor.client";
 
@@ -193,7 +196,14 @@ export const LinkedObject: Story = { args: { field: fieldOf("Precursor") } };
 
 /** Typing and Enter replace the place, a second Enter applies it. */
 export const Space: Story = {
-  args: { field: fieldOf("Space"), value: "SPACE_ONE" },
+  args: {
+    field: {
+      ...fieldOf("Space"),
+      choices: getFilterChoicesMock("space"),
+      choiceSource: undefined,
+    },
+    value: "SPACE_ONE",
+  },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox");
     await expect(field).toHaveValue("SPACE_ONE");
@@ -202,4 +212,17 @@ export const Space: Story = {
     await userEvent.keyboard("{Enter}{Enter}");
     await expect(args.onApply).toHaveBeenLastCalledWith("NANO_LAB");
   },
+};
+
+/** There can be thousands of collections, so they are loaded only now. */
+export const LoadingChoices: Story = {
+  args: { field: fieldOf("Collection"), onLoadChoices: fn() },
+  play: async ({ args, canvas }) => {
+    await expect(args.onLoadChoices).toHaveBeenCalledWith("collection");
+    await expect(canvas.getByRole("combobox")).toBeDisabled();
+  },
+};
+
+export const ChoicesFailed: Story = {
+  args: { field: { ...fieldOf("Collection"), hasFailed: true } },
 };

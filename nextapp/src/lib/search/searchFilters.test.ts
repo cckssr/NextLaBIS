@@ -5,6 +5,7 @@ import { PROPERTY_LAYOUT, type PropertyDataType } from "@/lib/properties/model";
 import { getSearchPageDataMock } from "./mockProvider";
 import {
   formatFilterValue,
+  narrowPlaces,
   joinExcluded,
   parseFilterValue,
   splitExcluded,
@@ -336,6 +337,37 @@ describe("a search with filters", () => {
     expect(placesOf("COLLECTION")).toEqual(["space", "project"]);
     expect(placesOf("PROJECT")).toEqual(["space"]);
     expect(placesOf("SPACE")).toEqual([]);
+  });
+
+  it("offers only what is in the chosen places", () => {
+    const place = (id: string, ...labels: string[]): FilterField => ({
+      id,
+      label: id,
+      form: "choice",
+      choices: labels.map((label) => ({ value: `id of ${label}`, label })),
+    });
+    const fields = [
+      place("space", "A", "AB"),
+      place("project", "/A/P", "/A/PQ", "/AB/P"),
+      place("collection", "/A/P/C", "/A/PQ/C", "/AB/P/C"),
+    ];
+    const offered = (index: number, ...filters: [string, string][]) =>
+      narrowPlaces(
+        fields[index],
+        fields,
+        filters.map(([id, value]) => ({ id, value })),
+      ).choices?.map(({ label }) => label);
+    const inSpace: [string, string] = ["space", "id of A"];
+    const inProject: [string, string] = ["project", "id of /A/P"];
+    expect(offered(0, inSpace, inProject)).toEqual(["A", "AB"]);
+    expect(offered(1, inSpace)).toEqual(["/A/P", "/A/PQ"]);
+    expect(offered(1, inProject)).toHaveLength(3);
+    expect(offered(2, inSpace)).toEqual(["/A/P/C", "/A/PQ/C"]);
+    expect(offered(2, inProject)).toEqual(["/A/P/C"]);
+    // What is excluded does not say where to look.
+    expect(offered(1, ["space", "!id of A"])).toHaveLength(3);
+    // The chosen one stays.
+    expect(offered(1, inSpace, ["project", "!id of /AB/P"])).toHaveLength(3);
   });
 
   it("combines the places", () => {
