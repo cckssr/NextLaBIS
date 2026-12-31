@@ -3,12 +3,13 @@ title: NextLaBIS documentation
 description: Architecture, modules, workflows and decisions of the NextLaBIS web UI for openBIS.
 ---
 
-NextLaBIS is a web frontend for the electronic lab notebook and LIMS [openBIS](https://openbis.ch/). This documentation is for people (and coding agents) who work on it. End-user documentation is not part of it.
+NextLaBIS is a web frontend for the electronic lab notebook and LIMS [openBIS](https://openbis.ch/). This documentation is for people (and coding agents) who work on it, and for those who install it. End-user documentation is not part of it.
 
 ## Where to find what
 
 | Question                                                  | Place                                                          |
 | --------------------------------------------------------- | -------------------------------------------------------------- |
+| How is it installed on a server, and upgraded?            | [Installation](operation/installation.md)                      |
 | How is the app built, and how does data flow through it?  | [Architecture](architecture/overview.md)                       |
 | What does a folder contain, and what may it depend on?    | [Modules](modules/index.md)                                    |
 | How is a feature built, reviewed and released?            | [Workflows](workflows/development.md)                          |

@@ -15,6 +15,7 @@ NextLaBIS/
 │       ├── lib/      # Data fetching, mock providers, models
 │       └── types/
 ├── docs/             # Architecture, modules, workflows, decisions (Markdown)
+├── packaging/        # Container image, archive, and examples of a release
 ├── docs-site/        # Builds docs/ into the published site (Astro Starlight)
 └── .github/          # CI workflows, issue and PR templates
 ```
@@ -143,7 +144,7 @@ Strict mode is on (`strict: true`, `noUnusedLocals`, `noUnusedParameters`). Fix 
 
 - All PRs target `develop`, not `main`
 - Feature branches: `feature/<domain>-<short-name>`
-- `main` receives only stable releases (end of a phase)
+- `main` receives only releases, made as soon as a usable part is finished (`docs/workflows/git-and-releases.md`). PR titles decide the version and the changelog; mark changes that operators must act on with `!`, and use the scope `branding` for the branding folder
 - PRs into `develop` are squash-merged by default. The squash commit takes the PR title and the PR description, so keep the description short (Summary, Changes, `Closes`/`Refs`); the DoD checks are enforced by CI, not listed in the PR
 - Use a merge commit instead when the separate commits matter (e.g. a move-only commit next to follow-up fixes) or for stacked PRs, where squashing breaks the PRs built on top
 

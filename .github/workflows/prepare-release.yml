@@ -1,0 +1,111 @@
+name: Prepare release
+
+# The steps of a release: docs/workflows/git-and-releases.md#releases
+#
+# 1. By hand: finds the next version, writes the changelog, and opens a draft PR
+#    into develop.
+# 2. When that PR is merged: opens a draft PR into main.
+#
+# Both PRs are drafts, because GitHub starts no CI for a PR that a workflow
+# opens. Marking it as ready does.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 0.2.0-rc.1. Empty: found from the merged PRs"
+        required: false
+  pull_request:
+    types: [closed]
+    branches:
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  changelog:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0 # all commits since the last release
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Find the version
+        id: version
+        env:
+          WISH: ${{ inputs.version }}
+        run: |
+          version="${WISH#v}"
+          if [[ -z "$version" ]]; then
+            version=$(npx --yes git-cliff@2.14.2 --config packaging/cliff.toml --bumped-version)
+            version="${version#v}"
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
+            echo "::error::'$version' is not a version such as 0.2.0 or 0.2.0-rc.1"
+            exit 1
+          fi
+          if git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version is already released, or nothing was merged since"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set the version and write the changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm --prefix nextapp version "$VERSION" --no-git-tag-version --allow-same-version
+          packaging/write-changelog.sh "$VERSION"
+
+      - name: Open the PR into develop
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "chore/release-$VERSION"
+          git add CHANGELOG.md nextapp/package.json nextapp/package-lock.json
+          git commit --message "chore(release): v$VERSION"
+          git push --force origin "chore/release-$VERSION"
+          gh pr create --draft --base develop --title "chore(release): v$VERSION" --body \
+            "Version and changelog of v$VERSION. Correct the text in \`CHANGELOG.md\` if necessary: it becomes the notes of the release. Merging this PR opens the one into \`main\`."
+
+  propose:
+    # Not for PRs from forks: their token may not write.
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'chore/release-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the merged commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Open the PR into main
+        run: |
+          version=$(node --print "require('./nextapp/package.json').version")
+          # A branch of its own: what is merged into develop from now on belongs
+          # to the next release.
+          git push origin "HEAD:refs/heads/release/$version"
+          {
+            echo "Merge this PR with a **merge commit**. All tests then run once more, and only if they pass, v$version is published."
+            echo
+            packaging/release-notes.sh "$version"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --draft --base main --head "release/$version" \
+            --title "chore(release): v$version" --body-file "$RUNNER_TEMP/body.md"
