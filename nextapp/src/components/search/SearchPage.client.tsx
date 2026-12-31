@@ -100,7 +100,10 @@ export function SearchPage({
           fields,
         ),
       );
-    else if (simple) search(simple);
+    else if (simple) {
+      setText(simple.text);
+      search(simple);
+    }
   };
 
   return (
