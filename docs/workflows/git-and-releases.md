@@ -36,6 +36,8 @@ Keep a branch to one topic, and keep it short-lived.
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`
 - Scope: the area, e.g. `props`, `shell`, `dashboard`, `spaces`, `storybook`, `infra`
 
+CI checks the title of every PR.
+
 Commits on a branch may be rough. The PR title and description must not be, because they become the commit on `develop`.
 
 ## Pull requests

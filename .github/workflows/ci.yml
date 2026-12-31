@@ -1,28 +1,69 @@
 name: CI
 
+# Which job runs when: docs/workflows/ci.md
+
 on:
   pull_request:
+    # ready_for_review: a PR opened by a workflow starts no CI, marking it as
+    # ready does.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
     branches:
       - main
-      - develop
-    paths:
-      - "nextapp/**"
-      - ".github/workflows/ci.yml"
+  schedule:
+    - cron: "0 2 * * *" # Every night, on develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: ./nextapp
 
 jobs:
-  ci:
+  # A skipped job counts as passed for a required check. A workflow skipped by
+  # `paths` would leave the check open, and block the PR.
+  changes:
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./nextapp
-
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
+      openbis: ${{ steps.changes.outputs.openbis }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the merge result of the PR, and its base
+
+      - name: Find out what to test
+        id: changes
+        working-directory: .
+        env:
+          EVERYTHING: ${{ github.event_name != 'pull_request' || github.base_ref == 'main' }}
+        run: |
+          changed() {
+            [[ "$EVERYTHING" == true ]] || ! git diff --quiet HEAD^1 HEAD -- "$@"
+          }
+          changed nextapp .github/workflows/ci.yml && app=true || app=false
+          changed nextapp/src/lib/openbis nextapp/openbis-tests nextapp/openbis-seed \
+            .github/workflows/ci.yml && openbis=true || openbis=false
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "openbis=$openbis" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "26"
           cache: "npm"
@@ -50,18 +91,15 @@ jobs:
         run: npm run build
 
   storybook:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./nextapp
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "26"
           cache: "npm"
@@ -78,3 +116,47 @@ jobs:
 
       - name: Build Storybook
         run: npm run build-storybook
+
+  openbis:
+    name: openbis (${{ matrix.version }})
+    needs: changes
+    if: needs.changes.outputs.openbis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["7.1.0", "20.10.13"]
+    env:
+      # The server exists only during this job.
+      OPENBIS_URL: http://localhost:8088
+      OPENBIS_TEST_USER: admin
+      OPENBIS_TEST_PASSWORD: nextlabis-test
+      OPENBIS_TEST_WRITE: "1"
+      OPENBIS_TEST_FREEZE: "1"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start openBIS
+        run: openbis-tests/server/start.sh ${{ matrix.version }}
+
+      - name: Create the mock data
+        run: npm run seed-openbis -- --write
+
+      - name: Test the API adapter
+        run: npm run test-openbis
+
+      - name: Show the log of openBIS
+        if: failure()
+        run: docker logs --tail 200 "$(docker ps --quiet --filter ancestor=openbis/openbis-app:${{ matrix.version }})"

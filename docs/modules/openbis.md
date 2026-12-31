@@ -138,7 +138,22 @@ The recordings of objects are from the test data of the API spike, those of the 
 
 ## Tests against a real server
 
-`npm run test-openbis` in `nextapp/` runs the adapter against a real openBIS server and compares it with the raw answers. CI has no such server, so it is run by hand: before a PR that changes the adapter, once with openBIS 7 and once with 20.10, and to check a new server.
+`npm run test-openbis` in `nextapp/` runs the adapter against a real openBIS server and compares it with the raw answers. CI does this with openBIS 7 and 20.10 when the adapter changes ([CI](../workflows/ci.md#which-tests-run-when)). By hand, it also checks a new server.
+
+### A server for the tests
+
+With Docker, a script starts an empty openBIS server at `http://localhost:8088`, as CI does. The user is `admin`, the password `nextlabis-test`:
+
+```bash
+openbis-tests/server/start.sh 7.1.0
+OPENBIS_PORT=8089 openbis-tests/server/start.sh 20.10.13   # next to the first one
+npm run seed-openbis -- --write                            # fills it with the mock data
+OPENBIS_VERSION=7.1.0 docker compose --file openbis-tests/server/compose.yaml down --volumes   # deletes it
+```
+
+The first start takes one to two minutes. The passwords are public, so the server is only reachable from the same computer, and must not hold real data.
+
+### Running the tests
 
 It needs three variables, in `nextapp/` in the file `.env.local`, which Git ignores, or in the shell:
 
