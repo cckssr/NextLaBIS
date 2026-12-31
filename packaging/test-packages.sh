@@ -49,7 +49,7 @@ tar --extract --gzip --file "nextlabis-$version.tar.gz" --directory "$work"
 app="$work/nextlabis-$version"
 
 # Codes that only the mock data has.
-if grep -rqE 'QD_CHAR_2024|QD_B1_001' "$app/.next"; then fail "The build contains mock data"; fi
+if grep -rqE 'QD_CHAR_2024|QD_PL_SCINT_001' "$app/.next"; then fail "The build contains mock data"; fi
 echo "✓ No mock data"
 
 if env -u OPENBIS_URL node "$app/server.js" > "$work/log" 2>&1; then fail "Starts without OPENBIS_URL"; fi
