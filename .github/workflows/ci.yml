@@ -7,9 +7,8 @@ on:
     # ready_for_review: a PR opened by a workflow starts no CI, marking it as
     # ready does.
     types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    branches:
-      - main
+  # release.yml calls it for every push to main.
+  workflow_call:
   schedule:
     - cron: "0 2 * * *" # Every night, on develop
   workflow_dispatch:

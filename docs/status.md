@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**: without `OPENBIS_URL`, the development server shows mock data on all pages ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, saving changes, and creating entities, is built alongside it. There is no release.
+The project is in **Phase 1**: without `OPENBIS_URL`, the development server shows mock data on all pages ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, saving changes, and creating entities, is built alongside it. Releases and their changes are in the [changelog](../CHANGELOG.md).
 
 ## Areas
 
