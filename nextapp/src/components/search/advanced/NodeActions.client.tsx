@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Group, Menu } from "@mantine/core";
+import { ActionIcon, Group, Menu, Tooltip } from "@mantine/core";
 import {
   IconArrowDown,
   IconArrowUp,
@@ -48,9 +48,11 @@ export function NodeActions({
       {/* Everything that is needed less often. */}
       <Menu position="bottom-end">
         <Menu.Target>
-          <ActionIcon {...button} aria-label={`More for this ${name}`}>
-            <IconDots size={16} aria-hidden />
-          </ActionIcon>
+          <Tooltip label="Switch off, duplicate, or move" withArrow>
+            <ActionIcon {...button} aria-label={`More for this ${name}`}>
+              <IconDots size={16} aria-hidden />
+            </ActionIcon>
+          </Tooltip>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
@@ -92,13 +94,15 @@ export function NodeActions({
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
-      <ActionIcon
-        {...button}
-        aria-label={`Remove ${name}`}
-        onClick={() => onChange(null)}
-      >
-        <IconX size={16} aria-hidden />
-      </ActionIcon>
+      <Tooltip label={`Remove ${name}`} withArrow>
+        <ActionIcon
+          {...button}
+          aria-label={`Remove ${name}`}
+          onClick={() => onChange(null)}
+        >
+          <IconX size={16} aria-hidden />
+        </ActionIcon>
+      </Tooltip>
     </Group>
   );
 }

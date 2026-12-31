@@ -1,6 +1,13 @@
 "use client";
 
-import { Button, Loader, MultiSelect, Popover, Stack } from "@mantine/core";
+import {
+  Button,
+  Loader,
+  MultiSelect,
+  Popover,
+  Stack,
+  Tooltip,
+} from "@mantine/core";
 import { IconColumns3 } from "@tabler/icons-react";
 import { useState } from "react";
 
@@ -64,14 +71,20 @@ export function ColumnPicker({
       trapFocus
     >
       <Popover.Target>
-        <Button
-          size="xs"
-          variant="subtle"
-          leftSection={<IconColumns3 size={14} aria-hidden />}
-          onClick={() => (isOpen ? setIsOpen(false) : void open())}
+        <Tooltip
+          label="Choose properties to show in the table"
+          withArrow
+          disabled={isOpen}
         >
-          Columns
-        </Button>
+          <Button
+            size="xs"
+            variant="subtle"
+            leftSection={<IconColumns3 size={14} aria-hidden />}
+            onClick={() => (isOpen ? setIsOpen(false) : void open())}
+          >
+            Columns
+          </Button>
+        </Tooltip>
       </Popover.Target>
       <Popover.Dropdown>
         <Stack gap="sm">

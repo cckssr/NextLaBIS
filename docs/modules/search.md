@@ -26,6 +26,7 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `advanced/queryText.ts` | The tree as text for the address, and back |
 | `advanced/resolveQuery.ts` | Which comparisons a field has, and what is wrong with a search |
 | `advanced/editQuery.ts`, `advanced/comparisons.ts` | Changes to the tree in the form, and the names of the comparisons |
+| `advanced/help.ts`, `advanced/examples.ts` | What the form explains, and its examples, both tested |
 | `searchTips.ts` | What the help says: the fields that are searched, and examples; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
@@ -117,6 +118,7 @@ The form (`components/search/advanced/`):
 
 - **"Simple" and "Advanced" switch between the two forms** at the top of the page. The filters and the text become conditions. The way back is open only as long as text and filters can say the same (`convertQuery.ts`): nothing is dropped silently.
 - **It searches with the button or Enter,** not after each change, because half a condition finds nothing. Only then it names what is missing, beside each condition.
+- **Help is where it is needed.** The question mark in the first line explains groups and patterns, with examples that fill the form; a pattern has its own. The list of comparisons explains those whose name leaves something open (`advanced/help.ts`).
 - **All properties can be chosen without a type.** Those of the types in the same group come first. The form loads the list after it is shown (`getKindProperties`).
 - **The search is below the form as a sentence,** with brackets, so that wrong groups are easy to see. It also says that "not" finds what is empty.
 - **A condition or group can be switched off** to compare the results with and without it. It stays in the address.

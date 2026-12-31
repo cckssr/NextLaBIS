@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { formatQuery } from "@/lib/search/advanced/queryText";
 import type { QueryGroup } from "@/lib/search/advanced/queryTree";
@@ -66,6 +66,20 @@ export const Build: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search" }));
     await expect(lastSearch()).toBe(
       "OBJECT: any contains dots and (p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM between 2.5 and 6)",
+    );
+  },
+};
+
+/** Explains groups and patterns, with examples that fill the form. */
+export const Help: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "How to build a search" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "Without a name" }),
+      ).toBeVisible(),
     );
   },
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { toPropertyField, type FilterField } from "@/lib/search/searchFilters";
 import type { PropertyTypeDefinition } from "@/lib/properties/model";
@@ -53,8 +53,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** The question mark explains the signs. */
 export const Pattern: Story = {
   args: { condition: { operator: "like", values: [""] } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "How to write a pattern" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByText("Starts with QD")).toBeVisible(),
+    );
+  },
 };
 
 /** Several codes can be pasted at once, e.g. a column of a spreadsheet. */

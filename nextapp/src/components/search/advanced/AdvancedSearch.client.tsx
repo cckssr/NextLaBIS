@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, Select, Stack, Text } from "@mantine/core";
+import { Button, Group, Select, Stack, Text, Tooltip } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 
@@ -26,6 +26,8 @@ import type {
   LoadKindProperties,
 } from "@/lib/search/model";
 import { useFilterChoices } from "../useFilterChoices";
+import { SearchHelpButton } from "../SearchHelpButton.client";
+import { AdvancedTips } from "./AdvancedTips.client";
 import { QueryGroupEditor } from "./QueryGroupEditor.client";
 import { QuerySentence } from "./QuerySentence.client";
 
@@ -177,6 +179,11 @@ export function AdvancedSearch({
                   : FIRST_TREE,
             )
           }
+          actions={
+            <SearchHelpButton label="How to build a search" width={360}>
+              <AdvancedTips />
+            </SearchHelpButton>
+          }
           isFocused={round > 0 || form.tree.items.length === 0}
         >
           <Text size="sm">Find</Text>
@@ -218,9 +225,11 @@ export function AdvancedSearch({
           >
             Search
           </Button>
-          <Button size="sm" variant="default" onClick={clear}>
-            Clear
-          </Button>
+          <Tooltip label="Start again without conditions" withArrow>
+            <Button size="sm" variant="default" onClick={clear}>
+              Clear
+            </Button>
+          </Tooltip>
           {conditionsOf(tree).length >= MAX_CONDITIONS && (
             <Text size="sm" c="dimmed">
               A search can have {MAX_CONDITIONS} conditions.

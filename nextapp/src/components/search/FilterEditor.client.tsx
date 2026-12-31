@@ -14,6 +14,7 @@ import {
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 
 import type { ChoiceSource } from "@/lib/search/model";
+import { SELECT_ALL_PROPS } from "@/components/shared/selectAllProps";
 import { PropertyDatePopover } from "@/components/properties/scalar/PropertyDatePopover.client";
 import { parseDateText } from "@/lib/properties/format/dateTime";
 import { parseNumberInput } from "@/lib/properties/format/numberFormat";
@@ -174,6 +175,7 @@ export function FilterEditor({
           ) : (
             <Select
               {...choiceProps}
+              {...SELECT_ALL_PROPS}
               // Starts again with all choices, and with the focus.
               key={isLoading ? "loading" : "loaded"}
               autoFocus={!isLoading}

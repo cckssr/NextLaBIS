@@ -1,6 +1,15 @@
 "use client";
 
-import { Button, Group, Menu, Paper, Select, Stack, Text } from "@mantine/core";
+import {
+  Button,
+  Group,
+  Menu,
+  Paper,
+  Select,
+  Stack,
+  Text,
+  Tooltip,
+} from "@mantine/core";
 import { IconBraces, IconPlus, IconSitemap } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 
@@ -17,6 +26,7 @@ import {
   swapItems,
   type QueryPath,
 } from "@/lib/search/advanced/editQuery";
+import { COMBINE_TIPS } from "@/lib/search/advanced/help";
 import {
   MAX_DEPTH,
   QUERY_RELATIONS,
@@ -35,6 +45,10 @@ const COMBINE = [
   { value: "any", label: "any" },
   { value: "none", label: "none" },
 ] as const;
+
+/** "a parent, child, or collection" */
+const listOf = (relations: readonly string[]) =>
+  new Intl.ListFormat("en", { type: "disjunction" }).format(relations);
 
 /** What all groups of a search have in common. */
 export interface QueryFormContext {
@@ -110,15 +124,17 @@ export function QueryGroupEditor({
   }
 
   const combineSelect = (
-    <Select
-      size="xs"
-      w={76}
-      aria-label="How many have to match"
-      allowDeselect={false}
-      data={COMBINE}
-      value={combine}
-      onChange={(next) => next && onChange(path, { ...group, combine: next })}
-    />
+    <Tooltip label={COMBINE_TIPS[combine]} withArrow>
+      <Select
+        size="xs"
+        w={76}
+        aria-label="How many have to match"
+        allowDeselect={false}
+        data={COMBINE}
+        value={combine}
+        onChange={(next) => next && onChange(path, { ...group, combine: next })}
+      />
+    </Tooltip>
   );
 
   const smallButton = {
@@ -218,31 +234,43 @@ export function QueryGroupEditor({
       })}
       {/* What can be added. */}
       <Group gap={4}>
-        <Button
-          {...smallButton}
-          leftSection={<IconPlus size={14} aria-hidden />}
-          onClick={() => add(NEW_CONDITION)}
-        >
-          Condition
-        </Button>
+        <Tooltip label="Add a condition to this group" withArrow>
+          <Button
+            {...smallButton}
+            leftSection={<IconPlus size={14} aria-hidden />}
+            onClick={() => add(NEW_CONDITION)}
+          >
+            Condition
+          </Button>
+        </Tooltip>
         {path.length + 1 < MAX_DEPTH && (
           <>
-            <Button
-              {...smallButton}
-              leftSection={<IconBraces size={14} aria-hidden />}
-              onClick={() => add(newGroup(combine))}
+            <Tooltip
+              label="Add conditions with their own all, any, or none"
+              withArrow
             >
-              Group
-            </Button>
+              <Button
+                {...smallButton}
+                leftSection={<IconBraces size={14} aria-hidden />}
+                onClick={() => add(newGroup(combine))}
+              >
+                Group
+              </Button>
+            </Tooltip>
             {relations.length > 0 && (
               <Menu position="bottom-start">
                 <Menu.Target>
-                  <Button
-                    {...smallButton}
-                    leftSection={<IconSitemap size={14} aria-hidden />}
+                  <Tooltip
+                    label={`Add conditions about a ${listOf(relations)}`}
+                    withArrow
                   >
-                    Related
-                  </Button>
+                    <Button
+                      {...smallButton}
+                      leftSection={<IconSitemap size={14} aria-hidden />}
+                    >
+                      Related
+                    </Button>
+                  </Tooltip>
                 </Menu.Target>
                 <Menu.Dropdown>
                   {relations.map((id) => (

@@ -1,8 +1,9 @@
 "use client";
 
-import { Select, Text } from "@mantine/core";
+import { Select, Text, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import { SELECT_ALL_PROPS } from "@/components/shared/selectAllProps";
 import {
   comparisonId,
   comparisonLabel,
@@ -11,6 +12,7 @@ import {
   withField,
 } from "@/lib/search/advanced/comparisons";
 import type { FieldGroup } from "@/lib/search/advanced/fieldList";
+import { comparisonHint } from "@/lib/search/advanced/help";
 import type { Condition } from "@/lib/search/advanced/queryTree";
 import type { ChoiceSource } from "@/lib/search/model";
 import classes from "./ConditionEditor.module.css";
@@ -47,6 +49,11 @@ export function ConditionEditor({
   const field = all.find(({ id }) => id === condition.field);
   const codeOf = (id: string) =>
     all.find((f) => f.id === id)?.propertyType?.code;
+  const comparisons = field ? comparisonsOf(field, condition) : [];
+  const hintOf = (id: string) => {
+    const comparison = comparisons.find((c) => comparisonId(c) === id);
+    return field && comparison && comparisonHint(field, comparison);
+  };
 
   return (
     <div
@@ -56,40 +63,47 @@ export function ConditionEditor({
     >
       <div className={classes.inputs} data-off={condition.isOff || undefined}>
         {/* What it is about. Several types can have a property of this name. */}
-        <Select
-          className={classes.field}
-          size="xs"
-          aria-label="Field"
-          placeholder="Choose a field"
-          searchable
-          selectFirstOptionOnChange
-          limit={FIELD_LIMIT}
-          nothingFoundMessage="Nothing found"
-          allowDeselect={false}
-          comboboxProps={{ width: 300, position: "bottom-start" }}
-          maxDropdownHeight={320}
-          data={fields.map(({ group, fields: own }) => ({
-            group,
-            items: own.map(({ id, label }) => ({ value: id, label })),
-          }))}
-          renderOption={({ option: { value, label } }) => (
-            <div style={{ overflowWrap: "anywhere" }}>
-              {label}
-              {codeOf(value) && (
-                <Text size="xs" c="dimmed">
-                  {codeOf(value)}
-                </Text>
-              )}
-            </div>
-          )}
-          error={!field && mistake !== undefined}
-          autoFocus={isFocused && !field}
-          value={field?.id ?? null}
-          onChange={(id) => {
-            const next = all.find((f) => f.id === id);
-            if (next) onChange(withField(next, condition));
-          }}
-        />
+        <Tooltip
+          label={`${field?.label} (${field?.propertyType?.code})`}
+          withArrow
+          disabled={!field?.propertyType}
+        >
+          <Select
+            {...SELECT_ALL_PROPS}
+            className={classes.field}
+            size="xs"
+            aria-label="Field"
+            placeholder="Choose a field"
+            searchable
+            selectFirstOptionOnChange
+            limit={FIELD_LIMIT}
+            nothingFoundMessage="Nothing found"
+            allowDeselect={false}
+            comboboxProps={{ width: 300, position: "bottom-start" }}
+            maxDropdownHeight={320}
+            data={fields.map(({ group, fields: own }) => ({
+              group,
+              items: own.map(({ id, label }) => ({ value: id, label })),
+            }))}
+            renderOption={({ option: { value, label } }) => (
+              <div style={{ overflowWrap: "anywhere" }}>
+                {label}
+                {codeOf(value) && (
+                  <Text size="xs" c="dimmed">
+                    {codeOf(value)}
+                  </Text>
+                )}
+              </div>
+            )}
+            error={!field && mistake !== undefined}
+            autoFocus={isFocused && !field}
+            value={field?.id ?? null}
+            onChange={(id) => {
+              const next = all.find((f) => f.id === id);
+              if (next) onChange(withField(next, condition));
+            }}
+          />
+        </Tooltip>
         {field && (
           <>
             {/* How it is compared. */}
@@ -100,13 +114,26 @@ export function ConditionEditor({
               allowDeselect={false}
               comboboxProps={{ width: "max-content", position: "bottom-start" }}
               maxDropdownHeight={400}
-              data={comparisonsOf(field, condition).map((comparison) => ({
+              data={comparisons.map((comparison) => ({
                 value: comparisonId(comparison),
                 label: comparisonLabel(field, comparison),
               }))}
+              renderOption={({ option: { value, label } }) => {
+                const hint = hintOf(value);
+                return (
+                  <div>
+                    {label}
+                    {hint && (
+                      <Text size="xs" c="dimmed">
+                        {hint}
+                      </Text>
+                    )}
+                  </div>
+                );
+              }}
               value={comparisonId(condition)}
               onChange={(id) => {
-                const next = comparisonsOf(field, condition).find(
+                const next = comparisons.find(
                   (comparison) => comparisonId(comparison) === id,
                 );
                 if (next) onChange(withComparison(field, condition, next));

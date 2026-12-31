@@ -66,6 +66,31 @@ export const Default: Story = {
   },
 };
 
+/** Typing replaces the field, without deleting its name first. */
+export const ChangeField: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole<HTMLInputElement>("combobox", {
+      name: "Field",
+    });
+    await userEvent.click(field);
+    await expect(field.selectionStart).toBe(0);
+    await expect(field.selectionEnd).toBe(field.value.length);
+    await userEvent.keyboard("core mat{Enter}");
+    await expect(field).toHaveValue("Core material");
+  },
+};
+
+/** Comparisons whose name leaves something open have a hint. */
+export const Comparisons: Story = {
+  args: { condition: { ...NEW_CONDITION, field: "name", values: ["dots"] } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Comparison" }));
+    await expect(
+      await screen.findByText("* for any text, ? for one character"),
+    ).toBeInTheDocument();
+  },
+};
+
 /** Without a field yet; those of the chosen type are listed first. */
 export const New: Story = {
   args: { condition: NEW_CONDITION, isFocused: true },

@@ -35,7 +35,7 @@ const COMPARE: Record<NumberSign, (a: number, b: number) => boolean> = {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** `*` is any text and `?` any character; the case of letters matters. */
-const toPattern = (text: string) =>
+export const toPattern = (text: string) =>
   new RegExp(
     `^${escape(text).replace(/\\\*/g, ".*").replace(/\\\?/g, ".")}$`,
     "su",

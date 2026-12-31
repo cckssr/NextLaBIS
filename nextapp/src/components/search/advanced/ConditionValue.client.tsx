@@ -18,6 +18,8 @@ import { TIME_UNITS, type Condition } from "@/lib/search/advanced/queryTree";
 import type { ChoiceSource } from "@/lib/search/model";
 import type { FilterField } from "@/lib/search/searchFilters";
 import { MAX_SEARCH_LENGTH } from "@/lib/search/searchWords";
+import { SearchHelpButton } from "../SearchHelpButton.client";
+import { PatternTips } from "./PatternTips.client";
 
 /** Choices shown at once; typing narrows the list. */
 const CHOICE_LIMIT = 50;
@@ -86,19 +88,23 @@ export function ConditionValue({
         form === "days"
           ? "YYYY-MM-DD"
           : operator === "like"
-            ? "e.g. QD-2?-*"
+            ? "e.g. QD_B?_*"
             : hint
       }
       value={values[index] ?? ""}
       onChange={(event) => change(index, event.currentTarget.value)}
       rightSection={
-        form === "days" && (
+        form === "days" ? (
           <PropertyDatePopover
             label={`Pick a date for ${name}`}
             value={dayIn(values[index])}
             onPick={(day) => change(index, day)}
           />
-        )
+        ) : operator === "like" ? (
+          <SearchHelpButton label="How to write a pattern" width={300}>
+            <PatternTips />
+          </SearchHelpButton>
+        ) : undefined
       }
     />
   );
