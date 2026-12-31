@@ -1,10 +1,11 @@
 import { runAsUser } from "@/lib/auth/getSession";
+import { fetchAdvancedSearch } from "@/lib/openbis/fetchAdvancedSearch";
 import { fetchSearchOptions } from "@/lib/openbis/fetchSearchOptions";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import { getSearchPageDataMock } from "./mockProvider";
 import type { SearchPageData } from "./model";
-import { getFilterFields, resolveSearch } from "./searchFilters";
+import { columnsOf, getFilterFields, resolveSearch } from "./searchFilters";
 import { canSearch, type SearchQuery } from "./searchQuery";
 
 /**
@@ -18,12 +19,14 @@ export async function getSearchPage(
 ): Promise<SearchPageData> {
   if (!getOpenbisServer()) return getSearchPageDataMock(query);
   return runAsUser(async (session) => {
+    if (query.where !== null) return fetchAdvancedSearch(session, query);
     const options = await fetchSearchOptions(session, query);
     const { active, ...search } = resolveSearch(query, options);
     const result = canSearch(search.query)
       ? await fetchSearchPage(session, search.query, active)
       : null;
     const fields = getFilterFields(result?.kind ?? query.kind, options);
-    return { ...search, fields, result };
+    const columns = columnsOf(active);
+    return { ...search, fields, columns, result };
   });
 }

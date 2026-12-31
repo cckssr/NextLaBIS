@@ -1,6 +1,7 @@
 import type { SampleDto, SearchResultDto } from "@/lib/openbis/dto";
 import { createDtoReader } from "@/lib/openbis/dtoReader";
 import { ROW } from "@/lib/openbis/fetchOptions";
+import { fetchAdvancedSearch } from "@/lib/openbis/fetchAdvancedSearch";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { fetchFilterChoices } from "@/lib/openbis/fetchFilterChoices";
@@ -115,6 +116,7 @@ function getCases(
       return (await fetchSearchPage(session, query, active)).counts.OBJECT;
     };
   const often = first.slice(0, 2);
+  const or = (conditions: string[]) => conditions.join(" or ");
   return [
     {
       name: "connection only",
@@ -146,6 +148,28 @@ function getCases(
         return getFilterFields("OBJECT", options).length;
       },
     },
+    ...[
+      ["part of a code", "code contains 1"],
+      ["any field", `any contains ${often}`],
+      ["not any field", `any not contains ${often}`],
+      ["one of five", or(words.slice(0, 5).map((w) => `any word ${w}`))],
+      [
+        "none of five",
+        `not (${or(words.slice(0, 5).map((w) => `any word ${w}`))})`,
+      ],
+      ["parents of parents", "parent (parent (code contains 1))"],
+      ["in no collection", "collection is empty"],
+    ].map(([name, where]) => ({
+      name: `advanced: ${name}`,
+      run: async () => {
+        const { result } = await fetchAdvancedSearch(session, {
+          ...EMPTY_SEARCH,
+          where,
+          kind: "OBJECT",
+        });
+        return result?.counts.OBJECT ?? "failed";
+      },
+    })),
     {
       name: "choices of the collection, on demand",
       run: async () => (await fetchFilterChoices(session, "collection")).length,

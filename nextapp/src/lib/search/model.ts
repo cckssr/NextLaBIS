@@ -60,10 +60,18 @@ export interface SearchRow extends SearchHit {
 export interface SearchResultPage {
   /** The kind of the rows. */
   kind: OpenbisEntityKind;
-  /** How many entities of each kind match. */
-  counts: Record<OpenbisEntityKind, number>;
+  /**
+   * How many entities of each kind match. An advanced search is for one kind,
+   * and counts only that.
+   */
+  counts: Partial<Record<OpenbisEntityKind, number>>;
   /** One page of them. */
   rows: SearchRow[];
+}
+
+/** The results of a simple search, which counts all kinds. */
+export interface SimpleResultPage extends SearchResultPage {
+  counts: Record<OpenbisEntityKind, number>;
 }
 
 /** Choices that are loaded when they are needed. */
@@ -97,10 +105,15 @@ export interface SearchOptions {
 export interface SearchPageData {
   /** Without the filters that do not fit. */
   query: SearchQuery;
-  /** What is wrong with filters of the address that were left out. */
+  /**
+   * What is wrong with filters of the address that were left out. With one of
+   * them, an advanced search has no result.
+   */
   problems: string[];
   /** All filters there are for the kind. */
   fields: FilterField[];
+  /** The properties that are searched, to show their values. */
+  columns: FilterField[];
   /** `null` if there is nothing to search for. */
   result: SearchResultPage | null;
 }

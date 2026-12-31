@@ -90,13 +90,16 @@ function matchesValue(
 }
 
 /** An entity as the filters need it. */
-interface MockEntity {
+export interface MockEntity {
   entity: OpenbisEntity;
   properties: RawPropertyValues;
 }
 
 /** The permIds of the entities next to it. */
-function relatedIds(entity: OpenbisEntity, relation: RelationId): string[] {
+export function relatedIds(
+  entity: OpenbisEntity,
+  relation: RelationId,
+): string[] {
   if (relation === "object")
     return entity.kind === "DATASET" && entity.object
       ? [entity.object.permId]
@@ -134,9 +137,10 @@ export function matchesFilters(
   );
 }
 
-type Codes = Pick<ReadonlyMap<string, string>, "get">;
+export type Codes = Pick<ReadonlyMap<string, string>, "get">;
 
-function matchesFilter(
+/** Whether an entity has what one filter asks for, also if it is excluded. */
+export function matchesFilter(
   { entity, properties }: MockEntity,
   { field: { id, propertyType }, condition }: ActiveFilter,
   timeZone: string,

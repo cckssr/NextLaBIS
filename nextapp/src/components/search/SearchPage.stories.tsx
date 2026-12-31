@@ -189,6 +189,32 @@ export const UnknownFilter: Story = {
   },
 };
 
+/** The searched properties are columns; those of the parent are not. */
+export const Advanced: Story = {
+  args: argsOf({
+    kind: "OBJECT",
+    where:
+      "p.QUANTUM_DOT_SAMPLE.PARTICLE_SIZE_NM between 4 and 6 or parent (code ends 001)",
+  }),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("columnheader", { name: /Particle Size/i }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
+  },
+};
+
+/** Without the wrong condition, it would find something else. */
+export const AdvancedWithMistake: Story = {
+  args: argsOf({ kind: "OBJECT", where: "code starts QD or p.GONE is empty" }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Not searched: There is no field GONE.",
+    );
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
 export const FilteredMobile: Story = {
   args: filtered,
   globals: { viewport: { value: "mobile1", isRotated: false } },

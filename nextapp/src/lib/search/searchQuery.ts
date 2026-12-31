@@ -46,6 +46,11 @@ export interface SearchFilter {
 }
 
 export interface SearchQuery {
+  /**
+   * The advanced search as text (`parseQuery`), instead of `text` and
+   * `filters`. `null` for the simple one, empty for one without conditions yet.
+   */
+  where: string | null;
   /** As typed. */
   text: string;
   /** Every one has to match; each `id` is there only once. */
@@ -62,6 +67,7 @@ export interface SearchQuery {
 const DEFAULT_TIME_ZONE = "UTC";
 
 export const EMPTY_SEARCH: SearchQuery = {
+  where: null,
   text: "",
   filters: [],
   timeZone: DEFAULT_TIME_ZONE,
@@ -172,12 +178,22 @@ function parseSort(param: string | undefined): ListSort {
 /** Reads the address made by `searchHref`; what makes no sense is left out. */
 export function parseSearchQuery(params: SearchParams): SearchQuery {
   const page = Number(firstParam(params.page));
+  const where = firstParam(params.where) ?? null;
   const kind = parseEntityKind(firstParam(params.kind) ?? "");
-  return {
+  const simple = {
     text: (firstParam(params.q) ?? "").slice(0, MAX_SEARCH_LENGTH),
     filters: parseFilters(params, kind),
-    timeZone: parseTimeZone(firstParam(params.tz)),
     kind,
+  };
+  const advanced = {
+    text: "",
+    filters: [],
+    kind: hasTypes(kind) ? kind : SEARCH_KINDS[0],
+  };
+  return {
+    where,
+    ...(where === null ? simple : advanced),
+    timeZone: parseTimeZone(firstParam(params.tz)),
     sort: parseSort(firstParam(params.sort)),
     page: Number.isInteger(page) && page > 0 && page <= MAX_PAGE ? page : 1,
   };
@@ -185,15 +201,17 @@ export function parseSearchQuery(params: SearchParams): SearchQuery {
 
 /** The search page, matching `src/app/(app)/(misc)/search`. */
 export function searchHref(query: Partial<SearchQuery>): string {
-  const { text, filters, timeZone, kind, sort, page } = {
+  const { where, text, filters, timeZone, kind, sort, page } = {
     ...EMPTY_SEARCH,
     ...query,
   };
   const params = new URLSearchParams();
-  if (text.trim()) params.set("q", text.trim());
+  const isSimple = where === null;
+  if (isSimple && text.trim()) params.set("q", text.trim());
   if (kind) params.set("kind", entityKindPath(kind).slice(1));
-  for (const { id, value } of filters) params.set(id, value);
-  if (filters.length > 0 && timeZone !== DEFAULT_TIME_ZONE)
+  if (isSimple) for (const { id, value } of filters) params.set(id, value);
+  else params.set("where", where);
+  if ((where || filters.length > 0) && timeZone !== DEFAULT_TIME_ZONE)
     params.set("tz", timeZone);
   const { field, descending } = sort;
   if (

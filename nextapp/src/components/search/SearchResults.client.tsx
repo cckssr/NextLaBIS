@@ -53,8 +53,8 @@ const NO_FIELDS: FilterField[] = [];
 
 export interface SearchResultsProps {
   query: SearchQuery;
-  /** The properties among the filters become columns. */
-  fields?: FilterField[];
+  /** Properties whose values are shown, too. */
+  columns?: FilterField[];
   result: SearchResultPage;
   /** Other results are loading. */
   isLoading?: boolean;
@@ -68,26 +68,23 @@ export interface SearchResultsProps {
  */
 export function SearchResults({
   query,
-  fields = NO_FIELDS,
+  columns: shownFields = NO_FIELDS,
   result: { kind, counts, rows },
   isLoading = false,
   onChange,
 }: SearchResultsProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
-  const total = counts[kind];
+  const total = counts[kind] ?? 0;
   const start = (query.page - 1) * SEARCH_PAGE_SIZE;
 
   const properties = useMemo(
     () =>
-      fields.filter(
-        ({ id, propertyType }) =>
-          // Of a linked object, only the permId is known here.
-          propertyType &&
-          propertyType.dataType !== "OBJECT" &&
-          query.filters.some((filter) => filter.id === id),
+      shownFields.filter(
+        // Of a linked object, only the permId is known here.
+        ({ propertyType }) => propertyType?.dataType !== "OBJECT",
       ),
-    [fields, query.filters],
+    [shownFields],
   );
 
   const data = useMemo(
@@ -141,9 +138,11 @@ export function SearchResults({
       <Text role="status">
         Nothing found.{" "}
         <Text span inherit c="dimmed">
-          {query.filters.length > 0
-            ? "Every word and every filter has to match: try to remove one."
-            : "Every word has to match: try fewer words, or only a part of one."}
+          {query.where !== null
+            ? "Try to remove a condition, or to change one."
+            : query.filters.length > 0
+              ? "Every word and every filter has to match: try to remove one."
+              : "Every word has to match: try fewer words, or only a part of one."}
         </Text>
       </Text>
     );

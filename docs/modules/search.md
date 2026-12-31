@@ -8,7 +8,7 @@ covers:
   - nextapp/src/components/search
 ---
 
-Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/components/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`, `nextapp/src/lib/openbis/fetchSearchPage.ts`, `nextapp/src/lib/openbis/fetchSearchOptions.ts`, `nextapp/src/lib/openbis/searchFilterCriteria.ts`
+Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextapp/src/components/search/`, `nextapp/src/lib/openbis/searchAllKinds.ts`, `nextapp/src/lib/openbis/fetchSearchPage.ts`, `nextapp/src/lib/openbis/fetchSearchOptions.ts`, `nextapp/src/lib/openbis/searchFilterCriteria.ts`, `nextapp/src/lib/openbis/advancedCriteria.ts`
 
 | File or component | Role |
 | --- | --- |
@@ -22,6 +22,9 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `searchWords.ts` | The words of a text |
 | `searchRelations.ts` | Which kinds have parents, children, or an object to filter by |
 | `searchFilters.ts` | The filters there are, what their values mean, and their text |
+| `advanced/queryTree.ts` | The advanced search as a tree of conditions and groups |
+| `advanced/queryText.ts` | The tree as text for the address, and back |
+| `advanced/resolveQuery.ts` | Which comparisons a field has, and what is wrong with a search |
 | `searchTips.ts` | What the help says: the fields that are searched, and examples; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
@@ -81,6 +84,50 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **Days are those of the user.** The address names their time zone (`tz`), so a link finds the same for everybody.
 - **A property that is filtered is also a column.** Linked objects are not, because the results have only their permId.
 - **In the address**, a filter is e.g. `type=A,B`, `project=<permId>`, `created=2024-01-01..`, or `p.<code>=2..8`. `parent.`, `child.`, or `object.` in front of `type`, `text`, or `p.<code>` is about a relative, and a `!` in front of the value excludes it (`tag=!a,b`). A text that itself starts with `!` or `=` has a `=` in front. The page leaves out a filter that does not fit, and says so.
+
+## The advanced search
+
+The text and the filters cannot say "or". An advanced search replaces both with **conditions in groups**. `SearchQuery.where` has it as text, `null` stands for the simple search.
+
+- **One tree is behind everything.** The address, the mock data, and openBIS all read the tree of `queryTree.ts`, so they cannot differ in what a search means.
+- **A condition is a field, a comparison, and values.** The data type decides which comparisons there are (`operatorsOf`):
+
+| Field | Comparisons |
+| --- | --- |
+| Texts, name, any field | contains, is exactly, starts with, ends with, has the word, matches a pattern with `*` and `?` |
+| Code | The same without "has the word" |
+| Numbers | is, `<`, `<=`, `>`, `>=`, between |
+| Days | The same, the last n days, weeks, months, or years, and this day, week, month, or year |
+| Types, places, tags, persons, vocabularies, yes or no | is one of |
+| Linked objects | Code or permId: contains, is exactly |
+
+- **Properties need no type.** A condition finds the entities of every type that has the property.
+- **Properties, the name, and the collection can be empty,** the others not, because openBIS has no search for e.g. entities without a tag.
+- **"Not" finds everything else,** also what has no value.
+- **A group matches if all, any, or none of its items do.** Groups can be in groups (`MAX_DEPTH`).
+- **A group can be about a relative:** a parent, a child, the collection, or the object of a dataset. One and the same parent has to match all of it. A group for the parent in a group for the parent is about grandparents; one without conditions asks whether there is a parent.
+- **A relative cannot be in "none of these",** because openBIS would find the opposite.
+- **A mistake stops the search.** Without the wrong condition, it would find something else than what was asked for. The page names the mistake.
+- **"Me" stands for the user who searches** (`@me`), and relative days for those of the reader, so a link stays right.
+- **It is for one kind** and counts only that.
+
+In the address, the search is readable text, e.g. `/search?where=type is QD and (p.SIZE between 2 and 6 or p.NOTES is empty)`:
+
+| Text | Meaning |
+| --- | --- |
+| `a and b`, `a or b`, `not (…)` | Groups; `and` binds closer than `or` |
+| `is`, `in (A, B)`, `contains`, `starts`, `ends`, `word`, `like`, `<=`, `between 2 and 6` | Comparisons; `is not`, or `not` in front of the others, turns them around |
+| `last 30 day`, `this week`, `is empty` | Comparisons without a fixed value |
+| `any`, `code`, `name`, `p.<code>`, or the name of a filter | Fields |
+| `parent (…)`, `child (…)`, `object (…)`, `collection (…)` | Groups about a relative |
+| `"…"` | A value with spaces or signs, with a `\` in front of `"` and `\` |
+
+What openBIS compares in its own way:
+
+- **"Is exactly" and patterns depend on upper and lower case,** the others do not. Codes are always in upper case, so there it does not matter.
+- **"Has the word" also finds other forms of an English word,** e.g. "calibrations" for "calibration".
+- **Only a condition is negated, never a group.** For "none of A and B", `advancedCriteria.ts` searches for "not A" and "not B", since openBIS ignores the sign on a group.
+- **Each condition costs time,** on openBIS 7 up to 1 s for "any field" with 20,000 objects. So there are at most 20 (`MAX_CONDITIONS`).
 
 ## What is found
 

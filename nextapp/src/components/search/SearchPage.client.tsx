@@ -35,6 +35,7 @@ export function SearchPage({
   query,
   problems,
   fields,
+  columns,
   result,
 }: SearchPageProps) {
   const router = useRouter();
@@ -68,56 +69,63 @@ export function SearchPage({
   return (
     <Stack gap="md">
       <Title order={1}>Search</Title>
-      {/* What to search for. */}
-      <SearchField
-        text={text}
-        isLoading={isLoading}
-        // Also with only a place, from "Search in this space".
-        hasInitialFocus={
-          query.text === "" &&
-          query.filters.every(({ id }) => isPlaceFilter(id))
-        }
-        onChange={setText}
-        onSearch={() => search({ text })}
-      />
-      {/* The rest would only cost time on the server. */}
-      {hasTooManyWords(query.text) && (
-        <Text size="sm" c="warning" role="alert">
-          Only the first {MAX_WORDS} words are searched.
-        </Text>
+      {/* What to search for; an advanced search has it only in the address. */}
+      {query.where === null && (
+        <>
+          <SearchField
+            text={text}
+            isLoading={isLoading}
+            // Also with only a place, from "Search in this space".
+            hasInitialFocus={
+              query.text === "" &&
+              query.filters.every(({ id }) => isPlaceFilter(id))
+            }
+            onChange={setText}
+            onSearch={() => search({ text })}
+          />
+          {/* The rest would only cost time on the server. */}
+          {hasTooManyWords(query.text) && (
+            <Text size="sm" c="warning" role="alert">
+              Only the first {MAX_WORDS} words are searched.
+            </Text>
+          )}
+          {/* What else has to match. */}
+          <FilterBar
+            fields={fields}
+            filters={wanted.filters}
+            onLoadChoices={requestFilterChoices}
+            onChange={(filters) =>
+              search({
+                // Also what was typed, but not searched for yet.
+                text,
+                filters,
+                timeZone,
+                // The menu was for the kind that is shown.
+                ...(filters.some(needsKind) && {
+                  kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
+                }),
+              })
+            }
+          />
+        </>
       )}
-      {/* What else has to match. */}
-      <FilterBar
-        fields={fields}
-        filters={wanted.filters}
-        onLoadChoices={requestFilterChoices}
-        onChange={(filters) =>
-          search({
-            // Also what was typed, but not searched for yet.
-            text,
-            filters,
-            timeZone,
-            // The menu was for the kind that is shown.
-            ...(filters.some(needsKind) && {
-              kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
-            }),
-          })
-        }
-      />
       {/* Filters of an old or changed link that do not fit. */}
       {problems.length > 0 && (
         <Text size="sm" c="warning" role="alert">
-          Left out: {problems.join(" ")}
+          {query.where === null ? "Left out:" : "Not searched:"}{" "}
+          {problems.join(" ")}
         </Text>
       )}
       {result ? (
         <>
           {/* Kinds of entities, with the number of results. */}
-          <SearchKindNav query={query} result={result} />
+          {query.where === null && (
+            <SearchKindNav query={query} result={result} />
+          )}
           {/* The results of one kind. */}
           <SearchResults
             query={query}
-            fields={fields}
+            columns={columns}
             result={result}
             isLoading={isLoading}
             onChange={search}

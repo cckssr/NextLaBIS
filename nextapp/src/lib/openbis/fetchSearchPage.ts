@@ -1,5 +1,5 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
-import type { SearchResultPage, SearchRow } from "@/lib/search/model";
+import type { SimpleResultPage, SearchRow } from "@/lib/search/model";
 import {
   canMatch,
   pickValues,
@@ -13,7 +13,7 @@ import {
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { toSearchValues } from "@/lib/search/searchValues";
-import { isPlainWord, parseSearchWords } from "@/lib/search/searchWords";
+import { parseSearchWords } from "@/lib/search/searchWords";
 import type {
   DataSetDto,
   ExperimentDto,
@@ -35,19 +35,12 @@ import {
 } from "./searchHit";
 import {
   anyProjects,
-  collections,
-  objects,
-  withAnyPropertyPart,
-  withAnyPropertyWord,
   withCodePart,
-  withCollectionTypePart,
-  withDatasetTypePart,
   withIdentifierPart,
-  withObjectTypePart,
-  withPermId,
 } from "./searchCriteria";
 import { KIND_CRITERIA, oneOf, toFilterCriteria } from "./searchFilterCriteria";
 import { toAssignments, toProperties } from "./toModel";
+import { WORD_CRITERIA } from "./wordCriteria";
 
 /** How entities of one kind are searched. */
 interface KindSearch {
@@ -60,12 +53,6 @@ interface KindSearch {
   tieField: "CODE" | "IDENTIFIER";
   toHit: (reader: DtoReader, ref: Ref<unknown>) => Hit;
 }
-
-/** Any part of a value, and other forms of an English word. */
-const inProperties = (word: string) => [
-  withAnyPropertyPart(word),
-  ...(isPlainWord(word) ? [withAnyPropertyWord(word)] : []),
-];
 
 const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   SPACE: {
@@ -92,13 +79,7 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   COLLECTION: {
     method: "searchExperiments",
-    withWord: (word) =>
-      oneOf("COLLECTION", [
-        withIdentifierPart(word),
-        ...inProperties(word),
-        withCollectionTypePart(word),
-        withPermId(word),
-      ]),
+    withWord: (word) => oneOf("COLLECTION", WORD_CRITERIA.COLLECTION(word)),
     row: { ...ROW.COLLECTION, type: PAGE_TYPE.COLLECTION },
     sortKind: "experiment",
     tieField: "IDENTIFIER",
@@ -106,15 +87,7 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   OBJECT: {
     method: "searchSamples",
-    withWord: (word) =>
-      oneOf("OBJECT", [
-        withIdentifierPart(word),
-        // The identifier of an object does not name its collection.
-        collections(withCodePart(word)),
-        ...inProperties(word),
-        withObjectTypePart(word),
-        withPermId(word),
-      ]),
+    withWord: (word) => oneOf("OBJECT", WORD_CRITERIA.OBJECT(word)),
     row: { ...ROW.OBJECT, type: PAGE_TYPE.OBJECT },
     sortKind: "sample",
     tieField: "IDENTIFIER",
@@ -122,15 +95,7 @@ const SEARCH: Record<OpenbisEntityKind, KindSearch> = {
   },
   DATASET: {
     method: "searchDataSets",
-    withWord: (word) =>
-      oneOf("DATASET", [
-        // Also its permId; 20.10 has no search for that.
-        withCodePart(word),
-        objects(withIdentifierPart(word)),
-        collections(withIdentifierPart(word)),
-        ...inProperties(word),
-        withDatasetTypePart(word),
-      ]),
+    withWord: (word) => oneOf("DATASET", WORD_CRITERIA.DATASET(word)),
     row: { ...ROW.DATASET, type: PAGE_TYPE.DATASET },
     sortKind: "dataset",
     tieField: "CODE",
@@ -238,7 +203,7 @@ export async function fetchSearchPage(
   session: OpenbisSession,
   query: SearchQuery,
   filters: readonly ActiveFilter[] = [],
-): Promise<SearchResultPage> {
+): Promise<SimpleResultPage> {
   const expected = query.kind ?? SEARCH_KINDS[0];
   const valueCodes = propertyCodesOf(filters);
   const search = async (kind: OpenbisEntityKind, withRows: boolean) => {

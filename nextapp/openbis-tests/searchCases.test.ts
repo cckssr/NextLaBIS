@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { fetchAdvancedSearch } from "@/lib/openbis/fetchAdvancedSearch";
 import { fetchSearchPage } from "@/lib/openbis/fetchSearchPage";
 import {
   callOpenbis,
@@ -209,6 +210,247 @@ describe.runIf(mayWrite)("searches in known objects", () => {
     const long = await match("endword");
     expect(long).toMatchObject({ text: expect.stringContaining("endword") });
     expect((long as { text: string }).text.length).toBeLessThan(200);
+  });
+
+  describe("as an advanced search", () => {
+    const ALL = OBJECTS.map(({ code }) => code);
+    const without = (...codes: string[]) =>
+      ALL.filter((code) => !codes.includes(code)).toSorted();
+
+    /** `[COUNT]` in a text stands for the code of the test property. */
+    async function advanced(where: string, patch: Partial<SearchQuery> = {}) {
+      const { result, problems } = await fetchAdvancedSearch(session, {
+        ...EMPTY_SEARCH,
+        kind: "OBJECT",
+        ...patch,
+        where: where.replace(
+          /\[([A-Z]+)\]/g,
+          (_, property: TestProperty) => `p.${data.propertyCode(property)}`,
+        ),
+      });
+      expect(problems).toEqual([]);
+      return result ?? { kind: "OBJECT", counts: {}, rows: [] };
+    }
+    /** Only among the test objects. */
+    const find = async (where: string) => {
+      const page = await advanced(`type is ${data.typeCode} and (${where})`);
+      expect(page.counts.OBJECT).toBe(page.rows.length);
+      return codesOf(page);
+    };
+
+    it.concurrent.for<[where: string, codes: string[]]>([
+      // Each operator of a text
+      ["[NOTE] is banana", ["TWO_VALUES"]],
+      ["[NOTE] is banan", []],
+      ["[NOTE] is BANANA", []],
+      ["[NOTE] in (apple, banana)", ["TWO_VALUES"]],
+      ["[NOTE] contains NAN", ["TWO_VALUES"]],
+      ["[NOTE] starts BAN", ["TWO_VALUES"]],
+      ["[NOTE] starts anana", []],
+      ["[NOTE] ends ANA", ["TWO_VALUES"]],
+      ["[NOTE] ends banan", []],
+      ["[NOTE] like b*n?", ["TWO_VALUES"]],
+      ["[NOTE] like b*n", []],
+      ["[TEXT] word calibration", ["PLAIN"]],
+      ["[TEXT] word spectro", []],
+      // Also other forms of an English word
+      ["[TEXT] word calibrations", ["PLAIN"]],
+      ['[TEXT] word "calibration spectrometer"', ["PLAIN"]],
+      ['[TEXT] word "calibration nowhere"', []],
+      // Signs stand for themselves, except for "like".
+      [`[TEXT] is "${KEY} what? st*r"`, ["WILDCARD"]],
+      [`[TEXT] like "${KEY} what? st*r"`, ["WILDCARD", "WILDCARD_NOT"]],
+      ['[TEXT] ends "st*r"', ["WILDCARD"]],
+      ["[TEXT] ends %done", []],
+      [`[TEXT] is "${KEY} C:\\\\data\\\\run7"`, ["BACKSLASH"]],
+      // Code, name, and any field
+      ["code is PLAIN", ["PLAIN"]],
+      ["code starts wild", ["WILDCARD", "WILDCARD_NOT"]],
+      ["code ends _not", ["UNDERSCORE_NOT", "WILDCARD_NOT"]],
+      ["code like KID_?", ["KID_A", "KID_B"]],
+      ["code is plain", ["PLAIN"]],
+      ["any is banana", ["TWO_VALUES"]],
+      ["any starts banan", ["TWO_VALUES"]],
+      ["any ends nana", ["TWO_VALUES"]],
+      ["any like ban*", ["TWO_VALUES"]],
+      ["any word banana", ["TWO_VALUES"]],
+      ["any contains anan", ["TWO_VALUES"]],
+      ["any is PLAIN", ["PLAIN"]],
+      ["any word plain", ["PLAIN"]],
+      // Numbers
+      ["[COUNT] is 8675309", ["NUMBERS"]],
+      ["[COUNT] > 8675308", ["NUMBERS"]],
+      ["[COUNT] > 8675309", []],
+      ["[COUNT] >= 8675309", ["NUMBERS"]],
+      ["[VALUE] < 2.75", ["NEGATIVE"]],
+      ["[VALUE] <= 2.75", ["NEGATIVE", "NUMBERS"]],
+      ["[VALUE] between -100 and 0", ["NEGATIVE"]],
+      ["[VALUE] in (2.75, 7)", ["NUMBERS"]],
+      // Days
+      ["[DAY] is 2031-02-03", ["DATES"]],
+      ["[DAY] > 2031-02-03", []],
+      ["[DAY] >= 2031-02-03", ["DATES"]],
+      ["[DAY] < 2031-02-04", ["DATES"]],
+      ["[TIME] > 2031-04-05", ["LATE"]],
+      ["[TIME] < 2031-04-06", ["DATES"]],
+      ["[TIME] between 2031-04-05 and 2031-04-06", ["DATES", "LATE"]],
+      ["[TIME] last 5 year", []],
+      // Choices, and links
+      ["[TERM] is T_TWO", ["TERM"]],
+      ["[TERM] in (T_ONE, T_TWO)", ["TERM"]],
+      ["[FLAG] is true", ["NUMBERS"]],
+      ["[LINK] is LINKED", ["LINK"]],
+      ["[LINK] contains INKE", ["LINK"]],
+      // Without a value
+      ["[NOTE] is not empty", ["LINES", "LONG", "TWO_VALUES"]],
+      ["[COUNT] is not empty", ["NEGATIVE", "NUMBERS"]],
+      ["[VALUE] is not empty", ["NEGATIVE", "NUMBERS"]],
+      ["[FLAG] is not empty", ["NEGATIVE", "NUMBERS"]],
+      ["[DAY] is not empty", ["DATES"]],
+      ["[TIME] is not empty", ["DATES", "LATE"]],
+      ["[TERM] is not empty", ["TERM"]],
+      ["[LINK] is not empty", ["LINK"]],
+      ["name is not empty", []],
+      ["collection is empty", ["LOOSE"]],
+      // Groups
+      ["[NOTE] is banana or [COUNT] > 0", ["NUMBERS", "TWO_VALUES"]],
+      ["([COUNT] > 0 or [COUNT] < 0) and [FLAG] is false", ["NEGATIVE"]],
+      [
+        "[COUNT] > 0 and [FLAG] is true or [FLAG] is false and [VALUE] < 0",
+        ["NEGATIVE", "NUMBERS"],
+      ],
+      ["[COUNT] is not empty and not ([FLAG] is true)", ["NEGATIVE"]],
+      [
+        "[NOTE] is not empty and not ([NOTE] is banana or [NOTE] contains line)",
+        ["LONG"],
+      ],
+      [
+        "[COUNT] is not empty and not ([COUNT] > 0 and [FLAG] is true)",
+        ["NEGATIVE"],
+      ],
+      ["not (not ([NOTE] is banana))", ["TWO_VALUES"]],
+      [
+        "not (not ([COUNT] > 0 or [NOTE] is banana))",
+        ["NUMBERS", "TWO_VALUES"],
+      ],
+      // Related entities
+      ["parent ()", ["GRANDKID", "KID_A", "KID_B"]],
+      ["child ()", ["KID_A", "NEGATIVE", "NUMBERS", "TERM"]],
+      ["parent ([COUNT] > 0)", ["KID_A"]],
+      ["parent ([COUNT] > 0 or [COUNT] < 0)", ["KID_A", "KID_B"]],
+      // The same parent has to match all of it.
+      ["parent ([COUNT] > 0 and [TERM] is T_TWO)", []],
+      ["parent ([COUNT] > 0) and parent ([TERM] is T_TWO)", ["KID_A"]],
+      ["parent (parent ([COUNT] > 0))", ["GRANDKID"]],
+      ["parent (child (code is GRANDKID))", ["GRANDKID"]],
+      ["parent ([COUNT] is not empty and [FLAG] is not true)", ["KID_B"]],
+      [
+        "parent (not ([FLAG] is true or code is KID_A or [TERM] is T_TWO))",
+        ["KID_B"],
+      ],
+      ["parent ([COUNT] > 0) or code is PLAIN", ["KID_A", "PLAIN"]],
+      ["collection (code is COLLECTION) and code is PLAIN", ["PLAIN"]],
+      ["collection (code is NOWHERE)", []],
+      [
+        "collection (not (code is NOWHERE)) and code in (LOOSE, PLAIN)",
+        ["PLAIN"],
+      ],
+      ["collection () and code in (LOOSE, PLAIN)", ["PLAIN"]],
+    ])("%s: %j", async ([where, codes]) => {
+      expect(await find(where)).toEqual(codes);
+    });
+
+    it.concurrent.for<[where: string, left: string[]]>([
+      // "Not" also finds what has no value.
+      ["[NOTE] is not banana", ["TWO_VALUES"]],
+      ["[NOTE] not in (apple, banana)", ["TWO_VALUES"]],
+      ['[TEXT] not word "calibration spectrometer"', ["PLAIN"]],
+      ["[NOTE] not ends nana", ["TWO_VALUES"]],
+      ["[NOTE] is empty", ["LINES", "LONG", "TWO_VALUES"]],
+      ["[COUNT] is empty", ["NEGATIVE", "NUMBERS"]],
+      ["[COUNT] is not 8675309", ["NUMBERS"]],
+      ["[COUNT] not between 0 and 1e9", ["NUMBERS"]],
+      ["[VALUE] not in (2.75, -98.25)", ["NEGATIVE", "NUMBERS"]],
+      ["[FLAG] is empty", ["NEGATIVE", "NUMBERS"]],
+      ["[FLAG] is not true", ["NUMBERS"]],
+      ["[DAY] is empty", ["DATES"]],
+      ["[TIME] is empty", ["DATES", "LATE"]],
+      ["[TERM] is empty", ["TERM"]],
+      ["[LINK] is empty", ["LINK"]],
+      ["name is empty", []],
+      ["collection is not empty", ["LOOSE"]],
+      ["any not contains anan", ["TWO_VALUES"]],
+      ["any is not banana", ["TWO_VALUES"]],
+      ["not (code is PLAIN or code is LONG)", ["LONG", "PLAIN"]],
+      ["not ([COUNT] > 0 and [FLAG] is true)", ["NUMBERS"]],
+      ["code is not PLAIN and code is not LONG", ["LONG", "PLAIN"]],
+      ["created last 1 day and by is @me", []],
+      ["modified this year or modified last 1 week", []],
+      ["changedBy is not nobody", []],
+    ])("%s: all but %j", async ([where, left]) => {
+      expect(await find(where)).toEqual(without(...left));
+    });
+
+    it("shows the values of the properties it searches", async () => {
+      const { rows } = await advanced(
+        "[VALUE] <= 2.75 and [NOTE] is empty and ([VALUE] > 0 or [VALUE] < 0)",
+      );
+      const row = rows.find(({ code }) => code === "NUMBERS");
+      expect(Number(row?.values[data.propertyCode("VALUE")])).toBe(2.75);
+      expect(Object.keys(row?.values ?? {})).toHaveLength(2);
+    });
+
+    it("counts all of a kind, and what does not match, for every kind", async () => {
+      // Not what other tests create at the moment.
+      const day = new Date(Date.now() - 2 * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      for (const kind of ["COLLECTION", "OBJECT", "DATASET"] as const) {
+        const count = async (where: string) =>
+          (await advanced(`modified < ${day} and (${where})`, { kind })).counts[
+            kind
+          ] ?? NaN;
+        const all = await count("created > 2000-01-01");
+        await Promise.all(
+          [
+            "code contains 1",
+            "code like *1*",
+            "any contains a",
+            "any starts a",
+            "any word test",
+            "name is empty",
+            "[TEXT] is empty",
+            "[COUNT] > 1",
+            "[COUNT] is empty",
+            "[DAY] is empty",
+            "[FLAG] is empty",
+            "[TERM] is T_ONE",
+            "space is DEFAULT",
+            "by is @me",
+            "tag is NLB_NONE",
+            "created this year",
+            ...(kind === "COLLECTION" ? [] : ["collection is empty"]),
+          ].map(async (where) => {
+            const [found, others] = [
+              await count(where),
+              await count(`not (${where})`),
+            ];
+            expect(found + others, `${kind}: ${where}`).toBe(all);
+          }),
+        );
+      }
+    });
+
+    it("finds datasets by what they belong to", async () => {
+      const count = async (where: string) =>
+        (await advanced(where, { kind: "DATASET" })).counts.DATASET ?? NaN;
+      const all = await count("created > 2000-01-01");
+      const ofObjects = await count("object ()");
+      expect(ofObjects).toBeLessThanOrEqual(all);
+      expect(await count("object (code like *)")).toBe(ofObjects);
+      expect(await count("collection ()")).toBeLessThanOrEqual(all);
+      expect(await count("parent () or child ()")).toBeLessThanOrEqual(all);
+    });
   });
 
   describe("with filters", () => {

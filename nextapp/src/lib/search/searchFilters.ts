@@ -84,9 +84,13 @@ export interface ActiveFilter {
 
 /** The properties that the results show, because a filter is about them. */
 export const propertyCodesOf = (filters: readonly ActiveFilter[]) =>
-  filters.flatMap(({ field: { relation, propertyType } }) =>
-    relation || !propertyType ? [] : propertyType.code,
-  );
+  columnsOf(filters).flatMap(({ propertyType }) => propertyType?.code ?? []);
+
+/** Those of them that are properties of the results. */
+export const columnsOf = (filters: readonly ActiveFilter[]): FilterField[] =>
+  filters
+    .map(({ field }) => field)
+    .filter(({ relation, propertyType }) => propertyType && !relation);
 
 export const pickValues = (
   properties: RawPropertyValues,
@@ -155,7 +159,9 @@ const BOOLEAN_CHOICES = [
   { value: "false", label: "No" },
 ];
 
-function toPropertyField({ propertyType }: PropertyAssignment): FilterField[] {
+export function toPropertyField({
+  propertyType,
+}: Pick<PropertyAssignment, "propertyType">): FilterField[] {
   const { code, label, dataType, vocabularyTerms = [] } = propertyType;
   const form = PROPERTY_FORMS[dataType];
   if (form === null) return [];
