@@ -4,9 +4,9 @@ name: CI
 
 on:
   pull_request:
-    # ready_for_review: a PR opened by a workflow starts no CI, marking it as
-    # ready does.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Not on ready_for_review: a second run for the same commit cancels the first,
+    # and cancelled checks block the PR into main.
+    types: [opened, synchronize, reopened]
   # release.yml calls it for every push to main.
   workflow_call:
   schedule:
