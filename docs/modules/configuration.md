@@ -28,6 +28,7 @@ For development they are in the file `.env.local` in `nextapp/`, which Git ignor
 - **Variables are read at runtime.** `getAppConfig` waits for a request, so one build works for several servers, and a change needs only a restart. Without this, Next.js would keep the values of the build.
 - **Only the server reads them.** Layouts and pages call `getAppConfig` and pass the values on as props. No variable starts with `NEXT_PUBLIC_`, because Next.js writes those into the build.
 - **Title, description, contact, and login message are public.** Everyone who can open the login page can read them.
+- **`OPENBIS_URL` should be the address that users open.** Links to objects that they copy from the ELN contain it, and are only recognized if it is the same ([Links to objects](shared-components.md#links-to-objects)). The pages contain its host name.
 - **`OPENBIS_URL` has its own function,** `getOpenbisServer` in `lib/openbis/`, because `proxy.ts` needs it before a page is rendered.
 
 ## Checks at the start

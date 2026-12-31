@@ -5,7 +5,8 @@ import { useMounted } from "@mantine/hooks";
 import { lazy, Suspense, useState } from "react";
 
 import classes from "./RichText.module.css";
-import { RichTextView } from "./RichTextView";
+import type { RichTextObjectForm } from "./RichTextObjectButton.client";
+import { RichTextView } from "./RichTextView.client";
 
 /** Large, and only needed for editing. */
 const RichTextEditor = lazy(() =>
@@ -36,6 +37,8 @@ export interface RichTextInputProps {
   required?: boolean;
   /** Puts the cursor into the text once the editor has loaded. */
   autoFocus?: boolean;
+  /** Form to choose an object to link; without it there is no button for that. */
+  objectForm?: RichTextObjectForm;
 }
 
 /**

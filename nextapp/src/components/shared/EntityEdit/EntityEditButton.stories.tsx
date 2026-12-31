@@ -28,6 +28,7 @@ function ButtonInState({ secondary, ...state }: State) {
         saving: false,
         resume: false,
         startEditing,
+        parents: null,
         editButtonRef,
         reportPart: () => {},
         removePart: () => {},
