@@ -16,6 +16,10 @@ describe("parseNumberList", () => {
     ["[1.5, 2.5, 3e-2]", [1.5, 2.5, 0.03]],
     ["12\u202F345; −5; 1.5 × 10⁻³", [12345, -5, 0.0015]],
     ["7", [7]],
+    ["1.5 2.5  3,5", [1.5, 2.5, 3.5]],
+    ["1 -2 1.5 × 10⁻³ 4", [1, -2, 0.0015, 4]],
+    [" 1 ; 2 \n 3 \t 4 ", [1, 2, 3, 4]],
+    ["[1.5 2.5]", [1.5, 2.5]],
   ])("reads %j", (text, value) => {
     expect(reals(text)).toEqual({ ok: true, value });
   });
@@ -36,8 +40,14 @@ describe("parseNumberList", () => {
     expect(reals(" [1, x]")).toMatchObject({ ranges: [{ start: 5, end: 6 }] });
   });
 
-  it("does not guess where entries end", () => {
-    for (const text of ["1,2,3", "1, 2", "1 2 3", "1.5 2.5", "1 -2"])
+  it("takes a space for a separator, also in what could be one number", () => {
+    expect(reals("12 345")).toEqual({ ok: true, value: [12, 345] });
+    // Digits grouped with a no-break space, e.g. copied from a web page.
+    expect(reals("12\u00A0345")).toEqual({ ok: true, value: [12345] });
+  });
+
+  it("does not take a comma for a separator", () => {
+    for (const text of ["1,2,3", "1, 2", "1,5, 2,5", "[1, 2 3]"])
       expect(reals(text)).toMatchObject({
         ok: false,
         error: expect.stringContaining(SEMICOLON_HINT),
