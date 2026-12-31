@@ -100,8 +100,8 @@ export interface ArrayPropertyFieldProps extends PropertyFieldProps<ArrayValue> 
  * a list, use
  * [ListPropertyField](?path=/docs/properties-fields-listpropertyfield--docs).
  *
- * - Numbers are separated by semicolons. Line breaks, tabs in pasted text and
- *   the brackets of the ELN are read as well. A comma is a decimal separator.
+ * - Numbers are separated by semicolons. Spaces, line breaks, tabs in pasted
+ *   text and the brackets of the ELN are read as well. A comma is a decimal separator.
  * - Texts and timestamps have a line each.
  * - The number of entries stands below. A wrong entry is underlined, and a
  *   click on the error selects it.

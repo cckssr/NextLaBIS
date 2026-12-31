@@ -2,8 +2,8 @@
  * Lists as text a user can edit. Decisions are logged in the Storybook page
  * "Properties/Introduction", section Lists.
  *
- * - Numbers stand in a line, separated by semicolons. Line breaks and tabs
- *   separate them as well, so that cells of a spreadsheet can be pasted.
+ * - Numbers stand in a line, separated by semicolons. Spaces, line breaks and
+ *   tabs separate them as well, so that cells of a spreadsheet can be pasted.
  * - Texts and timestamps have a line each.
  */
 import type { PropertyParseResult } from "../model";
@@ -21,13 +21,18 @@ export type ListTextResult<TValue> =
   | { ok: false; error: string; ranges: TextRange[] };
 
 export const SEMICOLON_HINT =
-  "Separate the entries with semicolons, e.g. 1.5; 2.5";
+  "Separate the entries with semicolons or spaces, e.g. 1.5; 2.5";
 
 /** An entry in an error message is cut to this length. */
 const MAX_QUOTE = 24;
 
-/** End of an entry; a line break after a semicolon belongs to it. */
-const NUMBER_SEPARATOR = /;[^\S\n\t]*\n?|\n|\t/g;
+/**
+ * End of an entry; a line break after a semicolon belongs to it. A space always
+ * separates, also in `12 345`, except around the sign of `1.5 × 10⁻³`. Narrow
+ * and no-break spaces group digits: view mode shows `12\u202F345`.
+ */
+const NUMBER_SEPARATOR =
+  /;[^\S\n\t]*\n?|\n|\t|(?<=[^\s;×xX*·]) +(?=[^\s;×xX*·])/g;
 const LINE_SEPARATOR = /\n/g;
 
 interface TextEntry extends TextRange {
@@ -56,10 +61,15 @@ function split(text: string, separator: RegExp, offset = 0): TextEntry[] {
   return entries;
 }
 
-/** An array as the ELN shows it, `[1.5, 2.5]`: here commas separate. */
-function splitJsonArray(text: string): TextEntry[] | null {
+/**
+ * An array as the ELN shows it, `[1.5, 2.5]`: here commas separate. Without
+ * commas, as in `[1.5 2.5]`, it is read like a text without brackets.
+ */
+function splitBrackets(text: string): TextEntry[] | null {
   const match = /^(\s*\[)([^[\]]*)\]\s*$/.exec(text);
-  return match && split(match[2], /,/g, match[1].length);
+  if (!match) return null;
+  const separator = match[2].includes(",") ? /,/g : NUMBER_SEPARATOR;
+  return split(match[2], separator, match[1].length);
 }
 
 function read<TValue>(
@@ -95,11 +105,12 @@ export function parseNumberList<TValue>(
   input: string,
   parseNumber: (text: string) => PropertyParseResult<TValue>,
 ): ListTextResult<TValue> {
-  const entries = splitJsonArray(input) ?? split(input, NUMBER_SEPARATOR);
+  const entries = splitBrackets(input) ?? split(input, NUMBER_SEPARATOR);
   while (entries.at(-1)?.text === "") entries.pop();
   return read(entries, (text) => {
-    // "1 2 3" would be 123, the spaces being taken for digit groups.
-    if (/[\d.,] +[\d.,+-]/.test(text))
+    // In "[1, 2 3]", the space would be taken for a digit group. In "1, 2",
+    // the first entry ends with a comma, which is no decimal separator.
+    if (/[\d.,] +[\d.,+-]|,$/.test(text))
       return { ok: false, error: SEMICOLON_HINT };
     const result = parseNumber(text);
     return !result.ok && text.includes(",")
