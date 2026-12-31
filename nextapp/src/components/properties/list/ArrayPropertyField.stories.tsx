@@ -110,6 +110,24 @@ export const Typing: Story = {
   },
 };
 
+/**
+ * A space always separates. Digits grouped with a narrow space, as copied from
+ * view mode, stay together.
+ */
+export const SpacesSeparate: Story = {
+  args: caseArgs(listCases.empty),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.type(input, "1,5 2.5 12\u202F345 12 345");
+    await userEvent.tab();
+    await expect(input).toHaveValue("1.5; 2.5; 12345; 12; 345");
+    await expect(canvas.getByText("5 entries")).toBeVisible();
+    await expect(args.onChange).toHaveBeenLastCalledWith([
+      1.5, 2.5, 12345, 12, 345,
+    ]);
+  },
+};
+
 /** Cells copied from a spreadsheet have line breaks or tabs between them. */
 export const PastedCells: Story = {
   args: caseArgs(listCases.empty),

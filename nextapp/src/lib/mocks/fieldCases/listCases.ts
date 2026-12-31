@@ -79,6 +79,16 @@ export const listCases = {
   objects: fieldCase(magnetometryType, "MAGNETOMETRY.MEASURED_OBJECTS", {
     object: "QD_EC_SQUID_001",
   }),
+  /** No objects yet. */
+  objectsEmpty: fieldCase(magnetometryType, "MAGNETOMETRY.MEASURED_OBJECTS", {
+    raw: undefined,
+  }),
+  /** Unset terms. */
+  termsEmpty: fieldCase(
+    opticalSpectroscopyType,
+    "OPTICAL_SPECTROSCOPY.DETECTORS",
+    { raw: undefined },
+  ),
   /** A text that is no reference. */
   invalidObject: fieldCase(magnetometryType, "MAGNETOMETRY.MEASURED_OBJECTS", {
     invalid: true,

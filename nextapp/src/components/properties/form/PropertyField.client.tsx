@@ -34,6 +34,8 @@ import {
   type ArrayValue,
 } from "../list/ArrayPropertyField.client";
 import { ListPropertyField } from "../list/ListPropertyField.client";
+import { ObjectListField } from "../list/ObjectListField.client";
+import { VocabularyListField } from "../list/VocabularyListField.client";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
 
@@ -79,7 +81,7 @@ export interface PropertyFieldComponentProps {
  *
  * Locked properties (`getPropertyLock`) are read-only and name the reason.
  * Multi-value and `ARRAY_*` properties share the field that shows lists; to
- * edit an array there is another one.
+ * edit one, there is a field per kind of entry.
  *
  * Memoized: in a form with 100 properties, typing renders only one field.
  */
@@ -125,14 +127,38 @@ export const PropertyField = memo(function PropertyField({
   const text = value as string | null;
 
   if (getEntryType(propertyType)) {
-    if (mode === "edit" && !readOnly && isArrayType(propertyType.dataType)) {
-      return (
-        <ArrayPropertyField
-          {...common}
-          dataType={propertyType.dataType}
-          value={value as ArrayValue | null}
-        />
-      );
+    if (mode === "edit" && !readOnly) {
+      // Types without a field for several values are locked.
+      if (isArrayType(propertyType.dataType)) {
+        return (
+          <ArrayPropertyField
+            {...common}
+            dataType={propertyType.dataType}
+            value={value as ArrayValue | null}
+          />
+        );
+      }
+      if (propertyType.dataType === "CONTROLLEDVOCABULARY") {
+        return (
+          <VocabularyListField
+            {...common}
+            value={value as readonly string[] | null}
+            terms={propertyType.vocabularyTerms ?? []}
+          />
+        );
+      }
+      if (propertyType.dataType === "OBJECT") {
+        return (
+          <ObjectListField
+            {...common}
+            value={value as readonly string[] | null}
+            objects={objects}
+            onSearch={onSearchObjects}
+            onPick={onPickObject}
+            objectTypeCode={propertyType.objectTypeCode}
+          />
+        );
+      }
     }
     return (
       <ListPropertyField

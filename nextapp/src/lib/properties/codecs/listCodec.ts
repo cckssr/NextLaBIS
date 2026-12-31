@@ -42,3 +42,20 @@ export function listCodec<TValue>(
         .join(separator),
   };
 }
+
+/**
+ * Codec of several references. openBIS keeps neither their order nor
+ * duplicates, so a new order is no change.
+ */
+export function setCodec(
+  entryCodec: PropertyCodec<string>,
+  separator: string,
+): PropertyCodec<readonly string[]> {
+  return {
+    ...listCodec(entryCodec, separator),
+    isSame: (a, b) => {
+      const [inA, inB] = [new Set(a), new Set(b)];
+      return inA.size === inB.size && a.every((entry) => inB.has(entry));
+    },
+  };
+}
