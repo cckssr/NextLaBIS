@@ -1,16 +1,7 @@
 "use client";
 
-import {
-  ActionIcon,
-  Button,
-  Group,
-  Menu,
-  Paper,
-  Select,
-  Stack,
-  Text,
-} from "@mantine/core";
-import { IconBraces, IconPlus, IconSitemap, IconX } from "@tabler/icons-react";
+import { Button, Group, Menu, Paper, Select, Stack, Text } from "@mantine/core";
+import { IconBraces, IconPlus, IconSitemap } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 
 import type { TaggableKind as TypedKind } from "@/lib/entities/tags";
@@ -23,6 +14,7 @@ import {
   NEW_CONDITION,
   newGroup,
   pathId,
+  swapItems,
   type QueryPath,
 } from "@/lib/search/advanced/editQuery";
 import {
@@ -36,6 +28,7 @@ import {
 import type { ChoiceSource, KindProperties } from "@/lib/search/model";
 import type { FilterField } from "@/lib/search/searchFilters";
 import { ConditionEditor } from "./ConditionEditor.client";
+import { NodeActions } from "./NodeActions.client";
 
 const COMBINE = [
   { value: "all", label: "all" },
@@ -66,6 +59,8 @@ export interface QueryGroupEditorProps {
   onChange: (path: QueryPath, node: QueryNode | null) => void;
   /** Before "all of these" of the outermost group. */
   children?: ReactNode;
+  /** Buttons at the end of the first line. */
+  actions?: ReactNode;
   /** The first condition has the focus at the start. */
   isFocused?: boolean;
   /** Another group around it has "none of these". */
@@ -85,6 +80,7 @@ export function QueryGroupEditor({
   context,
   onChange,
   children,
+  actions,
   isFocused = false,
   isExcluded = false,
 }: QueryGroupEditorProps) {
@@ -105,9 +101,12 @@ export function QueryGroupEditor({
     ? []
     : QUERY_RELATIONS.filter((id) => relatedKind(ownKind, id));
 
+  const setItems = (next: QueryNode[]) =>
+    onChange(path, { ...group, items: next });
+
   function add(node: QueryNode) {
     setAdded(items.length);
-    onChange(path, { ...group, items: [...items, node] });
+    setItems([...items, node]);
   }
 
   const combineSelect = (
@@ -169,17 +168,7 @@ export function QueryGroupEditor({
             </>
           )}
         </Group>
-        {!isOutermost && (
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size={30}
-            aria-label="Remove group"
-            onClick={() => onChange(path, null)}
-          >
-            <IconX size={16} aria-hidden />
-          </ActionIcon>
-        )}
+        {actions}
       </Group>
       {mistake && (
         <Text size="xs" c="danger" role="alert">
@@ -190,6 +179,18 @@ export function QueryGroupEditor({
       {items.map((item, index) => {
         const ownPath = [...path, index];
         const key = pathId(ownPath);
+        const actions = (
+          <NodeActions
+            node={item}
+            isFirst={index === 0}
+            isLast={index === items.length - 1}
+            canGroup={path.length + 2 < MAX_DEPTH}
+            canDuplicate={!context.isFull}
+            onChange={(next) => onChange(ownPath, next)}
+            onMove={(step) => setItems(swapItems(items, index, index + step))}
+            onDuplicate={() => setItems(items.toSpliced(index, 0, item))}
+          />
+        );
         return item.type === "group" ? (
           <QueryGroupEditor
             key={key}
@@ -200,6 +201,7 @@ export function QueryGroupEditor({
             onChange={onChange}
             isFocused={index === added}
             isExcluded={isNegated}
+            actions={actions}
           />
         ) : (
           <ConditionEditor
@@ -207,7 +209,7 @@ export function QueryGroupEditor({
             condition={item}
             fields={fields}
             onChange={(next) => onChange(ownPath, next)}
-            onRemove={() => onChange(ownPath, null)}
+            actions={actions}
             onLoadChoices={context.onLoadChoices}
             mistake={context.mistakes[key]}
             isFocused={index === added}
@@ -263,6 +265,7 @@ export function QueryGroupEditor({
   return (
     <Paper
       withBorder
+      opacity={group.isOff ? 0.6 : undefined}
       role="group"
       aria-label={
         isOutermost ? "Conditions" : relation ? `Has a ${relation}` : "Group"

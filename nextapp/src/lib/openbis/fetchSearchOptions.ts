@@ -183,8 +183,8 @@ export async function fetchKindProperties(
   return toKindProperties(types);
 }
 
-/** The properties with these codes that the server has. */
-async function fetchPropertyTypes(
+/** The properties with these codes that the server has, in this order. */
+export async function fetchPropertyTypes(
   session: OpenbisSession,
   codes: readonly string[],
 ): Promise<PropertyTypeDefinition[]> {
@@ -198,9 +198,10 @@ async function fetchPropertyTypes(
     ],
   );
   const reader = createDtoReader(result);
-  return Object.values(result).map((ref) =>
+  const types = Object.values(result).map((ref) =>
     toPropertyType(reader, reader.read(ref)),
   );
+  return types.sort((a, b) => codes.indexOf(a.code) - codes.indexOf(b.code));
 }
 
 /** Loads what the conditions of an advanced search are about. */

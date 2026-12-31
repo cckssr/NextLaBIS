@@ -5,6 +5,7 @@ import { parseNumberInput } from "@/lib/properties/format/numberFormat";
 import type { FilterField } from "../searchFilters";
 import { valueInputOf } from "./comparisons";
 import {
+  EMPTY_GROUP,
   relatedKind,
   type Condition,
   type QueryGroup,
@@ -55,6 +56,13 @@ export function replaceAt(
   });
   return { ...group, items };
 }
+
+/** The items with two of them in each other's place. */
+export const swapItems = (
+  items: readonly QueryNode[],
+  a: number,
+  b: number,
+): QueryNode[] => items.with(a, items[b]).with(b, items[a]);
 
 /** As the server reads them: `2,5` as `2.5`, `30.09.2026` as `2026-09-30`. */
 function normalizeValues(field: FilterField, condition: Condition): string[] {
@@ -110,6 +118,15 @@ export function checkQuery(
     path: QueryPath,
     isExcluded: boolean,
   ): QueryNode[] {
+    if (node.isOff) {
+      const isOff = true;
+      const found = checkQuery(
+        ofKind,
+        { ...EMPTY_GROUP, items: [{ ...node, isOff: false }] },
+        fieldsOf,
+      );
+      return found.tree.items.map((item) => ({ ...item, isOff }));
+    }
     if (node.type === "group") {
       const ownKind = relatedKind(ofKind, node.relation);
       if (!ownKind) {

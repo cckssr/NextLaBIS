@@ -78,7 +78,7 @@ export function ConditionValue({
       {...common}
       autoFocus={isFocused && index === 0}
       flex={1}
-      miw={0}
+      miw={form === "days" ? 130 : 0}
       aria-label={name}
       maxLength={MAX_SEARCH_LENGTH}
       inputMode={form === "numbers" ? "decimal" : undefined}
@@ -128,7 +128,8 @@ export function ConditionValue({
       return toInput(0, `${label}: value`);
     case "range":
       return (
-        <Group gap={6} wrap="nowrap" miw={0}>
+        // Two days do not fit beside each other on a phone.
+        <Group gap={6} wrap={form === "days" ? "wrap" : "nowrap"} miw={0}>
           {toInput(0, `${label}: from`)}
           <Text size="xs">and</Text>
           {toInput(1, `${label}: to`)}

@@ -63,6 +63,7 @@ import {
   splitExcluded,
   toPersonChoice,
   toPlaceChoice,
+  withColumns,
   type FilterChoice,
   type ActiveFilter,
 } from "./searchFilters";
@@ -272,7 +273,7 @@ export function getSearchPageMock(
       canMatch(candidate.hit.kind, filters, query.kind) &&
       matchesFilters(candidate, filters, query.timeZone, byId),
   );
-  const valueCodes = propertyCodesOf(filters);
+  const valueCodes = [...propertyCodesOf(filters), ...query.columns];
   const ofKind = (kind: Candidate["hit"]["kind"]) =>
     found.filter(({ hit }) => hit.kind === kind);
   const counts = {
@@ -330,6 +331,7 @@ function getAdvancedSearchMock(query: SearchQuery): SearchPageData {
       propertyTypes: getMockPropertyTypes().filter(({ code }) =>
         codes.includes(code),
       ),
+      chosen: getChosenColumns(query),
       now: new Date(),
       userId: commonUsers.johnDoe.userId,
     },
@@ -383,6 +385,11 @@ export function getKindPropertiesMock(kind: TypedKind): KindProperties {
   );
 }
 
+const getChosenColumns = ({ columns }: SearchQuery) =>
+  columns.flatMap(
+    (code) => getMockPropertyTypes().find((type) => type.code === code) ?? [],
+  );
+
 /** The properties of all types that the mock entities have. */
 const getMockPropertyTypes = () => [
   ...new Map(
@@ -405,7 +412,7 @@ export function getSearchPageDataMock(query: SearchQuery): SearchPageData {
     ...search,
     fields,
     advanced: null,
-    columns: columnsOf(active),
+    columns: withColumns(columnsOf(active), getChosenColumns(query)),
     result,
   };
 }

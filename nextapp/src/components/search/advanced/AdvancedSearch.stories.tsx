@@ -84,6 +84,26 @@ export const ComplexMobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
+/** What is switched off stays in the form and in the address. */
+export const SwitchOff: Story = {
+  args: { form: formOf("code starts QD and (name is empty or tag is a)") },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "More for this group" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Switch off" }),
+    );
+    await expect(
+      canvas.getByText("Objects where Code starts with “QD”"),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
+    await expect(lastSearch()).toBe(
+      "OBJECT: code starts QD and off ((name is empty or tag is a))",
+    );
+  },
+};
+
 /** Nothing is searched until every condition makes sense. */
 export const WithMistakes: Story = {
   args: { form: formOf("code is A and created > 2026-01-01") },

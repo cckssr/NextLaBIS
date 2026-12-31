@@ -205,7 +205,7 @@ export async function fetchSearchPage(
   filters: readonly ActiveFilter[] = [],
 ): Promise<SimpleResultPage> {
   const expected = query.kind ?? SEARCH_KINDS[0];
-  const valueCodes = propertyCodesOf(filters);
+  const valueCodes = [...propertyCodesOf(filters), ...query.columns];
   const search = async (kind: OpenbisEntityKind, withRows: boolean) => {
     const criteria =
       canMatch(kind, filters, query.kind) &&

@@ -36,7 +36,7 @@ const SIMPLE_OPERATORS: readonly Operator[] = [
   "this",
 ];
 
-const KEYWORDS = ["and", "or", "not", "in", "is", "between", "empty"];
+const KEYWORDS = ["and", "or", "not", "off", "in", "is", "between", "empty"];
 
 /** Without quotes, a value is one word and no part of the language. */
 const isPlain = (value: string) =>
@@ -62,7 +62,8 @@ function formatCondition({ field, operator, isNot, values }: Condition) {
   }
 }
 
-function formatNode(node: QueryNode): string {
+function formatNode({ isOff, ...node }: QueryNode): string {
+  if (isOff) return `off (${formatNode(node)})`;
   if (node.type === "condition") return formatCondition(node);
   const items = formatItems(node);
   // The items of `parent` have no brackets of their own, so "none" gets some.
@@ -111,6 +112,12 @@ function tokenize(text: string): Token[] {
   return tokens;
 }
 
+/** The brackets of a group with something in front of them are its own. */
+const toGroup = (node: QueryNode): QueryGroup =>
+  node.type === "group" && !node.relation && !node.isOff
+    ? node
+    : { ...EMPTY_GROUP, items: [node] };
+
 /** Reads one token after the other. */
 class Parser {
   private position = 0;
@@ -121,9 +128,7 @@ class Parser {
     if (this.tokens.length === 0) return EMPTY_GROUP;
     const node = this.any(1);
     if (this.position < this.tokens.length) this.fail("and, or");
-    return node.type === "group" && !node.relation
-      ? node
-      : { ...EMPTY_GROUP, items: [node] };
+    return toGroup(node);
   }
 
   /** Takes the next token if it is this part of the language. */
@@ -178,9 +183,16 @@ class Parser {
     if (this.take("not")) {
       this.expect("(");
       const node = this.brackets(depth);
-      return node.type === "group" && node.combine === "any" && !node.relation
-        ? { ...node, combine: "none" }
+      const group = toGroup(node);
+      return group.combine === "any"
+        ? { ...group, combine: "none" }
         : { type: "group", combine: "none", items: [node] };
+    }
+    if (this.take("off")) {
+      this.expect("(");
+      const node = this.any(depth);
+      this.expect(")");
+      return { ...node, isOff: true };
     }
     if (this.take("(")) {
       const node = this.brackets(depth);
@@ -194,11 +206,7 @@ class Parser {
       // Whether there is one at all.
       if (this.take(")")) return { ...EMPTY_GROUP, relation: field };
       const node = this.brackets(depth);
-      const group: QueryGroup =
-        node.type === "group" && !node.relation
-          ? node
-          : { type: "group", combine: "all", items: [node] };
-      return { ...group, relation: field };
+      return { ...toGroup(node), relation: field };
     }
     return { type: "condition", field, ...this.comparison() };
   }
@@ -219,6 +227,7 @@ class Parser {
     const isNot = this.take("not");
     if (this.take("in")) {
       this.expect("(");
+      if (this.take(")")) return { operator: "is", isNot, values: [] };
       const values = [this.value()];
       while (this.take(",")) values.push(this.value());
       this.expect(")");

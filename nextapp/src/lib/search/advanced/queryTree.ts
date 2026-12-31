@@ -41,6 +41,8 @@ export interface Condition {
   isNot: boolean;
   /** As text, e.g. `["2.5", "6"]` for `between`. */
   values: string[];
+  /** Kept in the form, but not searched. */
+  isOff?: boolean;
 }
 
 export const QUERY_RELATIONS = [
@@ -58,6 +60,7 @@ export interface QueryGroup {
   /** The items are about an entity next to the result, the same for all. */
   relation?: QueryRelation;
   items: QueryNode[];
+  isOff?: boolean;
 }
 
 export type QueryNode = Condition | QueryGroup;

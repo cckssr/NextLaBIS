@@ -118,6 +118,29 @@ describe("an advanced search", () => {
     ]);
   });
 
+  it("leaves out what is switched off, even with a mistake", () => {
+    expect(codes("code is QD_B1_001 and off (p.GONE is 1)")).toEqual([
+      "QD_B1_001",
+    ]);
+    // Not any parent
+    expect(search("parent (off (code is A))").result).toBeNull();
+  });
+
+  it("shows chosen columns, each property once", () => {
+    const { columns, result } = search(
+      "code is QD_B1_001 and [QUALITY_SCORE] > 1",
+      {
+        columns: ["CORE_MATERIAL", "QUALITY_SCORE"].map(
+          (code) => `QUANTUM_DOT_SAMPLE.${code}`,
+        ),
+      },
+    );
+    expect(columns.map(({ label }) => label)).toHaveLength(2);
+    expect(result?.rows[0].values["QUANTUM_DOT_SAMPLE.CORE_MATERIAL"]).toBe(
+      "CDSE",
+    );
+  });
+
   it("has no result yet without conditions", () => {
     expect(search("")).toMatchObject({ problems: [], result: null });
   });
@@ -132,6 +155,7 @@ describe("an advanced search", () => {
     ["created last 0 day", "cannot be compared with “0, day”."],
     ["[CORE_MATERIAL] is GOLD", "cannot be compared with “GOLD”."],
     ['code is ""', "Code"],
+    ["type in ()", "Object type needs a value."],
     ["tag is empty", "Tag has no comparison “empty”."],
     ["object (code is A)", "There is no object for these results."],
     ["not (parent (code is A))", "cannot be in “none of these”."],

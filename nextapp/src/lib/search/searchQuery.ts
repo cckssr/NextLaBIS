@@ -22,6 +22,9 @@ export const SEARCH_KINDS: readonly OpenbisEntityKind[] = [
 /** Results on one page. */
 export const SEARCH_PAGE_SIZE = 50;
 
+/** More do not fit on a page. */
+export const MAX_COLUMNS = 10;
+
 /** openBIS counts results with 32 bits; no search has that many pages. */
 const MAX_PAGE = 1_000_000;
 
@@ -60,6 +63,8 @@ export interface SearchQuery {
   /** `null` for the first kind with results. */
   kind: OpenbisEntityKind | null;
   sort: ListSort;
+  /** Codes of properties to show, besides those that are searched. */
+  columns: string[];
   /** From 1. */
   page: number;
 }
@@ -73,6 +78,7 @@ export const EMPTY_SEARCH: SearchQuery = {
   timeZone: DEFAULT_TIME_ZONE,
   kind: null,
   sort: DEFAULT_SEARCH_SORT,
+  columns: [],
   page: 1,
 };
 
@@ -195,13 +201,16 @@ export function parseSearchQuery(params: SearchParams): SearchQuery {
     ...(where === null ? simple : advanced),
     timeZone: parseTimeZone(firstParam(params.tz)),
     sort: parseSort(firstParam(params.sort)),
+    columns: [
+      ...new Set((firstParam(params.columns) ?? "").split(",").filter(Boolean)),
+    ].slice(0, MAX_COLUMNS),
     page: Number.isInteger(page) && page > 0 && page <= MAX_PAGE ? page : 1,
   };
 }
 
 /** The search page, matching `src/app/(app)/(misc)/search`. */
 export function searchHref(query: Partial<SearchQuery>): string {
-  const { where, text, filters, timeZone, kind, sort, page } = {
+  const { where, text, filters, timeZone, kind, sort, columns, page } = {
     ...EMPTY_SEARCH,
     ...query,
   };
@@ -219,6 +228,7 @@ export function searchHref(query: Partial<SearchQuery>): string {
     descending !== DEFAULT_SEARCH_SORT.descending
   )
     params.set("sort", `${descending ? "-" : ""}${field}`);
+  if (columns.length > 0) params.set("columns", columns.join(","));
   if (page > 1) params.set("page", String(page));
   return ["/search", params.toString()].filter(Boolean).join("?");
 }

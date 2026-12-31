@@ -1,7 +1,7 @@
 "use client";
 
-import { ActionIcon, Select, Text } from "@mantine/core";
-import { IconX } from "@tabler/icons-react";
+import { Select, Text } from "@mantine/core";
+import type { ReactNode } from "react";
 
 import {
   comparisonId,
@@ -24,7 +24,8 @@ export interface ConditionEditorProps {
   /** What it can be about, in the order of the list. */
   fields: FieldGroup[];
   onChange: (condition: Condition) => void;
-  onRemove: () => void;
+  /** Buttons at the end. */
+  actions?: ReactNode;
   onLoadChoices?: (source: ChoiceSource) => void;
   /** What is missing or wrong. */
   mistake?: string;
@@ -37,7 +38,7 @@ export function ConditionEditor({
   condition,
   fields,
   onChange,
-  onRemove,
+  actions,
   onLoadChoices,
   mistake,
   isFocused = false,
@@ -53,7 +54,7 @@ export function ConditionEditor({
       aria-label={`Condition: ${field?.label ?? "new"}`}
       className={classes.condition}
     >
-      <div className={classes.inputs}>
+      <div className={classes.inputs} data-off={condition.isOff || undefined}>
         {/* What it is about. Several types can have a property of this name. */}
         <Select
           className={classes.field}
@@ -124,16 +125,7 @@ export function ConditionEditor({
             </div>
           </>
         )}
-        <ActionIcon
-          className={classes.remove}
-          variant="subtle"
-          color="gray"
-          size={30}
-          aria-label="Remove condition"
-          onClick={onRemove}
-        >
-          <IconX size={16} aria-hidden />
-        </ActionIcon>
+        <div className={classes.actions}>{actions}</div>
       </div>
       {/* What is missing or wrong. */}
       {mistake && (

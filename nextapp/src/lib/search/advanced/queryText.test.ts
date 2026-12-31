@@ -51,6 +51,15 @@ describe("the text of a search", () => {
       "collection (code is A or code starts B)",
       group("all", { ...group("any", A, B), relation: "collection" }),
     ],
+    ["code is A and off (code is A)", group("all", A, { ...A, isOff: true })],
+    [
+      "off ((code is A or code is A)) and off (parent (code is A))",
+      group(
+        "all",
+        { ...group("any", A, A), isOff: true },
+        { ...group("all", A), relation: "parent", isOff: true },
+      ),
+    ],
     [
       "parent () and code is A",
       group("all", { ...group("all"), relation: "parent" }, A),
@@ -121,7 +130,6 @@ describe("the text of a search", () => {
     ['code is "A', /makes no sense/],
     ["code = A", /makes no sense/],
     ["and code is A", /field instead of “and”/],
-    ["type in ()", /value instead of “\)”/],
     [`${"(".repeat(9)}code is A${")".repeat(9)}`, /groups in each other/],
     [Array(21).fill("code is A").join(" or "), /more than 20 conditions/],
     ["x".repeat(5000), /too long/],

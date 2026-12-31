@@ -25,6 +25,7 @@ Code: `nextapp/src/lib/search/`, `nextapp/src/components/shell/search/`, `nextap
 | `advanced/queryTree.ts` | The advanced search as a tree of conditions and groups |
 | `advanced/queryText.ts` | The tree as text for the address, and back |
 | `advanced/resolveQuery.ts` | Which comparisons a field has, and what is wrong with a search |
+| `advanced/editQuery.ts`, `advanced/comparisons.ts` | Changes to the tree in the form, and the names of the comparisons |
 | `searchTips.ts` | What the help says: the fields that are searched, and examples; a test checks that they work |
 | `searchHits.ts` | Order of the results, and the value that explains a result |
 | `searchRequests.ts` | The request of the browser |
@@ -50,11 +51,12 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **A change while results are loading adds to the one before.** `SearchPage` keeps what is wanted until the server has answered. A filter also takes along a text that was typed but not searched for.
 - **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
 - **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
+- **Other properties can be shown as columns,** besides those that are searched (`columns` in the address).
 - **"Found in" names the value** with the words, unless another column shows them.
 
 ## Ways to a search
 
-- **The icon beside "Search" in the header** leads straight to the search page, without a text. Phones have no room for it.
+- **The icon beside "Search" in the header** leads straight to the form for an advanced search. Phones have no room for it.
 - **"Advanced" beside the field of the window** (on phones only its icon) does the same at any time, and takes along what was typed. Tab leads to it from the field.
 - **"Search in this space"** (or project, or collection) in the menu of its page lists what is in it, ready for a text.
 - **A tag in the header of an entity** leads to all entities of this kind that have it.
@@ -111,6 +113,15 @@ The text and the filters cannot say "or". An advanced search replaces both with 
 - **"Me" stands for the user who searches** (`@me`), and relative days for those of the reader, so a link stays right.
 - **It is for one kind** and counts only that.
 
+The form (`components/search/advanced/`):
+
+- **"Simple" and "Advanced" switch between the two forms** at the top of the page. The filters and the text become conditions. The way back is open only as long as text and filters can say the same (`convertQuery.ts`): nothing is dropped silently.
+- **It searches with the button or Enter,** not after each change, because half a condition finds nothing. Only then it names what is missing, beside each condition.
+- **All properties can be chosen without a type.** Those of the types in the same group come first. The form loads the list after it is shown (`getKindProperties`).
+- **The search is below the form as a sentence,** with brackets, so that wrong groups are easy to see. It also says that "not" finds what is empty.
+- **A condition or group can be switched off** to compare the results with and without it. It stays in the address.
+- **A list can be pasted into "is exactly",** e.g. codes from a spreadsheet.
+
 In the address, the search is readable text, e.g. `/search?where=type is QD and (p.SIZE between 2 and 6 or p.NOTES is empty)`:
 
 | Text | Meaning |
@@ -118,6 +129,7 @@ In the address, the search is readable text, e.g. `/search?where=type is QD and 
 | `a and b`, `a or b`, `not (…)` | Groups; `and` binds closer than `or` |
 | `is`, `in (A, B)`, `contains`, `starts`, `ends`, `word`, `like`, `<=`, `between 2 and 6` | Comparisons; `is not`, or `not` in front of the others, turns them around |
 | `last 30 day`, `this week`, `is empty` | Comparisons without a fixed value |
+| `off (…)` | Kept in the form, but not searched |
 | `any`, `code`, `name`, `p.<code>`, or the name of a filter | Fields |
 | `parent (…)`, `child (…)`, `object (…)`, `collection (…)` | Groups about a relative |
 | `"…"` | A value with spaces or signs, with a `\` in front of `"` and `\` |

@@ -86,6 +86,22 @@ export interface ActiveFilter {
 export const propertyCodesOf = (filters: readonly ActiveFilter[]) =>
   columnsOf(filters).flatMap(({ propertyType }) => propertyType?.code ?? []);
 
+/** Columns for the searched properties, and for others that the user chose. */
+export const withColumns = (
+  searched: readonly FilterField[],
+  chosen: readonly PropertyTypeDefinition[],
+): FilterField[] => [
+  ...searched,
+  ...chosen
+    .map((propertyType): FilterField => ({
+      id: `${PROPERTY_PREFIX}${propertyType.code}`,
+      label: propertyType.label,
+      form: "text",
+      propertyType,
+    }))
+    .filter(({ id }) => !searched.some((field) => field.id === id)),
+];
+
 /** Those of them that are properties of the results. */
 export const columnsOf = (filters: readonly ActiveFilter[]): FilterField[] =>
   filters

@@ -99,6 +99,7 @@ export function toAdvanced(
   return {
     timeZone: query.timeZone,
     sort: query.sort,
+    columns: query.columns,
     text: "",
     filters: [],
     kind: hasTypes(query.kind) ? query.kind : SEARCH_KINDS[0],
@@ -179,6 +180,7 @@ export function toSimple(
   const simple: NewSearch = {
     where: null,
     sort: query.sort,
+    columns: query.columns,
     kind: query.kind,
     timeZone: query.timeZone,
     text: words.join(" "),

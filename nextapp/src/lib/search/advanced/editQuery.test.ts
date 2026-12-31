@@ -150,6 +150,18 @@ describe("what was entered", () => {
   });
 });
 
+it("does not check what is switched off", () => {
+  const tree = {
+    ...EMPTY_GROUP,
+    items: [{ ...FIRST_CONDITION, isOff: true }, ...treeOf("code is A").items],
+  };
+  const checked = checkQuery("OBJECT", tree, fieldsOf);
+  expect(checked.mistakes).toEqual({});
+  const text = formatQuery(checked.tree);
+  expect(text).toBe('off (any contains "") and code is A');
+  expect(parseQuery(text).query).toEqual(checked.tree);
+});
+
 describe("the list of fields", () => {
   it("has the properties of the chosen types first", () => {
     const types = typesIn(

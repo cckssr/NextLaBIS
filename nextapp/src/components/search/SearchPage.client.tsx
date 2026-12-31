@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Box,
   Group,
   SegmentedControl,
   Stack,
@@ -31,6 +32,7 @@ import {
 } from "@/lib/search/searchRequests";
 import { AdvancedExamples } from "./advanced/AdvancedExamples.client";
 import { AdvancedSearch } from "./advanced/AdvancedSearch.client";
+import { ColumnPicker } from "./ColumnPicker.client";
 import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
@@ -189,10 +191,25 @@ export function SearchPage({
       )}
       {result ? (
         <>
-          {/* Kinds of entities, with the number of results. */}
-          {query.where === null && (
-            <SearchKindNav query={query} result={result} />
-          )}
+          <Group justify="flex-end" gap="xs">
+            {/* Kinds of entities, with the number of results. */}
+            {query.where === null && (
+              <Box mr="auto">
+                <SearchKindNav query={query} result={result} />
+              </Box>
+            )}
+            {/* Properties to show in the table. */}
+            {hasTypes(result.kind) && (
+              <ColumnPicker
+                kind={result.kind}
+                columns={query.columns}
+                onLoadProperties={onLoadProperties}
+                onChange={(next) =>
+                  search({ kind: result.kind, columns: next })
+                }
+              />
+            )}
+          </Group>
           {/* The results of one kind. */}
           <SearchResults
             query={query}

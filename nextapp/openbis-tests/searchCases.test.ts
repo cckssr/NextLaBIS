@@ -445,6 +445,24 @@ describe.runIf(mayWrite)("searches in known objects", () => {
       }
     });
 
+    it("shows the chosen columns in their order", async () => {
+      const chosen = [
+        data.propertyCode("VALUE"),
+        data.propertyCode("COUNT"),
+        "NLB_NOWHERE",
+      ];
+      const { columns, result } = await fetchAdvancedSearch(session, {
+        ...EMPTY_SEARCH,
+        kind: "OBJECT",
+        where: `code is NUMBERS and type is ${data.typeCode}`,
+        columns: chosen,
+      });
+      expect(columns.map(({ propertyType }) => propertyType?.code)).toEqual(
+        chosen.slice(0, 2),
+      );
+      expect(Number(result?.rows[0].values[chosen[1]])).toBe(8675309);
+    });
+
     it("can do its examples", async () => {
       for (const { where } of ADVANCED_EXAMPLES)
         expect((await advanced(where)).kind).toBe("OBJECT");

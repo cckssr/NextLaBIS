@@ -1,4 +1,4 @@
-/* One line; on a narrow page, or deep in groups, the values get a second one. */
+/* One line; on a narrow page, or deep in groups, the field gets one of its own. */
 .condition {
   container-type: inline-size;
 }
@@ -6,7 +6,7 @@
 .inputs {
   display: grid;
   grid-template-columns: 200px 170px minmax(0, 360px) 1fr auto;
-  grid-template-areas: "field comparison value . remove";
+  grid-template-areas: "field comparison value . actions";
   align-items: start;
   gap: 6px;
 }
@@ -26,15 +26,19 @@
   min-width: 0;
 }
 
-.remove {
-  grid-area: remove;
+.actions {
+  grid-area: actions;
+}
+
+.inputs[data-off] > :not(.actions) {
+  opacity: 0.5;
 }
 
 @container (max-width: 640px) {
   .inputs {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
     grid-template-areas:
-      "field comparison remove"
-      "value value .";
+      "field field actions"
+      "comparison value value";
   }
 }

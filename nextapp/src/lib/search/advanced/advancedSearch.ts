@@ -1,5 +1,7 @@
 import type { TaggableKind as TypedKind } from "@/lib/entities/tags";
+import type { PropertyTypeDefinition } from "@/lib/properties/model";
 import type { SearchPageData } from "../model";
+import { withColumns } from "../searchFilters";
 import { hasTypes, type SearchQuery } from "../searchQuery";
 import { parseQuery } from "./queryText";
 import { EMPTY_GROUP, type QueryGroup } from "./queryTree";
@@ -24,7 +26,10 @@ export function readWhere({ where }: SearchQuery): {
 export function prepareAdvancedSearch(
   query: SearchQuery,
   { tree, error }: ReturnType<typeof readWhere>,
-  context: Omit<QueryContext, "timeZone">,
+  context: Omit<QueryContext, "timeZone"> & {
+    /** Of the columns that the user chose. */
+    chosen: readonly PropertyTypeDefinition[];
+  },
 ): {
   kind: TypedKind;
   search: ResolvedGroup | null;
@@ -50,7 +55,10 @@ export function prepareAdvancedSearch(
           DATASET: getQueryFields("DATASET", context),
         },
       },
-      columns: search ? resultColumnsOf(search) : [],
+      columns: withColumns(
+        search ? resultColumnsOf(search) : [],
+        context.chosen,
+      ),
     },
   };
 }

@@ -246,6 +246,22 @@ export const ToSimple: Story = {
   },
 };
 
+/** A chosen property is there even if no result has a value. */
+export const ChosenColumns: Story = {
+  args: argsOf({
+    text: "qd_b1",
+    kind: "OBJECT",
+    columns: [
+      "QUANTUM_DOT_SAMPLE.CORE_MATERIAL",
+      "QUANTUM_DOT_SAMPLE.QUALITY_SCORE",
+    ],
+  }),
+  play: async ({ canvas }) => {
+    for (const name of [/core material/i, /quality score/i])
+      await expect(canvas.getByRole("columnheader", { name })).toBeVisible();
+  },
+};
+
 /** What the button in the header leads to. */
 export const AdvancedStart: Story = {
   args: argsOf({ kind: "OBJECT", where: "" }),

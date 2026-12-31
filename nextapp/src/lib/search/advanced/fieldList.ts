@@ -24,6 +24,7 @@ export function toKindProperties(
 /** The types that a group is about; those of related entities are others. */
 export const typesIn = ({ items }: QueryGroup): string[] =>
   items.flatMap((item) => {
+    if (item.isOff) return [];
     if (item.type === "group") return item.relation ? [] : typesIn(item);
     return item.field === "type" && !item.isNot ? item.values : [];
   });

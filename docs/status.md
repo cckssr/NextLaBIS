@@ -26,7 +26,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, all pages show mock data (
 | New object, collection, project | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, and the pages opened last |
 | Quick search in the header | Built, also with `OPENBIS_URL` |
-| Search page | Text search in every kind, and filters, also with `OPENBIS_URL`. The advanced search works from its address only; there is no form for it yet ([#290](https://github.com/cckssr/NextLaBIS/issues/290)) |
+| Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
 | Settings, user pages | Placeholder |
 | API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; creates objects, collections, and projects, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |

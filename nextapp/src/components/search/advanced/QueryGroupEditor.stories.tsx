@@ -42,8 +42,10 @@ export const Default: Story = {
       ...args.group,
       items: [...args.group.items, NEW_CONDITION],
     });
-    await userEvent.click(canvas.getByRole("button", { name: "Remove group" }));
-    await expect(args.onChange).toHaveBeenLastCalledWith([0], null);
+    await userEvent.click(
+      canvas.getAllByRole("button", { name: "Remove condition" })[0],
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith([0, 0], null);
   },
 };
 

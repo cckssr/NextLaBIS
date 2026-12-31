@@ -13,7 +13,11 @@ import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneConte
 import { formatPropertyValue } from "@/lib/properties/format/formatPropertyValue";
 import type { FilterField } from "@/lib/search/searchFilters";
 import type { SearchResultPage, SearchRow } from "@/lib/search/model";
-import { SEARCH_PAGE_SIZE, type SearchQuery } from "@/lib/search/searchQuery";
+import {
+  PROPERTY_PREFIX,
+  SEARCH_PAGE_SIZE,
+  type SearchQuery,
+} from "@/lib/search/searchQuery";
 import { parseSearchWords } from "@/lib/search/searchWords";
 import { formatDay } from "@/lib/utils/datetimeFunctions";
 import { entityHref } from "@/lib/utils/entityHref";
@@ -125,6 +129,8 @@ export function SearchResults({
     .filter(
       ({ key }) =>
         FIXED_COLUMNS.includes(key) ||
+        // The user chose it, so it must not be missing.
+        query.columns.some((code) => key === `${PROPERTY_PREFIX}${code}`) ||
         data.some((row) => row[key as keyof (typeof data)[number]]),
     )
     .map((column) => ({

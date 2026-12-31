@@ -33,7 +33,6 @@ const meta = {
     },
     fields,
     onChange: fn(),
-    onRemove: fn(),
     onLoadChoices: fn(),
   },
   render: function Render(args) {
@@ -87,6 +86,11 @@ export const New: Story = {
   },
 };
 
+/** Kept, but not searched. */
+export const Off: Story = {
+  args: { condition: { ...meta.args.condition, isOff: true } },
+};
+
 /** Needs no value. */
 export const Empty: Story = {
   args: {
@@ -106,7 +110,7 @@ export const WithMistake: Story = {
   },
 };
 
-/** The values get a line of their own. */
+/** The field gets a line of its own. */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };

@@ -310,6 +310,7 @@ export function resolveQuery(
     // Inside a relation, "not" is about the one that is found.
     const isExcludedInside = (relation ? false : isExcluded) !== isNone;
     const resolved = items.flatMap((item): ResolvedNode[] => {
+      if (item.isOff) return [];
       const node =
         item.type === "condition"
           ? resolveCondition(item, fields)
@@ -317,7 +318,7 @@ export function resolveQuery(
       return node ? [node] : [];
     });
     // Nothing to search for; but for a relation, it asks whether there is one.
-    if (resolved.length === 0 && !relation) return null;
+    if (resolved.length === 0 && (!relation || items.length > 0)) return null;
     return { type: "group", combine, relation, items: resolved };
   }
 

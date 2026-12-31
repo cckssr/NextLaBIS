@@ -45,12 +45,14 @@ export function QuerySentence({ kind, tree, fieldsOf }: QuerySentenceProps) {
   }
 
   const joined = ({ combine, items }: QueryGroup, ofKind: TypedKind) =>
-    items.map((item, index) => (
-      <Fragment key={index}>
-        {index > 0 && <b> {combine === "all" ? "and" : "or"} </b>}
-        {toText(item, ofKind)}
-      </Fragment>
-    ));
+    items
+      .filter(({ isOff }) => !isOff)
+      .map((item, index) => (
+        <Fragment key={index}>
+          {index > 0 && <b> {combine === "all" ? "and" : "or"} </b>}
+          {toText(item, ofKind)}
+        </Fragment>
+      ));
 
   return (
     <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
