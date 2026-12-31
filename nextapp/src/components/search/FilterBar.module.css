@@ -1,0 +1,24 @@
+.bar {
+  flex-wrap: nowrap;
+}
+
+.filters {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Between the buttons, a phone has no room for a filter: it gets its own row. */
+@media (max-width: 35.99em) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .filters {
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .filters:empty {
+    display: none;
+  }
+}

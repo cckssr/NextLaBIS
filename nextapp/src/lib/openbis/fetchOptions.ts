@@ -27,17 +27,23 @@ export const NAMED_TYPE = {
 export const PERSON = dto("person.fetchoptions.PersonFetchOptions");
 export const TAG = dto("tag.fetchoptions.TagFetchOptions");
 
+/** Everything that `toPropertyType` reads. */
+export const PROPERTY_TYPE = dto(
+  "property.fetchoptions.PropertyTypeFetchOptions",
+  {
+    vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
+      terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
+    }),
+    sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
+  },
+);
+
 /** Everything about the properties of a type that `toAssignments` reads. */
 const ALL_ASSIGNMENTS = {
   propertyAssignments: dto(
     "property.fetchoptions.PropertyAssignmentFetchOptions",
     {
-      propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions", {
-        vocabulary: dto("vocabulary.fetchoptions.VocabularyFetchOptions", {
-          terms: dto("vocabulary.fetchoptions.VocabularyTermFetchOptions"),
-        }),
-        sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions"),
-      }),
+      propertyType: PROPERTY_TYPE,
       plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
     },
   ),

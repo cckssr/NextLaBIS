@@ -306,3 +306,13 @@ export const NoCopyWhenEmpty: Story = {
     ).toBeNull();
   },
 };
+
+/** An entry of a list: its label is only for screen readers. */
+export const HiddenLabel: Story = {
+  args: { mode: "edit", labelHidden: true },
+  play: async ({ canvas, args }) => {
+    await expect(
+      canvas.getByRole("textbox", { name: args.label }),
+    ).toBeVisible();
+  },
+};

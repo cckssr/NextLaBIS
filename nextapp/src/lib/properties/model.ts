@@ -168,6 +168,10 @@ export type PropertyParseResult<TValue> =
 export interface PropertyCodec<TValue> {
   parse(raw: RawPropertyValue): PropertyParseResult<TValue>;
   serialize(value: TValue | null): RawPropertyValue;
+  /** Whether two values are equal; by default they are if they are identical. */
+  isSame?(a: TValue, b: TValue): boolean;
+  /** Text of a raw value that does not parse, to correct it. @default String */
+  toText?(raw: RawPropertyValue): string;
 }
 
 /**
@@ -202,10 +206,10 @@ export const PROPERTY_LAYOUT: Record<PropertyDataType, PropertyLayout> = {
   MATERIAL: "line",
   HYPERLINK: "line",
   OBJECT: "line",
-  ARRAY_INTEGER: "line",
-  ARRAY_REAL: "line",
-  ARRAY_STRING: "line",
-  ARRAY_TIMESTAMP: "line",
+  ARRAY_INTEGER: "text",
+  ARRAY_REAL: "text",
+  ARRAY_STRING: "text",
+  ARRAY_TIMESTAMP: "text",
   MULTILINE_VARCHAR: "text",
   XML: "code",
   JSON: "code",

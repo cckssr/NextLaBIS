@@ -5,6 +5,7 @@ import {
   objectDetailAssignments as assignments,
   objectDetailMock,
 } from "@/lib/mocks/mockObjectDetail";
+import { magnetometryType } from "@/lib/mocks/objectTypes/magnetometry";
 import { propertyFieldKey } from "./formValues";
 import {
   parsePropertyDraft,
@@ -67,8 +68,32 @@ describe("toDraftEntries", () => {
     };
     const entries = (value: string) =>
       toDraftEntries(assignments, {}, { [code]: value }, {}, [object]);
-    expect(entries(object.permId)?.[code].object).toEqual(object);
-    expect(entries("20260101120000000-2")?.[code]).not.toHaveProperty("object");
+    expect(entries(object.permId)?.[code].objects).toEqual([object]);
+    expect(entries("20260101120000000-2")?.[code]).not.toHaveProperty(
+      "objects",
+    );
+  });
+
+  it("keeps the new objects of a multi-value property", () => {
+    const code = "MAGNETOMETRY.MEASURED_OBJECTS";
+    const object = {
+      permId: "20260101120000000-1",
+      identifier: "/LAB/A/Q1",
+      code: "Q1",
+      objectTypeCode: "QUANTUM_DOT_SAMPLE",
+    };
+    const value = ["20250101120000000-9", object.permId];
+    expect(
+      toDraftEntries(magnetometryType.assignments, {}, { [code]: value }, {}, [
+        object,
+      ])?.[code],
+    ).toEqual({
+      dataType: "OBJECT",
+      multiValue: true,
+      base: null,
+      value,
+      objects: [object],
+    });
   });
 
   it("keeps input that does not parse", () => {
@@ -114,6 +139,19 @@ describe("parsePropertyDraft", () => {
 
 describe("planDraftRestore", () => {
   const score = { dataType: "INTEGER", base: "92", value: "93" } as const;
+
+  it("drops one value for a property that has several now", () => {
+    const code = "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS";
+    const plan = planDraftRestore(
+      assignments,
+      stored,
+      draftOf({
+        [code]: { dataType: "CONTROLLEDVOCABULARY", base: null, value: "CDSE" },
+      }),
+    );
+    expect(plan?.restore).toEqual({});
+    expect(plan?.dropped).toMatchObject([{ text: "CDSE" }]);
+  });
 
   it("restores a change whose base is still stored", () => {
     expect(

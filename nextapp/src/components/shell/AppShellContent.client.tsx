@@ -28,6 +28,7 @@ import {
 } from "@/lib/navigation/navigationRequests";
 import type { SearchEntities } from "@/lib/search/model";
 import { requestSearch } from "@/lib/search/searchRequests";
+import { parseEntityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
 import { EntityTabs } from "./tabs/EntityTabs.client";
@@ -325,6 +326,7 @@ export default function AppShellContent({
         onClose={() => setSearchOpen(false)}
         onSearch={onSearch}
         userId={user?.userId}
+        page={parseEntityHref(pathname)}
       />
 
       {/* Side navigation, opened by the menu button. */}

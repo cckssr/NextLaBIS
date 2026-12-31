@@ -1,5 +1,6 @@
 import type {
   PropertyAssignment,
+  PropertyTypeDefinition,
   RawPropertyScalar,
   RawPropertyValue,
 } from "@/lib/properties/model";
@@ -16,17 +17,43 @@ import {
 export type ValueEntry = Extract<HistoryEntry, { type: "value" }>;
 export type LinkEntry = Extract<HistoryEntry, { type: "link" }>;
 
-/** The values of a property among these entries: none, one, or a list. */
-export function valueOf(entries: readonly ValueEntry[]): RawPropertyValue {
+/**
+ * The value of a property from its entries: openBIS has one for each value of
+ * a multi-value property, else a single one.
+ *
+ * @param propertyType `undefined` if the entity type no longer has the property
+ */
+export function valueOf(
+  entries: readonly ValueEntry[],
+  propertyType: PropertyTypeDefinition | undefined,
+): RawPropertyValue {
   if (entries.length === 0) return null;
-  if (entries.length === 1) return entries[0].value;
+  if (entries.length === 1 && !propertyType?.multiValue)
+    return entries[0].value;
   // A list of lists for several arrays, else a list of single values.
   return entries.map(({ value }) => value) as RawPropertyScalar[];
 }
 
-export const isSameValue = (a: RawPropertyValue, b: RawPropertyValue) =>
-  JSON.stringify(Array.isArray(a) ? a.toSorted() : a) ===
-  JSON.stringify(Array.isArray(b) ? b.toSorted() : b);
+/**
+ * Whether two values from the history are the same. The entries of a
+ * multi-value property come in any order, so their order says nothing; the
+ * order within an array does.
+ */
+export function isSameValue(
+  a: RawPropertyValue,
+  b: RawPropertyValue,
+  propertyType: PropertyTypeDefinition | undefined,
+): boolean {
+  const isArray =
+    propertyType?.dataType.startsWith("ARRAY_") && !propertyType.multiValue;
+  const toKey = (value: RawPropertyValue) =>
+    JSON.stringify(
+      Array.isArray(value) && !isArray
+        ? value.map((entry) => JSON.stringify(entry)).sort()
+        : value,
+    );
+  return toKey(a) === toKey(b);
+}
 
 /**
  * What an entity is linked to can go to the trash and come back. openBIS then
@@ -136,6 +163,9 @@ export function readSaves(history: StoredHistory): StoredSave[] {
     entries.filter((e): e is ValueEntry & HistoryEntry => e.type === "value"),
     ({ code }) => code,
   );
+  const types = new Map(
+    assignments.map(({ propertyType }) => [propertyType.code, propertyType]),
+  );
   const times = [...new Set([registered, ...starts.keys(), ...ends.keys()])];
   return times
     .sort((a, b) => b - a)
@@ -148,13 +178,16 @@ export function readSaves(history: StoredHistory): StoredSave[] {
       );
       const properties = [...codes].flatMap((code) => {
         const values = valuesByCode.get(code) ?? [];
+        const type = types.get(code);
         const before = valueOf(
           values.filter((v) => v.from < time && (v.to ?? Infinity) >= time),
+          type,
         );
         const after = valueOf(
           values.filter((v) => v.from <= time && (v.to ?? Infinity) > time),
+          type,
         );
-        if (isSameValue(before, after)) return [];
+        if (isSameValue(before, after, type)) return [];
         return [{ type: "property" as const, code, before, after }];
       });
       const isLink = (e: HistoryEntry): e is LinkEntry => e.type === "link";

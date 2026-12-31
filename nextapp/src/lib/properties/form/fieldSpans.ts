@@ -1,4 +1,5 @@
 import { isRichTextProperty } from "../../richText/richTextValue";
+import { getEntryType } from "../listProperty";
 import {
   PROPERTY_FIELD_MIN_WIDTH,
   PROPERTY_LAYOUT,
@@ -31,6 +32,8 @@ export interface FieldContent {
 export function getPropertyLayout(
   propertyType: PropertyTypeDefinition,
 ): PropertyLayout {
+  // A list can get long whatever its entries are.
+  if (getEntryType(propertyType)) return "text";
   return isRichTextProperty(propertyType)
     ? "document"
     : PROPERTY_LAYOUT[propertyType.dataType];
