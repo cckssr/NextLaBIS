@@ -13,6 +13,7 @@ import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import { propertyInputProps } from "../base/propertyFieldIds";
 import { filterByWords, pickerListProps } from "../base/usePropertySelect";
 import { usePropertyShellProps } from "../base/usePropertyShellProps";
+import { PickedOption } from "../reference/PickedOption";
 import {
   TermOption,
   termSearchText,
@@ -35,7 +36,8 @@ export interface VocabularyListFieldProps extends PropertyFieldProps<
  *
  * It searches like the
  * [field of a single term](?path=/docs/properties-fields-vocabularypropertyfield--docs),
- * and the list stays open for the next term. A term is removed with its
+ * and the list stays open for the next term, with a check mark at the chosen
+ * ones. A term is removed with its
  * button, by picking it again, or with Backspace in the empty input. A stored
  * code that is no term any more stays, with an error, until it is removed.
  *
@@ -132,11 +134,13 @@ export function VocabularyListField(props: VocabularyListFieldProps) {
             </Pill>
           );
         }}
-        renderOption={({ option }) => (
-          <TermOption
-            label={option.label}
-            term={findVocabularyTerm(terms, option.value)}
-          />
+        renderOption={({ option, checked }) => (
+          <PickedOption picked={checked === true}>
+            <TermOption
+              label={option.label}
+              term={findVocabularyTerm(terms, option.value)}
+            />
+          </PickedOption>
         )}
         comboboxProps={{ transitionProps: { duration: 0 } }}
       />

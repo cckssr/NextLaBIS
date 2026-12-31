@@ -12,6 +12,7 @@ import {
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import { pickerListProps } from "../base/usePropertySelect";
 import { ObjectSummary } from "./ObjectSummary";
+import { PickedOption } from "./PickedOption";
 
 /** Pause in typing after which the search starts. */
 const SEARCH_DELAY_MS = 250;
@@ -27,8 +28,14 @@ export interface ObjectSearchOptions<T extends ObjectReferenceOption> {
   /** Finds objects, best matches first; without text, any to start with. */
   onSearch: (text: string) => Promise<T[]>;
   onPick: (object: T) => void;
-  /** permIds of objects that are not offered, e.g. because they are chosen. */
+  /** permIds of objects that are not offered, e.g. because they are linked. */
   exclude?: ReadonlySet<string>;
+  /**
+   * permIds of objects in the list of the field. They are offered with a check
+   * mark, and picking one again calls `onUnpick`.
+   */
+  picked?: ReadonlySet<string>;
+  onUnpick?: (object: T) => void;
   /** What the field holds; its label in the input is no text to search for. */
   selected?: ComboboxItem;
   /** Empty the input after each object, ready for the next one. */
@@ -44,7 +51,7 @@ export interface ObjectSearchOptions<T extends ObjectReferenceOption> {
  * browser never has all objects.
  *
  * - Nothing is loaded before the list opens.
- * - Enter picks the only match, also if the search is still running: a barcode
+ * - Enter picks the only match, and never removes one, also if the search is still running: a barcode
  *   scanner sends it right after the text.
  *
  * @returns `selectProps` for the `Select`, which still needs a `value`, and
@@ -54,6 +61,8 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
   onSearch,
   onPick,
   exclude,
+  picked,
+  onUnpick,
   selected,
   clearAfterPick = false,
   stayOpen = false,
@@ -84,7 +93,9 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
   function pickOnly(objects: T[]) {
     if (objects.length !== 1) return;
     if (!stayOpen) setOpened(false);
-    pick(objects[0]);
+    // Scanning an object twice must not remove it.
+    if (picked?.has(objects[0].permId)) setInput("");
+    else pick(objects[0]);
   }
 
   const search = useEffectEvent(onSearch);
@@ -149,7 +160,10 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
         const object = objects.find((o) => o.permId === permId);
         if (!object) return;
         ignoresClose.current = stayOpen;
-        pick(object);
+        if (picked?.has(object.permId)) {
+          setInput("");
+          onUnpick?.(object);
+        } else pick(object);
       },
       onKeyDown: handleKeyDown,
       dropdownOpened: opened,
@@ -160,9 +174,15 @@ export function useObjectSearch<T extends ObjectReferenceOption>({
       },
       renderOption: ({ option }: { option: ComboboxItem }) => {
         const object = objects.find(({ permId }) => permId === option.value);
-        return object
-          ? createElement(ObjectSummary, { object, withType })
-          : option.label;
+        if (!object) return option.label;
+        const summary = createElement(ObjectSummary, { object, withType });
+        return picked
+          ? createElement(
+              PickedOption,
+              { picked: picked.has(object.permId), announce: true },
+              summary,
+            )
+          : summary;
       },
       rightSection:
         opened && !settled ? createElement(Loader, { size: "xs" }) : undefined,
