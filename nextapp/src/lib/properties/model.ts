@@ -62,6 +62,8 @@ export interface PropertyTypeDefinition {
    * multi-value variant of a field, not by the single-value field.
    */
   multiValue?: boolean;
+  /** Code of the vocabulary, for `CONTROLLEDVOCABULARY`. */
+  vocabularyCode?: string;
   /** Terms, for `CONTROLLEDVOCABULARY`. */
   vocabularyTerms?: VocabularyTerm[];
   /** Restricts `OBJECT` properties to objects of this object type. */

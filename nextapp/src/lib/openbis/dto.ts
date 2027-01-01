@@ -103,7 +103,10 @@ export interface PropertyTypeDto {
   description: string | null;
   dataType: Exclude<PropertyDataType, "OBJECT"> | "SAMPLE";
   managedInternally: boolean;
-  vocabulary: Ref<{ terms: Ref<VocabularyTermDto>[] | null }> | null;
+  vocabulary: Ref<{
+    code: string;
+    terms: Ref<VocabularyTermDto>[] | null;
+  }> | null;
   sampleType: Ref<{ code: string }> | null;
   schema: string | null;
   metaData: Record<string, string> | null;
@@ -130,6 +133,8 @@ export interface EntityTypeDto {
   code: string;
   description: string | null;
   propertyAssignments: Ref<PropertyAssignmentDto>[] | null;
+  /** Missing on 20.10. */
+  managedInternally?: boolean;
   /** Only types of objects have one. */
   generatedCodePrefix?: string | null;
 }

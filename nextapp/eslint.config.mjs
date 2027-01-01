@@ -14,6 +14,7 @@ const AREAS = [
   "entities",
   "properties",
   "search",
+  "settings",
   "shell",
 ];
 

@@ -125,15 +125,16 @@ export function toPropertyType(
   reader: DtoReader,
   dto: PropertyTypeDto,
 ): PropertyTypeDefinition {
-  const terms =
-    dto.vocabulary === null ? null : reader.read(dto.vocabulary).terms;
+  const vocabulary =
+    dto.vocabulary === null ? null : reader.read(dto.vocabulary);
   return {
     code: dto.code,
     label: dto.label,
     description: text(dto.description),
     dataType: dto.dataType === "SAMPLE" ? "OBJECT" : dto.dataType,
     multiValue: dto.multiValue ?? false,
-    vocabularyTerms: terms
+    vocabularyCode: vocabulary?.code,
+    vocabularyTerms: vocabulary?.terms
       ?.map((term) => reader.read(term))
       .sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
       .map(toTerm),
