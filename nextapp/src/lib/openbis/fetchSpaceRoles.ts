@@ -35,18 +35,24 @@ const ROLES: OpenbisRole[] = [
 const isHidden = (error: unknown) =>
   error instanceof OpenbisError && error.category === "permission";
 
+/** A role of the user, their own or one of their groups. */
+export interface OwnRole {
+  role: OpenbisRole;
+  /** What it applies to: the whole server, one space, or one project. */
+  roleLevel: RoleAssignmentDto["roleLevel"];
+  /** `null` unless it is for one space. */
+  spaceCode: string | null;
+}
+
 /**
- * Loads the roles of the user in the spaces, their own and those of their
- * groups. Of several, the one with the most rights counts. A role for the
- * whole server applies to every space; one for a project says nothing about
- * its space.
+ * Loads the roles of the user, their own and those of their groups.
  *
- * @returns The role in the space with a code; `undefined` without one, or if
- *   openBIS 20.10 does not tell it. An administrator of a space always knows
+ * @returns Nothing if openBIS 20.10 does not tell them. An administrator
+ *   always knows
  */
-export async function fetchSpaceRoles(
+export async function fetchOwnRoles(
   session: OpenbisSession,
-): Promise<(spaceCode: string) => OpenbisRole | undefined> {
+): Promise<OwnRole[]> {
   const [{ userId }, result] = await Promise.all([
     fetchSessionUser(session),
     // Not the assignments of the person: those of groups are missing there.
@@ -64,7 +70,7 @@ export async function fetchSpaceRoles(
   ]);
   const reader = createDtoReader(result);
   // Some users see the assignments of others as well.
-  const own = result.objects
+  return result.objects
     .map((ref) => reader.read(ref))
     .filter(({ user, authorizationGroup }) => {
       const users =
@@ -80,8 +86,18 @@ export async function fetchSpaceRoles(
       roleLevel,
       spaceCode: space === null ? null : reader.read(space).code,
     }));
+}
 
-  return (code) =>
+/**
+ * The role in each space. Of several, the one with the most rights counts. A
+ * role for the whole server applies to every space; one for a project says
+ * nothing about its space.
+ *
+ * @returns The role in the space with a code; `undefined` without one
+ */
+export const toSpaceRoles =
+  (own: readonly OwnRole[]) =>
+  (code: string): OpenbisRole | undefined =>
     ROLES.find((role) =>
       own.some(
         (assignment) =>
@@ -90,4 +106,17 @@ export async function fetchSpaceRoles(
             assignment.spaceCode === code),
       ),
     );
-}
+
+/** Loads the role of the user in each space, see `toSpaceRoles`. */
+export const fetchSpaceRoles = async (session: OpenbisSession) =>
+  toSpaceRoles(await fetchOwnRoles(session));
+
+/**
+ * Whether the user may create spaces. The administrator of any space can, not
+ * only that of the server. `getRights` does not know it.
+ */
+export const canCreateSpaces = (own: readonly OwnRole[]) =>
+  own.some(
+    ({ role, roleLevel }) =>
+      (role === "ADMIN" || role === "ETL_SERVER") && roleLevel !== "PROJECT",
+  );

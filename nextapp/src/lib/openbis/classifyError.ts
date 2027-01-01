@@ -31,7 +31,7 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ],
   [
     "conflict",
-    /^(Project|Experiment) already exists in the database and needs to be unique/s,
+    /^(Space|Project|Experiment) already exists in the database and needs to be unique/s,
   ],
   ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],

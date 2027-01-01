@@ -16,6 +16,7 @@ import type {
 } from "@/lib/entities/newEntity";
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import type { ProjectCreation } from "@/lib/projects/model";
+import type { SpaceCreation } from "@/lib/spaces/model";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { parseEntityHref } from "@/lib/utils/entityHref";
 import { cleanRichText } from "./cleanRichText";
@@ -35,7 +36,11 @@ import { toSaveFailure } from "./saveFailure";
 /** So often a generated code can be taken before the user has to enter one. */
 const MAX_ATTEMPTS = 10;
 
-const CREATIONS: Record<CreatableKind, [method: string, type: string]> = {
+const CREATIONS: Record<
+  CreatableKind | "SPACE",
+  [method: string, type: string]
+> = {
+  SPACE: ["createSpaces", "space.create.SpaceCreation"],
   PROJECT: ["createProjects", "project.create.ProjectCreation"],
   COLLECTION: ["createExperiments", "experiment.create.ExperimentCreation"],
   OBJECT: ["createSamples", "sample.create.SampleCreation"],
@@ -43,7 +48,7 @@ const CREATIONS: Record<CreatableKind, [method: string, type: string]> = {
 
 async function sendCreation(
   session: OpenbisSession,
-  kind: CreatableKind,
+  kind: CreatableKind | "SPACE",
   code: string,
   fields: Record<string, unknown>,
 ): Promise<EntityCreationResult> {
@@ -237,20 +242,22 @@ export async function createTypedEntity(
   }
 }
 
-/** Creates a project. openBIS generates no codes for them. */
-export async function createProject(
+/**
+ * Creates a space or a project. They have a description instead of
+ * properties, and openBIS generates no codes for them.
+ */
+async function createDescribed(
   session: OpenbisSession,
-  { placeId, description, ...creation }: ProjectCreation,
+  kind: "SPACE" | "PROJECT",
+  creation: SpaceCreation,
+  fields: Record<string, unknown>,
 ): Promise<EntityCreationResult> {
   const code = normalizeEntityCode(creation.code);
   const codeError = code ? validateEntityCode(code) : "Required";
   if (codeError) return { ok: false, codeError };
-  const space = parseEntityHref(placeId);
-  if (space?.kind !== "SPACE")
-    return { ok: false, formError: "The space does not exist." };
   const cleaned = cleanRichText(
     DESCRIPTION_PROPERTY.assignments,
-    toDescriptionValues(description || null),
+    toDescriptionValues(creation.description || null),
   );
   if (cleaned.propertyErrors)
     return {
@@ -258,13 +265,30 @@ export async function createProject(
       formError: Object.values(cleaned.propertyErrors).join("\n"),
     };
   try {
-    return await sendCreation(session, "PROJECT", code, {
-      spaceId: toPermId("SPACE", space.id),
+    return await sendCreation(session, kind, code, {
+      ...fields,
       description: cleaned.values[DESCRIPTION_PROPERTY.code],
     });
   } catch (error) {
     return isTakenCode(error)
-      ? { ok: false, codeError: takenCodeError("PROJECT", code) }
+      ? { ok: false, codeError: takenCodeError(kind, code) }
       : toSaveFailure(error, {});
   }
+}
+
+/** Creates a space. The user is its administrator afterwards. */
+export const createSpace = (session: OpenbisSession, creation: SpaceCreation) =>
+  createDescribed(session, "SPACE", creation, {});
+
+/** Creates a project. */
+export async function createProject(
+  session: OpenbisSession,
+  { placeId, ...creation }: ProjectCreation,
+): Promise<EntityCreationResult> {
+  const space = parseEntityHref(placeId);
+  if (space?.kind !== "SPACE")
+    return { ok: false, formError: "The space does not exist." };
+  return createDescribed(session, "PROJECT", creation, {
+    spaceId: toPermId("SPACE", space.id),
+  });
 }

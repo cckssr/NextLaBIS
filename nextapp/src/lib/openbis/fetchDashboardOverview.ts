@@ -4,7 +4,11 @@ import { formatUserName } from "@/lib/utils/userFunctions";
 import type { SearchResultDto, SpaceDto } from "./dto";
 import { createDtoReader, type DtoReader } from "./dtoReader";
 import { PERSON } from "./fetchOptions";
-import { fetchSpaceRoles } from "./fetchSpaceRoles";
+import {
+  canCreateSpaces,
+  fetchOwnRoles,
+  toSpaceRoles,
+} from "./fetchSpaceRoles";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { collections, projects, spaces, withCode } from "./searchCriteria";
 import { toProject, toSpace } from "./toModel";
@@ -58,12 +62,12 @@ export async function fetchDashboardOverview(
   session: OpenbisSession,
   maxSpaces?: number,
 ): Promise<DashboardOverview> {
-  const [result, roleIn] = await Promise.all([
+  const [result, ownRoles] = await Promise.all([
     callOpenbis<SearchResultDto<SpaceDto>>(session, "searchSpaces", [
       spaces(),
       SPACE,
     ]),
-    fetchSpaceRoles(session),
+    fetchOwnRoles(session),
   ]);
   const reader = createDtoReader(result);
   const shown = result.objects
@@ -79,6 +83,7 @@ export async function fetchDashboardOverview(
       ]),
     ),
   );
+  const roleIn = toSpaceRoles(ownRoles);
   return {
     spaces: shown.map((space, i) => ({
       ...space,
@@ -86,5 +91,6 @@ export async function fetchDashboardOverview(
       spaceRights: roleIn(space.code),
     })),
     total: result.objects.length,
+    canCreateSpace: canCreateSpaces(ownRoles),
   };
 }

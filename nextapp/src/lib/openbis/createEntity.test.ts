@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createProject, createTypedEntity } from "./createEntity";
+import { createProject, createSpace, createTypedEntity } from "./createEntity";
 
 const session = { baseUrl: "https://openbis.test", token: "token" };
 
@@ -32,10 +32,12 @@ const PROJECT = {
  */
 function stubOpenbis({
   taken = [],
+  takenText = TAKEN,
   visible = [],
   nextNumber = null,
 }: {
   taken?: string[];
+  takenText?: string;
   visible?: string[];
   nextNumber?: number | null;
 }) {
@@ -61,7 +63,7 @@ function stubOpenbis({
         const [creation] = first as Record<string, unknown>[];
         sent.push(creation);
         return taken.includes(String(creation.code))
-          ? { error: { message: TAKEN } }
+          ? { error: { message: takenText } }
           : { result: [{ permId: "9-9" }] };
       }
     }
@@ -149,6 +151,33 @@ describe("createProject", () => {
       ok: true,
       permId: "9-9",
       code: "A",
+    });
+  });
+});
+
+describe("createSpace", () => {
+  it("sends the code and the cleaned description", async () => {
+    const sent = stubOpenbis({});
+    const description = "<p>Lasers</p><script>x</script>";
+    expect(
+      await createSpace(session, { code: "lab", description }),
+    ).toMatchObject({ ok: true, code: "LAB" });
+    expect(sent).toMatchObject([{ code: "LAB", description: "<p>Lasers</p>" }]);
+  });
+
+  it("says that a code is missing or taken", async () => {
+    stubOpenbis({
+      taken: ["LAB"],
+      takenText:
+        "Space already exists in the database and needs to be unique. (Context: [])",
+    });
+    expect(await createSpace(session, { code: "" })).toEqual({
+      ok: false,
+      codeError: "Required",
+    });
+    expect(await createSpace(session, { code: "LAB" })).toEqual({
+      ok: false,
+      codeError: "There is already a space LAB on this server",
     });
   });
 });

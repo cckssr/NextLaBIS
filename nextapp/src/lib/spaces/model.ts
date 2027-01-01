@@ -1,5 +1,6 @@
 import type { ListPage } from "@/lib/entities/entityList";
 import type { WithName } from "@/lib/entities/model";
+import type { EntityCreationResult } from "@/lib/entities/newEntity";
 import type {
   OpenbisObject,
   OpenbisProject,
@@ -22,3 +23,15 @@ export interface SpaceOverview {
   /** The first objects that belong to no project and no collection. */
   objects: ListPage<WithName<OpenbisObject>>;
 }
+
+/** A new space as the user entered it. */
+export interface SpaceCreation {
+  /** openBIS does not generate codes for spaces. */
+  code: string;
+  description?: string;
+}
+
+/** Creates one space. */
+export type CreateSpace = (
+  creation: SpaceCreation,
+) => Promise<EntityCreationResult>;

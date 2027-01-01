@@ -25,7 +25,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `searchCriteria.ts` | Parts of searches |
 | `fetchEntityList.ts` | One page of the objects or datasets of a place, searched and sorted by openBIS |
 | `fetch<Entity>Overview.ts`, `fetchDashboardOverview.ts` | Everything a page shows, with as few requests as possible |
-| `fetchSpaceRoles.ts` | The role of the user in each space |
+| `fetchSpaceRoles.ts` | The role of the user in each space, and whether they may create spaces |
 | `fetchEntityPath.ts` | The levels above an entity, for the breadcrumbs |
 | `fetchNavigation*.ts`, `navigationNodes.ts` | The [navigation tree](shell.md#navigation-tree): a level, the entries with matches of the filter below them, a path, and entities by id |
 | `fetchReferenceObjects.ts` | Objects that old values of `OBJECT` properties refer to |
@@ -38,7 +38,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `sendMove.ts`, `fetchMovePlaces.ts` | Moves an entity, and lists where the user may move it |
 | `sendDeletion.ts` | Deletes an entity, and restores it from the trash |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
-| `createEntity.ts` | Creates an object, a collection, or a project in one request |
+| `createEntity.ts` | Creates an object, a collection, a project, or a space in one request |
 | `nextCode.ts` | The next code, as in the ELN |
 | `fetchNewEntity.ts`, `fetchTypeChoice.ts` | What the pages for a new object or collection show |
 | `fetchEntityType.ts`, `fetchPlaces.ts`, `fetchParent.ts` | Parts of these pages: a type, the places to choose from, and the object a new one is made from |
@@ -95,6 +95,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **`frozen` does not stop a move.** The flags of the project or collection do, for moving in, moving out, and deleting what is in it.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
+- **The administrator of any space can create spaces**, not only that of the server; `SPACE_ETL_SERVER` and `INSTANCE_ETL_SERVER` can as well. openBIS then makes the user the administrator of the new space, unless they are that of the server already. Nobody else gets a role in it.
 - **openBIS hides linked objects without a hint**: those the user may not see, and those in the trash. A property with several objects then holds a shorter list, one with a single object looks unset, and saving it would remove the hidden links for good. The history still has them, those in the trash as a number instead of a permId, which no request resolves. `findHiddenLinks` compares both before saving, so changing a list of objects or an unset object property loads the history of the entity. On 20.10 the history does not load while a linked object is in the trash, so saving is refused without naming the reason. Once that object is deleted for good, 20.10 refuses every change of the properties of the object that links to it.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.

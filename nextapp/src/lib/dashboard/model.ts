@@ -6,4 +6,6 @@ export type DashboardOverview = {
   spaces: SpaceDisplayData[];
   /** How many the user sees in all. */
   total: number;
+  /** Whether the page offers to create a space. */
+  canCreateSpace: boolean;
 };
