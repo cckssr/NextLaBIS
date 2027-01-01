@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import { findUploadErrors } from "@/lib/files/uploadItems";
+import { findUploadErrors, renameRefusedItems } from "@/lib/files/uploadItems";
 import { mockFile, mockUploadItems } from "@/lib/mocks/mockUploads";
 import { UploadFiles } from "./UploadFiles.client";
 
@@ -21,6 +21,10 @@ const meta = {
           setItems(next);
           args.onChange(next);
         }}
+        errors={args.errors && findUploadErrors(items, "ENTITY", ["taken.csv"])}
+        onRenameRefused={() =>
+          setItems(renameRefusedItems(items, "ENTITY", ["taken.csv"]))
+        }
       />
     );
   },
@@ -67,6 +71,48 @@ export const Refused: Story = {
     await expect(first).toHaveTextContent(/does not accept &/);
     await expect(second).toHaveTextContent(/with this name already/);
     await expect(last).toHaveTextContent("good.csv");
+  },
+};
+
+/** All at once: other characters become `_`, and a taken name gets a number. */
+export const RenamedAutomatically: Story = {
+  args: { ...Refused.args, error: undefined },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Rename automatically" }),
+    );
+    await expect(canvas.getByText("a_b.csv")).toBeVisible();
+    await expect(canvas.getByText("was a&b.csv")).toBeVisible();
+    await expect(canvas.getByText("taken_2.csv")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Rename automatically" }),
+    ).toBeNull();
+  },
+};
+
+export const RefusedRemoved: Story = {
+  args: { ...Refused.args, error: undefined },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove 2 files" }),
+    );
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(1);
+    await expect(canvas.getByText("good.csv")).toBeVisible();
+  },
+};
+
+/** One refused file gets a name from the user. */
+export const RenamedByHand: Story = {
+  args: { ...Refused.args, error: undefined },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Rename a&b.csv" }),
+    );
+    const input = canvas.getByRole("textbox", { name: "New path of a&b.csv" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "ab.csv{Enter}");
+    await expect(canvas.getByText("ab.csv")).toBeVisible();
+    await expect(canvas.getByText("was a&b.csv")).toBeVisible();
   },
 };
 

@@ -11,6 +11,7 @@ import {
   finishEntityUploadMock,
   saveUploadPartMock,
 } from "./mockProvider";
+import { runForUpload, stopUpload } from "./runningUploads";
 import type { FilePart, UploadedFile, UploadOwner } from "./uploadParams";
 
 // The browser sends files in parts to NextLaBIS, which passes each on to
@@ -39,8 +40,10 @@ export async function saveEntityPart(
   data: PartData,
 ): Promise<void> {
   if (!getOpenbisServer()) return saveUploadPartMock(uploadId, part, data);
-  await runInSession((session) =>
-    writeAfsPart(session, permId, uploadId, part.offset, data),
+  await runForUpload(uploadId, () =>
+    runInSession((session) =>
+      writeAfsPart(session, permId, uploadId, part.offset, data),
+    ),
   );
 }
 
@@ -55,16 +58,22 @@ export async function finishEntityUpload(
   file: UploadedFile,
 ): Promise<void> {
   if (!getOpenbisServer()) return finishEntityUploadMock(owner, uploadId, file);
-  await runInSession((session) =>
-    finishAfsUpload(session, owner.permId, uploadId, file),
+  await runForUpload(uploadId, () =>
+    runInSession((session) =>
+      finishAfsUpload(session, owner.permId, uploadId, file),
+    ),
   );
 }
 
-/** Remove what has arrived of a file that will not be finished. */
+/**
+ * Remove what has arrived of a file that will not be finished, also the part
+ * that is still on its way.
+ */
 export async function discardEntityUpload(
   { permId }: UploadOwner,
   uploadId: string,
 ): Promise<void> {
   if (!getOpenbisServer()) return discardUploadMock(uploadId);
+  await stopUpload(uploadId);
   await runInSession((session) => discardAfsUpload(session, permId, uploadId));
 }

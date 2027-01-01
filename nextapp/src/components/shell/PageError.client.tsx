@@ -1,9 +1,9 @@
 "use client";
 
-import { Button, Code, EmptyState, Group, Text } from "@mantine/core";
+import { Button, EmptyState, Group } from "@mantine/core";
 import { IconBug, IconPlugConnectedX } from "@tabler/icons-react";
 
-import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
+import { ErrorCode } from "@/components/shared/ErrorCode/ErrorCode.client";
 
 export interface PageErrorProps {
   /**
@@ -40,11 +40,8 @@ export function PageError({ error: { digest }, retry }: PageErrorProps) {
       </EmptyState.Description>
       {/* Leads the administrator to the entry in the log of the server. */}
       {digest && (
-        <Group gap="xs" justify="center">
-          <Text size="sm" c="dimmed">
-            Error code <Code>{digest}</Code>
-          </Text>
-          <CopyTextButton value={digest} label="Copy error code" />
+        <Group justify="center">
+          <ErrorCode code={digest} />
         </Group>
       )}
       <EmptyState.Actions>

@@ -1,4 +1,5 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { readErrorCode } from "@/lib/logging/errorCode";
 import { announceNavigationChange } from "@/lib/navigation/navigationChange";
 import { entityHref, entityKindPath } from "@/lib/utils/entityHref";
 import type { AnyEntityCreation } from "./entityCreation";
@@ -22,7 +23,9 @@ async function send<T extends { ok: boolean }>(
   method: "PATCH" | "POST",
   path: string,
   body: unknown,
-): Promise<T | { ok: false; formError: string }> {
+  /** Shown if the server fails; otherwise the form has its own text. */
+  failedText?: string,
+): Promise<T | { ok: false; formError?: string; errorCode?: string }> {
   const response = await fetch(ENTITIES_ROUTE + path, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -30,7 +33,10 @@ async function send<T extends { ok: boolean }>(
   });
   // Unlike when reading, the login page must not replace the unsaved changes.
   if (response.status === 401) return { ok: false, formError: SESSION_ENDED };
-  if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+  if (!response.ok) {
+    const errorCode = readErrorCode(response);
+    return { ok: false, formError: failedText, errorCode };
+  }
   const result: T = await response.json();
   // A new entity, name, or parent.
   if (result.ok) announceNavigationChange();
@@ -40,7 +46,8 @@ async function send<T extends { ok: boolean }>(
 /**
  * Asks the server to save the changes of an entity.
  *
- * @throws If nobody knows whether they were saved
+ * @returns Without a `formError` if nobody knows whether they were saved
+ * @throws If the server did not answer
  */
 export const requestSave: SaveAnyEntity = (kind, permId, patch) =>
   send<EntitySaveResult>("PATCH", entityHref(kind, permId), patch);
@@ -54,7 +61,12 @@ export async function requestCreation({
   data,
 }: AnyEntityCreation): Promise<EntityCreationResult> {
   try {
-    return await send<EntityCreationResult>("POST", entityKindPath(kind), data);
+    return await send<EntityCreationResult>(
+      "POST",
+      entityKindPath(kind),
+      data,
+      CREATION_UNKNOWN,
+    );
   } catch {
     // Trying again could create it twice.
     return { ok: false, formError: CREATION_UNKNOWN };

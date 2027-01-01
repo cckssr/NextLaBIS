@@ -93,6 +93,27 @@ export const Refused: Story = {
   },
 };
 
+/** The server failed: the code leads to the entry in its log. */
+export const ServerError: Story = {
+  args: {
+    onSave: fn(async (): Promise<EntityActionResult> => ({
+      ok: false,
+      error:
+        "No answer from openBIS. Reload the page to see whether it was done.",
+      errorCode: "4f9c02e1",
+    })),
+  },
+  play: async ({ userEvent }) => {
+    const dialog = await findDialog();
+    await userEvent.type(getInput(dialog), "new{Enter}");
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await expect(await dialog.findByText("4f9c02e1")).toBeVisible();
+    // Typing again is a new try.
+    await userEvent.type(getInput(dialog), "x");
+    await expect(dialog.queryByText("4f9c02e1")).toBeNull();
+  },
+};
+
 /** Without suggestions, tags can still be typed. */
 export const SuggestionsFailed: Story = {
   args: { loadOwnTags: () => Promise.reject(new Error("HTTP status 502")) },

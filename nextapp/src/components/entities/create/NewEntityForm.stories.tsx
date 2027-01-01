@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, mocked, screen, waitFor, within } from "storybook/test";
 
 import { deleteDraft, readDraft } from "@/lib/drafts/draftStore";
 import type { EntityCreationResult, NewEntity } from "@/lib/entities/newEntity";
@@ -405,6 +406,36 @@ export const Dataset: Story = {
         `/dataset/${CREATED.permId}`,
       ),
     );
+  },
+};
+
+/** Leaving the page stops the upload, so that no dataset appears later. */
+export const DatasetLeftDuringUpload: Story = {
+  args: {
+    newEntity: loadDataset("RAW_DATA"),
+    onCreateDataset: fn<CreateDataset>(() => new Promise(() => {})),
+  },
+  render: function Render(args) {
+    const [isOpen, setIsOpen] = useState(true);
+    return (
+      <>
+        <button onClick={() => setIsOpen(false)}>Other page</button>
+        {isOpen && <NewEntityForm {...args} />}
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>("input[type=file]")!,
+      mockFile("pl.csv"),
+    );
+    await canvas.findByText("pl.csv");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreateDataset).toHaveBeenCalledOnce();
+    const { signal } = mocked(args.onCreateDataset!).mock.calls[0][2];
+    await expect(signal?.aborted).toBe(false);
+    await userEvent.click(canvas.getByRole("button", { name: "Other page" }));
+    await expect(signal?.aborted).toBe(true);
   },
 };
 

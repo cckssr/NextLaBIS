@@ -22,6 +22,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 
 import classes from "./EntityEditBar.module.css";
 import type { EntityEditBackup, EntityEditField } from "./entityEditContext";
+import { ErrorCode } from "@/components/shared/ErrorCode/ErrorCode.client";
 import { formatCount } from "@/lib/utils/pluralize";
 
 export interface EntityEditBarProps {
@@ -31,6 +32,8 @@ export interface EntityEditBarProps {
   backup: EntityEditBackup;
   /** Why saving failed, unless it is shown at a field. */
   error: string | null;
+  /** Leads to the entry of `error` in the log of the server. */
+  errorCode?: string;
   saving: boolean;
   /** The user has to decide something on the page first. */
   locked: boolean;
@@ -72,6 +75,7 @@ export function EntityEditBar({
   fields,
   backup,
   error,
+  errorCode,
   saving,
   locked,
   isNew,
@@ -122,6 +126,7 @@ export function EntityEditBar({
           style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}
         >
           {error}
+          <ErrorCode code={errorCode} />
         </Alert>
       )}
       {/* List of the changed fields; opened by the number of changes below. */}

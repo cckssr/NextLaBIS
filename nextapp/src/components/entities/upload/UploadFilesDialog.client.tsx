@@ -1,11 +1,10 @@
 "use client";
 
 import { Button, Group, Modal, Stack } from "@mantine/core";
-import { useWindowEvent } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconCheck } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   uploadEntityFiles,
@@ -14,6 +13,7 @@ import {
 } from "@/lib/files/uploadFiles";
 import {
   findUploadErrors,
+  renameRefusedItems,
   summarizeUploadErrors,
   type UploadItem,
 } from "@/lib/files/uploadItems";
@@ -23,6 +23,7 @@ import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { formatCount } from "@/lib/utils/pluralize";
 import { useTargetFolder } from "@/components/entities/files/useOpenFolder";
 import { UploadFiles } from "./UploadFiles.client";
+import { UploadLeaveGuard } from "./UploadLeaveGuard.client";
 
 export interface UploadFilesDialogProps {
   opened: boolean;
@@ -62,23 +63,23 @@ export function UploadFilesDialog({
     files,
     folders,
   );
-  const errors = useMemo(() => {
+  const existing = useMemo(() => {
     const inFolder = (paths: readonly string[]) =>
       paths
         .filter((path) => isWithin(path, folder))
         .map((path) => path.slice(folder.length + 1));
-    return findUploadErrors(
-      items,
-      "ENTITY",
-      inFolder(files.map(({ path }) => path)),
-      inFolder(allFolders),
-    );
-  }, [items, files, folder, allFolders]);
+    return {
+      files: inFolder(files.map(({ path }) => path)),
+      folders: inFolder(allFolders),
+    };
+  }, [files, folder, allFolders]);
+  const errors = useMemo(
+    () => findUploadErrors(items, "ENTITY", existing.files, existing.folders),
+    [items, existing],
+  );
 
-  // Another page would stop the upload.
-  useWindowEvent("beforeunload", (event) => {
-    if (progress) event.preventDefault();
-  });
+  // Nobody would see the rest of the upload, or could stop it.
+  useEffect(() => () => abort.current?.abort(), []);
 
   function handleClose() {
     if (progress) return;
@@ -106,7 +107,8 @@ export function UploadFilesDialog({
       error: "The upload failed. Reload the page to see which files arrived.",
     }));
     setProgress(null);
-    if (done.size > 0 || result.ok) router.refresh();
+    // Also after a failure: the list can miss files of other users.
+    router.refresh();
     if (!result.ok) {
       onItemsChange(items.filter(({ path }) => !done.has(path)));
       setError(
@@ -133,8 +135,9 @@ export function UploadFilesDialog({
       styles={{ title: { overflowWrap: "anywhere" } }}
       size="lg"
       centered
-      // A click beside it must not lose the chosen files.
+      // Neither a click beside it nor Escape may lose the chosen files.
       closeOnClickOutside={items.length === 0}
+      closeOnEscape={items.length === 0}
       withCloseButton={!progress}
       closeButtonProps={{ "aria-label": "Close" }}
     >
@@ -147,6 +150,16 @@ export function UploadFilesDialog({
           }}
           errors={errors}
           error={error ?? summarizeUploadErrors(errors)}
+          onRenameRefused={() =>
+            onItemsChange(
+              renameRefusedItems(
+                items,
+                "ENTITY",
+                existing.files,
+                existing.folders,
+              ),
+            )
+          }
           progress={progress}
         />
         <Group justify="flex-end">
@@ -165,6 +178,7 @@ export function UploadFilesDialog({
           </Button>
         </Group>
       </Stack>
+      <UploadLeaveGuard active={progress !== null} />
     </Modal>
   );
 }
