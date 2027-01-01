@@ -6,6 +6,7 @@ import { getCanLimitValues } from "@/lib/masterdata/getCanLimitValues";
 import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 import { getEntityType } from "@/lib/masterdata/getEntityType";
 import { getPropertyTypes } from "@/lib/masterdata/getPropertyTypes";
+import { canEditFields } from "@/lib/masterdata/internalTypes";
 import { parseTypeKind, typeHref } from "@/lib/masterdata/typeHref";
 
 export interface EditTypeFieldsPageProps {
@@ -20,7 +21,7 @@ export async function generateMetadata({
   };
 }
 
-/** The fields of a type, to edit. Who may not do that gets the type itself. */
+/** The fields of a type, to edit. If that is not possible, the type itself. */
 export default async function Page({ params }: EditTypeFieldsPageProps) {
   const { types, typeCode } = await params;
   const kind = parseTypeKind(types);
@@ -32,7 +33,7 @@ export default async function Page({ params }: EditTypeFieldsPageProps) {
     getCanLimitValues(),
   ]);
   if (!type) notFound();
-  if (!canManage) redirect(typeHref(kind, type.code));
+  if (!canManage || !canEditFields(type)) redirect(typeHref(kind, type.code));
   return (
     <TypeFieldEditor
       type={type}

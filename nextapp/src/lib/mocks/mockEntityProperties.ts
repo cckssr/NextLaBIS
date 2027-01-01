@@ -10,14 +10,14 @@ import type {
   WithProperties,
 } from "@/lib/model/OpenBISModel";
 import type {
-  PropertyDataType,
+  PropertyTypeDefinition,
   RawPropertyValue,
   RawPropertyValues,
 } from "@/lib/properties/model";
 import { isCommentLog } from "@/lib/properties/form/propertyAccess";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
-import { getInitialValues, withTypeChanges } from "./changedTypes";
+import { getInitialValues, getMockTerm, withTypeChanges } from "./changedTypes";
 import { commonUsers } from "./commonUsers";
 import {
   changedCommentLogs,
@@ -69,11 +69,17 @@ export function getMockDraftKey({
   });
 }
 
-/** The value as openBIS shows it after the property got another data type. */
-function toDataType(
+/** The value after the data type or the terms of the property changed. */
+function toCurrentValue(
   value: RawPropertyValue,
-  dataType: PropertyDataType,
+  propertyType: PropertyTypeDefinition,
 ): RawPropertyValue {
+  const { dataType } = propertyType;
+  if (dataType === "CONTROLLEDVOCABULARY") {
+    if (typeof value === "string") return getMockTerm(propertyType, value);
+    if (Array.isArray(value))
+      return value.map((term) => getMockTerm(propertyType, String(term)));
+  }
   if (dataType === "DATE" && typeof value === "string")
     return value.slice(0, "2026-03-01".length);
   const isText = dataType === "VARCHAR" || dataType === "MULTILINE_VARCHAR";
@@ -100,7 +106,7 @@ export function getMockProperties(
   for (const { propertyType } of assignments) {
     const value = properties[propertyType.code];
     if (value !== undefined)
-      properties[propertyType.code] = toDataType(value, propertyType.dataType);
+      properties[propertyType.code] = toCurrentValue(value, propertyType);
   }
   const commentLog = changedCommentLogs.get(entity.permId);
   const commentCode = assignments.find(isCommentLog)?.propertyType.code;

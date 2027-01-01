@@ -8,6 +8,7 @@ import type {
   PropertyTypeDefinition,
 } from "@/lib/properties/model";
 import type { EntityTypeDetails, TypeKind } from "./model";
+import type { VocabularySettings } from "./vocabulary";
 
 /** What an administrator can set for a property type. */
 export interface PropertyTypeSettings {
@@ -52,7 +53,9 @@ export type SettingErrors<T> = Partial<Record<keyof T, string>>;
 export interface TypeChangeFailure {
   ok: false;
   formError?: string;
-  fieldErrors?: SettingErrors<PropertyTypeSettings & EntityTypeSettings>;
+  fieldErrors?: SettingErrors<
+    PropertyTypeSettings & EntityTypeSettings & VocabularySettings
+  >;
   /** Leads to the entry in the log of the server. */
   errorCode?: string;
 }
@@ -226,10 +229,10 @@ export const suggestCode = (name: string): string =>
     .replace(/^_|_$/g, "");
 
 /** More does not fit into the database of openBIS. */
-const MAX_CODE = 100;
-const MAX_LABEL = 128;
+export const MAX_CODE = 100;
+export const MAX_LABEL = 128;
 
-const checkLength = (text: string, max: number) =>
+export const checkLength = (text: string, max: number) =>
   text.length > max ? `Use at most ${max} characters` : undefined;
 
 function checkCode(code: string): string | undefined {

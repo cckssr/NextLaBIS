@@ -46,11 +46,111 @@ export const Default: Story = {
   },
 };
 
+/** A limit that no value fits shows its error when the user leaves it. */
+export const WrongValues: Story = {
+  args: {
+    type: {
+      ...xrd,
+      assignments: xrd.assignments.map((assignment) =>
+        assignment.propertyType === first
+          ? {
+              ...assignment,
+              propertyType: { ...first, dataType: "VARCHAR" as const },
+              pattern: undefined,
+              patternType: "NONE" as const,
+            }
+          : assignment,
+      ),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("combobox", {
+        name: `Allowed values of ${first.label}`,
+      }),
+    );
+    // No text is a range.
+    await expect(screen.queryByRole("option", { name: "Ranges" })).toBeNull();
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Values" }),
+    );
+    const values = canvas.getByLabelText(`Values of ${first.label}`);
+    await userEvent.type(values, '"low"; "high"');
+    await expect(values).toBeValid();
+    await userEvent.tab();
+    await waitFor(() => expect(values).toBeInvalid());
+    await userEvent.clear(values);
+    await userEvent.type(values, '"low", "high"');
+    await expect(values).toBeValid();
+  },
+};
+
 /** openBIS 20.10 knows neither unique values nor patterns. */
 export const WithoutLimits: Story = {
   args: { canLimitValues: false },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("Allowed values")).toBeNull();
+  },
+};
+
+/** openBIS 7 refuses new mandatory properties in its own types. */
+export const InternalType: Story = {
+  args: {
+    type: {
+      ...xrd,
+      isInternal: true,
+      assignments: xrd.assignments.map((assignment, index) => ({
+        ...assignment,
+        mandatory: index === 0,
+      })),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("checkbox", { name: `${second.label} is mandatory` }),
+    ).toBeDisabled();
+    // One that already is can change, also back.
+    const mandatory = canvas.getByRole("checkbox", {
+      name: `${first.label} is mandatory`,
+    });
+    await userEvent.click(mandatory);
+    await expect(mandatory).not.toBeChecked();
+    await userEvent.click(mandatory);
+    await expect(mandatory).toBeChecked();
+  },
+};
+
+/** Nobody sees the datasets of this type, so its properties can only go. */
+export const FilesType: Story = {
+  args: {
+    type: {
+      ...xrd,
+      kind: "DATASET",
+      code: "FILES",
+      isInternal: true,
+      entityCount: 0,
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(
+      canvas.queryByRole("button", { name: /^Add|^Move/ }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Actions for ${first.label}` }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove from type" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith(
+      "DATASET",
+      "FILES",
+      expect.objectContaining({
+        fields: expect.not.arrayContaining([
+          expect.objectContaining({ code: first.code }),
+        ]),
+      }),
+    );
   },
 };
 
@@ -95,7 +195,7 @@ export const Remove: Story = {
     );
     await expect(canvas.getByText("Removed when you save")).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("button", { name: `Keep ${first.label}` }),
+      canvas.getByRole("button", { name: `Undo removal of ${first.label}` }),
     );
     await expect(canvas.getByText("No changes")).toBeVisible();
   },

@@ -127,6 +127,7 @@ export function EntityTypeForm({
             />
             <TextInput
               label="Generated codes start with"
+              description={`A number follows, e.g. ${values.generatedCodePrefix || "XRD"}12`}
               withAsterisk
               aria-required
               autoComplete="off"

@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import { canEditFields, isFilesType } from "@/lib/masterdata/internalTypes";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
 import {
   editTypeFieldsHref,
@@ -71,14 +72,16 @@ export function EntityTypeActions({
   return (
     <Group gap="xs" ms="auto">
       {/* Used most, so it is not in the menu. */}
-      <Button
-        component={Link}
-        href={editTypeFieldsHref(kind, code)}
-        variant="default"
-        leftSection={<IconPencil size={16} aria-hidden />}
-      >
-        Edit fields
-      </Button>
+      {canEditFields(type) && (
+        <Button
+          component={Link}
+          href={editTypeFieldsHref(kind, code)}
+          variant="default"
+          leftSection={<IconPencil size={16} aria-hidden />}
+        >
+          {isFilesType(type) ? "Remove fields" : "Edit fields"}
+        </Button>
+      )}
       <TypeMenu
         code={code}
         blockedBy={

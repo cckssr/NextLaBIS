@@ -1,4 +1,8 @@
-import { PROPERTY_TYPES_HREF, typeListHref } from "@/lib/masterdata/typeHref";
+import {
+  PROPERTY_TYPES_HREF,
+  typeListHref,
+  VOCABULARIES_HREF,
+} from "@/lib/masterdata/typeHref";
 
 export interface SettingsPageLink {
   href: string;
@@ -38,6 +42,11 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         href: PROPERTY_TYPES_HREF,
         label: "Property types",
         description: "Every field of the server, and the types that use it",
+      },
+      {
+        href: VOCABULARIES_HREF,
+        label: "Vocabularies",
+        description: "Lists of terms that a field lets users choose from",
       },
     ],
   },

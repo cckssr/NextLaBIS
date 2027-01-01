@@ -26,7 +26,6 @@ import {
   dropField,
   findFieldChanges,
   getFieldWarning,
-  getPatternError,
   getSectionError,
   moveField,
   newSectionTitle,
@@ -37,6 +36,13 @@ import {
   UNTITLED,
   type EditedSection,
 } from "@/lib/masterdata/fieldEditor";
+import {
+  canBeMandatory,
+  FILES_TYPE_NOTE,
+  isFilesType,
+} from "@/lib/masterdata/internalTypes";
+import { getPatternError } from "@/lib/masterdata/patternHelp";
+import { afterPointerPress } from "@/components/properties/base/afterPointerPress";
 import type {
   EntityTypeDetails,
   PropertyTypeSummary,
@@ -62,11 +68,12 @@ import {
   NewPropertyTypeDialog,
   type NewPropertyTypeDialogProps,
 } from "./NewPropertyTypeDialog.client";
+import { SettingHint } from "./SettingHint.client";
 import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
-import classes from "./TypeFieldEditor.module.css";
-import { useFieldDrag } from "./useFieldDrag";
+import classes from "./rowDrag.module.css";
+import { getDropSide, useRowDrag } from "./useRowDrag";
 
 const UNDO_TIME_MS = 10_000;
 
@@ -114,6 +121,7 @@ export function TypeFieldEditor({
   onSearchObjects,
 }: TypeFieldEditorProps) {
   const { kind, code: typeCode, assignments } = type;
+  const isReadOnly = isFilesType(type);
   const router = useRouter();
   const [sections, setSections] = useState(() => toEditedSections(assignments));
   const [tab, setTab] = useState<string | null>("fields");
@@ -124,6 +132,9 @@ export function TypeFieldEditor({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /** Errors of patterns and names show only once the user wanted to save. */
   const [showsAllErrors, setShowsAllErrors] = useState(false);
+  const [leftPatterns, setLeftPatterns] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const [asked, setAsked] = useState<{
     questions: TypeFieldQuestions;
     answers: TypeFieldAnswers;
@@ -156,9 +167,24 @@ export function TypeFieldEditor({
     return [...propertyTypes, ...created].filter(({ code }) => !used.has(code));
   }, [propertyTypes, created, sections]);
 
-  const { draggedCode, place, dragHandlers } = useFieldDrag(
-    sections,
-    setSections,
+  const { draggedId, place, dragHandlers } = useRowDrag(
+    (code, { sectionId, besideId, isBelow }) => {
+      const codes = (sections.find(({ id }) => id === sectionId)?.fields ?? [])
+        .map(({ assignment }) => assignment.propertyType.code)
+        .filter((other) => other !== code);
+      const index =
+        besideId === undefined ? 0 : codes.indexOf(besideId) + Number(isBelow);
+      setSections(moveField(sections, code, sectionId, index));
+    },
+    (code, sectionId) => {
+      const own = sections.find(({ fields }) =>
+        fields.some(({ assignment }) => assignment.propertyType.code === code),
+      );
+      const isLocked = own?.fields.find(
+        ({ assignment }) => assignment.propertyType.code === code,
+      )?.assignment.managedInternally;
+      return !isLocked || own?.id === sectionId;
+    },
   );
 
   // A moved row is another element, so the browser drops its focus.
@@ -181,9 +207,22 @@ export function TypeFieldEditor({
         ({ assignment, isRemoved }) =>
           [
             assignment.propertyType.code,
-            isRemoved ? null : getPatternError(assignment),
+            isRemoved
+              ? null
+              : getPatternError(
+                  assignment,
+                  stored.get(assignment.propertyType.code),
+                ),
           ] as const,
       ),
+    ),
+  );
+
+  // Only once the user has left the input, or has tried to save.
+  const shownPatternErrors = new Map(
+    [...patternErrors].filter(
+      ([code, text]) =>
+        text !== null && (showsAllErrors || leftPatterns.has(code)),
     ),
   );
 
@@ -200,9 +239,7 @@ export function TypeFieldEditor({
     ...sections.flatMap(({ fields }) =>
       fields.flatMap(({ assignment: { propertyType } }) => {
         const { code, label } = propertyType;
-        const hasError =
-          code in fieldErrors ||
-          (showsAllErrors && patternErrors.get(code) !== null);
+        const hasError = code in fieldErrors || shownPatternErrors.has(code);
         return changed.has(code) || hasError
           ? [{ key: code, label, changed: changed.has(code), hasError }]
           : [];
@@ -217,7 +254,12 @@ export function TypeFieldEditor({
       : `[data-field="${CSS.escape(key)}"] :is(input[data-error], [data-handle])`;
     // After the tab has opened.
     setTimeout(() => {
-      const target = tableRef.current?.querySelector<HTMLElement>(selector);
+      const target =
+        tableRef.current?.querySelector<HTMLElement>(selector) ??
+        // A property that can only be removed has no handle.
+        tableRef.current?.querySelector<HTMLElement>(
+          `[data-field="${CSS.escape(key)}"] button`,
+        );
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "center" });
     });
@@ -315,6 +357,7 @@ export function TypeFieldEditor({
     setFieldErrors({});
     setError(null);
     setShowsAllErrors(false);
+    setLeftPatterns(new Set());
     const undoId = `discarded-${typeCode}`;
     notifications.show({
       id: undoId,
@@ -394,15 +437,21 @@ export function TypeFieldEditor({
         <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
           Edit fields of {typeCode}
         </Title>
-        <Button
-          variant="default"
-          leftSection={<IconPlus size={16} aria-hidden />}
-          onClick={handleAddSection}
-          disabled={tab !== "fields"}
-        >
-          Add section
-        </Button>
+        {!isReadOnly && (
+          <Button
+            variant="default"
+            leftSection={<IconPlus size={16} aria-hidden />}
+            onClick={handleAddSection}
+            disabled={tab !== "fields"}
+          >
+            Add section
+          </Button>
+        )}
       </Group>
+      {/* Why properties can only be removed. */}
+      {isReadOnly && (
+        <Text size="sm">{FILES_TYPE_NOTE} Existing ones can be removed.</Text>
+      )}
       {/* The list of fields, or the form they make. */}
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>
@@ -416,14 +465,53 @@ export function TypeFieldEditor({
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th colSpan={2}>Property</Table.Th>
-                  <Table.Th w={100}>Mandatory</Table.Th>
+                  <Table.Th w={120}>
+                    <Group gap={4} wrap="nowrap">
+                      Mandatory
+                      <SettingHint label="Mandatory">
+                        Nobody can save an entity without a value. If there are
+                        entities without one, you are asked for a value for them
+                        when you save.
+                        {type.isInternal &&
+                          canLimitValues &&
+                          " This type belongs to openBIS, which does not let a property become mandatory in it."}
+                      </SettingHint>
+                    </Group>
+                  </Table.Th>
                   {canLimitValues && (
                     <>
-                      <Table.Th w={80}>Unique</Table.Th>
-                      <Table.Th w={190}>Allowed values</Table.Th>
+                      <Table.Th w={100}>
+                        <Group gap={4} wrap="nowrap">
+                          Unique
+                          <SettingHint label="Unique">
+                            No two entities of this type can have the same
+                            value. This can change only while no entity has a
+                            value.
+                          </SettingHint>
+                        </Group>
+                      </Table.Th>
+                      <Table.Th w={210}>
+                        <Group gap={4} wrap="nowrap">
+                          Allowed values
+                          <SettingHint label="Allowed values">
+                            Limits what users can enter: a pattern for the form
+                            of a text, ranges for numbers, or a list of values.
+                            Not possible for Boolean, vocabulary, object, array,
+                            JSON, and XML properties.
+                          </SettingHint>
+                        </Group>
+                      </Table.Th>
                     </>
                   )}
-                  <Table.Th w={110}>In edit form</Table.Th>
+                  <Table.Th w={130}>
+                    <Group gap={4} wrap="nowrap">
+                      In edit form
+                      <SettingHint label="In edit form">
+                        Without it, users see the value but cannot enter it.
+                        Imports and scripts can still set it.
+                      </SettingHint>
+                    </Group>
+                  </Table.Th>
                   <Table.Th w={36} ps={0}>
                     <VisuallyHidden>Actions</VisuallyHidden>
                   </Table.Th>
@@ -438,9 +526,10 @@ export function TypeFieldEditor({
                     error={sectionErrors.get(section.id) ?? null}
                     isDropPlace={
                       place?.sectionId === section.id &&
-                      place.besideCode === undefined
+                      place.besideId === undefined
                     }
                     columnCount={columnCount}
+                    isReadOnly={isReadOnly}
                     onRename={(title) =>
                       setSections((now) =>
                         now.map((s) =>
@@ -455,13 +544,15 @@ export function TypeFieldEditor({
                       setSections((now) => dissolveSection(now, section.id))
                     }
                   >
-                    <AddPropertyButton
-                      propertyTypes={addable}
-                      sectionName={nameOf(section)}
-                      loading={loadingIn === section.id}
-                      onAdd={(code) => handleAdd(section.id, code)}
-                      onCreate={() => setCreatingIn(section.id)}
-                    />
+                    {!isReadOnly && (
+                      <AddPropertyButton
+                        propertyTypes={addable}
+                        sectionName={nameOf(section)}
+                        loading={loadingIn === section.id}
+                        onAdd={(code) => handleAdd(section.id, code)}
+                        onCreate={() => setCreatingIn(section.id)}
+                      />
+                    )}
                   </TypeFieldSectionHeader>
                   {section.fields.length === 0 && section.id !== UNTITLED && (
                     <Table.Tr>
@@ -485,6 +576,12 @@ export function TypeFieldEditor({
                         field={field}
                         isNew={isNew}
                         canLimitValues={canLimitValues}
+                        canBeMandatory={canBeMandatory(
+                          type,
+                          stored.get(code),
+                          canLimitValues,
+                        )}
+                        isReadOnly={isReadOnly}
                         error={fieldErrors[code]}
                         warning={
                           getFieldWarning(
@@ -493,18 +590,15 @@ export function TypeFieldEditor({
                             type.entityCount,
                           ) ?? undefined
                         }
-                        patternError={
-                          (showsAllErrors && patternErrors.get(code)) ||
-                          undefined
+                        patternError={shownPatternErrors.get(code) ?? undefined}
+                        onPatternLeave={() =>
+                          // The error moves the rows below.
+                          afterPointerPress(() =>
+                            setLeftPatterns((now) => new Set(now).add(code)),
+                          )
                         }
-                        isDragged={draggedCode === code}
-                        drop={
-                          place?.besideCode !== code
-                            ? undefined
-                            : place.isBelow
-                              ? "below"
-                              : "above"
-                        }
+                        isDragged={draggedId === code}
+                        drop={getDropSide(place, code)}
                         targets={sections
                           .filter(({ id }) => id !== section.id)
                           .map((s) => ({

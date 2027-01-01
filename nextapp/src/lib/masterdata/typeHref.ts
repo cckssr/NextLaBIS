@@ -28,6 +28,14 @@ export const editTypeFieldsHref = (kind: TypeKind, code: string) =>
 export const parseTypeKind = (segment: string) =>
   TYPE_KINDS.find((kind) => TYPE_SEGMENT[kind] === segment) ?? null;
 
+export const VOCABULARIES_HREF = "/settings/vocabularies";
+
+export const vocabularyHref = (code: string) =>
+  `${VOCABULARIES_HREF}/${encodeURIComponent(code)}`;
+
+/** Where an administrator edits the terms. */
+export const editTermsHref = (code: string) => `${vocabularyHref(code)}/edit`;
+
 export const PROPERTY_TYPES_HREF = "/settings/property-types";
 
 export const propertyTypeHref = (code: string) =>

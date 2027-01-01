@@ -58,6 +58,43 @@ export const InternalAndUnused: Story = {
   },
 };
 
+/** openBIS 7 keeps files of objects and collections in datasets nobody sees. */
+export const FilesType: Story = {
+  args: {
+    canEdit: true,
+    type: {
+      ...xrd,
+      kind: "DATASET",
+      code: "FILES",
+      description: undefined,
+      generatedCodePrefix: undefined,
+      isInternal: true,
+      entityCount: 0,
+      assignments: [],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/in hidden datasets/)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: /fields$/ })).toBeNull();
+  },
+};
+
+/** Properties that the type for files got elsewhere can be removed. */
+export const FilesTypeWithProperties: Story = {
+  args: {
+    canEdit: true,
+    type: {
+      ...FilesType.args!.type!,
+      assignments: xrd.assignments.slice(0, 2),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Remove fields" }),
+    ).toHaveAttribute("href", "/settings/dataset-types/FILES/edit");
+  },
+};
+
 /** openBIS would delete them together with the type. */
 export const WithLimitedPropertyTypes: Story = {
   args: {

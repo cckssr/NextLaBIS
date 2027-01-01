@@ -1,5 +1,5 @@
 /**
- * Creating, changing, and deleting types and property types. Only an
+ * Creating, changing, and deleting types, property types, and vocabularies. Only an
  * administrator of the server may do it, which openBIS checks. Without an
  * openBIS server, it lasts until the server restarts.
  *
@@ -25,8 +25,23 @@ import {
   createPropertyTypeMock,
   deleteEntityTypeMock,
   deletePropertyTypeMock,
+  changeVocabularyMock,
+  createVocabularyMock,
+  deleteVocabularyMock,
 } from "./mockProvider";
 import type { TypeKind } from "./model";
+import {
+  sendNewVocabulary,
+  sendVocabularyDeletion,
+  sendVocabularySettings,
+} from "@/lib/openbis/vocabularies";
+import {
+  checkVocabulary,
+  cleanVocabulary,
+  findTermErrors,
+  type TermSettings,
+  type VocabularySettings,
+} from "./vocabulary";
 import {
   checkEntityType,
   checkPropertyType,
@@ -117,4 +132,43 @@ export const deleteEntityType = (kind: TypeKind, code: string) =>
     code,
     (session) => sendEntityTypeDeletion(session, kind, code),
     () => deleteEntityTypeMock(kind, code),
+  );
+
+/** Checks the settings before they are sent. */
+async function sendVocabulary(
+  input: VocabularySettings,
+  send: typeof sendVocabularySettings,
+  mock: typeof changeVocabularyMock,
+): Promise<TypeChangeResult> {
+  const settings = cleanVocabulary(input);
+  const fieldErrors = checkVocabulary(settings);
+  if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
+  return run(
+    settings.code,
+    (session) => send(session, settings),
+    () => mock(settings),
+  );
+}
+
+export async function createVocabulary(
+  settings: VocabularySettings,
+  terms: TermSettings[],
+): Promise<TypeChangeResult> {
+  if (findTermErrors(terms).some(hasErrors))
+    return { ok: false, formError: "openBIS cannot store one of the terms." };
+  return sendVocabulary(
+    settings,
+    (session, cleaned) => sendNewVocabulary(session, cleaned, terms),
+    (cleaned) => createVocabularyMock(cleaned, terms),
+  );
+}
+
+export const changeVocabulary = (settings: VocabularySettings) =>
+  sendVocabulary(settings, sendVocabularySettings, changeVocabularyMock);
+
+export const deleteVocabulary = (code: string) =>
+  run(
+    code,
+    (session) => sendVocabularyDeletion(session, code),
+    () => deleteVocabularyMock(code),
   );

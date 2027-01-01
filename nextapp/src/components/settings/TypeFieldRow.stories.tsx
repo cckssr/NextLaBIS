@@ -1,6 +1,6 @@
 import { Table } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen } from "storybook/test";
 
 import { xrayDiffractionType } from "@/lib/mocks/objectTypes/xrayDiffraction";
 import { TypeFieldRow } from "./TypeFieldRow.client";
@@ -27,6 +27,7 @@ const meta = {
     canLimitValues: true,
     isDragged: false,
     targets: [{ id: "a", name: "Measurement" }],
+    onPatternLeave: fn(),
     onChange: fn(),
     onStep: fn(),
     onMoveTo: fn(),
@@ -62,6 +63,47 @@ export const Internal: Story = {
       assignment: { ...assignment, managedInternally: true },
       isRemoved: false,
     },
+  },
+};
+
+/** openBIS 7 refuses new mandatory properties in its own types. */
+export const NeverMandatory: Story = {
+  args: {
+    field: {
+      assignment: { ...assignment, mandatory: false },
+      isRemoved: false,
+    },
+    canBeMandatory: false,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("checkbox", { name: `${label} is mandatory` }),
+    ).toBeDisabled();
+    await expect(
+      canvas.getByRole("checkbox", { name: `${label} is unique` }),
+    ).toBeEnabled();
+  },
+};
+
+/** A property in the type for files can only be removed. */
+export const ReadOnly: Story = {
+  args: { isReadOnly: true },
+  play: async ({ canvas, userEvent, args }) => {
+    for (const checkbox of canvas.getAllByRole("checkbox"))
+      await expect(checkbox).toBeDisabled();
+    await expect(
+      canvas.queryByRole("button", { name: `Move ${label}` }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Actions for ${label}` }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove from type" }),
+    );
+    await expect(args.onRemove).toHaveBeenCalled();
+    await expect(
+      screen.queryByRole("menuitem", { name: "Move up" }),
+    ).toBeNull();
   },
 };
 

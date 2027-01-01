@@ -17,7 +17,11 @@ import type { ReactNode } from "react";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
 import type { PropertyTypeDetails } from "@/lib/masterdata/model";
-import { TYPE_KINDS, typeHref } from "@/lib/masterdata/typeHref";
+import {
+  TYPE_KINDS,
+  typeHref,
+  vocabularyHref,
+} from "@/lib/masterdata/typeHref";
 import { PropertyTypeActions } from "./PropertyTypeActions.client";
 
 /** One setting of the property type; left out without a value. */
@@ -44,8 +48,15 @@ export function PropertyTypePage({
   usedIn,
   canEdit = false,
 }: PropertyTypePageProps) {
-  const { code, label, description, vocabularyTerms, schema, metaData } =
-    propertyType;
+  const {
+    code,
+    label,
+    description,
+    vocabularyCode,
+    vocabularyTerms,
+    schema,
+    metaData,
+  } = propertyType;
   return (
     <Stack gap="lg">
       {/* Name, and what it means. */}
@@ -69,6 +80,17 @@ export function PropertyTypePage({
       <DataList>
         <Item label="Code">{code}</Item>
         <Item label="Data type">{describeDataType(propertyType)}</Item>
+        <Item label="Vocabulary">
+          {vocabularyCode && (
+            <Anchor
+              component={Link}
+              href={vocabularyHref(vocabularyCode)}
+              inherit
+            >
+              {vocabularyCode}
+            </Anchor>
+          )}
+        </Item>
         <Item label="Shown as">{metaData?.custom_widget}</Item>
         <Item label="XML schema">
           {schema && (

@@ -110,6 +110,21 @@ export async function fetchEntityTypeList(
     .sort(byCode);
 }
 
+/** Counts the entities the user can see that match. */
+export async function countMatches(
+  session: OpenbisSession,
+  kind: TypeKind,
+  criteria: unknown,
+): Promise<number> {
+  const { search, count } = REQUESTS[kind];
+  const { totalCount } = await callOpenbis<SearchResultDto<unknown>>(
+    session,
+    search,
+    [criteria, count],
+  );
+  return totalCount;
+}
+
 /**
  * Counts the entities of a type that the user can see.
  *
@@ -121,7 +136,7 @@ export async function countEntities(
   typeCode: string,
   withValueOf?: PropertyTypeDefinition,
 ): Promise<number> {
-  const { search, ofType, count } = REQUESTS[kind];
+  const { ofType } = REQUESTS[kind];
   const { all, any } = KIND_CRITERIA[kind];
   const values = withValueOf
     ? [
@@ -132,12 +147,7 @@ export async function countEntities(
         ),
       ]
     : [];
-  const { totalCount } = await callOpenbis<SearchResultDto<unknown>>(
-    session,
-    search,
-    [all(ofType(typeCode), ...values), count],
-  );
-  return totalCount;
+  return countMatches(session, kind, all(ofType(typeCode), ...values));
 }
 
 const TRASH = dto("deletion.fetchoptions.DeletionFetchOptions", {

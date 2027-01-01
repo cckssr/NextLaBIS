@@ -131,9 +131,12 @@ export const StoppedHalfway: Story = {
   play: async (context) => {
     const dialog = await choose(context, mockFile("a.csv"), mockFile("b.csv"));
     await context.userEvent.click(uploadButton(dialog));
-    await expect(
-      await dialog.findByText(/^1 file uploaded, then it stopped/),
-    ).toBeVisible();
+    // The dialog fades in.
+    await waitFor(() =>
+      expect(
+        dialog.getByText(/^1 file uploaded, then it stopped/),
+      ).toBeVisible(),
+    );
     await expect(dialog.queryByText("a.csv")).toBeNull();
     await expect(uploadButton(dialog)).toBeEnabled();
     await expect(getRouter().refresh).toHaveBeenCalledOnce();

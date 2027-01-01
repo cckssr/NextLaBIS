@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import classes from "./TypeFieldEditor.module.css";
+import classes from "./rowDrag.module.css";
 import {
   isSectionLocked,
   UNTITLED,
@@ -33,12 +33,14 @@ export interface TypeFieldSectionHeaderProps {
   isDropPlace?: boolean;
   /** Columns of the table. */
   columnCount: number;
+  /** Nothing about the section can change. @default false */
+  isReadOnly?: boolean;
   onRename: (title: string) => void;
   onStep: (step: -1 | 1) => void;
   /** Removes the heading, not the properties. */
   onDissolve: () => void;
   /** Button that adds a property. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** Name of a section above its properties, to change, move, or dissolve it. */
@@ -48,13 +50,14 @@ export function TypeFieldSectionHeader({
   error,
   isDropPlace = false,
   columnCount,
+  isReadOnly = false,
   onRename,
   onStep,
   onDissolve,
   children,
 }: TypeFieldSectionHeaderProps) {
   const isUntitled = section.id === UNTITLED;
-  const isLocked = isSectionLocked(section);
+  const isLocked = isReadOnly || isSectionLocked(section);
   return (
     <Table.Tr
       className={classes.row}
@@ -92,7 +95,7 @@ export function TypeFieldSectionHeader({
           <Group gap="xs" wrap="nowrap" flex="none">
             {children}
             {/* Actions for the whole section. */}
-            {!isUntitled && (
+            {!isUntitled && !isReadOnly && (
               <Menu position="bottom-end">
                 <Menu.Target>
                   <ActionIcon

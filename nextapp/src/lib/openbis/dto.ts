@@ -95,6 +95,19 @@ export interface VocabularyTermDto {
   description: string | null;
   ordinal: number | null;
   official: boolean;
+  registrationDate: number;
+  /** Missing on 20.10. */
+  managedInternally?: boolean;
+  /** Only if it was requested. */
+  registrator?: Ref<PersonDto> | null;
+}
+
+export interface VocabularyDto {
+  code: string;
+  description: string | null;
+  urlTemplate: string | null;
+  managedInternally: boolean;
+  terms: Ref<VocabularyTermDto>[] | null;
 }
 
 export interface PropertyTypeDto {
@@ -103,10 +116,7 @@ export interface PropertyTypeDto {
   description: string | null;
   dataType: Exclude<PropertyDataType, "OBJECT"> | "SAMPLE";
   managedInternally: boolean;
-  vocabulary: Ref<{
-    code: string;
-    terms: Ref<VocabularyTermDto>[] | null;
-  }> | null;
+  vocabulary: Ref<VocabularyDto> | null;
   sampleType: Ref<{ code: string }> | null;
   schema: string | null;
   metaData: Record<string, string> | null;

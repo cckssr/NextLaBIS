@@ -1,4 +1,4 @@
-/* Where a dragged property goes: a line between two rows. */
+/* Where a dragged row goes: a line between two rows. */
 .row[data-drop="above"] {
   box-shadow: inset 0 2px 0 var(--mantine-color-text);
 }

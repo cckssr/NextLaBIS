@@ -4,6 +4,7 @@
  */
 import type { TypeKind } from "@/lib/masterdata/model";
 import type { EntityTypeSettings } from "@/lib/masterdata/typeSettings";
+import type { VocabularyDetails } from "@/lib/masterdata/vocabulary";
 import type {
   PropertyAssignment,
   PropertyTypeDefinition,
@@ -18,11 +19,17 @@ interface TypeChange {
   isDeleted?: boolean;
 }
 
+export type MockVocabulary = Omit<VocabularyDetails, "usedIn">;
+
 interface Changes {
   types: Map<string, TypeChange>;
   created: { kind: TypeKind; code: string }[];
   /** Created or changed ones, and those that were removed from a type. */
   propertyTypes: Map<string, PropertyTypeDefinition>;
+  /** Created or changed ones; `null` for deleted ones. */
+  vocabularies: Map<string, MockVocabulary | null>;
+  /** The term that took the place of a removed one, by vocabulary. */
+  replacedTerms: Map<string, Record<string, string>>;
 }
 
 const holder = globalThis as typeof globalThis & {
@@ -34,6 +41,8 @@ const changes: Changes = (holder.mockTypeChanges ??= {
   types: new Map(),
   created: [],
   propertyTypes: new Map(),
+  vocabularies: new Map(),
+  replacedTerms: new Map(),
 });
 
 const keyOf = (kind: TypeKind, code: string) => `${kind}:${code}`;
@@ -41,22 +50,46 @@ const keyOf = (kind: TypeKind, code: string) => `${kind}:${code}`;
 const changeOf = (kind: TypeKind, code: string): TypeChange =>
   changes.types.get(keyOf(kind, code)) ?? {};
 
+/** The mocks have terms without a vocabulary, so the property gives the code. */
+export const mockVocabularyCode = ({
+  code,
+  vocabularyCode,
+}: PropertyTypeDefinition) => vocabularyCode ?? code.replaceAll(".", "_");
+
+/** The property type with new settings and terms; the same one if unchanged. */
+function withPropertyChanges(
+  original: PropertyTypeDefinition,
+): PropertyTypeDefinition {
+  const type = changes.propertyTypes.get(original.code) ?? original;
+  if (type.dataType !== "CONTROLLEDVOCABULARY") return type;
+  const vocabulary = changes.vocabularies.get(mockVocabularyCode(type));
+  return vocabulary
+    ? {
+        ...type,
+        vocabularyTerms: vocabulary.terms.map((term) => ({
+          code: term.code,
+          label: term.label || term.code,
+          description: term.description || undefined,
+          official: term.official,
+        })),
+      }
+    : type;
+}
+
 /** The type with its new properties; the same one if nobody changed it. */
 export function withTypeChanges<
   T extends { code: string; assignments: PropertyAssignment[] },
 >(kind: TypeKind, type: T): T {
   const { assignments = type.assignments } = changeOf(kind, type.code);
-  const isChanged = assignments.some(({ propertyType }) =>
-    changes.propertyTypes.has(propertyType.code),
+  const isChanged = assignments.some(
+    ({ propertyType }) => withPropertyChanges(propertyType) !== propertyType,
   );
   if (assignments === type.assignments && !isChanged) return type;
   return {
     ...type,
     assignments: assignments.map((assignment) => ({
       ...assignment,
-      propertyType:
-        changes.propertyTypes.get(assignment.propertyType.code) ??
-        assignment.propertyType,
+      propertyType: withPropertyChanges(assignment.propertyType),
     })),
   };
 }
@@ -155,9 +188,8 @@ export function deleteMockType(kind: TypeKind, code: string): void {
 }
 
 /** Property types that exist even if no type has them. */
-export const getMockPropertyTypes = (): PropertyTypeDefinition[] => [
-  ...changes.propertyTypes.values(),
-];
+export const getMockPropertyTypes = (): PropertyTypeDefinition[] =>
+  [...changes.propertyTypes.values()].map(withPropertyChanges);
 
 export const setMockPropertyType = (type: PropertyTypeDefinition): void => {
   changes.propertyTypes.set(type.code, type);
@@ -167,3 +199,39 @@ export const setMockPropertyType = (type: PropertyTypeDefinition): void => {
 export const deleteMockPropertyType = (code: string): void => {
   changes.propertyTypes.delete(code);
 };
+
+/** Vocabularies that were created or changed; `null` for deleted ones. */
+export const getChangedVocabularies = (): ReadonlyMap<
+  string,
+  MockVocabulary | null
+> => changes.vocabularies;
+
+export const setMockVocabulary = (
+  code: string,
+  vocabulary: MockVocabulary | null,
+): void => {
+  changes.vocabularies.set(code, vocabulary);
+};
+
+/** Entities with one of the terms have the other one from now on. */
+export function replaceMockTerms(
+  vocabularyCode: string,
+  replacements: Record<string, string>,
+): void {
+  const before = changes.replacedTerms.get(vocabularyCode) ?? {};
+  const moved = Object.entries(before).map(([from, to]) => [
+    from,
+    replacements[to] ?? to,
+  ]);
+  changes.replacedTerms.set(vocabularyCode, {
+    ...Object.fromEntries(moved),
+    ...replacements,
+  });
+}
+
+/** The term an entity has now in the place of the one in the mocks. */
+export const getMockTerm = (
+  propertyType: PropertyTypeDefinition,
+  term: string,
+): string =>
+  changes.replacedTerms.get(mockVocabularyCode(propertyType))?.[term] ?? term;

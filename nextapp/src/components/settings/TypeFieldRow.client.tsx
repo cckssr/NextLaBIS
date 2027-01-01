@@ -19,33 +19,24 @@ import {
   IconArrowUp,
   IconDotsVertical,
   IconFolderSymlink,
-  IconGripVertical,
   IconLock,
   IconTrash,
 } from "@tabler/icons-react";
-import type { KeyboardEvent } from "react";
 
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
-import { canHavePattern, type EditedField } from "@/lib/masterdata/fieldEditor";
+import type { EditedField } from "@/lib/masterdata/fieldEditor";
+import {
+  canHavePattern,
+  getPatternHelp,
+  getPatternTypes,
+} from "@/lib/masterdata/patternHelp";
 import type {
   PropertyAssignment,
   PropertyPatternType,
 } from "@/lib/properties/model";
-import classes from "./TypeFieldEditor.module.css";
-
-const PATTERN_TYPES: { value: PropertyPatternType; label: string }[] = [
-  { value: "NONE", label: "Any value" },
-  { value: "PATTERN", label: "Pattern" },
-  { value: "RANGES", label: "Ranges" },
-  { value: "VALUES", label: "Values" },
-];
-
-const PATTERN_EXAMPLES: Record<PropertyPatternType, string> = {
-  NONE: "",
-  PATTERN: "[A-Z]{2}[0-9]+",
-  RANGES: "1-10, 20-30",
-  VALUES: '"low", "high"',
-};
+import { DragHandle } from "./DragHandle.client";
+import { PatternHint } from "./PatternHint.client";
+import classes from "./rowDrag.module.css";
 
 export interface TypeFieldRowProps {
   field: EditedField;
@@ -53,12 +44,18 @@ export interface TypeFieldRowProps {
   isNew: boolean;
   /** Whether the server can check values (openBIS 7). */
   canLimitValues: boolean;
+  /** Whether openBIS lets it become mandatory. @default true */
+  canBeMandatory?: boolean;
+  /** It can only be removed. @default false */
+  isReadOnly?: boolean;
   /** What openBIS refused about it. */
   error?: string;
   /** What may be wrong with its settings. */
   warning?: string;
-  /** Why the pattern is not complete. */
+  /** What is wrong with the pattern. */
   patternError?: string;
+  /** The user has left the input of the pattern. */
+  onPatternLeave: () => void;
   isDragged: boolean;
   /** A dragged property would go here. */
   drop?: "above" | "below";
@@ -76,9 +73,12 @@ export function TypeFieldRow({
   field: { assignment, isRemoved },
   isNew,
   canLimitValues,
+  canBeMandatory = true,
+  isReadOnly = false,
   error,
   warning,
   patternError,
+  onPatternLeave,
   isDragged,
   drop,
   targets,
@@ -88,17 +88,13 @@ export function TypeFieldRow({
   onRemove,
   onRestore,
 }: TypeFieldRowProps) {
-  const { propertyType, managedInternally: isLocked = false } = assignment;
+  const { propertyType, managedInternally: isInternal = false } = assignment;
+  const isLocked = isInternal || isReadOnly;
   const { code, label } = propertyType;
   const isComputed = assignment.plugin?.type === "DYNAMIC_PROPERTY";
   const patternType = assignment.patternType ?? "NONE";
-
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    // The page would scroll.
-    event.preventDefault();
-    onStep(event.key === "ArrowUp" ? -1 : 1);
-  }
+  const patternTypes = getPatternTypes(propertyType.dataType, patternType);
+  const patternLabel = `${patternTypes.find(({ value }) => value === patternType)?.label} of ${label}`;
 
   return (
     <Table.Tr
@@ -112,22 +108,7 @@ export function TypeFieldRow({
     >
       {/* Handle to drag the row, also with the arrow keys. */}
       <Table.Td pe={0} w={36}>
-        <Tooltip label="Drag, or press ↑ or ↓" openDelay={500} withArrow>
-          <ActionIcon
-            component="div"
-            role="button"
-            tabIndex={0}
-            draggable
-            variant="subtle"
-            color="gray"
-            aria-label={`Move ${label}`}
-            data-handle={code}
-            style={{ cursor: "grab" }}
-            onKeyDown={handleKeyDown}
-          >
-            <IconGripVertical size={16} aria-hidden />
-          </ActionIcon>
-        </Tooltip>
+        {!isReadOnly && <DragHandle id={code} name={label} onStep={onStep} />}
       </Table.Td>
       {/* What the property is, and what is wrong with it. */}
       <Table.Td style={{ overflowWrap: "anywhere" }}>
@@ -145,7 +126,7 @@ export function TypeFieldRow({
               New
             </Badge>
           )}
-          {isLocked && (
+          {isInternal && (
             <Tooltip
               label="Belongs to openBIS: only its place within the section can change."
               multiline
@@ -192,7 +173,7 @@ export function TypeFieldRow({
               size="compact-sm"
               variant="default"
               flex="none"
-              aria-label={`Keep ${label}`}
+              aria-label={`Undo removal of ${label}`}
               onClick={onRestore}
             >
               Undo
@@ -206,8 +187,8 @@ export function TypeFieldRow({
             <Checkbox
               aria-label={`${label} is mandatory`}
               checked={assignment.mandatory}
-              // Nobody could fill it in.
-              disabled={isLocked || isComputed}
+              // Nobody could fill in what a script sets.
+              disabled={isLocked || isComputed || !canBeMandatory}
               onChange={(event) =>
                 onChange({ mandatory: event.currentTarget.checked })
               }
@@ -230,7 +211,7 @@ export function TypeFieldRow({
                   <Select
                     size="xs"
                     aria-label={`Allowed values of ${label}`}
-                    data={PATTERN_TYPES}
+                    data={patternTypes}
                     value={patternType}
                     allowDeselect={false}
                     disabled={
@@ -245,13 +226,26 @@ export function TypeFieldRow({
                   {patternType !== "NONE" && (
                     <TextInput
                       size="xs"
-                      aria-label={`${PATTERN_TYPES.find((type) => type.value === patternType)?.label} of ${label}`}
-                      placeholder={PATTERN_EXAMPLES[patternType]}
+                      aria-label={patternLabel}
+                      placeholder={
+                        getPatternHelp(patternType, propertyType.dataType)
+                          .examples[0].pattern
+                      }
+                      autoComplete="off"
+                      spellCheck={false}
                       value={assignment.pattern ?? ""}
                       error={patternError}
                       disabled={isLocked}
                       onChange={(event) =>
                         onChange({ pattern: event.currentTarget.value })
+                      }
+                      onBlur={onPatternLeave}
+                      rightSection={
+                        <PatternHint
+                          label={patternLabel}
+                          patternType={patternType}
+                          dataType={propertyType.dataType}
+                        />
                       }
                     />
                   )}
@@ -272,60 +266,69 @@ export function TypeFieldRow({
           </Table.Td>
           {/* Everything else, also for who cannot drag. */}
           <Table.Td ps={0} w={36}>
-            <Menu position="bottom-end" withinPortal>
-              <Menu.Target>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label={`Actions for ${label}`}
-                >
-                  <IconDotsVertical size={16} aria-hidden />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconArrowUp size={14} aria-hidden />}
-                  onClick={() => onStep(-1)}
-                >
-                  Move up
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconArrowDown size={14} aria-hidden />}
-                  onClick={() => onStep(1)}
-                >
-                  Move down
-                </Menu.Item>
-                {!isLocked && targets.length > 0 && (
-                  <Menu.Sub>
-                    <Menu.Sub.Target>
-                      <Menu.Sub.Item
-                        leftSection={
-                          <IconFolderSymlink size={14} aria-hidden />
-                        }
-                      >
-                        Move to section
-                      </Menu.Sub.Item>
-                    </Menu.Sub.Target>
-                    <Menu.Sub.Dropdown mah={320} style={{ overflowY: "auto" }}>
-                      {targets.map(({ id, name }) => (
-                        <Menu.Item key={id} onClick={() => onMoveTo(id)}>
-                          {name}
-                        </Menu.Item>
-                      ))}
-                    </Menu.Sub.Dropdown>
-                  </Menu.Sub>
-                )}
-                {!isLocked && (
-                  <Menu.Item
-                    color="danger"
-                    leftSection={<IconTrash size={14} aria-hidden />}
-                    onClick={onRemove}
+            {!(isReadOnly && isInternal) && (
+              <Menu position="bottom-end" withinPortal>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label={`Actions for ${label}`}
                   >
-                    Remove from type
-                  </Menu.Item>
-                )}
-              </Menu.Dropdown>
-            </Menu>
+                    <IconDotsVertical size={16} aria-hidden />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  {!isReadOnly && (
+                    <>
+                      <Menu.Item
+                        leftSection={<IconArrowUp size={14} aria-hidden />}
+                        onClick={() => onStep(-1)}
+                      >
+                        Move up
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconArrowDown size={14} aria-hidden />}
+                        onClick={() => onStep(1)}
+                      >
+                        Move down
+                      </Menu.Item>
+                    </>
+                  )}
+                  {!isLocked && targets.length > 0 && (
+                    <Menu.Sub>
+                      <Menu.Sub.Target>
+                        <Menu.Sub.Item
+                          leftSection={
+                            <IconFolderSymlink size={14} aria-hidden />
+                          }
+                        >
+                          Move to section
+                        </Menu.Sub.Item>
+                      </Menu.Sub.Target>
+                      <Menu.Sub.Dropdown
+                        mah={320}
+                        style={{ overflowY: "auto" }}
+                      >
+                        {targets.map(({ id, name }) => (
+                          <Menu.Item key={id} onClick={() => onMoveTo(id)}>
+                            {name}
+                          </Menu.Item>
+                        ))}
+                      </Menu.Sub.Dropdown>
+                    </Menu.Sub>
+                  )}
+                  {!isInternal && (
+                    <Menu.Item
+                      color="danger"
+                      leftSection={<IconTrash size={14} aria-hidden />}
+                      onClick={onRemove}
+                    >
+                      Remove from type
+                    </Menu.Item>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
+            )}
           </Table.Td>
         </>
       )}
