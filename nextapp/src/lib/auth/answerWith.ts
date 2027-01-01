@@ -1,5 +1,7 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 
+import { ERROR_CODE_HEADER } from "@/lib/logging/errorCode";
 import { logger } from "@/lib/logging/logger";
 import {
   OpenbisError,
@@ -28,7 +30,8 @@ export const answerWith = (
 
 /**
  * What `answer` returns, or the status of its error. The text of an error
- * stays in the log of the server, because it can contain internal details.
+ * stays in the log of the server, because it can contain internal details. The
+ * browser gets a code that leads to this entry.
  */
 export async function answerOrStatus(
   answer: () => Promise<NextResponse>,
@@ -36,8 +39,23 @@ export async function answerOrStatus(
   try {
     return await answer();
   } catch (error) {
-    if (!(error instanceof OpenbisError)) throw error;
-    if (error.category !== "session") logger.error("API request failed", error);
-    return new NextResponse(null, { status: STATUS[error.category] });
+    // Next.js also throws for redirects and the like.
+    unstable_rethrow(error);
+    const category = error instanceof OpenbisError ? error.category : null;
+    if (category === "session")
+      return new NextResponse(null, { status: STATUS.session });
+
+    const digest = crypto.randomUUID().slice(0, 8);
+    logger.error(
+      "API request failed",
+      // The field that also has the codes of Next.js.
+      Object.assign(error instanceof Error ? error : new Error(String(error)), {
+        digest,
+      }),
+    );
+    return new NextResponse(null, {
+      status: category ? STATUS[category] : 500,
+      headers: { [ERROR_CODE_HEADER]: digest },
+    });
   }
 }

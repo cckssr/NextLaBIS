@@ -27,6 +27,7 @@ import type {
   OpenbisEntity,
   OpenbisEntityKind,
 } from "@/lib/model/OpenBISModel";
+import { ActionError, type ActionErrorProps } from "./ActionError.client";
 
 /** What stays as it is, because openBIS freezes only the entity itself. */
 const NOT_INCLUDED: Record<OpenbisEntityKind, string> = {
@@ -76,7 +77,7 @@ function FreezeForm({
   const [onlyFiles, setOnlyFiles] = useState(!canFreeze && canFreezeFiles);
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ActionErrorProps["failure"]>(null);
 
   const kindLabel = ENTITY_KIND_LABELS[entity.kind].toLowerCase();
   const isConfirmed = code.trim().toUpperCase() === entity.code.toUpperCase();
@@ -86,13 +87,13 @@ function FreezeForm({
   async function handleSubmit() {
     if (!isConfirmed || !hasEffect || sending) return;
     setSending(true);
-    setError(null);
+    setFailure(null);
     const result = await onFreeze(
       onlyFiles ? ONLY_FILES : openFlags.filter((flag) => flags.includes(flag)),
     );
     if (result.ok) return onClose();
     setSending(false);
-    setError(result.error);
+    setFailure(result);
   }
 
   return (
@@ -170,11 +171,7 @@ function FreezeForm({
           spellCheck={false}
           data-autofocus
         />
-        {error && (
-          <Text size="sm" c="danger" role="alert">
-            {error}
-          </Text>
-        )}
+        <ActionError failure={failure} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose} disabled={sending}>
             Cancel

@@ -7,7 +7,7 @@ covers:
   - nextapp/src/lib/logging
 ---
 
-Code: `nextapp/src/lib/logging/`, `nextapp/src/instrumentation.ts`, `nextapp/src/components/shell/PageError.client.tsx`
+Code: `nextapp/src/lib/logging/`, `nextapp/src/lib/auth/answerWith.ts`, `nextapp/src/components/shared/ErrorCode/`, `nextapp/src/instrumentation.ts`, `nextapp/src/components/shell/PageError.client.tsx`
 
 ## Error pages
 
@@ -23,6 +23,14 @@ Next.js shows the nearest `error.tsx` above the place that failed. All of them s
 - **An error in the browser has no code.** The message does not blame openBIS then.
 - **A missing entity is no error.** It has its own page, see [Routes](routes.md).
 
+## Errors of an action
+
+Saving, creating, the actions of the menu, and comments stay on the page if the server fails. `answerOrStatus` writes the error to the log and sends its code in the header `X-Error-Code`. `ErrorCode` shows the code below the message, in the bar or in the dialog.
+
+- **Each failure has its own code**, unlike on error pages, so it leads to exactly one entry.
+- **No code** means that the text already says what openBIS refused, that the session has ended, or that the server did not answer.
+- **Lists, the search, and other parts that only load data** do not show a code. Their errors are in the log as well.
+
 ## Log of the server
 
 The app writes to stdout and stderr, so journald or the container collects the log. In production each entry is one line of JSON; during development it is plain text.
@@ -35,9 +43,9 @@ The app writes to stdout and stderr, so journald or the container collects the l
 | `details` | What tells the event from others, e.g. `method`, `path`, and `route` of a request |
 | `error` | `name`, `message`, `category` of an openBIS error, `code` of a network error, `digest` (the error code of the user), `stack`, and `cause` with the same fields |
 
-`instrumentation.ts` writes the entries that need no code elsewhere: the start of the server, with openBIS or with mock data, invalid addresses in the environment, and every error that no code handled.
+`instrumentation.ts` writes the entries that need no code elsewhere: the start of the server, with openBIS or with mock data, invalid addresses in the environment, and every error that no code handled. API routes handle theirs in `answerOrStatus`.
 
-To find the error behind an error code:
+To find the error behind an error code, of a page or of an action:
 
 ```bash
 journalctl -u <service> -o cat | grep '"digest":"623205056"'

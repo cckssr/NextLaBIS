@@ -1,6 +1,10 @@
 import { ENTITIES_ROUTE } from "@/lib/entities/entityRequests";
+import { readErrorCode } from "@/lib/logging/errorCode";
 import { entityHref } from "@/lib/utils/entityHref";
 import type { AddComment } from "./model";
+
+export const COMMENT_FAILED =
+  "The comment may not have been saved. Reload the page to check.";
 
 /** Asks the server to add a comment. */
 export const requestComment: AddComment = async (kind, permId, text) => {
@@ -19,6 +23,11 @@ export const requestComment: AddComment = async (kind, permId, text) => {
       error:
         "Your session has ended. Sign in again in another browser tab, then try again.",
     };
-  if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+  if (!response.ok)
+    return {
+      ok: false,
+      error: COMMENT_FAILED,
+      errorCode: readErrorCode(response),
+    };
   return response.json();
 };

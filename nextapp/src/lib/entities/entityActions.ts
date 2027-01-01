@@ -16,8 +16,15 @@ export interface ActionRights {
   canDelete: boolean;
 }
 
-/** Done, or why not, in words for the user. */
-export type EntityActionResult = { ok: true } | { ok: false; error: string };
+/** Why an action failed, in words for the user. */
+export interface ActionFailure {
+  ok: false;
+  error: string;
+  /** Leads to the entry in the log of the server. */
+  errorCode?: string;
+}
+
+export type EntityActionResult = { ok: true } | ActionFailure;
 
 /**
  * Freezes an entity for good, but not what is in it.
@@ -54,8 +61,7 @@ export type LoadMovePlaces = (kind: MovableKind) => Promise<EntityPlace[]>;
 
 /** `deletionId` brings the entity back; `null` if it is gone for good. */
 export type DeletionResult =
-  | { ok: true; deletionId: string | null }
-  | Extract<EntityActionResult, { ok: false }>;
+  { ok: true; deletionId: string | null } | ActionFailure;
 
 /**
  * Deletes an entity: collections, objects, and datasets go to the trash with

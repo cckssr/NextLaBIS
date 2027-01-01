@@ -134,6 +134,17 @@ export const NotSaved: Story = {
   },
 };
 
+/** An error on the server: the code leads to the entry in its log. */
+export const ServerError: Story = {
+  args: {
+    error: "Saving failed. Your changes are still here; try again.",
+    errorCode: "4f9c02e1",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(/4f9c02e1/);
+  },
+};
+
 export const Saving: Story = { args: { saving: true } };
 
 /** A found draft waits for a decision of the user. */
