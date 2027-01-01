@@ -16,7 +16,10 @@ export interface FileSelectionBarProps {
   onClear: () => void;
 }
 
-/** What can be done with the selected files and folders, below their table. */
+/**
+ * What can be done with the selected files and folders, below their table. At
+ * the left, because notifications cover the right corner.
+ */
 export function FileSelectionBar({
   count,
   deleted = null,
@@ -28,12 +31,9 @@ export function FileSelectionBar({
   const button = { size: "xs", variant: "default" } as const;
   return (
     <Group className={classes.bar} gap="xs">
-      <Text size="sm" role="status" me="auto">
+      <Text size="sm" role="status" me="xs">
         {isDeleting ? `${deleted} of ${count} deleted` : `${count} selected`}
       </Text>
-      <Button {...button} onClick={onClear} disabled={isDeleting}>
-        Clear
-      </Button>
       <Button
         {...button}
         leftSection={<IconFolderSymlink size={16} aria-hidden />}
@@ -50,6 +50,9 @@ export function FileSelectionBar({
         loading={isDeleting}
       >
         Delete
+      </Button>
+      <Button {...button} onClick={onClear} disabled={isDeleting}>
+        Clear
       </Button>
     </Group>
   );

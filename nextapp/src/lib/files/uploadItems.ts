@@ -19,8 +19,8 @@ type FileWithPath = File & { relativePath?: string };
 const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
 /**
- * The chosen files with their paths, without those of the system. macOS writes accents as characters of
- * their own, which AFS refuses.
+ * The chosen files with their paths, without those of the system. macOS writes
+ * accents as characters of their own, which AFS refuses.
  */
 export const toUploadItems = (files: readonly File[]): UploadItem[] =>
   files

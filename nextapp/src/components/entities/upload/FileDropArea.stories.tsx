@@ -49,10 +49,13 @@ function dataOf(file: File): DataTransfer {
   return data;
 }
 
+/** The area as the user sees it; otherwise it is there, but hidden. */
+const findArea = () => screen.queryByRole("button", { name: "Choose files" });
+
 /** The list looks as usual, until files are dragged over the page. */
 export const Default: Story = {
   play: async () => {
-    await expect(screen.queryByText(/^Drop/)).toBeNull();
+    await expect(findArea()).toBeNull();
   },
 };
 
@@ -60,9 +63,12 @@ export const Default: Story = {
 export const Dragging: Story = {
   play: async () => {
     drag("dragenter", dataOf(mockFile("a.csv")));
-    await expect(await screen.findByText("Drop here to upload")).toBeVisible();
-    const area = screen.getByRole("button", { name: "Choose files" });
-    await expect(area.clientHeight).toBeGreaterThan(window.innerHeight - 50);
+    await waitFor(() =>
+      expect(screen.getByText("Drop here to upload")).toBeVisible(),
+    );
+    await expect(findArea()!.clientHeight).toBeGreaterThan(
+      window.innerHeight - 50,
+    );
   },
 };
 
@@ -71,9 +77,9 @@ export const DraggedAway: Story = {
   play: async () => {
     const files = dataOf(mockFile("a.csv"));
     drag("dragenter", files);
-    await screen.findByText(/^Drop here/);
+    await waitFor(() => expect(findArea()).toBeVisible());
     drag("dragleave", files);
-    await waitFor(() => expect(screen.queryByText(/^Drop here/)).toBeNull());
+    await waitFor(() => expect(findArea()).toBeNull());
   },
 };
 
@@ -96,7 +102,8 @@ export const Dropped: Story = {
       [expect.objectContaining({ path: "spectra/b.csv" })],
       expect.anything(),
     );
-    await expect(screen.queryByText(/^Drop here/)).toBeNull();
+    // Also the area in the dialog is gone.
+    await waitFor(() => expect(findArea()).toBeNull());
   },
 };
 
@@ -121,7 +128,7 @@ export const DraggedText: Story = {
     const dataTransfer = new DataTransfer();
     dataTransfer.setData("text/plain", "a");
     drag("dragenter", dataTransfer);
-    await expect(screen.queryByText(/^Drop here/)).toBeNull();
+    await expect(findArea()).toBeNull();
   },
 };
 

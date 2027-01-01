@@ -166,7 +166,7 @@ There are two ways to store files, and they are for different purposes:
 
 Both use `UploadFiles` to choose files and to show the progress, and both send the files in parts through NextLaBIS ([decision 28](../decisions/0028-upload-files-in-parts.md)).
 
-- **Files and whole folders can be dropped or chosen.** They keep their paths.
+- **Files and whole folders can be dropped or chosen.** They keep their paths. `readChosenFiles` reads a dropped folder, because the usual way leaves out names such as `10:30.csv` without a word.
 - **Files can also be dropped on the list of files** (`FileDropArea`). While files are dragged, the area covers the whole page, so that it can be hit in a long list, too. Without any files, a small one is always there. It opens the upload dialog, so that names are checked before anything is sent.
 - **What openBIS would refuse is shown before the upload** (`findUploadErrors`): names with characters it does not accept, and names that are taken. Nothing is ever overwritten.
 - **A part that gets lost is sent again**, twice at most. Then the upload stops, and says at which file. For an object or a collection, files that were complete by then stay; the others remain in the dialog.
