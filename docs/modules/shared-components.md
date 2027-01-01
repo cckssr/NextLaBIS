@@ -15,6 +15,7 @@ Code: `nextapp/src/components/shared/`
 | `SortableTable` | Every table of entities: sorting, search, column definitions (`ColumnDef`)                      |
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
+| `ErrorCode` | Code of an error on the server, to copy; see [Errors and logging](logging.md) |
 | `AppLogo` | Logo of the operator or the icon of the app, beside the name of the app ([Branding](branding.md)) |
 | `OperatorNotice`, `OperatorLinks` | Notice and links of the operator, on every page and on the login page ([Branding](branding.md#notice-to-all-users), [Configuration](configuration.md)) |
 | `LoadingPage` | Frame of the outline that a `loading.tsx` shows, see [Routes](routes.md#while-a-page-loads) |

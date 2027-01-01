@@ -1,3 +1,4 @@
+import type { ActionFailure } from "@/lib/entities/entityActions";
 import type { OpenbisEntityKind, PersonRef } from "@/lib/model/OpenBISModel";
 
 /** The entity kinds that can have comments: those with properties. */
@@ -38,9 +39,9 @@ export type AddCommentResult =
       modificationDate: number | null;
     }
   /** Why openBIS refused it, for the user. */
-  | { ok: false; error: string };
+  | ActionFailure;
 
-/** @throws If nobody knows whether the comment was added */
+/** @throws If the server did not answer: the comment may have been added */
 export type AddComment = (
   kind: CommentableKind,
   permId: string,

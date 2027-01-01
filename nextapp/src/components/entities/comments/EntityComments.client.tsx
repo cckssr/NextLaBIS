@@ -14,25 +14,24 @@ import {
 } from "react";
 
 import { normalizeCommentText } from "@/lib/comments/commentLog";
-import { requestComment } from "@/lib/comments/commentRequests";
+import { COMMENT_FAILED, requestComment } from "@/lib/comments/commentRequests";
 import type {
   AddComment,
   CommentableKind,
   EntityComment,
 } from "@/lib/comments/model";
+import type { ActionFailure } from "@/lib/entities/entityActions";
 import { formatInstantForDisplay } from "@/lib/properties/format/dateTime";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
 import { formatCount } from "@/lib/utils/pluralize";
 import { formatUserName } from "@/lib/utils/userFunctions";
+import { ErrorCode } from "@/components/shared/ErrorCode/ErrorCode.client";
 import { KeepEditModeContext } from "../page/keepEditModeContext";
 import classes from "./EntityComments.module.css";
 
 /** Of a longer log, only the last ones show at first. */
 const LATEST_COMMENTS = 10;
-
-const SAVE_FAILED =
-  "The comment may not have been saved. Reload the page to check.";
 
 export interface EntityCommentsProps {
   kind: CommentableKind;
@@ -100,7 +99,9 @@ export function EntityComments({
     key: `nextlabis:comment:${kind}:${permId}`,
     defaultValue: "",
   });
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Omit<ActionFailure, "ok"> | null>(
+    null,
+  );
   const [isSending, setSending] = useState(false);
   const [isReloading, startReloading] = useTransition();
   const isBusy = isSending || isReloading;
@@ -112,16 +113,16 @@ export function EntityComments({
 
   async function handleAdd() {
     if (isBusy || isEmpty) return;
-    setError(null);
+    setFailure(null);
     setSending(true);
     const result = await onAdd(kind, permId, draft).catch(
-      () => ({ ok: false, error: SAVE_FAILED }) as const,
+      () => ({ ok: false, error: COMMENT_FAILED }) as const,
     );
     setSending(false);
     // The button is disabled now and would lose the focus.
     inputRef.current?.focus();
     if (!result.ok) {
-      setError(result.error);
+      setFailure(result);
       return;
     }
     removeDraft();
@@ -188,7 +189,7 @@ export function EntityComments({
             maxRows={12}
             value={draft}
             readOnly={isBusy}
-            error={error}
+            error={failure?.error}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onKeyDown={handleKeyDown}
           />
@@ -202,6 +203,8 @@ export function EntityComments({
           </Button>
         </Group>
       )}
+      {/* Code of an error on the server; its text is at the field. */}
+      <ErrorCode code={failure?.errorCode} />
     </Stack>
   );
 }

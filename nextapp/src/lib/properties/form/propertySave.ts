@@ -10,6 +10,8 @@ export type PropertySaveResult =
       ok: false;
       /** Concerns the whole entity, e.g. a validation script's message. */
       formError?: string;
+      /** Of an error on the server: leads to the entry in its log. */
+      errorCode?: string;
       /** Messages by property code. */
       propertyErrors?: Record<string, string>;
       /**
