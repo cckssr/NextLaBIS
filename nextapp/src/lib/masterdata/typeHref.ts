@@ -20,6 +20,10 @@ export const typeListHref = (kind: TypeKind) =>
 export const typeHref = (kind: TypeKind, code: string) =>
   `${typeListHref(kind)}/${encodeURIComponent(code)}`;
 
+/** Where an administrator edits the fields of a type. */
+export const editTypeFieldsHref = (kind: TypeKind, code: string) =>
+  `${typeHref(kind, code)}/edit`;
+
 /** The kind of a segment such as `object-types`, or `null` if there is none. */
 export const parseTypeKind = (segment: string) =>
   TYPE_KINDS.find((kind) => TYPE_SEGMENT[kind] === segment) ?? null;

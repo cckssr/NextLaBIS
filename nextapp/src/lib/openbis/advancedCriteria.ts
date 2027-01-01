@@ -32,7 +32,10 @@ const FIRST_DATE = new Date("0002-01-01T00:00:00Z");
 const LOWEST_NUMBER = -1e300;
 
 /** openBIS cannot ask a property of every data type for "any text". */
-function withAnyValue({ id, propertyType }: FilterField): Alternatives {
+export function withAnyValue({
+  id,
+  propertyType,
+}: Pick<FilterField, "id" | "propertyType">): Alternatives {
   const code = id === "name" ? "$NAME" : (propertyType?.code ?? "");
   switch (propertyType?.dataType) {
     case "INTEGER":

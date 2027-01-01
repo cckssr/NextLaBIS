@@ -130,6 +130,11 @@ export interface PropertyAssignment {
   /** Script that computes or manages the value, if any. */
   plugin?: PropertyPlugin;
   /**
+   * The assignment belongs to openBIS or its ELN: nobody can remove it or
+   * change its settings, only its place among the properties of its section.
+   */
+  managedInternally?: boolean;
+  /**
    * openBIS 7 only. Servers have returned nothing but `null` so far, so
    * nothing reads it yet.
    */

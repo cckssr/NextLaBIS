@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: Pages for the types of the server, where all administration belongs, and how to add a page.
+description: Pages for the types of the server, how administrators change them, where all administration belongs, and how to add a page.
 sidebar:
   order: 9
 covers:
@@ -9,7 +9,7 @@ covers:
   - nextapp/src/lib/masterdata
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Settings*.
 
@@ -22,6 +22,7 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings` | `SettingsOverview` | All pages with what they are for |
 | `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList` | All types of a kind |
 | `/settings/object-types/<code>`, … | `EntityTypePage` | Properties of a type, and the form they make |
+| `/settings/object-types/<code>/edit`, … | `TypeFieldEditor` | The same properties to change; other users than administrators get the type instead |
 | `/settings/property-types` | `PropertyTypeList` | All property types, and how many types use each |
 | `/settings/property-types/<code>` | `PropertyTypePage` | Settings of a property type, and the types that have it |
 
@@ -37,3 +38,19 @@ A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/ap
 - **Entities are counted only on the page of a type.** The number contains only those the user can see.
 - **Internal types** belong to openBIS or its ELN. openBIS 20.10 does not mark them, so the filter for them is missing there for entity types.
 - **The preview is the real form** (`PropertyFormPreview`) in an edit mode that has nothing to save with.
+
+## Changing the properties of a type
+
+Only an administrator of the server may do it (`getCanManageTypes`); openBIS checks it again. `lib/masterdata/fieldEditor.ts` holds the state of the editor as pure functions. Saving sends one `TypeFieldPatch` to `PATCH /api/types/<kind>/<code>`: the properties as they were, all properties in their new order, and the answers of the user.
+
+- **The list is saved as a whole.** openBIS cannot change one assignment, only replace all (`ListUpdateActionSet`). What the editor does not offer, such as a script, is sent back as it was. Semantic annotations stay.
+- **Nobody overwrites the change of somebody else.** openBIS has no version of a type, so `sendTypeFields` compares the stored properties with those the user started from.
+- **Two changes need an answer first** (`TypeFieldQuestions`, asked by `TypeFieldQuestionsDialog`): a removed property with values, because openBIS deletes them together with their history, and a property that becomes mandatory while entities have no value of it. openBIS has not changed anything until then.
+- **Only confirmed removals are forced.** They are an operation of their own before the new list, in the same transaction. If someone enters a value in the meantime, openBIS refuses and the user is asked again.
+- **openBIS counts arrays itself.** No search finds entities with a value of an `ARRAY_*` property, so the question comes from the refusal of openBIS.
+- **Entities in the trash are not counted.** openBIS removes their values without asking, and they come back without them.
+- **Internal properties can only change their place within their section.** openBIS 7 marks such an assignment; on 20.10 it is one of an internal property type that the user `system` added. An administrator can add properties of their own to the types of the ELN.
+- **"Unique" can change only without values.** openBIS 7.1 ignores the change of an existing assignment without an error, so the property is removed and added again, which would delete the values.
+- **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist.
+- **On 20.10, an OBJECT property cannot become mandatory with a value for the entities that exist.** The database refuses it, and the user is told to fill in the values first.
+- **Without an openBIS server,** the change lasts until the server restarts (`lib/mocks/changedTypes.ts`).

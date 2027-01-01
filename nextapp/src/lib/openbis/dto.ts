@@ -126,6 +126,10 @@ export interface PropertyAssignmentDto {
   pattern?: string | null;
   patternType?: PropertyPatternType | null;
   unique?: boolean;
+  /** Missing on 20.10. */
+  managedInternally?: boolean;
+  /** Who added the property to the type; only if it was requested. */
+  registrator?: Ref<PersonDto> | null;
   computedField?: string | null;
 }
 

@@ -45,6 +45,7 @@ const ALL_ASSIGNMENTS = {
     {
       propertyType: PROPERTY_TYPE,
       plugin: dto("plugin.fetchoptions.PluginFetchOptions"),
+      registrator: dto("person.fetchoptions.PersonFetchOptions"),
     },
   ),
 };

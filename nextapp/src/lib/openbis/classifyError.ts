@@ -36,6 +36,13 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],
   ["conflict", /^Project '[^']*' can not be deleted because /s],
+  ["conflict", /^Can not remove property type /s],
+  ["conflict", /^Cannot change assignment to mandatory\. /s],
+  ["conflict", /^Existing property '.*' does not match the new pattern!/s],
+  ["validation", /^Wrong range format: /s],
+  // What Java says about a regular expression, e.g. "Unclosed group near index 3".
+  ["validation", /^[A-Z][^\n]*? near index \d+\n/s],
+  ["permission", /^(Internal property|Property) assignments? .*system user/s],
   ["validation", /^(Integer|Double|Date) value '.*' has improper format\./s],
   ["validation", /^Wrong date format: /s],
   ["validation", /^Array value '.*' is not valid\./s],

@@ -9,9 +9,11 @@ import type {
   OpenbisObject,
   WithProperties,
 } from "@/lib/model/OpenBISModel";
+import type { RawPropertyValues } from "@/lib/properties/model";
 import { isCommentLog } from "@/lib/properties/form/propertyAccess";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
+import { getInitialValues, withTypeChanges } from "./changedTypes";
 import { commonUsers } from "./commonUsers";
 import {
   changedCommentLogs,
@@ -28,7 +30,7 @@ import {
 
 type EntityWithProperties = OpenbisObject | OpenbisCollection | OpenbisDataset;
 
-function findType(entity: EntityWithProperties) {
+function findOriginalType(entity: EntityWithProperties) {
   if (entity.kind === "COLLECTION")
     return mockCollectionTypes.find((type) => type.code === entity.type.code);
   if (entity.kind === "DATASET")
@@ -38,6 +40,14 @@ function findType(entity: EntityWithProperties) {
     findLabStockType(entity) ??
     // An object of a stock type the user created.
     findCreatableType(entity.type.code)
+  );
+}
+
+/** With what the user changed about it. */
+function findType(entity: EntityWithProperties) {
+  const type = findOriginalType(entity);
+  return (
+    type && withTypeChanges(entity.kind, { ...type, code: entity.type.code })
   );
 }
 
@@ -66,7 +76,10 @@ export function getMockProperties(
     ...createdDatasets,
   ].find(({ permId }) => permId === entity.permId);
   const assignments = type?.assignments ?? [];
-  const properties = created?.properties ?? type?.values[entity.code] ?? {};
+  const properties: RawPropertyValues = {
+    ...getInitialValues(entity.kind, entity.type.code),
+    ...(created?.properties ?? type?.values[entity.code]),
+  };
   const commentLog = changedCommentLogs.get(entity.permId);
   const commentCode = assignments.find(isCommentLog)?.propertyType.code;
   return {

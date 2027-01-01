@@ -3,6 +3,7 @@
 import {
   Anchor,
   Badge,
+  Button,
   Group,
   Stack,
   Tabs,
@@ -10,11 +11,13 @@ import {
   Title,
   VisuallyHidden,
 } from "@mantine/core";
+import { IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPreview.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
+import { editTypeFieldsHref } from "@/lib/masterdata/typeHref";
 import type { SearchObjects } from "@/lib/objects/model";
 import { searchHref } from "@/lib/search/searchQuery";
 import { formatCount } from "@/lib/utils/pluralize";
@@ -22,25 +25,47 @@ import { TypeFieldTable } from "./TypeFieldTable.client";
 
 export interface EntityTypePageProps {
   type: EntityTypeDetails;
+  /** The user is an administrator of the server. @default false */
+  canEdit?: boolean;
   /** Finds objects in the preview; by default the server does. */
   onSearchObjects?: SearchObjects;
 }
 
 /** A type with its fields, and the form they make. */
-export function EntityTypePage({ type, onSearchObjects }: EntityTypePageProps) {
+export function EntityTypePage({
+  type,
+  canEdit = false,
+  onSearchObjects,
+}: EntityTypePageProps) {
   const { kind, code, description, assignments, entityCount } = type;
   return (
     <Stack gap="md">
       {/* What the type is, and how much it is used. */}
       <Stack gap={4}>
         <Group gap="sm">
-          <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+          <Title
+            order={1}
+            flex="0 1 auto"
+            size="h2"
+            style={{ overflowWrap: "anywhere" }}
+          >
             {code}
           </Title>
           {type.isInternal && (
             <Badge variant="default" tt="none">
               Internal
             </Badge>
+          )}
+          {canEdit && (
+            <Button
+              component={Link}
+              href={editTypeFieldsHref(kind, code)}
+              variant="default"
+              leftSection={<IconPencil size={16} aria-hidden />}
+              ms="auto"
+            >
+              Edit fields
+            </Button>
           )}
         </Group>
         {description && <Text size="sm">{description}</Text>}

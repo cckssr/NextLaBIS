@@ -15,13 +15,13 @@ import { fetchEntityTypeDto } from "./fetchEntityType";
 import { NAMED_TYPE, PROPERTY_TYPE } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
-  collections,
-  datasets,
-  objects,
   withCollectionType,
   withDatasetType,
   withObjectType,
 } from "./searchCriteria";
+import { KIND_CRITERIA } from "./searchFilterCriteria";
+import { withAnyValue } from "./advancedCriteria";
+import type { PropertyTypeDefinition } from "@/lib/properties/model";
 import { toAssignments, toPropertyType } from "./toModel";
 
 const REQUESTS = {
@@ -29,21 +29,21 @@ const REQUESTS = {
     searchTypes: "searchSampleTypes",
     typeCriteria: dto("sample.search.SampleTypeSearchCriteria"),
     search: "searchSamples",
-    ofType: (code: string) => objects(withObjectType(code)),
+    ofType: withObjectType,
     count: dto("sample.fetchoptions.SampleFetchOptions", { count: 0 }),
   },
   COLLECTION: {
     searchTypes: "searchExperimentTypes",
     typeCriteria: dto("experiment.search.ExperimentTypeSearchCriteria"),
     search: "searchExperiments",
-    ofType: (code: string) => collections(withCollectionType(code)),
+    ofType: withCollectionType,
     count: dto("experiment.fetchoptions.ExperimentFetchOptions", { count: 0 }),
   },
   DATASET: {
     searchTypes: "searchDataSetTypes",
     typeCriteria: dto("dataset.search.DataSetTypeSearchCriteria"),
     search: "searchDataSets",
-    ofType: (code: string) => datasets(withDatasetType(code)),
+    ofType: withDatasetType,
     count: dto("dataset.fetchoptions.DataSetFetchOptions", { count: 0 }),
   },
 };
@@ -89,6 +89,36 @@ export async function fetchEntityTypeList(
 }
 
 /**
+ * Counts the entities of a type that the user can see.
+ *
+ * @param withValueOf Only those that have a value of this property
+ */
+export async function countEntities(
+  session: OpenbisSession,
+  kind: TypeKind,
+  typeCode: string,
+  withValueOf?: PropertyTypeDefinition,
+): Promise<number> {
+  const { search, ofType, count } = REQUESTS[kind];
+  const { all, any } = KIND_CRITERIA[kind];
+  const values = withValueOf
+    ? [
+        any(
+          ...withAnyValue({ id: "", propertyType: withValueOf }).map(
+            (criteria) => all(...criteria),
+          ),
+        ),
+      ]
+    : [];
+  const { totalCount } = await callOpenbis<SearchResultDto<unknown>>(
+    session,
+    search,
+    [all(ofType(typeCode), ...values), count],
+  );
+  return totalCount;
+}
+
+/**
  * Loads a type with all about its properties, and the number of its entities
  * the user can see.
  *
@@ -99,13 +129,9 @@ export async function fetchEntityTypeDetails(
   kind: TypeKind,
   code: string,
 ): Promise<EntityTypeDetails | null> {
-  const { search, ofType, count } = REQUESTS[kind];
-  const [found, { totalCount }] = await Promise.all([
+  const [found, entityCount] = await Promise.all([
     fetchEntityTypeDto(session, kind, code),
-    callOpenbis<SearchResultDto<unknown>>(session, search, [
-      ofType(code),
-      count,
-    ]),
+    countEntities(session, kind, code),
   ]);
   if (!found) return null;
   const { type, assignments } = found;
@@ -116,7 +142,7 @@ export async function fetchEntityTypeDetails(
     isInternal: type.managedInternally ?? false,
     generatedCodePrefix: type.generatedCodePrefix || undefined,
     assignments,
-    entityCount: totalCount,
+    entityCount,
   };
 }
 
@@ -163,6 +189,20 @@ export async function fetchPropertyTypeList(
     .sort(byCode);
 }
 
+/** Loads a property type with its terms, or `null` if there is none. */
+export async function fetchPropertyType(
+  session: OpenbisSession,
+  code: string,
+): Promise<PropertyTypeDefinition | null> {
+  const result = await callOpenbis<Record<string, PropertyTypeDto>>(
+    session,
+    "getPropertyTypes",
+    [[dto("property.id.PropertyTypePermId", { permId: code })], PROPERTY_TYPE],
+  );
+  const [found] = Object.values(result);
+  return found ? toPropertyType(createDtoReader(result), found) : null;
+}
+
 /**
  * Loads a property type and the types that have it.
  *
@@ -172,15 +212,11 @@ export async function fetchPropertyTypeDetails(
   session: OpenbisSession,
   code: string,
 ): Promise<PropertyTypeDetails | null> {
-  const [result, usage] = await Promise.all([
-    callOpenbis<Record<string, PropertyTypeDto>>(session, "getPropertyTypes", [
-      [dto("property.id.PropertyTypePermId", { permId: code })],
-      PROPERTY_TYPE,
-    ]),
+  const [propertyType, usage] = await Promise.all([
+    fetchPropertyType(session, code),
     fetchUsage(session),
   ]);
-  const [found] = Object.values(result);
-  if (!found) return null;
-  const propertyType = toPropertyType(createDtoReader(result), found);
-  return { propertyType, usedIn: usage.get(propertyType.code) ?? [] };
+  return (
+    propertyType && { propertyType, usedIn: usage.get(propertyType.code) ?? [] }
+  );
 }
