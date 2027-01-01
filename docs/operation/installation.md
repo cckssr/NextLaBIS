@@ -95,7 +95,7 @@ All settings are environment variables in `nextlabis.env`, and take effect after
 
 The look is changed with files in a folder next to `nextlabis.env`, never in the program. [Branding](../modules/branding.md) describes the files, and `examples/branding` in the archive is a complete example.
 
-- **Docker:** create the folder `branding` next to `compose.yaml`, and remove the `#` before `volumes:` and before the line of `branding` there.
+- **Docker:** create the folder `branding` next to `compose.yaml`, and remove the `#` and the space after it before `volumes:` and before the line of `branding` there.
 - **Without containers:** create `/etc/nextlabis/branding`.
 
 In both cases, set `BRANDING_DIR=/etc/nextlabis/branding` in `nextlabis.env` and apply the [settings](#settings). Every user of the computer must be able to read the folder (`chmod -R a+rX`), because NextLaBIS runs as a user of its own.
