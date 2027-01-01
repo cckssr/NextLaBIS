@@ -26,7 +26,8 @@ const CONTENT = [
   ["Projects", "project", "Project"],
 ] as const;
 
-async function removeSpace(session: OpenbisSession, code: string) {
+/** Deletes a space with everything in it. */
+export async function removeSpace(session: OpenbisSession, code: string) {
   const inSpace = dto("space.search.SpaceSearchCriteria", {
     criteria: [
       dto("common.search.CodeSearchCriteria", {

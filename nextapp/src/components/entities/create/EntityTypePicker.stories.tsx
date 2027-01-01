@@ -46,12 +46,12 @@ export const DefaultType: Story = {
 
 /** From the main navigation: the place is chosen later. */
 export const NoPlace: Story = {
-  args: getObjectTypeChoiceMock(),
+  args: { ...getObjectTypeChoiceMock(), canCreateSpace: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { level: 2 })).toBeNull();
     await expect(canvas.queryByRole("link", { name: /^Back/ })).toBeNull();
     // Other kinds can be created as well.
-    await expect(canvas.getByRole("navigation")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Space" })).toBeVisible();
   },
 };
 

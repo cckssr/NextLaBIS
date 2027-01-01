@@ -16,10 +16,12 @@ import type {
   OpenbisEntity,
   OpenbisObjectDetail,
   OpenbisProject,
+  OpenbisSpace,
 } from "@/lib/model/OpenBISModel";
 import { permId } from "./entityBuilders";
 
 interface CreatedEntities {
+  spaces: OpenbisSpace[];
   projects: OpenbisProject[];
   collections: OpenbisCollectionDetail[];
   objects: OpenbisObjectDetail[];
@@ -51,6 +53,7 @@ const holder = globalThis as typeof globalThis & {
 };
 
 export const {
+  spaces: createdSpaces,
   projects: createdProjects,
   collections: createdCollections,
   objects: createdObjects,
@@ -65,6 +68,7 @@ export const {
   frozenFiles,
   tags: changedTags,
 }: CreatedEntities = (holder.mockCreatedEntities ??= {
+  spaces: [],
   projects: [],
   collections: [],
   objects: [],
@@ -82,7 +86,10 @@ export const {
 
 /** How many entities there are. */
 export const countCreatedEntities = () =>
-  createdProjects.length + createdCollections.length + createdObjects.length;
+  createdSpaces.length +
+  createdProjects.length +
+  createdCollections.length +
+  createdObjects.length;
 
 /** Replaces the parents of an object. */
 export function setMockParents(

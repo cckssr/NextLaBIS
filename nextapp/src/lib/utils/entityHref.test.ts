@@ -42,6 +42,7 @@ describe("toPlaceId", () => {
 
 describe("newEntityHref", () => {
   it("contains only what is known", () => {
+    expect(newEntityHref("SPACE")).toBe("/create/space");
     expect(newEntityHref("PROJECT")).toBe("/create/project");
     expect(
       newEntityHref("COLLECTION", { typeCode: "COLLECTION", placeId: "1-1" }),

@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { fetchSpaceRoles } from "./fetchSpaceRoles";
+import type { OpenbisRole } from "@/lib/model/OpenBISModel";
+import { canCreateSpaces, fetchSpaceRoles } from "./fetchSpaceRoles";
 
 const session = { baseUrl: "https://openbis.test", token: "token" };
 
@@ -83,4 +84,16 @@ it("knows no role if openBIS hides them, and passes on other errors", async () =
   expect((await fetchSpaceRoles(session))("A")).toBeUndefined();
   answerWith("Something else");
   await expect(fetchSpaceRoles(session)).rejects.toThrow("Something else");
+});
+
+it("lets administrators of a space or the server create spaces", () => {
+  const can = (
+    role: OpenbisRole,
+    roleLevel: "INSTANCE" | "SPACE" | "PROJECT",
+  ) => canCreateSpaces([{ role, roleLevel, spaceCode: null }]);
+  expect(can("ADMIN", "INSTANCE")).toBe(true);
+  expect(can("ADMIN", "SPACE")).toBe(true);
+  expect(can("ADMIN", "PROJECT")).toBe(false);
+  expect(can("POWER_USER", "SPACE")).toBe(false);
+  expect(canCreateSpaces([])).toBe(false);
 });

@@ -33,9 +33,9 @@ interface EntityPlaceRef {
 
 /** What is known about an entity before it is created. */
 export interface NewEntityStart {
-  /** Space, project, or collection it will be in (`toPlaceId`). */
+  /** Space, project, or collection it will be in (`toPlaceId`); not for spaces. */
   placeId?: string;
-  /** Not for projects, which have no type. */
+  /** Not for spaces and projects, which have no type. */
   typeCode?: string;
   /** permId of the object to duplicate; it decides the type. */
   sourceId?: string;
@@ -47,7 +47,7 @@ export interface NewEntityStart {
 
 /** Address of the page for a new entity, matching `src/app/(app)/(misc)/create/<kind>`. */
 export function newEntityHref(
-  kind: "PROJECT" | "COLLECTION" | "OBJECT",
+  kind: "SPACE" | "PROJECT" | "COLLECTION" | "OBJECT",
   { placeId, typeCode, sourceId, parentId, another }: NewEntityStart = {},
 ): string {
   const params = new URLSearchParams();

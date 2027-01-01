@@ -8,7 +8,7 @@ import type {
 } from "@/lib/model/OpenBISModel";
 import type { RawPropertyValues } from "@/lib/properties/model";
 
-/** Kinds of entities that can be created so far. */
+/** Kinds of entities that can be created in a place. A space has none. */
 export type CreatableKind = "PROJECT" | "COLLECTION" | "OBJECT";
 
 /** Those with a type, which decides their properties. */

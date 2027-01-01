@@ -16,12 +16,13 @@ export function validateEntityCode(code: string): string | null {
     : "Use only letters without accents, digits, “_”, “-”, and “.”";
 }
 
-const PLACE_OF_CODES: Record<CreatableKind, string> = {
+const PLACE_OF_CODES: Record<CreatableKind | "SPACE", string> = {
+  SPACE: "server",
   PROJECT: "space",
   COLLECTION: "project",
   OBJECT: "project",
 };
 
 /** Why openBIS refuses a code that another entity has. */
-export const takenCodeError = (kind: CreatableKind, code: string) =>
-  `There is already ${kind === "OBJECT" ? "an" : "a"} ${kind.toLowerCase()} ${code} in this ${PLACE_OF_CODES[kind]}`;
+export const takenCodeError = (kind: CreatableKind | "SPACE", code: string) =>
+  `There is already ${kind === "OBJECT" ? "an" : "a"} ${kind.toLowerCase()} ${code} ${kind === "SPACE" ? "on" : "in"} this ${PLACE_OF_CODES[kind]}`;

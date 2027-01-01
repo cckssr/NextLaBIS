@@ -29,6 +29,7 @@ import {
   createdCollections,
   createdObjects,
   createdProjects,
+  createdSpaces,
   entityKey,
   hasMockPlaceChanges,
   isMockDeleted,
@@ -59,10 +60,12 @@ export const allMockCollections: OpenbisCollection[] = [
   collectionOldRuns,
 ];
 
-/** The mock spaces, as the user changed them. */
+/**
+ * The mock spaces and those the user created since the server started, as the
+ * user changed them.
+ */
 export function getMockSpaces(): OpenbisSpace[] {
-  return allMockSpaces
-    .map(({ space }) => space)
+  return [...allMockSpaces.map(({ space }) => space), ...createdSpaces]
     .filter((space) => !isMockDeleted(space))
     .map(withMockChanges);
 }

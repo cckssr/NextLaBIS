@@ -7,17 +7,17 @@ import { ObjectLinkForm } from "@/components/properties/reference/ObjectLinkForm
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
 import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
 
-export interface NewProjectDescriptionProps {
+export interface NewEntityDescriptionProps {
   /** HTML as the openBIS ELN stores it; `""` for none. */
   value: string;
   onChange: (value: string) => void;
 }
 
-/** What the new project is about. A part of the edit mode, always optional. */
-export function NewProjectDescription({
+/** What the new space or project is about. A part of the edit mode, always optional. */
+export function NewEntityDescription({
   value,
   onChange,
-}: NewProjectDescriptionProps) {
+}: NewEntityDescriptionProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const focus = () => document.getElementById(id)?.focus();
@@ -27,7 +27,7 @@ export function NewProjectDescription({
       changed
         ? [
             {
-              key: "new-project-description",
+              key: "new-entity-description",
               label: "Description",
               changed,
               hasError: false,

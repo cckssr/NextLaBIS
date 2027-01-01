@@ -21,11 +21,12 @@ export interface NewEntityIdentity {
 }
 
 export interface NewEntityFieldsProps {
-  kind: CreatableKind;
-  places: readonly EntityPlace[];
+  kind: CreatableKind | "SPACE";
+  /** Not for spaces: nothing is above them. */
+  places?: readonly EntityPlace[];
   /**
    * Start of the codes openBIS generates, if it is known already. Not for
-   * projects: they always need a code.
+   * spaces and projects: they always need a code.
    */
   generatedCodePrefix?: string;
   /** Values at the start; discarding goes back to them. */
@@ -35,22 +36,26 @@ export interface NewEntityFieldsProps {
 }
 
 /**
- * What every new entity needs: the place it is in, and its code. A part of the edit mode, like the properties.
+ * What every new entity needs: the place it is in, and its code. A part of the
+ * edit mode, like the properties.
  *
  * - The place is found by name, code, and path.
- * - The code can stay empty, except for projects; openBIS generates one then.
+ *   A space has none.
+ * - The code can stay empty, except for spaces and projects; openBIS generates
+ *   one then.
  */
 export function NewEntityFields({
   kind,
-  places,
+  places = [],
   generatedCodePrefix,
   initial,
   value,
   onChange,
 }: NewEntityFieldsProps) {
-  const placeLabel = PLACE_LABELS[kind];
+  const hasPlace = kind !== "SPACE";
+  const placeLabel = hasPlace ? PLACE_LABELS[kind] : "";
   const placeRequired = `Choose a ${placeLabel.toLowerCase()}`;
-  const isCodeRequired = kind === "PROJECT";
+  const isCodeRequired = kind === "PROJECT" || kind === "SPACE";
   const placeRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -92,7 +97,8 @@ export function NewEntityFields({
 
   /** Shows errors of the code and place; `true` if there are any. */
   function check(): boolean {
-    const nextPlaceError = value.placeId === null ? placeRequired : null;
+    const nextPlaceError =
+      hasPlace && value.placeId === null ? placeRequired : null;
     const nextCodeError = checkCode(value.code);
     setPlaceError(nextPlaceError);
     setCodeError(nextCodeError);
@@ -151,16 +157,18 @@ export function NewEntityFields({
     <Fieldset variant="unstyled" mx={0} miw={0} disabled={saving}>
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         {/* Where the entity will be. */}
-        <div {...trackLeaving("place")}>
-          <PlaceSelect
-            ref={placeRef}
-            label={placeLabel}
-            places={places}
-            value={value.placeId}
-            onChange={setPlace}
-            error={placeError}
-          />
-        </div>
+        {hasPlace && (
+          <div {...trackLeaving("place")}>
+            <PlaceSelect
+              ref={placeRef}
+              label={placeLabel}
+              places={places}
+              value={value.placeId}
+              onChange={setPlace}
+              error={placeError}
+            />
+          </div>
+        )}
         {/* Its code; empty if it should be generated. */}
         <div {...trackLeaving("code")}>
           <TextInput
