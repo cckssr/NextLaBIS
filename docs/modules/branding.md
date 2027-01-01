@@ -105,7 +105,7 @@ Other rules also work without a guarantee. Class names such as `.ZC1QSG_home` ar
 
 ## Notice to all users
 
-The text in `notice.txt` is shown above every page and on the login page, e.g. for a test system or before maintenance. Line breaks are kept, and HTML is shown as text. Without the file, or with an empty one, there is no notice.
+The text in `notice.txt` is shown above every page and on the login page, e.g. for a test system or before maintenance. Line breaks are kept, and HTML is shown as text. Without the file, or with an empty one, there is no notice. The example contains one, so a copy of it shows its text until the file is changed or deleted.
 
 It is a file and not an environment variable, because a change of those needs a restart, which signs out all users ([decision 24](../decisions/0024-keep-browser-sessions-in-memory.md)). Who has the app open sees a change after reloading the page.
 
