@@ -15,13 +15,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Leads to everything with this tag. */
+/** Leads to everything with this tag; only the pointer marks the link. */
 export const Linked: Story = {
   args: { href: "/search?kind=object&tag=Research" },
   play: async ({ args, canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "Research" }),
-    ).toHaveAttribute("href", args.href);
+    const link = canvas.getByRole("link", { name: "Research" });
+    await expect(link).toHaveAttribute("href", args.href);
+    await expect(link).toHaveStyle({ textDecorationLine: "none" });
+    await expect(canvas.getByText("Research")).toHaveStyle({
+      cursor: "pointer",
+    });
   },
 };
 
