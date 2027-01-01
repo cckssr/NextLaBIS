@@ -1,13 +1,13 @@
 ---
 title: Branding
-description: Give the app the colours and fonts of your institution, and keep them through every update.
+description: Give the app the colours, fonts, and logo of your institution, and keep them through every update.
 sidebar:
   order: 10
 covers:
   - nextapp/src/lib/branding
 ---
 
-Code: `nextapp/src/lib/branding/`, `nextapp/src/app/styles/brand.ts`
+Code: `nextapp/src/lib/branding/`, `nextapp/src/app/styles/brand.ts`, `nextapp/src/app/api/branding/`
 
 Whoever runs NextLaBIS can change its look without changing its code. The changes are files in a folder of their own, the **branding folder**. The app reads it at runtime and puts it over the default look. No build is needed, and an update of the app does not touch the folder.
 
@@ -43,7 +43,7 @@ Whoever runs NextLaBIS can change its look without changing its code. The change
 | `version` | Version of the format, always `1` |
 | `colors.action` | Main buttons, and the active page in the header |
 | `colors.accent` | What is selected or focused, e.g. checkboxes and the active tab |
-| `fontFamily` | Font of all text. It must be installed on the computers of the users |
+| `fontFamily` | Font of all text. From `fonts/`, or installed on the computers of the users |
 | `headingFontFamily` | Font of headings, by default `fontFamily` |
 | `radius` | Corners: `none`, `xs`, `sm`, `md`, `lg`, or `xl` |
 
@@ -56,6 +56,21 @@ A colour is a hex value, or one value each for the light and the dark scheme. Th
 
 The colours for errors, warnings, and success cannot be set, because they carry a meaning.
 
+## Logo, icon, and fonts
+
+| File | Changes |
+| --- | --- |
+| `logo.svg` or `logo.png` | Logo in the header and on the login page, 25 to 30 pixels high. A square symbol fits best, because the name of the app (`APP_TITLE`) is next to it |
+| `logo-dark.svg` or `logo-dark.png` | Logo for the dark scheme, by default the same |
+| `favicon.svg`, `favicon.png`, or `favicon.ico` | Icon in the browser tab |
+| `fonts/<Name>.woff2` | Variable font with all weights, for `"fontFamily": "<Name>"` |
+| `fonts/<Name>-<weight>.woff2` | One weight, e.g. `Nunito-400.woff2` and `Nunito-700.woff2`; the app uses 400 to 700 |
+| `fonts/<Name>-<weight>-italic.woff2` | Its italic style, e.g. `Nunito-400-italic.woff2` |
+
+The app serves the fonts itself. Nothing is loaded from other servers, such as Google Fonts, so no address of a user leaves the institution. The licence of a font must allow its use on a website.
+
+Everyone who can open the login page can read these files. `theme.json` and all other files in the folder are not served.
+
 ## Mistakes
 
 A mistake never takes the app down. An invalid entry is left out, the default takes its place, and the log of the server says what is wrong:
@@ -66,7 +81,7 @@ A mistake never takes the app down. An invalid entry is left out, the default ta
 
 ## What an update guarantees
 
-`theme.json` stays valid within a major version. A change of its format needs a new major version and a note in the release notes. Only what the file sets is replaced, so improvements of the default look still arrive.
+The names of the files and `theme.json` stay valid within a major version. A change needs a new major version and a note in the release notes. Only what the file sets is replaced, so improvements of the default look still arrive.
 
 ## How it works
 
@@ -84,6 +99,7 @@ flowchart LR
 - `getBrandTheme` reads the file for every request. Its problems are logged once for each content of the file.
 - `createBrandColor` calculates hex values on the server. Mantine calculates with palettes itself and cannot do so with `color-mix()`.
 - `applyBrand` merges fonts, radius, and palettes into the app theme. `getBrandVariables` sets the CSS variables of the shades, because the default ones are tuned for the grey palettes ([Styling and theme](../architecture/styling-and-theme.md)).
+- `getBrandFiles` finds the other files. Their addresses, `/api/branding/…`, contain the time of the last change, so browsers keep a file until it changes. The route needs no login and serves only the names in the table above.
 - `global-error.tsx` replaces the root layout and has the default look.
 
 In Storybook, `parameters.brand` gives a story a brand. `App/Theme` has the stories `Branded` and `BrandedYellow`, which check the contrast.

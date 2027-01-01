@@ -6,6 +6,7 @@ import { Center } from "@mantine/core";
 import { SignInForm } from "@/components/auth/SignInForm.client";
 import { getSession } from "@/lib/auth/getSession";
 import { toReturnPath } from "@/lib/auth/returnPath";
+import { getBrandFiles } from "@/lib/branding/getBrandFiles";
 import { getAppConfig } from "@/lib/config/getAppConfig";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
@@ -22,10 +23,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const server = getOpenbisServer();
   if (!server || (await getSession())) redirect(returnPath);
   const { title, login } = await getAppConfig();
+  const { logo } = await getBrandFiles();
   return (
     <Center component="main" mih="100dvh">
       <SignInForm
         title={title}
+        logo={logo}
         serverName={new URL(server.baseUrl).host}
         info={login}
         returnPath={returnPath}

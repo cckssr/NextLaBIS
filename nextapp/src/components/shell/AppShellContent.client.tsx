@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
+import type { BrandLogo } from "@/lib/branding/model";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import type { EntityTab } from "@/lib/navigation/entityTabs";
 import {
@@ -72,6 +73,7 @@ function getViewType(pathname: string): string {
  * Props for AppShellContent component.
  *
  * @property title - Name of this installation, shown in the header
+ * @property logo - Logo of the operator; by default the icon of the app
  * @property navigation - How the side navigation loads and starts
  * @property onSearch - Finds entities for the quick search
  * @property user - Who is signed in
@@ -80,6 +82,7 @@ function getViewType(pathname: string): string {
  */
 export interface AppShellContentProps {
   title: string;
+  logo?: BrandLogo;
   /**
    * Functions that load the side navigation, by default from the routes of the
    * app; keep them stable. The other values come from cookies.
@@ -121,6 +124,7 @@ export interface AppShellContentProps {
  */
 export default function AppShellContent({
   title,
+  logo,
   navigation,
   onSearch = requestSearch,
   user,
@@ -280,6 +284,7 @@ export default function AppShellContent({
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         title={title}
+        logo={logo}
         currentView={{ type: getViewType(pathname) }}
         navigationId={navigationId}
         isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}

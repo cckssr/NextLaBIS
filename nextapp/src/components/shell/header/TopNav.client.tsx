@@ -18,12 +18,13 @@ import {
   IconSearch,
   IconSquareRoundedPlus,
   IconSettings,
-  IconNotebook,
   Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AppLogo } from "@/components/shared/AppLogo/AppLogo";
+import type { BrandLogo } from "@/lib/branding/model";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import { advancedSearchHref } from "@/lib/search/advanced/convertQuery";
 import classes from "./TopNav.module.css";
@@ -32,6 +33,8 @@ import { UserMenu } from "./UserMenu.client";
 export interface TopNavProps {
   /** Name of this installation; links to the dashboard. */
   title: string;
+  /** Logo of the operator. @default the icon of the app */
+  logo?: BrandLogo;
   /** Page with its own button; any other value marks none. */
   currentView: { type: string };
   /** `id` of the side navigation. */
@@ -98,6 +101,7 @@ const VIEWS: {
  */
 export function TopNav({
   title,
+  logo,
   currentView,
   navigationId,
   isNavigationOpen,
@@ -150,7 +154,7 @@ export function TopNav({
           aria-label={`${title}, home`}
           aria-current={currentView.type === "dashboard" ? "page" : undefined}
         >
-          <IconNotebook size={25} stroke={1.5} className={classes.logo} />
+          <AppLogo logo={logo} size={25} className={classes.logo} />
           <span className={classes.titleSpace}>
             <Text span fw={600} truncate className={classes.title}>
               {title}

@@ -31,3 +31,27 @@ export interface BrandTheme {
   /** Corners; a radius of the theme, or 0. */
   radius?: "xs" | "sm" | "md" | "lg" | "xl" | 0;
 }
+
+/** A logo from the branding folder, as addresses of images. */
+export interface BrandLogo {
+  src: string;
+  /** For the dark scheme. @default src */
+  darkSrc?: string;
+}
+
+/** A font file from the branding folder. */
+export interface BrandFont {
+  family: string;
+  /** One weight, or the range of a variable font, as CSS writes it. */
+  weight: string;
+  style: "normal" | "italic";
+  url: string;
+}
+
+/** Files that replace those of the app. Missing: the default. */
+export interface BrandFiles {
+  logo?: BrandLogo;
+  /** Address of the icon in the browser tab. */
+  favicon?: string;
+  fonts: BrandFont[];
+}
