@@ -72,7 +72,7 @@ The data-fetching functions `src/lib/<domain>/get<Entity>Overview.ts` (e.g. `lib
 
 ### UI: Mantine only
 
-Use `@mantine/core` (v9), `@mantine/hooks`, `@mantine/form`, `@mantine/dates`, `@mantine/notifications`, and `@tabler/icons-react`. Tables use the in-repo `components/shared/SortableTable`. Do not introduce Tailwind, shadcn, Radix, or custom CSS frameworks. The custom Mantine theme is in `src/app/styles/theme.ts`.
+Use `@mantine/core` (v9), `@mantine/hooks`, `@mantine/form`, `@mantine/dates`, `@mantine/dropzone`, `@mantine/notifications`, and `@tabler/icons-react`. Tables use the in-repo `components/shared/SortableTable`. Do not introduce Tailwind, shadcn, Radix, or custom CSS frameworks. The custom Mantine theme is in `src/app/styles/theme.ts`.
 
 ### Routing
 

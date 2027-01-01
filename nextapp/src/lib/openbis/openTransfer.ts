@@ -4,8 +4,17 @@ import { toServerUrl, type OpenbisServer } from "./rpc";
 /** Until the first byte; how long the rest takes depends on the file. */
 const START_TIMEOUT_MS = 30_000;
 
+/** The same for a part of a file, which has to arrive first. */
+const UPLOAD_TIMEOUT_MS = 120_000;
+
+/** A request with data for a file server. */
+export interface TransferRequest {
+  method: "POST" | "DELETE";
+  body: Uint8Array<ArrayBuffer> | string;
+}
+
 /**
- * Sends a GET request to one of the file servers.
+ * Sends a request to one of the file servers; by default, a GET.
  *
  * @param path With its parameters. It contains the session token, so it must
  *   not get into an error or a log
@@ -16,11 +25,19 @@ export async function openTransfer(
   server: OpenbisServer,
   path: string,
   signal?: AbortSignal,
+  request?: TransferRequest,
 ): Promise<Response> {
   const start = new AbortController();
-  const timeout = setTimeout(() => start.abort(), START_TIMEOUT_MS);
+  const timeout = setTimeout(
+    () => start.abort(),
+    request ? UPLOAD_TIMEOUT_MS : START_TIMEOUT_MS,
+  );
   try {
     return await fetch(toServerUrl(server, path), {
+      ...request,
+      ...(request && {
+        headers: { "Content-Type": "application/octet-stream" },
+      }),
       cache: "no-store",
       signal: signal ? AbortSignal.any([signal, start.signal]) : start.signal,
     });

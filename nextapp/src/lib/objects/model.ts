@@ -37,6 +37,10 @@ export interface ObjectOverview extends PropertiesOverview {
   canEdit: boolean;
   /** Whether the page offers to create one like it. */
   canCreate: boolean;
+  /** Whether the page offers to create a dataset in it. */
+  canCreateDataset: boolean;
+  /** Whether the page offers to add files to it, if the server has such files. */
+  canUploadFiles: boolean;
   /** The related objects as lists show them; `object` has only references. */
   parents: WithName<OpenbisObject>[];
   children: WithName<OpenbisObject>[];

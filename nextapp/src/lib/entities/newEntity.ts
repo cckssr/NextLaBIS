@@ -14,10 +14,14 @@ export type CreatableKind = "PROJECT" | "COLLECTION" | "OBJECT";
 /** Those with a type, which decides their properties. */
 export type TypedCreatableKind = Exclude<CreatableKind, "PROJECT">;
 
+/** Kinds with a type. Datasets have no code of their own, but need files. */
+export type TypedEntityKind = TypedCreatableKind | "DATASET";
+
 /** Where a new entity can be. The levels above follow from it. */
 export type EntityPlace = WithName<
   Pick<OpenbisEntityBase, "permId" | "code"> & {
-    kind: "SPACE" | "PROJECT" | "COLLECTION";
+    /** Only a dataset can be in an object. */
+    kind: "SPACE" | "PROJECT" | "COLLECTION" | "OBJECT";
     /** Path that tells equal codes apart; `null` for a space. */
     identifier: string | null;
   }
@@ -40,7 +44,7 @@ export type NamedObject = WithName<Pick<OpenbisObject, "permId" | "code">>;
 
 /** What the user chooses the type of a new entity from. */
 export interface EntityTypeChoice {
-  kind: TypedCreatableKind;
+  kind: TypedEntityKind;
   /** `null` if the place is chosen later. */
   place: EntityPlace | null;
   types: EntityTypeOption[];
@@ -48,15 +52,15 @@ export interface EntityTypeChoice {
   parent?: NamedObject | null;
 }
 
-/** Everything the form for a new object or collection needs. */
+/** Everything the form for a new object, collection, or dataset needs. */
 export interface NewEntity extends PropertiesOverview {
-  kind: TypedCreatableKind;
+  kind: TypedEntityKind;
   type: {
     code: string;
     description?: string;
     /**
-     * Start of the codes openBIS generates for the type. Not for collections:
-     * there it depends on the project, see `collectionCodePrefix`.
+     * Start of the codes openBIS generates for an object type. For collections
+     * it depends on the project, see `collectionCodePrefix`.
      */
     generatedCodePrefix?: string;
   };

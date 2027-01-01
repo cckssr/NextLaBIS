@@ -18,12 +18,18 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { collectionCodePrefix } from "@/lib/collections/collectionCode";
 import {
+  requestDataset,
+  type CreateDataset,
+} from "@/lib/datasets/requestDataset";
+import {
   applyRelationPatch,
   type SaveEntity,
 } from "@/lib/entities/entityPatch";
 import { ENTITY_SECTION_TITLES } from "@/lib/entities/entitySections";
 import type { WithName } from "@/lib/entities/model";
 import type { CreateEntity, NewEntity } from "@/lib/entities/newEntity";
+import type { UploadProgress } from "@/lib/files/uploadFiles";
+import type { UploadItem } from "@/lib/files/uploadItems";
 import type { OpenbisObject } from "@/lib/model/OpenBISModel";
 import type { SearchObjects } from "@/lib/objects/model";
 import {
@@ -36,6 +42,7 @@ import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { EntityPropertyFields } from "@/components/properties/form/EntityPropertyFields.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { ObjectRelationFields } from "../relations/ObjectRelationFields.client";
+import { NewDatasetFiles } from "./NewDatasetFiles.client";
 import { NewEntityBackLink } from "./NewEntityBackLink.client";
 import {
   NewEntityFields,
@@ -44,6 +51,7 @@ import {
 import { showCreated } from "./showCreated";
 
 const NO_OBJECTS: WithName<OpenbisObject>[] = [];
+const NO_FILES: readonly UploadItem[] = [];
 
 export interface NewEntityFormProps {
   /** Read once: give the form a `key` that changes with type and source. */
@@ -52,13 +60,15 @@ export interface NewEntityFormProps {
   another?: boolean;
   /** Without it, the server creates the entity. */
   onCreate?: CreateEntity;
+  /** The same for a dataset, with its files. */
+  onCreateDataset?: CreateDataset;
   /** Finds parents and children; without it, the server searches. */
   onSearchObjects?: SearchObjects;
 }
 
 /**
- * Second step of creating an object or a collection: where it is, its code,
- * and the properties of its type. The bar at the bottom creates it.
+ * Second step of creating an object, a collection, or a dataset: where it is,
+ * its code, and the properties of its type. The bar at the bottom creates it.
  *
  * - Afterwards its page opens. With *Create another* the form for the next
  *   object opens instead, with the values of the last one, for series of
@@ -69,6 +79,9 @@ export interface NewEntityFormProps {
  * - An object can be linked to parents and children at once. A duplicate
  *   starts with the parents of its source, but not with its children: they
  *   were made from the source.
+ * - A dataset has files instead of a place and a code: it belongs to the
+ *   object or collection the user came from, and openBIS chooses its code.
+ *   openBIS checks the values before the files are sent.
  * - Fields that nobody can fill in here, such as computed ones, are left out.
  *   If openBIS demands a value for one, a notice says so before the user has
  *   filled in the rest.
@@ -77,6 +90,7 @@ export function NewEntityForm({
   newEntity,
   another: initialAnother = false,
   onCreate,
+  onCreateDataset = requestDataset,
   onSearchObjects,
 }: NewEntityFormProps) {
   const {
@@ -98,6 +112,9 @@ export function NewEntityForm({
     code: "",
   });
   const [identity, setIdentity] = useState(initial);
+  const [files, setFiles] = useState(NO_FILES);
+  const [progress, setProgress] = useState<UploadProgress | null>(null);
+  const upload = useRef<AbortController>(null);
   const created = useRef<{ permId: string; code: string } | null>(null);
 
   const shownAssignments = useMemo(
@@ -136,8 +153,16 @@ export function NewEntityForm({
     input?.select();
   }, [isDuplicate]);
 
-  const create: CreateEntity =
-    onCreate ?? ((data) => requestCreation({ kind, data }));
+  const create: CreateEntity = (data) => {
+    if (kind !== "DATASET")
+      return onCreate?.(data) ?? requestCreation({ kind, data });
+    upload.current = new AbortController();
+    const { typeCode, placeId, properties } = data;
+    return onCreateDataset({ typeCode, placeId, properties }, files, {
+      signal: upload.current.signal,
+      onProgress: setProgress,
+    }).finally(() => setProgress(null));
+  };
 
   const handleSave: SaveEntity = async (patch) => {
     // `prepare` of the fields made sure that there is one.
@@ -280,15 +305,29 @@ export function NewEntityForm({
             )}
           </Alert>
         )}
-        {/* Place and code. */}
-        <NewEntityFields
-          kind={kind}
-          places={places}
-          generatedCodePrefix={generatedCodePrefix}
-          initial={initial}
-          value={identity}
-          onChange={setIdentity}
-        />
+        {/* The files of a dataset; for everything else, place and code. */}
+        {kind === "DATASET" ? (
+          <Box component="section" aria-labelledby="new-entity-files">
+            <Title order={2} size="h3" mb="xs" id="new-entity-files">
+              {ENTITY_SECTION_TITLES.files}
+            </Title>
+            <NewDatasetFiles
+              value={files}
+              onChange={setFiles}
+              progress={progress}
+              onCancel={() => upload.current?.abort()}
+            />
+          </Box>
+        ) : (
+          <NewEntityFields
+            kind={kind}
+            places={places}
+            generatedCodePrefix={generatedCodePrefix}
+            initial={initial}
+            value={identity}
+            onChange={setIdentity}
+          />
+        )}
         {/* The properties of the type, if it has any. */}
         {shownAssignments.length > 0 && (
           <>

@@ -13,6 +13,10 @@ export interface CollectionOverview extends PropertiesOverview {
   canEdit: boolean;
   /** Whether the page offers to create an object in it. */
   canCreate: boolean;
+  /** Whether the page offers to create a dataset in it. */
+  canCreateDataset: boolean;
+  /** Whether the page offers to add files to it, if the server has such files. */
+  canUploadFiles: boolean;
   /** The first ones, see `LIST_PAGE_SIZE`. */
   objects: ListPage<WithName<OpenbisObject>>;
   /** The first datasets of the collection itself and of its objects. */

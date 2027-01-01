@@ -5,12 +5,18 @@ import { expect, fn, waitFor } from "storybook/test";
 import { collectionOldRuns } from "@/lib/mocks/entityShapes/entityShapeCases";
 import { getCollectionTypeChoiceMock } from "@/lib/collections/newCollectionProvider";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
+import { getDatasetTypeChoiceMock } from "@/lib/datasets/newDatasetProvider";
+import { allMockObjects } from "@/lib/mocks/mockEntities";
 import { getObjectTypeChoiceMock } from "@/lib/objects/newObjectProvider";
 import { permId } from "@/lib/mocks/entityBuilders";
 import { toPlaceId } from "@/lib/utils/entityHref";
 import { EntityTypePicker } from "./EntityTypePicker.client";
 
 const collection = findMockCollection("QD_STABILITY_TEST");
+
+const objectWithDatasets = allMockObjects.find(
+  ({ code }) => code === "QD_B1_001",
+)!;
 
 const meta = {
   title: "Entities/Create/EntityTypePicker",
@@ -159,5 +165,22 @@ export const ForChild: Story = {
         .getByRole("link", { name: /^PRECURSOR_SOLUTION/ })
         .getAttribute("href"),
     ).toContain("parent=20240115093015001-5001");
+  },
+};
+
+/** For a dataset of an object; no other kind can be created from here. */
+export const Dataset: Story = {
+  args: getDatasetTypeChoiceMock(toPlaceId(objectWithDatasets))!,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "New dataset" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: /^RAW_DATA.*2 datasets/ }),
+    ).toHaveAttribute(
+      "href",
+      `/create/dataset?type=RAW_DATA&in=${encodeURIComponent(toPlaceId(objectWithDatasets))}`,
+    );
+    await expect(canvas.queryByRole("navigation")).toBeNull();
   },
 };

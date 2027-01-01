@@ -1,6 +1,7 @@
 // Mock data provider for objects
 // This will be replaced with real openBIS API calls in Phase 2
 
+import { acceptsDatasets } from "@/lib/datasets/newDatasetProvider";
 import { getMockDatasets, getMockObjects } from "@/lib/mocks/mockEntities";
 import {
   getMockProperties,
@@ -38,6 +39,8 @@ export function getObjectOverviewMock(permId: string): ObjectOverview | null {
     object: { ...object, properties },
     canEdit: true,
     canCreate: true,
+    canCreateDataset: acceptsDatasets(object),
+    canUploadFiles: !object.frozenForFiles,
     parents: loadMockRefs(object.parents),
     children: loadMockRefs(object.children),
     container,

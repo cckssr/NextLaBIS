@@ -2,6 +2,7 @@
 // This will be replaced with real openBIS API calls in Phase 2
 
 import { firstPageOf } from "@/lib/entities/entityList";
+import { acceptsDatasets } from "@/lib/datasets/newDatasetProvider";
 import {
   getDatasetListMock,
   getObjectListMock,
@@ -33,6 +34,8 @@ export function getCollectionOverviewMock(
     collection: { ...collection, properties },
     canEdit: true,
     canCreate: true,
+    canCreateDataset: acceptsDatasets(collection),
+    canUploadFiles: !collection.frozenForFiles,
     objects: getObjectListMock(firstPageOf({ kind: "OBJECT", place })),
     datasets: getDatasetListMock(firstPageOf({ kind: "DATASET", place })),
   };

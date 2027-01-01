@@ -17,7 +17,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type {
   EntityTypeChoice,
-  TypedCreatableKind,
+  TypedEntityKind,
 } from "@/lib/entities/newEntity";
 import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
@@ -36,7 +36,7 @@ function TypeList({
   placeId,
   parentId,
 }: {
-  kind: TypedCreatableKind;
+  kind: TypedEntityKind;
   title: string | null;
   found: FoundEntityType[];
   placeId?: string;
@@ -93,7 +93,7 @@ function TypeList({
 }
 
 /**
- * First step of creating an object or a collection: which type.
+ * First step of creating an object, a collection, or a dataset: which type.
  *
  * - The type the place is meant for and those it has already come first.
  * - The search also finds a type by the labels and codes of its fields, for users who do not
@@ -146,7 +146,7 @@ export function EntityTypePicker({
       {backTo ? (
         <NewEntityBackLink entity={backTo} />
       ) : (
-        <NewEntityKindNav current={kind} />
+        kind !== "DATASET" && <NewEntityKindNav current={kind} />
       )}
       <Stack gap={4}>
         <Title order={1} size="h2">

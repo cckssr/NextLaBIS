@@ -73,6 +73,7 @@ async function callJsonRpc<T>(
   url: string,
   method: string,
   params: readonly unknown[],
+  timeoutMs = TIMEOUT_MS,
 ): Promise<T> {
   let answer: { result?: T; error?: RpcErrorDto | null };
   try {
@@ -87,7 +88,7 @@ async function callJsonRpc<T>(
       }),
       // Every user sees different data.
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     // Errors of the API come with status 200. Another status is from the web
     // server, e.g. 503 while openBIS starts.
@@ -116,9 +117,12 @@ export function callDataStore<T>(
   session: OpenbisSession,
   method: string,
   params: readonly unknown[] = [],
+  timeoutMs?: number,
 ): Promise<T> {
-  return callJsonRpc(toServerUrl(session, DATA_STORE_API_PATH), method, [
-    session.token,
-    ...params,
-  ]);
+  return callJsonRpc(
+    toServerUrl(session, DATA_STORE_API_PATH),
+    method,
+    [session.token, ...params],
+    timeoutMs,
+  );
 }

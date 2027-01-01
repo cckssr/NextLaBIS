@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { runAsUser } from "@/lib/auth/getSession";
+import { canUploadFiles } from "@/lib/files/canUploadFiles";
 import { getEditAccess } from "@/lib/entities/getEditAccess";
 import { fetchCanCreate } from "@/lib/openbis/fetchCanCreate";
 import { fetchObjectOverview } from "@/lib/openbis/fetchObjectOverview";
@@ -28,11 +29,24 @@ export const getObjectOverview = cache(
       ]);
       if (!overview) return null;
       // A copy starts in the same place.
+      const { acceptsDatasets, ...shown } = overview;
       const { project, space } = overview.object;
       const place = project?.identifier ?? (space && `/${space.code}`);
-      const canCreate =
-        place != null && (await fetchCanCreate(session, "OBJECT", place));
-      return { ...overview, ...access, canCreate };
+      const [canCreate, mayCreateDatasets] = await Promise.all([
+        place != null && fetchCanCreate(session, "OBJECT", place),
+        place != null && fetchCanCreate(session, "DATASET", place),
+      ]);
+      return {
+        ...shown,
+        ...access,
+        canCreate,
+        canCreateDataset: mayCreateDatasets && acceptsDatasets,
+        canUploadFiles: canUploadFiles(
+          overview.object,
+          access.canEdit,
+          mayCreateDatasets,
+        ),
+      };
     });
   },
 );

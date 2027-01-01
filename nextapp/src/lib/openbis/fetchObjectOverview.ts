@@ -32,8 +32,11 @@ const OBJECT_OVERVIEW = dto("sample.fetchoptions.SampleFetchOptions", {
 /** What openBIS knows of the page of an object; editing is up to the app. */
 export type OpenbisObjectOverview = Omit<
   ObjectOverview,
-  "draftKey" | "canEdit" | "canCreate"
->;
+  "draftKey" | "canEdit" | "canCreate" | "canCreateDataset" | "canUploadFiles"
+> & {
+  /** Neither the object nor its collection is frozen for datasets. */
+  acceptsDatasets: boolean;
+};
 
 /**
  * Loads what the page of an object shows.
@@ -54,7 +57,11 @@ export async function fetchObjectOverview(
   if (!object) return null;
 
   const reader = createDtoReader(result);
+  const collection =
+    object.experiment === null ? null : reader.read(object.experiment);
   return {
+    acceptsDatasets:
+      !object.frozenForDataSets && !collection?.frozenForDataSets,
     object: {
       ...toObject(reader, object),
       properties: toProperties(reader, object),

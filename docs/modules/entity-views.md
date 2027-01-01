@@ -11,7 +11,7 @@ covers:
   - nextapp/src/lib/history
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `history/` for the page with the past changes, `create/` for new entities), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`, `nextapp/src/lib/history/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `history/` for the page with the past changes, `create/` for new entities, `upload/` to add files), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`, `nextapp/src/lib/history/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -120,6 +120,24 @@ A space, a project, or a collection can have thousands of objects, and a collect
 - **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
 
 The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+
+### Uploading files
+
+There are two ways to store files, and they are for different purposes:
+
+| | Dataset | Files of an object or a collection |
+| --- | --- | --- |
+| Server | openBIS 7 and 20.10 | Only openBIS 7 |
+| Starts with | *New dataset* in *Datasets* ([Creating entities](#creating-entities)) | *Upload files* in *Files* (`UploadFilesButton`) |
+| Type and properties | Yes | No |
+| Later changes | None, for good | Files can be added |
+
+Both use `UploadFiles` to choose files and to show the progress, and both send the files in parts through NextLaBIS ([decision 28](../decisions/0028-upload-files-in-parts.md)).
+
+- **Files and whole folders can be dropped or chosen.** They keep their paths.
+- **What openBIS would refuse is shown before the upload** (`findUploadErrors`): names with characters it does not accept, and names that are taken. Nothing is ever overwritten.
+- **A part that gets lost is sent again**, twice at most. Then the upload stops, and says at which file. For an object or a collection, files that were complete by then stay; the others remain in the dialog.
+- **The buttons appear only if the user has the right**, and if nothing is frozen for it ([who can upload](openbis.md#who-can-upload)).
 
 ## History
 
@@ -232,19 +250,20 @@ To make another part of a page editable, add its field to `EntityPatch` and `mer
 
 ## Creating entities
 
-New objects, collections, and projects are made on pages of their own below `/create`. An object or a collection takes two steps: its type, then the form of that type. A project has no type, so it has only the form. Every choice is in the address (`newEntityHref`), so the form of a type in a collection can be a bookmark.
+New objects, collections, projects, and datasets are made on pages of their own below `/create`. An object, a collection, or a dataset takes two steps: its type, then the form of that type. A project has no type, so it has only the form. Every choice is in the address (`newEntityHref`), so the form of a type in a collection can be a bookmark.
 
 | Part | Role |
 | --- | --- |
-| `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection. *New child* and *Duplicate* are in the [menu](#actions-for-the-whole-entity) of an object |
+| `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection, *New dataset* on that of a collection or object. *New child* and *Duplicate* are in the [menu](#actions-for-the-whole-entity) of an object |
 | `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
 | `NewEntitySkeleton` | Outline of these pages while they load |
 | `EntityTypePicker` | The types, each a link to its form |
-| `NewEntityForm` | The form for an object or a collection; an `EntityEditProvider` that starts in edit mode |
+| `NewEntityForm` | The form for an object, a collection, or a dataset; an `EntityEditProvider` that starts in edit mode |
 | `NewProjectForm` | The same for a project, with `NewProjectDescription` instead of properties |
 | `NewEntityFields` | Place and code, a part of the edit mode like the properties |
+| `NewDatasetFiles` | The files of a dataset, instead of place and code |
 
-For all of them:
+For all of them, with some exceptions for [datasets](#new-datasets):
 
 - **The place is the level above**: a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Only places where the user may create this kind are offered ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)), and none that are frozen for it. The buttons on the entity pages follow the same rule.
 - **The code can stay empty, except for projects.** The server gives the next one as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)): by type for objects, `<PROJECT>_EXP_<n>` for collections. It gives none to projects.
@@ -262,6 +281,13 @@ Only for objects, because they come in series:
 - **An object can be linked to parents and children at once**, with the same `ObjectRelationFields` as on its page.
 - **A duplicate takes over the parents of its source, but not the children.** It comes from the same materials, but nothing was made from it. The user can remove the parents in the form. Parents that are frozen for children are left out.
 - **_Create another_ duplicates the object just created.** The address then names the source, so a local draft of the form stays valid after a reload. The form confirms the last object itself, because a notification would cover the bar.
+
+### New datasets
+
+- **A dataset belongs to the object or collection the user came from.** There are often thousands, so the form offers no others, and *Create* in the header has no datasets.
+- **It has no code to enter**, because openBIS chooses it.
+- **Its files are mandatory**, because none can be added later. The form says so.
+- **openBIS checks the values before the files are sent** (`/api/uploads`), so nobody waits for the upload of a large file to read that a value is wrong. Then the browser sends the files, and last it creates the dataset.
 
 ## Dashboard
 

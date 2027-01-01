@@ -1,4 +1,9 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import type {
+  DatasetCreation,
+  UploadedDatasetCreation,
+} from "@/lib/datasets/model";
+import { isUploadId } from "@/lib/files/uploadParams";
 import type { ProjectCreation } from "@/lib/projects/model";
 import type { EntityCreation, TypedCreatableKind } from "./newEntity";
 import { isPropertyValues, isRecord, isTextList } from "./requestBody";
@@ -6,7 +11,8 @@ import { isPropertyValues, isRecord, isTextList } from "./requestBody";
 /** What the browser sends to create an entity, with its kind. */
 export type AnyEntityCreation =
   | { kind: "PROJECT"; data: ProjectCreation }
-  | { kind: TypedCreatableKind; data: EntityCreation };
+  | { kind: TypedCreatableKind; data: EntityCreation }
+  | { kind: "DATASET"; data: UploadedDatasetCreation };
 
 const isText = (value: unknown) => typeof value === "string";
 
@@ -28,6 +34,17 @@ const TYPED_CHECKS: Checks<EntityCreation> = {
   properties: isPropertyValues,
   parents: optional(isTextList),
   children: optional(isTextList),
+};
+
+const DATASET_CHECKS: Checks<DatasetCreation> = {
+  typeCode: isText,
+  placeId: isText,
+  properties: isPropertyValues,
+};
+
+const UPLOADED_DATASET_CHECKS: Checks<UploadedDatasetCreation> = {
+  ...DATASET_CHECKS,
+  uploadId: isUploadId,
 };
 
 /** Whether the body has all fields in their form, and no others. */
@@ -53,9 +70,19 @@ export function parseEntityCreation(
     return matches(body, PROJECT_CHECKS)
       ? { kind, data: body as unknown as ProjectCreation }
       : null;
+  if (kind === "DATASET")
+    return matches(body, UPLOADED_DATASET_CHECKS)
+      ? { kind, data: body as unknown as UploadedDatasetCreation }
+      : null;
   if (kind !== "COLLECTION" && kind !== "OBJECT") return null;
   const hasLinks = "parents" in body || "children" in body;
   return matches(body, TYPED_CHECKS) && (kind === "OBJECT" || !hasLinks)
     ? { kind, data: body as unknown as EntityCreation }
     : null;
 }
+
+/** Reads a new dataset before its files are uploaded; `null` if it is none. */
+export const parseDatasetCreation = (body: unknown): DatasetCreation | null =>
+  isRecord(body) && matches(body, DATASET_CHECKS)
+    ? (body as unknown as DatasetCreation)
+    : null;

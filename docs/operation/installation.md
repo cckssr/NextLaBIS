@@ -74,7 +74,8 @@ curl https://openbis.example.org/openbis/openbis/rmi-application-server-v3.json 
 NextLaBIS only listens on the same computer, on port 3000. A web server receives the users and passes them on. `nginx.conf`, in the release and in the folder `examples` of the archive, is a complete example for nginx: change the host name and the paths of the certificate. Another web server must
 
 - pass on the header `Host`, and set `X-Forwarded-Proto` to `https`, so that the cookie of the login is only sent with https,
-- not buffer the answers, because pages arrive in parts.
+- not buffer the answers, because pages arrive in parts,
+- accept requests of up to 8 MiB, because files are uploaded in parts of this size. nginx accepts only 1 MiB without `client_max_body_size`.
 
 ## Check it
 
@@ -133,5 +134,6 @@ An upgrade replaces the program, never the settings or the look. All users have 
 | `/api/health/openbis` says `unreachable`             | The log has the reason in `cause`                      | `ENOTFOUND` or `ECONNREFUSED`: wrong address or firewall. `SELF_SIGNED_CERT_IN_CHAIN` or similar: see [Settings](#settings) |
 | `/api/health/openbis` says `unsupported`             | openBIS is older than 20.10                            | Upgrade openBIS                                                                                                             |
 | The login works, but files are missing               | `OPENBIS_URL` leads directly to the application server | Use the address of the web server                                                                                           |
+| Uploads fail, and a web server is named as the reason | It limits the size of a request | Allow 8 MiB, see [Set up https](#set-up-https) |
 | Users are signed out again and again                 | Several NextLaBIS servers run behind one address       | Run only one; the sessions are in its memory                                                                                |
 | An error page shows a code                           | An error on the server                                 | Search the code in the log, see [Errors and logging](../modules/logging.md)                                                 |

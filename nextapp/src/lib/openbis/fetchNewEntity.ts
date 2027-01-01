@@ -2,8 +2,10 @@ import type { NewCollectionQuery } from "@/lib/collections/model";
 import { copyableProperties } from "@/lib/entities/copyableProperties";
 import { getEntityName } from "@/lib/entities/getEntityName";
 import type { NewEntity } from "@/lib/entities/newEntity";
+import type { NewDatasetQuery } from "@/lib/datasets/model";
 import type { NewObjectQuery } from "@/lib/objects/model";
 import { toPlaceId } from "@/lib/utils/entityHref";
+import { fetchDatasetPlace } from "./fetchDatasetPlace";
 import { fetchEntityType } from "./fetchEntityType";
 import { fetchObjectOverview } from "./fetchObjectOverview";
 import { fetchParent } from "./fetchParent";
@@ -90,6 +92,32 @@ export async function fetchNewCollection(
     referenceObjects: [],
     places,
     place: places.find((place) => toPlaceId(place) === projectId) ?? null,
+    source: null,
+  };
+}
+
+/**
+ * Loads what the form for a new dataset needs.
+ *
+ * @returns `null` if there is no such type or place, or the user cannot create
+ *   datasets there
+ */
+export async function fetchNewDataset(
+  session: OpenbisSession,
+  { typeCode, placeId }: NewDatasetQuery,
+): Promise<OpenbisNewEntity | null> {
+  const [type, place] = await Promise.all([
+    fetchEntityType(session, "DATASET", typeCode),
+    fetchDatasetPlace(session, placeId),
+  ]);
+  if (!type || !place) return null;
+  return {
+    kind: "DATASET",
+    ...type,
+    properties: {},
+    referenceObjects: [],
+    places: [place],
+    place,
     source: null,
   };
 }

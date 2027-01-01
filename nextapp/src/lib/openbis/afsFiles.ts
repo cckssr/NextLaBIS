@@ -2,7 +2,7 @@ import type { FileContent } from "@/lib/files/model";
 import type { OpenbisFile, OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { withoutSessionToken } from "./classifyError";
 import { OpenbisError, type OpenbisErrorCategory } from "./OpenbisError";
-import { openTransfer, readText } from "./openTransfer";
+import { openTransfer, readText, type TransferRequest } from "./openTransfer";
 import type { OpenbisSession } from "./rpc";
 
 // AFS, the file server of openBIS 7, has files directly on objects and
@@ -14,6 +14,8 @@ const LIST_TIMEOUT_MS = 30_000;
 const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["session", /^Session .* doesn't exist$/],
   ["permission", /^Session .* don't have rights /],
+  ["permission", /^Unknown error of type UserFailureException.*Access denied/s],
+  ["conflict", /^Path given to: \w+ - In store: /s],
   ["notFound", /^Unknown error of type NoSuchFileException/],
   ["notFound", /^'.*' is not a file\.$/s],
 ];
@@ -31,28 +33,55 @@ async function toError(response: Response): Promise<OpenbisError> {
   const [category] = PATTERNS.find(([, pattern]) => pattern.test(text)) ?? [
     "server" as const,
   ];
-  // The text for a missing file has its path on the disk of the server.
-  return category === "notFound"
-    ? new OpenbisError(category, "AFS has no such file")
+  // These texts have the path on the disk of the server.
+  if (category === "notFound")
+    return new OpenbisError(category, "AFS has no such file");
+  return category === "conflict"
+    ? new OpenbisError(category, "AFS has such a file already")
     : new OpenbisError(category, withoutSessionToken(text));
 }
 
-async function callAfs(
+/** AFS does not read `+` as a space. */
+const encode = (params: Record<string, string>) =>
+  new URLSearchParams(params).toString().replaceAll("+", "%20");
+
+/** Data of a file, or the parameters of a method that changes something. */
+interface AfsRequest {
+  method: TransferRequest["method"];
+  body: Uint8Array<ArrayBuffer> | Record<string, string>;
+}
+
+/** Calls a method of AFS, by default with a GET. */
+export async function callAfs(
   session: OpenbisSession,
   route: "api" | "download",
   params: Record<string, string>,
   signal?: AbortSignal,
+  request?: AfsRequest,
 ): Promise<Response> {
-  const query = new URLSearchParams({ ...params, sessionToken: session.token });
+  const token = { sessionToken: session.token };
+  const isData = request?.body instanceof Uint8Array;
   const response = await openTransfer(
     session,
-    // AFS does not read `+` as a space.
-    `/afs-server/${route}?${query.toString().replaceAll("+", "%20")}`,
+    request && !isData
+      ? `/afs-server/${route}`
+      : `/afs-server/${route}?${encode({ ...params, ...token })}`,
     signal,
+    request && {
+      method: request.method,
+      body:
+        request.body instanceof Uint8Array
+          ? request.body
+          : encode({ ...request.body, ...token }),
+    },
   );
   if (!response.ok) throw await toError(response);
   return response;
 }
+
+/** The trash of AFS, and files that are not complete (`uploadAfsFile.ts`). */
+const isHidden = ({ path }: OpenbisFile) =>
+  path.startsWith("/.afs.trash/") || /^\/\.[0-9a-f-]{36}\.part$/.test(path);
 
 /**
  * Loads the files stored directly on an object or a collection, without
@@ -62,12 +91,28 @@ export async function fetchAfsFiles(
   session: OpenbisSession,
   ownerPermId: OpenbisPermId | string,
 ): Promise<OpenbisFile[]> {
+  const files = await fetchAfsFolder(session, ownerPermId, "/", true);
+  return files.filter((file) => !file.directory && !isHidden(file));
+}
+
+/** Loads the files and folders in a folder; none if it does not exist. */
+export async function fetchAfsFolder(
+  session: OpenbisSession,
+  ownerPermId: OpenbisPermId | string,
+  folder: string,
+  recursively = false,
+): Promise<OpenbisFile[]> {
   let text: string;
   try {
     const response = await callAfs(
       session,
       "api",
-      { method: "list", owner: ownerPermId, source: "/", recursively: "true" },
+      {
+        method: "list",
+        owner: ownerPermId,
+        source: folder,
+        recursively: String(recursively),
+      },
       AbortSignal.timeout(LIST_TIMEOUT_MS),
     );
     text = await readText(response);
@@ -92,8 +137,7 @@ export async function fetchAfsFiles(
         size: size ? Number(size) : undefined,
         lastModified: modified ? new Date(Number(modified)) : undefined,
       };
-    })
-    .filter(({ directory }) => !directory);
+    });
 }
 
 /** Opens a file stored directly on an object or a collection. */
