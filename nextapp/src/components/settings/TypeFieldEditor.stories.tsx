@@ -93,6 +93,67 @@ export const WithoutLimits: Story = {
   },
 };
 
+/** openBIS 7 refuses new mandatory properties in its own types. */
+export const InternalType: Story = {
+  args: {
+    type: {
+      ...xrd,
+      isInternal: true,
+      assignments: xrd.assignments.map((assignment, index) => ({
+        ...assignment,
+        mandatory: index === 0,
+      })),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("checkbox", { name: `${second.label} is mandatory` }),
+    ).toBeDisabled();
+    // One that already is can change, also back.
+    const mandatory = canvas.getByRole("checkbox", {
+      name: `${first.label} is mandatory`,
+    });
+    await userEvent.click(mandatory);
+    await expect(mandatory).not.toBeChecked();
+    await userEvent.click(mandatory);
+    await expect(mandatory).toBeChecked();
+  },
+};
+
+/** Nobody sees the datasets of this type, so its properties can only go. */
+export const FilesType: Story = {
+  args: {
+    type: {
+      ...xrd,
+      kind: "DATASET",
+      code: "FILES",
+      isInternal: true,
+      entityCount: 0,
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(
+      canvas.queryByRole("button", { name: /^Add|^Move/ }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: `Actions for ${first.label}` }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove from type" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith(
+      "DATASET",
+      "FILES",
+      expect.objectContaining({
+        fields: expect.not.arrayContaining([
+          expect.objectContaining({ code: first.code }),
+        ]),
+      }),
+    );
+  },
+};
+
 /** The arrow keys on the handle move a property, and the focus goes with it. */
 export const Reorder: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {

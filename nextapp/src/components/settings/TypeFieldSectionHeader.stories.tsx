@@ -49,6 +49,15 @@ export const WithoutName: Story = {
   args: { section: { id: UNTITLED, title: "", fields: [] } },
 };
 
+/** In the type for files, sections cannot change. */
+export const ReadOnly: Story = {
+  args: { isReadOnly: true, children: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  },
+};
+
 /** openBIS refuses to rename a section with one of its own properties. */
 export const Internal: Story = {
   args: {

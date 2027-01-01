@@ -44,6 +44,10 @@ export interface TypeFieldRowProps {
   isNew: boolean;
   /** Whether the server can check values (openBIS 7). */
   canLimitValues: boolean;
+  /** Whether openBIS lets it become mandatory. @default true */
+  canBeMandatory?: boolean;
+  /** It can only be removed. @default false */
+  isReadOnly?: boolean;
   /** What openBIS refused about it. */
   error?: string;
   /** What may be wrong with its settings. */
@@ -69,6 +73,8 @@ export function TypeFieldRow({
   field: { assignment, isRemoved },
   isNew,
   canLimitValues,
+  canBeMandatory = true,
+  isReadOnly = false,
   error,
   warning,
   patternError,
@@ -82,7 +88,8 @@ export function TypeFieldRow({
   onRemove,
   onRestore,
 }: TypeFieldRowProps) {
-  const { propertyType, managedInternally: isLocked = false } = assignment;
+  const { propertyType, managedInternally: isInternal = false } = assignment;
+  const isLocked = isInternal || isReadOnly;
   const { code, label } = propertyType;
   const isComputed = assignment.plugin?.type === "DYNAMIC_PROPERTY";
   const patternType = assignment.patternType ?? "NONE";
@@ -101,7 +108,7 @@ export function TypeFieldRow({
     >
       {/* Handle to drag the row, also with the arrow keys. */}
       <Table.Td pe={0} w={36}>
-        <DragHandle id={code} name={label} onStep={onStep} />
+        {!isReadOnly && <DragHandle id={code} name={label} onStep={onStep} />}
       </Table.Td>
       {/* What the property is, and what is wrong with it. */}
       <Table.Td style={{ overflowWrap: "anywhere" }}>
@@ -119,7 +126,7 @@ export function TypeFieldRow({
               New
             </Badge>
           )}
-          {isLocked && (
+          {isInternal && (
             <Tooltip
               label="Belongs to openBIS: only its place within the section can change."
               multiline
@@ -180,8 +187,8 @@ export function TypeFieldRow({
             <Checkbox
               aria-label={`${label} is mandatory`}
               checked={assignment.mandatory}
-              // Nobody could fill it in.
-              disabled={isLocked || isComputed}
+              // Nobody could fill in what a script sets.
+              disabled={isLocked || isComputed || !canBeMandatory}
               onChange={(event) =>
                 onChange({ mandatory: event.currentTarget.checked })
               }
@@ -259,60 +266,69 @@ export function TypeFieldRow({
           </Table.Td>
           {/* Everything else, also for who cannot drag. */}
           <Table.Td ps={0} w={36}>
-            <Menu position="bottom-end" withinPortal>
-              <Menu.Target>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label={`Actions for ${label}`}
-                >
-                  <IconDotsVertical size={16} aria-hidden />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconArrowUp size={14} aria-hidden />}
-                  onClick={() => onStep(-1)}
-                >
-                  Move up
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconArrowDown size={14} aria-hidden />}
-                  onClick={() => onStep(1)}
-                >
-                  Move down
-                </Menu.Item>
-                {!isLocked && targets.length > 0 && (
-                  <Menu.Sub>
-                    <Menu.Sub.Target>
-                      <Menu.Sub.Item
-                        leftSection={
-                          <IconFolderSymlink size={14} aria-hidden />
-                        }
-                      >
-                        Move to section
-                      </Menu.Sub.Item>
-                    </Menu.Sub.Target>
-                    <Menu.Sub.Dropdown mah={320} style={{ overflowY: "auto" }}>
-                      {targets.map(({ id, name }) => (
-                        <Menu.Item key={id} onClick={() => onMoveTo(id)}>
-                          {name}
-                        </Menu.Item>
-                      ))}
-                    </Menu.Sub.Dropdown>
-                  </Menu.Sub>
-                )}
-                {!isLocked && (
-                  <Menu.Item
-                    color="danger"
-                    leftSection={<IconTrash size={14} aria-hidden />}
-                    onClick={onRemove}
+            {!(isReadOnly && isInternal) && (
+              <Menu position="bottom-end" withinPortal>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label={`Actions for ${label}`}
                   >
-                    Remove from type
-                  </Menu.Item>
-                )}
-              </Menu.Dropdown>
-            </Menu>
+                    <IconDotsVertical size={16} aria-hidden />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  {!isReadOnly && (
+                    <>
+                      <Menu.Item
+                        leftSection={<IconArrowUp size={14} aria-hidden />}
+                        onClick={() => onStep(-1)}
+                      >
+                        Move up
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconArrowDown size={14} aria-hidden />}
+                        onClick={() => onStep(1)}
+                      >
+                        Move down
+                      </Menu.Item>
+                    </>
+                  )}
+                  {!isLocked && targets.length > 0 && (
+                    <Menu.Sub>
+                      <Menu.Sub.Target>
+                        <Menu.Sub.Item
+                          leftSection={
+                            <IconFolderSymlink size={14} aria-hidden />
+                          }
+                        >
+                          Move to section
+                        </Menu.Sub.Item>
+                      </Menu.Sub.Target>
+                      <Menu.Sub.Dropdown
+                        mah={320}
+                        style={{ overflowY: "auto" }}
+                      >
+                        {targets.map(({ id, name }) => (
+                          <Menu.Item key={id} onClick={() => onMoveTo(id)}>
+                            {name}
+                          </Menu.Item>
+                        ))}
+                      </Menu.Sub.Dropdown>
+                    </Menu.Sub>
+                  )}
+                  {!isInternal && (
+                    <Menu.Item
+                      color="danger"
+                      leftSection={<IconTrash size={14} aria-hidden />}
+                      onClick={onRemove}
+                    >
+                      Remove from type
+                    </Menu.Item>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
+            )}
           </Table.Td>
         </>
       )}

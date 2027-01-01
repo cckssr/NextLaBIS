@@ -36,6 +36,11 @@ import {
   UNTITLED,
   type EditedSection,
 } from "@/lib/masterdata/fieldEditor";
+import {
+  canBeMandatory,
+  FILES_TYPE_NOTE,
+  isFilesType,
+} from "@/lib/masterdata/internalTypes";
 import { getPatternError } from "@/lib/masterdata/patternHelp";
 import { afterPointerPress } from "@/components/properties/base/afterPointerPress";
 import type {
@@ -116,6 +121,7 @@ export function TypeFieldEditor({
   onSearchObjects,
 }: TypeFieldEditorProps) {
   const { kind, code: typeCode, assignments } = type;
+  const isReadOnly = isFilesType(type);
   const router = useRouter();
   const [sections, setSections] = useState(() => toEditedSections(assignments));
   const [tab, setTab] = useState<string | null>("fields");
@@ -248,7 +254,12 @@ export function TypeFieldEditor({
       : `[data-field="${CSS.escape(key)}"] :is(input[data-error], [data-handle])`;
     // After the tab has opened.
     setTimeout(() => {
-      const target = tableRef.current?.querySelector<HTMLElement>(selector);
+      const target =
+        tableRef.current?.querySelector<HTMLElement>(selector) ??
+        // A property that can only be removed has no handle.
+        tableRef.current?.querySelector<HTMLElement>(
+          `[data-field="${CSS.escape(key)}"] button`,
+        );
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "center" });
     });
@@ -426,15 +437,21 @@ export function TypeFieldEditor({
         <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
           Edit fields of {typeCode}
         </Title>
-        <Button
-          variant="default"
-          leftSection={<IconPlus size={16} aria-hidden />}
-          onClick={handleAddSection}
-          disabled={tab !== "fields"}
-        >
-          Add section
-        </Button>
+        {!isReadOnly && (
+          <Button
+            variant="default"
+            leftSection={<IconPlus size={16} aria-hidden />}
+            onClick={handleAddSection}
+            disabled={tab !== "fields"}
+          >
+            Add section
+          </Button>
+        )}
       </Group>
+      {/* Why properties can only be removed. */}
+      {isReadOnly && (
+        <Text size="sm">{FILES_TYPE_NOTE} Existing ones can be removed.</Text>
+      )}
       {/* The list of fields, or the form they make. */}
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>
@@ -455,6 +472,9 @@ export function TypeFieldEditor({
                         Nobody can save an entity without a value. If there are
                         entities without one, you are asked for a value for them
                         when you save.
+                        {type.isInternal &&
+                          canLimitValues &&
+                          " This type belongs to openBIS, which does not let a property become mandatory in it."}
                       </SettingHint>
                     </Group>
                   </Table.Th>
@@ -509,6 +529,7 @@ export function TypeFieldEditor({
                       place.besideId === undefined
                     }
                     columnCount={columnCount}
+                    isReadOnly={isReadOnly}
                     onRename={(title) =>
                       setSections((now) =>
                         now.map((s) =>
@@ -523,13 +544,15 @@ export function TypeFieldEditor({
                       setSections((now) => dissolveSection(now, section.id))
                     }
                   >
-                    <AddPropertyButton
-                      propertyTypes={addable}
-                      sectionName={nameOf(section)}
-                      loading={loadingIn === section.id}
-                      onAdd={(code) => handleAdd(section.id, code)}
-                      onCreate={() => setCreatingIn(section.id)}
-                    />
+                    {!isReadOnly && (
+                      <AddPropertyButton
+                        propertyTypes={addable}
+                        sectionName={nameOf(section)}
+                        loading={loadingIn === section.id}
+                        onAdd={(code) => handleAdd(section.id, code)}
+                        onCreate={() => setCreatingIn(section.id)}
+                      />
+                    )}
                   </TypeFieldSectionHeader>
                   {section.fields.length === 0 && section.id !== UNTITLED && (
                     <Table.Tr>
@@ -553,6 +576,12 @@ export function TypeFieldEditor({
                         field={field}
                         isNew={isNew}
                         canLimitValues={canLimitValues}
+                        canBeMandatory={canBeMandatory(
+                          type,
+                          stored.get(code),
+                          canLimitValues,
+                        )}
+                        isReadOnly={isReadOnly}
                         error={fieldErrors[code]}
                         warning={
                           getFieldWarning(

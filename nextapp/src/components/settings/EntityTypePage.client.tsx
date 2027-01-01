@@ -15,6 +15,7 @@ import { Fragment } from "react";
 
 import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPreview.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import { FILES_TYPE_NOTE, isFilesType } from "@/lib/masterdata/internalTypes";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
 import { propertyTypeHref } from "@/lib/masterdata/typeHref";
 import type { SearchObjects } from "@/lib/objects/model";
@@ -79,6 +80,8 @@ export function EntityTypePage({
           {type.generatedCodePrefix &&
             ` · Generated codes start with ${type.generatedCodePrefix}`}
         </Text>
+        {/* Why it has no fields to edit. */}
+        {isFilesType(type) && <Text size="sm">{FILES_TYPE_NOTE}</Text>}
         {/* They would go with the type, so nobody can delete it. */}
         {type.limitedPropertyTypes.length > 0 && (
           <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
