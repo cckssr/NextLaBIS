@@ -35,6 +35,8 @@ export function FileDragHandle({
         role="button"
         tabIndex={0}
         size="sm"
+        // On a phone, the name needs the room; the menu has the same dialog.
+        visibleFrom="xs"
         variant="subtle"
         color="gray"
         aria-label={`Move ${name}`}

@@ -520,7 +520,7 @@ export function FileTable({
           size="xs"
           aria-label="Select all"
           // Above the other checkboxes, which have a handle before them.
-          ms={26}
+          ms={{ base: 0, xs: 26 }}
           checked={
             markedPaths.length > 0 && markedPaths.length === found.length
           }
