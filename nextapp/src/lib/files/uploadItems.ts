@@ -5,6 +5,8 @@ export interface UploadItem {
   /** Path it will have, without a slash at the start. */
   path: string;
   file: File;
+  /** Path it was chosen with, if the user has renamed it. */
+  originalPath?: string;
 }
 
 /** Datasets and the files of objects and collections have different servers. */
@@ -13,17 +15,22 @@ export type UploadTarget = "DATASET" | "ENTITY";
 /** Where the browser says a file was: in a dropped or a chosen folder. */
 type FileWithPath = File & { relativePath?: string };
 
+/** Files that macOS and Windows keep in every folder. */
+const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
+
 /**
- * The chosen files with their paths. macOS writes accents as characters of
+ * The chosen files with their paths, without those of the system. macOS writes accents as characters of
  * their own, which AFS refuses.
  */
 export const toUploadItems = (files: readonly File[]): UploadItem[] =>
-  files.map((file: FileWithPath) => ({
-    path: (file.relativePath || file.webkitRelativePath || file.name)
-      .replace(/^(\.?\/)+/, "")
-      .normalize("NFC"),
-    file,
-  }));
+  files
+    .filter(({ name }) => !SYSTEM_FILES.has(name))
+    .map((file: FileWithPath) => ({
+      path: (file.relativePath || file.webkitRelativePath || file.name)
+        .replace(/^(\.?\/)+/, "")
+        .normalize("NFC"),
+      file,
+    }));
 
 /** Adds files; one with the same path replaces the earlier one. */
 export function addUploadItems(
@@ -46,6 +53,7 @@ const REFUSED_CHARACTERS: Record<UploadTarget, RegExp> = {
 const MAX_NAME_BYTES = 215;
 
 function findNameError(name: string, target: UploadTarget): string | null {
+  if (["", ".", ".."].includes(name)) return "A file or folder needs a name";
   const refused = [...new Set(name.match(REFUSED_CHARACTERS[target]))];
   if (refused.length > 0) {
     const shown = refused.filter((character) => /\P{C}/u.test(character));
@@ -98,6 +106,77 @@ export function findUploadErrors(
     if (error) errors.set(path, error);
   }
   return errors;
+}
+
+/** The name with everything replaced that `findNameError` refuses. */
+function fixName(name: string, target: UploadTarget): string {
+  let fixed = name.replace(REFUSED_CHARACTERS[target], "_");
+  if (target === "ENTITY") fixed = fixed.replace(/^ +|[ .]+$/g, "");
+  const { stem, extension } = splitName(fixed || "_");
+  const bytes = (text: string) => new TextEncoder().encode(text).length;
+  if (bytes(stem + extension) <= MAX_NAME_BYTES) return stem + extension;
+  const characters = [...stem];
+  // Leaves room for a number, see `addNumber`.
+  while (
+    characters.length > 1 &&
+    bytes(characters.join("") + extension) > MAX_NAME_BYTES - 6
+  )
+    characters.pop();
+  return characters.join("") + extension;
+}
+
+function splitName(name: string) {
+  const dot = name.lastIndexOf(".");
+  return dot > 0
+    ? { stem: name.slice(0, dot), extension: name.slice(dot) }
+    : { stem: name, extension: "" };
+}
+
+/** `folder/a.txt` becomes `folder/a_2.txt`. */
+function addNumber(path: string, number: number): string {
+  const start = path.lastIndexOf("/") + 1;
+  const { stem, extension } = splitName(path.slice(start));
+  return `${path.slice(0, start)}${stem}_${number}${extension}`;
+}
+
+/** Gives a chosen file another path, and remembers the first one. */
+export const renameUploadItem = (
+  item: UploadItem,
+  path: string,
+): UploadItem => ({
+  ...item,
+  path,
+  originalPath: item.originalPath ?? item.path,
+});
+
+/**
+ * Renames the files that `findUploadErrors` refuses: other characters become
+ * `_`, and a name that is taken gets a number. What is left afterwards, e.g. a
+ * folder with the name of a file, the user has to decide.
+ */
+export function renameRefusedItems(
+  items: readonly UploadItem[],
+  target: UploadTarget,
+  existing: readonly string[] = [],
+): UploadItem[] {
+  const errors = findUploadErrors(items, target, existing);
+  const taken = new Set<string>();
+  const take = (path: string) =>
+    [path, ...foldersOf(path)].forEach((name) => taken.add(name));
+  existing.forEach(take);
+  items.forEach(({ path }) => !errors.has(path) && take(path));
+  return items.map((item) => {
+    if (!errors.has(item.path)) return item;
+    const fixed = item.path
+      .split("/")
+      .map((name) => fixName(name, target))
+      .join("/");
+    let path = fixed;
+    for (let number = 2; taken.has(path); number++)
+      path = addNumber(fixed, number);
+    take(path);
+    return path === item.path ? item : renameUploadItem(item, path);
+  });
 }
 
 /** Size of all files together. */

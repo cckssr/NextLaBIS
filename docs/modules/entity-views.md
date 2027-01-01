@@ -137,6 +137,8 @@ Both use `UploadFiles` to choose files and to show the progress, and both send t
 - **Files and whole folders can be dropped or chosen.** They keep their paths.
 - **What openBIS would refuse is shown before the upload** (`findUploadErrors`): names with characters it does not accept, and names that are taken. Nothing is ever overwritten.
 - **A part that gets lost is sent again**, twice at most. Then the upload stops, and says at which file. For an object or a collection, files that were complete by then stay; the others remain in the dialog.
+- **Refused files can be renamed or removed**, one by one or all at once (`renameRefusedItems`). The list keeps showing the original name.
+- **Leaving the page stops the upload**, and the page asks before (`UploadLeaveGuard`). For a dataset, nothing is created then.
 - **The buttons appear only if the user has the right**, and if nothing is frozen for it ([who can upload](openbis.md#who-can-upload)).
 
 ## History

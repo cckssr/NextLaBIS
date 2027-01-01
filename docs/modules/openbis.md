@@ -135,6 +135,7 @@ Both servers take a file in parts, and NextLaBIS passes each part on as it arriv
 
 **A file of an object or a collection** (AFS) gets a temporary name, `/.<id>.part`, until all parts are there. Then it is moved to its place.
 
+- **A part that arrives after its file was removed creates the file again.** The browser cannot know whether its last part is still on the way to AFS, so the server waits for it before it removes a cancelled upload (`runningUploads.ts`).
 - **Writing into an existing file does not shorten it**, so the end of a longer old file would stay. Moving refuses to overwrite.
 - **AFS confirms a move that it did not carry out**, if a folder in the path is a file. The result is therefore checked.
 - **The parts of one file must be sent one after the other.** AFS loses some that arrive at the same time. Different files can be sent together.

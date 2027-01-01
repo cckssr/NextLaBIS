@@ -1,11 +1,11 @@
 "use client";
 
 import { Button, Group, Modal, Stack } from "@mantine/core";
-import { useDisclosure, useWindowEvent } from "@mantine/hooks";
+import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconUpload } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   uploadEntityFiles,
@@ -14,6 +14,7 @@ import {
 } from "@/lib/files/uploadFiles";
 import {
   findUploadErrors,
+  renameRefusedItems,
   summarizeUploadErrors,
   type UploadItem,
 } from "@/lib/files/uploadItems";
@@ -21,6 +22,7 @@ import type { UploadOwner } from "@/lib/files/uploadParams";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { formatCount } from "@/lib/utils/pluralize";
 import { UploadFiles } from "./UploadFiles.client";
+import { UploadLeaveGuard } from "./UploadLeaveGuard.client";
 
 export interface UploadFilesButtonProps {
   owner: UploadOwner;
@@ -51,10 +53,8 @@ export function UploadFilesButton({
     [items, existing],
   );
 
-  // Another page would stop the upload.
-  useWindowEvent("beforeunload", (event) => {
-    if (progress) event.preventDefault();
-  });
+  // Nobody would see the rest of the upload, or could stop it.
+  useEffect(() => () => abort.current?.abort(), []);
 
   function handleClose() {
     if (progress) return;
@@ -77,7 +77,8 @@ export function UploadFilesButton({
       error: "The upload failed. Reload the page to see which files arrived.",
     }));
     setProgress(null);
-    if (done.size > 0 || result.ok) router.refresh();
+    // Also after a failure: the list can miss files of other users.
+    router.refresh();
     if (!result.ok) {
       setItems(items.filter(({ path }) => !done.has(path)));
       setError(
@@ -111,8 +112,9 @@ export function UploadFilesButton({
         title="Upload files"
         size="lg"
         centered
-        // A click beside it must not lose the chosen files.
+        // Neither a click beside it nor Escape may lose the chosen files.
         closeOnClickOutside={items.length === 0}
+        closeOnEscape={items.length === 0}
         withCloseButton={!progress}
         closeButtonProps={{ "aria-label": "Close" }}
       >
@@ -125,6 +127,9 @@ export function UploadFilesButton({
             }}
             errors={errors}
             error={error ?? summarizeUploadErrors(errors)}
+            onRenameRefused={() =>
+              setItems(renameRefusedItems(items, "ENTITY", existing))
+            }
             progress={progress}
           />
           <Group justify="flex-end">
@@ -146,6 +151,7 @@ export function UploadFilesButton({
           </Group>
         </Stack>
       </Modal>
+      <UploadLeaveGuard active={progress !== null} />
     </>
   );
 }

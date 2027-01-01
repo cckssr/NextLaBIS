@@ -11,12 +11,13 @@ import {
   Text,
 } from "@mantine/core";
 import { Dropzone } from "@mantine/dropzone";
-import { IconFolder, IconUpload, IconX } from "@tabler/icons-react";
-import type { Ref } from "react";
+import { IconFolder, IconPencil, IconUpload, IconX } from "@tabler/icons-react";
+import { useState, type Ref } from "react";
 
 import type { UploadProgress } from "@/lib/files/uploadFiles";
 import {
   addUploadItems,
+  renameUploadItem,
   totalSize,
   toUploadItems,
   type UploadItem,
@@ -24,6 +25,7 @@ import {
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { formatFileSize } from "@/lib/utils/formatFileSize";
 import { formatCount } from "@/lib/utils/pluralize";
+import { UploadPathInput } from "./UploadPathInput.client";
 
 /** Files listed at once; a folder can have thousands. */
 const LISTED_FILES = 50;
@@ -35,6 +37,8 @@ export interface UploadFilesProps {
   errors?: ReadonlyMap<string, string>;
   /** What is wrong with the files as a whole. */
   error?: string | null;
+  /** Gives all files with an error a path without one (`renameRefusedItems`). */
+  onRenameRefused?: () => void;
   /** While the files are sent; they cannot be changed then. */
   progress?: UploadProgress | null;
   /** Stops sending; without it, there is no button for that. */
@@ -50,17 +54,21 @@ export interface UploadFilesProps {
  *   folders with a button.
  * - A file with the path of an earlier one replaces it.
  * - Files that openBIS would refuse come first in the list, with the reason.
+ *   They can be renamed one by one, or all at once.
  */
 export function UploadFiles({
   items,
   onChange,
   errors = new Map(),
   error,
+  onRenameRefused,
   progress,
   onCancel,
   ref,
 }: UploadFilesProps) {
   const locale = useDisplayLocale();
+  /** The file whose path is a text field. */
+  const [renamed, setRenamed] = useState<string | null>(null);
   const add = (files: File[]) =>
     onChange(addUploadItems(items, toUploadItems(files)));
   const sorted = items.toSorted(
@@ -68,6 +76,16 @@ export function UploadFiles({
   );
   const listed = sorted.slice(0, LISTED_FILES);
   const size = (bytes: number) => formatFileSize(bytes, locale);
+
+  function rename(path: string, next: string) {
+    setRenamed(null);
+    if (next === path) return;
+    onChange(
+      items.map((item) =>
+        item.path === path ? renameUploadItem(item, next) : item,
+      ),
+    );
+  }
 
   return (
     <Stack gap="sm">
@@ -139,6 +157,25 @@ export function UploadFiles({
           {error}
         </Text>
       )}
+      {/* What can be done with all refused files at once. */}
+      {errors.size > 0 && !progress && (
+        <Group gap="xs">
+          {onRenameRefused && (
+            <Button size="xs" variant="default" onClick={onRenameRefused}>
+              Rename automatically
+            </Button>
+          )}
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() =>
+              onChange(items.filter(({ path }) => !errors.has(path)))
+            }
+          >
+            Remove {formatCount(errors.size, "file")}
+          </Button>
+        </Group>
+      )}
       {/* The chosen files. */}
       {items.length > 0 && (
         <Stack gap={4}>
@@ -149,7 +186,7 @@ export function UploadFiles({
           )}
           <ScrollArea.Autosize mah={280} type="auto">
             <Stack component="ul" gap={2} m={0} p={0} aria-label="Chosen files">
-              {listed.map(({ path, file }) => (
+              {listed.map(({ path, file, originalPath }) => (
                 <Group
                   key={path}
                   component="li"
@@ -158,9 +195,26 @@ export function UploadFiles({
                   style={{ listStyle: "none" }}
                 >
                   <Stack gap={0} flex={1} miw={0}>
-                    <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-                      {path}
-                    </Text>
+                    {path === renamed && !progress ? (
+                      <UploadPathInput
+                        path={path}
+                        taken={items.map((item) => item.path)}
+                        onDone={(next) => rename(path, next)}
+                      />
+                    ) : (
+                      <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+                        {path}
+                      </Text>
+                    )}
+                    {originalPath && originalPath !== path && (
+                      <Text
+                        size="xs"
+                        c="dimmed"
+                        style={{ overflowWrap: "anywhere" }}
+                      >
+                        was {originalPath}
+                      </Text>
+                    )}
                     {errors.has(path) && (
                       <Text size="xs" c="danger">
                         {errors.get(path)}
@@ -170,6 +224,17 @@ export function UploadFiles({
                   <Text size="sm" c="dimmed" flex="none">
                     {size(file.size)}
                   </Text>
+                  {!progress && errors.has(path) && (
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      flex="none"
+                      aria-label={`Rename ${path}`}
+                      onClick={() => setRenamed(path)}
+                    >
+                      <IconPencil size={16} aria-hidden />
+                    </ActionIcon>
+                  )}
                   {!progress && (
                     <ActionIcon
                       variant="subtle"
