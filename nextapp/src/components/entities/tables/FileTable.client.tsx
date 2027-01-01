@@ -41,6 +41,7 @@ import type { FileId, FileOwnerKind } from "@/lib/files/model";
 import { requestFileChange } from "@/lib/files/requestFileChange";
 import {
   describePaths,
+  findMoveTargets,
   planMoves,
   runFileChanges,
   withoutNested,
@@ -54,10 +55,15 @@ import { formatCount } from "@/lib/utils/pluralize";
 import { filterRows, type TableRow } from "@/lib/utils/tableRows";
 import { DeletedNotice } from "@/components/entities/actions/DeletedNotice.client";
 import { FileActionMenu } from "@/components/entities/files/FileActionMenu.client";
+import { FileDragHandle } from "@/components/entities/files/FileDragHandle.client";
 import { FileNameDialog } from "@/components/entities/files/FileNameDialog.client";
 import { FileSelectionBar } from "@/components/entities/files/FileSelectionBar.client";
 import { FilePreviewDialog } from "@/components/entities/files/FilePreviewDialog.client";
 import { MoveFileDialog } from "@/components/entities/files/MoveFileDialog.client";
+import {
+  dropFolderProps,
+  useFileRowDrag,
+} from "@/components/entities/files/useFileRowDrag";
 import { useOpenFolder } from "@/components/entities/files/useOpenFolder";
 import {
   SortableTable,
@@ -95,6 +101,7 @@ const DONE = {
  * - A file is downloaded by a click on its name; an image is shown first.
  * - The search also finds files in the folders of the open one.
  * - Several files and folders can be selected, and moved or deleted together.
+ * - They can also be dragged on a folder, in the list or in the path above it.
  * - Deleted files go to the trash, with an undo.
  *
  * The section around it shows the number of files and the empty state.
@@ -175,17 +182,65 @@ export function FileTable({
     return error ? { ok: false, error } : { ok: true };
   }
 
-  async function handleMove(to: string): Promise<FileChangeResult> {
-    const plan = planMoves(moved, to, [
+  /** Says what has happened, with an undo. The last change is undone first. */
+  function showUndo(
+    paths: readonly string[],
+    undo: readonly FileChange[],
+    text?: { done: string; undone: string },
+  ) {
+    if (undo.length === 0) return;
+    let left = undo.toReversed();
+    const notice = {
+      id: `changed-${ownerPermId}-${left[0].path}`,
+      ...DONE,
+      autoClose: UNDO_TIME_MS,
+      message: (
+        <DeletedNotice
+          code={describePaths(paths)}
+          {...text}
+          onUndo={handleUndo}
+        />
+      ),
+    };
+    async function handleUndo(): Promise<FileChangeResult> {
+      // Nothing may close it before there is an answer.
+      notifications.update({ ...notice, autoClose: false });
+      const undone = await change(left);
+      // Another try goes on where this one stopped.
+      left = left.slice(undone.done.length);
+      if (undone.error) return { ok: false, error: undone.error };
+      notifications.update(notice);
+      return { ok: true };
+    }
+    notifications.show(notice);
+  }
+
+  async function moveInto(
+    paths: readonly string[],
+    to: string,
+  ): Promise<FileChangeResult> {
+    const plan = planMoves(paths, to, [
       ...files.map(({ path }) => path),
       ...folders,
     ]);
     if (!plan.ok) return plan;
     const { done, error } = await change(plan.moves);
-    const arrived = new Set(done.map(({ change: { path } }) => path));
-    setMarked((all) => new Set([...all].filter((path) => !arrived.has(path))));
+    const arrived = done.map(({ change: { path } }) => path);
+    setMarked((all) => new Set([...all].filter((p) => !arrived.includes(p))));
+    setMoved(paths.filter((path) => !arrived.includes(path)));
+    showUndo(
+      arrived,
+      arrived.map((path) => ({
+        type: "move",
+        path: `${to}/${nameOf(path)}`,
+        to: path,
+      })),
+      {
+        done: `moved to ${to.slice(1) || "the top level"}`,
+        undone: "moved back",
+      },
+    );
     if (!error) return { ok: true };
-    setMoved(moved.filter((path) => !arrived.has(path)));
     return {
       ok: false,
       error:
@@ -194,6 +249,25 @@ export function FileTable({
           : error,
     };
   }
+
+  const startDrag = useFileRowDrag(async (paths, to) => {
+    const id = `moving-${ownerPermId}`;
+    notifications.show({
+      id,
+      loading: true,
+      autoClose: false,
+      withCloseButton: false,
+      message: `Moving ${describePaths(paths)}`,
+    });
+    const result = await moveInto(paths, to);
+    notifications.hide(id);
+    if (!result.ok)
+      notifications.show({
+        color: "danger",
+        title: `${describePaths(paths)} could not be moved`,
+        message: result.error,
+      });
+  });
 
   async function handleDelete(
     paths: readonly string[],
@@ -209,35 +283,12 @@ export function FileTable({
         title: `${describePaths(paths.slice(done.length))} ${paths.length - done.length === 1 ? "was" : "were"} not deleted`,
         message: error,
       });
-    // The last one first, as with any undo.
-    let restores = done
-      .flatMap(({ change: { path }, trashPath }): FileChange[] =>
+    showUndo(
+      paths.slice(0, done.length),
+      done.flatMap(({ change: { path }, trashPath }): FileChange[] =>
         trashPath ? [{ type: "restore", path: trashPath, to: path }] : [],
-      )
-      .reverse();
-    if (restores.length === 0) return;
-    const notice = {
-      id: `deleted-${ownerPermId}-${restores[0].path}`,
-      ...DONE,
-      autoClose: UNDO_TIME_MS,
-      message: (
-        <DeletedNotice
-          code={describePaths(paths.slice(0, done.length))}
-          onUndo={handleUndo}
-        />
       ),
-    };
-    async function handleUndo(): Promise<FileChangeResult> {
-      // Nothing may close it before there is an answer.
-      notifications.update({ ...notice, autoClose: false });
-      const undone = await change(restores);
-      // Another try goes on where this one stopped.
-      restores = restores.slice(undone.done.length);
-      if (undone.error) return { ok: false, error: undone.error };
-      notifications.update(notice);
-      return { ok: true };
-    }
-    notifications.show(notice);
+    );
   }
 
   async function handleDeleteSelected() {
@@ -320,6 +371,10 @@ export function FileTable({
     paths.forEach((path) => (isMarked ? next.add(path) : next.delete(path)));
     setMarked(next);
   }
+
+  /** With a selected row, all others go as well. */
+  const withSelection = (path: string) =>
+    marked.has(path) ? withoutNested(markedPaths) : [path];
 
   /** The name opens a folder, shows an image, or downloads a file. */
   function renderName({ path: value, name, isFolder: opensFolder }: TableRow) {
@@ -406,6 +461,8 @@ export function FileTable({
         <Checkbox
           size="xs"
           aria-label="Select all"
+          // Above the other checkboxes, which have a handle before them.
+          ms={26}
           checked={
             markedPaths.length > 0 && markedPaths.length === found.length
           }
@@ -423,13 +480,25 @@ export function FileTable({
       render: ({ path: value }) => {
         const path = String(value);
         return (
-          <Checkbox
-            size="xs"
-            aria-label={`Select ${nameOf(path)}`}
-            checked={marked.has(path)}
-            disabled={deleted !== null}
-            onChange={(event) => mark([path], event.currentTarget.checked)}
-          />
+          <Group gap={4} wrap="nowrap">
+            {/* Drags the row, or all selected ones. */}
+            <FileDragHandle
+              name={nameOf(path)}
+              onDragStart={(event) => {
+                const paths = withSelection(path);
+                startDrag(event, paths, findMoveTargets(paths, folders));
+              }}
+              onClick={() => openMove(withSelection(path))}
+              disabled={deleted !== null}
+            />
+            <Checkbox
+              size="xs"
+              aria-label={`Select ${nameOf(path)}`}
+              checked={marked.has(path)}
+              disabled={deleted !== null}
+              onChange={(event) => mark([path], event.currentTarget.checked)}
+            />
+          </Group>
         );
       },
     });
@@ -454,6 +523,7 @@ export function FileTable({
             ) : (
               <Anchor
                 key={path}
+                {...dropFolderProps(path)}
                 component="button"
                 type="button"
                 onClick={() => openFolder(path)}
@@ -470,6 +540,9 @@ export function FileTable({
         columns={columns}
         rowKey="path"
         firstKey="isFolder"
+        rowProps={({ path, isFolder: isTarget }) =>
+          isTarget ? dropFolderProps(String(path)) : undefined
+        }
         pageSize={LIST_PAGE_SIZE}
         listKey={folder}
         emptyMessage={isSearching ? "Nothing found" : "This folder is empty"}
@@ -527,7 +600,7 @@ export function FileTable({
         onClose={closeDialog}
         paths={moved}
         folders={folders}
-        onMove={handleMove}
+        onMove={(to) => moveInto(moved, to)}
       />
     </Stack>
   );

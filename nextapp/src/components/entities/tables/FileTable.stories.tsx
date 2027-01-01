@@ -68,6 +68,20 @@ async function choose(
   await userEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
+/** Drags the handle of a row on a target, as the browser does. */
+function dragRow(canvas: PlayContext["canvas"], name: string, to: Element) {
+  const dataTransfer = new DataTransfer();
+  const handle = canvas.getByRole("button", { name: `Move ${name}` });
+  const send = (type: string, target: Element) =>
+    target.dispatchEvent(
+      new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  send("dragstart", handle);
+  // The browser only drops where this was prevented.
+  if (!send("dragover", to)) send("drop", to);
+  send("dragend", handle);
+}
+
 /** Folders come first. Without the right to change files, there is no menu. */
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
@@ -277,6 +291,73 @@ export const SelectedDeletionStopped: Story = {
     await expect(
       screen.getByText("2 items moved to the trash"),
     ).toBeInTheDocument();
+  },
+};
+
+/** A row goes into the folder on which it is dropped, with an undo. */
+export const DraggedIntoFolder: Story = {
+  args: { canOrganise: true },
+  play: async ({ canvas, userEvent, args }) => {
+    // Not on a file, and a folder not on itself.
+    dragRow(canvas, "notes.txt", canvas.getByText("setup.png"));
+    dragRow(canvas, "spectra", canvas.getByText("spectra"));
+    await expect(args.onChange).not.toHaveBeenCalled();
+    dragRow(canvas, "notes.txt", canvas.getByText("spectra"));
+    await screen.findByText("notes.txt moved to spectra");
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await screen.findByText("notes.txt moved back");
+    await expect(
+      mocked(args.onChange!).mock.calls.map(([, change]) => change),
+    ).toEqual([
+      { type: "move", path: "/notes.txt", to: "/spectra/notes.txt" },
+      { type: "move", path: "/spectra/notes.txt", to: "/notes.txt" },
+    ]);
+  },
+};
+
+/** Out of a folder: on the path above the list. Selected rows go together. */
+export const DraggedOut: Story = {
+  args: { canOrganise: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "spectra" }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select all" }));
+    dragRow(
+      canvas,
+      "pl_595nm.csv",
+      canvas.getByRole("button", { name: "All files" }),
+    );
+    await screen.findByText("2 items moved to the top level");
+    await expect(
+      mocked(args.onChange!).mock.calls.map(([, change]) => change),
+    ).toEqual([
+      { type: "move", path: "/spectra/raw", to: "/raw" },
+      { type: "move", path: "/spectra/pl_595nm.csv", to: "/pl_595nm.csv" },
+    ]);
+  },
+};
+
+/** The folders into which the file can go are marked. */
+export const Dragging: Story = {
+  args: { canOrganise: true },
+  play: async ({ canvas }) => {
+    const send = (type: string, target: Element) =>
+      target.dispatchEvent(
+        new DragEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          dataTransfer: new DataTransfer(),
+        }),
+      );
+    send("dragstart", canvas.getByRole("button", { name: "Move notes.txt" }));
+    send("dragover", canvas.getByText("spectra"));
+    await expect(canvas.getByText("spectra").closest("tr")).toHaveAttribute(
+      "data-drop",
+      "over",
+    );
+    await expect(canvas.getByText("empty").closest("tr")).toHaveAttribute(
+      "data-drop",
+      "possible",
+    );
   },
 };
 
