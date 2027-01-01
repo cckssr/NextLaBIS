@@ -9,6 +9,7 @@ import { ObjectRelationFields } from "@/components/entities/relations/ObjectRela
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { NewFolderButton } from "@/components/entities/files/NewFolderButton.client";
+import { FileDropArea } from "@/components/entities/upload/FileDropArea.client";
 import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -100,6 +101,16 @@ export default async function ObjectPage({
 
   const comments = await getComments(overview.assignments, object.properties);
 
+  const fileTable = files && (
+    <FileTable
+      kind="OBJECT"
+      ownerPermId={object.permId}
+      files={files}
+      folders={folders}
+      canOrganise={canEdit && !object.frozenForFiles}
+    />
+  );
+
   return (
     <EditableEntityPage
       entity={object}
@@ -173,15 +184,14 @@ export default async function ObjectPage({
                   />
                 </Group>
               ),
-              editable: (folders?.length ?? 0) > 0,
-              content: (
-                <FileTable
-                  kind="OBJECT"
-                  ownerPermId={object.permId}
-                  files={files}
-                  folders={folders}
-                  canOrganise={canEdit && !object.frozenForFiles}
-                />
+              // Also without files, for the area to drop some.
+              editable: canUploadFiles || (folders?.length ?? 0) > 0,
+              content: canUploadFiles ? (
+                <FileDropArea owner={object} files={files} folders={folders}>
+                  {fileTable}
+                </FileDropArea>
+              ) : (
+                fileTable
               ),
             }
           : undefined,

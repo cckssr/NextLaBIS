@@ -8,6 +8,7 @@ import { EditableEntityPage } from "@/components/entities/page/EditableEntityPag
 import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
 import { NewFolderButton } from "@/components/entities/files/NewFolderButton.client";
+import { FileDropArea } from "@/components/entities/upload/FileDropArea.client";
 import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -73,6 +74,16 @@ export default async function CollectionOverviewPage({
   const comments = await getComments(
     overview.assignments,
     collection.properties,
+  );
+
+  const fileTable = files && (
+    <FileTable
+      kind="COLLECTION"
+      ownerPermId={collection.permId}
+      files={files}
+      folders={folders}
+      canOrganise={canEdit && !collection.frozenForFiles}
+    />
   );
 
   return (
@@ -142,15 +153,18 @@ export default async function CollectionOverviewPage({
                   />
                 </Group>
               ),
-              editable: (folders?.length ?? 0) > 0,
-              content: (
-                <FileTable
-                  kind="COLLECTION"
-                  ownerPermId={collection.permId}
+              // Also without files, for the area to drop some.
+              editable: canUploadFiles || (folders?.length ?? 0) > 0,
+              content: canUploadFiles ? (
+                <FileDropArea
+                  owner={collection}
                   files={files}
                   folders={folders}
-                  canOrganise={canEdit && !collection.frozenForFiles}
-                />
+                >
+                  {fileTable}
+                </FileDropArea>
+              ) : (
+                fileTable
               ),
             }
           : undefined,

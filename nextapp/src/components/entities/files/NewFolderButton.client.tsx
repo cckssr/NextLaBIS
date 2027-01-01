@@ -6,18 +6,12 @@ import { IconFolderPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 
 import type { ChangeFiles } from "@/lib/files/fileChanges";
-import {
-  closestFolder,
-  findFolders,
-  nameOf,
-  parentFolder,
-  TOP_FOLDER,
-} from "@/lib/files/fileTree";
+import { nameOf, parentFolder } from "@/lib/files/fileTree";
 import { requestFileChange } from "@/lib/files/requestFileChange";
 import type { UploadOwner } from "@/lib/files/uploadParams";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { FileNameDialog } from "./FileNameDialog.client";
-import { useOpenFolder } from "./useOpenFolder";
+import { useTargetFolder } from "./useOpenFolder";
 
 export interface NewFolderButtonProps {
   owner: UploadOwner;
@@ -37,9 +31,11 @@ export function NewFolderButton({
 }: NewFolderButtonProps) {
   const router = useRouter();
   const [opened, dialog] = useDisclosure();
-  const [chosen, setFolder] = useOpenFolder(owner.permId);
-  const all = findFolders(files, folders);
-  const folder = closestFolder(chosen ?? TOP_FOLDER, all);
+  const {
+    folder,
+    folders: all,
+    setFolder,
+  } = useTargetFolder(owner.permId, files, folders);
 
   async function handleCreate(name: string) {
     const path = `${folder}/${name}`;
