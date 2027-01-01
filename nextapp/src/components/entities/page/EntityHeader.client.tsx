@@ -1,11 +1,21 @@
 "use client";
 
-import { Badge, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
+import {
+  Anchor,
+  Badge,
+  Group,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+} from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { getFreezeState } from "@/lib/entities/freezeState";
+import { typeHref } from "@/lib/masterdata/typeHref";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
 import { searchTagHref } from "@/lib/search/searchQuery";
 import { CopyTextButton } from "@/components/shared/CopyTextButton/CopyTextButton.client";
@@ -67,7 +77,13 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
   const freeze = getFreezeState(entity);
   const datasetState =
     entity.kind === "DATASET" ? DATASET_KIND_STATES[entity.datasetKind] : null;
-  const type = "type" in entity ? entity.type.code : undefined;
+  const type =
+    "type" in entity
+      ? {
+          code: entity.type.code,
+          href: typeHref(entity.kind, entity.type.code),
+        }
+      : undefined;
   const tags = "tags" in entity ? (entity.tags ?? []) : [];
 
   const copyCode = <CopyTextButton value={entity.code} label="Copy code" />;
@@ -126,10 +142,17 @@ export function EntityHeader({ entity, name, actions }: EntityHeaderProps) {
             </Group>
           )}
           {name && type && <span aria-hidden>·</span>}
+          {/* The type leads to its description and fields. */}
           {type && (
-            <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-              {type}
-            </Text>
+            <Anchor
+              component={Link}
+              href={type.href}
+              size="sm"
+              c="inherit"
+              style={{ overflowWrap: "anywhere" }}
+            >
+              {type.code}
+            </Anchor>
           )}
           {/* Each leads to what else has it. openBIS sends only the tags of the
               user. */}

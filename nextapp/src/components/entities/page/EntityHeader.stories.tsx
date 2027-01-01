@@ -42,6 +42,15 @@ export const Default: Story = {
   },
 };
 
+/** The type leads to its page in the settings. */
+export const TypeLink: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: entry.type.code }),
+    ).toHaveAttribute("href", `/settings/object-types/${entry.type.code}`);
+  },
+};
+
 /** Without a name, the code is the title and not repeated below. */
 export const WithoutName: Story = {
   args: { entity: plainObject, name: null },

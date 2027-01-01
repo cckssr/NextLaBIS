@@ -29,7 +29,7 @@ A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/ap
 
 ## Types
 
-`nextapp/src/lib/masterdata/` holds the domain functions: `getEntityTypes`, `getEntityType`, `getPropertyTypes`, and `getPropertyType`. `typeHref.ts` builds all addresses.
+`nextapp/src/lib/masterdata/` holds the domain functions: `getEntityTypes`, `getEntityType`, `getPropertyTypes`, and `getPropertyType`. `typeHref.ts` builds all addresses. The header of an entity links to its type.
 
 - **A list is loaded completely** and filtered in the browser. With 750 property types and 100 object types, openBIS 7.1 answers in less than 0.1 s.
 - **The filters are in the address,** so the way back from a type leads to the same rows. They replace the entry of the browser history instead of adding one.
