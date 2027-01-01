@@ -12,6 +12,7 @@ rm -rf dist
 mkdir -p dist
 cp -r ../nextapp/.next/standalone "dist/$name"
 cp -r examples "dist/$name/examples"
+cp -r ../nextapp/branding-example "dist/$name/examples/branding"
 # Without the settings for development.
 sed "/^# --- /,\$d" ../nextapp/.env.example > "dist/$name/examples/nextlabis.env"
 cp ../LICENSE ../CHANGELOG.md "dist/$name/"

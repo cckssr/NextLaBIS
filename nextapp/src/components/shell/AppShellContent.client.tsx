@@ -337,6 +337,7 @@ export default function AppShellContent({
       {/* Side navigation, opened by the menu button. */}
       <AppShell.Navbar
         p="xs"
+        bg="var(--app-navigation-background)"
         id={navigationId}
         aria-label="Side navigation"
         className={classes.navbar}

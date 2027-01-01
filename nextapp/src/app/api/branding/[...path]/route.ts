@@ -5,7 +5,7 @@ export interface BrandingRouteContext {
   params: Promise<{ path: string[] }>;
 }
 
-/** Logo, icon, and fonts of the operator. Public, the login page needs them. */
+/** Files of the operator, e.g. the logo. Public, the login page needs them. */
 export async function GET(request: Request, { params }: BrandingRouteContext) {
   const folder = getBrandingFolder();
   const { path } = await params;

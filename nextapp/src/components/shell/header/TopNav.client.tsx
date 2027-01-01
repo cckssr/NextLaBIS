@@ -118,7 +118,11 @@ export function TopNav({
     "aria-controls": navigationId,
   };
   return (
-    <AppShell.Header display="flex" style={{ flexDirection: "column" }}>
+    <AppShell.Header
+      display="flex"
+      bg="var(--app-header-background)"
+      style={{ flexDirection: "column" }}
+    >
       <Flex
         justify="flex-start"
         align="center"

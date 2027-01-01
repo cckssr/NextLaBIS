@@ -23,6 +23,8 @@ Whoever runs NextLaBIS can change its look without changing its code. The change
 | Branding folder | Everything visual | Stays |
 | Folder of the app | Nothing | Is replaced |
 
+`examples/branding` in the archive of a release is a complete example to copy. In the repository, it is `nextapp/branding-example/`.
+
 ## `theme.json`
 
 ```json
@@ -69,7 +71,37 @@ The colours for errors, warnings, and success cannot be set, because they carry 
 
 The app serves the fonts itself. Nothing is loaded from other servers, such as Google Fonts, so no address of a user leaves the institution. The licence of a font must allow its use on a website.
 
-Everyone who can open the login page can read these files. `theme.json` and all other files in the folder are not served.
+Everyone who can open the login page can read these files and `custom.css`. `theme.json` and all other files in the folder are not served.
+
+## `custom.css`
+
+For everything that `theme.json` cannot do, the app loads this file after its own styles. These variables are guaranteed:
+
+| Variable | Changes |
+| --- | --- |
+| `--mantine-color-body` | Background of the page |
+| `--mantine-color-text`, `--mantine-color-dimmed` | Text, and secondary text |
+| `--mantine-color-default-border` | Lines, and borders of cards |
+| `--app-header-background` | Background of the header |
+| `--app-tabs-background` | Background of the row of open pages below the header |
+| `--app-navigation-background` | Background of the side navigation |
+| `--app-input-border`, `--app-input-focus` | Border of an input, and the ring around the focused one |
+
+They need the selector of a colour scheme, otherwise the default wins:
+
+```css
+:root[data-mantine-color-scheme="light"] {
+  --app-header-background: #eef6f6;
+}
+```
+
+The app does not check the contrast of these colours.
+
+`custom.css` in the [example](#set-it-up) sets all of them for both schemes.
+
+All other variables can be changed too, but any update can rename or remove them. The developer tools of the browser list them with their values at the `<html>` element, and [Mantine describes its own](https://mantine.dev/styles/css-variables/) (`--mantine-…`).
+
+Other rules also work without a guarantee. Class names such as `.ZC1QSG_home` are generated and change with the build; names such as `.mantine-Button-root` belong to Mantine.
 
 ## Mistakes
 
@@ -81,7 +113,7 @@ A mistake never takes the app down. An invalid entry is left out, the default ta
 
 ## What an update guarantees
 
-The names of the files and `theme.json` stay valid within a major version. A change needs a new major version and a note in the release notes. Only what the file sets is replaced, so improvements of the default look still arrive.
+The names of the files, `theme.json`, and the variables listed for `custom.css` stay valid within a major version. A change needs a new major version and a note in the release notes. Only what the file sets is replaced, so improvements of the default look still arrive.
 
 ## How it works
 
@@ -99,7 +131,8 @@ flowchart LR
 - `getBrandTheme` reads the file for every request. Its problems are logged once for each content of the file.
 - `createBrandColor` calculates hex values on the server. Mantine calculates with palettes itself and cannot do so with `color-mix()`.
 - `applyBrand` merges fonts, radius, and palettes into the app theme. `getBrandVariables` sets the CSS variables of the shades, because the default ones are tuned for the grey palettes ([Styling and theme](../architecture/styling-and-theme.md)).
-- `getBrandFiles` finds the other files. Their addresses, `/api/branding/…`, contain the time of the last change, so browsers keep a file until it changes. The route needs no login and serves only the names in the table above.
+- `getBrandFiles` finds the other files. Their addresses, `/api/branding/…`, contain the time of the last change, so browsers keep a file until it changes. The route needs no login and serves only `custom.css` and the names in the table above.
+- The example is the test of this guarantee: `brandingExample.test.ts` and the story `BrandingVariables` fail in CI when it no longer works. Such a change needs a major version.
 - `global-error.tsx` replaces the root layout and has the default look.
 
-In Storybook, `parameters.brand` gives a story a brand. `App/Theme` has the stories `Branded` and `BrandedYellow`, which check the contrast.
+In Storybook, `parameters.brand` gives a story a brand. `App/Theme` has the stories `Branded` (the example) and `BrandedYellow`, which check the contrast.

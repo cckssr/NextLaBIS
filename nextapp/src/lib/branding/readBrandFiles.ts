@@ -12,12 +12,14 @@ const CONTENT_TYPES: Record<string, string> = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
+  ".css": "text/css; charset=utf-8",
 };
 
 /** All names that the app serves; anything else in the folder stays private. */
 const LOGO = /^logo\.(svg|png)$/;
 const DARK_LOGO = /^logo-dark\.(svg|png)$/;
 const FAVICON = /^favicon\.(svg|png|ico)$/;
+const STYLESHEET = /^custom\.css$/;
 /** `Nunito.woff2` with all weights, or one weight and style: `Nunito-700-italic.woff2`. */
 const FONT = /^([\p{L}\p{N}][\p{L}\p{N} _]*)(?:-([1-9]00))?(-italic)?\.woff2$/u;
 
@@ -27,7 +29,7 @@ let lastProblem: string | undefined;
 function isServed(parts: readonly string[]): boolean {
   const [first, second] = parts;
   if (parts.length === 1)
-    return [LOGO, DARK_LOGO, FAVICON].some((name) => name.test(first));
+    return [LOGO, DARK_LOGO, FAVICON, STYLESHEET].some((name) => name.test(first));
   return parts.length === 2 && first === FONT_FOLDER && FONT.test(second);
 }
 
@@ -81,14 +83,16 @@ export async function readBrandFiles(folder: string): Promise<BrandFiles> {
 
   let files: BrandFiles = { fonts: [] };
   try {
-    const [logo, darkLogo, favicon, fonts] = await Promise.all([
+    const [logo, darkLogo, favicon, stylesheet, fonts] = await Promise.all([
       find(LOGO),
       find(DARK_LOGO),
       find(FAVICON),
+      find(STYLESHEET),
       findFonts(),
     ]);
     files = { ...(logo && { logo: { src: logo, darkSrc: darkLogo } }), fonts };
     if (favicon) files.favicon = favicon;
+    if (stylesheet) files.stylesheet = stylesheet;
     if (darkLogo && !logo) problem = "logo-dark needs a logo for the light scheme";
   } catch (error) {
     problem = `a file cannot be read: ${(error as Error).message}`;

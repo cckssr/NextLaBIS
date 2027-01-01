@@ -401,6 +401,7 @@ FodyWeavers.xsd
 *.sln.iml
 
 .DS_Store
+tmp/
 
 # Claude Code: personal settings (shared settings and skills stay tracked)
 .claude/settings.local.json

@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Alert, Anchor, Card, Stack, Text, TextInput } from "@mantine/core";
 import { expect } from "storybook/test";
 
+import exampleCss from "../../../branding-example/custom.css?raw";
+import exampleTheme from "../../../branding-example/theme.json";
+
 import { parseThemeFile } from "@/lib/branding/parseThemeFile";
 import {
   ColourRoles,
@@ -190,16 +193,14 @@ export const Variants: Story = {
 
 export const VariantsDark: Story = { ...Variants, globals: { theme: "dark" } };
 
-const brand = (colors: { action: string; accent: string }) => ({
-  brand: parseThemeFile(
-    JSON.stringify({ version: 1, colors, fontFamily: "Georgia, serif" }),
-  ).theme,
+const withBrand = (json: unknown) => ({
+  brand: parseThemeFile(JSON.stringify(json)).theme,
 });
 
-/** With the colours and the font of an operator, see `docs/modules/branding.md`. */
+/** With the example of a branding folder, see `docs/modules/branding.md`. */
 export const Branded: Story = {
   ...Variants,
-  parameters: brand({ action: "#0b6e6e", accent: "#0b6e6e" }),
+  parameters: withBrand(exampleTheme),
   play: async (context) => {
     await Variants.play?.(context);
     const { fontFamily } = getComputedStyle(document.body);
@@ -212,12 +213,30 @@ export const BrandedDark: Story = { ...Branded, globals: { theme: "dark" } };
 /** Light colours: black text on the button, and a darker accent. */
 export const BrandedYellow: Story = {
   ...Variants,
-  parameters: brand({ action: "#ffcc00", accent: "#ffcc00" }),
+  parameters: withBrand({
+    version: 1,
+    colors: { action: "#ffcc00", accent: "#ffcc00" },
+  }),
 };
 
 export const BrandedYellowDark: Story = {
   ...BrandedYellow,
   globals: { theme: "dark" },
+};
+
+/**
+ * The variables that operators may set in `custom.css`. If one is missing, an
+ * update has broken their files.
+ */
+export const BrandingVariables: Story = {
+  render: () => <pre>{exampleCss}</pre>,
+  play: async () => {
+    const names = new Set(exampleCss.match(/--[\w-]+(?=:)/g));
+    await expect(names.size).toBe(9);
+    const root = getComputedStyle(document.documentElement);
+    for (const name of names)
+      await expect(root.getPropertyValue(name), name).not.toBe("");
+  },
 };
 
 export const Fonts: Story = { render: () => <Typography /> };
