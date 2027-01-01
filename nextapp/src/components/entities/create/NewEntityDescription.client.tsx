@@ -3,20 +3,21 @@
 import { Fieldset, Input } from "@mantine/core";
 import { useId, useMemo } from "react";
 
+import { ObjectLinkForm } from "@/components/properties/reference/ObjectLinkForm.client";
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
 import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
 
-export interface NewProjectDescriptionProps {
+export interface NewEntityDescriptionProps {
   /** HTML as the openBIS ELN stores it; `""` for none. */
   value: string;
   onChange: (value: string) => void;
 }
 
-/** What the new project is about. A part of the edit mode, always optional. */
-export function NewProjectDescription({
+/** What the new space or project is about. A part of the edit mode, always optional. */
+export function NewEntityDescription({
   value,
   onChange,
-}: NewProjectDescriptionProps) {
+}: NewEntityDescriptionProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const focus = () => document.getElementById(id)?.focus();
@@ -26,7 +27,7 @@ export function NewProjectDescription({
       changed
         ? [
             {
-              key: "new-project-description",
+              key: "new-entity-description",
               label: "Description",
               changed,
               hasError: false,
@@ -56,6 +57,7 @@ export function NewProjectDescription({
         Description
       </Input.Label>
       <RichTextInput
+        objectForm={ObjectLinkForm}
         id={id}
         label="Description"
         labelledBy={labelId}

@@ -26,7 +26,10 @@ import { NewEntityBackLink } from "./NewEntityBackLink.client";
 import { NewEntityKindNav } from "./NewEntityKindNav.client";
 import classes from "./EntityTypePicker.module.css";
 
-export type EntityTypePickerProps = EntityTypeChoice;
+export interface EntityTypePickerProps extends EntityTypeChoice {
+  /** Whether to offer spaces as another kind. */
+  canCreateSpace?: boolean;
+}
 
 /** Types under one heading, each a link to its form. */
 function TypeList({
@@ -105,6 +108,7 @@ export function EntityTypePicker({
   place,
   types,
   parent,
+  canCreateSpace = false,
 }: EntityTypePickerProps) {
   const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
   const backTo = parent ? { kind: "OBJECT" as const, ...parent } : place;
@@ -146,7 +150,9 @@ export function EntityTypePicker({
       {backTo ? (
         <NewEntityBackLink entity={backTo} />
       ) : (
-        kind !== "DATASET" && <NewEntityKindNav current={kind} />
+        kind !== "DATASET" && (
+          <NewEntityKindNav current={kind} canCreateSpace={canCreateSpace} />
+        )
       )}
       <Stack gap={4}>
         <Title order={1} size="h2">

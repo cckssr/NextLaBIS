@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import type { EntityPatch, EntitySaveResult } from "@/lib/entities/entityPatch";
+import type { RelatedObject } from "@/lib/objects/model";
 
 /**
  * Tells whether a crash would lose the changes. `pending`: they are stored in
@@ -26,6 +27,13 @@ export interface EntityEditField {
   hasError: boolean;
 }
 
+/** Lets other parts add a parent, e.g. an object that a text links to. */
+export interface ParentsEditor {
+  /** permIds that cannot be added, e.g. because they are linked already. */
+  excluded: ReadonlySet<string>;
+  add: (object: RelatedObject) => void;
+}
+
 /** What a part reports to the page while the user edits. */
 export interface EntityEditPartStatus {
   /**
@@ -38,6 +46,8 @@ export interface EntityEditPartStatus {
   backup: EntityEditBackup;
   /** Still looks for changes of an earlier visit. @default false */
   loading?: boolean;
+  /** Only from the part with the parents. Keep the reference stable. */
+  parents?: ParentsEditor;
 }
 
 /** What the page asks of a part. */
@@ -78,6 +88,8 @@ export interface EntityEditContextValue {
    */
   resume: boolean;
   startEditing: () => void;
+  /** `null` if the entity has no parents, or they cannot be changed. */
+  parents: ParentsEditor | null;
   /** Gets the focus back when edit mode ends. */
   editButtonRef: RefObject<HTMLButtonElement | null>;
   reportPart: (id: string, part: EntityEditPart) => void;
@@ -100,7 +112,7 @@ export function useEntityEdit(): EntityEditContextValue {
  * discarded together with the other parts.
  */
 export function useEntityEditPart(
-  { fields, locked, backup, loading = false }: EntityEditPartStatus,
+  { fields, locked, backup, loading = false, parents }: EntityEditPartStatus,
   actions: EntityEditPartActions,
 ): EntityEditContextValue {
   const id = useId();
@@ -117,9 +129,10 @@ export function useEntityEditPart(
       locked,
       backup,
       loading,
+      parents,
       actions: actionsRef,
     });
-  }, [reportPart, id, fields, locked, backup, loading]);
+  }, [reportPart, id, fields, locked, backup, loading, parents]);
   useEffect(() => () => removePart(id), [removePart, id]);
 
   return edit;

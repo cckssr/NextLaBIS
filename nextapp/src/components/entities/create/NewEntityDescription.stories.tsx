@@ -3,11 +3,11 @@ import { useState } from "react";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
-import { NewProjectDescription } from "./NewProjectDescription.client";
+import { NewEntityDescription } from "./NewEntityDescription.client";
 
 const meta = {
-  title: "Entities/Create/NewProjectDescription",
-  component: NewProjectDescription,
+  title: "Entities/Create/NewEntityDescription",
+  component: NewEntityDescription,
   args: { value: "", onChange: fn() },
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
@@ -17,11 +17,11 @@ const meta = {
         saveLabel="Create"
         onSave={async () => ({ ok: true })}
       >
-        <NewProjectDescription value={value} onChange={setValue} />
+        <NewEntityDescription value={value} onChange={setValue} />
       </EntityEditProvider>
     );
   },
-} satisfies Meta<typeof NewProjectDescription>;
+} satisfies Meta<typeof NewEntityDescription>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

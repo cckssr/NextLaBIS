@@ -5,7 +5,11 @@ import type {
   EntityCreationResult,
   TypedCreatableKind,
 } from "@/lib/entities/newEntity";
-import { createProject, createTypedEntity } from "@/lib/openbis/createEntity";
+import {
+  createProject,
+  createSpace,
+  createTypedEntity,
+} from "@/lib/openbis/createEntity";
 import { fetchCanCreate } from "@/lib/openbis/fetchCanCreate";
 import { fetchCollectionOverview } from "@/lib/openbis/fetchCollectionOverview";
 import {
@@ -15,6 +19,12 @@ import {
 import { fetchObjectOverview } from "@/lib/openbis/fetchObjectOverview";
 import { fetchPlaces } from "@/lib/openbis/fetchPlaces";
 import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
+import { fetchSpaceOverview } from "@/lib/openbis/fetchSpaceOverview";
+import {
+  canCreateSpaces,
+  fetchOwnRoles,
+  fetchSpaceRoles,
+} from "@/lib/openbis/fetchSpaceRoles";
 import { fetchTypeChoice } from "@/lib/openbis/fetchTypeChoice";
 import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
 import { isSamePropertyValue } from "@/lib/properties/form/formValues";
@@ -28,7 +38,12 @@ import { entityHref } from "@/lib/utils/entityHref";
 import type { PlannedEntity } from "../openbis-seed/planMockData";
 import { createPlan } from "../openbis-seed/seedOpenbis";
 import { connect } from "./connection";
-import { createTestSpace, mayWrite, type TestSpace } from "./testSpace";
+import {
+  createTestSpace,
+  mayWrite,
+  removeSpace,
+  type TestSpace,
+} from "./testSpace";
 
 // These tests write, only in a space of their own that they delete again.
 if (!mayWrite)
@@ -356,6 +371,30 @@ describe.runIf(mayWrite)("creating", () => {
       description: "<p>Oxide <strong>films</strong></p>",
     });
     expect(codeOf(await createProject(session, creation))).toMatch("SECOND");
+  });
+
+  it("creates spaces, with the user as administrator", async () => {
+    expect(canCreateSpaces(await fetchOwnRoles(session))).toBe(true);
+    const code = `${space.code}_2`;
+    const creation = {
+      code: code.toLowerCase(),
+      description: "<p>Oxide <strong>films</strong></p><script>x</script>",
+    };
+    expect(await createSpace(session, creation)).toEqual({
+      ok: true,
+      permId: code,
+      code,
+    });
+    try {
+      expect((await fetchSpaceOverview(session, code))?.space).toMatchObject({
+        code,
+        description: "<p>Oxide <strong>films</strong></p>",
+      });
+      expect((await fetchSpaceRoles(session))(code)).toBe("ADMIN");
+      expect(codeOf(await createSpace(session, creation))).toMatch(code);
+    } finally {
+      await removeSpace(session, code);
+    }
   });
 
   it("offers the places where the user can create something", async () => {

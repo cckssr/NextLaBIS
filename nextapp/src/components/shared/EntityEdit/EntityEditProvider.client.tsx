@@ -130,6 +130,7 @@ export function EntityEditProvider({
   // In the order they were mounted, which is their order on the page.
   const parts = Object.values(partsById);
   const locked = parts.some((part) => part.locked);
+  const parents = parts.find((part) => part.parents)?.parents ?? null;
   const backup = combineBackup(parts);
   const changeCount = parts
     .flatMap((part) => part.fields)
@@ -184,6 +185,7 @@ export function EntityEditProvider({
       reloading,
       resume,
       startEditing,
+      parents,
       editButtonRef,
       reportPart,
       removePart,
@@ -196,6 +198,7 @@ export function EntityEditProvider({
       reloading,
       resume,
       startEditing,
+      parents,
       reportPart,
       removePart,
     ],

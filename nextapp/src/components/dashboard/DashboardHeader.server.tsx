@@ -1,9 +1,19 @@
-import { Button, Flex, Stack, Text, Title } from "@mantine/core";
+import { Group, Stack, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 
+import { newEntityHref } from "@/lib/utils/entityHref";
+import { LinkButton } from "./LinkButton.client";
+
+export interface DashboardHeaderProps {
+  /** Whether the user may create spaces; most may not. */
+  canCreateSpace?: boolean;
+}
+
 /** Title area of the dashboard. */
-export const DashboardHeader = () => (
-  <Flex align="center">
+export const DashboardHeader = ({
+  canCreateSpace = false,
+}: DashboardHeaderProps) => (
+  <Group justify="space-between">
     {/* Title and greeting. */}
     <Stack justify="flex-start" align="flex-start">
       <Title order={1}>Dashboard</Title>
@@ -11,16 +21,15 @@ export const DashboardHeader = () => (
         Welcome back! Manage your research data and laboratory information.
       </Text>
     </Stack>
-    {/* Create button, on wide screens only. */}
-    <Button
-      variant="filled"
-      size="md"
-      ml="auto"
-      my="auto"
-      leftSection={<IconPlus />}
-      visibleFrom="md"
-    >
-      Create New Space
-    </Button>
-  </Flex>
+    {/* Below the title on phones. */}
+    {canCreateSpace && (
+      <LinkButton
+        href={newEntityHref("SPACE")}
+        size="md"
+        leftSection={<IconPlus aria-hidden />}
+      >
+        Create New Space
+      </LinkButton>
+    )}
+  </Group>
 );

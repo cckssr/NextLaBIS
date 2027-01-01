@@ -54,7 +54,9 @@ function toText({ category, message }: OpenbisError): string {
   const taken =
     /^Insert\/Update of sample \(code: (.+?)\) failed because/s.exec(message);
   if (taken) return `The code ${taken[1]} is taken there already.`;
-  if (/^(Project|Experiment) already exists in the database/.test(message))
+  if (
+    /^(Space|Project|Experiment) already exists in the database/.test(message)
+  )
     return "The code is taken there already.";
   // What is in the trash counts as well, but not every text says so.
   if (

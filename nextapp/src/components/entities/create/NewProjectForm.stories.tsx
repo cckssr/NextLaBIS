@@ -68,9 +68,9 @@ export const Default: Story = {
 
 /** Opened from the main navigation. Without space and code nothing is sent. */
 export const NothingEntered: Story = {
-  args: { newProject: getNewProjectMock() },
+  args: { newProject: getNewProjectMock(), canCreateSpace: true },
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.getByRole("navigation")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Space" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await expect(await canvas.findByText("Choose a space")).toBeVisible();
     await expect(canvas.getByText("Required")).toBeVisible();
