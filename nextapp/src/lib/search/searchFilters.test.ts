@@ -78,6 +78,15 @@ describe("filters in the address", () => {
     expect(parseSearchQuery({ kind: "space", type: "A" }).filters).toEqual([]);
   });
 
+  it("has a kind only if there is something to search for", () => {
+    // E.g. from an advanced search without conditions.
+    expect(parseSearchQuery({ kind: "dataset" })).toEqual(EMPTY_SEARCH);
+    expect(parseSearchQuery({ kind: "dataset", q: "qd" }).kind).toBe("DATASET");
+    expect(parseSearchQuery({ kind: "dataset", where: "" }).kind).toBe(
+      "DATASET",
+    );
+  });
+
   it("removes types and properties together", () => {
     const filters = [TYPE, { id: "tag", value: "a" }, property("X", "1")];
     const left = [{ id: "tag", value: "a" }];

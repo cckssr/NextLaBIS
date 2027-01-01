@@ -50,7 +50,7 @@ Props and states are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook
 - **The address holds the whole search,** e.g. `/search?q=cdse&kind=dataset&sort=code`. So the back button returns to the results, and a search can be sent to others as a link. `searchHref` leaves out what is not set, `parseSearchQuery` ignores what makes no sense.
 - **It searches on Enter,** not while typing, because each search costs the server more than that of the window.
 - **A change while results are loading adds to the one before.** `SearchPage` keeps what is wanted until the server has answered. A filter also takes along a text that was typed but not searched for.
-- **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown.
+- **One kind at a time,** with the number of results of every kind. Without a choice, the first kind with results is shown. An empty search has no kind, because the page could not show which one decides about the filters.
 - **The newest results come first.** openBIS has no order by relevance for these searches. They can be sorted by code, type, and date.
 - **Other properties can be shown as columns,** besides those that are searched (`columns` in the address).
 - **"Found in" names the value** with the words, unless another column shows them.

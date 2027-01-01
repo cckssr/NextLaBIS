@@ -181,7 +181,11 @@ function parseSort(param: string | undefined): ListSort {
   return field ? { field, descending } : DEFAULT_SEARCH_SORT;
 }
 
-/** Reads the address made by `searchHref`; what makes no sense is left out. */
+/**
+ * Reads the address made by `searchHref`; what makes no sense is left out. So is
+ * the kind of a simple search for nothing: without results, the page does not
+ * show it, but it would decide which filters there are.
+ */
 export function parseSearchQuery(params: SearchParams): SearchQuery {
   const page = Number(firstParam(params.page));
   const where = firstParam(params.where) ?? null;
@@ -198,7 +202,9 @@ export function parseSearchQuery(params: SearchParams): SearchQuery {
   };
   return {
     where,
-    ...(where === null ? simple : advanced),
+    ...(where === null
+      ? { ...simple, kind: canSearch(simple) ? kind : null }
+      : advanced),
     timeZone: parseTimeZone(firstParam(params.tz)),
     sort: parseSort(firstParam(params.sort)),
     columns: [
@@ -249,5 +255,8 @@ export const searchTagHref = (kind: OpenbisEntityKind, tag: string) =>
   searchHref({ kind, filters: [{ id: "tag", value: tag }] });
 
 /** Whether there is something to search for. */
-export const canSearch = ({ text, filters }: SearchQuery) =>
+export const canSearch = ({
+  text,
+  filters,
+}: Pick<SearchQuery, "text" | "filters">) =>
   parseSearchWords(text).length > 0 || filters.length > 0;
