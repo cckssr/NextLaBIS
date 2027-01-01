@@ -4,6 +4,12 @@ import { expect, fn, screen, waitFor } from "storybook/test";
 import { mockImageHref } from "@/lib/mocks/mockUploads";
 import { FilePreviewDialog } from "./FilePreviewDialog.client";
 
+const mapFile = {
+  path: "/spectra/pl_map.tiff",
+  name: "pl_map.tiff",
+  size: 2_310_400,
+};
+
 const meta = {
   title: "Entities/Files/FilePreviewDialog",
   component: FilePreviewDialog,
@@ -11,7 +17,7 @@ const meta = {
   args: {
     opened: true,
     onClose: fn(),
-    name: "pl_map.tiff",
+    file: mapFile,
     src: mockImageHref(),
     downloadHref: "/api/files?path=pl_map.tiff",
   },
@@ -31,6 +37,24 @@ export const Default: Story = {
   },
 };
 
+/** Escape closes only the enlarged image, and the dialog stays. */
+export const ImageEnlarged: Story = {
+  play: async ({ args, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Enlarge pl_map.tiff" }),
+    );
+    await screen.findByRole("button", { name: "Close image" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Close image" })).toBeNull(),
+    );
+    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(
+      screen.getByRole("link", { name: "Download original" }),
+    ).toBeVisible();
+  },
+};
+
 /** openBIS cannot show every image, e.g. a damaged one. */
 export const NotShown: Story = {
   args: { src: "data:image/png,damaged" },
@@ -43,5 +67,7 @@ export const NotShown: Story = {
 };
 
 export const LongName: Story = {
-  args: { name: `${"photoluminescence_".repeat(8)}595nm.png` },
+  args: {
+    file: { ...mapFile, name: `${"photoluminescence_".repeat(8)}595nm.png` },
+  },
 };

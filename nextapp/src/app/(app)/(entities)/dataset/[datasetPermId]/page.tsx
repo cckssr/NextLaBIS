@@ -5,6 +5,7 @@ import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { AllFilesLink } from "@/components/entities/files/AllFilesLink.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getDatasetOverview } from "@/lib/datasets/getDatasetOverview";
@@ -12,6 +13,7 @@ import { getComments } from "@/lib/comments/getComments";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
 import { getEntityName } from "@/lib/entities/getEntityName";
+import { firstFolderWithChoice } from "@/lib/files/fileTree";
 import { getEntityFiles } from "@/lib/files/getEntityFiles";
 import { getPastValues } from "@/lib/history/getEntityState";
 import { parsePastValues } from "@/lib/history/historyView";
@@ -111,6 +113,13 @@ export default async function DatasetPage({
           ? {
               count: files.length,
               error: filesError,
+              actions: files.length > 0 && (
+                <AllFilesLink
+                  kind="DATASET"
+                  permId={dataset.permId}
+                  firstFolder={firstFolderWithChoice(files)}
+                />
+              ),
               content: (
                 <FileTable
                   kind="DATASET"

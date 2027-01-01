@@ -3,7 +3,6 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import {
   IconDots,
-  IconDownload,
   IconFolderSymlink,
   IconPencil,
   IconTrash,
@@ -12,8 +11,6 @@ import {
 export interface FileActionMenuProps {
   /** Name of the file or folder. */
   name: string;
-  /** Address that downloads it; folders have none. */
-  downloadHref?: string;
   onRename: () => void;
   onMove: () => void;
   /** Moves it to the trash. */
@@ -25,7 +22,6 @@ const ICON = { size: 16, "aria-hidden": true } as const;
 /** What can be done with a file or folder, at the end of its row. */
 export function FileActionMenu({
   name,
-  downloadHref,
   onRename,
   onMove,
   onDelete,
@@ -42,16 +38,6 @@ export function FileActionMenu({
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
-        {downloadHref && (
-          <Menu.Item
-            component="a"
-            href={downloadHref}
-            download
-            leftSection={<IconDownload {...ICON} />}
-          >
-            Download
-          </Menu.Item>
-        )}
         <Menu.Item leftSection={<IconPencil {...ICON} />} onClick={onRename}>
           Rename
         </Menu.Item>

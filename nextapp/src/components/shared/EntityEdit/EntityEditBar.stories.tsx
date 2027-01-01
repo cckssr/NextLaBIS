@@ -32,7 +32,10 @@ const meta = {
     onShowField: fn(),
   },
   argTypes: {
-    backup: { control: "inline-radio", options: ["none", "pending", "kept", "failed"] },
+    backup: {
+      control: "inline-radio",
+      options: ["none", "pending", "kept", "failed"],
+    },
   },
 } satisfies Meta<typeof EntityEditBar>;
 

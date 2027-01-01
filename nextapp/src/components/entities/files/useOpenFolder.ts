@@ -1,10 +1,27 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
 
 import { closestFolder, findFolders, TOP_FOLDER } from "@/lib/files/fileTree";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 
 // The list of files and the buttons next to its heading are in different parts
 // of the page, and both need the open folder.
+
+/** On the page with all files, the address says which folder is open. */
+export interface FolderInAddress {
+  folder: string;
+  setFolder: (folder: string) => void;
+  hrefOf: (folder: string) => string;
+}
+export const FolderInAddressContext = createContext<FolderInAddress | null>(
+  null,
+);
 
 /** The open folder, by the permId of its owner. */
 const openFolders = new Map<string, string>();
@@ -23,6 +40,7 @@ export const resetOpenFolders = () => openFolders.clear();
  * `undefined` until the user opens one.
  */
 export function useOpenFolder(ownerPermId: string) {
+  const inAddress = useContext(FolderInAddressContext);
   const folder = useSyncExternalStore(
     subscribe,
     () => openFolders.get(ownerPermId),
@@ -35,7 +53,33 @@ export function useOpenFolder(ownerPermId: string) {
     },
     [ownerPermId],
   );
-  return [folder, setFolder] as const;
+  return inAddress
+    ? ([inAddress.folder, inAddress.setFolder] as const)
+    : ([folder, setFolder] as const);
+}
+
+/** Props of a link that changes the page itself, but opens in a new tab, too. */
+export const inPageLink = (href: string, open: () => void) => ({
+  component: "a" as const,
+  href,
+  onClick: (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  },
+});
+
+/** Props of what opens a folder: a link if it has an address, or a button. */
+export function useFolderLink(openFolder: (folder: string) => void) {
+  const inAddress = useContext(FolderInAddressContext);
+  return (folder: string) =>
+    inAddress
+      ? inPageLink(inAddress.hrefOf(folder), () => openFolder(folder))
+      : {
+          component: "button" as const,
+          type: "button" as const,
+          onClick: () => openFolder(folder),
+        };
 }
 
 /** Where new files and folders go: into the open folder, if it is still there. */

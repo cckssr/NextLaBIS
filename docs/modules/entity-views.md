@@ -128,15 +128,23 @@ The name of a file is a link to `/api/files`, which sends the content through th
 - **The search finds only names**, not sizes or dates. Long lists have pages.
 - **Files of objects and collections can be renamed, moved, and deleted**, and so can folders (`FileActionMenu`), by everyone who may change the entity, unless its files are frozen. Files of datasets never change.
 - **Several files and folders can be selected** and then moved or deleted together (`FileSelectionBar`). *Select all* means everything the list shows, on all its pages. openBIS has no such operation, so NextLaBIS makes the changes one after the other (`runFileChanges`) and stops at the first that is refused. *Undo* brings back everything that was deleted.
-- **Files and folders can be dragged** by the handle of their row (`FileDragHandle`) on a folder: in the list, or in the path above it to move them out. A dragged row that is selected takes the other selected ones along. Any element becomes such a folder with `dropFolderProps`. Every move has *Undo*.
+- **Files and folders can be dragged** by the handle of their row (`FileDragHandle`) on a folder: in the list, in the path above it to move them out, or in the folder tree of the page with all files. A dragged row that is selected takes the other selected ones along. Any element becomes such a folder with `dropFolderProps`. Every move has *Undo*.
 - **Deleted files go to the trash** of openBIS, and the notification has *Undo*. NextLaBIS has no list of the trash.
 - **Nothing is ever overwritten.** A name that is taken is refused.
 
 `changeFiles` in `nextapp/src/lib/files/` makes all changes, and the page loads the files again afterwards. `parseFileChange` checks each request on the server, because some changes [damage the files in openBIS](openbis.md#changing-files).
 
+### Page with all files
+
+*Open all files* (`AllFilesLink`) leads from the section to `/files` below the page of an object, a collection, or a dataset. `EntityFilesPage` shows the folders (`FolderTree`), the same `FileTable`, and the details of a file (`FileDetails`) next to each other. It is a page of the entity and not an entity of its own, because files have no type and no properties in openBIS.
+
+- **The address names the folder and the file** (`filesHref`), so both can be shared, and the browser can go back. If one is gone, the page says so.
+- **Opening a folder loads nothing.** The page has the list of all files, and only changes the address. `FolderInAddressContext` gives the open folder to everything that uses `useOpenFolder`, such as *Upload files*.
+- **A click on a file shows its details** instead of downloading it, also if it has no preview. Without room for a third column, they open in a dialog, and the folders are only in the path above the list. The list has a download button for each file.
+
 ### Image preview
 
-A click on an image shows it (`FilePreviewDialog`), with a button to download the original. `getPreviewSource` decides which files have a preview, and where the image comes from:
+In the section, a click on an image shows it (`FilePreviewDialog`), with a button to download the original. There and in the details, another click enlarges the image to the whole window (`PreviewImage`). `getPreviewSource` decides which files have a preview, and where the image comes from:
 
 | | Objects and collections | Datasets |
 | --- | --- | --- |

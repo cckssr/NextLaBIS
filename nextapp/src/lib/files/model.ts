@@ -39,3 +39,20 @@ export interface FileId {
 
 /** What is in a file, as it arrives; `null` if it is empty. */
 export type FileContent = ReadableStream<Uint8Array> | null;
+
+/** The page with all files of an entity. */
+export interface FilesPageData extends Pick<
+  EntityFiles,
+  "folders" | "filesError"
+> {
+  kind: FileOwnerKind;
+  permId: string;
+  code: string;
+  /** `null` if it has none. */
+  name: string | null;
+  files: OpenbisFile[];
+  /** Whether the user may rename, move, and delete them. */
+  canOrganise: boolean;
+  /** Whether the user may add files and folders. */
+  canUpload: boolean;
+}

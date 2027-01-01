@@ -7,7 +7,7 @@ import type {
   HistoryView,
 } from "@/lib/history/model";
 import { HistoryFilters } from "./HistoryFilters.client";
-import { HistoryHeader } from "./HistoryHeader.client";
+import { EntitySubpageHeader } from "../page/EntitySubpageHeader.client";
 import { HistoryTimeline } from "./HistoryTimeline.client";
 
 export interface EntityHistoryPageProps {
@@ -36,7 +36,13 @@ export function EntityHistoryPage({
       {/* Where the entity is. */}
       {breadcrumbs}
       {/* What the page is, and the way back. */}
-      <HistoryHeader kind={kind} permId={permId} code={code} name={name} />
+      <EntitySubpageHeader
+        title="History"
+        kind={kind}
+        permId={permId}
+        code={code}
+        name={name}
+      />
       {/* Which changes. */}
       <HistoryFilters history={history} view={view} />
       <Divider />

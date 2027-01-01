@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ActionIcon,
   Anchor,
   Breadcrumbs,
   Checkbox,
@@ -11,6 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconCheck,
+  IconDownload,
   IconFile,
   IconFolder,
   IconPhoto,
@@ -38,6 +40,7 @@ import {
   TOP_FOLDER,
 } from "@/lib/files/fileTree";
 import type { FileId, FileOwnerKind } from "@/lib/files/model";
+import { filesHref } from "@/lib/files/filesView";
 import { requestFileChange } from "@/lib/files/requestFileChange";
 import {
   describePaths,
@@ -64,7 +67,11 @@ import {
   dropFolderProps,
   useFileRowDrag,
 } from "@/components/entities/files/useFileRowDrag";
-import { useOpenFolder } from "@/components/entities/files/useOpenFolder";
+import {
+  inPageLink,
+  useFolderLink,
+  useOpenFolder,
+} from "@/components/entities/files/useOpenFolder";
 import {
   SortableTable,
   type ColumnDef,
@@ -85,6 +92,13 @@ export interface FileTableProps {
   onChange?: ChangeFiles;
   /** Address of the image of a file; without it, from the server. */
   imageHref?: (file: FileId) => string;
+  /** The file whose details are shown next to the table. */
+  selected?: string;
+  /**
+   * Shows the details of a file, or of none. Without it, a click on a name
+   * shows an image, and downloads any other file.
+   */
+  onSelect?: (path: string | null) => void;
 }
 
 /** Time to undo a deletion, as for entities. */
@@ -114,6 +128,8 @@ export function FileTable({
   canOrganise = false,
   onChange = requestFileChange,
   imageHref = previewHref,
+  selected,
+  onSelect,
 }: FileTableProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
@@ -154,6 +170,8 @@ export function FileTable({
     setMarked(new Set());
   }
 
+  const folderLink = useFolderLink(openFolder);
+
   function openDialog(name: typeof dialog, path: string) {
     setTarget(path);
     setDialog(name);
@@ -172,6 +190,14 @@ export function FileTable({
       (next) => onChange(owner, next),
       onProgress,
     );
+    // The details of a file that is not there any more.
+    if (
+      selected &&
+      result.done.some(
+        ({ change: { path } }) => selected === path || isWithin(selected, path),
+      )
+    )
+      onSelect?.(null);
     if (result.done.length > 0) router.refresh();
     return result;
   }
@@ -380,24 +406,37 @@ export function FileTable({
   function renderName({ path: value, name, isFolder: opensFolder }: TableRow) {
     const path = String(value);
     const isImage = images.has(path);
+    const isSelected = path === selected;
     const Icon = opensFolder ? IconFolder : isImage ? IconPhoto : IconFile;
     const link = {
       inherit: true,
-      fw: 500,
+      fw: isSelected ? 700 : 500,
+      "aria-current": isSelected || undefined,
       ta: "start",
       style: { overflowWrap: "anywhere" },
     } as const;
     return (
       <Group gap="xs" wrap="nowrap">
         <Icon size={18} stroke={1.5} aria-hidden style={{ flex: "none" }} />
-        {opensFolder || isImage ? (
+        {opensFolder ? (
+          <Anchor {...link} {...folderLink(path)}>
+            {name}
+          </Anchor>
+        ) : onSelect ? (
+          <Anchor
+            {...link}
+            {...inPageLink(filesHref(kind, ownerPermId, folder, path), () =>
+              onSelect(path),
+            )}
+          >
+            {name}
+          </Anchor>
+        ) : isImage ? (
           <Anchor
             {...link}
             component="button"
             type="button"
-            onClick={() =>
-              opensFolder ? openFolder(path) : openDialog("preview", path)
-            }
+            onClick={() => openDialog("preview", path)}
           >
             {name}
           </Anchor>
@@ -410,25 +449,44 @@ export function FileTable({
     );
   }
 
-  const renderMenu = ({ path: value, isFolder: hasNoFile }: TableRow) => {
+  const renderActions = ({ path: value, isFolder: hasNoFile }: TableRow) => {
     const path = String(value);
     return (
-      <FileActionMenu
-        name={nameOf(path)}
-        downloadHref={hasNoFile ? undefined : fileHref(toFileId(path))}
-        onRename={() => openDialog("rename", path)}
-        onMove={() => openMove([path])}
-        onDelete={() => void handleDelete([path])}
-      />
+      <Group gap={0} wrap="nowrap" justify="flex-end">
+        {/* openBIS has no download of a whole folder. */}
+        {!hasNoFile && (
+          <ActionIcon
+            component="a"
+            href={fileHref(toFileId(path))}
+            download
+            variant="subtle"
+            color="gray"
+            aria-label={`Download ${nameOf(path)}`}
+          >
+            <IconDownload size={18} stroke={1.5} aria-hidden />
+          </ActionIcon>
+        )}
+        {/* Everything else. */}
+        {canOrganise && (
+          <FileActionMenu
+            name={nameOf(path)}
+            onRename={() => openDialog("rename", path)}
+            onMove={() => openMove([path])}
+            onDelete={() => void handleDelete([path])}
+          />
+        )}
+      </Group>
     );
   };
 
   const columns: ColumnDef[] = [
-    { key: "name", label: "Name", minWidth: 200, render: renderName },
+    // Narrow enough for a phone, where the size still fits.
+    { key: "name", label: "Name", minWidth: 140, render: renderName },
     {
       key: "size",
       label: "Size",
       displayKey: "sizeText",
+      minWidth: 88,
       searchable: false,
     },
   ];
@@ -440,19 +498,19 @@ export function FileTable({
       displayKey: "modifiedDay",
       searchable: false,
     });
-  if (canOrganise)
-    columns.push({
-      key: "menu",
-      label: "Actions",
-      searchable: false,
-      hiddenLabel: true,
-      sticky: true,
-      sortable: false,
-      width: 1,
-      minWidth: 1,
-      render: renderMenu,
-    });
+  columns.push({
+    key: "menu",
+    label: "Actions",
+    searchable: false,
+    hiddenLabel: true,
+    sticky: true,
+    sortable: false,
+    width: 1,
+    minWidth: 1,
+    render: renderActions,
+  });
 
+  const previewed = files.find(({ path }) => path === target);
   if (canOrganise)
     columns.unshift({
       key: "path",
@@ -524,9 +582,7 @@ export function FileTable({
               <Anchor
                 key={path}
                 {...dropFolderProps(path)}
-                component="button"
-                type="button"
-                onClick={() => openFolder(path)}
+                {...folderLink(path)}
               >
                 {path ? nameOf(path) : "All files"}
               </Anchor>
@@ -577,13 +633,15 @@ export function FileTable({
         />
       )}
       {/* Dialogs. */}
-      <FilePreviewDialog
-        opened={dialog === "preview"}
-        onClose={closeDialog}
-        name={nameOf(target)}
-        src={imageHref(toFileId(target))}
-        downloadHref={fileHref(toFileId(target))}
-      />
+      {previewed && (
+        <FilePreviewDialog
+          opened={dialog === "preview"}
+          onClose={closeDialog}
+          file={previewed}
+          src={imageHref(toFileId(target))}
+          downloadHref={fileHref(toFileId(target))}
+        />
+      )}
       <FileNameDialog
         opened={dialog === "rename"}
         onClose={closeDialog}

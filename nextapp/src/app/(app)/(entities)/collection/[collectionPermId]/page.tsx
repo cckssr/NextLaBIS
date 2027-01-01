@@ -7,6 +7,7 @@ import { NewEntityButton } from "@/components/entities/create/NewEntityButton.cl
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { AllFilesLink } from "@/components/entities/files/AllFilesLink.client";
 import { NewFolderButton } from "@/components/entities/files/NewFolderButton.client";
 import { FileDropArea } from "@/components/entities/upload/FileDropArea.client";
 import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
@@ -139,18 +140,28 @@ export default async function CollectionOverviewPage({
           ? {
               count: files.length,
               error: filesError,
-              actions: canUploadFiles && !filesError && (
+              actions: !filesError && (
                 <Group gap="xs">
-                  <NewFolderButton
-                    owner={collection}
-                    files={files}
-                    folders={folders}
-                  />
-                  <UploadFilesButton
-                    owner={collection}
-                    files={files}
-                    folders={folders}
-                  />
+                  {canUploadFiles && (
+                    <>
+                      <NewFolderButton
+                        owner={collection}
+                        files={files}
+                        folders={folders}
+                      />
+                      <UploadFilesButton
+                        owner={collection}
+                        files={files}
+                        folders={folders}
+                      />
+                    </>
+                  )}
+                  {files.length > 0 && (
+                    <AllFilesLink
+                      kind="COLLECTION"
+                      permId={collection.permId}
+                    />
+                  )}
                 </Group>
               ),
               // Also without files, for the area to drop some.
