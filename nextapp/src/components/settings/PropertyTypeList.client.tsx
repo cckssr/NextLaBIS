@@ -1,6 +1,9 @@
 "use client";
 
-import { Select, Stack, Title } from "@mantine/core";
+import { Button, Group, Select, Stack, Title } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconPlus } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo } from "react";
 
 import { SortableTable } from "@/components/shared/SortableTable/SortableTable.client";
@@ -9,11 +12,14 @@ import { filterTypes, parseTypeScope } from "@/lib/masterdata/filterTypes";
 import type { PropertyTypeSummary } from "@/lib/masterdata/model";
 import { propertyTypeHref } from "@/lib/masterdata/typeHref";
 import { formatCount } from "@/lib/utils/pluralize";
+import { NewPropertyTypeDialog } from "./NewPropertyTypeDialog.client";
 import { TypeListFilter } from "./TypeListFilter.client";
 import { useAddressState } from "./useAddressState";
 
 export interface PropertyTypeListProps {
   types: readonly PropertyTypeSummary[];
+  /** The user is an administrator of the server. @default false */
+  canManage?: boolean;
 }
 
 const COLUMNS = [
@@ -24,7 +30,12 @@ const COLUMNS = [
 ];
 
 /** All property types of the server, each a link to its page. */
-export function PropertyTypeList({ types }: PropertyTypeListProps) {
+export function PropertyTypeList({
+  types,
+  canManage = false,
+}: PropertyTypeListProps) {
+  const router = useRouter();
+  const [opened, dialog] = useDisclosure();
   const address = useAddressState();
   const text = address.get("q") ?? "";
   const dataType = address.get("type");
@@ -53,9 +64,20 @@ export function PropertyTypeList({ types }: PropertyTypeListProps) {
 
   return (
     <Stack gap="md">
-      <Title order={1} size="h2">
-        Property types
-      </Title>
+      {/* What the list shows, and a new one. */}
+      <Group justify="space-between" gap="sm">
+        <Title order={1} size="h2">
+          Property types
+        </Title>
+        {canManage && (
+          <Button
+            leftSection={<IconPlus size={16} aria-hidden />}
+            onClick={dialog.open}
+          >
+            New property type
+          </Button>
+        )}
+      </Group>
       <TypeListFilter
         placeholder="Label, code, or description"
         defaultText={text}
@@ -85,6 +107,13 @@ export function PropertyTypeList({ types }: PropertyTypeListProps) {
         showSearch={false}
         emptyMessage="No property type matches the filter"
       />
+      {canManage && (
+        <NewPropertyTypeDialog
+          opened={opened}
+          onClose={dialog.close}
+          onCreated={(code) => router.push(propertyTypeHref(code))}
+        />
+      )}
     </Stack>
   );
 }

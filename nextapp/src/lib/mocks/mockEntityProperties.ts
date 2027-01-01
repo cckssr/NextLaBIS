@@ -9,7 +9,11 @@ import type {
   OpenbisObject,
   WithProperties,
 } from "@/lib/model/OpenBISModel";
-import type { RawPropertyValues } from "@/lib/properties/model";
+import type {
+  PropertyDataType,
+  RawPropertyValue,
+  RawPropertyValues,
+} from "@/lib/properties/model";
 import { isCommentLog } from "@/lib/properties/form/propertyAccess";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
@@ -65,6 +69,19 @@ export function getMockDraftKey({
   });
 }
 
+/** The value as openBIS shows it after the property got another data type. */
+function toDataType(
+  value: RawPropertyValue,
+  dataType: PropertyDataType,
+): RawPropertyValue {
+  if (dataType === "DATE" && typeof value === "string")
+    return value.slice(0, "2026-03-01".length);
+  const isText = dataType === "VARCHAR" || dataType === "MULTILINE_VARCHAR";
+  return isText && (typeof value === "number" || typeof value === "boolean")
+    ? String(value)
+    : value;
+}
+
 /** What the page of an entity needs; without a mock type, no properties. */
 export function getMockProperties(
   entity: EntityWithProperties,
@@ -80,6 +97,11 @@ export function getMockProperties(
     ...getInitialValues(entity.kind, entity.type.code),
     ...(created?.properties ?? type?.values[entity.code]),
   };
+  for (const { propertyType } of assignments) {
+    const value = properties[propertyType.code];
+    if (value !== undefined)
+      properties[propertyType.code] = toDataType(value, propertyType.dataType);
+  }
   const commentLog = changedCommentLogs.get(entity.permId);
   const commentCode = assignments.find(isCommentLog)?.propertyType.code;
   return {

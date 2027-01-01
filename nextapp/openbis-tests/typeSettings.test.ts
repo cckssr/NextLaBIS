@@ -1,0 +1,249 @@
+import { afterAll, beforeAll, expect, it } from "vitest";
+
+import { NO_ANSWERS } from "@/lib/masterdata/typeFields";
+import {
+  EMPTY_ENTITY_TYPE,
+  EMPTY_PROPERTY_TYPE,
+  toEntityTypeSettings,
+  toPropertyTypeSettings,
+  type PropertyTypeSettings,
+  type TypeChangeFailure,
+} from "@/lib/masterdata/typeSettings";
+import { TYPE_KINDS } from "@/lib/masterdata/typeHref";
+import { fetchTypeChoices } from "@/lib/openbis/fetchTypeChoices";
+import {
+  fetchEntityTypeDetails,
+  fetchPropertyType,
+} from "@/lib/openbis/fetchTypeDefinitions";
+import { getServerCapabilities } from "@/lib/openbis/getServerCapabilities";
+import { callOpenbis, dto, type OpenbisSession } from "@/lib/openbis/rpc";
+import { sendTypeFields } from "@/lib/openbis/sendTypeFields";
+import {
+  sendEntityTypeChanges,
+  sendEntityTypeDeletion,
+  sendNewEntityType,
+  sendNewPropertyType,
+  sendPropertyTypeChanges,
+  sendPropertyTypeDeletion,
+  toTypeFailure,
+} from "@/lib/openbis/sendTypeSettings";
+import { connect } from "./connection";
+import { createTestSpace, mayWrite, type TestSpace } from "./testSpace";
+
+const stamp = Date.now();
+const code = (name: string) => `NLB_SET_${name}_${stamp}`;
+
+/** They change only types and objects of their own. */
+const writes = it.runIf(mayWrite);
+
+let session: OpenbisSession;
+let is7: boolean;
+let space: TestSpace;
+
+const propertyType = (
+  name: string,
+  more: Partial<PropertyTypeSettings> = {},
+): PropertyTypeSettings => ({
+  ...EMPTY_PROPERTY_TYPE,
+  code: code(name),
+  label: name,
+  description: "Test",
+  ...more,
+});
+
+const load = async (name: string) =>
+  toPropertyTypeSettings((await fetchPropertyType(session, code(name)))!);
+
+/** What the user reads about a refusal. */
+const refused = async (sending: Promise<void>): Promise<TypeChangeFailure> =>
+  sending.then(() => {
+    throw new Error("openBIS accepted it");
+  }, toTypeFailure);
+
+beforeAll(async () => {
+  if (!mayWrite) return;
+  session = await connect();
+  is7 = (await getServerCapabilities(session)).majorVersion === 7;
+  space = await createTestSpace(session, "SETTINGS");
+});
+
+afterAll(async () => {
+  if (mayWrite) await space?.remove();
+});
+
+writes("offers only what the server knows", async () => {
+  const choices = await fetchTypeChoices(session);
+  expect(choices.dataTypes.includes("JSON")).toBe(is7);
+  expect(choices.canBeMultiValue).toBe(is7);
+  expect(choices.vocabularies.length).toBeGreaterThan(0);
+  expect(choices.objectTypes.length).toBeGreaterThan(0);
+  expect(choices.validationPlugins.OBJECT).toContain(
+    "STORAGE_POSITION.storage_position_validation",
+  );
+});
+
+writes("creates every data type with its settings", async () => {
+  const { dataTypes, vocabularies, objectTypes } =
+    await fetchTypeChoices(session);
+  const more: Partial<Record<string, Partial<PropertyTypeSettings>>> = {
+    CONTROLLEDVOCABULARY: { vocabularyCode: vocabularies[0].code },
+    OBJECT: { objectTypeCode: objectTypes[0].code },
+    XML: { widget: "Spreadsheet" },
+    MULTILINE_VARCHAR: { widget: "Word Processor" },
+    INTEGER: { multiValue: is7 },
+  };
+  for (const dataType of dataTypes) {
+    const settings = propertyType(dataType, { dataType, ...more[dataType] });
+    await sendNewPropertyType(session, settings);
+    expect(await load(dataType)).toEqual(settings);
+    await sendPropertyTypeDeletion(session, settings.code);
+    expect(await fetchPropertyType(session, settings.code)).toBeNull();
+  }
+});
+
+writes("changes a property type", async () => {
+  await sendNewPropertyType(
+    session,
+    propertyType("CHANGED", { dataType: "XML", widget: "Spreadsheet" }),
+  );
+  await sendPropertyTypeChanges(session, code("CHANGED"), {
+    label: "New",
+    widget: "",
+  });
+  expect(await load("CHANGED")).toMatchObject({ label: "New", widget: "" });
+  await sendPropertyTypeChanges(session, code("CHANGED"), {
+    description: "Other",
+    dataType: "MULTILINE_VARCHAR",
+    widget: "Word Processor",
+  });
+  expect(await load("CHANGED")).toMatchObject({
+    label: "New",
+    description: "Other",
+    dataType: "MULTILINE_VARCHAR",
+    widget: "Word Processor",
+  });
+  await sendPropertyTypeDeletion(session, code("CHANGED"));
+});
+
+writes("says what is wrong with a property type", async () => {
+  await sendNewPropertyType(session, propertyType("TAKEN"));
+  expect(
+    await refused(sendNewPropertyType(session, propertyType("TAKEN"))),
+  ).toHaveProperty("fieldErrors.code");
+  expect(
+    await refused(
+      sendNewPropertyType(
+        session,
+        propertyType("BAD", { dataType: "XML", schema: "<x" }),
+      ),
+    ),
+  ).toHaveProperty("fieldErrors.schema");
+  await sendPropertyTypeDeletion(session, code("TAKEN"));
+});
+
+writes("creates, changes, and deletes a type of each kind", async () => {
+  for (const kind of TYPE_KINDS) {
+    const settings = {
+      ...EMPTY_ENTITY_TYPE,
+      code: code(kind),
+      description: "Test",
+      validationPlugin: "STORAGE_POSITION.storage_position_validation",
+      autoGeneratedCode: false,
+      ...(kind === "OBJECT" && {
+        generatedCodePrefix: "NLB",
+        autoGeneratedCode: true,
+      }),
+      ...(kind === "DATASET" && {
+        mainDataSetPattern: ".*\\.csv",
+        disallowDeletion: true,
+      }),
+    };
+    await sendNewEntityType(session, kind, settings);
+    const read = async () =>
+      toEntityTypeSettings(
+        (await fetchEntityTypeDetails(session, kind, settings.code))!,
+      );
+    expect(await read()).toEqual(settings);
+    expect(
+      await refused(sendNewEntityType(session, kind, settings)),
+    ).toHaveProperty("fieldErrors.code");
+
+    const changes = {
+      description: "",
+      validationPlugin: null,
+      ...(kind === "OBJECT" && { subcodeUnique: true }),
+      ...(kind === "DATASET" && { mainDataSetPattern: "" }),
+    };
+    await sendEntityTypeChanges(session, kind, settings.code, changes);
+    expect(await read()).toEqual({ ...settings, ...changes });
+    await sendEntityTypeDeletion(session, kind, settings.code);
+    expect(
+      await fetchEntityTypeDetails(session, kind, settings.code),
+    ).toBeNull();
+  }
+});
+
+writes("says that the name of the main file is no expression", async () => {
+  const settings = {
+    ...EMPTY_ENTITY_TYPE,
+    code: code("PATTERN"),
+    mainDataSetPattern: "[",
+  };
+  expect(
+    await refused(sendNewEntityType(session, "DATASET", settings)),
+  ).toHaveProperty("fieldErrors.mainDataSetPattern");
+});
+
+writes("does not delete what is in use", async () => {
+  await sendNewPropertyType(session, propertyType("USED"));
+  await sendNewEntityType(session, "OBJECT", {
+    ...EMPTY_ENTITY_TYPE,
+    code: code("USED"),
+    generatedCodePrefix: "U",
+  });
+  await sendTypeFields(session, "OBJECT", code("USED"), {
+    base: [],
+    fields: [
+      {
+        code: code("USED"),
+        section: "",
+        mandatory: false,
+        showInEditView: true,
+        unique: false,
+        pattern: "",
+        patternType: "NONE",
+      },
+    ],
+    answers: NO_ANSWERS,
+  });
+  const deleteBoth = [
+    () => sendPropertyTypeDeletion(session, code("USED")),
+    () => sendEntityTypeDeletion(session, "OBJECT", code("USED")),
+  ];
+  const [id] = await callOpenbis<{ permId: string }[]>(
+    session,
+    "createSamples",
+    [
+      [
+        dto("sample.create.SampleCreation", {
+          typeId: dto("entitytype.id.EntityTypePermId", {
+            permId: code("USED"),
+            entityKind: "SAMPLE",
+          }),
+          spaceId: dto("space.id.SpacePermId", { permId: space.code }),
+          code: code("USED"),
+        }),
+      ],
+    ],
+  );
+  for (const remove of deleteBoth)
+    expect((await refused(remove())).formError).toMatch(/in use/);
+
+  const deletion = await callOpenbis(session, "deleteSamples", [
+    [dto("sample.id.SamplePermId", { permId: id.permId })],
+    dto("sample.delete.SampleDeletionOptions", { reason: "Test" }),
+  ]);
+  expect((await refused(deleteBoth[1]())).formError).toMatch(/trash/);
+  await callOpenbis(session, "confirmDeletions", [[deletion]]);
+  for (const remove of deleteBoth.toReversed()) await remove();
+});

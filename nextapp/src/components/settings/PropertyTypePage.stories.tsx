@@ -7,6 +7,7 @@ import { PropertyTypePage } from "./PropertyTypePage.client";
 const meta = {
   title: "Settings/PropertyTypePage",
   component: PropertyTypePage,
+  parameters: { nextjs: { appDirectory: true } },
   args: getPropertyTypeMock("QUANTUM_DOT_SAMPLE.STORAGE_SOLVENT")!,
 } satisfies Meta<typeof PropertyTypePage>;
 
@@ -47,5 +48,13 @@ export const WithSchema: Story = {
       managedInternally: true,
     },
     usedIn: [],
+  },
+};
+
+/** Property types of openBIS itself have no such buttons. */
+export const Administrator: Story = {
+  args: { canEdit: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Edit" })).toBeVisible();
   },
 };

@@ -9,22 +9,22 @@ covers:
   - nextapp/src/lib/masterdata
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`
 
-Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under *Settings*.
+Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
 ## Pages
 
 `SETTINGS_GROUPS` in `nextapp/src/lib/settings/settingsPages.ts` lists every page once. The menu in the header (`SettingsMenu`), the navigation beside the pages (`SettingsNav`), and the overview (`SettingsOverview`) take their entries from it. On small screens, `SettingsLayout` replaces the navigation with a link to the overview.
 
-| Address | Component | Content |
-| --- | --- | --- |
-| `/settings` | `SettingsOverview` | All pages with what they are for |
-| `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList` | All types of a kind |
-| `/settings/object-types/<code>`, … | `EntityTypePage` | Properties of a type, and the form they make |
-| `/settings/object-types/<code>/edit`, … | `TypeFieldEditor` | The same properties to change; other users than administrators get the type instead |
-| `/settings/property-types` | `PropertyTypeList` | All property types, and how many types use each |
-| `/settings/property-types/<code>` | `PropertyTypePage` | Settings of a property type, and the types that have it |
+| Address                                                         | Component          | Content                                                                             |
+| --------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| `/settings`                                                     | `SettingsOverview` | All pages with what they are for                                                    |
+| `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList`   | All types of a kind; administrators can create one                                  |
+| `/settings/object-types/<code>`, …                              | `EntityTypePage`   | Properties of a type, and the form they make                                        |
+| `/settings/object-types/<code>/edit`, …                         | `TypeFieldEditor`  | The same properties to change; other users than administrators get the type instead |
+| `/settings/property-types`                                      | `PropertyTypeList` | All property types, and how many types use each; administrators can create one      |
+| `/settings/property-types/<code>`                               | `PropertyTypePage` | Settings of a property type, and the types that have it                             |
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
 
@@ -36,8 +36,20 @@ A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/ap
 - **The filters are in the address,** so the way back from a type leads to the same rows. They replace the entry of the browser history instead of adding one.
 - **The number of uses is counted from the types.** openBIS has no count, and the types of all kinds are loaded with one request each.
 - **Entities are counted only on the page of a type.** The number contains only those the user can see.
-- **Internal types** belong to openBIS or its ELN. openBIS 20.10 does not mark them, so the filter for them is missing there for entity types.
+- **Internal types** belong to openBIS or its ELN. openBIS 20.10 does not mark entity types, so there, a type is internal if openBIS itself has added one of its properties.
 - **The preview is the real form** (`PropertyFormPreview`) in an edit mode that has nothing to save with.
+
+## Creating, changing, and deleting types
+
+Administrators do all of it in dialogs on the pages above: `NewEntityTypeDialog`, `NewPropertyTypeDialog`, `EntityTypeActions`, and `PropertyTypeActions`. `lib/masterdata/typeSettings.ts` holds the settings and their rules, `changeTypes.ts` the domain functions that the routes `/api/property-types` and `/api/types/<kind>` call. `GET /api/type-choices` loads what the forms offer, when one opens.
+
+- **A new type starts without properties,** so its editor opens next. A missing property type can be created from there, too; it stays even if the changes of the type are discarded.
+- **The code is fixed after the creation,** and for property types also the vocabulary, the object type, and whether there can be several values. openBIS cannot change them.
+- **Only some data types can follow another** (`getNextDataTypes`): text for all but arrays, `REAL` for `INTEGER`, and `DATE` for `TIMESTAMP`, whose values lose their time. openBIS itself accepts every change, also those that leave values nobody can read. Arrays stay arrays even as `VARCHAR`, so they are left out.
+- **Only what nothing uses can be deleted.** openBIS refuses a property type that a type has, and a type with entities, also if these are in the trash. Neither goes to a trash, so the dialog asks first.
+- **Internal types are locked.** openBIS 7 refuses changes of its property types, and of the description of its types; their other settings can change. openBIS 20.10 protects only property types and lets an administrator delete a type the ELN needs, so the page of an internal type does not offer it.
+- **openBIS checks the expression for the main file** only when a type is created, not when it changes.
+- **openBIS 20.10 has no arrays, no JSON, and no several values.** It ignores `multiValue` without an error, so the form does not offer it there.
 
 ## Changing the properties of a type
 

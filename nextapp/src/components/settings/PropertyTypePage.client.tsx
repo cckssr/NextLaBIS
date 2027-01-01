@@ -18,6 +18,7 @@ import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
 import type { PropertyTypeDetails } from "@/lib/masterdata/model";
 import { TYPE_KINDS, typeHref } from "@/lib/masterdata/typeHref";
+import { PropertyTypeActions } from "./PropertyTypeActions.client";
 
 /** One setting of the property type; left out without a value. */
 function Item({ label, children }: { label: string; children: ReactNode }) {
@@ -32,11 +33,17 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+export interface PropertyTypePageProps extends PropertyTypeDetails {
+  /** The user is an administrator of the server. @default false */
+  canEdit?: boolean;
+}
+
 /** A property type: its settings, and the types that have it. */
 export function PropertyTypePage({
   propertyType,
   usedIn,
-}: PropertyTypeDetails) {
+  canEdit = false,
+}: PropertyTypePageProps) {
   const { code, label, description, vocabularyTerms, schema, metaData } =
     propertyType;
   return (
@@ -51,6 +58,9 @@ export function PropertyTypePage({
             <Badge variant="default" tt="none">
               Internal
             </Badge>
+          )}
+          {canEdit && !propertyType.managedInternally && (
+            <PropertyTypeActions propertyType={propertyType} usedIn={usedIn} />
           )}
         </Group>
         {description && <Text size="sm">{description}</Text>}

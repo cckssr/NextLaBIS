@@ -9,6 +9,7 @@ const xrd = getEntityTypeMock("OBJECT", "XRD")!;
 const meta = {
   title: "Settings/EntityTypePage",
   component: EntityTypePage,
+  parameters: { nextjs: { appDirectory: true } },
   args: { type: xrd, onSearchObjects: fn(async () => []) },
 } satisfies Meta<typeof EntityTypePage>;
 

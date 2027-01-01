@@ -33,9 +33,15 @@ export async function fetchEntityTypeDto(
     [[toTypeId(kind, code)], PAGE_TYPE[kind]],
   );
   const [type] = Object.values(result);
-  return type
-    ? { type, assignments: toAssignments(createDtoReader(result), type) }
-    : null;
+  if (!type) return null;
+  const reader = createDtoReader(result);
+  return {
+    type,
+    assignments: toAssignments(reader, type),
+    validationPlugin: type.validationPlugin
+      ? reader.read(type.validationPlugin).name
+      : undefined,
+  };
 }
 
 /**

@@ -3,7 +3,6 @@
 import {
   Anchor,
   Badge,
-  Button,
   Group,
   Stack,
   Tabs,
@@ -11,16 +10,15 @@ import {
   Title,
   VisuallyHidden,
 } from "@mantine/core";
-import { IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPreview.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
-import { editTypeFieldsHref } from "@/lib/masterdata/typeHref";
 import type { SearchObjects } from "@/lib/objects/model";
 import { searchHref } from "@/lib/search/searchQuery";
 import { formatCount } from "@/lib/utils/pluralize";
+import { EntityTypeActions } from "./EntityTypeActions.client";
 import { TypeFieldTable } from "./TypeFieldTable.client";
 
 export interface EntityTypePageProps {
@@ -56,17 +54,7 @@ export function EntityTypePage({
               Internal
             </Badge>
           )}
-          {canEdit && (
-            <Button
-              component={Link}
-              href={editTypeFieldsHref(kind, code)}
-              variant="default"
-              leftSection={<IconPencil size={16} aria-hidden />}
-              ms="auto"
-            >
-              Edit fields
-            </Button>
-          )}
+          {canEdit && <EntityTypeActions type={type} />}
         </Group>
         {description && <Text size="sm">{description}</Text>}
         <Text size="sm" c="dimmed">
@@ -84,6 +72,8 @@ export function EntityTypePage({
           ) : (
             `No ${ENTITY_KIND_LABELS[kind].toLowerCase()} you can see has this type`
           )}
+          {type.settings.validationPlugin &&
+            ` · Checked by ${type.settings.validationPlugin}`}
           {type.generatedCodePrefix &&
             ` · Generated codes start with ${type.generatedCodePrefix}`}
         </Text>
