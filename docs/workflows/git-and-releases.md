@@ -62,19 +62,19 @@ A release is made as soon as a usable part is finished, not only at the end of a
 ```mermaid
 flowchart TB
   start(["Start Prepare release"]):::external
-  notes["Draft PR into develop:<br/>version and changelog"]:::logic
-  main["Draft PR into main"]:::logic
+  notes["PR into develop:<br/>version and changelog"]:::logic
+  main["PR into main"]:::logic
   tests["All tests on main"]:::state
   release["Image, tag, and<br/>GitHub release"]:::external
   start --> notes
   notes -->|"checked and merged"| main
-  main -->|"marked as ready,<br/>merged with a merge commit"| tests
+  main -->|"tests approved,<br/>merged with a merge commit"| tests
   tests -->|passed| release
 ```
 
-1. Start the workflow [Prepare release](https://github.com/cckssr/NextLaBIS/actions/workflows/prepare-release.yml) on `develop`, usually without a version. It opens a draft PR with the version and the changelog.
-2. Correct the text in `CHANGELOG.md` if necessary, mark the PR as ready, and merge it. A draft PR from `release/<version>` into `main` follows.
-3. Mark that PR as ready, which starts all tests, and merge it with a **merge commit**.
+1. Start the workflow [Prepare release](https://github.com/cckssr/NextLaBIS/actions/workflows/prepare-release.yml) on `develop`, usually without a version. It opens a PR with the version and the changelog.
+2. Correct the text in `CHANGELOG.md` if necessary, click *Approve workflows to run*, and merge the PR when the tests have passed. A PR from `release/<version>` into `main` follows.
+3. Click *Approve workflows to run* in that PR as well, which starts all tests, and merge it with a **merge commit**.
 4. All tests run again on `main`. If they pass, `release.yml` publishes the packages that these tests have installed.
 
 If a test fails on `main`, nothing is published. Fix it on `develop` and start again. If only publishing fails, run the failed job again.
