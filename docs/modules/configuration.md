@@ -18,6 +18,7 @@ Everything that differs between two installations is an environment variable, ne
 | `OPENBIS_URL` | Address of the openBIS server, without a path. It switches on the login and switches off mock data ([Authentication](auth.md)) | none: mock data with `npm run dev`; a production build does not start |
 | `CONTACT_EMAIL` | Address for problems with the login, on the login page | none |
 | `LOGIN_MESSAGE` | Plain text above the login form, e.g. which account to use | a standard text |
+| `IMPRINT_URL`, `PRIVACY_URL`, `HELP_URL` | Links below every page and on the login page, `https://…` or `mailto:…`. An invalid address is left out and logged at the start | none |
 | `BRANDING_DIR` | Folder with the look of this installation, an absolute path ([Branding](branding.md)) | none: default look |
 
 `OPENBIS_TEST_USER`, `OPENBIS_TEST_PASSWORD`, `OPENBIS_TEST_MAX_OBJECTS`, `OPENBIS_TEST_WRITE`, `OPENBIS_TEST_FREEZE`, `OPENBIS_TEST_OTHER_USER`, and `OPENBIS_TEST_OTHER_PASSWORD` are only for the [tests against a real server](openbis.md#tests-against-a-real-server); the app does not read them.
@@ -28,7 +29,7 @@ For development they are in the file `.env.local` in `nextapp/`, which Git ignor
 
 - **Variables are read at runtime.** `getAppConfig` waits for a request, so one build works for several servers, and a change needs only a restart. Without this, Next.js would keep the values of the build.
 - **Only the server reads them.** Layouts and pages call `getAppConfig` and pass the values on as props. No variable starts with `NEXT_PUBLIC_`, because Next.js writes those into the build.
-- **Title, description, contact, and login message are public.** Everyone who can open the login page can read them.
+- **Title, description, contact, login message, and links are public.** Everyone who can open the login page can read them.
 - **`OPENBIS_URL` has its own function,** `getOpenbisServer` in `lib/openbis/`, because `proxy.ts` needs it before a page is rendered. `BRANDING_DIR` is read by `getBrandTheme` in `lib/branding/`.
 
 ## Checks at the start
@@ -37,6 +38,8 @@ For development they are in the file `.env.local` in `nextapp/`, which Git ignor
 
 - `OPENBIS_URL` is missing in a production build.
 - `OPENBIS_URL` does not start with `https://` or `http://`, or has a path.
+
+An invalid address of a link (`IMPRINT_URL`, `PRIVACY_URL`, `HELP_URL`) is only logged, and the link is missing.
 
 ## Health and version
 

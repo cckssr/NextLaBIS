@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { logger } from "@/lib/logging/logger";
 import { parseThemeFile } from "./parseThemeFile";
 import { readBrandFile, readBrandFiles } from "./readBrandFiles";
+import { readNotice } from "./readNotice";
 
 /**
  * The example is what operators copy, so it stands for every branding folder
@@ -35,6 +36,10 @@ it("has only files that the app uses", async () => {
     stylesheet: expect.any(String),
   });
   for (const name of await readdir(EXAMPLE))
-    if (name !== "theme.json")
+    if (!["theme.json", "notice.txt"].includes(name))
       expect(await readBrandFile(EXAMPLE, [name]), name).toBeDefined();
+});
+
+it("has a notice", async () => {
+  expect(await readNotice(EXAMPLE)).toMatch(/^Example of a notice/);
 });

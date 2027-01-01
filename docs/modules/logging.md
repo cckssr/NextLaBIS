@@ -35,7 +35,7 @@ The app writes to stdout and stderr, so journald or the container collects the l
 | `details` | What tells the event from others, e.g. `method`, `path`, and `route` of a request |
 | `error` | `name`, `message`, `category` of an openBIS error, `code` of a network error, `digest` (the error code of the user), `stack`, and `cause` with the same fields |
 
-`instrumentation.ts` writes the entries that need no code elsewhere: the start of the server, with openBIS or with mock data, and every error that no code handled.
+`instrumentation.ts` writes the entries that need no code elsewhere: the start of the server, with openBIS or with mock data, invalid addresses in the environment, and every error that no code handled.
 
 To find the error behind an error code:
 

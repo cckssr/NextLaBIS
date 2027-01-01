@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
 import { mockBrandLogo } from "@/lib/mocks/mockBrandLogo";
+import { mockOperatorLinks } from "@/lib/mocks/mockOperatorLinks";
 import { SignInForm, type SignInFormProps } from "./SignInForm.client";
 
 type OnSignIn = NonNullable<SignInFormProps["onSignIn"]>;
@@ -26,6 +27,14 @@ export const Default: Story = {};
 /** Logo from the branding folder of the operator. */
 export const Branded: Story = {
   args: { title: "Physics Lab", logo: mockBrandLogo },
+};
+
+/** A notice, and links to imprint, privacy, and help. */
+export const WithOperatorInfo: Story = {
+  args: {
+    notice: "Maintenance on Friday from 18:00 to 20:00.",
+    links: mockOperatorLinks,
+  },
 };
 
 /** The button stays busy until the next page has loaded. */

@@ -4,6 +4,7 @@ import { expect, screen, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { mockOperatorLinks } from "@/lib/mocks/mockOperatorLinks";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import {
@@ -101,6 +102,18 @@ export const Default: Story = route(shellRoutesMock.dashboard, "Dashboard");
 /** A page without content. */
 export const EmptyContent: Story = {
   args: { children: null },
+};
+
+/** What an operator adds to every page: a notice above it and links below. */
+export const WithOperatorInfo: Story = {
+  args: {
+    notice: "Maintenance on Friday from 18:00 to 20:00.",
+    links: mockOperatorLinks,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("note", { name: "Notice" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Imprint" })).toBeVisible();
+  },
 };
 
 export const CreateRoute: Story = route("/create", "Create");
