@@ -11,6 +11,7 @@ import {
   pathOfFolders,
   TOP_FOLDER,
 } from "@/lib/files/fileTree";
+import { dropFolderProps } from "./useFileRowDrag";
 
 export interface FolderTreeProps {
   /** Paths of all folders, without the top level (`findFolders`). */
@@ -23,7 +24,7 @@ export interface FolderTreeProps {
 
 /**
  * All folders of an entity. A click opens a folder and shows those in it; a
- * click on the open one hides them.
+ * click on the open one hides them. Rows of the list can be dragged on a folder.
  */
 export function FolderTree({
   folders,
@@ -45,6 +46,7 @@ export function FolderTree({
     return (
       <NavLink
         key={path}
+        {...dropFolderProps(path)}
         href={hrefOf(path)}
         label={path ? nameOf(path) : "All files"}
         active={isOpen}

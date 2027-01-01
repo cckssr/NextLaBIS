@@ -128,6 +128,7 @@ The name of a file is a link to `/api/files`, which sends the content through th
 - **The search finds only names**, not sizes or dates. Long lists have pages.
 - **Files of objects and collections can be renamed, moved, and deleted**, and so can folders (`FileActionMenu`), by everyone who may change the entity, unless its files are frozen. Files of datasets never change.
 - **Several files and folders can be selected** and then moved or deleted together (`FileSelectionBar`). *Select all* means everything the list shows, on all its pages. openBIS has no such operation, so NextLaBIS makes the changes one after the other (`runFileChanges`) and stops at the first that is refused. *Undo* brings back everything that was deleted.
+- **Files and folders can be dragged** by the handle of their row (`FileDragHandle`) on a folder: in the list, in the path above it to move them out, or in the folder tree of the page with all files. A dragged row that is selected takes the other selected ones along. Any element becomes such a folder with `dropFolderProps`. Every move has *Undo*.
 - **Deleted files go to the trash** of openBIS, and the notification has *Undo*. NextLaBIS has no list of the trash.
 - **Nothing is ever overwritten.** A name that is taken is refused.
 

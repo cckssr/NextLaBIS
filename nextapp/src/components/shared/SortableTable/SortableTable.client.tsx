@@ -87,6 +87,8 @@ interface SortableTableProps<T extends TableRow> {
   rowKey?: keyof T;
   /** Rows with `true` under this key stay above the others. */
   firstKey?: keyof T;
+  /** Attributes of a row, e.g. what can be dropped on it. */
+  rowProps?: (row: T) => Record<string, string> | undefined;
   /** Replaces the table's own search field. */
   searchInput?: ReactNode;
   /** Shows the table's own search field. */
@@ -212,6 +214,7 @@ export function SortableTable<T extends TableRow>({
   emptyMessage = "Nothing found",
   rowKey,
   firstKey,
+  rowProps,
   searchInput,
   showSearch = true,
   searchValue,
@@ -269,6 +272,7 @@ export function SortableTable<T extends TableRow>({
       key={
         resolvedRowKey ? String(row[resolvedRowKey] ?? index) : String(index)
       }
+      {...rowProps?.(row)}
     >
       {columns.map((col) => (
         <Table.Td

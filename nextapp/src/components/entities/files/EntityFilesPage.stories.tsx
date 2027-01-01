@@ -81,6 +81,32 @@ export const WithDetails: Story = {
   },
 };
 
+/** A file goes out of its folder, into another one of the tree. */
+export const DraggedOnTree: Story = {
+  parameters: at(`${PAGE}/spectra`),
+  play: async ({ canvasElement, canvas, args }) => {
+    const folder = canvasElement.querySelector(
+      'a[data-drop-folder="/images"]',
+    )!;
+    const handle = canvas.getByRole("button", { name: "Move pl_595nm.csv" });
+    const dataTransfer = new DataTransfer();
+    for (const [type, target] of [
+      ["dragstart", handle],
+      ["dragover", folder],
+      ["drop", folder],
+    ] as const)
+      target.dispatchEvent(
+        new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }),
+      );
+    await screen.findByText("pl_595nm.csv moved to images");
+    await expect(args.onChange).toHaveBeenCalledWith(expect.anything(), {
+      type: "move",
+      path: "/spectra/pl_595nm.csv",
+      to: "/images/pl_595nm.csv",
+    });
+  },
+};
+
 /** A shared address can be older than the files. */
 export const MissingFolder: Story = {
   parameters: at(`${PAGE}/spectra_old`),
