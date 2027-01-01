@@ -264,6 +264,11 @@ export function PropertyTypeForm({
           {widgets && (
             <Select
               label="Shown as"
+              description={
+                dataType === "XML"
+                  ? "A spreadsheet is a table that users fill in like in Excel"
+                  : "Formatted text can have headings, lists, tables, and images"
+              }
               allowDeselect={false}
               {...field("widget")}
               // Another program can have set something that nobody here knows.

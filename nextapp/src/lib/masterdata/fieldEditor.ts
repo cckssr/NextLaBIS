@@ -1,9 +1,6 @@
 /** The properties of a type while an administrator edits them. */
 import { groupBySection } from "@/lib/properties/form/formSections";
-import type {
-  PropertyAssignment,
-  PropertyTypeDefinition,
-} from "@/lib/properties/model";
+import type { PropertyAssignment } from "@/lib/properties/model";
 import { toTypeFields, UNIQUE_ERROR, type TypeField } from "./typeFields";
 
 export interface EditedField {
@@ -183,25 +180,6 @@ export function getSectionError(
     ? "Another section has this name"
     : null;
 }
-
-/** Why a pattern cannot be saved, or `null`. openBIS 7 checks the rest. */
-export function getPatternError({
-  pattern,
-  patternType = "NONE",
-}: Pick<PropertyAssignment, "pattern" | "patternType">): string | null {
-  if (patternType === "NONE") return null;
-  if (!pattern?.trim()) return "Enter a value";
-  return patternType === "VALUES" && !pattern.includes('"')
-    ? 'Put each value in quotation marks: "low", "high"'
-    : null;
-}
-
-/** openBIS checks patterns only for data types that are one plain text. */
-export const canHavePattern = ({ dataType }: PropertyTypeDefinition) =>
-  !dataType.startsWith("ARRAY_") &&
-  !["OBJECT", "BOOLEAN", "CONTROLLEDVOCABULARY", "JSON", "XML"].includes(
-    dataType,
-  );
 
 /**
  * What the user should know about the settings of a property, although openBIS

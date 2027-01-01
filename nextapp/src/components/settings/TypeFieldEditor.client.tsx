@@ -26,7 +26,6 @@ import {
   dropField,
   findFieldChanges,
   getFieldWarning,
-  getPatternError,
   getSectionError,
   moveField,
   newSectionTitle,
@@ -37,6 +36,8 @@ import {
   UNTITLED,
   type EditedSection,
 } from "@/lib/masterdata/fieldEditor";
+import { getPatternError } from "@/lib/masterdata/patternHelp";
+import { afterPointerPress } from "@/components/properties/base/afterPointerPress";
 import type {
   EntityTypeDetails,
   PropertyTypeSummary,
@@ -62,6 +63,7 @@ import {
   NewPropertyTypeDialog,
   type NewPropertyTypeDialogProps,
 } from "./NewPropertyTypeDialog.client";
+import { SettingHint } from "./SettingHint.client";
 import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
@@ -124,6 +126,9 @@ export function TypeFieldEditor({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /** Errors of patterns and names show only once the user wanted to save. */
   const [showsAllErrors, setShowsAllErrors] = useState(false);
+  const [leftPatterns, setLeftPatterns] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const [asked, setAsked] = useState<{
     questions: TypeFieldQuestions;
     answers: TypeFieldAnswers;
@@ -196,9 +201,22 @@ export function TypeFieldEditor({
         ({ assignment, isRemoved }) =>
           [
             assignment.propertyType.code,
-            isRemoved ? null : getPatternError(assignment),
+            isRemoved
+              ? null
+              : getPatternError(
+                  assignment,
+                  stored.get(assignment.propertyType.code),
+                ),
           ] as const,
       ),
+    ),
+  );
+
+  // Only once the user has left the input, or has tried to save.
+  const shownPatternErrors = new Map(
+    [...patternErrors].filter(
+      ([code, text]) =>
+        text !== null && (showsAllErrors || leftPatterns.has(code)),
     ),
   );
 
@@ -215,9 +233,7 @@ export function TypeFieldEditor({
     ...sections.flatMap(({ fields }) =>
       fields.flatMap(({ assignment: { propertyType } }) => {
         const { code, label } = propertyType;
-        const hasError =
-          code in fieldErrors ||
-          (showsAllErrors && patternErrors.get(code) !== null);
+        const hasError = code in fieldErrors || shownPatternErrors.has(code);
         return changed.has(code) || hasError
           ? [{ key: code, label, changed: changed.has(code), hasError }]
           : [];
@@ -330,6 +346,7 @@ export function TypeFieldEditor({
     setFieldErrors({});
     setError(null);
     setShowsAllErrors(false);
+    setLeftPatterns(new Set());
     const undoId = `discarded-${typeCode}`;
     notifications.show({
       id: undoId,
@@ -431,14 +448,50 @@ export function TypeFieldEditor({
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th colSpan={2}>Property</Table.Th>
-                  <Table.Th w={100}>Mandatory</Table.Th>
+                  <Table.Th w={120}>
+                    <Group gap={4} wrap="nowrap">
+                      Mandatory
+                      <SettingHint label="Mandatory">
+                        Nobody can save an entity without a value. If there are
+                        entities without one, you are asked for a value for them
+                        when you save.
+                      </SettingHint>
+                    </Group>
+                  </Table.Th>
                   {canLimitValues && (
                     <>
-                      <Table.Th w={80}>Unique</Table.Th>
-                      <Table.Th w={190}>Allowed values</Table.Th>
+                      <Table.Th w={100}>
+                        <Group gap={4} wrap="nowrap">
+                          Unique
+                          <SettingHint label="Unique">
+                            No two entities of this type can have the same
+                            value. This can change only while no entity has a
+                            value.
+                          </SettingHint>
+                        </Group>
+                      </Table.Th>
+                      <Table.Th w={210}>
+                        <Group gap={4} wrap="nowrap">
+                          Allowed values
+                          <SettingHint label="Allowed values">
+                            Limits what users can enter: a pattern for the form
+                            of a text, ranges for numbers, or a list of values.
+                            Not possible for Boolean, vocabulary, object, array,
+                            JSON, and XML properties.
+                          </SettingHint>
+                        </Group>
+                      </Table.Th>
                     </>
                   )}
-                  <Table.Th w={110}>In edit form</Table.Th>
+                  <Table.Th w={130}>
+                    <Group gap={4} wrap="nowrap">
+                      In edit form
+                      <SettingHint label="In edit form">
+                        Without it, users see the value but cannot enter it.
+                        Imports and scripts can still set it.
+                      </SettingHint>
+                    </Group>
+                  </Table.Th>
                   <Table.Th w={36} ps={0}>
                     <VisuallyHidden>Actions</VisuallyHidden>
                   </Table.Th>
@@ -508,9 +561,12 @@ export function TypeFieldEditor({
                             type.entityCount,
                           ) ?? undefined
                         }
-                        patternError={
-                          (showsAllErrors && patternErrors.get(code)) ||
-                          undefined
+                        patternError={shownPatternErrors.get(code) ?? undefined}
+                        onPatternLeave={() =>
+                          // The error moves the rows below.
+                          afterPointerPress(() =>
+                            setLeftPatterns((now) => new Set(now).add(code)),
+                          )
                         }
                         isDragged={draggedId === code}
                         drop={getDropSide(place, code)}

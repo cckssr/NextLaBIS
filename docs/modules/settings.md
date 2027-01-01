@@ -70,7 +70,10 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **"Unique" can change only without values.** openBIS 7.1 ignores the change of an existing assignment without an error, so the property is removed and added again, which would delete the values.
 - **A new property gets a pattern before it becomes mandatory.** openBIS 7.1 fails if both come in one step without a value for the entities, so `sendTypeFields` sends the list twice in one transaction.
 - **A value for all entities has limits.** It cannot reach a frozen entity, and for a unique property it can fill in only one.
-- **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist, and accepts patterns only for data types that are one plain text (`canHavePattern`).
+- **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist, and accepts patterns only for data types that are one plain text (`canHavePattern` in `patternHelp.ts`).
+- **Ranges are only offered for `INTEGER` and `REAL`.** openBIS accepts them for every data type with patterns, but it compares text: no date, time, or link fits a range, and of texts only numbers do. Ranges have whole numbers only, and decimals of a value are ignored, so 10.9 is within `1-10`.
+- **Lists of values are not offered for `TIMESTAMP`,** because openBIS compares the text of the time in its own time zone.
+- **openBIS saves lists of values that nothing fits,** e.g. with semicolons instead of commas. `getPatternError` finds them, but leaves a limit alone that openBIS has already. A value cannot contain a comma or a quotation mark. Of a `REAL`, openBIS checks 5 as `5.0`, in patterns as well.
 - **On 20.10, an OBJECT property cannot become mandatory with a value for the entities that exist.** The database refuses it, and the user is told to fill in the values first.
 - **Without an openBIS server,** the change lasts until the server restarts (`lib/mocks/changedTypes.ts`).
 

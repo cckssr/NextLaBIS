@@ -27,6 +27,7 @@ const meta = {
     canLimitValues: true,
     isDragged: false,
     targets: [{ id: "a", name: "Measurement" }],
+    onPatternLeave: fn(),
     onChange: fn(),
     onStep: fn(),
     onMoveTo: fn(),

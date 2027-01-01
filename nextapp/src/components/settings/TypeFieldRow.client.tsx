@@ -24,27 +24,19 @@ import {
 } from "@tabler/icons-react";
 
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
-import { canHavePattern, type EditedField } from "@/lib/masterdata/fieldEditor";
+import type { EditedField } from "@/lib/masterdata/fieldEditor";
+import {
+  canHavePattern,
+  getPatternHelp,
+  getPatternTypes,
+} from "@/lib/masterdata/patternHelp";
 import type {
   PropertyAssignment,
   PropertyPatternType,
 } from "@/lib/properties/model";
 import { DragHandle } from "./DragHandle.client";
+import { PatternHint } from "./PatternHint.client";
 import classes from "./rowDrag.module.css";
-
-const PATTERN_TYPES: { value: PropertyPatternType; label: string }[] = [
-  { value: "NONE", label: "Any value" },
-  { value: "PATTERN", label: "Pattern" },
-  { value: "RANGES", label: "Ranges" },
-  { value: "VALUES", label: "Values" },
-];
-
-const PATTERN_EXAMPLES: Record<PropertyPatternType, string> = {
-  NONE: "",
-  PATTERN: "[A-Z]{2}[0-9]+",
-  RANGES: "1-10, 20-30",
-  VALUES: '"low", "high"',
-};
 
 export interface TypeFieldRowProps {
   field: EditedField;
@@ -56,8 +48,10 @@ export interface TypeFieldRowProps {
   error?: string;
   /** What may be wrong with its settings. */
   warning?: string;
-  /** Why the pattern is not complete. */
+  /** What is wrong with the pattern. */
   patternError?: string;
+  /** The user has left the input of the pattern. */
+  onPatternLeave: () => void;
   isDragged: boolean;
   /** A dragged property would go here. */
   drop?: "above" | "below";
@@ -78,6 +72,7 @@ export function TypeFieldRow({
   error,
   warning,
   patternError,
+  onPatternLeave,
   isDragged,
   drop,
   targets,
@@ -91,6 +86,8 @@ export function TypeFieldRow({
   const { code, label } = propertyType;
   const isComputed = assignment.plugin?.type === "DYNAMIC_PROPERTY";
   const patternType = assignment.patternType ?? "NONE";
+  const patternTypes = getPatternTypes(propertyType.dataType, patternType);
+  const patternLabel = `${patternTypes.find(({ value }) => value === patternType)?.label} of ${label}`;
 
   return (
     <Table.Tr
@@ -207,7 +204,7 @@ export function TypeFieldRow({
                   <Select
                     size="xs"
                     aria-label={`Allowed values of ${label}`}
-                    data={PATTERN_TYPES}
+                    data={patternTypes}
                     value={patternType}
                     allowDeselect={false}
                     disabled={
@@ -222,13 +219,26 @@ export function TypeFieldRow({
                   {patternType !== "NONE" && (
                     <TextInput
                       size="xs"
-                      aria-label={`${PATTERN_TYPES.find((type) => type.value === patternType)?.label} of ${label}`}
-                      placeholder={PATTERN_EXAMPLES[patternType]}
+                      aria-label={patternLabel}
+                      placeholder={
+                        getPatternHelp(patternType, propertyType.dataType)
+                          .examples[0].pattern
+                      }
+                      autoComplete="off"
+                      spellCheck={false}
                       value={assignment.pattern ?? ""}
                       error={patternError}
                       disabled={isLocked}
                       onChange={(event) =>
                         onChange({ pattern: event.currentTarget.value })
+                      }
+                      onBlur={onPatternLeave}
+                      rightSection={
+                        <PatternHint
+                          label={patternLabel}
+                          patternType={patternType}
+                          dataType={propertyType.dataType}
+                        />
                       }
                     />
                   )}
