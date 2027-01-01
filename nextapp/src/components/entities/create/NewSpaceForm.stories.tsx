@@ -29,6 +29,10 @@ type Story = StoryObj<typeof meta>;
 /** Creates the space and opens its page. */
 export const Default: Story = {
   play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("link", { name: "Space" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(canvas.queryByRole("combobox")).toBeNull();
     await userEvent.type(
       canvas.getByRole("textbox", { name: /^Code/ }),

@@ -13,7 +13,7 @@ const meta = {
   component: NewDescribedEntityForm,
   args: {
     kind: "PROJECT",
-    navigation: <NewEntityKindNav current="PROJECT" />,
+    navigation: <NewEntityKindNav current="PROJECT" canCreateSpace />,
     hint: "A project groups the collections and objects of one topic.",
     places: spaces,
     onCreate: fn(async (): Promise<EntityCreationResult> => ({

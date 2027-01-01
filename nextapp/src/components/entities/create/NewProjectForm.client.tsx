@@ -9,6 +9,8 @@ import { NewEntityKindNav } from "./NewEntityKindNav.client";
 export interface NewProjectFormProps {
   /** Read once: give the form a `key` that changes with the space. */
   newProject: NewProject;
+  /** Whether to offer spaces as another kind. */
+  canCreateSpace?: boolean;
   /** Without it, the server creates the project. */
   onCreate?: CreateProject;
 }
@@ -19,6 +21,7 @@ const createOnServer: CreateProject = (data) =>
 /** Creates a project: its space, code, and description. */
 export function NewProjectForm({
   newProject: { spaces, space },
+  canCreateSpace = false,
   onCreate = createOnServer,
 }: NewProjectFormProps) {
   return (
@@ -28,7 +31,7 @@ export function NewProjectForm({
         space ? (
           <NewEntityBackLink entity={space} />
         ) : (
-          <NewEntityKindNav current="PROJECT" />
+          <NewEntityKindNav current="PROJECT" canCreateSpace={canCreateSpace} />
         )
       }
       hint="A project groups the collections and objects of one topic."

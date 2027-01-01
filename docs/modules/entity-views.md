@@ -238,7 +238,7 @@ New objects, collections, projects, and spaces are made on pages of their own be
 | Part | Role |
 | --- | --- |
 | `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection. *New child* and *Duplicate* are in the [menu](#actions-for-the-whole-entity) of an object |
-| `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
+| `NewEntityKindNav` | Switches between these pages, if the user comes from *Create* in the header |
 | `NewEntitySkeleton` | Outline of these pages while they load |
 | `EntityTypePicker` | The types, each a link to its form |
 | `NewEntityForm` | The form for an object or a collection; an `EntityEditProvider` that starts in edit mode |
@@ -256,10 +256,9 @@ For all of them:
 - **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a space or project do not.
 - **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible. If it has no value, a notice above the form says that openBIS will refuse the entity, and why. The ELN cannot create such an entity either.
 
-Only for spaces, because few users can create them ([who](openbis.md#rules-of-the-api)):
+Only for spaces, because not everyone can create them ([who](openbis.md#rules-of-the-api)):
 
-- **Only the dashboard links to the form**, and only for those who have the right. `NewEntityKindNav` leaves spaces out.
-- **Whoever opens the address without the right** reads who can create a space, instead of filling in a form that openBIS refuses.
+- **Only those who have the right are offered it**, on the dashboard and in `NewEntityKindNav`. Whoever else opens the address reads who can create a space, instead of filling in a form that openBIS refuses.
 - **The form says who has access.** openBIS makes the user the administrator of the new space and gives nobody else a role.
 
 Only for objects, because they come in series:

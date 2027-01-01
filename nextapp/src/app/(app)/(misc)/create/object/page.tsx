@@ -5,6 +5,7 @@ import { NewEntityForm } from "@/components/entities/create/NewEntityForm.client
 import { EntityTypePicker } from "@/components/entities/create/EntityTypePicker.client";
 import { getNewObject } from "@/lib/objects/getNewObject";
 import { getObjectTypeChoice } from "@/lib/objects/getObjectTypeChoice";
+import { getCanCreateSpace } from "@/lib/spaces/getCanCreateSpace";
 import { firstParam } from "@/lib/utils/firstParam";
 
 export const metadata: Metadata = { title: "New object" };
@@ -29,9 +30,11 @@ export default async function NewObjectPage({
   const placeId = firstParam(params.in);
 
   if (!typeCode && !sourceId) {
-    return (
-      <EntityTypePicker {...await getObjectTypeChoice(placeId, parentId)} />
-    );
+    const [choice, canCreateSpace] = await Promise.all([
+      getObjectTypeChoice(placeId, parentId),
+      getCanCreateSpace(),
+    ]);
+    return <EntityTypePicker {...choice} canCreateSpace={canCreateSpace} />;
   }
 
   const newObject = await getNewObject({

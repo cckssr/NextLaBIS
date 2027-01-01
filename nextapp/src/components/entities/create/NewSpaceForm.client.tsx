@@ -1,12 +1,13 @@
 "use client";
 
-import { Anchor, Button, EmptyState, Group } from "@mantine/core";
-import { IconArrowLeft, IconLock } from "@tabler/icons-react";
+import { Button, EmptyState } from "@mantine/core";
+import { IconLock } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { requestCreation } from "@/lib/entities/entityRequests";
 import type { CreateSpace } from "@/lib/spaces/model";
 import { NewDescribedEntityForm } from "./NewDescribedEntityForm.client";
+import { NewEntityKindNav } from "./NewEntityKindNav.client";
 
 export interface NewSpaceFormProps {
   /** Whether the user has the right to create spaces. */
@@ -19,8 +20,7 @@ const createOnServer: CreateSpace = (data) =>
   requestCreation({ kind: "SPACE", data });
 
 /**
- * Creates a space: its code and description. Most users may not, so the
- * dashboard offers it only to those who can; whoever opens the address
+ * Creates a space: its code and description. Whoever opens the address
  * without the right reads why there is no form.
  */
 export function NewSpaceForm({
@@ -48,19 +48,7 @@ export function NewSpaceForm({
   return (
     <NewDescribedEntityForm
       kind="SPACE"
-      navigation={
-        <Anchor
-          component={Link}
-          href="/dashboard"
-          size="sm"
-          style={{ alignSelf: "flex-start" }}
-        >
-          <Group gap={4} wrap="nowrap">
-            <IconArrowLeft size={14} aria-hidden />
-            Back to dashboard
-          </Group>
-        </Anchor>
-      }
+      navigation={<NewEntityKindNav current="SPACE" canCreateSpace />}
       hint="A space holds projects and decides who has access to them. You become its administrator. Everyone else needs a role, which is assigned in openBIS."
       onCreate={({ code, description }) => onCreate({ code, description })}
     />
