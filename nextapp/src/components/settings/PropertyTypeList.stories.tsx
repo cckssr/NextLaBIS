@@ -68,3 +68,12 @@ export const Many: Story = {
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
+
+export const Administrator: Story = {
+  args: { canManage: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "New property type" }),
+    ).toBeVisible();
+  },
+};

@@ -27,7 +27,36 @@ export const NAMED_TYPE = {
 export const PERSON = dto("person.fetchoptions.PersonFetchOptions");
 export const TAG = dto("tag.fetchoptions.TagFetchOptions");
 
+const LISTED_ASSIGNMENTS = {
+  propertyAssignments: dto(
+    "property.fetchoptions.PropertyAssignmentFetchOptions",
+    {
+      propertyType: dto("property.fetchoptions.PropertyTypeFetchOptions"),
+      registrator: PERSON,
+    },
+  ),
+};
+
+/** Types as the lists of types show them. */
+export const LISTED_TYPE = {
+  COLLECTION: dto(
+    "experiment.fetchoptions.ExperimentTypeFetchOptions",
+    LISTED_ASSIGNMENTS,
+  ),
+  OBJECT: dto("sample.fetchoptions.SampleTypeFetchOptions", LISTED_ASSIGNMENTS),
+  DATASET: dto(
+    "dataset.fetchoptions.DataSetTypeFetchOptions",
+    LISTED_ASSIGNMENTS,
+  ),
+};
+
 /** Everything that `toPropertyType` reads. */
+/** A property type without the terms of its vocabulary. */
+export const LISTED_PROPERTY_TYPE = dto(
+  "property.fetchoptions.PropertyTypeFetchOptions",
+  { sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions") },
+);
+
 export const PROPERTY_TYPE = dto(
   "property.fetchoptions.PropertyTypeFetchOptions",
   {
@@ -39,7 +68,7 @@ export const PROPERTY_TYPE = dto(
 );
 
 /** Everything about the properties of a type that `toAssignments` reads. */
-const ALL_ASSIGNMENTS = {
+const WHOLE_TYPE = {
   propertyAssignments: dto(
     "property.fetchoptions.PropertyAssignmentFetchOptions",
     {
@@ -48,16 +77,17 @@ const ALL_ASSIGNMENTS = {
       registrator: dto("person.fetchoptions.PersonFetchOptions"),
     },
   ),
+  validationPlugin: dto("plugin.fetchoptions.PluginFetchOptions"),
 };
 
 /** The type of the entity a page shows, with all about its properties. */
 export const PAGE_TYPE = {
   COLLECTION: dto(
     "experiment.fetchoptions.ExperimentTypeFetchOptions",
-    ALL_ASSIGNMENTS,
+    WHOLE_TYPE,
   ),
-  OBJECT: dto("sample.fetchoptions.SampleTypeFetchOptions", ALL_ASSIGNMENTS),
-  DATASET: dto("dataset.fetchoptions.DataSetTypeFetchOptions", ALL_ASSIGNMENTS),
+  OBJECT: dto("sample.fetchoptions.SampleTypeFetchOptions", WHOLE_TYPE),
+  DATASET: dto("dataset.fetchoptions.DataSetTypeFetchOptions", WHOLE_TYPE),
 };
 
 /** Entities as lists show them. */

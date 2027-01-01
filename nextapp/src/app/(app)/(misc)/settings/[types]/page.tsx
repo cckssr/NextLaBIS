@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { EntityTypeList } from "@/components/settings/EntityTypeList.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 import { getEntityTypes } from "@/lib/masterdata/getEntityTypes";
 import { parseTypeKind } from "@/lib/masterdata/typeHref";
 
@@ -24,7 +25,16 @@ export default async function EntityTypeListPage({
 }: EntityTypeListPageProps) {
   const kind = parseTypeKind((await params).types);
   if (!kind) notFound();
+  const [types, canManage] = await Promise.all([
+    getEntityTypes(kind),
+    getCanManageTypes(),
+  ]);
   return (
-    <EntityTypeList key={kind} kind={kind} types={await getEntityTypes(kind)} />
+    <EntityTypeList
+      key={kind}
+      kind={kind}
+      types={types}
+      canManage={canManage}
+    />
   );
 }

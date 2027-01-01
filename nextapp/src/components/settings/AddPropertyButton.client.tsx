@@ -1,6 +1,13 @@
 "use client";
 
-import { Button, Combobox, Stack, Text, useCombobox } from "@mantine/core";
+import {
+  Button,
+  Combobox,
+  Group,
+  Stack,
+  Text,
+  useCombobox,
+} from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useMemo, useRef, useState } from "react";
 
@@ -18,6 +25,8 @@ export interface AddPropertyButtonProps {
   sectionName: string;
   loading: boolean;
   onAdd: (code: string) => void;
+  /** Opens the form for one that does not exist yet. */
+  onCreate: () => void;
 }
 
 /** Finds a property type and adds it to a section, which moves the focus there. */
@@ -26,6 +35,7 @@ export function AddPropertyButton({
   sectionName,
   loading,
   onAdd,
+  onCreate,
 }: AddPropertyButtonProps) {
   const [search, setSearch] = useState("");
   const hasAdded = useRef(false);
@@ -84,30 +94,53 @@ export function AddPropertyButton({
           }}
         />
         {/* The first ones that match. */}
-        <Combobox.Options mah={280} style={{ overflowY: "auto" }}>
-          {found.slice(0, MAX_SHOWN).map((type) => (
-            <Combobox.Option value={type.code} key={type.code}>
-              <Stack gap={0}>
-                <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-                  {type.label}
-                </Text>
-                <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-                  {type.code} · {describeDataType(type)}
-                </Text>
-              </Stack>
-            </Combobox.Option>
-          ))}
-          {found.length === 0 && (
-            <Combobox.Empty>No property type matches</Combobox.Empty>
-          )}
-        </Combobox.Options>
-        {found.length > MAX_SHOWN && (
-          <Combobox.Footer>
-            <Text size="xs" c="dimmed">
-              The first {MAX_SHOWN} of {found.length}
-            </Text>
-          </Combobox.Footer>
+        {found.length > 0 ? (
+          <Combobox.Options mah={280} style={{ overflowY: "auto" }}>
+            {found.slice(0, MAX_SHOWN).map((type) => (
+              <Combobox.Option value={type.code} key={type.code}>
+                <Stack gap={0}>
+                  <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+                    {type.label}
+                  </Text>
+                  <Text
+                    size="xs"
+                    c="dimmed"
+                    style={{ overflowWrap: "anywhere" }}
+                  >
+                    {type.code} · {describeDataType(type)}
+                  </Text>
+                </Stack>
+              </Combobox.Option>
+            ))}
+          </Combobox.Options>
+        ) : (
+          // A list without options would be an error for screen readers.
+          <Combobox.Empty role="status">
+            No property type matches
+          </Combobox.Empty>
         )}
+        {/* A way on when none of them fits. */}
+        <Combobox.Footer>
+          <Group justify="space-between" wrap="nowrap">
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              leftSection={<IconPlus size={14} aria-hidden />}
+              onClick={() => {
+                hasAdded.current = true;
+                combobox.closeDropdown();
+                onCreate();
+              }}
+            >
+              New property type
+            </Button>
+            {found.length > MAX_SHOWN && (
+              <Text size="xs" c="dimmed">
+                The first {MAX_SHOWN} of {found.length}
+              </Text>
+            )}
+          </Group>
+        </Combobox.Footer>
       </Combobox.Dropdown>
     </Combobox>
   );

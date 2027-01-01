@@ -12,6 +12,7 @@ const meta = {
     sectionName: "Sample",
     loading: false,
     onAdd: fn(),
+    onCreate: fn(),
   },
 } satisfies Meta<typeof AddPropertyButton>;
 
@@ -44,3 +45,14 @@ export const NothingFound: Story = {
 };
 
 export const Loading: Story = { args: { loading: true } };
+
+/** For when none of the property types fits. */
+export const CreateNew: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New property type" }),
+    );
+    await expect(args.onCreate).toHaveBeenCalled();
+  },
+};

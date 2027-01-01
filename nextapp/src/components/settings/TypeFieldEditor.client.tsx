@@ -41,6 +41,7 @@ import type {
   EntityTypeDetails,
   PropertyTypeSummary,
 } from "@/lib/masterdata/model";
+import { toPropertyTypeSummary } from "@/lib/masterdata/propertyUsage";
 import {
   NO_ANSWERS,
   toTypeFields,
@@ -57,6 +58,10 @@ import {
 import type { SearchObjects } from "@/lib/objects/model";
 import { formatCount } from "@/lib/utils/pluralize";
 import { AddPropertyButton } from "./AddPropertyButton.client";
+import {
+  NewPropertyTypeDialog,
+  type NewPropertyTypeDialogProps,
+} from "./NewPropertyTypeDialog.client";
 import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
@@ -84,6 +89,10 @@ export interface TypeFieldEditorProps {
   onSave?: SaveTypeFields;
   /** By default the server loads it. */
   onLoadPropertyType?: LoadPropertyType;
+  /** What a new property type can be; by default the server loads it. */
+  onLoadChoices?: NewPropertyTypeDialogProps["onLoadChoices"];
+  /** By default the server creates it. */
+  onCreatePropertyType?: NewPropertyTypeDialogProps["onCreate"];
   /** Finds objects in the preview; by default the server does. */
   onSearchObjects?: SearchObjects;
 }
@@ -100,6 +109,8 @@ export function TypeFieldEditor({
   canLimitValues,
   onSave = requestTypeFields,
   onLoadPropertyType = requestPropertyType,
+  onLoadChoices,
+  onCreatePropertyType,
   onSearchObjects,
 }: TypeFieldEditorProps) {
   const { kind, code: typeCode, assignments } = type;
@@ -117,6 +128,10 @@ export function TypeFieldEditor({
     questions: TypeFieldQuestions;
     answers: TypeFieldAnswers;
   } | null>(null);
+  /** Created from here, so the list of the page does not have them. */
+  const [created, setCreated] = useState<PropertyTypeSummary[]>([]);
+  /** Section that gets the property type of the open form. */
+  const [creatingIn, setCreatingIn] = useState<string | null>(null);
   const [loadingIn, setLoadingIn] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const tableRef = useRef<HTMLDivElement>(null);
@@ -138,8 +153,8 @@ export function TypeFieldEditor({
         fields.map(({ assignment }) => assignment.propertyType.code),
       ),
     );
-    return propertyTypes.filter(({ code }) => !used.has(code));
-  }, [propertyTypes, sections]);
+    return [...propertyTypes, ...created].filter(({ code }) => !used.has(code));
+  }, [propertyTypes, created, sections]);
 
   const { draggedCode, place, dragHandlers } = useFieldDrag(
     sections,
@@ -244,6 +259,11 @@ export function TypeFieldEditor({
     try {
       const propertyType = await onLoadPropertyType(code);
       if (!propertyType) throw new Error(`No property type ${code}`);
+      if (!propertyTypes.some((known) => known.code === code))
+        setCreated((now) => [
+          ...now.filter((known) => known.code !== code),
+          toPropertyTypeSummary(propertyType, 0),
+        ]);
       setSections((now) =>
         now.map((section) =>
           section.id === sectionId
@@ -440,6 +460,7 @@ export function TypeFieldEditor({
                       sectionName={nameOf(section)}
                       loading={loadingIn === section.id}
                       onAdd={(code) => handleAdd(section.id, code)}
+                      onCreate={() => setCreatingIn(section.id)}
                     />
                   </TypeFieldSectionHeader>
                   {section.fields.length === 0 && section.id !== UNTITLED && (
@@ -555,6 +576,22 @@ export function TypeFieldEditor({
           </Stack>
         </Tabs.Panel>
       </Tabs>
+      {/* A property type that is missing; it stays without this type, too. */}
+      <NewPropertyTypeDialog
+        opened={creatingIn !== null}
+        onClose={() => setCreatingIn(null)}
+        onLoadChoices={onLoadChoices}
+        onCreate={onCreatePropertyType}
+        onCreated={(code) => {
+          if (creatingIn !== null) void handleAdd(creatingIn, code);
+          setCreatingIn(null);
+          notifications.show({
+            icon: <IconCheck size={18} aria-hidden />,
+            color: "success",
+            message: `Property type ${code} created`,
+          });
+        }}
+      />
       {/* Changes, errors, Discard, and Save. */}
       <EntityEditBar
         fields={barFields}

@@ -71,6 +71,74 @@ const toCreation = (
     }),
   });
 
+const toOperation = (
+  kind: TypeKind,
+  typeCode: string,
+  actions: unknown[],
+  force = false,
+) =>
+  dto(UPDATES[kind].operation, {
+    updates: [
+      dto(UPDATES[kind].update, {
+        typeId: toTypeId(kind, typeCode),
+        propertyAssignments: dto(
+          "entitytype.update.PropertyAssignmentListUpdateValue",
+          { actions, forceRemovingAssignments: force },
+        ),
+      }),
+    ],
+  });
+
+interface ListOptions {
+  /** What openBIS has now, by the code of the property. */
+  stored: ReadonlyMap<string, PropertyAssignment>;
+  /** Codes of the properties that were not mandatory before. */
+  newlyMandatory: readonly string[];
+  initialValues?: Record<string, string>;
+  isOpenbis7: boolean;
+}
+
+/** Operations that give a type exactly these properties. */
+export function toListOperations(
+  kind: TypeKind,
+  typeCode: string,
+  fields: readonly TypeField[],
+  { stored, newlyMandatory, initialValues = {}, isOpenbis7 }: ListOptions,
+) {
+  // openBIS 7.1 fails if a property gets both at once without a value for the
+  // entities, even if there are none that need it.
+  const needsTwoSteps = ({ code, pattern }: TypeField) =>
+    pattern !== "" && newlyMandatory.includes(code) && !(code in initialValues);
+  const toList = (list: readonly TypeField[]) =>
+    toOperation(kind, typeCode, [
+      dto("common.update.ListUpdateActionSet", {
+        items: list.map((field, index) =>
+          toCreation(
+            field,
+            index,
+            stored.get(field.code),
+            newlyMandatory.includes(field.code)
+              ? initialValues[field.code]
+              : undefined,
+            isOpenbis7,
+          ),
+        ),
+      }),
+    ]);
+  return [
+    ...(fields.some(needsTwoSteps)
+      ? [
+          toList(
+            fields.map((field) =>
+              needsTwoSteps(field) ? { ...field, mandatory: false } : field,
+            ),
+          ),
+        ]
+      : []),
+    toList(fields),
+  ];
+}
+
 /** What the user can do about a list that openBIS refused. */
 function toRefusal(error: unknown, patch: TypeFieldPatch): Refusal {
   if (!(error instanceof OpenbisError)) throw error;
@@ -221,22 +289,12 @@ export async function sendTypeFields(
 
   const { initialValues, deleteValuesOf } = patch.answers;
   const typeId = toTypeId(kind, typeCode);
-  const toOperation = (actions: unknown[], force: boolean) =>
-    dto(UPDATES[kind].operation, {
-      updates: [
-        dto(UPDATES[kind].update, {
-          typeId,
-          propertyAssignments: dto(
-            "entitytype.update.PropertyAssignmentListUpdateValue",
-            { actions, forceRemovingAssignments: force },
-          ),
-        }),
-      ],
-    });
   const toRemoval = (codes: string[], force: boolean) =>
     codes.length > 0
       ? [
           toOperation(
+            kind,
+            typeCode,
             [
               dto("common.update.ListUpdateActionRemove", {
                 items: codes.map((code) =>
@@ -254,45 +312,17 @@ export async function sendTypeFields(
   const confirmed = findRemoved(patch).filter((code) =>
     deleteValuesOf.includes(code),
   );
-  const newlyMandatory = findNewlyMandatory(patch);
-  // openBIS 7.1 fails if a property gets both at once without a value for the
-  // entities, even if there are none that need it.
-  const needsTwoSteps = ({ code, pattern }: TypeField) =>
-    pattern !== "" && newlyMandatory.includes(code) && !(code in initialValues);
-  const toList = (fields: TypeField[]) =>
-    toOperation(
-      [
-        dto("common.update.ListUpdateActionSet", {
-          items: fields.map((field, index) =>
-            toCreation(
-              field,
-              index,
-              stored.get(field.code),
-              newlyMandatory.includes(field.code)
-                ? initialValues[field.code]
-                : undefined,
-              majorVersion === 7,
-            ),
-          ),
-        }),
-      ],
-      false,
-    );
   try {
     await callOpenbis(session, "executeOperations", [
       [
         ...toRemoval(confirmed, true),
         ...toRemoval(withNewUnique, false),
-        ...(patch.fields.some(needsTwoSteps)
-          ? [
-              toList(
-                patch.fields.map((field) =>
-                  needsTwoSteps(field) ? { ...field, mandatory: false } : field,
-                ),
-              ),
-            ]
-          : []),
-        toList(patch.fields),
+        ...toListOperations(kind, typeCode, patch.fields, {
+          stored,
+          newlyMandatory: findNewlyMandatory(patch),
+          initialValues,
+          isOpenbis7: majorVersion === 7,
+        }),
       ],
       dto("operation.SynchronousOperationExecutionOptions"),
     ]);

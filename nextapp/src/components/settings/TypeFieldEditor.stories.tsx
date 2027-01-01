@@ -5,6 +5,7 @@ import {
   getEntityTypeMock,
   getPropertyTypeMock,
   getPropertyTypesMock,
+  getTypeChoicesMock,
 } from "@/lib/masterdata/mockProvider";
 import type { SaveTypeFields } from "@/lib/masterdata/typeFields";
 import { TypeFieldEditor } from "./TypeFieldEditor.client";
@@ -25,6 +26,8 @@ const meta = {
       async (code: string) => getPropertyTypeMock(code)?.propertyType ?? null,
     ),
     onSearchObjects: fn(async () => []),
+    onLoadChoices: async () => getTypeChoicesMock(),
+    onCreatePropertyType: fn(async ({ code }) => ({ ok: true, code })),
   },
 } satisfies Meta<typeof TypeFieldEditor>;
 
@@ -258,5 +261,33 @@ export const Mobile: Story = {
     await expect(add.getBoundingClientRect().right).toBeLessThanOrEqual(
       document.documentElement.clientWidth,
     );
+  },
+};
+
+/** A missing property type can be created without leaving the page. */
+export const CreatePropertyType: Story = {
+  args: {
+    onLoadPropertyType: fn(async (code: string) => ({
+      code,
+      label: "Color",
+      dataType: "VARCHAR" as const,
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getAllByRole("button", { name: /^Add property to/ })[0],
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New property type" }),
+    );
+    await userEvent.type(await screen.findByLabelText(/^Label/), "Color");
+    await userEvent.type(screen.getByLabelText(/^Description/), "By eye");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create property type" }),
+    );
+    await expect(
+      await canvas.findByRole("button", { name: "Move Color" }),
+    ).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 };

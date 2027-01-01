@@ -1,5 +1,5 @@
 /** The types of the mock server the user can create objects and collections of. */
-import { withTypeChanges } from "./changedTypes";
+import { getCreatedTypes, withAllTypeChanges } from "./changedTypes";
 import type { MockCollectionType } from "./collectionTypes/MockCollectionType";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { qdCharCollections } from "./mockCollection";
@@ -33,9 +33,11 @@ const stockTypes: CreatableType[] = [
 
 /** With what the user changed about them. */
 export const getCreatableTypes = (): CreatableType[] =>
-  [...mockObjectTypes, ...stockTypes].map((type) =>
-    withTypeChanges("OBJECT", type),
-  );
+  withAllTypeChanges("OBJECT", [
+    ...mockObjectTypes,
+    ...stockTypes,
+    ...getCreatedTypes("OBJECT"),
+  ]);
 
 export function findCreatableType(code: string): CreatableType | undefined {
   return getCreatableTypes().find((type) => type.code === code);
@@ -55,4 +57,7 @@ const collectionTypes: readonly CreatableCollectionType[] = [
 
 /** With what the user changed about them. */
 export const getCreatableCollectionTypes = (): CreatableCollectionType[] =>
-  collectionTypes.map((type) => withTypeChanges("COLLECTION", type));
+  withAllTypeChanges("COLLECTION", [
+    ...collectionTypes,
+    ...getCreatedTypes("COLLECTION"),
+  ]);

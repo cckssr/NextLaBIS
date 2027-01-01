@@ -64,3 +64,12 @@ export const NothingFound: Story = {
     await expect(canvas.getByText("No type matches the filter")).toBeVisible();
   },
 };
+
+export const Administrator: Story = {
+  args: { canManage: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "New type" }),
+    ).toBeVisible();
+  },
+};
