@@ -122,7 +122,7 @@ function getValues(entity: MockEntity): HistoryEntry[] {
   if (entity.kind === "PROJECT") return [];
   const { assignments, properties } = getMockProperties(entity);
   return assignments.flatMap((assignment) => {
-    const { code } = assignment.propertyType;
+    const { code, multiValue } = assignment.propertyType;
     const current = properties[code] ?? null;
     const edits = pastEditsOf(entity).flatMap(({ before, ...edit }) =>
       before && code in before
@@ -135,9 +135,9 @@ function getValues(entity: MockEntity): HistoryEntry[] {
     return toPeriods(states).flatMap(({ value, ...period }): HistoryEntry[] =>
       value === null || isEmptyRawValue(value)
         ? []
-        : // A list of lists is several arrays, each with an entry.
-          (Array.isArray(value) && Array.isArray(value[0])
-            ? (value as string[][])
+        : // Each value of a multi-value property has an entry.
+          (multiValue && Array.isArray(value)
+            ? (value as string[] | string[][])
             : [value as string | string[]]
           ).map((one) => ({ ...period, type: "value", code, value: one })),
     );

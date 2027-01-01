@@ -1,0 +1,44 @@
+/* One line; on a narrow page, or deep in groups, the field gets one of its own. */
+.condition {
+  container-type: inline-size;
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: 200px 170px minmax(0, 360px) 1fr auto;
+  grid-template-areas: "field comparison value . actions";
+  align-items: start;
+  gap: 6px;
+}
+
+.field {
+  grid-area: field;
+  min-width: 0;
+}
+
+.comparison {
+  grid-area: comparison;
+  min-width: 0;
+}
+
+.value {
+  grid-area: value;
+  min-width: 0;
+}
+
+.actions {
+  grid-area: actions;
+}
+
+.inputs[data-off] > :not(.actions) {
+  opacity: 0.5;
+}
+
+@container (max-width: 640px) {
+  .inputs {
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "field field actions"
+      "comparison value value";
+  }
+}

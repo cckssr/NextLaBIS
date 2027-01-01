@@ -79,17 +79,40 @@ describe("toFormState", () => {
   });
 
   it("leaves out properties without a codec", () => {
-    const { values, invalid } = toFormState(
-      assignments,
-      objectDetailMock.properties,
-    );
-    for (const code of [
-      "QUANTUM_DOT_SAMPLE.SHELL_MATERIALS",
-      "QUANTUM_DOT_SAMPLE.SYNONYMS",
-    ]) {
-      expect(values).not.toHaveProperty([key(code)]);
-      expect(invalid).not.toHaveProperty([key(code)]);
-    }
+    // Several XML documents have no field.
+    const [assignment] = assignments;
+    const propertyType = {
+      code: "MANUALS",
+      label: "Manuals",
+      dataType: "XML",
+      multiValue: true,
+    } as const;
+    const { values, invalid } = toFormState([{ ...assignment, propertyType }], {
+      MANUALS: ["<a/>"],
+    });
+    const field = key("MANUALS");
+    expect(values).not.toHaveProperty([field]);
+    expect(invalid).not.toHaveProperty([field]);
+  });
+
+  it("compares arrays by their entries for the patch", () => {
+    const code = "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM";
+    const initial = toFormState(assignments, { [code]: [412.5, 587.1] });
+    const withValue = (value: number[]) => ({
+      ...initial,
+      values: { ...initial.values, [key(code)]: value },
+    });
+    expect(
+      toPropertyPatch(assignments, initial, withValue([412.5, 587.1])),
+    ).toEqual({});
+    expect(
+      toPropertyPatch(assignments, initial, withValue([587.1, 412.5])),
+    ).toEqual({ [code]: ["587.1", "412.5"] });
+    const { propertyType } = assignments.find(
+      (a) => a.propertyType.code === code,
+    )!;
+    expect(isSamePropertyValue(propertyType, [1.5], ["1.50"])).toBe(true);
+    expect(isSamePropertyValue(propertyType, [1, 2], [2, 1])).toBe(false);
   });
 });
 
@@ -156,7 +179,6 @@ describe("toPropertyPatch", () => {
 
   it.each([
     ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", 3],
-    ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", "CDSE"],
     ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", "<a/>"],
     ["QUANTUM_DOT_SAMPLE.LEGACY_MATERIAL", { code: "A", typeCode: "B" }],
   ])("never writes the locked property %s", (code, value) => {

@@ -13,7 +13,7 @@ Whoever runs NextLaBIS can change its look without changing its code. The change
 
 ## Set it up
 
-1. Create a folder outside the folder of the app, e.g. `/etc/nextlabis/branding`. The app only needs to read it.
+1. Create a folder outside the folder of the app, e.g. `/etc/nextlabis/branding`. The app only needs to read it. [Installation](../operation/installation.md#branding) says how to do this with and without Docker.
 2. Set the [environment variable](configuration.md) `BRANDING_DIR` to its absolute path and restart the app.
 3. Add the files below. Each of them is optional. Later changes only need a reload of the page.
 
@@ -23,7 +23,7 @@ Whoever runs NextLaBIS can change its look without changing its code. The change
 | Branding folder | Everything visual | Stays |
 | Folder of the app | Nothing | Is replaced |
 
-`nextapp/branding-example/` is a complete example to copy.
+`examples/branding` in the archive of a release is a complete example to copy. In the repository, it is `nextapp/branding-example/`.
 
 ## `theme.json`
 

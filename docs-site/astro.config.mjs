@@ -44,6 +44,7 @@ export default defineConfig({
       sidebar: [
         { label: "Start", link: "/" },
         { label: "Planning", items: ["status", "epics", "ui-feature-list"] },
+        sidebarSection("Operation", "operation"),
         sidebarSection("Architecture", "architecture"),
         sidebarSection("Modules", "modules"),
         sidebarSection("Workflows", "workflows"),

@@ -3,7 +3,7 @@
  * its form, independent of React and of the form library.
  */
 import { getPropertyCodec } from "../codecs/codecRegistry";
-import { rawToFieldState } from "./fieldState";
+import { isSameTypedValue, rawToFieldState } from "./fieldState";
 import type {
   PropertyAssignment,
   PropertyTypeDefinition,
@@ -96,7 +96,7 @@ export function toPropertyPatch(
     const after = current.values[key] ?? null;
     // Clearing an invalid stored value is a change, although both are null.
     const clearedInvalid = key in initial.invalid && !(key in current.invalid);
-    if (after !== before || clearedInvalid) {
+    if (!isSameTypedValue(codec, after, before) || clearedInvalid) {
       patch[propertyType.code] = codec.serialize(after);
     }
   }
@@ -140,7 +140,7 @@ export function isSamePropertyValue(
   const parsedA = codec.parse(rawA);
   const parsedB = codec.parse(rawB);
   if (!parsedA.ok || !parsedB.ok) return false;
-  return parsedA.value === parsedB.value;
+  return isSameTypedValue(codec, parsedA.value, parsedB.value);
 }
 
 /** Text of a raw value in which `42` and `"42"` are equal, also in lists. */

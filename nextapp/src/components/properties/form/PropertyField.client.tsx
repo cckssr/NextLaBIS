@@ -1,23 +1,28 @@
 "use client";
 
-import { lazy, memo, Suspense } from "react";
+import { lazy, memo, Suspense, type ReactNode } from "react";
 
 import { isRichTextProperty } from "@/lib/richText/richTextValue";
-import { formatRawList } from "@/lib/properties/format/formatRawList";
+import { getEntryType } from "@/lib/properties/listProperty";
 import type { InvalidStoredValue } from "@/lib/properties/form/formValues";
 import type { MaterialReference } from "@/lib/properties/codecs/materialCodecs";
 import type {
   PropertyAssignment,
+  PropertyTypeDefinition,
   RawPropertyValue,
 } from "@/lib/properties/model";
 import type { SearchObjects } from "@/lib/objects/model";
 import type { ObjectReferenceOption } from "@/lib/properties/codecs/objectCodecs";
 import {
   getPropertyLock,
+  isRepeated,
   PROPERTY_LOCK_TEXT,
 } from "@/lib/properties/form/propertyAccess";
 import { MaterialPropertyField } from "../reference/MaterialPropertyField";
-import { ObjectPropertyField } from "../reference/ObjectPropertyField.client";
+import {
+  ObjectPropertyField,
+  type ObjectPropertyFieldProps,
+} from "../reference/ObjectPropertyField.client";
 import { VocabularyPropertyField } from "../reference/VocabularyPropertyField.client";
 import { BooleanPropertyField } from "../scalar/BooleanPropertyField.client";
 import { DatePropertyField } from "../scalar/DatePropertyField.client";
@@ -28,7 +33,17 @@ import { RealPropertyField } from "../scalar/RealPropertyField.client";
 import { TimestampPropertyField } from "../scalar/TimestampPropertyField.client";
 import { VarcharPropertyField } from "../scalar/VarcharPropertyField.client";
 import type { PropertyFieldMode } from "../base/PropertyFieldProps";
-import { PropertyFieldShell } from "../base/PropertyFieldShell";
+import {
+  ArrayPropertyField,
+  type ArrayValue,
+} from "../list/ArrayPropertyField.client";
+import { ListPropertyField } from "../list/ListPropertyField.client";
+import { ObjectListField } from "../list/ObjectListField.client";
+import {
+  RepeatedPropertyField,
+  type EntryFieldProps,
+} from "../list/RepeatedPropertyField.client";
+import { VocabularyListField } from "../list/VocabularyListField.client";
 import { JsonPropertyField } from "../structured/JsonPropertyField.client";
 import { XmlPropertyField } from "../structured/XmlPropertyField.client";
 
@@ -38,6 +53,8 @@ const RichTextPropertyField = lazy(() =>
     default: module.RichTextPropertyField,
   })),
 );
+
+const NO_OBJECTS = { objects: [] };
 
 export interface PropertyFieldComponentProps {
   assignment: PropertyAssignment;
@@ -49,7 +66,7 @@ export interface PropertyFieldComponentProps {
   value: unknown;
   /** Set while the stored value does not parse. */
   invalid?: InvalidStoredValue;
-  /** Raw value, shown when the data type has no field yet. */
+  /** Raw value, which the field of a list shows. */
   raw?: RawPropertyValue;
   mode: PropertyFieldMode;
   /** Form-level or server error. */
@@ -67,71 +84,21 @@ export interface PropertyFieldComponentProps {
 }
 
 /**
- * Renders the field of one property: the single place that maps a property
- * type to its component (decision 29 in "Properties/Introduction"). A widget
- * (`metaData.custom_widget`) is chosen before the data type; one without a
- * field here leaves the choice to the data type.
+ * The input of one value, or of one array: of a property that holds a single
+ * one, or of an entry of a multi-value property.
  *
- * Locked properties (`getPropertyLock`) are read-only and name the reason. Multi-value and
- * `ARRAY_*` properties have no field yet and show their stored values.
- *
- * Memoized: in a form with 100 properties, typing renders only one field.
+ * @param value - Typed value; the codec registry guarantees its type
  */
-export const PropertyField = memo(function PropertyField({
-  assignment,
-  fieldKey,
-  id,
-  value,
-  invalid,
-  raw,
-  mode,
-  error,
-  objects,
-  onSearchObjects,
-  onPickObject,
-  onChange,
-  onValidationChange,
-  onInvalidInput,
-}: PropertyFieldComponentProps) {
-  const { propertyType, mandatory } = assignment;
-  const lock = getPropertyLock(assignment);
-  const readOnly = lock !== null;
-  const readOnlyReason = lock === null ? undefined : PROPERTY_LOCK_TEXT[lock];
-
-  const common = {
-    id,
-    code: propertyType.code,
-    label: propertyType.label,
-    description: propertyType.description,
-    // No required marker on a field the user cannot fill in.
-    mandatory: mandatory && !readOnly,
-    mode,
-    readOnly,
-    readOnlyReason,
-    error: error ?? invalid?.error,
-    invalidValue: invalid?.text,
-    onChange: (next: unknown) => onChange(fieldKey, next),
-    onValidationChange: (next: string | null) =>
-      onValidationChange(fieldKey, next),
-    onInvalidInput: (text: string) => onInvalidInput?.(fieldKey, text),
-  };
-  // The codec registry guarantees the type of `value` per data type.
+export function renderValueField(
+  propertyType: PropertyTypeDefinition,
+  common: EntryFieldProps,
+  value: unknown,
+  objectProps: Pick<
+    ObjectPropertyFieldProps,
+    "objects" | "onSearch" | "onPick"
+  > = NO_OBJECTS,
+): ReactNode {
   const text = value as string | null;
-
-  const list = (
-    <PropertyFieldShell
-      inputId={id}
-      label={common.label}
-      description={common.description}
-      mode={mode}
-      readOnly
-      readOnlyReason={readOnlyReason}
-      multiline
-      isEmpty={formatRawList(propertyType, raw) === null}
-      viewValue={formatRawList(propertyType, raw)}
-    />
-  );
-  if (propertyType.multiValue) return list;
 
   if (isRichTextProperty(propertyType)) {
     return (
@@ -175,9 +142,7 @@ export const PropertyField = memo(function PropertyField({
         <ObjectPropertyField
           {...common}
           value={text}
-          objects={objects}
-          onSearch={onSearchObjects}
-          onPick={onPickObject}
+          {...objectProps}
           objectTypeCode={propertyType.objectTypeCode}
         />
       );
@@ -196,6 +161,118 @@ export const PropertyField = memo(function PropertyField({
     case "ARRAY_REAL":
     case "ARRAY_STRING":
     case "ARRAY_TIMESTAMP":
-      return list;
+      return (
+        <ArrayPropertyField
+          {...common}
+          dataType={propertyType.dataType}
+          value={value as ArrayValue | null}
+        />
+      );
   }
+}
+
+/**
+ * Renders the field of one property: the single place that maps a property
+ * type to its component (decision 29 in "Properties/Introduction"). A widget
+ * (`metaData.custom_widget`) is chosen before the data type; one without a
+ * field here leaves the choice to the data type.
+ *
+ * Locked properties (`getPropertyLock`) are read-only and name the reason.
+ * Multi-value and `ARRAY_*` properties share the field that shows lists; to
+ * edit one, there is a field per kind of entry.
+ *
+ * Memoized: in a form with 100 properties, typing renders only one field.
+ */
+export const PropertyField = memo(function PropertyField({
+  assignment,
+  fieldKey,
+  id,
+  value,
+  invalid,
+  raw,
+  mode,
+  error,
+  objects,
+  onSearchObjects,
+  onPickObject,
+  onChange,
+  onValidationChange,
+  onInvalidInput,
+}: PropertyFieldComponentProps) {
+  const { propertyType, mandatory } = assignment;
+  const lock = getPropertyLock(assignment, raw);
+  const readOnly = lock !== null;
+  const readOnlyReason = lock === null ? undefined : PROPERTY_LOCK_TEXT[lock];
+
+  const common = {
+    id,
+    code: propertyType.code,
+    label: propertyType.label,
+    description: propertyType.description,
+    // No required marker on a field the user cannot fill in.
+    mandatory: mandatory && !readOnly,
+    mode,
+    readOnly,
+    readOnlyReason,
+    error: error ?? invalid?.error,
+    invalidValue: invalid?.text,
+    onChange: (next: unknown) => onChange(fieldKey, next),
+    onValidationChange: (next: string | null) =>
+      onValidationChange(fieldKey, next),
+    onInvalidInput: (text: string) => onInvalidInput?.(fieldKey, text),
+  };
+  if (getEntryType(propertyType)) {
+    if (mode === "edit" && !readOnly) {
+      // Types without a field for several values are locked.
+      if (isRepeated(propertyType)) {
+        return (
+          <RepeatedPropertyField
+            {...common}
+            propertyType={propertyType}
+            value={value as readonly unknown[] | null}
+            renderEntry={renderValueField}
+          />
+        );
+      }
+      if (propertyType.dataType === "CONTROLLEDVOCABULARY") {
+        return (
+          <VocabularyListField
+            {...common}
+            value={value as readonly string[] | null}
+            terms={propertyType.vocabularyTerms ?? []}
+          />
+        );
+      }
+      if (propertyType.dataType === "OBJECT") {
+        return (
+          <ObjectListField
+            {...common}
+            value={value as readonly string[] | null}
+            objects={objects}
+            onSearch={onSearchObjects}
+            onPick={onPickObject}
+            objectTypeCode={propertyType.objectTypeCode}
+          />
+        );
+      }
+      return renderValueField(propertyType, common, value);
+    }
+    return (
+      <ListPropertyField
+        id={id}
+        propertyType={propertyType}
+        raw={raw}
+        mode={mode}
+        readOnlyReason={readOnlyReason}
+        error={error}
+        objects={objects}
+      />
+    );
+  }
+
+  return renderValueField(propertyType, common, value, {
+    objects,
+    onSearch: onSearchObjects,
+    onPick: onPickObject,
+  });
 });

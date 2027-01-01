@@ -9,7 +9,14 @@ import { hasTooManyWords, parseSearchWords } from "./searchWords";
 describe("parseSearchWords", () => {
   it.for<[string, string[]]>([
     ["  cdse   dots ", ["cdse", "dots"]],
-    ['"zinc sulfide",', ["zinc", "sulfide"]],
+    ['"zinc sulfide",', ["zinc sulfide"]],
+    ['a "zinc  sulfide" b', ["a", "zinc sulfide", "b"]],
+    ["“zinc sulfide” „in a“ «jar 1»", ["zinc sulfide", "in a", "jar 1"]],
+    ['"50 %" "C:\\data"', ["50 %", "C:\\data"]],
+    // Not closed yet, inches, and nothing in between
+    ['"zinc sulf', ["zinc", "sulf"]],
+    ['5" and 6" wafer', ["5", "and", "6", "wafer"]],
+    ['"" "?" ab', ["ab"]],
     ["/LAB/QD_B1/", ["/LAB/QD_B1"]],
     ["uv-vis 2.5", ["uv-vis", "2.5"]],
     ["dots dots", ["dots"]],
@@ -66,6 +73,7 @@ describe("rankHits", () => {
     const hits = [hit("A"), hit("B")];
     expect(codes(hits, "id-B")[0]).toBe("B");
     expect(codes(hits, "/lab/p/b")[0]).toBe("B");
+    expect(codes(hits, '"id-B"')[0]).toBe("B");
   });
 
   it("shows an entity once, but a project and a collection with one permId", () => {

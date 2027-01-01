@@ -10,6 +10,7 @@ import {
   IconFolderSymlink,
   IconHistory,
   IconLock,
+  IconSearch,
   IconSubtask,
   IconTags,
   IconTrash,
@@ -38,11 +39,13 @@ import {
   requestRestore,
   requestTagChange,
 } from "@/lib/entities/entityActionRequests";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { ONLY_FILES } from "@/lib/entities/freezeState";
 import { getPlaceOf, isMovable } from "@/lib/entities/movePlace";
 import { historyHref } from "@/lib/history/historyView";
 import { hasHistory } from "@/lib/history/model";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
+import { isSearchPlace, searchInHref } from "@/lib/search/searchQuery";
 import { entityHref, newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 import { useEntityEdit } from "@/components/shared/EntityEdit/entityEditContext";
 import { useEntityTab } from "@/components/shared/EntityEdit/entityTabsContext";
@@ -101,8 +104,9 @@ const UNDO_TIME_MS = 10_000;
  *
  * - An action the entity or the user does not have is left out. One that is
  *   only blocked at the moment stays, disabled, and says why.
- * - *New child*, *Duplicate*, and *Show history* are links, so they open in a new tab as well,
- *   and unsaved changes on the page can stop them.
+ * - *Search in this space* (or project, or collection), *New child*,
+ *   *Duplicate*, and *Show history* are links, so they open in a new tab as
+ *   well, and unsaved changes on the page can stop them.
  * - Everyone who sees an entity can tag it, also if it is frozen.
  * - Everything but the links waits for the end of the edit mode: it loads the
  *   page again, and a frozen or deleted entity could not be saved any more.
@@ -136,7 +140,6 @@ export function EntityActionMenu({
     entity.kind === "OBJECT"
       ? (entity.collection ?? entity.project)
       : undefined;
-  const hasNew = isObject && (canCreateChild || canDuplicate);
   // Spaces and projects have no tags in openBIS.
   const tagged =
     entity.kind === "SPACE" || entity.kind === "PROJECT" ? null : entity;
@@ -145,7 +148,8 @@ export function EntityActionMenu({
   const hasFinal = canFreeze || canFreezeFiles || canDelete;
   const isEditing = mode === "edit";
   const hasPast = hasHistory(kind);
-  if (!hasNew && !tagged && !movable && !hasPast && !hasFinal) return null;
+  const page = { kind, id: permId };
+  const isPlace = isSearchPlace(page);
 
   /** Why the entity cannot be deleted at the moment. */
   const undeletable = entity.frozen
@@ -225,6 +229,16 @@ export function EntityActionMenu({
           </Tooltip>
         </Menu.Target>
         <Menu.Dropdown>
+          {/* What is in it. */}
+          {isPlace && (
+            <Menu.Item
+              component={Link}
+              href={searchInHref(page)}
+              leftSection={<IconSearch {...ICON} />}
+            >
+              Search in this {ENTITY_KIND_LABELS[kind].toLowerCase()}
+            </Menu.Item>
+          )}
           {/* New objects that start from this one. */}
           {isObject && canCreateChild && !entity.frozenForChildren && (
             <Menu.Item
@@ -286,9 +300,7 @@ export function EntityActionMenu({
             </Menu.Item>
           )}
           {/* What takes the entity away from its users comes last. */}
-          {hasFinal && (hasNew || tagged || movable || hasPast) && (
-            <Menu.Divider />
-          )}
+          {hasFinal && <Menu.Divider />}
           {(canFreeze || canFreezeFiles) && (
             <Menu.Item
               color="danger"

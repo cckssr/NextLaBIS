@@ -13,7 +13,11 @@ import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneConte
 import { formatPropertyValue } from "@/lib/properties/format/formatPropertyValue";
 import type { FilterField } from "@/lib/search/searchFilters";
 import type { SearchResultPage, SearchRow } from "@/lib/search/model";
-import { SEARCH_PAGE_SIZE, type SearchQuery } from "@/lib/search/searchQuery";
+import {
+  PROPERTY_PREFIX,
+  SEARCH_PAGE_SIZE,
+  type SearchQuery,
+} from "@/lib/search/searchQuery";
 import { parseSearchWords } from "@/lib/search/searchWords";
 import { formatDay } from "@/lib/utils/datetimeFunctions";
 import { entityHref } from "@/lib/utils/entityHref";
@@ -53,8 +57,8 @@ const NO_FIELDS: FilterField[] = [];
 
 export interface SearchResultsProps {
   query: SearchQuery;
-  /** The properties among the filters become columns. */
-  fields?: FilterField[];
+  /** Properties whose values are shown, too. */
+  columns?: FilterField[];
   result: SearchResultPage;
   /** Other results are loading. */
   isLoading?: boolean;
@@ -68,26 +72,23 @@ export interface SearchResultsProps {
  */
 export function SearchResults({
   query,
-  fields = NO_FIELDS,
+  columns: shownFields = NO_FIELDS,
   result: { kind, counts, rows },
   isLoading = false,
   onChange,
 }: SearchResultsProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
-  const total = counts[kind];
+  const total = counts[kind] ?? 0;
   const start = (query.page - 1) * SEARCH_PAGE_SIZE;
 
   const properties = useMemo(
     () =>
-      fields.filter(
-        ({ id, propertyType }) =>
-          // Of a linked object, only the permId is known here.
-          propertyType &&
-          propertyType.dataType !== "OBJECT" &&
-          query.filters.some((filter) => filter.id === id),
+      shownFields.filter(
+        // Of a linked object, only the permId is known here.
+        ({ propertyType }) => propertyType?.dataType !== "OBJECT",
       ),
-    [fields, query.filters],
+    [shownFields],
   );
 
   const data = useMemo(
@@ -128,6 +129,8 @@ export function SearchResults({
     .filter(
       ({ key }) =>
         FIXED_COLUMNS.includes(key) ||
+        // The user chose it, so it must not be missing.
+        query.columns.some((code) => key === `${PROPERTY_PREFIX}${code}`) ||
         data.some((row) => row[key as keyof (typeof data)[number]]),
     )
     .map((column) => ({
@@ -141,9 +144,11 @@ export function SearchResults({
       <Text role="status">
         Nothing found.{" "}
         <Text span inherit c="dimmed">
-          {query.filters.length > 0
-            ? "Every word and every filter has to match: try to remove one."
-            : "Every word has to match: try fewer words, or only a part of one."}
+          {query.where !== null
+            ? "Try to remove a condition, or to change one."
+            : query.filters.length > 0
+              ? "Every word and every filter has to match: try to remove one."
+              : "Every word has to match: try fewer words, or only a part of one."}
         </Text>
       </Text>
     );
