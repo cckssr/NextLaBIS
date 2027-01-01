@@ -1,18 +1,28 @@
 "use client";
 
-import { Button, Group, Menu } from "@mantine/core";
+import { Button, Group, Menu, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAdjustments, IconCheck, IconPencil } from "@tabler/icons-react";
+import {
+  IconAdjustments,
+  IconCheck,
+  IconCopy,
+  IconPencil,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
-import { editTypeFieldsHref, typeListHref } from "@/lib/masterdata/typeHref";
+import {
+  editTypeFieldsHref,
+  typeHref,
+  typeListHref,
+} from "@/lib/masterdata/typeHref";
 import {
   requestEntityTypeChange,
   requestEntityTypeDeletion,
+  requestNewEntityType,
 } from "@/lib/masterdata/typeRequests";
 import {
   toEntityTypeSettings,
@@ -26,10 +36,11 @@ import { TypeMenu } from "./TypeMenu.client";
 
 export interface EntityTypeActionsProps {
   type: EntityTypeDetails;
-  /** By default the server does these three. */
+  /** By default the server does these four. */
   onLoadChoices?: () => Promise<TypeChoices>;
   onChange?: typeof requestEntityTypeChange;
   onDelete?: typeof requestEntityTypeDeletion;
+  onCreate?: typeof requestNewEntityType;
 }
 
 /** What an administrator can do with a type. */
@@ -38,10 +49,14 @@ export function EntityTypeActions({
   onLoadChoices,
   onChange = requestEntityTypeChange,
   onDelete = requestEntityTypeDeletion,
+  onCreate = requestNewEntityType,
 }: EntityTypeActionsProps) {
   const { kind, code, isInternal, entityCount, assignments } = type;
+  const limitedCount = type.limitedPropertyTypes.length;
   const router = useRouter();
-  const [dialog, setDialog] = useState<"settings" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"settings" | "copy" | "delete" | null>(
+    null,
+  );
   const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
   const close = () => setDialog(null);
 
@@ -71,7 +86,9 @@ export function EntityTypeActions({
             ? "it belongs to openBIS"
             : entityCount > 0
               ? `${formatCount(entityCount, kindLabel)} of this type`
-              : undefined
+              : limitedCount > 0
+                ? `openBIS would delete ${formatCount(limitedCount, "property type")} with it`
+                : undefined
         }
         onDelete={() => setDialog("delete")}
       >
@@ -80,6 +97,12 @@ export function EntityTypeActions({
           onClick={() => setDialog("settings")}
         >
           Edit settings
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconCopy size={16} aria-hidden />}
+          onClick={() => setDialog("copy")}
+        >
+          Duplicate
         </Menu.Item>
       </TypeMenu>
       {/* Settings of the type itself. */}
@@ -103,6 +126,40 @@ export function EntityTypeActions({
             }}
             onCancel={close}
           />
+        )}
+      </TypeFormDialog>
+      {/* A new type with the same fields. */}
+      <TypeFormDialog
+        title={`Duplicate ${code}`}
+        opened={dialog === "copy"}
+        onClose={close}
+        onLoadChoices={onLoadChoices}
+      >
+        {(choices) => (
+          <Stack>
+            <Text size="sm">
+              The copy gets{" "}
+              {assignments.length > 0
+                ? `the ${formatCount(assignments.length, "field")} of ${code}`
+                : "no fields"}
+              , but no {kindLabel}s.
+            </Text>
+            <EntityTypeForm
+              kind={kind}
+              template={{
+                ...toEntityTypeSettings(type),
+                code: "",
+                generatedCodePrefix: "",
+              }}
+              choices={choices}
+              onSubmit={(settings) => onCreate(kind, settings, code)}
+              onDone={(copy) => {
+                showDone(`${copy} created`);
+                router.push(typeHref(kind, copy));
+              }}
+              onCancel={close}
+            />
+          </Stack>
         )}
       </TypeFormDialog>
       {/* Question before the deletion. */}

@@ -56,8 +56,10 @@ function getConversionNote(
   after: PropertyDataType,
 ): string | null {
   if (before === after) return null;
-  return before === "TIMESTAMP" && after === "DATE"
-    ? "Values lose their time. This cannot be undone."
+  if (before === "TIMESTAMP" && after === "DATE")
+    return "Values lose their time. This cannot be undone.";
+  return before === "OBJECT"
+    ? "Of each object, only its permanent ID stays, without a link. There is no way back."
     : "Values stay, but there is no way back to the old data type.";
 }
 
@@ -76,22 +78,23 @@ export function PropertyTypeForm({
 }: PropertyTypeFormProps) {
   const isNew = stored === undefined;
   const initial = stored ?? EMPTY_PROPERTY_TYPE;
+  const getChanges = (settings: PropertyTypeSettings) =>
+    findChanges(
+      cleanPropertyType(initial, stored),
+      cleanPropertyType(settings, stored),
+    );
   const { values, set, field, submit, sending, failure } = useSettingsForm({
     initial,
-    check: checkPropertyType,
-    onSubmit: (settings) => {
-      const cleaned = cleanPropertyType(settings);
-      return onSubmit(cleaned, findChanges(initial, cleaned));
-    },
+    check: (settings) => checkPropertyType(settings, isNew),
+    onSubmit: (settings) =>
+      onSubmit(cleanPropertyType(settings, stored), getChanges(settings)),
     onDone,
   });
   /** The code follows the label until the user writes one. */
   const [hasOwnCode, setHasOwnCode] = useState(!isNew);
 
   const { dataType } = values;
-  const dataTypes = isNew
-    ? choices.dataTypes
-    : getNextDataTypes(initial.dataType);
+  const dataTypes = isNew ? choices.dataTypes : getNextDataTypes(initial);
   const note = isNew ? null : getConversionNote(initial.dataType, dataType);
   const widgets = WIDGETS[dataType];
   const hasKnownWidget = widgets?.some(({ value }) => value === values.widget);
@@ -172,7 +175,10 @@ export function PropertyTypeForm({
           data={dataTypes}
           value={dataType}
           onChange={(value) =>
-            set({ dataType: value as PropertyDataType, widget: "" })
+            set({
+              dataType: value as PropertyDataType,
+              widget: value === initial.dataType ? initial.widget : "",
+            })
           }
           renderOption={({ option }) => (
             <Stack gap={0}>
@@ -272,11 +278,7 @@ export function PropertyTypeForm({
         <SettingsFormFooter
           action={isNew ? "Create property type" : "Save"}
           sending={sending}
-          disabled={
-            !isNew &&
-            Object.keys(findChanges(initial, cleanPropertyType(values)))
-              .length === 0
-          }
+          disabled={!isNew && Object.keys(getChanges(values)).length === 0}
           failure={failure}
           onCancel={onCancel}
         />

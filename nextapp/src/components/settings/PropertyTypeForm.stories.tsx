@@ -120,6 +120,30 @@ export const EditXml: Story = {
   },
 };
 
+/** A widget of another program stays, also after a look at other data types. */
+export const UnknownWidget: Story = {
+  args: {
+    stored: {
+      ...wavelength,
+      dataType: "MULTILINE_VARCHAR",
+      widget: "Other program",
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    for (const name of [/^VARCHAR/, /^MULTILINE_VARCHAR/]) {
+      await userEvent.click(
+        canvas.getByRole("combobox", { name: /^Data type/ }),
+      );
+      await userEvent.click(await screen.findByRole("option", { name }));
+    }
+    await expect(
+      canvas.getByRole("combobox", { name: /^Shown as/ }),
+    ).toHaveValue("Other program");
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+  },
+};
+
 export const CodeTaken: Story = {
   args: {
     onSubmit: fn(async () => ({

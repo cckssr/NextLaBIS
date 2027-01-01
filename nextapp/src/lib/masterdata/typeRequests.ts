@@ -94,10 +94,16 @@ export const requestPropertyTypeChange = (
 export const requestPropertyTypeDeletion = (code: string) =>
   send("DELETE", toRoute(propertyTypeHref(code), "/api"));
 
+/** @param copyOf Code of a type whose properties the new one gets */
 export const requestNewEntityType = (
   kind: TypeKind,
   settings: EntityTypeSettings,
-) => send("POST", toRoute(typeListHref(kind), "/api/types"), settings);
+  copyOf?: string,
+) =>
+  send("POST", toRoute(typeListHref(kind), "/api/types"), {
+    settings,
+    copyOf,
+  });
 
 export const requestEntityTypeChange = (
   kind: TypeKind,

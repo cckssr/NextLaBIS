@@ -20,6 +20,8 @@ export interface EntityTypeFormProps {
   kind: TypeKind;
   /** The settings it has now; without them, the form creates one. */
   stored?: EntityTypeSettings;
+  /** What a new one starts with, if it is a copy; the code is empty. */
+  template?: EntityTypeSettings;
   /** Belongs to openBIS or its ELN, so its description is fixed. */
   isInternal?: boolean;
   choices: TypeChoices;
@@ -39,6 +41,7 @@ const prefixOf = (code: string) => code.trim().slice(0, 3);
 export function EntityTypeForm({
   kind,
   stored,
+  template,
   isInternal = false,
   choices,
   onSubmit,
@@ -46,15 +49,15 @@ export function EntityTypeForm({
   onCancel,
 }: EntityTypeFormProps) {
   const isNew = stored === undefined;
-  const initial = stored ?? EMPTY_ENTITY_TYPE;
+  const initial = stored ?? template ?? EMPTY_ENTITY_TYPE;
+  const getChanges = (settings: EntityTypeSettings) =>
+    findChanges(cleanEntityType(initial), cleanEntityType(settings));
   const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
   const { values, set, field, submit, sending, failure } = useSettingsForm({
     initial,
-    check: (settings) => checkEntityType(kind, settings),
-    onSubmit: (settings) => {
-      const cleaned = cleanEntityType(settings);
-      return onSubmit(cleaned, findChanges(initial, cleaned));
-    },
+    check: (settings) => checkEntityType(kind, settings, isNew),
+    onSubmit: (settings) =>
+      onSubmit(cleanEntityType(settings), getChanges(settings)),
     onDone,
   });
 
@@ -198,13 +201,11 @@ export function EntityTypeForm({
           onChange={(validationPlugin) => set({ validationPlugin })}
         />
         <SettingsFormFooter
-          action={isNew ? "Create and add fields" : "Save"}
-          sending={sending}
-          disabled={
-            !isNew &&
-            Object.keys(findChanges(initial, cleanEntityType(values)))
-              .length === 0
+          action={
+            !isNew ? "Save" : template ? "Create copy" : "Create and add fields"
           }
+          sending={sending}
+          disabled={!isNew && Object.keys(getChanges(values)).length === 0}
           failure={failure}
           onCancel={onCancel}
         />

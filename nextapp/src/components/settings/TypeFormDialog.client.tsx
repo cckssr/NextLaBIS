@@ -63,7 +63,7 @@ function Loader({
   );
 }
 
-/** Dialog with a form for a type. A click beside it does not lose the input. */
+/** Dialog with a form for a type. Only its buttons close it and lose the input. */
 export function TypeFormDialog({
   title,
   opened,
@@ -76,6 +76,7 @@ export function TypeFormDialog({
       onClose={onClose}
       title={title}
       closeOnClickOutside={false}
+      closeOnEscape={false}
       closeButtonProps={{ "aria-label": "Close" }}
     >
       <Loader {...loader} />

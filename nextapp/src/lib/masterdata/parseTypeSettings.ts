@@ -36,8 +36,20 @@ function parseAll<T extends object>(example: T, body: unknown): T | null {
 /** All settings of a new one; `null` if the browser sent something else. */
 export const parsePropertyType = (body: unknown) =>
   parseAll<PropertyTypeSettings>(EMPTY_PROPERTY_TYPE, body);
-export const parseEntityType = (body: unknown) =>
-  parseAll<EntityTypeSettings>(EMPTY_ENTITY_TYPE, body);
+/** With the code of the type it is a copy of, if it is one. */
+export function parseNewEntityType(
+  body: unknown,
+): { settings: EntityTypeSettings; copyOf?: string } | null {
+  if (!isRecord(body)) return null;
+  const { copyOf } = body;
+  const settings = parseAll<EntityTypeSettings>(
+    EMPTY_ENTITY_TYPE,
+    body.settings,
+  );
+  return settings && (copyOf === undefined || typeof copyOf === "string")
+    ? { settings, copyOf }
+    : null;
+}
 
 /** Only the settings that change; the code never does. */
 export const parsePropertyTypeChanges = (body: unknown) =>

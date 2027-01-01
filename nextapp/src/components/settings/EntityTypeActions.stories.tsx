@@ -19,6 +19,7 @@ const meta = {
     onLoadChoices: async () => getTypeChoicesMock(),
     onChange: fn(done),
     onDelete: fn(done),
+    onCreate: fn(async (_kind, { code }) => ({ ok: true as const, code })),
   },
 } satisfies Meta<typeof EntityTypeActions>;
 
@@ -59,6 +60,45 @@ export const Delete: Story = {
       screen.getByRole("button", { name: "Delete for good" }),
     );
     await expect(args.onDelete).toHaveBeenCalledWith("OBJECT", "XRD");
+  },
+};
+
+/** A new type with the same fields and settings. */
+export const Duplicate: Story = {
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Actions for XRD" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Duplicate" }),
+    );
+    await userEvent.type(await screen.findByLabelText(/^Code/), "xrf");
+    await userEvent.click(screen.getByRole("button", { name: "Create copy" }));
+    await expect(args.onCreate).toHaveBeenCalledWith(
+      "OBJECT",
+      expect.objectContaining({
+        code: "XRF",
+        generatedCodePrefix: "XRF",
+        description: xrd.description,
+      }),
+      "XRD",
+    );
+  },
+};
+
+/** openBIS would delete them without asking, with all their values. */
+export const WithLimitedPropertyTypes: Story = {
+  args: {
+    type: { ...xrd, entityCount: 0, limitedPropertyTypes: ["MEASURED_WITH"] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Actions for XRD" }),
+    );
+    const reason = await screen.findByText(
+      "Not possible: openBIS would delete 1 property type with it",
+    );
+    await waitFor(() => expect(reason).toBeVisible());
   },
 };
 

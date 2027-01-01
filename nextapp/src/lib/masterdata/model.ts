@@ -31,6 +31,11 @@ export interface EntityTypeDetails {
   assignments: PropertyAssignment[];
   /** Entities of this type that the user can see. */
   entityCount: number;
+  /**
+   * Codes of the property types for objects of this type only. openBIS deletes
+   * them, and all their values, together with the type.
+   */
+  limitedPropertyTypes: string[];
   settings: EntityTypeOptions;
 }
 

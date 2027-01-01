@@ -51,6 +51,12 @@ export const LISTED_TYPE = {
 };
 
 /** Everything that `toPropertyType` reads. */
+/** A property type without the terms of its vocabulary. */
+export const LISTED_PROPERTY_TYPE = dto(
+  "property.fetchoptions.PropertyTypeFetchOptions",
+  { sampleType: dto("sample.fetchoptions.SampleTypeFetchOptions") },
+);
+
 export const PROPERTY_TYPE = dto(
   "property.fetchoptions.PropertyTypeFetchOptions",
   {

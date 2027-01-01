@@ -21,8 +21,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async () => {
+  play: async ({ args, userEvent }) => {
     await expect(await screen.findByText(/data types$/)).toBeVisible();
+    // The input would be lost.
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 };
 

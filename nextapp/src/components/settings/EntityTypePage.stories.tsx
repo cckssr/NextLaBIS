@@ -58,6 +58,18 @@ export const InternalAndUnused: Story = {
   },
 };
 
+/** openBIS would delete them together with the type. */
+export const WithLimitedPropertyTypes: Story = {
+  args: {
+    type: { ...xrd, limitedPropertyTypes: ["MEASURED_WITH", "REFERENCE"] },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "REFERENCE" }),
+    ).toHaveAttribute("href", "/settings/property-types/REFERENCE");
+  },
+};
+
 export const WithoutProperties: Story = {
   args: { type: { ...xrd, assignments: [] } },
 };

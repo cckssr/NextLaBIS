@@ -85,17 +85,19 @@ export const deletePropertyType = (code: string) =>
     () => deletePropertyTypeMock(code),
   );
 
+/** @param copyOf Code of a type whose properties the new one gets */
 export async function createEntityType(
   kind: TypeKind,
   input: EntityTypeSettings,
+  copyOf?: string,
 ): Promise<TypeChangeResult> {
   const settings = cleanEntityType(input);
   const fieldErrors = checkEntityType(kind, settings);
   if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
   return run(
     settings.code,
-    (session) => sendNewEntityType(session, kind, settings),
-    () => createEntityTypeMock(kind, settings),
+    (session) => sendNewEntityType(session, kind, settings, copyOf),
+    () => createEntityTypeMock(kind, settings, copyOf),
   );
 }
 

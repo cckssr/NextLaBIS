@@ -11,10 +11,12 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPreview.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
+import { propertyTypeHref } from "@/lib/masterdata/typeHref";
 import type { SearchObjects } from "@/lib/objects/model";
 import { searchHref } from "@/lib/search/searchQuery";
 import { formatCount } from "@/lib/utils/pluralize";
@@ -77,6 +79,24 @@ export function EntityTypePage({
           {type.generatedCodePrefix &&
             ` · Generated codes start with ${type.generatedCodePrefix}`}
         </Text>
+        {/* They would go with the type, so nobody can delete it. */}
+        {type.limitedPropertyTypes.length > 0 && (
+          <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+            Property types only for objects of this type:{" "}
+            {type.limitedPropertyTypes.map((propertyCode, index) => (
+              <Fragment key={propertyCode}>
+                {index > 0 && ", "}
+                <Anchor
+                  component={Link}
+                  href={propertyTypeHref(propertyCode)}
+                  inherit
+                >
+                  {propertyCode}
+                </Anchor>
+              </Fragment>
+            ))}
+          </Text>
+        )}
       </Stack>
       {/* The fields as a list, or as the form for a new entity. */}
       <Tabs defaultValue="fields" keepMounted={false}>

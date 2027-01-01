@@ -195,9 +195,10 @@ export const canHaveSeveralValues = (dataType: PropertyDataType) =>
  * but then shows and searches values that do not fit. These keep their
  * meaning, except for the time of a `TIMESTAMP` that becomes a `DATE`.
  */
-export function getNextDataTypes(
-  dataType: PropertyDataType,
-): PropertyDataType[] {
+export function getNextDataTypes({
+  dataType,
+  multiValue,
+}: Pick<PropertyTypeSettings, "dataType" | "multiValue">): PropertyDataType[] {
   // A list stays a list, which no text field can show.
   if (dataType.startsWith("ARRAY_") || dataType === "MATERIAL")
     return [dataType];
@@ -206,6 +207,8 @@ export function getNextDataTypes(
   if (dataType === "TIMESTAMP") next.push("DATE");
   for (const text of ["VARCHAR", "MULTILINE_VARCHAR"] as const)
     if (text !== dataType) next.push(text);
+  if (multiValue)
+    return next.filter((d) => d === dataType || canHaveSeveralValues(d));
   return next;
 }
 
@@ -222,10 +225,17 @@ export const suggestCode = (name: string): string =>
     .replace(/[^A-Z0-9]+/g, "_")
     .replace(/^_|_$/g, "");
 
+/** More does not fit into the database of openBIS. */
+const MAX_CODE = 100;
+const MAX_LABEL = 128;
+
+const checkLength = (text: string, max: number) =>
+  text.length > max ? `Use at most ${max} characters` : undefined;
+
 function checkCode(code: string): string | undefined {
   const normalized = normalizeEntityCode(code);
   if (!normalized) return "Required";
-  return validateEntityCode(normalized) ?? undefined;
+  return validateEntityCode(normalized) ?? checkLength(normalized, MAX_CODE);
 }
 
 /** Leaves out what has no error. */
@@ -234,13 +244,20 @@ const onlyErrors = <T extends object>(errors: T): T =>
     Object.entries(errors).filter(([, error]) => error !== undefined),
   ) as T;
 
-/** What openBIS would refuse about a property type, as far as known. */
+/**
+ * What openBIS would refuse about a property type, as far as known.
+ *
+ * @param isNew The code of one that exists is as openBIS has it
+ */
 export const checkPropertyType = (
   settings: PropertyTypeSettings,
+  isNew = true,
 ): SettingErrors<PropertyTypeSettings> =>
   onlyErrors({
-    code: checkCode(settings.code),
-    label: settings.label.trim() ? undefined : "Required",
+    code: isNew ? checkCode(settings.code) : undefined,
+    label: settings.label.trim()
+      ? checkLength(settings.label.trim(), MAX_LABEL)
+      : "Required",
     description: settings.description.trim() ? undefined : "Required",
     vocabularyCode:
       settings.dataType === "CONTROLLEDVOCABULARY" && !settings.vocabularyCode
@@ -248,22 +265,32 @@ export const checkPropertyType = (
         : undefined,
   });
 
-/** What openBIS would refuse about a type, as far as known. */
+/** The same about a type. */
 export const checkEntityType = (
   kind: TypeKind,
   settings: EntityTypeSettings,
+  isNew = true,
 ): SettingErrors<EntityTypeSettings> =>
   onlyErrors({
-    code: checkCode(settings.code),
+    code: isNew ? checkCode(settings.code) : undefined,
     generatedCodePrefix:
       kind === "OBJECT" ? checkCode(settings.generatedCodePrefix) : undefined,
   });
 
-/** Without what the data type has no use for, and without outer spaces. */
+/**
+ * Without what the data type has no use for, and without outer spaces.
+ *
+ * @param stored The settings before the change. What is fixed stays, and so
+ *   does a widget that only other programs know.
+ */
 export const cleanPropertyType = (
   settings: PropertyTypeSettings,
+  stored?: PropertyTypeSettings,
 ): PropertyTypeSettings => {
-  const { dataType } = settings;
+  const { dataType, widget } = settings;
+  const isKnownWidget =
+    WIDGETS[dataType]?.some(({ value }) => value === widget) ||
+    (dataType === stored?.dataType && widget === stored.widget);
   return {
     ...settings,
     code: normalizeEntityCode(settings.code),
@@ -274,9 +301,13 @@ export const cleanPropertyType = (
       dataType === "CONTROLLEDVOCABULARY" ? settings.vocabularyCode : null,
     objectTypeCode: dataType === "OBJECT" ? settings.objectTypeCode : null,
     schema: dataType === "XML" ? settings.schema.trim() : "",
-    widget: WIDGETS[dataType]?.some(({ value }) => value === settings.widget)
-      ? settings.widget
-      : "",
+    widget: isKnownWidget ? widget : "",
+    ...(stored && {
+      code: stored.code,
+      multiValue: stored.multiValue,
+      vocabularyCode: stored.vocabularyCode,
+      objectTypeCode: stored.objectTypeCode,
+    }),
   };
 };
 

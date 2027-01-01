@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { NO_ANSWERS } from "@/lib/masterdata/typeFields";
+import { NO_ANSWERS, toTypeFields } from "@/lib/masterdata/typeFields";
 import {
   EMPTY_ENTITY_TYPE,
   EMPTY_PROPERTY_TYPE,
@@ -246,4 +246,90 @@ writes("does not delete what is in use", async () => {
   expect((await refused(deleteBoth[1]())).formError).toMatch(/trash/);
   await callOpenbis(session, "confirmDeletions", [[deletion]]);
   for (const remove of deleteBoth.toReversed()) await remove();
+});
+
+writes("copies a type with all about its properties", async () => {
+  const names = ["COPY_TEXT", "COPY_NUMBER"];
+  for (const name of names)
+    await sendNewPropertyType(session, propertyType(name));
+  const settings = {
+    ...EMPTY_ENTITY_TYPE,
+    code: code("ORIGINAL"),
+    generatedCodePrefix: "NLB",
+  };
+  await sendNewEntityType(session, "OBJECT", settings);
+  const field = {
+    code: code("COPY_TEXT"),
+    section: "A",
+    mandatory: true,
+    showInEditView: true,
+    unique: false,
+    pattern: is7 ? "[a-z]+" : "",
+    patternType: is7 ? ("PATTERN" as const) : ("NONE" as const),
+  };
+  const fields = [
+    field,
+    {
+      ...field,
+      code: code("COPY_NUMBER"),
+      mandatory: false,
+      showInEditView: false,
+      unique: is7,
+      pattern: "",
+      patternType: "NONE" as const,
+    },
+  ];
+  expect(
+    await sendTypeFields(session, "OBJECT", settings.code, {
+      base: [],
+      fields,
+      answers: NO_ANSWERS,
+    }),
+  ).toEqual({ ok: true });
+
+  // The type of the ELN has properties that only openBIS may add.
+  for (const original of [settings.code, "STORAGE_POSITION"]) {
+    const copy = { ...settings, code: code("COPY") };
+    await sendNewEntityType(session, "OBJECT", copy, original);
+    const [before, after] = await Promise.all(
+      [original, copy.code].map(async (c) =>
+        toTypeFields(
+          (await fetchEntityTypeDetails(session, "OBJECT", c))!.assignments,
+        ),
+      ),
+    );
+    expect(after).toEqual(before);
+    await sendEntityTypeDeletion(session, "OBJECT", copy.code);
+  }
+  // Nothing stays of a copy that fails.
+  const failed = { ...settings, code: code("FAILED") };
+  await refused(sendNewEntityType(session, "OBJECT", failed, "NO_SUCH_TYPE"));
+  expect(await fetchEntityTypeDetails(session, "OBJECT", failed.code)).toBe(
+    null,
+  );
+  await sendEntityTypeDeletion(session, "OBJECT", settings.code);
+  for (const name of names) await sendPropertyTypeDeletion(session, code(name));
+});
+
+writes("keeps a type whose deletion would take property types", async () => {
+  const settings = {
+    ...EMPTY_ENTITY_TYPE,
+    code: code("TARGET"),
+    generatedCodePrefix: "NLB",
+  };
+  await sendNewEntityType(session, "OBJECT", settings);
+  await sendNewPropertyType(
+    session,
+    propertyType("LINK", { dataType: "OBJECT", objectTypeCode: settings.code }),
+  );
+  const remove = () => sendEntityTypeDeletion(session, "OBJECT", settings.code);
+  expect((await refused(remove())).formError).toContain(code("LINK"));
+  // openBIS still deletes it when it is a text.
+  await sendPropertyTypeChanges(session, code("LINK"), { dataType: "VARCHAR" });
+  expect((await refused(remove())).formError).toContain(code("LINK"));
+  await sendPropertyTypeDeletion(session, code("LINK"));
+  await remove();
+  expect(
+    await fetchEntityTypeDetails(session, "OBJECT", settings.code),
+  ).toBeNull();
 });

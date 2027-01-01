@@ -2,6 +2,7 @@ import type { TypeKind } from "@/lib/masterdata/model";
 import { DATA_TYPES, type TypeChoices } from "@/lib/masterdata/typeSettings";
 import type { SearchResultDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
+import { toDtoKind } from "./fetchEntityType";
 import { fetchEntityTypeList } from "./fetchTypeDefinitions";
 import { getServerCapabilities } from "./getServerCapabilities";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
@@ -12,12 +13,6 @@ interface PluginDto {
   entityKinds: string[] | null;
   available: boolean;
 }
-
-const LEGACY_KINDS: Record<TypeKind, string> = {
-  OBJECT: "SAMPLE",
-  COLLECTION: "EXPERIMENT",
-  DATASET: "DATA_SET",
-};
 
 async function search<T extends object>(
   session: OpenbisSession,
@@ -55,7 +50,7 @@ export async function fetchTypeChoices(
           pluginType === "ENTITY_VALIDATION" &&
           available &&
           // Without a kind, it is for all.
-          (!entityKinds?.length || entityKinds.includes(LEGACY_KINDS[kind])),
+          (!entityKinds?.length || entityKinds.includes(toDtoKind(kind))),
       )
       .map(({ name }) => name)
       .sort();
