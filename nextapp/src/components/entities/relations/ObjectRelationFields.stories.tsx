@@ -12,6 +12,7 @@ import {
   RELATION_DRAFT_VERSION,
   toRelatedObject,
 } from "@/lib/objects/objectRelations";
+import { ObjectLinkForm } from "@/components/properties/reference/ObjectLinkForm.client";
 import { EntityEditButton } from "@/components/shared/EntityEdit/EntityEditButton.client";
 import { EntityEditProvider } from "@/components/shared/EntityEdit/EntityEditProvider.client";
 import { ObjectRelationFields } from "./ObjectRelationFields.client";
@@ -242,6 +243,35 @@ export const DraftFound: Story = {
       expect(
         await readDraft(relationDraftKey(DRAFT_KEY, "parents")),
       ).toBeUndefined(),
+    );
+  },
+};
+
+/** A text that links an object can add it as a parent in the same step. */
+export const AddedFromText: Story = {
+  render: (args) => (
+    <>
+      <ObjectLinkForm onInsert={fn()} onSearch={args.onSearch} />
+      <ObjectRelationFields {...args} />
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole("combobox", { name: "Object" }),
+      "QD_B1_002",
+    );
+    await userEvent.click(
+      await canvas.findByRole("option", { name: /^QD_B1_002/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Also add as parent" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Insert link" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Save/ }));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({
+        parents: { add: [idOf("QD_B1_002")], remove: [] },
+      }),
     );
   },
 };

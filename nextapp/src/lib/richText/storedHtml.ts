@@ -2,6 +2,7 @@
  * Between the HTML of the editor and the HTML that openBIS stores. Needs a
  * DOM, so it runs in the browser only.
  */
+import { toStoredAddress } from "./objectLink";
 import { toCleanHtml } from "./safeHtml";
 
 const parseBody = (html: string) =>
@@ -146,6 +147,11 @@ export function preparePastedHtml(html: string): {
     if (ELN_FILE.test(image.getAttribute("src") ?? "")) continue;
     droppedImages++;
     (image.closest("figure") ?? image).remove();
+  }
+  // Copied from a text or a list of this app.
+  for (const link of body.querySelectorAll("a[href]")) {
+    const href = link.getAttribute("href") ?? "";
+    link.setAttribute("href", toStoredAddress(href, location.origin));
   }
   // Copied from this editor or another one of its kind.
   if (body.querySelector("[data-pm-slice]")) {

@@ -13,12 +13,13 @@ import { PropertyChangeNote } from "@/components/properties/form/PropertyChangeN
 import { PropertyDraftNotice } from "@/components/properties/form/PropertyDraftNotice.client";
 import { usePropertyFocus } from "@/components/properties/form/usePropertyFocus";
 import { usePropertyForm } from "@/components/properties/form/usePropertyForm";
+import { ObjectLinkForm } from "@/components/properties/reference/ObjectLinkForm.client";
 import {
   useEntityEdit,
   useEntityEditPart,
 } from "@/components/shared/EntityEdit/entityEditContext";
 import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
-import { RichTextView } from "@/components/shared/RichText/RichTextView";
+import { RichTextView } from "@/components/shared/RichText/RichTextView.client";
 
 const { code: CODE, assignments: ASSIGNMENTS } = DESCRIPTION_PROPERTY;
 const FIELD_KEY = propertyFieldKey(CODE);
@@ -139,6 +140,7 @@ export function EntityDescription({
           data-conflict={form.hasConflict(CODE) || undefined}
         >
           <RichTextInput
+            objectForm={ObjectLinkForm}
             id={id}
             label={LABEL}
             labelledBy={labelledBy}
