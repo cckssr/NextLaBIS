@@ -2,6 +2,7 @@
 import type { EntityPlace, EntityTypeOption } from "@/lib/entities/newEntity";
 import type {
   OpenbisCollection,
+  OpenbisDataset,
   OpenbisObject,
   OpenbisProject,
   OpenbisSpace,
@@ -20,7 +21,7 @@ import { getMockProperties, withMockName } from "./mockEntityProperties";
 
 /** The place as the form offers it. */
 export function toPlace(
-  place: OpenbisSpace | OpenbisProject | OpenbisCollection,
+  place: OpenbisSpace | OpenbisProject | OpenbisCollection | OpenbisObject,
 ): EntityPlace {
   const { kind, permId, code } = place;
   return {
@@ -28,7 +29,10 @@ export function toPlace(
     permId,
     code,
     identifier: place.kind === "SPACE" ? null : place.identifier,
-    name: place.kind === "COLLECTION" ? withMockName(place).name : null,
+    name:
+      place.kind === "COLLECTION" || place.kind === "OBJECT"
+        ? withMockName(place).name
+        : null,
   };
 }
 
@@ -63,7 +67,7 @@ export function toTypeOption(
 export function findPropertyErrors(
   assignments: readonly PropertyAssignment[],
   properties: RawPropertyValues,
-  others: readonly (OpenbisObject | OpenbisCollection)[],
+  others: readonly (OpenbisObject | OpenbisCollection | OpenbisDataset)[],
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   const state = toFormState(assignments, properties);

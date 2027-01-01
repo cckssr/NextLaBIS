@@ -1,13 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, mocked, screen, waitFor, within } from "storybook/test";
 
 import { deleteDraft, readDraft } from "@/lib/drafts/draftStore";
 import type { EntityCreationResult, NewEntity } from "@/lib/entities/newEntity";
+import { getNewDatasetMock } from "@/lib/datasets/newDatasetProvider";
+import type { CreateDataset } from "@/lib/datasets/requestDataset";
 import { getNewCollectionMock } from "@/lib/collections/newCollectionProvider";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
 import { permId } from "@/lib/mocks/entityBuilders";
 import { allMockObjects } from "@/lib/mocks/mockEntities";
+import { mockFile } from "@/lib/mocks/mockUploads";
 import { searchObjectsMock } from "@/lib/objects/linkProvider";
 import type { NewObjectQuery } from "@/lib/objects/model";
 import { getNewObjectMock } from "@/lib/objects/newObjectProvider";
@@ -41,6 +45,11 @@ const findObject = (code: string) =>
   allMockObjects.find((o) => o.code === code)!;
 const withParents = findObject("QD_HS_002");
 
+const loadDataset = (typeCode: string) =>
+  withStoryDraft(
+    getNewDatasetMock({ typeCode, placeId: toPlaceId(withParents) }),
+  );
+
 const meta = {
   title: "Entities/Create/NewEntityForm",
   component: NewEntityForm,
@@ -50,6 +59,7 @@ const meta = {
       ok: true,
       ...CREATED,
     })),
+    onCreateDataset: fn<CreateDataset>(async () => ({ ok: true, ...CREATED })),
     onSearchObjects: async (query) => searchObjectsMock(query),
   },
   parameters: {
@@ -363,5 +373,99 @@ export const NewChild: Story = {
     await expect(args.onCreate).toHaveBeenCalledWith(
       expect.objectContaining({ parents: [withParents.permId] }),
     );
+  },
+};
+
+/** A dataset has files instead of a place and a code. */
+export const Dataset: Story = {
+  args: { newEntity: loadDataset("RAW_DATA") },
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await expect(canvas.queryByLabelText(/^Code/)).toBeNull();
+    await userEvent.type(canvas.getByLabelText(/^Name/), "Spectrum");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(canvas.getByText("Choose at least one file")).toBeVisible();
+    await expect(args.onCreateDataset).not.toHaveBeenCalled();
+
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>("input[type=file]")!,
+      mockFile("pl.csv"),
+    );
+    await canvas.findByText("pl.csv");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreateDataset).toHaveBeenCalledWith(
+      {
+        typeCode: "RAW_DATA",
+        placeId: toPlaceId(withParents),
+        properties: { NAME: "Spectrum" },
+      },
+      [expect.objectContaining({ path: "pl.csv" })],
+      expect.anything(),
+    );
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith(
+        `/dataset/${CREATED.permId}`,
+      ),
+    );
+  },
+};
+
+/** Leaving the page stops the upload, so that no dataset appears later. */
+export const DatasetLeftDuringUpload: Story = {
+  args: {
+    newEntity: loadDataset("RAW_DATA"),
+    onCreateDataset: fn<CreateDataset>(() => new Promise(() => {})),
+  },
+  render: function Render(args) {
+    const [isOpen, setIsOpen] = useState(true);
+    return (
+      <>
+        <button onClick={() => setIsOpen(false)}>Other page</button>
+        {isOpen && <NewEntityForm {...args} />}
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>("input[type=file]")!,
+      mockFile("pl.csv"),
+    );
+    await canvas.findByText("pl.csv");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreateDataset).toHaveBeenCalledOnce();
+    const { signal } = mocked(args.onCreateDataset!).mock.calls[0][2];
+    await expect(signal?.aborted).toBe(false);
+    await userEvent.click(canvas.getByRole("button", { name: "Other page" }));
+    await expect(signal?.aborted).toBe(true);
+  },
+};
+
+/** The user can stop the upload; files and values stay. */
+export const DatasetUploadCancelled: Story = {
+  args: {
+    newEntity: loadDataset("RAW_DATA"),
+    onCreateDataset: fn<CreateDataset>(
+      (_creation, _items, { signal, onProgress }) =>
+        new Promise((resolve) => {
+          onProgress?.({ sent: 400, total: 1_200, files: 0 });
+          signal?.addEventListener("abort", () =>
+            resolve({ ok: false, formError: "The upload was cancelled." }),
+          );
+        }),
+    ),
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>("input[type=file]")!,
+      mockFile("pl.csv"),
+    );
+    await canvas.findByText("pl.csv");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Cancel upload" }),
+    );
+    await expect(
+      await canvas.findByText("The upload was cancelled."),
+    ).toBeVisible();
+    await expect(canvas.getByText("pl.csv")).toBeVisible();
   },
 };

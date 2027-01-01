@@ -5,12 +5,16 @@ import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
-import type { CreatableKind, EntityPlace } from "@/lib/entities/newEntity";
+import type {
+  CreatableKind,
+  EntityPlace,
+  TypedEntityKind,
+} from "@/lib/entities/newEntity";
 import { newEntityHref, toPlaceId } from "@/lib/utils/entityHref";
 
 export interface NewEntityButtonProps {
-  kind: CreatableKind;
-  /** Space, project, or collection the new entity will be in. */
+  kind: CreatableKind | TypedEntityKind;
+  /** Space, project, collection, or object the new entity will be in. */
   place?: Pick<EntityPlace, "kind" | "permId">;
 }
 

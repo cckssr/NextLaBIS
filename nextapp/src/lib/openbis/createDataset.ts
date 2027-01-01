@@ -1,0 +1,245 @@
+import type {
+  DatasetCreation,
+  UploadedDatasetCreation,
+} from "@/lib/datasets/model";
+import type { EntityCreationResult, NewEntity } from "@/lib/entities/newEntity";
+import type { FilePart } from "@/lib/files/uploadParams";
+import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
+import { getPropertyLock } from "@/lib/properties/form/propertyAccess";
+import type { RawPropertyValues } from "@/lib/properties/model";
+import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
+import { parseEntityHref } from "@/lib/utils/entityHref";
+import { cleanRichText } from "./cleanRichText";
+import { withoutSessionToken } from "./classifyError";
+import type { SearchResultDto } from "./dto";
+import { createDtoReader } from "./dtoReader";
+import { toPermId } from "./entityRequests";
+import { fetchEntityType, toTypeId } from "./fetchEntityType";
+import { OpenbisError } from "./OpenbisError";
+import { openTransfer, readText } from "./openTransfer";
+import { callDataStore, callOpenbis, dataStoreDto, dto } from "./rpc";
+import type { OpenbisSession } from "./rpc";
+import { toSaveFailure } from "./saveFailure";
+
+// The data store first collects the files in the workspace of the session,
+// then makes a dataset of them (docs/modules/openbis.md).
+
+type Failure = Extract<EntityCreationResult, { ok: false }>;
+
+/** The data store moves and checks the files before it answers. */
+const CREATION_TIMEOUT_MS = 290_000;
+
+/** The code of AFS among the data stores of openBIS 7. */
+const AFS_STORE = "AFS";
+
+/** An object nobody has. Its error shows that openBIS accepted the rest. */
+const NO_OBJECT = "NEXTLABIS-DRY-RUN";
+
+/** What both the check and the creation send. */
+interface DatasetFields {
+  assignments: NewEntity["assignments"];
+  values: RawPropertyValues;
+  dto: Record<string, unknown>;
+}
+
+async function toFields(
+  session: OpenbisSession,
+  { typeCode, placeId, properties }: DatasetCreation,
+): Promise<DatasetFields | Failure> {
+  const place = parseEntityHref(placeId);
+  if (place?.kind !== "OBJECT" && place?.kind !== "COLLECTION")
+    return {
+      ok: false,
+      formError: "The object or collection does not exist.",
+    };
+  const found = await fetchEntityType(session, "DATASET", typeCode);
+  if (!found)
+    return { ok: false, formError: `There is no type ${typeCode} any more.` };
+  const { type, assignments } = found;
+  const cleaned = cleanRichText(
+    assignments,
+    Object.fromEntries(
+      Object.entries(properties).filter(([, value]) => !isEmptyRawValue(value)),
+    ),
+  );
+  if (cleaned.propertyErrors)
+    return { ok: false, propertyErrors: cleaned.propertyErrors };
+  return {
+    assignments,
+    values: cleaned.values,
+    dto: {
+      typeId: toTypeId("DATASET", type.code),
+      properties: cleaned.values,
+      [place.kind === "OBJECT" ? "sampleId" : "experimentId"]: toPermId(
+        place.kind,
+        place.id,
+      ),
+    },
+  };
+}
+
+async function fetchDataStoreCode(session: OpenbisSession): Promise<string> {
+  const result = await callOpenbis<SearchResultDto<{ code: string }>>(
+    session,
+    "searchDataStores",
+    [
+      dto("datastore.search.DataStoreSearchCriteria"),
+      dto("datastore.fetchoptions.DataStoreFetchOptions"),
+    ],
+  );
+  const reader = createDtoReader(result);
+  const code = result.objects
+    .map((ref) => reader.read(ref).code)
+    .find((store) => store !== AFS_STORE);
+  if (!code) throw new OpenbisError("server", "openBIS has no data store");
+  return code;
+}
+
+/**
+ * Finds out whether openBIS would accept a dataset, before its files are
+ * uploaded: when the data store refuses one, it does not say why, and the
+ * files are gone. openBIS creates it together with a change that fails, so
+ * nothing stays.
+ *
+ * @returns Why not, or `null`
+ * @throws OpenbisError `session` or `server`
+ */
+export async function checkDataset(
+  session: OpenbisSession,
+  creation: DatasetCreation,
+): Promise<Failure | null> {
+  const [fields, dataStore] = await Promise.all([
+    toFields(session, creation),
+    fetchDataStoreCode(session),
+  ]);
+  if ("ok" in fields) return fields;
+  const { assignments, values } = fields;
+  // openBIS checks them only at the end, which the attempt does not reach.
+  const missing = assignments.filter(
+    (assignment) =>
+      assignment.mandatory &&
+      getPropertyLock(assignment) !== "computed" &&
+      !(assignment.propertyType.code in values),
+  );
+  if (missing.length > 0)
+    return {
+      ok: false,
+      propertyErrors: Object.fromEntries(
+        missing.map(({ propertyType }) => [propertyType.code, "Required"]),
+      ),
+    };
+  try {
+    await callOpenbis(session, "executeOperations", [
+      [
+        dto("dataset.create.CreateDataSetsOperation", {
+          creations: [
+            dto("dataset.create.DataSetCreation", {
+              ...fields.dto,
+              // The only kind that needs no files.
+              dataSetKind: "CONTAINER",
+              autoGeneratedCode: true,
+              dataStoreId: dto("datastore.id.DataStorePermId", {
+                permId: dataStore,
+              }),
+            }),
+          ],
+        }),
+        dto("sample.update.UpdateSamplesOperation", {
+          updates: [
+            dto("sample.update.SampleUpdate", {
+              sampleId: toPermId("OBJECT", NO_OBJECT),
+            }),
+          ],
+        }),
+      ],
+      dto("operation.SynchronousOperationExecutionOptions"),
+    ]);
+  } catch (error) {
+    if (
+      error instanceof OpenbisError &&
+      error.category === "notFound" &&
+      error.message.includes(`[${NO_OBJECT}]`)
+    )
+      return null;
+    return toSaveFailure(error, {
+      ...Object.fromEntries(
+        assignments.map(({ propertyType }) => [propertyType.code, null]),
+      ),
+      ...values,
+    });
+  }
+  throw new OpenbisError("server", "openBIS created a dataset in a dry run");
+}
+
+/** Stores a part of a file in the workspace of the session. */
+export async function uploadDatasetPart(
+  session: OpenbisSession,
+  uploadId: string,
+  { path, offset, size }: FilePart,
+  data: Uint8Array<ArrayBuffer>,
+): Promise<void> {
+  const query = new URLSearchParams({
+    sessionID: session.token,
+    filename: `${uploadId}/${path}`,
+    id: "1",
+    startByte: String(offset),
+    endByte: String(offset + data.length),
+    size: String(size),
+    emptyFolder: "false",
+  });
+  const response = await openTransfer(
+    session,
+    `/datastore_server/session_workspace_file_upload?${query}`,
+    undefined,
+    { method: "POST", body: data },
+  );
+  const text = await readText(response);
+  if (response.ok && /"status"\s*:\s*"ok"/i.test(text)) return;
+  if (text.includes("InvalidSessionException"))
+    throw new OpenbisError("session", "The data store ended the session");
+  throw new OpenbisError(
+    "server",
+    `Data store: HTTP status ${response.status}, ${withoutSessionToken(text).slice(0, 200)}`,
+  );
+}
+
+/**
+ * Creates a dataset of uploaded files. They have to be in one file or folder.
+ * openBIS chooses the code, which is also the permId.
+ */
+export async function createDataset(
+  session: OpenbisSession,
+  { uploadId, ...creation }: UploadedDatasetCreation,
+): Promise<EntityCreationResult> {
+  const fields = await toFields(session, creation);
+  if ("ok" in fields) return fields;
+  try {
+    const { permId } = await callDataStore<{ permId: OpenbisPermId }>(
+      session,
+      "createUploadedDataSet",
+      [
+        dataStoreDto("dataset.create.UploadedDataSetCreation", {
+          ...fields.dto,
+          uploadId,
+        }),
+      ],
+      CREATION_TIMEOUT_MS,
+    );
+    return { ok: true, permId, code: permId };
+  } catch (error) {
+    if (error instanceof OpenbisError) {
+      if (/^Could not process /.test(error.message))
+        return {
+          ok: false,
+          formError:
+            "openBIS refused the dataset without a reason. The log of its data store server has it.",
+        };
+      if (/^No uploaded files found/.test(error.message))
+        return {
+          ok: false,
+          formError: "The uploaded files are gone. Try again.",
+        };
+    }
+    return toSaveFailure(error, fields.values);
+  }
+}

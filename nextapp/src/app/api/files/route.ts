@@ -1,9 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { answerOrStatus } from "@/lib/auth/answerWith";
+import { isRecord } from "@/lib/entities/requestBody";
 import { parseFileParams } from "@/lib/files/fileParams";
 import { getFileContent } from "@/lib/files/getFileContent";
+import { readPartData } from "@/lib/files/readPartData";
+import {
+  discardEntityUpload,
+  finishEntityUpload,
+  saveEntityPart,
+} from "@/lib/files/receiveUpload";
 import { toAttachment } from "@/lib/files/toAttachment";
+import {
+  isFileSize,
+  isUploadId,
+  isUploadPath,
+  parseFilePart,
+  parseUploadOwner,
+} from "@/lib/files/uploadParams";
 
 /** Downloads one file of an object, collection, or dataset. */
 export async function GET(request: NextRequest) {
@@ -21,5 +35,58 @@ export async function GET(request: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
+  });
+}
+
+/** Receives a part of a new file (`entityPartHref`). */
+export async function PUT(request: NextRequest) {
+  const { searchParams } = request.nextUrl;
+  const owner = parseUploadOwner(searchParams.get("owner"));
+  const uploadId = searchParams.get("upload");
+  const part = parseFilePart(searchParams);
+  if (!owner || !part || !isUploadId(uploadId))
+    return new NextResponse(null, { status: 400 });
+  const data = await readPartData(request);
+  if (!data) return new NextResponse(null, { status: 413 });
+  if (part.offset + data.length > part.size)
+    return new NextResponse(null, { status: 400 });
+  return answerOrStatus(async () => {
+    await saveEntityPart(owner, uploadId, part, data);
+    return new NextResponse(null, { status: 204 });
+  });
+}
+
+/** Reads the JSON of a request about an upload; `null` if it is none. */
+async function readUpload(request: NextRequest) {
+  // Forms of other websites cannot send this type.
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return null;
+  const body: unknown = await request.json().catch(() => null);
+  if (!isRecord(body)) return null;
+  const owner = parseUploadOwner(body.owner);
+  return owner && isUploadId(body.upload)
+    ? { owner, uploadId: body.upload, path: body.path, size: body.size }
+    : null;
+}
+
+/** Adds a file whose parts have all arrived to its object or collection. */
+export async function POST(request: NextRequest) {
+  const upload = await readUpload(request);
+  if (!upload || !isUploadPath(upload.path) || !isFileSize(upload.size))
+    return new NextResponse(null, { status: 400 });
+  const { owner, uploadId, path, size } = upload;
+  return answerOrStatus(async () => {
+    await finishEntityUpload(owner, uploadId, { path, size });
+    return new NextResponse(null, { status: 204 });
+  });
+}
+
+/** Removes the parts of a file whose upload was stopped. */
+export async function DELETE(request: NextRequest) {
+  const upload = await readUpload(request);
+  if (!upload) return new NextResponse(null, { status: 400 });
+  return answerOrStatus(async () => {
+    await discardEntityUpload(upload.owner, upload.uploadId);
+    return new NextResponse(null, { status: 204 });
   });
 }

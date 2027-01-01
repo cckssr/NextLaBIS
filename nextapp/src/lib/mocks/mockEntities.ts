@@ -27,12 +27,14 @@ import {
   changedParents,
   changedPlaces,
   createdCollections,
+  createdDatasets,
   createdObjects,
   createdProjects,
   createdSpaces,
   entityKey,
   hasMockPlaceChanges,
   isMockDeleted,
+  uploadedFiles,
   withMockChanges,
 } from "./createdEntities";
 import { objectPlaceFields, refTo } from "./entityBuilders";
@@ -220,10 +222,11 @@ export const allMockDatasets: OpenbisDataset[] = datasets.map((dataset) => ({
 
 /** The same, as the user changed them. */
 export function getMockDatasets(): OpenbisDataset[] {
-  if (!hasMockPlaceChanges()) return allMockDatasets.map(withMockChanges);
+  const all = [...allMockDatasets, ...createdDatasets];
+  if (!hasMockPlaceChanges()) return all.map(withMockChanges);
   const collections = byPermId(getMockCollections());
   const objects = byPermId(getMockObjects());
-  const existing = allMockDatasets.filter((dataset) => !isMockDeleted(dataset));
+  const existing = all.filter((dataset) => !isMockDeleted(dataset));
   const byId = byPermId(existing);
   return existing
     .map((dataset) => {
@@ -253,5 +256,7 @@ export function getMockDatasets(): OpenbisDataset[] {
  */
 export function getMockFiles(ownerPermId: string): OpenbisFile[] | null {
   if (!mockServer.afs) return null;
-  return afsFiles.filter((f) => f.ownerPermId === ownerPermId && !f.directory);
+  return [...afsFiles, ...uploadedFiles].filter(
+    (file) => file.ownerPermId === ownerPermId && !file.directory,
+  );
 }

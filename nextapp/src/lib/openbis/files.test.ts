@@ -87,6 +87,10 @@ describe("files on objects and collections (AFS)", () => {
       `Session ${session.token} don't have rights [Read] over 1-1 / to perform the operation List`,
       "permission",
     ],
+    [
+      "Unknown error of type UserFailureException, please contact support, this error comes with message: Access denied to object with DataSetPermId = [1-1].",
+      "permission",
+    ],
     ["Something else", "server"],
   ])("tells errors apart: %s", async (message, category) => {
     answerError(message);

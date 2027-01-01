@@ -6,6 +6,7 @@ import { NewEntityButton } from "@/components/entities/create/NewEntityButton.cl
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getCollectionOverview } from "@/lib/collections/getCollectionOverview";
@@ -55,7 +56,15 @@ export default async function CollectionOverviewPage({
     getBreadcrumbs("COLLECTION", collectionPermId),
   ]);
   if (!overview) notFound();
-  const { collection, objects, datasets, canEdit, canCreate } = overview;
+  const {
+    collection,
+    objects,
+    datasets,
+    canEdit,
+    canCreate,
+    canCreateDataset,
+    canUploadFiles,
+  } = overview;
   const place = { kind: collection.kind, id: collection.permId };
   const { files, filesError } = await getEntityFiles(collection);
 
@@ -102,6 +111,9 @@ export default async function CollectionOverviewPage({
         },
         datasets: {
           count: datasets.total,
+          actions: canCreateDataset && (
+            <NewEntityButton kind="DATASET" place={collection} />
+          ),
           content: (
             <EntityListTable
               list={{ kind: "DATASET", place }}
@@ -114,6 +126,9 @@ export default async function CollectionOverviewPage({
           ? {
               count: files.length,
               error: filesError,
+              actions: canUploadFiles && !filesError && (
+                <UploadFilesButton owner={collection} files={files} />
+              ),
               content: <FileTable kind="COLLECTION" files={files} />,
             }
           : undefined,

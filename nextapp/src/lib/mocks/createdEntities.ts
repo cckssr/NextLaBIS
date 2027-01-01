@@ -13,7 +13,9 @@ import type { PlaceRef } from "@/lib/entities/movePlace";
 import type {
   EntityRef,
   OpenbisCollectionDetail,
+  OpenbisDatasetDetail,
   OpenbisEntity,
+  OpenbisFile,
   OpenbisObjectDetail,
   OpenbisProject,
   OpenbisSpace,
@@ -25,6 +27,11 @@ interface CreatedEntities {
   projects: OpenbisProject[];
   collections: OpenbisCollectionDetail[];
   objects: OpenbisObjectDetail[];
+  datasets: OpenbisDatasetDetail[];
+  /** Names and sizes of uploaded files; nobody keeps what is in them. */
+  files: OpenbisFile[];
+  /** How much of each file has arrived, by upload and path. */
+  uploads: Map<string, Map<string, number>>;
   /** The parents of every object whose parents changed, by its permId. */
   parents: Map<string, EntityRef<"OBJECT">[]>;
   /** The comment log of every entity with a new comment, by its permId. */
@@ -57,6 +64,9 @@ export const {
   projects: createdProjects,
   collections: createdCollections,
   objects: createdObjects,
+  datasets: createdDatasets,
+  files: uploadedFiles,
+  uploads,
   parents: changedParents,
   places: changedPlaces,
   deletions,
@@ -72,6 +82,9 @@ export const {
   projects: [],
   collections: [],
   objects: [],
+  datasets: [],
+  files: [],
+  uploads: new Map(),
   parents: new Map(),
   commentLogs: new Map(),
   places: new Map(),
@@ -89,7 +102,8 @@ export const countCreatedEntities = () =>
   createdSpaces.length +
   createdProjects.length +
   createdCollections.length +
-  createdObjects.length;
+  createdObjects.length +
+  createdDatasets.length;
 
 /** Replaces the parents of an object. */
 export function setMockParents(

@@ -28,7 +28,7 @@ const COLLECTION_OVERVIEW = dto(
 /** What openBIS knows of the page of a collection; editing is up to the app. */
 export type OpenbisCollectionOverview = Omit<
   CollectionOverview,
-  "draftKey" | "canEdit" | "canCreate"
+  "draftKey" | "canEdit" | "canCreate" | "canCreateDataset" | "canUploadFiles"
 >;
 
 /**

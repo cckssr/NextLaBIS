@@ -1,4 +1,4 @@
-import type { NewEntity, TypedCreatableKind } from "@/lib/entities/newEntity";
+import type { NewEntity, TypedEntityKind } from "@/lib/entities/newEntity";
 import type { EntityTypeDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
 import { PAGE_TYPE } from "./fetchOptions";
@@ -8,9 +8,10 @@ import { toAssignments } from "./toModel";
 const REQUESTS = {
   COLLECTION: { method: "getExperimentTypes", entityKind: "EXPERIMENT" },
   OBJECT: { method: "getSampleTypes", entityKind: "SAMPLE" },
+  DATASET: { method: "getDataSetTypes", entityKind: "DATA_SET" },
 };
 
-export const toTypeId = (kind: TypedCreatableKind, code: string) =>
+export const toTypeId = (kind: TypedEntityKind, code: string) =>
   dto("entitytype.id.EntityTypePermId", {
     permId: code,
     entityKind: REQUESTS[kind].entityKind,
@@ -23,7 +24,7 @@ export const toTypeId = (kind: TypedCreatableKind, code: string) =>
  */
 export async function fetchEntityType(
   session: OpenbisSession,
-  kind: TypedCreatableKind,
+  kind: TypedEntityKind,
   code: string,
 ): Promise<Pick<NewEntity, "type" | "assignments"> | null> {
   const result = await callOpenbis<Record<string, EntityTypeDto>>(

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EntityActionMenu } from "@/components/entities/actions/EntityActionMenu.client";
+import { NewEntityButton } from "@/components/entities/create/NewEntityButton.client";
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { ObjectRelationFields } from "@/components/entities/relations/ObjectRelationFields.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { getComments } from "@/lib/comments/getComments";
@@ -68,7 +70,8 @@ export default async function ObjectPage({
   const { object, parents, children, container, components, datasets } =
     overview;
   const { files, filesError } = await getEntityFiles(object);
-  const { canEdit, canCreate, draftKey } = overview;
+  const { canEdit, canCreate, canCreateDataset, canUploadFiles, draftKey } =
+    overview;
 
   /** A section that lists the parents or children, and edits them. */
   function relationSection(
@@ -145,12 +148,18 @@ export default async function ObjectPage({
             : undefined,
         datasets: {
           count: datasets.length,
+          actions: canCreateDataset && (
+            <NewEntityButton kind="DATASET" place={object} />
+          ),
           content: <EntityTable rows={datasets} />,
         },
         files: files
           ? {
               count: files.length,
               error: filesError,
+              actions: canUploadFiles && !filesError && (
+                <UploadFilesButton owner={object} files={files} />
+              ),
               content: <FileTable kind="OBJECT" files={files} />,
             }
           : undefined,

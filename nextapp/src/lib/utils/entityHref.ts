@@ -27,13 +27,13 @@ export const toPlaceId = ({ kind, permId }: EntityPlaceRef) =>
   entityHref(kind, permId);
 
 interface EntityPlaceRef {
-  kind: "SPACE" | "PROJECT" | "COLLECTION";
+  kind: "SPACE" | "PROJECT" | "COLLECTION" | "OBJECT";
   permId: string;
 }
 
 /** What is known about an entity before it is created. */
 export interface NewEntityStart {
-  /** Space, project, or collection it will be in (`toPlaceId`); not for spaces. */
+  /** What it will be in (`toPlaceId`): datasets always need it, spaces never. */
   placeId?: string;
   /** Not for spaces and projects, which have no type. */
   typeCode?: string;
@@ -47,7 +47,7 @@ export interface NewEntityStart {
 
 /** Address of the page for a new entity, matching `src/app/(app)/(misc)/create/<kind>`. */
 export function newEntityHref(
-  kind: "SPACE" | "PROJECT" | "COLLECTION" | "OBJECT",
+  kind: OpenbisEntityKind,
   { placeId, typeCode, sourceId, parentId, another }: NewEntityStart = {},
 ): string {
   const params = new URLSearchParams();

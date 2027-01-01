@@ -16,6 +16,7 @@ import { commonUsers } from "./commonUsers";
 import {
   changedCommentLogs,
   createdCollections,
+  createdDatasets,
   createdObjects,
 } from "./createdEntities";
 import { findCreatableType } from "./creatableTypes";
@@ -59,9 +60,11 @@ export function getMockProperties(
   entity: EntityWithProperties,
 ): PropertiesOverview & WithProperties {
   const type = findType(entity);
-  const created = [...createdObjects, ...createdCollections].find(
-    ({ permId }) => permId === entity.permId,
-  );
+  const created = [
+    ...createdObjects,
+    ...createdCollections,
+    ...createdDatasets,
+  ].find(({ permId }) => permId === entity.permId);
   const assignments = type?.assignments ?? [];
   const properties = created?.properties ?? type?.values[entity.code] ?? {};
   const commentLog = changedCommentLogs.get(entity.permId);

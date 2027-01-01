@@ -1,6 +1,8 @@
 import { runInSession } from "@/lib/auth/getSession";
 import { createCollectionMock } from "@/lib/collections/newCollectionProvider";
 import { createObjectMock } from "@/lib/objects/newObjectProvider";
+import { createDatasetMock } from "@/lib/datasets/newDatasetProvider";
+import { createDataset } from "@/lib/openbis/createDataset";
 import {
   createProject,
   createSpace,
@@ -13,7 +15,8 @@ import type { AnyEntityCreation } from "./entityCreation";
 import type { EntityCreationResult } from "./newEntity";
 
 /**
- * Create a space, a project, a collection, or an object.
+ * Create a space, a project, a collection, an object, or a dataset of uploaded
+ * files.
  * Without an openBIS server, it is kept until the server restarts.
  *
  * @throws OpenbisError `session` or `server`; everything the user can do
@@ -43,5 +46,9 @@ export async function createEntity(
         ? createObjectMock(data)
         : createCollectionMock(data);
     }
+    case "DATASET":
+      return hasServer
+        ? runInSession((session) => createDataset(session, creation.data))
+        : createDatasetMock(creation.data);
   }
 }

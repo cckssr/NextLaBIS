@@ -2,6 +2,7 @@ import type { Decorator, Preview } from "@storybook/nextjs-vite";
 // Same global styles as src/app/layout.tsx
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
+import "@mantine/dropzone/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import { notifications, Notifications } from "@mantine/notifications";

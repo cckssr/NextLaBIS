@@ -3,10 +3,12 @@ import { expect } from "storybook/test";
 
 import type { OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { findMockCollection, qdCharProject } from "@/lib/mocks/mockCollection";
+import { allMockObjects } from "@/lib/mocks/mockEntities";
 import { toPlaceId } from "@/lib/utils/entityHref";
 import { NewEntityButton } from "./NewEntityButton.client";
 
 const collection = findMockCollection("QD_BATCH_001");
+const [qdObject] = allMockObjects;
 
 const meta = {
   title: "Entities/Create/NewEntityButton",
@@ -39,6 +41,19 @@ export const Collection: Story = {
     ).toHaveAttribute(
       "href",
       `/create/collection?in=${encodeURIComponent(toPlaceId(qdCharProject))}`,
+    );
+  },
+};
+
+/** On the page of an object or a collection. */
+export const Dataset: Story = {
+  args: { kind: "DATASET", place: qdObject },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "New dataset" }),
+    ).toHaveAttribute(
+      "href",
+      `/create/dataset?in=${encodeURIComponent(toPlaceId(qdObject))}`,
     );
   },
 };

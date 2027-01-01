@@ -46,6 +46,9 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `findHiddenLinks.ts` | Finds links that saving would remove, because openBIS does not show them to the user |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
 | `fetchRights.ts`, `fetchCanEdit.ts` | Whether the user may change or delete an entity |
+| `createDataset.ts` | Checks a new dataset, [uploads](#uploading-files) its files, and creates it |
+| `uploadAfsFile.ts` | [Uploads](#uploading-files) a file to an object or a collection |
+| `fetchDatasetPlace.ts` | The object or collection of a new dataset, if the user may create one there |
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
 | `fetchInstanceId.ts` | Tells servers apart, for the key of local drafts |
 | `searchLinkableObjects.ts` | Objects that can become a parent, a child, or the value of an `OBJECT` property |
@@ -86,6 +89,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **Tags belong to a user.** The API returns only the tags of the user who asks, even to an administrator. Their codes ignore the case, and cannot contain spaces, commas, or slashes.
 - **Tags are changed from their own side** (`updateTags`, `createTags`). An update of the entity (`tagIds`) would need the right to edit it, and would change its modification date. In return, `updateTags` does not create unknown tags.
 - **A new object needs its space**, even if its collection or project is given. openBIS adds the project of the collection itself.
+- **The right to create a dataset is asked with a path as its permId**, e.g. `/LAB/PROJECT/NEW`, because datasets have no identifier. A made-up code gets an answer only for administrators.
 - **openBIS generates no code that fits the ELN.** The service `as-eln-lims-api` counts the objects of one type on the whole server, but another type can have the same prefix. It counts nothing usable for collections. `nextCode.ts` therefore also searches for the highest number, and `createEntity.ts` tries the next one if a code is taken.
 - **An entity in the trash keeps its code**, and no search finds it.
 - **Only collections, objects, and datasets have a trash.** An object takes its components and datasets with it, a collection its objects and datasets, and a container its components; children stay. `revertDeletions` brings all of it back with its links, for whoever deleted it and for administrators. Projects and spaces are deleted at once, and only when they are empty, also in the trash.
@@ -115,6 +119,36 @@ Files are not in the application server, which answers all other requests ([deci
 - **The data store lists files with the V3 API**, without dates, and always all of them. For a container it answers with an error.
 - **The data store reports a failed download with status 200** and a web page. Only a real file has the header `Content-Disposition`.
 - **The session token is part of the address** of a download. It must not get into an error, a log, or the browser.
+
+### Uploading files
+
+Both servers take a file in parts, and NextLaBIS passes each part on as it arrives ([decision 28](../decisions/0028-upload-files-in-parts.md)). All of this is the same on 7.1.0 and 20.10.13, except that 20.10 has no AFS.
+
+**A new dataset** takes three steps, as in the ELN:
+
+1. Each part goes to `/datastore_server/session_workspace_file_upload`, into a folder with the id of the upload. This workspace belongs to the session. Sending a part again does no harm.
+2. `createUploadedDataSet` of the data store makes a dataset of the folder. It must contain exactly one file or folder, so several files get the folder `DEFAULT` around them, as in the ELN.
+3. openBIS chooses the code, which is also the permId. It adds the collection of the object itself.
+
+- **If the data store refuses a dataset, it gives no reason, and the files are gone.** It says only `Could not process file …`; the reason is in its log. `checkDataset` therefore asks the application server before the upload: it creates a dataset without files together with a change to an object that does not exist. If that object is the only problem, openBIS would accept the dataset. Nothing stays, because openBIS carries out all or nothing. Missing mandatory values are not found that way, so NextLaBIS checks them itself.
+- **The files of a dataset can never change.** Nothing can be added later.
+
+**A file of an object or a collection** (AFS) gets a temporary name, `/.<id>.part`, until all parts are there. Then it is moved to its place.
+
+- **A part that arrives after its file was removed creates the file again.** The browser cannot know whether its last part is still on the way to AFS, so the server waits for it before it removes a cancelled upload (`runningUploads.ts`).
+- **Writing into an existing file does not shorten it**, so the end of a longer old file would stay. Moving refuses to overwrite.
+- **AFS confirms a move that it did not carry out**, if a folder in the path is a file. The result is therefore checked.
+- **The parts of one file must be sent one after the other.** AFS loses some that arrive at the same time. Different files can be sent together.
+- **A part can have 10 MiB at most**, and names only certain characters (`uploadItems.ts`): no `&`, `*`, or `°`, and accents only as one character (NFC).
+- **AFS keeps its trash and its snapshots among the files**, in `/.afs.trash` and `/.afs.snapshots`. The official UI creates snapshots. The list leaves both out, as well as temporary files.
+
+### Who can upload
+
+Both ways need the right to create datasets, files of objects and collections also the right to change these. `getRights` follows the [capability role map](https://openbis.readthedocs.io/en/latest/system-documentation/configuration/optional-application-server-configuration.html#changing-the-capability-role-map) of the server, and so do the buttons of NextLaBIS. To take the upload from normal users, an administrator of openBIS adds this line to the file `capabilities` in the folder `etc` of the application server, and restarts it (tested on 7.1.0 and 20.10.13):
+
+```
+CREATE_DATASET: SPACE_POWER_USER
+```
 
 ## Tests with recordings
 
@@ -167,7 +201,7 @@ OPENBIS_TEST_PASSWORD=…
 
 - **It changes no data** unless `OPENBIS_TEST_WRITE=1` is set. The only write is then one that openBIS must refuse, because its object does not exist.
 - **The tests that write run after the others**, which compare lists and would find entities that come and go.
-- **With `OPENBIS_TEST_WRITE=1`, it also tests saving, creating, moving, deleting, and the history of these changes**, in new spaces `NLB_TEST_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
+- **With `OPENBIS_TEST_WRITE=1`, it also tests saving, creating, uploading, moving, deleting, and the history of these changes**, in new spaces `NLB_TEST_…` that it deletes afterwards. This needs an administrator and the [mock data](#mock-data-on-a-test-server), so use it only on a test server.
 - **With `OPENBIS_TEST_FREEZE=1`, it also tests freezing and tags.** openBIS can never delete what is frozen, so each run leaves a space `NLB_TEST_FROZEN_…` behind.
 - **Every object the user sees is compared**, up to 300 (`OPENBIS_TEST_MAX_OBJECTS`): identifiers, relations, dates, properties, the assignments of its type, and the levels above it. The codecs must understand every value.
 - **The same for spaces, projects, collections, and datasets:** the lists on their pages, the levels above them, and the numbers on the dashboard.
