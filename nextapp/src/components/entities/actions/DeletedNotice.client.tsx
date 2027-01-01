@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { EntityActionResult } from "@/lib/entities/entityActions";
+import { ActionError, type ActionErrorProps } from "./ActionError.client";
 
 export interface DeletedNoticeProps {
   /** Code of the entity that was deleted. */
@@ -30,14 +31,14 @@ export function DeletedNotice({
   const [state, setState] = useState<"deleted" | "sending" | "restored">(
     "deleted",
   );
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ActionErrorProps["failure"]>(null);
 
   async function handleUndo() {
     setState("sending");
-    setError(null);
+    setFailure(null);
     const result = await onUndo();
     setState(result.ok ? "restored" : "deleted");
-    if (!result.ok) setError(result.error);
+    if (!result.ok) setFailure(result);
   }
 
   const buttonProps = {
@@ -71,11 +72,7 @@ export function DeletedNotice({
           </Button>
         )}
       </Group>
-      {error && (
-        <Text size="sm" c="danger" role="alert">
-          {error}
-        </Text>
-      )}
+      <ActionError failure={failure} />
     </>
   );
 }

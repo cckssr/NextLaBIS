@@ -2,7 +2,7 @@ import { Text, TextInput } from "@mantine/core";
 import { notificationsStore } from "@mantine/notifications";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useMemo, useRef, useState } from "react";
-import { expect, fn, screen, waitFor } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 
 import type { EntitySaveResult } from "@/lib/entities/entityPatch";
 import { EntityEditButton } from "./EntityEditButton.client";
@@ -279,6 +279,24 @@ export const SaveFails: Story = {
     );
     await expect(canvas.getByLabelText("Name")).toHaveValue("Batch 1b");
     await expect(screen.queryByText(/changes? saved$/)).toBeNull();
+  },
+};
+
+/** The server failed: the bar shows the code of the error, until the next try. */
+export const ServerFails: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ args, canvas, userEvent }) => {
+    mocked(args.onSave).mockResolvedValueOnce({
+      ok: false,
+      errorCode: "4f9c02e1",
+    });
+    await userEvent.type(canvas.getByLabelText("Name"), "b");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    const alert = await canvas.findByRole("alert");
+    await expect(alert).toHaveTextContent(ENTITY_EDIT_ERRORS.saveFailed);
+    await expect(alert).toHaveTextContent(/4f9c02e1/);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.queryByText(/4f9c02e1/)).toBeNull());
   },
 };
 

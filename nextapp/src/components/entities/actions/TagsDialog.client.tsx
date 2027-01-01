@@ -4,6 +4,7 @@ import { Button, Group, Modal, Stack, TagsInput, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 
 import type {
+  ActionFailure,
   EntityActionResult,
   LoadOwnTags,
 } from "@/lib/entities/entityActions";
@@ -14,6 +15,7 @@ import {
   validateTag,
   type TagPatch,
 } from "@/lib/entities/tags";
+import { ErrorCode } from "@/components/shared/ErrorCode/ErrorCode.client";
 
 export interface TagsDialogProps {
   /** The tags the user has on the entity. */
@@ -36,7 +38,9 @@ function TagsForm({
   const [search, setSearch] = useState("");
   const [ownTags, setOwnTags] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Omit<ActionFailure, "ok"> | null>(
+    null,
+  );
 
   useEffect(() => {
     let isCurrent = true;
@@ -53,7 +57,7 @@ function TagsForm({
   /** Takes over the tags openBIS accepts; the error names what is wrong. */
   function handleChange(next: string[]) {
     const refused = next.map(validateTag).find((text) => text !== null);
-    setError(refused ?? null);
+    setFailure(refused ? { error: refused } : null);
     if (!refused) setValue(uniqueTags(next));
   }
 
@@ -61,16 +65,16 @@ function TagsForm({
     // A tag that was typed, but not finished with Enter.
     const typed = search.trim();
     const typedError = typed ? validateTag(typed) : null;
-    if (typedError) return setError(typedError);
+    if (typedError) return setFailure({ error: typedError });
     const patch = toTagPatch(tags, typed ? [...value, typed] : value);
     if (patch.add.length === 0 && patch.remove.length === 0) return onClose();
 
     setSending(true);
-    setError(null);
+    setFailure(null);
     const result = await onSave(patch);
     if (result.ok) return onClose();
     setSending(false);
-    setError(result.error);
+    setFailure(result);
   }
 
   return (
@@ -94,11 +98,11 @@ function TagsForm({
           searchValue={search}
           onSearchChange={(text) => {
             setSearch(text);
-            if (text) setError(null);
+            if (text) setFailure(null);
           }}
           splitChars={[",", " "]}
           maxLength={MAX_TAG_LENGTH}
-          error={error}
+          error={failure?.error}
           disabled={sending}
           clearable
           clearButtonProps={{ "aria-label": "Remove all tags" }}
@@ -106,6 +110,8 @@ function TagsForm({
           comboboxProps={{ position: "top" }}
           data-autofocus
         />
+        {/* Code of an error on the server; its text is at the field. */}
+        <ErrorCode code={failure?.errorCode} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose} disabled={sending}>
             Cancel

@@ -122,6 +122,7 @@ export function EntityEditProvider({
   const [leaving, setLeaving] = useState(false);
   const saving = sending || leaving;
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
   const [partsById, setPartsById] = useState<Record<string, EntityEditPart>>(
     {},
@@ -250,6 +251,7 @@ export function EntityEditProvider({
   async function handleSave() {
     if (saving || locked) return;
     setError(null);
+    setErrorCode(undefined);
     // All of them, so that every part shows its errors.
     const prepared = parts.map((part) => part.actions.current.prepare());
     const patches = prepared.filter(
@@ -298,6 +300,7 @@ export function EntityEditProvider({
       Object.keys(result.propertyErrors ?? {}).length > 0;
     if (!explained) messages.push(ENTITY_EDIT_ERRORS.saveFailed);
     setError(messages.length > 0 ? messages.join("\n") : null);
+    setErrorCode(result.errorCode);
     setFailedSaves((n) => n + 1);
   }
 
@@ -346,6 +349,7 @@ export function EntityEditProvider({
             fields={parts.flatMap((part) => part.fields)}
             backup={backup}
             error={error}
+            errorCode={errorCode}
             saving={saving}
             locked={locked}
             isNew={isNew}

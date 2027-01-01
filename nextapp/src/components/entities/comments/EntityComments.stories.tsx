@@ -119,6 +119,25 @@ export const Refused: Story = {
   },
 };
 
+/** The server failed: the code leads to the entry in its log. */
+export const ServerError: Story = {
+  args: {
+    onAdd: fn<AddComment>(async () => ({
+      ok: false,
+      error: "The comment may not have been saved. Reload the page to check.",
+      errorCode: "4f9c02e1",
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "New comment" }),
+      "Refilled",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Add comment" }));
+    await expect(await canvas.findByText("4f9c02e1")).toBeVisible();
+  },
+};
+
 /** Without an answer, nobody knows whether it was saved. */
 export const NoAnswer: Story = {
   args: {

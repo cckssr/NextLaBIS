@@ -16,6 +16,7 @@ import {
   PLACE_LABELS,
   PlaceSelect,
 } from "@/components/entities/create/PlaceSelect.client";
+import { ActionError, type ActionErrorProps } from "./ActionError.client";
 
 /** What follows an entity, and what does not. */
 const GOES_ALONG: Record<MovableKind, string> = {
@@ -47,7 +48,7 @@ function MoveForm({
   const [places, setPlaces] = useState<EntityPlace[] | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ActionErrorProps["failure"]>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -57,7 +58,9 @@ function MoveForm({
         setPlaces(loaded.filter((place) => toPlaceId(place) !== currentId)),
       () =>
         isCurrent &&
-        setError("The places could not be loaded. Open the dialog again."),
+        setFailure({
+          error: "The places could not be loaded. Open the dialog again.",
+        }),
     );
     return () => {
       isCurrent = false;
@@ -65,17 +68,17 @@ function MoveForm({
   }, [kind, currentId, loadPlaces]);
 
   const place = places?.find((p) => toPlaceId(p) === placeId);
-  const isLoading = places === null && error === null;
+  const isLoading = places === null && failure === null;
   const kindLabel = ENTITY_KIND_LABELS[kind].toLowerCase();
 
   async function handleSubmit() {
     if (!place || sending) return;
     setSending(true);
-    setError(null);
+    setFailure(null);
     const result = await onMove(place);
     if (result.ok) return onClose();
     setSending(false);
-    setError(result.error);
+    setFailure(result);
   }
 
   return (
@@ -111,11 +114,7 @@ function MoveForm({
           {GOES_ALONG[kind]} The permId and links stay the same. Who can see or
           edit it depends on the new place.
         </Text>
-        {error && (
-          <Text size="sm" c="danger" role="alert">
-            {error}
-          </Text>
-        )}
+        <ActionError failure={failure} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose} disabled={sending}>
             Cancel
