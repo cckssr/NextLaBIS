@@ -5,12 +5,13 @@ import { Input } from "@mantine/core";
 import { toPlainText } from "@/lib/richText/richTextValue";
 import { toViewHtml } from "@/lib/richText/safeHtml";
 import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
-import { RichTextView } from "@/components/shared/RichText/RichTextView";
+import { RichTextView } from "@/components/shared/RichText/RichTextView.client";
 import { PropertyFieldShell } from "../base/PropertyFieldShell";
 import type { PropertyFieldProps } from "../base/PropertyFieldProps";
 import { propertyFieldIds, propertyInputProps } from "../base/propertyFieldIds";
 import { SmallScreenSpoiler } from "../base/SmallScreenSpoiler.client";
 import { usePropertyShellProps } from "../base/usePropertyShellProps";
+import { ObjectLinkForm } from "../reference/ObjectLinkForm.client";
 
 /** An empty rich text shows no placeholder. */
 export type RichTextPropertyFieldProps = Omit<
@@ -80,6 +81,7 @@ export function RichTextPropertyField(props: RichTextPropertyFieldProps) {
         inputWrapperOrder={message.inputWrapperOrder}
       >
         <RichTextInput
+          objectForm={ObjectLinkForm}
           id={inputId}
           label={label}
           labelledBy={ids.label}

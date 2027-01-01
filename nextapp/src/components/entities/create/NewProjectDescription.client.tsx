@@ -3,6 +3,7 @@
 import { Fieldset, Input } from "@mantine/core";
 import { useId, useMemo } from "react";
 
+import { ObjectLinkForm } from "@/components/properties/reference/ObjectLinkForm.client";
 import { useEntityEditPart } from "@/components/shared/EntityEdit/entityEditContext";
 import { RichTextInput } from "@/components/shared/RichText/RichTextInput.client";
 
@@ -56,6 +57,7 @@ export function NewProjectDescription({
         Description
       </Input.Label>
       <RichTextInput
+        objectForm={ObjectLinkForm}
         id={id}
         label="Description"
         labelledBy={labelId}

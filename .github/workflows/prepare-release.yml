@@ -2,12 +2,12 @@ name: Prepare release
 
 # The steps of a release: docs/workflows/git-and-releases.md#releases
 #
-# 1. By hand: finds the next version, writes the changelog, and opens a draft PR
-#    into develop.
-# 2. When that PR is merged: opens a draft PR into main.
+# 1. By hand: finds the next version, writes the changelog, and opens a PR into
+#    develop.
+# 2. When that PR is merged: opens a PR into main.
 #
-# Both PRs are drafts, because GitHub starts no CI for a PR that a workflow
-# opens. Marking it as ready does.
+# GitHub runs CI for a PR that a workflow opens only after a person has clicked
+# "Approve workflows to run" in it.
 
 on:
   workflow_dispatch:
@@ -80,7 +80,7 @@ jobs:
           git add CHANGELOG.md nextapp/package.json nextapp/package-lock.json
           git commit --message "chore(release): v$VERSION"
           git push --force origin "chore/release-$VERSION"
-          gh pr create --draft --base develop --title "chore(release): v$VERSION" --body \
+          gh pr create --base develop --title "chore(release): v$VERSION" --body \
             "Version and changelog of v$VERSION. Correct the text in \`CHANGELOG.md\` if necessary: it becomes the notes of the release. Merging this PR opens the one into \`main\`."
 
   propose:
@@ -107,5 +107,5 @@ jobs:
             echo
             packaging/release-notes.sh "$version"
           } > "$RUNNER_TEMP/body.md"
-          gh pr create --draft --base main --head "release/$version" \
+          gh pr create --base main --head "release/$version" \
             --title "chore(release): v$version" --body-file "$RUNNER_TEMP/body.md"

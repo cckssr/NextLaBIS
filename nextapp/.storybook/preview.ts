@@ -22,14 +22,15 @@ const STORYBOOK_NOW = "2026-03-01T12:00:00Z";
 
 /**
  * Wraps every story in the app's ThemeProvider so components render with
- * the same theme as in Next.js. The color scheme follows the toolbar global.
+ * the same theme as in Next.js. The color scheme follows the toolbar global,
+ * and `parameters.brand` is what an operator would have set.
  */
 const withMantine: Decorator = (Story, context) => {
   const scheme: ColorScheme =
     context.globals.theme === "dark" ? "dark" : "light";
   return createElement(
     ThemeProvider,
-    { forceColorScheme: scheme },
+    { forceColorScheme: scheme, brand: context.parameters.brand },
     createElement(Story),
     // Once per page: the docs show many stories at the same time.
     context.viewMode === "docs" ? null : createElement(Notifications),

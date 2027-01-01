@@ -10,6 +10,7 @@ describe("parseAppConfig", () => {
         APP_DESCRIPTION: "ELN",
         CONTACT_EMAIL: "help@example.org ",
         LOGIN_MESSAGE: "Use your university account",
+        HELP_URL: "https://example.org/help",
       }),
     ).toEqual({
       title: "Physics Lab",
@@ -18,6 +19,7 @@ describe("parseAppConfig", () => {
         contactEmail: "help@example.org",
         message: "Use your university account",
       },
+      links: [{ label: "Help", href: "https://example.org/help" }],
     });
   });
 

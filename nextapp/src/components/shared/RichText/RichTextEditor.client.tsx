@@ -9,7 +9,7 @@ import classes from "./RichText.module.css";
 import type { RichTextInputProps } from "./RichTextInput.client";
 import { RichTextLinkBubble } from "./RichTextLinkBubble.client";
 import { RichTextToolbar } from "./RichTextToolbar.client";
-import { RichTextView } from "./RichTextView";
+import { RichTextView } from "./RichTextView.client";
 import { useRichTextEditor } from "./useRichTextEditor";
 
 /** One notification, however many images were pasted. */
@@ -45,6 +45,7 @@ export function RichTextEditor({
   invalid = false,
   required = false,
   autoFocus = false,
+  objectForm,
 }: RichTextInputProps) {
   const keysId = useId();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -115,7 +116,12 @@ export function RichTextEditor({
       className={classes.frame}
       data-invalid={invalid || undefined}
     >
-      <RichTextToolbar ref={toolbarRef} editor={editor} label={label} />
+      <RichTextToolbar
+        ref={toolbarRef}
+        editor={editor}
+        label={label}
+        objectForm={objectForm}
+      />
       <MantineEditor.Content className={classes.text} />
       {/* Address of the link at the cursor, with buttons for it. */}
       <RichTextLinkBubble editor={editor} onEdit={openLinkForm} />

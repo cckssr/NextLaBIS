@@ -22,6 +22,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/lib/auth/`               | Login and the session of a browser              | [Authentication](auth.md)                 |
 | `nextapp/src/lib/search/`             | Search for entities of every kind               | [Search](search.md)                       |
 | `nextapp/src/lib/config/`             | Settings of a server from the environment       | [Configuration](configuration.md)         |
+| `nextapp/src/lib/branding/`           | Look of a server from its branding folder       | [Branding](branding.md)                   |
 | `nextapp/src/lib/logging/`            | Log of the server                               | [Errors and logging](logging.md)          |
 | `nextapp/src/types/`                  | Older view models, replaced by `src/lib/model/`        | [Data layer](data-layer.md)               |
 

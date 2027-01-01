@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "colors": {
+    "action": "#0b6e6e",
+    "accent": { "light": "#0b6e6e", "dark": "#5cc2c2" }
+  },
+  "fontFamily": "Georgia, serif",
+  "headingFontFamily": "Georgia, serif",
+  "radius": "sm"
+}

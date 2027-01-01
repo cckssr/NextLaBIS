@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 
+import { RichTextNavigationProvider } from "@/components/shared/RichText/RichTextNavigationProvider.client";
 import AppShellContent from "@/components/shell/AppShellContent.client";
 import { getCurrentUser } from "@/lib/auth/getSession";
+import { getBrandFiles } from "@/lib/branding/getBrandFiles";
+import { getNotice } from "@/lib/branding/getNotice";
 import { getAppConfig } from "@/lib/config/getAppConfig";
 import { APP_VERSION } from "@/lib/config/version";
 import {
@@ -18,12 +21,18 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = getOpenbisServer() ? await getCurrentUser() : undefined;
-  const { title } = await getAppConfig();
+  const server = getOpenbisServer();
+  const user = server ? await getCurrentUser() : undefined;
+  const { title, links } = await getAppConfig();
+  const { logo } = await getBrandFiles();
+  const notice = await getNotice();
   const cookieStore = await cookies();
   return (
     <AppShellContent
       title={title}
+      logo={logo}
+      notice={notice}
+      links={links}
       user={user}
       version={APP_VERSION}
       navigation={{
@@ -34,7 +43,11 @@ export default async function AppLayout({
         defaultHasTabs: cookieStore.get(HAS_TABS_COOKIE)?.value === "true",
       }}
     >
-      {children}
+      <RichTextNavigationProvider
+        openbisOrigin={server ? new URL(server.baseUrl).origin : undefined}
+      >
+        {children}
+      </RichTextNavigationProvider>
     </AppShellContent>
   );
 }

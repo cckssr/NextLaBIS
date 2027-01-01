@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { RichTextEditor as MantineEditor } from "@mantine/tiptap";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { elnObjectAddress } from "@/lib/richText/objectLink";
 import { RichTextLinkBubble } from "./RichTextLinkBubble.client";
 import { placeCursorIn, storedText, useStoryEditor } from "./useStoryEditor";
 
@@ -48,6 +49,22 @@ export const Default: Story = {
     ).toHaveAttribute("target", "_blank");
     await userEvent.click(canvas.getByRole("button", { name: "Edit link" }));
     await expect(args.onEdit).toHaveBeenCalledOnce();
+  },
+};
+
+/** A link to an object in the ELN leads to its page here. */
+export const ObjectLink: Story = {
+  args: {
+    text: `<p>Used <a href="${elnObjectAddress("20240115093015001-5001")}">reference curve</a></p>`,
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByText("reference curve");
+    placeCursorIn("reference curve");
+    await expect(
+      await canvas.findByRole("link", {
+        name: "Open object",
+      }),
+    ).toHaveAttribute("href", "/object/20240115093015001-5001");
   },
 };
 

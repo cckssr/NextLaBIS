@@ -1,9 +1,10 @@
-import { Paper, Stack, Text, Title } from "@mantine/core";
+import { Box, Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor, within } from "storybook/test";
 
 import { getBreadcrumbsMock } from "@/lib/breadcrumbs/mockProvider";
 import { qd_batch_001_objects } from "@/lib/mocks/mockCollectionObjects";
+import { mockOperatorLinks } from "@/lib/mocks/mockOperatorLinks";
 import { shellRoutesMock } from "@/lib/mocks/mockShellRoutes";
 import { mockSpaceContents } from "@/lib/mocks/mockSpace";
 import {
@@ -101,6 +102,18 @@ export const Default: Story = route(shellRoutesMock.dashboard, "Dashboard");
 /** A page without content. */
 export const EmptyContent: Story = {
   args: { children: null },
+};
+
+/** What an operator adds to every page: a notice above it and links below. */
+export const WithOperatorInfo: Story = {
+  args: {
+    notice: "Maintenance on Friday from 18:00 to 20:00.",
+    links: mockOperatorLinks,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("note", { name: "Notice" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Imprint" })).toBeVisible();
+  },
 };
 
 export const CreateRoute: Story = route("/create", "Create");
@@ -316,6 +329,28 @@ export const OpenPages: Story = {
     await expect(
       await tabs.findByRole("button", { name: /^Keep .* open$/ }),
     ).toBeVisible();
+  },
+};
+
+/** A `custom.css` colours the header, and the row of open pages separately. */
+export const BrandedHeader: Story = {
+  ...OpenPages,
+  decorators: [
+    (Story) => (
+      <Box __vars={{ "--app-header-background": "rgb(0, 128, 128)" }}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const background = (element: Element) =>
+      getComputedStyle(element).backgroundColor;
+    await expect(background(canvas.getByRole("banner"))).toBe(
+      "rgb(0, 128, 128)",
+    );
+    await expect(
+      background(canvas.getByRole("navigation", { name: "Open pages" })),
+    ).toBe(background(document.body));
   },
 };
 

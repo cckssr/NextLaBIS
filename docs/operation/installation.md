@@ -91,9 +91,18 @@ All settings are environment variables in `nextlabis.env`, and take effect after
 
 **A certificate of a private authority:** if openBIS uses one, Node.js does not trust it. Set `NODE_EXTRA_CA_CERTS` to the path of a PEM file with the certificate of the authority. With Docker, `compose.yaml` shows how to pass the file on. Never switch off the check of certificates, because NextLaBIS sends passwords to this address.
 
+## Branding
+
+The look is changed with files in a folder next to `nextlabis.env`, never in the program. [Branding](../modules/branding.md) describes the files, and `examples/branding` in the archive is a complete example.
+
+- **Docker:** create the folder `branding` next to `compose.yaml`, and remove the `#` and the space after it before `volumes:` and before the line of `branding` there.
+- **Without containers:** create `/etc/nextlabis/branding`.
+
+In both cases, set `BRANDING_DIR=/etc/nextlabis/branding` in `nextlabis.env` and apply the [settings](#settings). Every user of the computer must be able to read the folder (`chmod -R a+rX`), because NextLaBIS runs as a user of its own.
+
 ## Upgrade
 
-An upgrade replaces the program, never the settings. All users have to sign in again, so choose a quiet time. Unsaved changes stay in the browsers.
+An upgrade replaces the program, never the settings or the look. All users have to sign in again, so choose a quiet time. Unsaved changes stay in the browsers.
 
 1. Read the [notes of the releases](https://github.com/cckssr/NextLaBIS/releases) since the installed version.
 2. Install the new version:
@@ -111,9 +120,10 @@ An upgrade replaces the program, never the settings. All users have to sign in a
 | -------------------------------------------------------- | ---------------------- | ------------------------------------------------------ |
 | Image, or `/opt/nextlabis/releases/nextlabis-<version>/` | Program                | Is replaced; changes in it are lost                    |
 | `nextlabis.env`                                          | Settings               | Stays                                                  |
+| `branding/`                                              | Look                   | Stays                                                  |
 | `compose.yaml`, `nextlabis.service`, `nginx.conf`        | Copies of the examples | Stay; the notes of a release say if they need a change |
 
-**To go back**, do the same with the old version. NextLaBIS has no data that would have to be converted. All data is in openBIS, so its backup is enough; of NextLaBIS, only the settings are worth one.
+**To go back**, do the same with the old version. NextLaBIS has no data that would have to be converted. All data is in openBIS, so its backup is enough; of NextLaBIS, only the settings and the look are worth one.
 
 ## If something does not work
 

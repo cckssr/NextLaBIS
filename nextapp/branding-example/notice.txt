@@ -1,0 +1,2 @@
+Example of a notice to all users.
+Replace this text in notice.txt, or delete the file to show no notice.

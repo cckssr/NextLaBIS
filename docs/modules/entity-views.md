@@ -223,6 +223,7 @@ sequenceDiagram
 - **Added and removed objects stay in the list, marked,** until they are saved. The number in the heading counts what is stored.
 - **A link has two ends, and each object can be frozen** (`frozenForParents`, `frozenForChildren`). If the object of the page is frozen, nothing can be changed. If the other one is, its link has a lock, and the search does not offer it.
 - **openBIS allows no circles.** The picker leaves out the object itself and those linked the other way round. Longer circles show only on saving, as an error in the bar.
+- **A rich text can add a parent.** Who links an object in a text can also add it as a parent, which is off by default. The part with the parents offers this to the others as `parents` of `useEntityEdit`. The search for a link also finds objects that are frozen for children; openBIS then rejects the new parent on saving.
 - **The server searches** (`/api/objects`), because the browser never has all objects.
 - **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
 

@@ -15,6 +15,8 @@ Code: `nextapp/src/components/shared/`
 | `SortableTable` | Every table of entities: sorting, search, column definitions (`ColumnDef`)                      |
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
+| `AppLogo` | Logo of the operator or the icon of the app, beside the name of the app ([Branding](branding.md)) |
+| `OperatorNotice`, `OperatorLinks` | Notice and links of the operator, on every page and on the login page ([Branding](branding.md#notice-to-all-users), [Configuration](configuration.md)) |
 | `LoadingPage` | Frame of the outline that a `loading.tsx` shows, see [Routes](routes.md#while-a-page-loads) |
 | `EntityEdit/`   | Edit mode of an entity page, see [Entity views](entity-views.md#edit-mode-of-entity-pages)      |
 | `RichText/`     | Formatted text of openBIS: `RichTextView` shows it, `RichTextInput` edits it, see [Rich text](#rich-text) |
@@ -42,8 +44,20 @@ openBIS stores rich text as HTML, written by the ELN ([decision 23](../decisions
 | `richTextValue.ts`      | Tells HTML from plain text, `toPlainText`; small, because every form uses it     |
 | `safeHtml.ts`           | Cleans stored HTML for display and for the editor                                |
 | `storedHtml.ts`         | Converts between the HTML of the ELN and that of the editor; cleans pasted text  |
+| `objectLink.ts`         | Address of an object in the ELN, and the page of NextLaBIS for it                |
 | `extensions.ts`         | What the editor knows: every element and style that it keeps                     |
 | `throughEditor.ts`      | What the editor would write for a text without a change                          |
 | `findLostFormatting.ts` | Names what an edit would remove from a text                                      |
+
+### Links to objects
+
+A text stores a link to an object as its address in the ELN, with the permId: `/openbis/webapp/eln-lims/?menuUniqueId=null&viewName=showViewSamplePageFromPermId&viewData=<permId>`. The ELN of openBIS 7.1 and 20.10 keeps it when it saves the text, and opens the object on a click.
+
+- **NextLaBIS opens its own page instead**, in the same tab. This also holds for links that users have copied from the ELN. All other links open in a new tab.
+- **The address has no server**, because openBIS can have several names. If an address names one, it counts only if it is that of `OPENBIS_URL`; `RichTextNavigationProvider` passes it on from the layout. Another server can have other objects with the same permId.
+- **An address of an object page of NextLaBIS is stored as that of the ELN**, when it is pasted with a text or entered in the form of a link (`toStoredAddress`).
+- **`RichTextInput` gets the form to choose the object as `objectForm`**, because the search belongs to the [property fields](properties.md) (`ObjectLinkForm`). Without it, the button is missing.
+
+### New elements
 
 To support another element, add it to `extensions.ts` and to the allowed elements in `safeHtml.ts`, and check that the editor of the ELN keeps it. `richText.test.ts` holds HTML as the ELN writes it; every example must come out unchanged.

@@ -15,13 +15,13 @@ import {
 } from "@mantine/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { getContrast, type Rgb } from "@/lib/utils/contrast";
+
 /**
  * The parts of the Storybook page App/Theme. They read the theme and the
  * rendered colours at runtime, so the page always shows what the app uses.
  * Not part of the app: only `theme.stories.tsx` imports this file.
  */
-
-type Rgb = readonly [number, number, number];
 
 /** Any CSS colour as RGB; the canvas also resolves `color-mix()`. */
 function toRgb(cssColor: string): Rgb {
@@ -39,22 +39,9 @@ function toHex(rgb: Rgb): string {
   return `#${rgb.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Relative luminance as WCAG 2 defines it. */
-function luminance(rgb: Rgb): number {
-  const [red, green, blue] = rgb.map((part) => {
-    const value = part / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
-
 /** Contrast of two CSS colours as WCAG 2 defines it, 1 to 21. */
 export function contrastOf(first: string, second: string): number {
-  const [dark, light] = [
-    luminance(toRgb(first)),
-    luminance(toRgb(second)),
-  ].sort((a, b) => a - b);
-  return (light + 0.05) / (dark + 0.05);
+  return getContrast(toRgb(first), toRgb(second));
 }
 
 /** Rounded down, so that 4.49 does not read as the required 4.5. */

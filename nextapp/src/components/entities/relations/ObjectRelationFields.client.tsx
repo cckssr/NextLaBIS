@@ -2,7 +2,14 @@
 
 import { Box, Fieldset, Group, Stack, Text } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import type { WithName } from "@/lib/entities/model";
 import type { OpenbisObject } from "@/lib/model/OpenBISModel";
@@ -83,6 +90,15 @@ export function ObjectRelationFields({
   const [changes, setChanges] = useState(NO_RELATION_CHANGES);
   const { mode, saving, resume, startEditing, ...edit } = useEntityEdit();
 
+  const add = useCallback(
+    (object: RelatedObject) =>
+      setChanges(({ added, removed }) => ({
+        added: [object, ...added],
+        removed,
+      })),
+    [],
+  );
+
   const linked = useMemo(
     () => objects.map((object) => toRelatedObject(object, relation)),
     [objects, relation],
@@ -116,6 +132,13 @@ export function ObjectRelationFields({
   });
   const { found } = draft;
 
+  // A text can link an object and add it as a parent at once.
+  const canAddParents = relation === "parents" && !frozen && found === null;
+  const parents = useMemo(
+    () => (canAddParents ? { excluded: notOffered, add } : undefined),
+    [canAddParents, notOffered, add],
+  );
+
   /** What the bar lists. */
   const fields = useMemo(
     () =>
@@ -140,6 +163,7 @@ export function ObjectRelationFields({
       locked: found !== null,
       backup: draft.status,
       loading: draft.loading,
+      parents,
     },
     {
       prepare: () => {
@@ -187,13 +211,6 @@ export function ObjectRelationFields({
   function handleDiscardFound() {
     draft.discardFound();
     focusRoot();
-  }
-
-  function add(object: RelatedObject) {
-    setChanges(({ added, removed }) => ({
-      added: [object, ...added],
-      removed,
-    }));
   }
 
   function takeBack(permId: string) {
