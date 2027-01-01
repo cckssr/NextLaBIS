@@ -1,63 +1,73 @@
 # NextLaBIS
 
-NextLaBIS is a modern web interface for the electronic lab notebook and laboratory information management system [openBIS](https://openbis.ch/): fast, accessible and customisable.
+[![Release](https://img.shields.io/github/v/release/cckssr/NextLaBIS?include_prereleases)](https://github.com/cckssr/NextLaBIS/releases)
+[![License](https://img.shields.io/github/license/cckssr/NextLaBIS)](LICENSE)
 
-The repository is intentionally open and collaborative. While the maintainer is not a full-time software engineer, the goal is to partner with the community to shape an implementation that can be proposed to the official openBIS development team.
+NextLaBIS is a modern web interface for [openBIS](https://openbis.ch/), the open-source electronic lab notebook and data management system for research labs.
 
-## Project Goals
+It runs next to an existing openBIS server, for openBIS 7 and the newest release of 20.10. The official interfaces keep working, both show the same data, and nothing in openBIS has to be changed or migrated.
 
-- Deliver a modern UI/UX for openBIS with responsive design, dark-mode friendly palettes, and streamlined navigation.
-- Provide configurable masterdata templates that cover the breadth of openBIS object types.
-- Enable laboratory teams to manage projects, objects, and datasets with intuitive workflows.
-- Maintain a transparent roadmap organised by phases / epics to guide contributors.
+![The page of an object with its properties, and the navigation tree next to it](docs/images/screenshots/object-page.png)
 
-![NextLaBIS Dashboard Mockup](docs/images/Dashboard-25_10.png)
-_Example dashboard mockup showcasing a clean, card-based layout._
+## Features
 
-![NextLaBIS Project View Mockup](docs/images/Project_overview-25_10.png)
-_Example project view mockup with tabbed navigation and data tables._
+- **Everything in one place:** spaces, projects, collections, and objects in a navigation tree, pages for each of them and for datasets, and tabs for several open pages.
+- **Forms that fit the data:** a field for every data type of openBIS, including links to other objects, rich text, and lists of values. Changes that are not saved stay in the browser.
+- **Create and organise:** create and duplicate objects, connect parents and children, and tag, comment, move, freeze, and delete.
+- **Search:** a quick search in the header, filters, and an advanced search with nested conditions, also about parents and children.
+- **Files:** list and download the files of datasets, and in openBIS 7 also those of objects and collections.
+- **History:** every change of an entity, its state at an earlier time, and a way back to an old value.
+- **Everywhere:** on phones and large screens, and with the keyboard.
 
-![NextLaBIS Object Detail Mockup](docs/images/Object_example-25_10.png)
-_Example object detail mockup featuring metadata and related datasets._
+What is missing is listed in the [project status](docs/status.md#known-gaps).
 
-## Current Status
+![Editing the same object](docs/images/screenshots/edit-object.png)
 
-See [Project status](docs/status.md) for the current phase, the state of each area and known gaps.
+![The advanced search for objects that have a parent and a code that starts with QD](docs/images/screenshots/advanced-search.png)
 
-## Quick Start
+_The screenshots show made-up data._
 
-1. Install Node.js 26.
-2. Install dependencies: `cd nextapp && npm install`.
-3. Run the app with `npm run dev` (<http://localhost:3000>), or the component library with `npm run storybook` (<http://localhost:6006>).
+## Installation
+
+NextLaBIS is installed on a server, as a container or from an archive that only needs Node.js. It has no database and stores no files. Users sign in with the user name and password of their openBIS account and have the same rights as in openBIS.
+
+1. Download the files of a [release](https://github.com/cckssr/NextLaBIS/releases).
+2. Set the address of the openBIS server.
+3. Start NextLaBIS, and put it behind a web server with https.
+
+The [installation guide](docs/operation/installation.md) describes each step, all settings, and upgrades.
+
+## Try it without openBIS
+
+With Node.js 26, the development server shows made-up data:
+
+```bash
+git clone https://github.com/cckssr/NextLaBIS.git
+cd NextLaBIS/nextapp
+npm install
+npm run dev
+```
+
+It runs at <http://localhost:3000>. The components are also in the [published Storybook](https://cckssr.github.io/NextLaBIS/storybook/).
 
 ## Documentation
 
-Published at <https://cckssr.github.io/NextLaBIS/>, with the components in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/). The source is in [`docs/`](docs/index.md):
+Published at <https://cckssr.github.io/NextLaBIS/>, with the source in [`docs/`](docs/index.md):
 
+- [Installation](docs/operation/installation.md): run it on a server, connect it to openBIS, upgrade it
+- [Project status](docs/status.md): current phase, state of each area, known gaps
 - [Architecture](docs/architecture/overview.md): layers, data flow, property system
 - [Modules](docs/modules/index.md): what each folder does
 - [Workflows](docs/workflows/development.md): building a feature, Git, CI, documentation
 - [Decisions](docs/decisions/index.md): what was decided and why
 - [Glossary](docs/glossary.md): openBIS and project terms
 
-## Repository Structure
-
-```
-NextLaBIS/
-├── nextapp/     # Next.js application and Storybook
-├── docs/        # Documentation pages (Markdown)
-├── docs-site/   # Builds docs/ into a website (Astro Starlight)
-└── .github/     # Workflows, issue and PR templates
-```
-
 ## Contributing
 
-Contributions of any size are welcome, from documentation to full features. Start with the [Contributing guide](CONTRIBUTING.md). For ideas and questions, open a [discussion](https://github.com/cckssr/NextLaBIS/discussions).
+Contributions of any size are welcome, from documentation to full features. The [contributing guide](CONTRIBUTING.md) shows how to start, and [discussions](https://github.com/cckssr/NextLaBIS/discussions) are open for ideas and questions.
 
-## About openBIS
+NextLaBIS is built together with the community. The goal is an interface that can be proposed to the official openBIS development team. It is an independent project, not a product of the openBIS team.
 
-[openBIS](https://openbis.ch/) is an open-source data management system for academic and industrial research. It offers structured data organisation, access control, and integration with scientific workflows. NextLaBIS aims to complement openBIS with a refreshed, intuitive frontend tailored for modern lab operations.
+## License
 
----
-
-Thank you for your interest in NextLaBIS. Let’s build a flexible, researcher-friendly interface together!
+[MIT](LICENSE)

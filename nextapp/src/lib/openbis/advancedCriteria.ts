@@ -123,6 +123,9 @@ export function toQueryCriteria(
         : excluded(all(WITHOUT_COLLECTION));
     const related = RELATED[ofKind]?.[relation];
     if (!related) throw new Error(`${ofKind} has no ${relation}`);
+    // Without criteria, openBIS finds datasets without an object as well.
+    if (relation === "object" && criteria.length === 0)
+      criteria.push(withCodeText("contains", ""));
     return all(related(criteria));
   }
 

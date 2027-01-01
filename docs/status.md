@@ -7,7 +7,7 @@ This page is the only place in the documentation for statements that become outd
 
 ## Phase
 
-The project is in **Phase 1**: without `OPENBIS_URL`, the development server shows mock data on all pages ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, saving changes, and creating entities, is built alongside it. There is no release.
+The project is in **Phase 1**: without `OPENBIS_URL`, the development server shows mock data on all pages ([decision 2](decisions/0002-build-the-ui-first-with-mock-data.md)). The first part of Phase 2, reading from openBIS, saving changes, and creating entities, is built alongside it. Releases and their changes are in the [changelog](../CHANGELOG.md).
 
 ## Areas
 
@@ -59,7 +59,7 @@ A gap is removed from this list in the PR that closes it.
 | An entity is frozen without its content; the ELN can freeze that along | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | No page lists the tags of the user, and a tag cannot be renamed or deleted | [#83](https://github.com/cckssr/NextLaBIS/issues/83) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
-| Notes that openBIS keeps for a link between parent and child are not shown | no issue yet |
+| Notes that openBIS keeps for a link between parent and child are not shown | [#145](https://github.com/cckssr/NextLaBIS/issues/145) |
 | Objects can be created only in a project or a collection, not directly in a space; datasets cannot be created | [#154](https://github.com/cckssr/NextLaBIS/issues/154) |
 | Files can only be listed and downloaded one by one: no preview, no upload, and no download of several files at once | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
 | Errors in the browser are not in the log of the server | no issue yet |

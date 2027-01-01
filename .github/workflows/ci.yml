@@ -4,12 +4,11 @@ name: CI
 
 on:
   pull_request:
-    # ready_for_review: a PR opened by a workflow starts no CI, marking it as
-    # ready does.
-    types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    branches:
-      - main
+    # Not on ready_for_review: a second run for the same commit cancels the first,
+    # and cancelled checks block the PR into main.
+    types: [opened, synchronize, reopened]
+  # release.yml calls it for every push to main.
+  workflow_call:
   schedule:
     - cron: "0 2 * * *" # Every night, on develop
   workflow_dispatch:
@@ -33,6 +32,7 @@ jobs:
     outputs:
       app: ${{ steps.changes.outputs.app }}
       openbis: ${{ steps.changes.outputs.openbis }}
+      packages: ${{ steps.changes.outputs.packages }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -51,7 +51,11 @@ jobs:
           changed nextapp .github/workflows/ci.yml && app=true || app=false
           changed nextapp/src/lib/openbis nextapp/openbis-tests nextapp/openbis-seed \
             .github/workflows/ci.yml && openbis=true || openbis=false
+          changed packaging docs/operation nextapp/scripts nextapp/next.config.ts \
+            nextapp/package-lock.json nextapp/openbis-tests/server nextapp/src/instrumentation.ts \
+            nextapp/src/lib/config .github/workflows/ci.yml && packages=true || packages=false
           echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "openbis=$openbis" >> "$GITHUB_OUTPUT"
 
   ci:
@@ -160,3 +164,41 @@ jobs:
       - name: Show the log of openBIS
         if: failure()
         run: docker logs --tail 200 "$(docker ps --quiet --filter ancestor=openbis/openbis-app:${{ matrix.version }})"
+
+  packages:
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Create the release packages
+        run: ../packaging/build-archive.sh
+
+      - name: Start openBIS
+        run: openbis-tests/server/start.sh 7.1.0
+
+      - name: Install the packages and sign in
+        run: ../packaging/test-packages.sh 7.1.0
+
+      - name: Keep the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packaging/dist/*.tar.gz
+          retention-days: 7

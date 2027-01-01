@@ -122,6 +122,9 @@ Epic: [#63](https://github.com/cckssr/NextLaBIS/issues/63)
   - Add/remove children
   - View parent hierarchy
   - View child hierarchy
+- Link objects as parents with observer rights only ([#768](https://github.com/cckssr/NextLaBIS/issues/768))
+- Suggest specific objects as parents ([#770](https://github.com/cckssr/NextLaBIS/issues/770))
+- Copy empty fields from a parent object ([#771](https://github.com/cckssr/NextLaBIS/issues/771))
 - Manage container-component relationships ([#144](https://github.com/cckssr/NextLaBIS/issues/144))
   - Assign object to container
   - Add components to object
@@ -667,6 +670,7 @@ Epic: [#76](https://github.com/cckssr/NextLaBIS/issues/76)
   - Table creation
   - Code blocks
   - Link insertion
+- Insert a link to an object in rich text ([#769](https://github.com/cckssr/NextLaBIS/issues/769))
 - Comments system on entities ([#384](https://github.com/cckssr/NextLaBIS/issues/384))
   - Add timestamped comments
   - View comment thread
@@ -941,6 +945,7 @@ Epic: [#88](https://github.com/cckssr/NextLaBIS/issues/88)
 - Group settings management ([#510](https://github.com/cckssr/NextLaBIS/issues/510))
 - Space-specific settings ([#511](https://github.com/cckssr/NextLaBIS/issues/511))
 - Feature flag configuration ([#512](https://github.com/cckssr/NextLaBIS/issues/512))
+- Banner on every page, set by the operator ([#772](https://github.com/cckssr/NextLaBIS/issues/772))
 
 ### 28.3 WebApp Settings
 
@@ -1123,6 +1128,21 @@ Epic: [#99](https://github.com/cckssr/NextLaBIS/issues/99)
   - Real-time collaborative editing ([#587](https://github.com/cckssr/NextLaBIS/issues/587))
   - Saving / history checkpoints / enabling ([#588](https://github.com/cckssr/NextLaBIS/issues/588))
 - Quick data visualizations (charts, graphs) ([#589](https://github.com/cckssr/NextLaBIS/issues/589))
+
+---
+
+## Requests from the openBIS community
+
+Requests from the [community forum](https://community.openbis.ch/) that have no feature issue, with the answer for NextLaBIS. Requests that become features are linked in their issue instead.
+
+| Request | Answer |
+| --- | --- |
+| [Find a space among hundreds, also by a part of its name](https://community.openbis.ch/t/cannot-find-space-of-a-dataset/840) | Covered by the filter of the [navigation tree](modules/shell.md) |
+| [Keep the order of vocabulary terms](https://community.openbis.ch/t/question-about-control-vocabulary-order-in-openbis/552) | Covered: terms have the order defined in openBIS |
+| [Do not lose entries when switching tabs](https://community.openbis.ch/t/20-10-12-2-bugs/538) | Covered by the local drafts of the [entity form](modules/properties.md) |
+| [Type on Android tablets](https://community.openbis.ch/t/20-10-12-2-bugs/538), where the keyboard closes at once in the ELN with Chrome | To be tested on a device |
+| [Users as a property data type](https://community.openbis.ch/t/user-object-type/422) | Not planned: needs a new data type in openBIS |
+| [Booking of equipment](https://community.openbis.ch/t/sop-checklist-equipment-booking/466) | Not planned: a separate product |
 
 ---
 

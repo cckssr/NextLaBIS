@@ -1,13 +1,18 @@
 import { logger } from "@/lib/logging/logger";
 import { checkServerUrl } from "@/lib/openbis/checkServerUrl";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
+import { parseOperatorLinks } from "./parseOperatorLinks";
 import { APP_VERSION } from "./version";
 
 /**
  * Checks the settings when the server starts, and ends it if they are wrong:
- * it would otherwise look fine until the first login.
+ * it would otherwise look fine until the first login. A wrong link is no reason
+ * to end it.
  */
 export function checkSettings(): void {
+  for (const variable of parseOperatorLinks(process.env).invalid)
+    logger.error(`${variable} is not a valid address, its link is missing`);
+
   const server = getOpenbisServer();
   if (!server) {
     // Only the development server has mock data (next.config.ts).

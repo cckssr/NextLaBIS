@@ -2,6 +2,7 @@
 
 import {
   AppShell,
+  Box,
   Button,
   Group,
   Text,
@@ -14,6 +15,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { EntityTabsContext } from "@/components/shared/EntityEdit/entityTabsContext";
+import { OperatorLinks } from "@/components/shared/OperatorInfo/OperatorLinks";
+import { OperatorNotice } from "@/components/shared/OperatorInfo/OperatorNotice";
+import type { BrandLogo } from "@/lib/branding/model";
+import type { OperatorLink } from "@/lib/config/model";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import type { EntityTab } from "@/lib/navigation/entityTabs";
 import {
@@ -72,6 +77,9 @@ function getViewType(pathname: string): string {
  * Props for AppShellContent component.
  *
  * @property title - Name of this installation, shown in the header
+ * @property logo - Logo of the operator; by default the icon of the app
+ * @property notice - What the operator wants to tell all users
+ * @property links - Links of the operator, e.g. to the imprint
  * @property navigation - How the side navigation loads and starts
  * @property onSearch - Finds entities for the quick search
  * @property user - Who is signed in
@@ -80,6 +88,9 @@ function getViewType(pathname: string): string {
  */
 export interface AppShellContentProps {
   title: string;
+  logo?: BrandLogo;
+  notice?: string;
+  links?: readonly OperatorLink[];
   /**
    * Functions that load the side navigation, by default from the routes of the
    * app; keep them stable. The other values come from cookies.
@@ -121,6 +132,9 @@ export interface AppShellContentProps {
  */
 export default function AppShellContent({
   title,
+  logo,
+  notice,
+  links = [],
   navigation,
   onSearch = requestSearch,
   user,
@@ -280,6 +294,7 @@ export default function AppShellContent({
       {/* Header: menu button, main navigation, user. */}
       <TopNav
         title={title}
+        logo={logo}
         currentView={{ type: getViewType(pathname) }}
         navigationId={navigationId}
         isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
@@ -332,6 +347,7 @@ export default function AppShellContent({
       {/* Side navigation, opened by the menu button. */}
       <AppShell.Navbar
         p="xs"
+        bg="var(--app-navigation-background)"
         id={navigationId}
         aria-label="Side navigation"
         className={classes.navbar}
@@ -358,9 +374,21 @@ export default function AppShellContent({
         inert={mobileOpen && isPhone}
       >
         <div className={classes.page}>
+          {/* What the operator wants to tell all users. */}
+          {notice && (
+            <Box mb="md">
+              <OperatorNotice message={notice} />
+            </Box>
+          )}
           <EntityTabsContext value={entityTabs.context}>
             {children}
           </EntityTabsContext>
+          {/* Imprint, privacy, and help. */}
+          {links.length > 0 && (
+            <Box component="footer" mt="xl">
+              <OperatorLinks links={links} />
+            </Box>
+          )}
         </div>
       </AppShell.Main>
     </AppShell>

@@ -1,4 +1,5 @@
 import type { AppConfig } from "./model";
+import { parseOperatorLinks } from "./parseOperatorLinks";
 
 const DEFAULTS = {
   title: "NextLaBIS",
@@ -16,5 +17,6 @@ export function parseAppConfig(
       contactEmail: env.CONTACT_EMAIL?.trim() || undefined,
       message: env.LOGIN_MESSAGE?.trim() || undefined,
     },
+    links: parseOperatorLinks(env).links,
   };
 }

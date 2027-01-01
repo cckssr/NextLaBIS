@@ -12,15 +12,19 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconNotebook } from "@tabler/icons-react";
 import { useRef, useState, type SubmitEvent } from "react";
 
+import { AppLogo } from "@/components/shared/AppLogo/AppLogo";
+import { OperatorLinks } from "@/components/shared/OperatorInfo/OperatorLinks";
+import { OperatorNotice } from "@/components/shared/OperatorInfo/OperatorNotice";
 import type { LoginInfo } from "@/lib/auth/model";
 import {
   signIn,
   type Credentials,
   type SignInFailure,
 } from "@/lib/auth/sessionRequests";
+import type { BrandLogo } from "@/lib/branding/model";
+import type { OperatorLink } from "@/lib/config/model";
 
 const MESSAGES: Record<SignInFailure, string> = {
   rejected: "User or password is wrong.",
@@ -32,6 +36,12 @@ const MESSAGES: Record<SignInFailure, string> = {
 export interface SignInFormProps {
   /** Name of the app, the heading of the page. */
   title: string;
+  /** Logo of the operator. @default the icon of the app */
+  logo?: BrandLogo;
+  /** What the operator wants to tell all users. */
+  notice?: string;
+  /** Links of the operator, e.g. to the imprint. */
+  links?: readonly OperatorLink[];
   /** Host of the openBIS server, so users see which account is meant. */
   serverName: string;
   /** What this installation adds: a contact and a message. */
@@ -51,6 +61,9 @@ export interface SignInFormProps {
 /** Login with the account of the openBIS server. */
 export function SignInForm({
   title,
+  logo,
+  notice,
+  links = [],
   serverName,
   info = {},
   returnPath,
@@ -87,9 +100,12 @@ export function SignInForm({
         <Stack>
           {/* App and openBIS server. */}
           <Group gap="xs" wrap="nowrap" justify="center">
-            <IconNotebook size={30} stroke={1.5} aria-hidden />
+            <AppLogo logo={logo} size={30} />
             <Title order={1}>{title}</Title>
           </Group>
+
+          {/* What the operator wants to tell all users. */}
+          {notice && <OperatorNotice message={notice} />}
 
           {/* Invitation message or standard message. */}
           {info.message ? (
@@ -145,6 +161,9 @@ export function SignInForm({
               </Anchor>
             </Text>
           )}
+
+          {/* Imprint, privacy, and help. */}
+          {links.length > 0 && <OperatorLinks links={links} />}
         </Stack>
       </form>
     </Container>
