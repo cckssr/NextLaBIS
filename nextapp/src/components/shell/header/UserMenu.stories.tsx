@@ -7,7 +7,11 @@ import { UserMenu } from "./UserMenu.client";
 const meta = {
   title: "Shell/Header/UserMenu",
   component: UserMenu,
-  args: { user: commonUsers.mariaGarcia, onSignOut: fn(async () => {}) },
+  args: {
+    user: commonUsers.mariaGarcia,
+    version: "1.2.3",
+    onSignOut: fn(async () => {}),
+  },
 } satisfies Meta<typeof UserMenu>;
 
 export default meta;
@@ -20,6 +24,7 @@ export const Default: Story = {
     );
     const account = await screen.findByText("Dr. Garcia (maria.garcia)");
     await waitFor(() => expect(account).toBeVisible());
+    await expect(screen.getByText("NextLaBIS 1.2.3")).toBeVisible();
     await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
     await expect(args.onSignOut).toHaveBeenCalledOnce();
   },

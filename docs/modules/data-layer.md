@@ -48,7 +48,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `datasets`    | `getDatasetOverview`    | Dataset page                         |
 | `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
 | `history`     | `getEntityHistory`, `getEntityState`, `getPastValues` | [History](entity-views.md#history) of all entities but spaces, their [state at an earlier time](entity-views.md#state-at-an-earlier-time), and old values for the form |
-| `search`      | `getSearchPage`, `searchEntities` | [Search](search.md) for entities of every kind; the second is called by `/api/search` |
+| `search`      | `getSearchPage`, `searchEntities`, `getFilterChoices` | [Search](search.md) for entities of every kind; the second is called by `/api/search`, the third by `/api/search/choices` |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model
@@ -66,6 +66,8 @@ For spaces, the code is the permId.
 `nextapp/src/lib/entities/` holds rules that apply to all entity kinds, such as the sections of their pages ([Entity views](entity-views.md#frame-of-entity-pages)). `PropertiesOverview` in its `model.ts` is what every page with properties gets: assignments, objects to reference, and the key of the local draft, which is missing if the entity cannot be edited. `getEditAccess` finds out whether the user may edit an entity, and builds that key from server, user, and entity. `newEntity.ts` describes what the pages for new entities show and send, `entityCode.ts` which codes openBIS accepts.
 
 ## Mocks
+
+**A production build contains no mock data.** `next.config.ts` replaces every import of `@/lib/mocks/…` with an empty module. The mock providers therefore read mocks only inside functions, never while a module loads, and import them with the alias `@/`; otherwise the build fails.
 
 Fixtures are shared by the app and Storybook, so both show the same data. Good fixtures contain the awkward cases too: long names, empty lists, values that do not parse. Storybook pins "now" to 2026-03-01, so choose dates relative to that.
 

@@ -1,4 +1,8 @@
 /** Search criteria that several requests share. */
+import type {
+  NumberSign,
+  TextOperator,
+} from "@/lib/search/advanced/resolveQuery";
 import { dataStoreDto, dto } from "./rpc";
 
 /** Everything that matches all of the criteria; without any, everything. */
@@ -33,6 +37,35 @@ export const filesOfDataset = (permId: string) =>
       }),
     ],
   });
+
+/** Those with a parent or child that matches all of the criteria. */
+export const objectsWith = (
+  relation: "PARENTS" | "CHILDREN",
+  criteria: unknown[],
+) =>
+  dto(
+    `sample.search.Sample${relation === "PARENTS" ? "Parents" : "Children"}SearchCriteria`,
+    { relation, operator: "AND", criteria },
+  );
+export const datasetsWith = (
+  relation: "PARENTS" | "CHILDREN",
+  criteria: unknown[],
+) =>
+  dto(
+    `dataset.search.DataSet${relation === "PARENTS" ? "Parents" : "Children"}SearchCriteria`,
+    { relation, operator: "AND", criteria },
+  );
+
+/**
+ * Those that a search does not find, also those without a value.
+ *
+ * openBIS ignores this, and finds the opposite, for spaces and projects, and if
+ * the search has another one of its kind or a relation in it.
+ */
+export const excluded = (found: Record<string, unknown>) => ({
+  ...found,
+  negated: true,
+});
 
 /** Those that match at least one of the criteria. */
 export const anyProjects = (...criteria: unknown[]) =>
@@ -81,21 +114,24 @@ export const withPropertyPart = (code: string, text: string) =>
 /** Which end of a range a value is; it belongs to the range. */
 type RangeEnd = "from" | "to";
 
+const NUMBER_VALUE: Record<NumberSign, string> = {
+  "=": "NumberEqualToValue",
+  "<": "NumberLessThanValue",
+  "<=": "NumberLessThanOrEqualToValue",
+  ">": "NumberGreaterThanValue",
+  ">=": "NumberGreaterThanOrEqualToValue",
+};
+
 /** Fails if the property holds no numbers. */
 export const withNumberProperty = (
   code: string,
-  end: RangeEnd,
+  sign: NumberSign,
   value: number,
 ) =>
   dto("common.search.NumberPropertySearchCriteria", {
     fieldName: code,
     fieldType: "PROPERTY",
-    fieldValue: dto(
-      end === "from"
-        ? "common.search.NumberGreaterThanOrEqualToValue"
-        : "common.search.NumberLessThanOrEqualToValue",
-      { value },
-    ),
+    fieldValue: dto(`common.search.${NUMBER_VALUE[sign]}`, { value }),
   });
 
 /**
@@ -182,13 +218,37 @@ const startsWith = (value: string) =>
     value: escapeWildcards(value),
   });
 
+/** How each operator of an advanced search compares a text. */
+const TEXT_VALUE: Record<TextOperator, (text: string) => unknown> = {
+  is: (text) => equals(escapeWildcards(text)),
+  // `*` and `?` keep their meaning.
+  like: (text) => equals(text.replaceAll("\\", "?")),
+  contains: (text) => contains(text),
+  starts: (text) => startsWith(text),
+  ends: (value) =>
+    dto("common.search.StringEndsWithValue", { value: escapeWildcards(value) }),
+  word: (value) =>
+    dto("common.search.StringMatchesValue", { value: escapeWildcards(value) }),
+};
+
+export const withPropertyText = (
+  code: string,
+  operator: TextOperator,
+  text: string,
+) => propertySearch(code, TEXT_VALUE[operator](text));
+export const withAnyPropertyText = (operator: TextOperator, text: string) =>
+  anyPropertySearch(TEXT_VALUE[operator](text));
+/** All codes are in upper case. This cannot look for a word, but a code is one. */
+export const withCodeText = (operator: TextOperator, text: string) =>
+  codeSearch(
+    TEXT_VALUE[operator === "word" ? "is" : operator](text.toUpperCase()),
+  );
+
 /** Any property with this text, or with other forms of an English word. */
 export const withAnyPropertyPart = (text: string) =>
   anyPropertySearch(contains(text));
 export const withAnyPropertyWord = (text: string) =>
-  anyPropertySearch(
-    dto("common.search.StringMatchesValue", { value: escapeWildcards(text) }),
-  );
+  anyPropertySearch(TEXT_VALUE.word(text));
 
 const anyPropertySearch = (fieldValue: unknown) =>
   dto("common.search.AnyPropertySearchCriteria", {

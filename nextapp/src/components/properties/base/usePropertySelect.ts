@@ -38,6 +38,27 @@ export function pickerListProps(message: string) {
   };
 }
 
+/**
+ * Filter for the options of a picker: every typed word must occur in the
+ * search text of an option, in any order.
+ *
+ * @param searchTexts - By the `value` of the option, in lower case
+ */
+export function filterByWords(
+  searchTexts: ReadonlyMap<string, string>,
+): OptionsFilter {
+  return ({ options, search, limit }) => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    return (options as ComboboxParsedItem[])
+      .filter((option) => {
+        if (!("value" in option)) return false;
+        const haystack = searchTexts.get(option.value) ?? "";
+        return words.every((word) => haystack.includes(word));
+      })
+      .slice(0, limit);
+  };
+}
+
 interface PropertySelectOptions {
   /** Options; `value` is what the property stores, `label` what the input shows. */
   items: readonly ComboboxItem[];
@@ -101,16 +122,7 @@ export function usePropertySelect({
     [data, searchText],
   );
 
-  const filter: OptionsFilter = ({ options, search: text, limit }) => {
-    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    return (options as ComboboxParsedItem[])
-      .filter((option) => {
-        if (!("value" in option)) return false;
-        const haystack = searchTexts.get(option.value) ?? "";
-        return words.every((word) => haystack.includes(word));
-      })
-      .slice(0, limit);
-  };
+  const filter = filterByWords(searchTexts);
 
   function pick(next: string | null) {
     if (next !== null && next === selected) return;

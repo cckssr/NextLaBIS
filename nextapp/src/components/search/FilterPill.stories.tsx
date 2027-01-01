@@ -63,11 +63,19 @@ export const New: Story = {
 export const OpenRange: Story = { args: { value: "2.5.." } };
 
 export const Days: Story = {
-  args: { field: fieldOf("Created"), value: "2024-01-15..2024-02-01" },
+  args: { field: fieldOf("Creation date"), value: "2024-01-15..2024-02-01" },
 };
 
 export const ManyChoices: Story = {
   args: { field: fieldOf("Core material"), value: "CDSE,PBS,INP" },
+};
+
+export const Excluded: Story = {
+  args: { field: fieldOf("Core material"), value: "!CDSE,INP" },
+};
+
+export const OfParent: Story = {
+  args: { field: fieldOf("Parent › Code or name"), value: "PRECURSOR" },
 };
 
 /** Cut off, so that several filters fit on one row. */
