@@ -6,6 +6,7 @@ import { notifications } from "@mantine/notifications";
 import { IconUpload } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 
+import { readChosenFiles } from "@/lib/files/readChosenFiles";
 import {
   NO_FILES_DROPPED,
   toUploadItems,
@@ -58,6 +59,7 @@ export function FileDropArea({ children, ...props }: FileDropAreaProps) {
 
   const dropzone = {
     onDropAny: handleDrop,
+    getFilesFromEvent: readChosenFiles,
     // `onDrop` says nothing about an empty folder.
     onDrop: () => {},
     role: "button",
@@ -83,29 +85,29 @@ export function FileDropArea({ children, ...props }: FileDropAreaProps) {
       ) : (
         children
       )}
-      {/* Over the whole page while files are dragged, but below a dialog. */}
-      {isDragging && !opened && (
-        <Portal>
-          <Box
-            pos="fixed"
-            inset={0}
-            p="md"
-            bg="var(--mantine-color-body)"
-            style={{ zIndex: getDefaultZIndex("modal") - 1 }}
+      {/* Over the whole page while files are dragged, but below a dialog. It
+          stays mounted, because a folder is read only after the drop. */}
+      <Portal>
+        <Box
+          display={isDragging && !opened ? "block" : "none"}
+          pos="fixed"
+          inset={0}
+          p="md"
+          bg="var(--mantine-color-body)"
+          style={{ zIndex: getDefaultZIndex("modal") - 1 }}
+        >
+          <Dropzone
+            {...dropzone}
+            h="100%"
+            display="grid"
+            style={{ alignContent: "center" }}
           >
-            <Dropzone
-              {...dropzone}
-              h="100%"
-              display="grid"
-              style={{ alignContent: "center" }}
-            >
-              {renderText(
-                `Drop here to upload${folder && ` to ${folder.slice(1)}`}`,
-              )}
-            </Dropzone>
-          </Box>
-        </Portal>
-      )}
+            {renderText(
+              `Drop here to upload${folder && ` to ${folder.slice(1)}`}`,
+            )}
+          </Dropzone>
+        </Box>
+      </Portal>
       <UploadFilesDialog
         {...props}
         opened={opened}
