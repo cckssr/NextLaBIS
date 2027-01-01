@@ -91,7 +91,10 @@ export const Cancelled: Story = {
   play: async (context) => {
     const dialog = await choose(context, mockFile("a.csv"));
     await context.userEvent.click(uploadButton(dialog));
-    await expect(await dialog.findByText("600 bytes of 1.2 kB")).toBeVisible();
+    // The dialog may still be fading in.
+    await waitFor(() =>
+      expect(dialog.getByText("600 bytes of 1.2 kB")).toBeVisible(),
+    );
     await context.userEvent.click(
       dialog.getByRole("button", { name: "Cancel" }),
     );
