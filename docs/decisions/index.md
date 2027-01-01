@@ -37,6 +37,7 @@ A decision record says what was decided, why, and what follows from it. Code sho
 | [23](0023-edit-rich-text-with-tiptap.md)                      | Edit rich text with Tiptap, write HTML of the ELN | accepted |
 | [24](0024-keep-browser-sessions-in-memory.md)                 | Keep browser sessions in memory                | accepted |
 | [25](0025-ask-openbis-for-the-right-to-create.md)             | Ask openBIS for the right to create            | accepted |
+| [26](0026-keep-the-branding-outside-the-app.md)               | Keep the branding outside the app              | accepted |
 | [27](0027-release-usable-parts.md)                             | Release usable parts, tested on `main`         | accepted |
 
 Decisions about single property fields are not listed here. They are numbered separately in the Storybook page [Properties/Introduction](https://cckssr.github.io/NextLaBIS/storybook/?path=/docs/properties-introduction--docs).

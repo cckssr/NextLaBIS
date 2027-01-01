@@ -10,7 +10,11 @@ services:
       - 127.0.0.1:3000:3000
     # For an openBIS server with a certificate of a private authority. Also set
     # NODE_EXTRA_CA_CERTS=/etc/nextlabis/ca.pem in nextlabis.env.
-    # volumes: ["./ca.pem:/etc/nextlabis/ca.pem:ro"]
+    # volumes:
+    #   - ./ca.pem:/etc/nextlabis/ca.pem:ro
+    # For a look of your own. Also set
+    # BRANDING_DIR=/etc/nextlabis/branding in nextlabis.env.
+    #   - ./branding:/etc/nextlabis/branding:ro
     # NextLaBIS stores nothing: no database, no files.
     read_only: true
     cap_drop: [ALL]

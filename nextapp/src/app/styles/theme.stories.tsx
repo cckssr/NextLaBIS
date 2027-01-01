@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Alert, Anchor, Card, Stack, Text, TextInput } from "@mantine/core";
 import { expect } from "storybook/test";
 
+import { parseThemeFile } from "@/lib/branding/parseThemeFile";
 import {
   ColourRoles,
   ColourVariants,
@@ -188,6 +189,36 @@ export const Variants: Story = {
 };
 
 export const VariantsDark: Story = { ...Variants, globals: { theme: "dark" } };
+
+const brand = (colors: { action: string; accent: string }) => ({
+  brand: parseThemeFile(
+    JSON.stringify({ version: 1, colors, fontFamily: "Georgia, serif" }),
+  ).theme,
+});
+
+/** With the colours and the font of an operator, see `docs/modules/branding.md`. */
+export const Branded: Story = {
+  ...Variants,
+  parameters: brand({ action: "#0b6e6e", accent: "#0b6e6e" }),
+  play: async (context) => {
+    await Variants.play?.(context);
+    const { fontFamily } = getComputedStyle(document.body);
+    await expect(fontFamily).toBe("Georgia, serif");
+  },
+};
+
+export const BrandedDark: Story = { ...Branded, globals: { theme: "dark" } };
+
+/** Light colours: black text on the button, and a darker accent. */
+export const BrandedYellow: Story = {
+  ...Variants,
+  parameters: brand({ action: "#ffcc00", accent: "#ffcc00" }),
+};
+
+export const BrandedYellowDark: Story = {
+  ...BrandedYellow,
+  globals: { theme: "dark" },
+};
 
 export const Fonts: Story = { render: () => <Typography /> };
 
