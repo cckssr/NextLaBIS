@@ -2,6 +2,31 @@
 
 Written by the workflow *Prepare release* from the titles of the merged PRs, see [Git and releases](docs/workflows/git-and-releases.md#releases).
 
+## 0.1.0 (2027-01-01)
+
+The first release of NextLaBIS, a web interface for openBIS 7 and the newest release of 20.10. It runs next to the official interfaces on the same data. The [installation guide](https://github.com/cckssr/NextLaBIS/blob/main/docs/operation/installation.md) describes how to install it.
+
+This is an early version, marked as a pre-release. It changes real data in openBIS, with the rights of the user, so try it on a test server first. What is missing is in the [project status](https://github.com/cckssr/NextLaBIS/blob/main/docs/status.md#known-gaps).
+
+### Features
+
+- **Browse:** a navigation tree, tabs for several open pages, and pages for spaces, projects, collections, objects, and datasets.
+- **Edit:** a field for every data type of openBIS, including links to other objects, rich text, and lists of values. Unsaved changes stay in the browser.
+- **Organise:** create and duplicate objects, connect parents and children, and tag, comment, move, freeze, and delete.
+- **Search:** quick search, filters, and an advanced search with nested conditions.
+- **Files:** list files and download them one by one.
+- **History:** the changes of an entity, and its state at an earlier time.
+
+### Installation and branding
+
+- A container image for x64 and ARM, and an archive that only needs Node.js.
+- Colours, fonts, logo, and a notice to all users come from a [branding folder](https://github.com/cckssr/NextLaBIS/blob/main/docs/modules/branding.md), which an upgrade does not touch.
+- Sign-in with the user name and password of openBIS. Single sign-on is not supported.
+
+### Upgrade from 0.1.0-rc.1
+
+Only the version changes. New settings such as `BRANDING_DIR` are optional; `compose.yaml` of this release shows how to pass the branding folder on.
+
 ## 0.1.0-rc.1 (2026-12-31)
 
 ### Features

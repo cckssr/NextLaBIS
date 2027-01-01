@@ -17,13 +17,16 @@ It runs next to an existing openBIS server, for openBIS 7 and the newest release
 - **Search:** a quick search in the header, filters, and an advanced search with nested conditions, also about parents and children.
 - **Files:** list and download the files of datasets, and in openBIS 7 also those of objects and collections.
 - **History:** every change of an entity, its state at an earlier time, and a way back to an old value.
+- **Your look:** colours, fonts, and logo of your institution, in a [folder](docs/modules/branding.md) that an upgrade does not touch.
 - **Everywhere:** on phones and large screens, and with the keyboard.
 
 What is missing is listed in the [project status](docs/status.md#known-gaps).
 
-![Editing the same object](docs/images/screenshots/edit-object.png)
+![The dashboard with the spaces and the pages opened last](docs/images/screenshots/dashboard.png)
 
-![The advanced search for objects that have a parent and a code that starts with QD](docs/images/screenshots/advanced-search.png)
+![Editing an object](docs/images/screenshots/edit-object.png)
+
+![The advanced search for objects that contain QD in any field](docs/images/screenshots/advanced-search.png)
 
 _The screenshots show made-up data._
 
