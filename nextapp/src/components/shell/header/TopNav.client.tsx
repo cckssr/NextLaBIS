@@ -17,7 +17,6 @@ import {
   IconDashboard,
   IconSearch,
   IconSquareRoundedPlus,
-  IconSettings,
   Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -27,6 +26,7 @@ import { AppLogo } from "@/components/shared/AppLogo/AppLogo";
 import type { BrandLogo } from "@/lib/branding/model";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import { advancedSearchHref } from "@/lib/search/advanced/convertQuery";
+import { SettingsMenu } from "./SettingsMenu.client";
 import classes from "./TopNav.module.css";
 import { UserMenu } from "./UserMenu.client";
 
@@ -76,12 +76,6 @@ const VIEWS: {
     label: "Create",
     viewType: "create-object",
   },
-  {
-    href: "/settings",
-    icon: IconSettings,
-    label: "Settings",
-    viewType: "settings",
-  },
 ];
 
 /**
@@ -90,6 +84,7 @@ const VIEWS: {
  * Responsibilities:
  * - Links to the main pages; the title leads to the dashboard
  * - Button that opens the search, and beside it the link to the advanced one
+ * - Menu with the pages of the settings
  * - Toggle sidebar navigation
  * - Display user identity
  *
@@ -181,6 +176,7 @@ export function TopNav({
               onOpenSearch={onOpenSearch}
             />
           ))}
+          <SettingsMenu isActive={currentView.type === "settings"} />
         </Group>
 
         {/* User info */}

@@ -11,6 +11,7 @@ const meta = {
   component: TopNav,
   parameters: {
     layout: "fullscreen",
+    nextjs: { appDirectory: true },
   },
   // TopNav renders AppShell.Header, which needs an AppShell parent.
   decorators: [
@@ -98,7 +99,7 @@ export const LongTitle: Story = {
     const { bottom } = canvas.getByText(LONG_TITLE).getBoundingClientRect();
     await expect(bottom).toBeLessThanOrEqual(60);
     await expect(
-      canvas.getByRole("link", { name: "Settings" }).getBoundingClientRect()
+      canvas.getByRole("button", { name: "Settings" }).getBoundingClientRect()
         .right,
     ).toBeLessThanOrEqual(window.innerWidth);
   },
@@ -132,7 +133,7 @@ export const Mobile: Story = {
     for (const [role, name] of [
       ["button", "Search"],
       ["link", "Create"],
-      ["link", "Settings"],
+      ["button", "Settings"],
     ]) {
       // Only an icon: it has no text, so the name is its aria-label.
       const button = canvas.getByRole(role, { name });
@@ -160,7 +161,6 @@ export const Interactions: Story = {
       ["Dashboard", "/dashboard"],
       ["Advanced search", "/search?kind=object&where="],
       ["Create", "/create"],
-      ["Settings", "/settings"],
     ]) {
       await expect(canvas.getByRole("link", { name })).toHaveAttribute(
         "href",

@@ -24,6 +24,7 @@ const config: StorybookConfig = {
         ["Page", "Actions", "Tables", "Relations", "History", "Create"],
         "Properties",
         ["Introduction", "Fields", "Form", "Building blocks"],
+        "Settings",
         "Shared",
         ["EntityEdit"],
       ],

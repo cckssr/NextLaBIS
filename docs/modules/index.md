@@ -14,6 +14,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/components/entities/`    | Frame of every entity page                      | [Entity views](entity-views.md)           |
 | `nextapp/src/components/dashboard/`   | Cards of the dashboard                          | [Entity views](entity-views.md)           |
 | `nextapp/src/components/search/`      | Search page                                     | [Search](search.md)                       |
+| `nextapp/src/components/settings/`    | Settings, and the types of the server           | [Settings](settings.md)                   |
 | `nextapp/src/components/auth/`        | Login form                                      | [Authentication](auth.md)                 |
 | `nextapp/src/components/properties/`  | One field per openBIS data type, and the form   | [Property fields](properties.md)          |
 | `nextapp/src/components/shared/`      | Components used by several areas                | [Shared components](shared-components.md) |
@@ -21,6 +22,8 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/lib/openbis/`            | Calls of the openBIS API                        | [API adapter](openbis.md)                 |
 | `nextapp/src/lib/auth/`               | Login and the session of a browser              | [Authentication](auth.md)                 |
 | `nextapp/src/lib/search/`             | Search for entities of every kind               | [Search](search.md)                       |
+| `nextapp/src/lib/masterdata/`         | Object, collection, dataset, and property types | [Settings](settings.md)                   |
+| `nextapp/src/lib/settings/`           | List of the pages of the settings               | [Settings](settings.md)                   |
 | `nextapp/src/lib/config/`             | Settings of a server from the environment       | [Configuration](configuration.md)         |
 | `nextapp/src/lib/branding/`           | Look of a server from its branding folder       | [Branding](branding.md)                   |
 | `nextapp/src/lib/logging/`            | Log of the server                               | [Errors and logging](logging.md)          |

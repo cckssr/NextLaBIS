@@ -16,7 +16,7 @@ Folders in parentheses group routes without appearing in the URL.
 | Group        | Content                          | Routes |
 | ------------ | -------------------------------- | ------ |
 | `(entities)` | One page per entity              | `/space/[spaceCode]`, `/project/[projectPermId]`, `/collection/[collectionPermId]`, `/object/[objectPermId]`, `/dataset/[datasetPermId]`; for all but spaces also `/history` and `/history/[time]` below it; for collections, objects, and datasets also `/files` with the path of a folder |
-| `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/create/collection`, `/create/project`, `/create/space`, `/create/dataset`, `/settings`, `/user` |
+| `(misc)`     | Pages that are not entities      | `/dashboard`, `/search`, `/create/object`, `/create/collection`, `/create/project`, `/create/space`, `/create/dataset`, `/settings` with the [pages below it](settings.md#pages), `/user` |
 
 Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around them. Only `/login` is outside. `/api/session` signs in and out, `/api/navigation/*` loads the [navigation tree](shell.md#navigation-tree), `PATCH /api/entities/<kind>/<permId>` saves changes ([edit mode](entity-views.md#edit-mode-of-entity-pages)), `GET /api/entities/<kind>` loads a page of a [long list](entity-views.md#long-lists), `POST /api/entities/<kind>` [creates an entity](entity-views.md#creating-entities), `POST /api/entities/<kind>/<permId>/comments` adds a [comment](entity-views.md#comments), `/api/entities/<kind>/<permId>/freeze`, `/tags`, `/move`, and `/delete`, `/api/entities/<kind>/places`, and `/api/deletions/<id>/restore` belong to the [menu of the entity](entity-views.md#actions-for-the-whole-entity), `/api/tags` lists the tags of the user, `/api/objects` searches objects to link, also for `OBJECT` properties, `/api/search` [searches entities of every kind](search.md), `/api/search/choices` lists what a [filter](search.md#filters) offers, `/api/files` downloads a [file](entity-views.md#files), receives new ones for objects and collections, and [changes](entity-views.md#folders-and-changes) them, `/api/files/preview` shows an [image](entity-views.md#image-preview), `/api/uploads` receives the files of a [new dataset](entity-views.md#uploading-files), and `/api/branding/*` serves the [logo and fonts](branding.md) of the operator without a login.
 
@@ -26,7 +26,7 @@ Both groups are in `(app)`, whose layout puts the [app shell](shell.md) around t
 
 ## While a page loads
 
-Each page that loads data has a `loading.tsx`, which shows its outline at once: `EntityPageSkeleton`, `HistorySkeleton`, `NewEntitySkeleton`, or `DashboardSkeleton`. They use the frame of the page itself, so its parts stay in place. All are wrapped in `LoadingPage`, which tells screen readers that the page loads.
+Each page that loads data has a `loading.tsx`, which shows its outline at once: `EntityPageSkeleton`, `HistorySkeleton`, `NewEntitySkeleton`, `SettingsSkeleton`, or `DashboardSkeleton`. They use the frame of the page itself, so its parts stay in place. All are wrapped in `LoadingPage`, which tells screen readers that the page loads.
 
 - **The status is always 200.** The answer starts before the page has its data, so a missing entity or an error cannot change the status any more. Monitoring must read the [log](logging.md), not the status.
 - **Pages that only redirect have none**, such as `/create`, because the redirect would come after the outline.

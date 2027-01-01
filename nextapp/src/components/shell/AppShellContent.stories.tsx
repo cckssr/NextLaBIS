@@ -85,7 +85,9 @@ function route(pathname: string, activeLabel: string | null): Story {
     play: async ({ canvas }) => {
       const labels = ["Dashboard", "Create", "Settings"];
       for (const name of labels) {
-        const link = canvas.getByRole("link", { name });
+        // The settings open from a menu.
+        const role = name === "Settings" ? "button" : "link";
+        const link = canvas.getByRole(role, { name });
         if (name === activeLabel) {
           await expect(link).toHaveAttribute("aria-current", "page");
         } else {

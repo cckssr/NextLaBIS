@@ -1,4 +1,5 @@
 import type { NewEntity, TypedEntityKind } from "@/lib/entities/newEntity";
+import type { TypeKind } from "@/lib/masterdata/model";
 import type { EntityTypeDto } from "./dto";
 import { createDtoReader } from "./dtoReader";
 import { PAGE_TYPE } from "./fetchOptions";
@@ -11,11 +12,28 @@ const REQUESTS = {
   DATASET: { method: "getDataSetTypes", entityKind: "DATA_SET" },
 };
 
-export const toTypeId = (kind: TypedEntityKind, code: string) =>
+export const toTypeId = (kind: TypeKind, code: string) =>
   dto("entitytype.id.EntityTypePermId", {
     permId: code,
     entityKind: REQUESTS[kind].entityKind,
   });
+
+/** Loads a type as openBIS sends it, and its properties; `null` without one. */
+export async function fetchEntityTypeDto(
+  session: OpenbisSession,
+  kind: TypeKind,
+  code: string,
+) {
+  const result = await callOpenbis<Record<string, EntityTypeDto>>(
+    session,
+    REQUESTS[kind].method,
+    [[toTypeId(kind, code)], PAGE_TYPE[kind]],
+  );
+  const [type] = Object.values(result);
+  return type
+    ? { type, assignments: toAssignments(createDtoReader(result), type) }
+    : null;
+}
 
 /**
  * Loads a type with all about its properties.
@@ -27,13 +45,9 @@ export async function fetchEntityType(
   kind: TypedEntityKind,
   code: string,
 ): Promise<Pick<NewEntity, "type" | "assignments"> | null> {
-  const result = await callOpenbis<Record<string, EntityTypeDto>>(
-    session,
-    REQUESTS[kind].method,
-    [[toTypeId(kind, code)], PAGE_TYPE[kind]],
-  );
-  const [type] = Object.values(result);
-  if (!type) return null;
+  const found = await fetchEntityTypeDto(session, kind, code);
+  if (!found) return null;
+  const { type, assignments } = found;
   return {
     type: {
       code: type.code,
@@ -45,6 +59,6 @@ export async function fetchEntityType(
         ).toUpperCase(),
       }),
     },
-    assignments: toAssignments(createDtoReader(result), type),
+    assignments,
   };
 }
