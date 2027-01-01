@@ -1,0 +1,35 @@
+/* A folder into which the dragged files can go. */
+.target[data-drop] {
+  border-radius: var(--mantine-radius-sm);
+  outline: 1px dashed var(--mantine-color-dimmed);
+  outline-offset: -1px;
+}
+
+/* A cell that stays in view would cover the line around its row. */
+.target[data-drop] > td {
+  background-color: transparent;
+}
+
+/* They would go into this one. */
+.target[data-drop="over"] {
+  outline: 2px solid var(--mantine-color-text);
+  outline-offset: -2px;
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* What is dragged, next to the pointer. */
+.image {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  max-width: 260px;
+  overflow: hidden;
+  padding: 4px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

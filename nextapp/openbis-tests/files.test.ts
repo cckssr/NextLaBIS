@@ -119,7 +119,8 @@ const ENTITY: Record<string, string> = {
 
 it("files on objects and collections", async ({ skip }) => {
   if (withoutAfs) skip(withoutAfs);
-  const list = (id: string) => fetchAfsFiles(session, id);
+  const list = async (id: string) =>
+    (await fetchAfsFiles(session, id)).filter(({ directory }) => !directory);
   const open = (id: string, path: string) => openAfsFile(session, id, path);
   await checkFiles(["searchSamples", "sample"], list, open);
   await checkFiles(["searchExperiments", "experiment"], list, open);

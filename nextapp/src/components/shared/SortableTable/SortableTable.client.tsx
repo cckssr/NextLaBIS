@@ -2,6 +2,7 @@
 
 import {
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type ComponentProps,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/utils/tableRows";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./SortableTable.module.css";
+import { TablePager } from "./TablePager.client";
 
 export interface ColumnDef extends TableColumn {
   /** Column heading. */
@@ -44,8 +46,17 @@ export interface ColumnDef extends TableColumn {
   sortable?: boolean;
   /** Key of a URL in each row; the cell links to it, unless it is empty. */
   linkKey?: string;
-  /** The link saves a file instead of opening a page. @default false */
-  download?: boolean;
+  /**
+   * Replaces what the cell shows, e.g. by a button. Sorting and the search
+   * still use the value.
+   */
+  render?: (row: TableRow) => ReactNode;
+  /** Shown instead of the label in the heading, e.g. a checkbox for all rows. */
+  heading?: ReactNode;
+  /** The heading is only for screen readers. @default false */
+  hiddenLabel?: boolean;
+  /** Stays at the right edge when the table scrolls. @default false */
+  sticky?: boolean;
   /** Words to set in bold in the cells. */
   highlight?: string[];
   /** CSS width; without it, the content decides. */
@@ -74,12 +85,20 @@ interface SortableTableProps<T extends TableRow> {
   emptyMessage?: string;
   /** Key of a value that identifies a row; the first column without it. */
   rowKey?: keyof T;
+  /** Rows with `true` under this key stay above the others. */
+  firstKey?: keyof T;
+  /** Attributes of a row, e.g. what can be dropped on it. */
+  rowProps?: (row: T) => Record<string, string> | undefined;
   /** Replaces the table's own search field. */
   searchInput?: ReactNode;
   /** Shows the table's own search field. */
   showSearch?: boolean;
   /** Search text from outside, e.g. from `searchInput`. */
   searchValue?: string;
+  /** Shows the rows in pages of this size. */
+  pageSize?: number;
+  /** Names the list: with another one, the first page is shown again. */
+  listKey?: string;
   /** Leaves sorting and searching to the server; goes with `searchValue`. */
   server?: ServerTable;
 }
@@ -92,20 +111,12 @@ function columnWidth({ width, minWidth }: ColumnDef): CSSProperties {
 
 interface CellLinkProps {
   href: string;
-  /** Saves a file instead of opening a page. */
-  download?: boolean;
   children: ReactNode;
 }
 
-function CellLink({ href, download, children }: CellLinkProps) {
-  const style = { href, inherit: true, fw: 500 };
-  // `Link` would load the file as soon as it is in view.
-  return download ? (
-    <Anchor {...style} download>
-      {children}
-    </Anchor>
-  ) : (
-    <Anchor {...style} component={Link}>
+function CellLink({ href, children }: CellLinkProps) {
+  return (
+    <Anchor component={Link} href={href} inherit fw={500}>
       {children}
     </Anchor>
   );
@@ -153,7 +164,7 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
   if (!sortable) {
     return (
       <Table.Th className={classes.th} style={style}>
-        <Text fw={500} fz="sm" px="md" py="xs">
+        <Text component="div" fw={500} fz="sm" px="md" py="xs">
           {children}
         </Text>
       </Table.Th>
@@ -202,9 +213,13 @@ export function SortableTable<T extends TableRow>({
   searchPlaceholder = "Search by any field",
   emptyMessage = "Nothing found",
   rowKey,
+  firstKey,
+  rowProps,
   searchInput,
   showSearch = true,
   searchValue,
+  pageSize = Infinity,
+  listKey = "",
   server,
   ...tableProps
 }: SortableTableProps<T> & ComponentProps<typeof Table>) {
@@ -221,8 +236,24 @@ export function SortableTable<T extends TableRow>({
   const visibleRows = useMemo(() => {
     if (isSorted) return data;
     const found = filterRows(data, currentSearch, columns);
-    return sorting ? sortRows(found, sorting.key, sorting.descending) : found;
-  }, [data, isSorted, sorting, currentSearch, columns]);
+    const sorted = sorting
+      ? sortRows(found, sorting.key, sorting.descending)
+      : found;
+    return firstKey ? sortRows(sorted, String(firstKey), true) : sorted;
+  }, [data, isSorted, sorting, currentSearch, columns, firstKey]);
+
+  // The page belongs to these rows in this order.
+  const pageKey = JSON.stringify([listKey, currentSearch, sorting]);
+  const [chosenPage, setChosenPage] = useState({ key: pageKey, page: 1 });
+  const top = useRef<HTMLDivElement>(null);
+  const isPaged = visibleRows.length > pageSize;
+  const page =
+    isPaged && chosenPage.key === pageKey
+      ? Math.min(chosenPage.page, Math.ceil(visibleRows.length / pageSize))
+      : 1;
+  const pageRows = isPaged
+    ? visibleRows.slice((page - 1) * pageSize, page * pageSize)
+    : visibleRows;
 
   const sortByColumn = (key: string) =>
     (server?.onSort ?? setInternalSorting)({
@@ -236,16 +267,23 @@ export function SortableTable<T extends TableRow>({
     else if (!isControlledSearch) setInternalSearch(value);
   };
 
-  const rows = visibleRows.map((row, index) => (
+  const rows = pageRows.map((row, index) => (
     <Table.Tr
       key={
         resolvedRowKey ? String(row[resolvedRowKey] ?? index) : String(index)
       }
+      {...rowProps?.(row)}
     >
       {columns.map((col) => (
-        <Table.Td key={col.key} style={columnWidth(col)}>
-          {col.linkKey && row[col.linkKey] && cellText(row, col) ? (
-            <CellLink href={String(row[col.linkKey])} download={col.download}>
+        <Table.Td
+          key={col.key}
+          className={col.sticky ? classes.sticky : undefined}
+          style={columnWidth(col)}
+        >
+          {col.render ? (
+            col.render(row)
+          ) : col.linkKey && row[col.linkKey] && cellText(row, col) ? (
+            <CellLink href={String(row[col.linkKey])}>
               <CellText row={row} column={col} />
             </CellLink>
           ) : (
@@ -257,7 +295,7 @@ export function SortableTable<T extends TableRow>({
   ));
 
   return (
-    <div>
+    <div ref={top} className={classes.top}>
       {/* Search field: the table's own, or one passed in. */}
       {searchInput ? (
         searchInput
@@ -301,7 +339,12 @@ export function SortableTable<T extends TableRow>({
                   onSort={() => sortByColumn(col.key)}
                   style={columnWidth(col)}
                 >
-                  {col.label}
+                  {col.heading ??
+                    (col.hiddenLabel ? (
+                      <VisuallyHidden>{col.label}</VisuallyHidden>
+                    ) : (
+                      col.label
+                    ))}
                 </Th>
               ))}
             </Table.Tr>
@@ -322,6 +365,18 @@ export function SortableTable<T extends TableRow>({
           </Table.Tbody>
         </Table>
       </ScrollArea>
+      {/* Which rows these are, and the way to the others. */}
+      {isPaged && (
+        <TablePager
+          page={page}
+          pageSize={pageSize}
+          total={visibleRows.length}
+          onPage={(next) => {
+            setChosenPage({ key: pageKey, page: next });
+            top.current?.scrollIntoView({ block: "start" });
+          }}
+        />
+      )}
     </div>
   );
 }

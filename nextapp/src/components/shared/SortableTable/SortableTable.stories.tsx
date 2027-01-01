@@ -255,20 +255,6 @@ export const LinkColumn: Story = {
   },
 };
 
-/** With `download`, the link saves a file instead of opening a page. */
-export const DownloadColumn: Story = {
-  args: {
-    data: [{ name: "notes.txt", href: "/files/notes.txt" }],
-    columns: [{ key: "name", label: "File", linkKey: "href", download: true }],
-    showSearch: false,
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "notes.txt" }),
-    ).toHaveAttribute("download");
-  },
-};
-
 /**
  * `displayKey` names the field with the text to show and search, when another
  * value sorts better.
@@ -295,6 +281,68 @@ export const DisplayColumn: Story = {
 /**
  * Empty state demonstration.
  */
+/**
+ * `render` replaces what a cell shows, `firstKey` keeps some rows on top,
+ * `hiddenLabel` leaves the heading to screen readers, and `sticky` keeps the
+ * column in view on narrow screens.
+ */
+export const RenderedCells: Story = {
+  args: {
+    data: [
+      { id: "1", name: "a.csv", isFolder: false, menu: "" },
+      { id: "2", name: "spectra", isFolder: true, menu: "" },
+      { id: "3", name: "b.csv", isFolder: false, menu: "" },
+    ],
+    columns: [
+      { key: "name", label: "Name" },
+      {
+        key: "menu",
+        label: "Actions",
+        hiddenLabel: true,
+        sticky: true,
+        sortable: false,
+        render: ({ name }) => <button type="button">Delete {name}</button>,
+      },
+    ],
+    rowKey: "id",
+    firstKey: "isFolder",
+  },
+  play: async ({ canvas, userEvent }) => {
+    const names = () =>
+      canvas
+        .getAllByRole("button", { name: /^Delete/ })
+        .map(({ textContent }) => textContent?.slice(7));
+    await expect(names()).toEqual(["spectra", "a.csv", "b.csv"]);
+    const sort = canvas.getByRole("button", { name: "Name" });
+    await userEvent.click(sort);
+    await userEvent.click(sort);
+    await expect(names()).toEqual(["spectra", "b.csv", "a.csv"]);
+  },
+};
+
+/** With `pageSize`; a search or another order starts at the first page again. */
+export const Paged: Story = {
+  args: {
+    data: Array.from({ length: 25 }, (_, index) => ({
+      name: `Sample ${index + 1}`,
+    })),
+    columns: [{ key: "name", label: "Name" }],
+    pageSize: 10,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "3" }));
+    await expect(canvas.getByText("21–25 of 25")).toBeVisible();
+    await expect(canvas.getAllByRole("row")).toHaveLength(6);
+    await userEvent.click(canvas.getByRole("button", { name: "Name" }));
+    await expect(canvas.getByText("1–10 of 25")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox"), "sample 2");
+    await expect(canvas.getAllByRole("row")).toHaveLength(8);
+    await expect(
+      canvas.queryByRole("button", { name: "Next page" }),
+    ).toBeNull();
+  },
+};
+
 export const EmptyState: Story = {
   args: {
     data: [],

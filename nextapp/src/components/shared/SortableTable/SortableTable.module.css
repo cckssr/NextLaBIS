@@ -34,3 +34,18 @@
   height: 21px;
   border-radius: 21px;
 }
+
+.sticky {
+  position: sticky;
+  right: 0;
+  background-color: var(--mantine-color-body);
+}
+
+tr:hover > .sticky {
+  background-color: inherit;
+}
+
+/* The next page starts at its first row, below what sticks to the top. */
+.top {
+  scroll-margin-top: var(--entity-page-top, 80px);
+}

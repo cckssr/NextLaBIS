@@ -44,6 +44,18 @@ export const Restored: Story = {
   },
 };
 
+/** Files have no page to open. */
+export const RestoredFile: Story = {
+  args: { code: "pl_595nm.csv", href: undefined },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(
+      await canvas.findByText("pl_595nm.csv restored"),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("link")).toBeNull();
+  },
+};
+
 export const Restoring: Story = {
   args: {
     onUndo: fn((): Promise<EntityActionResult> => new Promise(() => {})),

@@ -12,6 +12,8 @@ export interface TableColumn {
    * sorts well (e.g. an ISO date).
    */
   displayKey?: string;
+  /** The search looks into it. @default true */
+  searchable?: boolean;
 }
 
 /**
@@ -35,8 +37,9 @@ export function filterRows<T extends TableRow>(
 ): T[] {
   const query = search.toLowerCase().trim();
   if (!query) return [...rows];
+  const searched = columns.filter(({ searchable = true }) => searchable);
   return rows.filter((row) =>
-    columns.some((column) =>
+    searched.some((column) =>
       String(cellText(row, column)).toLowerCase().includes(query),
     ),
   );

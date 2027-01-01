@@ -11,7 +11,7 @@ covers:
   - nextapp/src/lib/history
 ---
 
-Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `history/` for the page with the past changes, `create/` for new entities, `upload/` to add files), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`, `nextapp/src/lib/history/`
+Code: `nextapp/src/components/entities/` (`page/` for the frame of a page, `tables/` for the lists on it, `actions/` for the menu in the header, `relations/` for the parents and children of an object, `comments/` for the comments, `history/` for the page with the past changes, `create/` for new entities, `upload/` to add files, `files/` to organise and show them), `nextapp/src/components/dashboard/`, `nextapp/src/lib/breadcrumbs/`, `nextapp/src/lib/files/`, `nextapp/src/lib/history/`
 
 All entity pages share the components in `entities`. Components are Server Components unless they need interaction.
 
@@ -99,7 +99,7 @@ The menu sends its changes to the [routes](routes.md) below `/api/entities/<kind
 - **A collection lists the datasets of its objects too**, with the object as a column. openBIS assigns them to both.
 - **A project does not list all its objects**, only those marked *Show in project overview*, as in the openBIS ELN, and those without a collection, which no other page would list (`isInProjectOverview` in `nextapp/src/lib/projects/`).
 - **Objects and datasets always show their parents and children**, objects also their datasets, even if there are none. Containers and components appear only if there are some, because most entities have neither; a dataset of the kind `CONTAINER` always shows its components.
-- **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them with their path. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
+- **Files of an object or a collection are not datasets** ([decision 20](../decisions/0020-files-are-a-separate-model.md)). `FileTable` lists them, one folder at a time. If the server has no such files (`ServerCapabilities.afs`), the pages of objects and collections have no *Files* section. A collection lists only the files stored on it, not those of its objects. The same table lists the files of a dataset; the kinds `CONTAINER` and `LINK` have none in openBIS.
 
 ### Long lists
 
@@ -119,7 +119,32 @@ A space, a project, or a collection can have thousands of objects, and a collect
 - **They come from other servers than the rest of the page.** If these fail, only the *Files* section shows an error (`filesError`).
 - **Links load the overview in advance**, for the title of the page behind them. A list of files can be long, so it is loaded only when the page opens.
 
-The path of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+The name of a file is a link to `/api/files`, which sends the content through the NextLaBIS server. The browser cannot get it from openBIS, because the address there contains the session token ([decision 18](../decisions/0018-reuse-one-server-session-per-user.md)). The route passes the file on while it arrives, so its size does not matter, and always as a download: a file can be a web page with a script, which must not run as part of NextLaBIS.
+
+### Folders and changes
+
+- **The list shows one folder at a time**, folders first, and the search also finds files in the folders below. A dataset opens in the first folder with a choice, because its files are always in folders such as `original/DEFAULT`.
+- **The open folder applies to the whole section**: *New folder* (`NewFolderButton`) and *Upload files* put things into it. They are next to the heading, so `useOpenFolder` keeps the folder for them and for the list.
+- **The search finds only names**, not sizes or dates. Long lists have pages.
+- **Files of objects and collections can be renamed, moved, and deleted**, and so can folders (`FileActionMenu`), by everyone who may change the entity, unless its files are frozen. Files of datasets never change.
+- **Several files and folders can be selected** and then moved or deleted together (`FileSelectionBar`). *Select all* means everything the list shows, on all its pages. openBIS has no such operation, so NextLaBIS makes the changes one after the other (`runFileChanges`) and stops at the first that is refused. *Undo* brings back everything that was deleted.
+- **Files and folders can be dragged** by the handle of their row (`FileDragHandle`) on a folder: in the list, or in the path above it to move them out. A dragged row that is selected takes the other selected ones along. Any element becomes such a folder with `dropFolderProps`. Every move has *Undo*.
+- **Deleted files go to the trash** of openBIS, and the notification has *Undo*. NextLaBIS has no list of the trash.
+- **Nothing is ever overwritten.** A name that is taken is refused.
+
+`changeFiles` in `nextapp/src/lib/files/` makes all changes, and the page loads the files again afterwards. `parseFileChange` checks each request on the server, because some changes [damage the files in openBIS](openbis.md#changing-files).
+
+### Image preview
+
+A click on an image shows it (`FilePreviewDialog`), with a button to download the original. `getPreviewSource` decides which files have a preview, and where the image comes from:
+
+| | Objects and collections | Datasets |
+| --- | --- | --- |
+| PNG, JPEG, GIF, BMP | Made by openBIS, up to 100 MB | The file itself, up to 25 MB |
+| TIFF | Only with the extension `.tiff` | No |
+| SVG, WebP | The file itself, up to 25 MB | The file itself, up to 25 MB |
+
+`/api/files/preview` sends the image with a fixed type and without the right to run scripts, because an SVG can contain some.
 
 ### Uploading files
 
@@ -130,13 +155,15 @@ There are two ways to store files, and they are for different purposes:
 | Server | openBIS 7 and 20.10 | Only openBIS 7 |
 | Starts with | *New dataset* in *Datasets* ([Creating entities](#creating-entities)) | *Upload files* in *Files* (`UploadFilesButton`) |
 | Type and properties | Yes | No |
-| Later changes | None, for good | Files can be added |
+| Later changes | None, for good | Files can be [added, renamed, moved, and deleted](#folders-and-changes) |
 
 Both use `UploadFiles` to choose files and to show the progress, and both send the files in parts through NextLaBIS ([decision 28](../decisions/0028-upload-files-in-parts.md)).
 
 - **Files and whole folders can be dropped or chosen.** They keep their paths. `readChosenFiles` reads a dropped folder, because the usual way leaves out names such as `10:30.csv` without a word.
+- **Files can also be dropped on the list of files** (`FileDropArea`). While files are dragged, the area covers the whole page, so that it can be hit in a long list, too. Without any files, a small one is always there. It opens the upload dialog, so that names are checked before anything is sent.
 - **What openBIS would refuse is shown before the upload** (`findUploadErrors`): names with characters it does not accept, and names that are taken. Nothing is ever overwritten.
 - **A part that gets lost is sent again**, twice at most. Then the upload stops, and says at which file. For an object or a collection, files that were complete by then stay; the others remain in the dialog.
+- **Folders are uploaded only with their files.** The browser does not tell about an empty one, so a message says that there was nothing to upload.
 - **Refused files can be renamed or removed**, one by one or all at once (`renameRefusedItems`). The list keeps showing the original name.
 - **Leaving the page stops the upload**, and the page asks before (`UploadLeaveGuard`). For a dataset, nothing is created then.
 - **The buttons appear only if the user has the right**, and if nothing is frozen for it ([who can upload](openbis.md#who-can-upload)).
@@ -247,7 +274,7 @@ sequenceDiagram
 - **The server searches** (`/api/objects`), because the browser never has all objects.
 - **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
 
-A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*.
+A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*. `shownEmpty` does the same for content that needs no edit mode, such as the area to drop files; only `editable` sections make *Edit* appear.
 
 To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 

@@ -1,3 +1,4 @@
+import { Group } from "@mantine/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -6,6 +7,8 @@ import { NewEntityButton } from "@/components/entities/create/NewEntityButton.cl
 import { EditableEntityPage } from "@/components/entities/page/EditableEntityPage.server";
 import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { NewFolderButton } from "@/components/entities/files/NewFolderButton.client";
+import { FileDropArea } from "@/components/entities/upload/FileDropArea.client";
 import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -66,11 +69,21 @@ export default async function CollectionOverviewPage({
     canUploadFiles,
   } = overview;
   const place = { kind: collection.kind, id: collection.permId };
-  const { files, filesError } = await getEntityFiles(collection);
+  const { files, folders, filesError } = await getEntityFiles(collection);
 
   const comments = await getComments(
     overview.assignments,
     collection.properties,
+  );
+
+  const fileTable = files && (
+    <FileTable
+      kind="COLLECTION"
+      ownerPermId={collection.permId}
+      files={files}
+      folders={folders}
+      canOrganise={canEdit && !collection.frozenForFiles}
+    />
   );
 
   return (
@@ -127,9 +140,32 @@ export default async function CollectionOverviewPage({
               count: files.length,
               error: filesError,
               actions: canUploadFiles && !filesError && (
-                <UploadFilesButton owner={collection} files={files} />
+                <Group gap="xs">
+                  <NewFolderButton
+                    owner={collection}
+                    files={files}
+                    folders={folders}
+                  />
+                  <UploadFilesButton
+                    owner={collection}
+                    files={files}
+                    folders={folders}
+                  />
+                </Group>
               ),
-              content: <FileTable kind="COLLECTION" files={files} />,
+              // Also without files, for the area to drop some.
+              shownEmpty: canUploadFiles || (folders?.length ?? 0) > 0,
+              content: canUploadFiles ? (
+                <FileDropArea
+                  owner={collection}
+                  files={files}
+                  folders={folders}
+                >
+                  {fileTable}
+                </FileDropArea>
+              ) : (
+                fileTable
+              ),
             }
           : undefined,
       }}

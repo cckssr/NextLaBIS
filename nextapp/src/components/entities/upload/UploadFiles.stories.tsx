@@ -48,6 +48,20 @@ export const Empty: Story = {
   },
 };
 
+/** A folder in which only the system has put a file. */
+export const FolderWithoutFiles: Story = {
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>("[webkitdirectory]")!,
+      mockFile(".DS_Store"),
+    );
+    await expect(
+      await canvas.findByText(/^There is no file to upload/),
+    ).toBeVisible();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
 /** Files of a folder keep their path. */
 export const Chosen: Story = {
   args: {

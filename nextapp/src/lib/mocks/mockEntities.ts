@@ -34,7 +34,7 @@ import {
   entityKey,
   hasMockPlaceChanges,
   isMockDeleted,
-  uploadedFiles,
+  entityFiles,
   withMockChanges,
 } from "./createdEntities";
 import { objectPlaceFields, refTo } from "./entityBuilders";
@@ -254,9 +254,11 @@ export function getMockDatasets(): OpenbisDataset[] {
  * Files stored directly on an object or collection, without folders; `null`
  * if the server has no such files.
  */
+/** With folders, and with what is in the trash. */
 export function getMockFiles(ownerPermId: string): OpenbisFile[] | null {
   if (!mockServer.afs) return null;
-  return [...afsFiles, ...uploadedFiles].filter(
-    (file) => file.ownerPermId === ownerPermId && !file.directory,
+  return (
+    entityFiles.get(ownerPermId) ??
+    afsFiles.filter((file) => file.ownerPermId === ownerPermId)
   );
 }

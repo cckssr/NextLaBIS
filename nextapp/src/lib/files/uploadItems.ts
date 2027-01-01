@@ -49,10 +49,18 @@ const REFUSED_CHARACTERS: Record<UploadTarget, RegExp> = {
   ENTITY: /[^0-9\p{L} $!#%'()+,\-.;=@[\]^_{}~]/gu,
 };
 
+/** After a folder without files was dropped or chosen. */
+export const NO_FILES_DROPPED =
+  "There is no file to upload. Folders are only uploaded with their files.";
+
 /** AFS refuses longer ones, and most disks as well. */
 const MAX_NAME_BYTES = 215;
 
-function findNameError(name: string, target: UploadTarget): string | null {
+/** Why openBIS refuses a name, or `null`. */
+export function findNameError(
+  name: string,
+  target: UploadTarget,
+): string | null {
   if (["", ".", ".."].includes(name)) return "A file or folder needs a name";
   const refused = [...new Set(name.match(REFUSED_CHARACTERS[target]))];
   if (refused.length > 0) {
@@ -63,6 +71,8 @@ function findNameError(name: string, target: UploadTarget): string | null {
   }
   if (new TextEncoder().encode(name).length > MAX_NAME_BYTES)
     return "The name is too long for openBIS";
+  if (target === "ENTITY" && name.startsWith(".afs."))
+    return "openBIS uses names with .afs. at the start itself";
   if (target === "ENTITY" && /^ | $|\.$/.test(name))
     return "openBIS does not accept a space at the start or end of the name, or a dot at the end";
   return null;
@@ -80,15 +90,20 @@ const foldersOf = (path: string) =>
  * they have arrived.
  *
  * @param existing Paths of the files that are there already
+ * @param existingFolders Paths of the folders, which can be empty
  */
 export function findUploadErrors(
   items: readonly UploadItem[],
   target: UploadTarget,
   existing: readonly string[] = [],
+  existingFolders: readonly string[] = [],
 ): Map<string, string> {
   const taken = new Set(existing);
   const files = new Set([...existing, ...items.map(({ path }) => path)]);
-  const folders = new Set([...files].flatMap(foldersOf));
+  const folders = new Set([
+    ...existingFolders,
+    ...[...files].flatMap(foldersOf),
+  ]);
   const errors = new Map<string, string>();
   for (const { path } of items) {
     const error =
@@ -111,7 +126,8 @@ export function findUploadErrors(
 /** The name with everything replaced that `findNameError` refuses. */
 function fixName(name: string, target: UploadTarget): string {
   let fixed = name.replace(REFUSED_CHARACTERS[target], "_");
-  if (target === "ENTITY") fixed = fixed.replace(/^ +|[ .]+$/g, "");
+  if (target === "ENTITY")
+    fixed = fixed.replace(/^ +|[ .]+$/g, "").replace(/^\.afs\./, "_afs.");
   const { stem, extension } = splitName(fixed || "_");
   const bytes = (text: string) => new TextEncoder().encode(text).length;
   if (bytes(stem + extension) <= MAX_NAME_BYTES) return stem + extension;
@@ -158,12 +174,13 @@ export function renameRefusedItems(
   items: readonly UploadItem[],
   target: UploadTarget,
   existing: readonly string[] = [],
+  existingFolders: readonly string[] = [],
 ): UploadItem[] {
-  const errors = findUploadErrors(items, target, existing);
+  const errors = findUploadErrors(items, target, existing, existingFolders);
   const taken = new Set<string>();
   const take = (path: string) =>
     [path, ...foldersOf(path)].forEach((name) => taken.add(name));
-  existing.forEach(take);
+  [...existing, ...existingFolders].forEach(take);
   items.forEach(({ path }) => !errors.has(path) && take(path));
   return items.map((item) => {
     if (!errors.has(item.path)) return item;

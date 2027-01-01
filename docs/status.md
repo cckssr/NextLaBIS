@@ -28,9 +28,9 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Quick search in the header | Built, also with `OPENBIS_URL` |
 | Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
 | Settings, user pages | Placeholder |
-| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; creates objects, collections, projects, spaces, and datasets, uploads files, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; creates objects, collections, projects, spaces, and datasets, uploads, moves, and deletes files, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
-| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, search for entities of every kind, pages of long lists, download of a file, and upload of files |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, search for entities of every kind, pages of long lists, download, preview, and upload of files, and changes of files |
 
 ## Known gaps
 
@@ -63,7 +63,8 @@ A gap is removed from this list in the PR that closes it.
 | Notes that openBIS keeps for a link between parent and child are not shown | [#145](https://github.com/cckssr/NextLaBIS/issues/145) |
 | Objects can be created only in a project or a collection, not directly in a space | no issue yet |
 | A new dataset gets no parents, and is always of the kind `PHYSICAL` | [#158](https://github.com/cckssr/NextLaBIS/issues/158) |
-| Files can only be listed and downloaded one by one: no preview, and no download of several files at once. Files of objects and collections can be added, but not renamed or deleted | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| Files can only be downloaded one by one. Only images have a preview, and TIFF only with the extension `.tiff` on objects and collections | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
+| A file cannot be replaced, and its earlier versions are not shown. The trash has no page, only *Undo* right after the deletion | [#788](https://github.com/cckssr/NextLaBIS/issues/788) |
 | Errors in the browser are not in the log of the server | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 

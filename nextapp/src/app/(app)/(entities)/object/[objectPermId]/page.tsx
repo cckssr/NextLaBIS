@@ -1,3 +1,4 @@
+import { Group } from "@mantine/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -7,6 +8,8 @@ import { EditableEntityPage } from "@/components/entities/page/EditableEntityPag
 import { ObjectRelationFields } from "@/components/entities/relations/ObjectRelationFields.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { FileTable } from "@/components/entities/tables/FileTable.client";
+import { NewFolderButton } from "@/components/entities/files/NewFolderButton.client";
+import { FileDropArea } from "@/components/entities/upload/FileDropArea.client";
 import { UploadFilesButton } from "@/components/entities/upload/UploadFilesButton.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
@@ -69,7 +72,7 @@ export default async function ObjectPage({
 
   const { object, parents, children, container, components, datasets } =
     overview;
-  const { files, filesError } = await getEntityFiles(object);
+  const { files, folders, filesError } = await getEntityFiles(object);
   const { canEdit, canCreate, canCreateDataset, canUploadFiles, draftKey } =
     overview;
 
@@ -97,6 +100,16 @@ export default async function ObjectPage({
   }
 
   const comments = await getComments(overview.assignments, object.properties);
+
+  const fileTable = files && (
+    <FileTable
+      kind="OBJECT"
+      ownerPermId={object.permId}
+      files={files}
+      folders={folders}
+      canOrganise={canEdit && !object.frozenForFiles}
+    />
+  );
 
   return (
     <EditableEntityPage
@@ -158,9 +171,28 @@ export default async function ObjectPage({
               count: files.length,
               error: filesError,
               actions: canUploadFiles && !filesError && (
-                <UploadFilesButton owner={object} files={files} />
+                <Group gap="xs">
+                  <NewFolderButton
+                    owner={object}
+                    files={files}
+                    folders={folders}
+                  />
+                  <UploadFilesButton
+                    owner={object}
+                    files={files}
+                    folders={folders}
+                  />
+                </Group>
               ),
-              content: <FileTable kind="OBJECT" files={files} />,
+              // Also without files, for the area to drop some.
+              shownEmpty: canUploadFiles || (folders?.length ?? 0) > 0,
+              content: canUploadFiles ? (
+                <FileDropArea owner={object} files={files} folders={folders}>
+                  {fileTable}
+                </FileDropArea>
+              ) : (
+                fileTable
+              ),
             }
           : undefined,
       }}

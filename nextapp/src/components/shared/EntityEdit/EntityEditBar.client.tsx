@@ -115,7 +115,7 @@ export function EntityEditBar({
   }
 
   return (
-    <Stack gap="sm" className={classes.bar}>
+    <Stack gap="sm" className={classes.bar} data-entity-edit-bar>
       {/* Errors of saving that belong to no field. */}
       {error && (
         <Alert

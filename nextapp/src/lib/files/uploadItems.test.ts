@@ -88,12 +88,13 @@ describe("renameRefusedItems", () => {
   };
 
   it("replaces what openBIS refuses, also in folders", () => {
-    const renamed = rename(["ok.txt", "r&d/a*.txt", " b. ", "&"]);
+    const renamed = rename(["ok.txt", "r&d/a*.txt", " b. ", "&", ".afs.x"]);
     expect(renamed.map(({ path }) => path)).toEqual([
       "ok.txt",
       "r_d/a_.txt",
       "b",
       "_",
+      "_afs.x",
     ]);
     expect(renamed[0].originalPath).toBeUndefined();
     expect(renamed[1].originalPath).toBe("r&d/a*.txt");
