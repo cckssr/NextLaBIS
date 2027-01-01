@@ -1,4 +1,4 @@
-import { Paper, Stack, Text, Title } from "@mantine/core";
+import { Box, Paper, Stack, Text, Title } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor, within } from "storybook/test";
 
@@ -329,6 +329,28 @@ export const OpenPages: Story = {
     await expect(
       await tabs.findByRole("button", { name: /^Keep .* open$/ }),
     ).toBeVisible();
+  },
+};
+
+/** A `custom.css` colours the header, and the row of open pages separately. */
+export const BrandedHeader: Story = {
+  ...OpenPages,
+  decorators: [
+    (Story) => (
+      <Box __vars={{ "--app-header-background": "rgb(0, 128, 128)" }}>
+        <Story />
+      </Box>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const background = (element: Element) =>
+      getComputedStyle(element).backgroundColor;
+    await expect(background(canvas.getByRole("banner"))).toBe(
+      "rgb(0, 128, 128)",
+    );
+    await expect(
+      background(canvas.getByRole("navigation", { name: "Open pages" })),
+    ).toBe(background(document.body));
   },
 };
 
