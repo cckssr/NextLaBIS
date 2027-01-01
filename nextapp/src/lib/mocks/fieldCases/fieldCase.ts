@@ -65,7 +65,7 @@ export function fieldCaseArgs<TValue>(
 ) {
   const { assignment, raw } = fieldCase;
   const { code, label, description } = assignment.propertyType;
-  const lock = getPropertyLock(assignment);
+  const lock = getPropertyLock(assignment, raw);
   return {
     code,
     label,

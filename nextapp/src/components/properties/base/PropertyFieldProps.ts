@@ -34,6 +34,8 @@ export interface PropertyFieldProps<TValue> {
   code: string;
   /** Display name, always shown above the value. */
   label: string;
+  /** Only for screen readers, e.g. for an entry of a list with a label. */
+  labelHidden?: boolean;
   /** Help text from the property type, shown in a tooltip on the label. */
   description?: string;
   /** Parsed value; `null` when the property is unset. */

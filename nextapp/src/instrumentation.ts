@@ -1,23 +1,13 @@
 import type { Instrumentation } from "next";
 
-import { parseOperatorLinks } from "@/lib/config/parseOperatorLinks";
 import { logger } from "@/lib/logging/logger";
-import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
 /** Next.js calls this once when the server starts. */
-export function register() {
-  for (const variable of parseOperatorLinks(process.env).invalid)
-    logger.error(`${variable} is not a valid address`);
-
-  const server = getOpenbisServer();
-  if (!server) {
-    logger.info("Server started with mock data");
-    return;
-  }
-  // Only the origin: an address can contain a password.
-  const origin = URL.parse(server.baseUrl)?.origin;
-  if (origin) logger.info("Server started with openBIS", { openbis: origin });
-  else logger.error("OPENBIS_URL is not a valid address");
+export async function register() {
+  // The import keeps process.exit out of the code for the Edge Runtime.
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { checkSettings } = await import("@/lib/config/checkSettings");
+  checkSettings();
 }
 
 /**

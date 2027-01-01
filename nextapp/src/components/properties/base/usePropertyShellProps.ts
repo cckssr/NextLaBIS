@@ -13,6 +13,7 @@ import type { PropertyFieldProps } from "./PropertyFieldProps";
 export function usePropertyShellProps<TValue>({
   code,
   label,
+  labelHidden,
   description,
   value,
   mode = "view",
@@ -27,6 +28,7 @@ export function usePropertyShellProps<TValue>({
   return {
     inputId: id ?? `${code}-${generatedId}`,
     label,
+    labelHidden,
     description,
     mandatory,
     mode,

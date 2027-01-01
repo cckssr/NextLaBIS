@@ -1,0 +1,22 @@
+# /etc/systemd/system/nextlabis.service, for an installation without containers
+[Unit]
+Description=NextLaBIS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Only this computer: users come through a web server with https.
+Environment=HOSTNAME=127.0.0.1 PORT=3000
+EnvironmentFile=/etc/nextlabis/nextlabis.env
+ExecStart=/usr/bin/node /opt/nextlabis/current/server.js
+Restart=on-failure
+TimeoutStopSec=30
+# A user that only exists while the service runs: NextLaBIS stores nothing.
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

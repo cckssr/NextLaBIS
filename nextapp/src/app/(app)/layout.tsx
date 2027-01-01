@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/getSession";
 import { getBrandFiles } from "@/lib/branding/getBrandFiles";
 import { getNotice } from "@/lib/branding/getNotice";
 import { getAppConfig } from "@/lib/config/getAppConfig";
+import { APP_VERSION } from "@/lib/config/version";
 import {
   HAS_TABS_COOKIE,
   NAVIGATION_OPEN_COOKIE,
@@ -31,6 +32,7 @@ export default async function AppLayout({
       notice={notice}
       links={links}
       user={user}
+      version={APP_VERSION}
       navigation={{
         defaultOpen: cookieStore.get(NAVIGATION_OPEN_COOKIE)?.value === "true",
         defaultWidth: parseNavigationWidth(

@@ -45,7 +45,7 @@ npm run test-storybook
 npm run build
 ```
 
-After changes to the API adapter, also run `npm run test-openbis` against a real server, see [API adapter](../modules/openbis.md#tests-against-a-real-server).
+After changes to the API adapter, also run `npm run test-openbis` against a real server; CI repeats it on both versions, see [API adapter](../modules/openbis.md#tests-against-a-real-server).
 
 Run in `docs-site/` after changes to the documentation, or after moving or renaming files:
 

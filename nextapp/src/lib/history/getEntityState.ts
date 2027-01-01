@@ -69,7 +69,7 @@ export async function getPastValues(
     const value = values[code] ?? null;
     return ref.codes.includes(code) &&
       value !== null &&
-      getPropertyLock(assignment) === null
+      getPropertyLock(assignment, value) === null
       ? [{ code, value, isReference: dataType === "OBJECT" }]
       : [];
   });

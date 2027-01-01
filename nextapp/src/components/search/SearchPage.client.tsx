@@ -1,25 +1,48 @@
 "use client";
 
-import { Stack, Text, Title } from "@mantine/core";
+import {
+  Box,
+  Group,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+} from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
-import type { SearchPageData } from "@/lib/search/model";
+import { toAdvanced, toSimple } from "@/lib/search/advanced/convertQuery";
+import { formatQuery } from "@/lib/search/advanced/queryText";
+import type { LoadKindProperties, SearchPageData } from "@/lib/search/model";
 import {
   canSearch,
+  hasTypes,
+  isPlaceFilter,
+  needsKind,
   SEARCH_KINDS,
   searchHref,
   type SearchQuery,
 } from "@/lib/search/searchQuery";
 import { hasTooManyWords, MAX_WORDS } from "@/lib/search/searchWords";
+import {
+  requestFilterChoices,
+  requestKindProperties,
+} from "@/lib/search/searchRequests";
+import { AdvancedExamples } from "./advanced/AdvancedExamples.client";
+import { AdvancedSearch } from "./advanced/AdvancedSearch.client";
+import { ColumnPicker } from "./ColumnPicker.client";
 import { FilterBar } from "./FilterBar.client";
 import { SearchField } from "./SearchField.client";
 import { SearchKindNav } from "./SearchKindNav.client";
 import { SearchResults } from "./SearchResults.client";
 import { SearchTips } from "./SearchTips.client";
 
-export type SearchPageProps = SearchPageData;
+export interface SearchPageProps extends SearchPageData {
+  /** Loads the properties for an advanced search. */
+  onLoadProperties?: LoadKindProperties;
+}
 
 /**
  * The search page: the text, filters, the kinds of entities, and a table with the
@@ -32,7 +55,10 @@ export function SearchPage({
   query,
   problems,
   fields,
+  columns,
+  advanced,
   result,
+  onLoadProperties = requestKindProperties,
 }: SearchPageProps) {
   const router = useRouter();
   const timeZone = useDisplayTimeZone();
@@ -62,58 +88,142 @@ export function SearchPage({
     });
   }
 
+  const kind = hasTypes(query.kind) ? query.kind : "OBJECT";
+  /** The same without the form, if text and filters can say it. */
+  const simple = advanced && toSimple(query, advanced.tree, advanced.fields);
+
+  const switchMode = (mode: string) => {
+    if (mode === "advanced")
+      search(
+        toAdvanced(
+          { ...query, timeZone, text, kind: result?.kind ?? query.kind },
+          fields,
+        ),
+      );
+    else if (simple) {
+      setText(simple.text);
+      search(simple);
+    }
+  };
+
   return (
     <Stack gap="md">
-      <Title order={1}>Search</Title>
-      {/* What to search for. */}
-      <SearchField
-        text={text}
-        isLoading={isLoading}
-        onChange={setText}
-        onSearch={() => search({ text })}
-      />
-      {/* The rest would only cost time on the server. */}
-      {hasTooManyWords(query.text) && (
-        <Text size="sm" c="warning" role="alert">
-          Only the first {MAX_WORDS} words are searched.
-        </Text>
+      {/* The title, and the way to the other form. */}
+      <Group justify="space-between" gap="xs">
+        <Title order={1}>Search</Title>
+        <Tooltip
+          label="These conditions are possible only in the advanced search"
+          disabled={!advanced || simple !== null}
+          events={{ hover: true, focus: true, touch: true }}
+        >
+          <SegmentedControl
+            size="xs"
+            aria-label="Kind of search"
+            data={[
+              {
+                value: "simple",
+                label: "Simple",
+                disabled: advanced !== null && simple === null,
+              },
+              { value: "advanced", label: "Advanced" },
+            ]}
+            value={wanted.where === null ? "simple" : "advanced"}
+            onChange={switchMode}
+          />
+        </Tooltip>
+      </Group>
+      {/* All of an advanced search. */}
+      {advanced && (
+        <AdvancedSearch
+          kind={kind}
+          form={advanced}
+          isLoading={isLoading}
+          onLoadChoices={requestFilterChoices}
+          onLoadProperties={onLoadProperties}
+          onSearch={(ofKind, tree) =>
+            search({ kind: ofKind, where: formatQuery(tree), timeZone })
+          }
+        />
       )}
-      {/* What else has to match. */}
-      <FilterBar
-        fields={fields}
-        filters={wanted.filters}
-        onChange={(filters) =>
-          search({
-            // Also what was typed, but not searched for yet.
-            text,
-            filters,
-            timeZone,
-            // Types belong to the kind that the menu was for.
-            ...(filters.some(({ id }) => id === "type") && {
-              kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
-            }),
-          })
-        }
-      />
+      {/* What to search for. */}
+      {query.where === null && (
+        <>
+          <SearchField
+            text={text}
+            isLoading={isLoading}
+            // Also with only a place, from "Search in this space".
+            hasInitialFocus={
+              query.text === "" &&
+              query.filters.every(({ id }) => isPlaceFilter(id))
+            }
+            onChange={setText}
+            onSearch={() => search({ text })}
+          />
+          {/* The rest would only cost time on the server. */}
+          {hasTooManyWords(query.text) && (
+            <Text size="sm" c="warning" role="alert">
+              Only the first {MAX_WORDS} words are searched.
+            </Text>
+          )}
+          {/* What else has to match. */}
+          <FilterBar
+            fields={fields}
+            filters={wanted.filters}
+            onLoadChoices={requestFilterChoices}
+            onChange={(filters) =>
+              search({
+                // Also what was typed, but not searched for yet.
+                text,
+                filters,
+                timeZone,
+                // The menu was for the kind that is shown.
+                ...(filters.some(needsKind) && {
+                  kind: wanted.kind ?? result?.kind ?? SEARCH_KINDS[0],
+                }),
+              })
+            }
+          />
+        </>
+      )}
       {/* Filters of an old or changed link that do not fit. */}
       {problems.length > 0 && (
         <Text size="sm" c="warning" role="alert">
-          Left out: {problems.join(" ")}
+          {query.where === null ? "Left out:" : "Not searched:"}{" "}
+          {problems.join(" ")}
         </Text>
       )}
       {result ? (
         <>
-          {/* Kinds of entities, with the number of results. */}
-          <SearchKindNav query={query} result={result} />
+          <Group justify="flex-end" gap="xs">
+            {/* Kinds of entities, with the number of results. */}
+            {query.where === null && (
+              <Box mr="auto">
+                <SearchKindNav query={query} result={result} />
+              </Box>
+            )}
+            {/* Properties to show in the table. */}
+            {hasTypes(result.kind) && (
+              <ColumnPicker
+                kind={result.kind}
+                columns={query.columns}
+                onLoadProperties={onLoadProperties}
+                onChange={(next) =>
+                  search({ kind: result.kind, columns: next })
+                }
+              />
+            )}
+          </Group>
           {/* The results of one kind. */}
           <SearchResults
             query={query}
-            fields={fields}
+            columns={columns}
             result={result}
             isLoading={isLoading}
             onChange={search}
           />
         </>
+      ) : advanced ? (
+        problems.length === 0 && <AdvancedExamples />
       ) : (
         <SearchTips isTooShort={query.text !== "" && !canSearch(query)} />
       )}

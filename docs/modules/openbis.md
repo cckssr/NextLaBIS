@@ -43,6 +43,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchNewEntity.ts`, `fetchTypeChoice.ts` | What the pages for a new object or collection show |
 | `fetchEntityType.ts`, `fetchPlaces.ts`, `fetchParent.ts` | Parts of these pages: a type, the places to choose from, and the object a new one is made from |
 | `cleanRichText.ts` | Cleans the rich text among the values before they are sent |
+| `findHiddenLinks.ts` | Finds links that saving would remove, because openBIS does not show them to the user |
 | `saveFailure.ts` | Turns a refusal of openBIS into errors at the fields |
 | `fetchRights.ts`, `fetchCanEdit.ts` | Whether the user may change or delete an entity |
 | `fetchCanCreate.ts` | Where the user may create something ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)) |
@@ -94,6 +95,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **`frozen` does not stop a move.** The flags of the project or collection do, for moving in, moving out, and deleting what is in it.
 - **openBIS names the reason of a refusal only in a text.** `saveFailure.ts` looks for the code of a property or its value in it; without a match, the text is shown in the bar.
 - **`getRights` knows no spaces.** Changing a space needs the role `SPACE_ADMIN` or `INSTANCE_ADMIN`.
+- **openBIS hides linked objects without a hint**: those the user may not see, and those in the trash. A property with several objects then holds a shorter list, one with a single object looks unset, and saving it would remove the hidden links for good. The history still has them, those in the trash as a number instead of a permId, which no request resolves. `findHiddenLinks` compares both before saving, so changing a list of objects or an unset object property loads the history of the entity. On 20.10 the history does not load while a linked object is in the trash, so saving is refused without naming the reason. Once that object is deleted for good, 20.10 refuses every change of the properties of the object that links to it.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
@@ -136,7 +138,22 @@ The recordings of objects are from the test data of the API spike, those of the 
 
 ## Tests against a real server
 
-`npm run test-openbis` in `nextapp/` runs the adapter against a real openBIS server and compares it with the raw answers. CI has no such server, so it is run by hand: before a PR that changes the adapter, once with openBIS 7 and once with 20.10, and to check a new server.
+`npm run test-openbis` in `nextapp/` runs the adapter against a real openBIS server and compares it with the raw answers. CI does this with openBIS 7 and 20.10 when the adapter changes ([CI](../workflows/ci.md#which-tests-run-when)). By hand, it also checks a new server.
+
+### A server for the tests
+
+With Docker, a script starts an empty openBIS server at `http://localhost:8088`, as CI does. The user is `admin`, the password `nextlabis-test`:
+
+```bash
+openbis-tests/server/start.sh 7.1.0
+OPENBIS_PORT=8089 openbis-tests/server/start.sh 20.10.13   # next to the first one
+npm run seed-openbis -- --write                            # fills it with the mock data
+OPENBIS_VERSION=7.1.0 docker compose --file openbis-tests/server/compose.yaml down --volumes   # deletes it
+```
+
+The first start takes one to two minutes. The passwords are public, so the server is only reachable from the same computer, and must not hold real data.
+
+### Running the tests
 
 It needs three variables, in `nextapp/` in the file `.env.local`, which Git ignores, or in the shell:
 
