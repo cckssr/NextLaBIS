@@ -126,6 +126,10 @@ export interface PropertyAssignmentDto {
   pattern?: string | null;
   patternType?: PropertyPatternType | null;
   unique?: boolean;
+  /** Missing on 20.10. */
+  managedInternally?: boolean;
+  /** Who added the property to the type; only if it was requested. */
+  registrator?: Ref<PersonDto> | null;
   computedField?: string | null;
 }
 
@@ -213,6 +217,16 @@ export interface DataSetFileDto {
 }
 
 /** The answer of a search. */
+export interface DeletedObjectDto {
+  entityTypeCode: string;
+  entityKind: "EXPERIMENT" | "SAMPLE" | "DATA_SET";
+}
+
+/** An entry of the trash. */
+export interface DeletionDto {
+  deletedObjects: Ref<DeletedObjectDto>[];
+}
+
 export interface SearchResultDto<T> {
   objects: Ref<T>[];
   /** Of all matches, also if the request limits how many are sent. */

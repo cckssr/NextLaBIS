@@ -14,7 +14,7 @@ import type {
   NewEntity,
 } from "@/lib/entities/newEntity";
 import { commonUsers } from "@/lib/mocks/commonUsers";
-import { creatableCollectionTypes } from "@/lib/mocks/creatableTypes";
+import { getCreatableCollectionTypes } from "@/lib/mocks/creatableTypes";
 import { createdCollections, nextPermId } from "@/lib/mocks/createdEntities";
 import { mockCollection } from "@/lib/mocks/entityBuilders";
 import { getMockCollections, getMockProjects } from "@/lib/mocks/mockEntities";
@@ -36,7 +36,7 @@ const findProject = (id: string | undefined) =>
   openProjects().find((project) => toPlaceId(project) === id);
 
 const findType = (code: string | undefined) =>
-  creatableCollectionTypes.find((type) => type.code === code);
+  getCreatableCollectionTypes().find((type) => type.code === code);
 
 /** See `getCollectionTypeChoice`. */
 export function getCollectionTypeChoiceMock(
@@ -49,7 +49,7 @@ export function getCollectionTypeChoiceMock(
   return {
     kind: "COLLECTION",
     place: project ? toPlace(project) : null,
-    types: creatableCollectionTypes.map((type) =>
+    types: getCreatableCollectionTypes().map((type) =>
       toTypeOption(type, typesInProject, false),
     ),
   };

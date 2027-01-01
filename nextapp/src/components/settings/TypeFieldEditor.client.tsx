@@ -1,0 +1,607 @@
+"use client";
+
+import {
+  Button,
+  Group,
+  ScrollArea,
+  Stack,
+  Table,
+  Tabs,
+  Text,
+  Title,
+  VisuallyHidden,
+} from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconCheck, IconPlus } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPreview.client";
+import { EntityEditBar } from "@/components/shared/EntityEdit/EntityEditBar.client";
+import { EntityLeaveGuard } from "@/components/shared/EntityEdit/EntityLeaveGuard.client";
+import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
+import {
+  changeField,
+  dissolveSection,
+  dropField,
+  findFieldChanges,
+  getFieldWarning,
+  getPatternError,
+  getSectionError,
+  moveField,
+  newSectionTitle,
+  stepField,
+  stepSection,
+  toEditedAssignments,
+  toEditedSections,
+  UNTITLED,
+  type EditedSection,
+} from "@/lib/masterdata/fieldEditor";
+import type {
+  EntityTypeDetails,
+  PropertyTypeSummary,
+} from "@/lib/masterdata/model";
+import {
+  NO_ANSWERS,
+  toTypeFields,
+  type SaveTypeFields,
+  type TypeFieldAnswers,
+  type TypeFieldQuestions,
+} from "@/lib/masterdata/typeFields";
+import { typeHref } from "@/lib/masterdata/typeHref";
+import {
+  requestPropertyType,
+  requestTypeFields,
+  type LoadPropertyType,
+} from "@/lib/masterdata/typeRequests";
+import type { SearchObjects } from "@/lib/objects/model";
+import { formatCount } from "@/lib/utils/pluralize";
+import { AddPropertyButton } from "./AddPropertyButton.client";
+import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
+import { TypeFieldRow } from "./TypeFieldRow.client";
+import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
+import classes from "./TypeFieldEditor.module.css";
+import { useFieldDrag } from "./useFieldDrag";
+
+const UNDO_TIME_MS = 10_000;
+
+/** Codes of properties have no colon. */
+const SECTION_KEY = "section:";
+const sectionKey = (id: string) => SECTION_KEY + id;
+
+const nameOf = ({ id, title }: EditedSection) =>
+  id === UNTITLED
+    ? "the properties without a section"
+    : title.trim() || "the section";
+
+export interface TypeFieldEditorProps {
+  type: EntityTypeDetails;
+  /** All property types of the server. */
+  propertyTypes: readonly PropertyTypeSummary[];
+  /** Whether the server can check values (openBIS 7). */
+  canLimitValues: boolean;
+  /** By default the server saves. */
+  onSave?: SaveTypeFields;
+  /** By default the server loads it. */
+  onLoadPropertyType?: LoadPropertyType;
+  /** Finds objects in the preview; by default the server does. */
+  onSearchObjects?: SearchObjects;
+}
+
+/**
+ * The properties of a type with their order, sections, and settings. Nothing
+ * is saved before the button at the bottom; the preview shows the new form.
+ * openBIS cannot undo the removal of a property, so that is the one change
+ * that asks first, if there are values.
+ */
+export function TypeFieldEditor({
+  type,
+  propertyTypes,
+  canLimitValues,
+  onSave = requestTypeFields,
+  onLoadPropertyType = requestPropertyType,
+  onSearchObjects,
+}: TypeFieldEditorProps) {
+  const { kind, code: typeCode, assignments } = type;
+  const router = useRouter();
+  const [sections, setSections] = useState(() => toEditedSections(assignments));
+  const [tab, setTab] = useState<string | null>("fields");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<{ text: string; code?: string } | null>(
+    null,
+  );
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  /** Errors of patterns and names show only once the user wanted to save. */
+  const [showsAllErrors, setShowsAllErrors] = useState(false);
+  const [asked, setAsked] = useState<{
+    questions: TypeFieldQuestions;
+    answers: TypeFieldAnswers;
+  } | null>(null);
+  const [loadingIn, setLoadingIn] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const tableRef = useRef<HTMLDivElement>(null);
+  /** Selector of what gets the focus after the next change. */
+  const focusNext = useRef<string | null>(null);
+
+  const stored = useMemo(
+    () => new Map(assignments.map((a) => [a.propertyType.code, a])),
+    [assignments],
+  );
+  const edited = useMemo(() => toEditedAssignments(sections), [sections]);
+  const changes = useMemo(
+    () => findFieldChanges(assignments, sections),
+    [assignments, sections],
+  );
+  const addable = useMemo(() => {
+    const used = new Set(
+      sections.flatMap(({ fields }) =>
+        fields.map(({ assignment }) => assignment.propertyType.code),
+      ),
+    );
+    return propertyTypes.filter(({ code }) => !used.has(code));
+  }, [propertyTypes, sections]);
+
+  const { draggedCode, place, dragHandlers } = useFieldDrag(
+    sections,
+    setSections,
+  );
+
+  // A moved row is another element, so the browser drops its focus.
+  useEffect(() => {
+    if (!focusNext.current) return;
+    const target = tableRef.current?.querySelector<HTMLElement>(
+      focusNext.current,
+    );
+    focusNext.current = null;
+    target?.focus();
+    if (target instanceof HTMLInputElement) target.select();
+  });
+
+  const sectionErrors = new Map(
+    sections.map((section) => [section.id, getSectionError(sections, section)]),
+  );
+  const patternErrors = new Map(
+    sections.flatMap(({ fields }) =>
+      fields.map(
+        ({ assignment, isRemoved }) =>
+          [
+            assignment.propertyType.code,
+            isRemoved ? null : getPatternError(assignment),
+          ] as const,
+      ),
+    ),
+  );
+
+  const changed = new Map(changes.map(({ code, label }) => [code, label]));
+  const barFields = [
+    ...sections
+      .filter(({ id }) => sectionErrors.get(id))
+      .map((section) => ({
+        key: sectionKey(section.id),
+        label: nameOf(section),
+        changed: false,
+        hasError: true,
+      })),
+    ...sections.flatMap(({ fields }) =>
+      fields.flatMap(({ assignment: { propertyType } }) => {
+        const { code, label } = propertyType;
+        const hasError =
+          code in fieldErrors ||
+          (showsAllErrors && patternErrors.get(code) !== null);
+        return changed.has(code) || hasError
+          ? [{ key: code, label, changed: changed.has(code), hasError }]
+          : [];
+      }),
+    ),
+  ];
+
+  function handleShowField(key: string) {
+    setTab("fields");
+    const selector = key.startsWith(SECTION_KEY)
+      ? `[data-section-name="${CSS.escape(key.slice(SECTION_KEY.length))}"]`
+      : `[data-field="${CSS.escape(key)}"] :is(input[data-error], [data-handle])`;
+    // After the tab has opened.
+    setTimeout(() => {
+      const target = tableRef.current?.querySelector<HTMLElement>(selector);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    });
+  }
+
+  function change(
+    code: string,
+    next: (now: EditedSection[]) => EditedSection[],
+  ) {
+    setSections(next);
+    if (code in fieldErrors)
+      setFieldErrors(
+        Object.fromEntries(
+          Object.entries(fieldErrors).filter(([other]) => other !== code),
+        ),
+      );
+  }
+
+  function handleStep(code: string, label: string, step: -1 | 1) {
+    const next = stepField(sections, code, step);
+    const section = next.find(({ fields }) =>
+      fields.some(({ assignment }) => assignment.propertyType.code === code),
+    );
+    if (!section) return;
+    const place =
+      section.fields.findIndex(
+        ({ assignment }) => assignment.propertyType.code === code,
+      ) + 1;
+    setSections(next);
+    setAnnouncement(
+      `${label} is number ${place} of ${section.fields.length} in ${nameOf(section)}`,
+    );
+    focusNext.current = `[data-handle="${CSS.escape(code)}"]`;
+  }
+
+  async function handleAdd(sectionId: string, code: string) {
+    setLoadingIn(sectionId);
+    setError(null);
+    try {
+      const propertyType = await onLoadPropertyType(code);
+      if (!propertyType) throw new Error(`No property type ${code}`);
+      setSections((now) =>
+        now.map((section) =>
+          section.id === sectionId
+            ? {
+                ...section,
+                fields: [
+                  ...section.fields,
+                  {
+                    isRemoved: false,
+                    assignment: {
+                      propertyType,
+                      mandatory: false,
+                      showInEditView: true,
+                      ordinal: 0,
+                    },
+                  },
+                ],
+              }
+            : section,
+        ),
+      );
+      focusNext.current = `[data-handle="${CSS.escape(code)}"]`;
+    } catch {
+      notifications.show({
+        color: "danger",
+        message: `The server could not load ${code}. Try again.`,
+      });
+    } finally {
+      setLoadingIn(null);
+    }
+  }
+
+  function handleAddSection() {
+    const id = `new-${crypto.randomUUID()}`;
+    setSections([
+      ...sections,
+      { id, title: newSectionTitle(sections), fields: [] },
+    ]);
+    focusNext.current = `[data-section-name="${id}"]`;
+  }
+
+  function handleDiscard() {
+    if (changes.length === 0) {
+      router.push(typeHref(kind, typeCode));
+      return;
+    }
+    const before = sections;
+    setSections(toEditedSections(assignments));
+    setFieldErrors({});
+    setError(null);
+    setShowsAllErrors(false);
+    const undoId = `discarded-${typeCode}`;
+    notifications.show({
+      id: undoId,
+      color: "warning",
+      autoClose: UNDO_TIME_MS,
+      message: (
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="sm">
+            {formatCount(changes.length, "change")} discarded
+          </Text>
+          <Button
+            size="compact-sm"
+            variant="default"
+            onClick={() => {
+              notifications.hide(undoId);
+              setSections(before);
+            }}
+          >
+            Undo
+          </Button>
+        </Group>
+      ),
+    });
+  }
+
+  async function save(answers: TypeFieldAnswers) {
+    setAsked(null);
+    setError(null);
+    setFieldErrors({});
+    const wrongSection = sections.find(({ id }) => sectionErrors.get(id));
+    const wrongPattern = [...patternErrors].find(([, text]) => text !== null);
+    if (wrongSection || wrongPattern) {
+      setShowsAllErrors(true);
+      handleShowField(
+        wrongSection ? sectionKey(wrongSection.id) : (wrongPattern?.[0] ?? ""),
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await onSave(kind, typeCode, {
+        base: toTypeFields(assignments),
+        fields: toTypeFields(edited),
+        answers,
+      });
+      if (result.ok) {
+        notifications.show({
+          icon: <IconCheck size={18} aria-hidden />,
+          color: "success",
+          message: `Properties of ${typeCode} saved`,
+        });
+        // Stays busy until the page of the type is there.
+        router.push(typeHref(kind, typeCode));
+        return;
+      }
+      if (result.questions) setAsked({ questions: result.questions, answers });
+      const errors = result.fieldErrors ?? {};
+      setFieldErrors(errors);
+      const unknown = Object.entries(errors)
+        .filter(([code]) => !patternErrors.has(code))
+        .map(([code, text]) => `${code}: ${text}`);
+      const text = [result.formError, ...unknown].filter(Boolean).join("\n");
+      if (text) setError({ text, code: result.errorCode });
+    } catch {
+      setError({
+        text: "The server did not answer. Load the page again to see whether the changes were saved.",
+      });
+    }
+    setSaving(false);
+  }
+
+  const columnCount = canLimitValues ? 7 : 5;
+  return (
+    <Stack gap="md">
+      {/* What is edited. */}
+      <Group justify="space-between" gap="sm">
+        <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
+          Edit fields of {typeCode}
+        </Title>
+        <Button
+          variant="default"
+          leftSection={<IconPlus size={16} aria-hidden />}
+          onClick={handleAddSection}
+          disabled={tab !== "fields"}
+        >
+          Add section
+        </Button>
+      </Group>
+      {/* The list of fields, or the form they make. */}
+      <Tabs value={tab} onChange={setTab} keepMounted={false}>
+        <Tabs.List>
+          <Tabs.Tab value="fields">Fields ({edited.length})</Tabs.Tab>
+          <Tabs.Tab value="preview">Preview</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="fields" pt="sm">
+          <ScrollArea viewportRef={tableRef} className={classes.scrollArea}>
+            <Table miw={canLimitValues ? 820 : 620} {...dragHandlers}>
+              {/* Names of the settings. */}
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th colSpan={2}>Property</Table.Th>
+                  <Table.Th w={100}>Mandatory</Table.Th>
+                  {canLimitValues && (
+                    <>
+                      <Table.Th w={80}>Unique</Table.Th>
+                      <Table.Th w={190}>Allowed values</Table.Th>
+                    </>
+                  )}
+                  <Table.Th w={110}>In edit form</Table.Th>
+                  <Table.Th w={36} ps={0}>
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  </Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              {/* Each section with its properties, in the order of the form. */}
+              {sections.map((section) => (
+                <Table.Tbody key={section.id} data-section={section.id}>
+                  <TypeFieldSectionHeader
+                    section={section}
+                    name={nameOf(section)}
+                    error={sectionErrors.get(section.id) ?? null}
+                    isDropPlace={
+                      place?.sectionId === section.id &&
+                      place.besideCode === undefined
+                    }
+                    columnCount={columnCount}
+                    onRename={(title) =>
+                      setSections((now) =>
+                        now.map((s) =>
+                          s.id === section.id ? { ...s, title } : s,
+                        ),
+                      )
+                    }
+                    onStep={(step) =>
+                      setSections((now) => stepSection(now, section.id, step))
+                    }
+                    onDissolve={() =>
+                      setSections((now) => dissolveSection(now, section.id))
+                    }
+                  >
+                    <AddPropertyButton
+                      propertyTypes={addable}
+                      sectionName={nameOf(section)}
+                      loading={loadingIn === section.id}
+                      onAdd={(code) => handleAdd(section.id, code)}
+                    />
+                  </TypeFieldSectionHeader>
+                  {section.fields.length === 0 && section.id !== UNTITLED && (
+                    <Table.Tr>
+                      <Table.Td colSpan={columnCount}>
+                        <Text
+                          size="sm"
+                          c="dimmed"
+                          className={classes.visiblePart}
+                        >
+                          openBIS keeps a section only with properties in it.
+                        </Text>
+                      </Table.Td>
+                    </Table.Tr>
+                  )}
+                  {section.fields.map((field) => {
+                    const { code, label } = field.assignment.propertyType;
+                    const isNew = !stored.has(code);
+                    return (
+                      <TypeFieldRow
+                        key={code}
+                        field={field}
+                        isNew={isNew}
+                        canLimitValues={canLimitValues}
+                        error={fieldErrors[code]}
+                        warning={
+                          getFieldWarning(
+                            field.assignment,
+                            stored.get(code),
+                            type.entityCount,
+                          ) ?? undefined
+                        }
+                        patternError={
+                          (showsAllErrors && patternErrors.get(code)) ||
+                          undefined
+                        }
+                        isDragged={draggedCode === code}
+                        drop={
+                          place?.besideCode !== code
+                            ? undefined
+                            : place.isBelow
+                              ? "below"
+                              : "above"
+                        }
+                        targets={sections
+                          .filter(({ id }) => id !== section.id)
+                          .map((s) => ({
+                            id: s.id,
+                            name:
+                              s.id === UNTITLED
+                                ? "Without a section"
+                                : nameOf(s),
+                          }))}
+                        onChange={(settings) =>
+                          change(code, (now) =>
+                            changeField(now, code, (f) => ({
+                              ...f,
+                              assignment: { ...f.assignment, ...settings },
+                            })),
+                          )
+                        }
+                        onStep={(step) => handleStep(code, label, step)}
+                        onMoveTo={(id) =>
+                          setSections((now) =>
+                            moveField(
+                              now,
+                              code,
+                              id,
+                              now.find((s) => s.id === id)?.fields.length ?? 0,
+                            ),
+                          )
+                        }
+                        onRemove={() =>
+                          change(code, (now) =>
+                            isNew
+                              ? dropField(now, code)
+                              : changeField(now, code, (f) => ({
+                                  ...f,
+                                  isRemoved: true,
+                                })),
+                          )
+                        }
+                        onRestore={() =>
+                          change(code, (now) =>
+                            changeField(now, code, (f) => ({
+                              ...f,
+                              isRemoved: false,
+                            })),
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </Table.Tbody>
+              ))}
+            </Table>
+          </ScrollArea>
+          {/* Where a property is after the arrow keys have moved it. */}
+          <VisuallyHidden role="status">{announcement}</VisuallyHidden>
+        </Tabs.Panel>
+        <Tabs.Panel value="preview" pt="sm">
+          <Stack gap="md">
+            {/* Level above the sections of the form. */}
+            <VisuallyHidden component="h2">Preview of the form</VisuallyHidden>
+            <Text size="sm" c="dimmed">
+              The form for a new {ENTITY_KIND_LABELS[kind].toLowerCase()} with
+              your changes. Nothing entered here is saved.
+            </Text>
+            <PropertyFormPreview
+              assignments={edited}
+              onSearchObjects={onSearchObjects}
+            />
+          </Stack>
+        </Tabs.Panel>
+      </Tabs>
+      {/* Changes, errors, Discard, and Save. */}
+      <EntityEditBar
+        fields={barFields}
+        backup="none"
+        error={error?.text ?? null}
+        errorCode={error?.code}
+        saving={saving}
+        locked={false}
+        isNew={false}
+        onDiscard={handleDiscard}
+        onSave={() => save(NO_ANSWERS)}
+        onShowField={handleShowField}
+      />
+      {/* What the change means for entities that exist. */}
+      {asked && (
+        <TypeFieldQuestionsDialog
+          kind={kind}
+          questions={asked.questions}
+          assignments={[
+            ...edited,
+            ...assignments.filter(
+              ({ propertyType }) =>
+                !edited.some((a) => a.propertyType.code === propertyType.code),
+            ),
+          ]}
+          onSearchObjects={onSearchObjects}
+          onCancel={() => setAsked(null)}
+          onAnswer={({ initialValues, deleteValuesOf, ignoresTrash }) =>
+            save({
+              initialValues: {
+                ...asked.answers.initialValues,
+                ...initialValues,
+              },
+              deleteValuesOf: [
+                ...asked.answers.deleteValuesOf,
+                ...deleteValuesOf,
+              ],
+              ignoresTrash: asked.answers.ignoresTrash || ignoresTrash,
+            })
+          }
+        />
+      )}
+      {/* Question before leaving the page with unsaved changes. */}
+      <EntityLeaveGuard
+        changeCount={saving ? 0 : changes.length}
+        backup="none"
+      />
+    </Stack>
+  );
+}

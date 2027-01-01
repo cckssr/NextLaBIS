@@ -157,6 +157,16 @@ function toPlugin(
     : undefined;
 }
 
+/** openBIS 20.10 only refuses to change what its own user added. */
+function isInternal(reader: DtoReader, dto: PropertyAssignmentDto): boolean {
+  if (dto.managedInternally !== undefined) return dto.managedInternally;
+  return (
+    reader.read(dto.propertyType).managedInternally === true &&
+    dto.registrator != null &&
+    reader.read(dto.registrator).userId === "system"
+  );
+}
+
 /** The properties of a type in display order. */
 export function toAssignments(
   reader: DtoReader,
@@ -177,6 +187,7 @@ export function toAssignments(
       patternType: dto.patternType ?? undefined,
       unique: dto.unique ?? false,
       plugin: toPlugin(reader, dto.plugin),
+      managedInternally: isInternal(reader, dto),
       computedField: dto.computedField,
     }));
 }

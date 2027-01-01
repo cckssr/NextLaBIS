@@ -34,6 +34,16 @@ export const Preview: Story = {
   },
 };
 
+/** Administrators of the server can change the fields. */
+export const Administrator: Story = {
+  args: { canEdit: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Edit fields" }),
+    ).toHaveAttribute("href", "/settings/object-types/XRD/edit");
+  },
+};
+
 /** E.g. a type of the ELN, which nobody uses yet. */
 export const InternalAndUnused: Story = {
   args: {

@@ -1,4 +1,5 @@
 /** The types of the mock server the user can create objects and collections of. */
+import { withTypeChanges } from "./changedTypes";
 import type { MockCollectionType } from "./collectionTypes/MockCollectionType";
 import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
 import { qdCharCollections } from "./mockCollection";
@@ -30,13 +31,14 @@ const stockTypes: CreatableType[] = [
     values: {},
   }));
 
-export const creatableTypes: readonly CreatableType[] = [
-  ...mockObjectTypes,
-  ...stockTypes,
-];
+/** With what the user changed about them. */
+export const getCreatableTypes = (): CreatableType[] =>
+  [...mockObjectTypes, ...stockTypes].map((type) =>
+    withTypeChanges("OBJECT", type),
+  );
 
 export function findCreatableType(code: string): CreatableType | undefined {
-  return creatableTypes.find((type) => type.code === code);
+  return getCreatableTypes().find((type) => type.code === code);
 }
 
 type CreatableCollectionType = Omit<MockCollectionType, "description"> & {
@@ -44,9 +46,13 @@ type CreatableCollectionType = Omit<MockCollectionType, "description"> & {
 };
 
 /** Collection types without a file of their own have no properties. */
-export const creatableCollectionTypes: readonly CreatableCollectionType[] = [
+const collectionTypes: readonly CreatableCollectionType[] = [
   ...mockCollectionTypes,
   ...[...new Set(qdCharCollections.map(({ type }) => type.code))]
     .filter((code) => !mockCollectionTypes.some((type) => type.code === code))
     .map((code) => ({ code, assignments: [], values: {} })),
 ];
+
+/** With what the user changed about them. */
+export const getCreatableCollectionTypes = (): CreatableCollectionType[] =>
+  collectionTypes.map((type) => withTypeChanges("COLLECTION", type));

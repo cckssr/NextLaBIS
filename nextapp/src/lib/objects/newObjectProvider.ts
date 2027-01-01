@@ -12,7 +12,10 @@ import type {
   NewEntity,
 } from "@/lib/entities/newEntity";
 import { commonUsers } from "@/lib/mocks/commonUsers";
-import { creatableTypes, findCreatableType } from "@/lib/mocks/creatableTypes";
+import {
+  getCreatableTypes,
+  findCreatableType,
+} from "@/lib/mocks/creatableTypes";
 import { createdObjects, nextPermId } from "@/lib/mocks/createdEntities";
 import { mockObject } from "@/lib/mocks/entityBuilders";
 import {
@@ -110,7 +113,7 @@ export function getObjectTypeChoiceMock(
     kind: "OBJECT",
     place: place ? toPlace(place) : null,
     parent: parent && toNamedObject(parent),
-    types: creatableTypes.map((type) =>
+    types: getCreatableTypes().map((type) =>
       toTypeOption(type, typesInPlace, type.code === defaultType),
     ),
   };

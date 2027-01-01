@@ -120,3 +120,9 @@ export const canCreateSpaces = (own: readonly OwnRole[]) =>
     ({ role, roleLevel }) =>
       (role === "ADMIN" || role === "ETL_SERVER") && roleLevel !== "PROJECT",
   );
+
+/** Whether the user may change types: only the administrator of the server. */
+export const canManageTypes = (own: readonly OwnRole[]) =>
+  own.some(
+    ({ role, roleLevel }) => role === "ADMIN" && roleLevel === "INSTANCE",
+  );

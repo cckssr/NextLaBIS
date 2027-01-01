@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EntityTypePage } from "@/components/settings/EntityTypePage.client";
+import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 import { getEntityType } from "@/lib/masterdata/getEntityType";
 import { parseTypeKind } from "@/lib/masterdata/typeHref";
 
@@ -19,8 +20,11 @@ export async function generateMetadata({
 export default async function Page({ params }: EntityTypePageRouteProps) {
   const { types, typeCode } = await params;
   const kind = parseTypeKind(types);
-  const type =
-    kind && (await getEntityType(kind, decodeURIComponent(typeCode)));
+  if (!kind) notFound();
+  const [type, canEdit] = await Promise.all([
+    getEntityType(kind, decodeURIComponent(typeCode)),
+    getCanManageTypes(),
+  ]);
   if (!type) notFound();
-  return <EntityTypePage type={type} />;
+  return <EntityTypePage type={type} canEdit={canEdit} />;
 }
