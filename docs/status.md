@@ -46,7 +46,7 @@ A gap is removed from this list in the PR that closes it.
 | The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
 | Searches cannot look into the properties of linked objects. They cannot find objects *without* a certain parent or child, because openBIS cannot search for it. A text in quotes does not find the labels of vocabulary terms | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
 | The pages for the settings and the user are placeholders | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
-| A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it. Roles in a space can be assigned only in openBIS | no issue yet |
+| A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it. Roles in a space can be assigned only in openBIS | [#790](https://github.com/cckssr/NextLaBIS/issues/790) |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows what other users changed only after a reload, and an open tab keeps the old name of its entity | no issue yet |
 | The type picker and the tree show all object types, regardless of the ELN settings *Show in drop downs* and *Show in lab notebook main menu* | [#704](https://github.com/cckssr/NextLaBIS/issues/704) |
