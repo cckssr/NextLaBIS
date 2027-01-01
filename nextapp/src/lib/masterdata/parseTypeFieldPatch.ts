@@ -26,18 +26,20 @@ const isFieldList = (value: unknown): value is TypeField[] =>
 export function parseTypeFieldPatch(body: unknown): TypeFieldPatch | null {
   if (!isRecord(body) || !isRecord(body.answers)) return null;
   const { base, fields } = body;
-  const { initialValues, deleteValuesOf } = body.answers;
+  const { initialValues, deleteValuesOf, ignoresTrash } = body.answers;
   return isFieldList(base) &&
     isFieldList(fields) &&
     isRecord(initialValues) &&
     Object.values(initialValues).every((value) => typeof value === "string") &&
-    isTextList(deleteValuesOf)
+    isTextList(deleteValuesOf) &&
+    typeof ignoresTrash === "boolean"
     ? {
         base,
         fields,
         answers: {
           initialValues: initialValues as Record<string, string>,
           deleteValuesOf,
+          ignoresTrash,
         },
       }
     : null;

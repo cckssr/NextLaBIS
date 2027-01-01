@@ -2,8 +2,10 @@
 import type { TypeKind } from "@/lib/masterdata/model";
 import {
   areSameFields,
+  findImpossibleValues,
   findNewlyMandatory,
   findQuestions,
+  findReassigned,
   findRemoved,
   toTypeFields,
   TYPE_CHANGED_ERROR,
@@ -14,7 +16,7 @@ import {
 } from "@/lib/masterdata/typeFields";
 import type { PropertyAssignment } from "@/lib/properties/model";
 import { fetchEntityTypeDto, toTypeId } from "./fetchEntityType";
-import { countEntities } from "./fetchTypeDefinitions";
+import { countEntities, countEntitiesInTrash } from "./fetchTypeDefinitions";
 import { getServerCapabilities } from "./getServerCapabilities";
 import { OpenbisError } from "./OpenbisError";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
@@ -106,6 +108,19 @@ function toRefusal(error: unknown, patch: TypeFieldPatch): Refusal {
       },
     };
 
+  const filledIn = Object.keys(patch.answers.initialValues);
+  // openBIS says this about the type when it cannot change an entity.
+  if (filledIn.length > 0 && /^\w+_TYPE is being used\. /.test(message)) {
+    const text =
+      "openBIS could not enter the value everywhere, because an entity without one is frozen. The property has to stay optional.";
+    return filledIn.length === 1
+      ? { ok: false, fieldErrors: { [filledIn[0]]: text } }
+      : {
+          ok: false,
+          formError: `One of the new mandatory properties: ${text}`,
+        };
+  }
+
   // The database of openBIS 20.10 refuses it.
   if (/^ERROR: new row for relation "\w+_properties" violates/.test(message))
     return {
@@ -125,14 +140,16 @@ function toRefusal(error: unknown, patch: TypeFieldPatch): Refusal {
   );
   const mismatch =
     /^Existing property '(.*)' does not match the new pattern!/s.exec(message);
-  const isBadPattern =
-    /^Wrong range format: /.test(message) || / near index \d+\n/.test(message);
-  if (mismatch || isBadPattern) {
+  // The part that openBIS cannot read.
+  const part = /^Wrong (?:range|value) format: '(.*)'/s.exec(message);
+  if (mismatch || part || / near index \d+\n/.test(message)) {
     const text = mismatch
       ? `An entity has the value "${mismatch[1]}", which does not fit`
       : `openBIS cannot read it: ${message.split("\n")[0]}`;
     const candidates = withNewPattern.filter(
-      ({ pattern }) => mismatch || message.includes(pattern),
+      ({ pattern }) =>
+        mismatch ||
+        (part ? pattern.includes(part[1]) : message.includes(pattern)),
     );
     return candidates.length === 1
       ? { ok: false, fieldErrors: { [candidates[0].code]: text } }
@@ -183,12 +200,7 @@ export async function sendTypeFields(
 
   // openBIS 7 ignores this change without an error. It has to remove the
   // property first, which would delete the values.
-  const withNewUnique = patch.fields
-    .filter(
-      ({ code, unique }) =>
-        stored.has(code) && (stored.get(code)?.unique ?? false) !== unique,
-    )
-    .map(({ code }) => code);
+  const withNewUnique = findReassigned(patch);
   const usedCounts = await Promise.all(withNewUnique.map(countValues));
   const fieldErrors = Object.fromEntries(
     withNewUnique
@@ -197,8 +209,15 @@ export async function sendTypeFields(
   );
   if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
 
-  const questions = await findQuestions(patch, entityCount, countValues);
-  if (questions) return { ok: false, questions };
+  const questions = await findQuestions(patch, entityCount, countValues, () =>
+    countEntitiesInTrash(session, kind, typeCode),
+  );
+  if (questions) {
+    const impossible = findImpossibleValues(patch, questions);
+    return Object.keys(impossible).length > 0
+      ? { ok: false, fieldErrors: impossible }
+      : { ok: false, questions };
+  }
 
   const { initialValues, deleteValuesOf } = patch.answers;
   const typeId = toTypeId(kind, typeCode);
@@ -236,26 +255,44 @@ export async function sendTypeFields(
     deleteValuesOf.includes(code),
   );
   const newlyMandatory = findNewlyMandatory(patch);
-  const items = patch.fields.map((field, index) =>
-    toCreation(
-      field,
-      index,
-      stored.get(field.code),
-      newlyMandatory.includes(field.code)
-        ? initialValues[field.code]
-        : undefined,
-      majorVersion === 7,
-    ),
-  );
+  // openBIS 7.1 fails if a property gets both at once without a value for the
+  // entities, even if there are none that need it.
+  const needsTwoSteps = ({ code, pattern }: TypeField) =>
+    pattern !== "" && newlyMandatory.includes(code) && !(code in initialValues);
+  const toList = (fields: TypeField[]) =>
+    toOperation(
+      [
+        dto("common.update.ListUpdateActionSet", {
+          items: fields.map((field, index) =>
+            toCreation(
+              field,
+              index,
+              stored.get(field.code),
+              newlyMandatory.includes(field.code)
+                ? initialValues[field.code]
+                : undefined,
+              majorVersion === 7,
+            ),
+          ),
+        }),
+      ],
+      false,
+    );
   try {
     await callOpenbis(session, "executeOperations", [
       [
         ...toRemoval(confirmed, true),
         ...toRemoval(withNewUnique, false),
-        toOperation(
-          [dto("common.update.ListUpdateActionSet", { items })],
-          false,
-        ),
+        ...(patch.fields.some(needsTwoSteps)
+          ? [
+              toList(
+                patch.fields.map((field) =>
+                  needsTwoSteps(field) ? { ...field, mandatory: false } : field,
+                ),
+              ),
+            ]
+          : []),
+        toList(patch.fields),
       ],
       dto("operation.SynchronousOperationExecutionOptions"),
     ]);

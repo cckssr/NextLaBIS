@@ -1,7 +1,10 @@
 /** The properties of a type while an administrator edits them. */
 import { groupBySection } from "@/lib/properties/form/formSections";
-import type { PropertyAssignment } from "@/lib/properties/model";
-import { toTypeFields, type TypeField } from "./typeFields";
+import type {
+  PropertyAssignment,
+  PropertyTypeDefinition,
+} from "@/lib/properties/model";
+import { toTypeFields, UNIQUE_ERROR, type TypeField } from "./typeFields";
 
 export interface EditedField {
   assignment: PropertyAssignment;
@@ -186,7 +189,39 @@ export function getPatternError({
   pattern,
   patternType = "NONE",
 }: Pick<PropertyAssignment, "pattern" | "patternType">): string | null {
-  return patternType !== "NONE" && !pattern?.trim() ? "Enter a value" : null;
+  if (patternType === "NONE") return null;
+  if (!pattern?.trim()) return "Enter a value";
+  return patternType === "VALUES" && !pattern.includes('"')
+    ? 'Put each value in quotation marks: "low", "high"'
+    : null;
+}
+
+/** openBIS checks patterns only for data types that are one plain text. */
+export const canHavePattern = ({ dataType }: PropertyTypeDefinition) =>
+  !dataType.startsWith("ARRAY_") &&
+  !["OBJECT", "BOOLEAN", "CONTROLLEDVOCABULARY", "JSON", "XML"].includes(
+    dataType,
+  );
+
+/**
+ * What the user should know about the settings of a property, although openBIS
+ * may accept them.
+ *
+ * @param stored The property before the change; none if it is new
+ * @param entityCount Entities of the type
+ */
+export function getFieldWarning(
+  assignment: PropertyAssignment,
+  stored: PropertyAssignment | undefined,
+  entityCount: number,
+): string | null {
+  const { mandatory, showInEditView, unique = false, plugin } = assignment;
+  if (assignment.managedInternally) return null;
+  if (stored && entityCount > 0 && (stored.unique ?? false) !== unique)
+    return UNIQUE_ERROR;
+  return mandatory && !showInEditView && !plugin
+    ? "Mandatory, but not in the edit form: only an import can create entities of this type"
+    : null;
 }
 
 export interface FieldChange {

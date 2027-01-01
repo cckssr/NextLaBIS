@@ -25,6 +25,7 @@ import {
   dissolveSection,
   dropField,
   findFieldChanges,
+  getFieldWarning,
   getPatternError,
   getSectionError,
   moveField,
@@ -59,6 +60,7 @@ import { AddPropertyButton } from "./AddPropertyButton.client";
 import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
+import classes from "./TypeFieldEditor.module.css";
 import { useFieldDrag } from "./useFieldDrag";
 
 const UNDO_TIME_MS = 10_000;
@@ -121,8 +123,8 @@ export function TypeFieldEditor({
   /** Selector of what gets the focus after the next change. */
   const focusNext = useRef<string | null>(null);
 
-  const storedCodes = useMemo(
-    () => new Set(assignments.map(({ propertyType }) => propertyType.code)),
+  const stored = useMemo(
+    () => new Map(assignments.map((a) => [a.propertyType.code, a])),
     [assignments],
   );
   const edited = useMemo(() => toEditedAssignments(sections), [sections]);
@@ -388,7 +390,7 @@ export function TypeFieldEditor({
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="fields" pt="sm">
-          <ScrollArea viewportRef={tableRef}>
+          <ScrollArea viewportRef={tableRef} className={classes.scrollArea}>
             <Table miw={canLimitValues ? 820 : 620} {...dragHandlers}>
               {/* Names of the settings. */}
               <Table.Thead>
@@ -443,7 +445,11 @@ export function TypeFieldEditor({
                   {section.fields.length === 0 && section.id !== UNTITLED && (
                     <Table.Tr>
                       <Table.Td colSpan={columnCount}>
-                        <Text size="sm" c="dimmed">
+                        <Text
+                          size="sm"
+                          c="dimmed"
+                          className={classes.visiblePart}
+                        >
                           openBIS keeps a section only with properties in it.
                         </Text>
                       </Table.Td>
@@ -451,7 +457,7 @@ export function TypeFieldEditor({
                   )}
                   {section.fields.map((field) => {
                     const { code, label } = field.assignment.propertyType;
-                    const isNew = !storedCodes.has(code);
+                    const isNew = !stored.has(code);
                     return (
                       <TypeFieldRow
                         key={code}
@@ -459,6 +465,13 @@ export function TypeFieldEditor({
                         isNew={isNew}
                         canLimitValues={canLimitValues}
                         error={fieldErrors[code]}
+                        warning={
+                          getFieldWarning(
+                            field.assignment,
+                            stored.get(code),
+                            type.entityCount,
+                          ) ?? undefined
+                        }
                         patternError={
                           (showsAllErrors && patternErrors.get(code)) ||
                           undefined
@@ -564,12 +577,12 @@ export function TypeFieldEditor({
             ...edited,
             ...assignments.filter(
               ({ propertyType }) =>
-                propertyType.code in asked.questions.valuesToDelete,
+                !edited.some((a) => a.propertyType.code === propertyType.code),
             ),
           ]}
           onSearchObjects={onSearchObjects}
           onCancel={() => setAsked(null)}
-          onAnswer={({ initialValues, deleteValuesOf }) =>
+          onAnswer={({ initialValues, deleteValuesOf, ignoresTrash }) =>
             save({
               initialValues: {
                 ...asked.answers.initialValues,
@@ -579,6 +592,7 @@ export function TypeFieldEditor({
                 ...asked.answers.deleteValuesOf,
                 ...deleteValuesOf,
               ],
+              ignoresTrash: asked.answers.ignoresTrash || ignoresTrash,
             })
           }
         />

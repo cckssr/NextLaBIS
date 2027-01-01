@@ -9,6 +9,7 @@ import {
 import { mockDatasetTypes } from "@/lib/mocks/datasetTypes/mockDatasetTypes";
 import {
   allMockDatasets,
+  countMockTrash,
   getMockCollections,
   getMockDatasets,
   getMockObjects,
@@ -26,6 +27,7 @@ import type {
 import { toPropertyTypeSummary } from "./propertyUsage";
 import {
   areSameFields,
+  findImpossibleValues,
   findNewlyMandatory,
   findQuestions,
   toTypeFields,
@@ -133,8 +135,14 @@ export const saveTypeFieldsMock: SaveTypeFields = async (kind, code, patch) => {
       entities.filter(
         (e) => !isEmptyRawValue(getMockProperties(e).properties[property]),
       ).length,
+    () => countMockTrash(kind, code),
   );
-  if (questions) return { ok: false, questions };
+  if (questions) {
+    const impossible = findImpossibleValues(patch, questions);
+    return Object.keys(impossible).length > 0
+      ? { ok: false, fieldErrors: impossible }
+      : { ok: false, questions };
+  }
 
   const properties = getProperties();
   const assignments = patch.fields.map(

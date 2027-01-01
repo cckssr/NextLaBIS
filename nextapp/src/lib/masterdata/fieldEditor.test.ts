@@ -137,5 +137,11 @@ it("finds names and patterns that cannot be saved", () => {
   );
   expect(getPatternError({ patternType: "RANGES" })).toBe("Enter a value");
   expect(getPatternError({ pattern: "1-2", patternType: "RANGES" })).toBeNull();
+  expect(getPatternError({ pattern: "low", patternType: "VALUES" })).toMatch(
+    /quotation marks/,
+  );
+  expect(
+    getPatternError({ pattern: '"low"', patternType: "VALUES" }),
+  ).toBeNull();
   expect(getPatternError({})).toBeNull();
 });

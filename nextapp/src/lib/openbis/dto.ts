@@ -217,6 +217,16 @@ export interface DataSetFileDto {
 }
 
 /** The answer of a search. */
+export interface DeletedObjectDto {
+  entityTypeCode: string;
+  entityKind: "EXPERIMENT" | "SAMPLE" | "DATA_SET";
+}
+
+/** An entry of the trash. */
+export interface DeletionDto {
+  deletedObjects: Ref<DeletedObjectDto>[];
+}
+
 export interface SearchResultDto<T> {
   objects: Ref<T>[];
   /** Of all matches, also if the request limits how many are sent. */

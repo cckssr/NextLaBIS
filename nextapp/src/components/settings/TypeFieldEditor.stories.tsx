@@ -190,7 +190,11 @@ export const ConfirmLostValues: Story = {
       "OBJECT",
       "XRD",
       expect.objectContaining({
-        answers: { initialValues: {}, deleteValuesOf: [first.code] },
+        answers: {
+          initialValues: {},
+          deleteValuesOf: [first.code],
+          ignoresTrash: false,
+        },
       }),
     );
   },
@@ -202,14 +206,14 @@ export const Refused: Story = {
     onSave: fn<SaveTypeFields>(async () => ({
       ok: false,
       fieldErrors: {
-        [first.code]:
+        [second.code]:
           'An entity has the value "12", which does not fit the new pattern',
       },
     })),
   },
   play: async ({ canvas, userEvent }) => {
     const select = canvas.getByRole("combobox", {
-      name: `Allowed values of ${first.label}`,
+      name: `Allowed values of ${second.label}`,
     });
     await userEvent.click(select);
     await userEvent.click(
@@ -219,7 +223,7 @@ export const Refused: Story = {
     await expect(canvas.getByText("Enter a value")).toBeVisible();
 
     await userEvent.type(
-      canvas.getByLabelText(`Ranges of ${first.label}`),
+      canvas.getByLabelText(`Ranges of ${second.label}`),
       "1-10",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -233,6 +237,26 @@ export const WithoutProperties: Story = {
   args: { type: { ...xrd, assignments: [] } },
 };
 
+/** What openBIS would refuse or accept without a word shows at the property. */
+export const Warnings: Story = {
+  args: { type: { ...xrd, entityCount: 3 } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: `${first.label} is unique` }),
+    );
+    await expect(
+      canvas.getByText(/^openBIS can change “Unique”/),
+    ).toBeVisible();
+  },
+};
+
+/** The table scrolls sideways; the buttons of a section stay in sight. */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    const [add] = canvas.getAllByRole("button", { name: /^Add property to/ });
+    await expect(add.getBoundingClientRect().right).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+  },
 };

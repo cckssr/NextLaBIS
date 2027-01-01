@@ -12,10 +12,13 @@ const REQUESTS = {
   DATASET: { method: "getDataSetTypes", entityKind: "DATA_SET" },
 };
 
+/** What openBIS calls a kind. */
+export const toDtoKind = (kind: TypeKind) => REQUESTS[kind].entityKind;
+
 export const toTypeId = (kind: TypeKind, code: string) =>
   dto("entitytype.id.EntityTypePermId", {
     permId: code,
-    entityKind: REQUESTS[kind].entityKind,
+    entityKind: toDtoKind(kind),
   });
 
 /** Loads a type as openBIS sends it, and its properties; `null` without one. */

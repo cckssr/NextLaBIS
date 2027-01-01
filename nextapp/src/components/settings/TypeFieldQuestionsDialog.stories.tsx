@@ -40,6 +40,7 @@ export const LostValues: Story = {
     );
     await expect(args.onAnswer).toHaveBeenCalledWith({
       deleteValuesOf: [first.code, second.code],
+      ignoresTrash: false,
       initialValues: {},
     });
   },
@@ -57,16 +58,42 @@ export const MissingValues: Story = {
     await userEvent.click(save);
     await expect(args.onAnswer).toHaveBeenCalledWith({
       deleteValuesOf: [],
+      ignoresTrash: false,
       initialValues: { OPERATOR: "Unknown" },
     });
   },
 };
 
-export const Both: Story = {
+/** Nobody can count values in the trash, and openBIS deletes them silently. */
+export const OnlyInTrash: Story = {
+  args: {
+    questions: {
+      valuesToDelete: {},
+      missingValues: {},
+      trash: { entityCount: 3, codes: [first.code] },
+    },
+  },
+  play: async ({ userEvent, args }) => {
+    await expect(
+      await screen.findByText(/^The trash has 3 objects of this type/),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete values and save" }),
+    );
+    await expect(args.onAnswer).toHaveBeenCalledWith({
+      deleteValuesOf: [],
+      initialValues: {},
+      ignoresTrash: true,
+    });
+  },
+};
+
+export const Everything: Story = {
   args: {
     questions: {
       valuesToDelete: { [first.code]: 12 },
       missingValues: { OPERATOR: 3 },
+      trash: { entityCount: 1, codes: [first.code] },
     },
   },
 };

@@ -78,6 +78,38 @@ export const SetByScript: Story = {
   },
 };
 
+/** openBIS accepts it, but then nobody can create an object in a form. */
+export const Warning: Story = {
+  args: {
+    field: {
+      assignment: { ...assignment, mandatory: true, showInEditView: false },
+      isRemoved: false,
+    },
+    warning:
+      "Mandatory, but not in the edit form: only an import can create entities of this type",
+  },
+};
+
+/** openBIS checks patterns only for data types that are one plain text. */
+export const WithoutPattern: Story = {
+  args: {
+    field: {
+      assignment: {
+        ...assignment,
+        pattern: undefined,
+        patternType: "NONE",
+        propertyType: { code: "DONE", label: "Done", dataType: "BOOLEAN" },
+      },
+      isRemoved: false,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("combobox", { name: "Allowed values of Done" }),
+    ).toBeDisabled();
+  },
+};
+
 export const ErrorState: Story = {
   name: "Error",
   args: {

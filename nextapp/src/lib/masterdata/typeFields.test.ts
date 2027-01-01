@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { getEntityTypeMock, saveTypeFieldsMock } from "./mockProvider";
 import { parseTypeFieldPatch } from "./parseTypeFieldPatch";
 import {
+  findImpossibleValues,
   findQuestions,
   NO_ANSWERS,
   toTypeFields,
@@ -38,21 +39,64 @@ it("asks about values that get lost, and entities that lack one", async () => {
     FULL: 5,
   };
   const ask = (answers = NO_ANSWERS) =>
-    findQuestions({ ...patch, answers }, 5, (code) => values[code]);
+    findQuestions(
+      { ...patch, answers },
+      5,
+      (code) => values[code],
+      () => 0,
+    );
   expect(await ask()).toEqual({
     valuesToDelete: { GONE: 2 },
     missingValues: { SOME: 2, NEW: 5 },
   });
   expect(
     await ask({
+      ...NO_ANSWERS,
       deleteValuesOf: ["GONE"],
       initialValues: { SOME: "a", NEW: "b" },
     }),
   ).toBeNull();
   // Unknown: openBIS has to say it.
   expect(
-    await findQuestions({ ...patch, fields: [] }, 5, () => null),
+    await findQuestions(
+      { ...patch, fields: [] },
+      5,
+      () => null,
+      () => 0,
+    ),
   ).toBeNull();
+});
+
+it("asks about the trash only if something there loses a value", async () => {
+  const base = [field("A"), field("B")];
+  const ask = (fields: TypeField[], ignoresTrash = false) =>
+    findQuestions(
+      { base, fields, answers: { ...NO_ANSWERS, ignoresTrash } },
+      0,
+      () => 0,
+      () => 2,
+    );
+  const unique = [field("B", { unique: true })];
+  expect(await ask(unique)).toEqual({
+    valuesToDelete: {},
+    missingValues: {},
+    trash: { entityCount: 2, codes: ["A", "B"] },
+  });
+  expect(await ask(unique, true)).toBeNull();
+  expect(
+    await ask([...base, field("NEW", { mandatory: true, unique: true })]),
+  ).toBeNull();
+});
+
+it("knows that one value for all is not unique", () => {
+  const fields = [field("A", { mandatory: true, unique: true })];
+  const find = (count: number) =>
+    findImpossibleValues(
+      { base: [], fields, answers: NO_ANSWERS },
+      { valuesToDelete: {}, missingValues: { A: count } },
+    );
+  expect(find(1)).toEqual({});
+  expect(find(2)).toEqual({ A: expect.stringContaining("2 entities") });
 });
 
 it("keeps a change of a mock type, and refuses one that is based on less", async () => {

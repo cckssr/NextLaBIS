@@ -45,12 +45,14 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 
 - **The list is saved as a whole.** openBIS cannot change one assignment, only replace all (`ListUpdateActionSet`). What the editor does not offer, such as a script, is sent back as it was. Semantic annotations stay.
 - **Nobody overwrites the change of somebody else.** openBIS has no version of a type, so `sendTypeFields` compares the stored properties with those the user started from.
-- **Two changes need an answer first** (`TypeFieldQuestions`, asked by `TypeFieldQuestionsDialog`): a removed property with values, because openBIS deletes them together with their history, and a property that becomes mandatory while entities have no value of it. openBIS has not changed anything until then.
+- **Some changes need an answer first** (`TypeFieldQuestions`, asked by `TypeFieldQuestionsDialog`): a removed property with values, because openBIS deletes them together with their history, and a property that becomes mandatory while entities have no value of it. openBIS has not changed anything until then.
 - **Only confirmed removals are forced.** They are an operation of their own before the new list, in the same transaction. If someone enters a value in the meantime, openBIS refuses and the user is asked again.
 - **openBIS counts arrays itself.** No search finds entities with a value of an `ARRAY_*` property, so the question comes from the refusal of openBIS.
-- **Entities in the trash are not counted.** openBIS removes their values without asking, and they come back without them.
+- **Entities in the trash lose their values silently.** openBIS neither asks nor can it count these values, so the question names how many entities of the type are in the trash (`countEntitiesInTrash`).
 - **Internal properties can only change their place within their section.** openBIS 7 marks such an assignment; on 20.10 it is one of an internal property type that the user `system` added. An administrator can add properties of their own to the types of the ELN.
 - **"Unique" can change only without values.** openBIS 7.1 ignores the change of an existing assignment without an error, so the property is removed and added again, which would delete the values.
-- **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist.
+- **A new property gets a pattern before it becomes mandatory.** openBIS 7.1 fails if both come in one step without a value for the entities, so `sendTypeFields` sends the list twice in one transaction.
+- **A value for all entities has limits.** It cannot reach a frozen entity, and for a unique property it can fill in only one.
+- **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist, and accepts patterns only for data types that are one plain text (`canHavePattern`).
 - **On 20.10, an OBJECT property cannot become mandatory with a value for the entities that exist.** The database refuses it, and the user is told to fill in the values first.
 - **Without an openBIS server,** the change lasts until the server restarts (`lib/mocks/changedTypes.ts`).

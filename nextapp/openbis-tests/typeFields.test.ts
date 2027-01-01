@@ -203,6 +203,32 @@ writes("tells at which property a value is wrong", async () => {
 });
 
 writes(
+  "says what is wrong with values, and with those nobody can enter",
+  async () => {
+    if (!is7) return;
+    const [TEXT_FIELD, ...others] = await loadFields();
+    expect(
+      await save([
+        { ...TEXT_FIELD, patternType: "VALUES", pattern: '"12", 13' },
+        ...others,
+      ]),
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: { [TEXT]: expect.stringMatching(/cannot read it/) },
+    });
+    expect(
+      await save([
+        TEXT_FIELD,
+        toField(NUMBER, { mandatory: true, unique: true }),
+      ]),
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: { [NUMBER]: expect.stringContaining("3 entities") },
+    });
+  },
+);
+
+writes(
   "removes a property with its values, but nothing that was not confirmed",
   async () => {
     const confirmed = { deleteValuesOf: [TEXT] };
@@ -279,5 +305,105 @@ writes("knows which properties of the ELN cannot be changed", async () => {
   ).toEqual({
     ok: false,
     formError: "You do not have the right to make this change.",
+  });
+});
+
+/** A type of its own, because the change depends on its entities. */
+async function withOwnType(
+  name: string,
+  run: (
+    code: string,
+    change: (
+      fields: TypeField[],
+      answers?: Partial<TypeFieldPatch["answers"]>,
+    ) => ReturnType<typeof sendTypeFields>,
+    createObject: (text: string | null) => Promise<unknown>,
+  ) => Promise<void>,
+) {
+  const code = `NLB_${name}_${stamp}`;
+  const text = `${code}_TEXT`;
+  await callOpenbis(session, "createPropertyTypes", [
+    [
+      dto("property.create.PropertyTypeCreation", {
+        code: text,
+        label: text,
+        description: "Test",
+        dataType: "VARCHAR",
+      }),
+    ],
+  ]);
+  await callOpenbis(session, "createSampleTypes", [
+    [dto("sample.create.SampleTypeCreation", { code })],
+  ]);
+  const ownSpace = await createTestSpace(session, name);
+  let count = 0;
+  try {
+    await run(
+      text,
+      async (fields, answers = {}) =>
+        sendTypeFields(session, "OBJECT", code, {
+          base: await loadFields(code),
+          fields,
+          answers: { ...NO_ANSWERS, ...answers },
+        }),
+      async (value) => {
+        const [id] = await callOpenbis<unknown[]>(session, "createSamples", [
+          [
+            dto("sample.create.SampleCreation", {
+              typeId: toTypeId(code),
+              spaceId: dto("space.id.SpacePermId", { permId: ownSpace.code }),
+              code: `O${count++}`,
+              properties: value ? { [text]: value } : {},
+            }),
+          ],
+        ]);
+        return id;
+      },
+    );
+  } finally {
+    await ownSpace.remove();
+    const reason = { reason: "Test of NextLaBIS" };
+    await callOpenbis(session, "deleteSampleTypes", [
+      [toTypeId(code)],
+      dto("sample.delete.SampleTypeDeletionOptions", reason),
+    ]);
+    await callOpenbis(session, "deletePropertyTypes", [
+      [dto("property.id.PropertyTypePermId", { permId: text })],
+      dto("property.delete.PropertyTypeDeletionOptions", reason),
+    ]);
+  }
+}
+
+writes("asks before entities in the trash lose values", async () => {
+  await withOwnType("TRASH", async (text, change, createObject) => {
+    await change([toField(text)]);
+    const id = await createObject("a");
+    const deletion = await callOpenbis(session, "deleteSamples", [
+      [id],
+      dto("sample.delete.SampleDeletionOptions", { reason: "Test" }),
+    ]);
+    expect(await change([])).toEqual({
+      ok: false,
+      questions: {
+        valuesToDelete: {},
+        missingValues: {},
+        trash: { entityCount: 1, codes: [text] },
+      },
+    });
+    expect(await change([], { ignoresTrash: true })).toEqual({ ok: true });
+    // It would block its space.
+    await callOpenbis(session, "revertDeletions", [[deletion]]);
+  });
+});
+
+writes("makes a new property mandatory together with a pattern", async () => {
+  if (!is7) return;
+  await withOwnType("PATTERN", async (text, change) => {
+    const field = toField(text, {
+      mandatory: true,
+      patternType: "PATTERN",
+      pattern: "[a-z]+",
+    });
+    expect(await change([field])).toEqual({ ok: true });
   });
 });

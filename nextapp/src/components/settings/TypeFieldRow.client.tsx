@@ -26,7 +26,7 @@ import {
 import type { KeyboardEvent } from "react";
 
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
-import type { EditedField } from "@/lib/masterdata/fieldEditor";
+import { canHavePattern, type EditedField } from "@/lib/masterdata/fieldEditor";
 import type {
   PropertyAssignment,
   PropertyPatternType,
@@ -55,6 +55,8 @@ export interface TypeFieldRowProps {
   canLimitValues: boolean;
   /** What openBIS refused about it. */
   error?: string;
+  /** What may be wrong with its settings. */
+  warning?: string;
   /** Why the pattern is not complete. */
   patternError?: string;
   isDragged: boolean;
@@ -75,6 +77,7 @@ export function TypeFieldRow({
   isNew,
   canLimitValues,
   error,
+  warning,
   patternError,
   isDragged,
   drop,
@@ -165,10 +168,17 @@ export function TypeFieldRow({
           {assignment.plugin &&
             ` · set by the script ${assignment.plugin.name}`}
         </Text>
-        {error && (
+        {error ? (
           <Text size="xs" c="danger" role="alert">
             {error}
           </Text>
+        ) : (
+          warning &&
+          !isRemoved && (
+            <Text size="xs" c="warning" role="status">
+              {warning}
+            </Text>
+          )
         )}
       </Table.Td>
       {isRemoved ? (
@@ -223,7 +233,10 @@ export function TypeFieldRow({
                     data={PATTERN_TYPES}
                     value={patternType}
                     allowDeselect={false}
-                    disabled={isLocked}
+                    disabled={
+                      isLocked ||
+                      (patternType === "NONE" && !canHavePattern(propertyType))
+                    }
                     onChange={(value) =>
                       value &&
                       onChange({ patternType: value as PropertyPatternType })

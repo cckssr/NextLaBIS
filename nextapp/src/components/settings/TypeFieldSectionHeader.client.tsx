@@ -61,7 +61,12 @@ export function TypeFieldSectionHeader({
       data-drop={isDropPlace ? "below" : undefined}
     >
       <Table.Th scope="rowgroup" colSpan={columnCount} pt="md" fw={400}>
-        <Group justify="space-between" wrap="nowrap" align="flex-start">
+        <Group
+          justify="space-between"
+          wrap="nowrap"
+          align="flex-start"
+          className={classes.visiblePart}
+        >
           {/* The name; openBIS keeps that of a section with its own properties. */}
           {isUntitled || isLocked ? (
             <Text

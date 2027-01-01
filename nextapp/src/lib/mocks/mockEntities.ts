@@ -72,6 +72,20 @@ export function getMockSpaces(): OpenbisSpace[] {
     .map(withMockChanges);
 }
 
+/** How many entities of a type were deleted since the server started. */
+export const countMockTrash = (
+  kind: "OBJECT" | "COLLECTION" | "DATASET",
+  typeCode: string,
+): number =>
+  [
+    ...{
+      OBJECT: [...allMockObjects, ...createdObjects],
+      COLLECTION: [...allMockCollections, ...createdCollections],
+      DATASET: allMockDatasets,
+    }[kind],
+  ].filter((entity) => entity.type.code === typeCode && isMockDeleted(entity))
+    .length;
+
 /** Entities by permId. */
 const byPermId = <T extends OpenbisEntity>(entities: readonly T[]) =>
   new Map<string, T>(entities.map((entity) => [entity.permId, entity]));

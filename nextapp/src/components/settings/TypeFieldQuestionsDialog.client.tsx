@@ -35,7 +35,7 @@ export interface TypeFieldQuestionsDialogProps {
  */
 export function TypeFieldQuestionsDialog({
   kind,
-  questions: { valuesToDelete, missingValues },
+  questions: { valuesToDelete, missingValues, trash },
   assignments,
   onSearchObjects,
   onCancel,
@@ -46,6 +46,8 @@ export function TypeFieldQuestionsDialog({
     assignments.map(({ propertyType: { code, label } }) => [code, label]),
   );
   const deleted = Object.entries(valuesToDelete);
+  const losesValues = deleted.length > 0 || trash !== undefined;
+  const labelOf = (code: string) => labels.get(code) ?? code;
   const missing = useMemo(
     () =>
       assignments
@@ -69,6 +71,7 @@ export function TypeFieldQuestionsDialog({
     if (!patch) return;
     onAnswer({
       deleteValuesOf: deleted.map(([code]) => code),
+      ignoresTrash: trash !== undefined,
       initialValues: Object.fromEntries(
         Object.entries(patch.properties ?? {}).map(([code, value]) => [
           code,
@@ -83,7 +86,7 @@ export function TypeFieldQuestionsDialog({
       opened
       onClose={onCancel}
       title={
-        deleted.length > 0
+        losesValues
           ? "Delete values for good?"
           : `Values for the ${noun}s that exist`
       }
@@ -101,11 +104,19 @@ export function TypeFieldQuestionsDialog({
             <List size="sm">
               {deleted.map(([code, count]) => (
                 <List.Item key={code} style={{ overflowWrap: "anywhere" }}>
-                  {labels.get(code) ?? code}: in {formatCount(count, noun)}
+                  {labelOf(code)}: in {formatCount(count, noun)}
                 </List.Item>
               ))}
             </List>
           </Stack>
+        )}
+        {/* What openBIS would delete without a word. */}
+        {trash && (
+          <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+            The trash has {formatCount(trash.entityCount, noun)} of this type.
+            If someone brings them back, they have lost their values of{" "}
+            {trash.codes.map(labelOf).join(", ")}.
+          </Text>
         )}
         {/* Values for what becomes mandatory. */}
         {missing.length > 0 && (
@@ -138,10 +149,10 @@ export function TypeFieldQuestionsDialog({
             Back to editing
           </Button>
           <Button
-            color={deleted.length > 0 ? "danger" : undefined}
+            color={losesValues ? "danger" : undefined}
             onClick={handleConfirm}
           >
-            {deleted.length > 0 ? "Delete values and save" : "Save"}
+            {losesValues ? "Delete values and save" : "Save"}
           </Button>
         </Group>
       </Stack>

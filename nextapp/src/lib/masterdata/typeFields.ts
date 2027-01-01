@@ -27,6 +27,8 @@ export interface TypeFieldAnswers {
   initialValues: Record<string, string>;
   /** Codes of the removed properties whose values may be deleted for good. */
   deleteValuesOf: string[];
+  /** Entities in the trash may lose their values, too. */
+  ignoresTrash: boolean;
 }
 
 export interface TypeFieldPatch {
@@ -43,6 +45,8 @@ export interface TypeFieldQuestions {
   valuesToDelete: Record<string, number>;
   /** How many have no value of a property that becomes mandatory. */
   missingValues: Record<string, number>;
+  /** Entities in the trash, which lose their values of these properties. */
+  trash?: { entityCount: number; codes: string[] };
 }
 
 export type TypeFieldResult =
@@ -67,6 +71,7 @@ export type SaveTypeFields = (
 export const NO_ANSWERS: TypeFieldAnswers = {
   initialValues: {},
   deleteValuesOf: [],
+  ignoresTrash: false,
 };
 
 export const TYPE_CHANGED_ERROR =
@@ -125,6 +130,17 @@ export const findRemoved = ({ base, fields }: TypeFieldPatch): string[] =>
     .map(({ code }) => code)
     .filter((code) => !fields.some((field) => field.code === code));
 
+/**
+ * Codes of the kept properties whose "Unique" changes. openBIS 7 has to remove
+ * and add them again.
+ */
+export const findReassigned = ({ base, fields }: TypeFieldPatch): string[] =>
+  fields
+    .filter(({ code, unique }) =>
+      base.some((old) => old.code === code && old.unique !== unique),
+    )
+    .map(({ code }) => code);
+
 /** Codes of the properties that every entity needs from now on. */
 export const findNewlyMandatory = ({ base, fields }: TypeFieldPatch) =>
   fields
@@ -139,14 +155,17 @@ export const findNewlyMandatory = ({ base, fields }: TypeFieldPatch) =>
  *
  * @param countValues How many entities have a value of a property;
  *   `null` if that is not known, so that saving has to show it
+ * @param countTrash How many entities of the type are in the trash, where
+ *   nobody can count values
  * @returns `null` if nothing is
  */
 export async function findQuestions(
   patch: TypeFieldPatch,
   entityCount: number,
   countValues: (code: string) => number | null | Promise<number | null>,
+  countTrash: () => number | Promise<number>,
 ): Promise<TypeFieldQuestions | null> {
-  const { initialValues, deleteValuesOf } = patch.answers;
+  const { initialValues, deleteValuesOf, ignoresTrash } = patch.answers;
   const known = new Set(patch.base.map(({ code }) => code));
   const count = async (codes: string[], toNumber: (values: number) => number) =>
     Object.fromEntries(
@@ -159,7 +178,8 @@ export async function findQuestions(
         )
       ).filter(([, number]) => number > 0),
     );
-  const [valuesToDelete, missingValues] = await Promise.all([
+  const codes = [...findRemoved(patch), ...findReassigned(patch)];
+  const [valuesToDelete, missingValues, entitiesInTrash] = await Promise.all([
     count(
       findRemoved(patch).filter((code) => !deleteValuesOf.includes(code)),
       (values) => values,
@@ -168,8 +188,37 @@ export async function findQuestions(
       findNewlyMandatory(patch).filter((code) => !(code in initialValues)),
       (values) => entityCount - values,
     ),
+    codes.length > 0 && !ignoresTrash ? countTrash() : 0,
   ]);
-  return Object.keys({ ...valuesToDelete, ...missingValues }).length > 0
-    ? { valuesToDelete, missingValues }
+  const hasQuestion =
+    entitiesInTrash > 0 ||
+    Object.keys({ ...valuesToDelete, ...missingValues }).length > 0;
+  return hasQuestion
+    ? {
+        valuesToDelete,
+        missingValues,
+        ...(entitiesInTrash > 0 && {
+          trash: { entityCount: entitiesInTrash, codes },
+        }),
+      }
     : null;
 }
+
+/**
+ * The properties that no answer can make mandatory: all entities would get the
+ * same value, which is not unique then.
+ *
+ * @returns Errors by the code of the property; empty without any
+ */
+export const findImpossibleValues = (
+  { fields }: TypeFieldPatch,
+  { missingValues }: TypeFieldQuestions,
+): Record<string, string> =>
+  Object.fromEntries(
+    fields
+      .filter(({ code, unique }) => unique && missingValues[code] > 1)
+      .map(({ code }) => [
+        code,
+        `${missingValues[code]} entities have no value, and one for all of them would not be unique. Enter the values first, then make it mandatory.`,
+      ]),
+  );

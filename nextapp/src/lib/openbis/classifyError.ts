@@ -39,7 +39,7 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["conflict", /^Can not remove property type /s],
   ["conflict", /^Cannot change assignment to mandatory\. /s],
   ["conflict", /^Existing property '.*' does not match the new pattern!/s],
-  ["validation", /^Wrong range format: /s],
+  ["validation", /^Wrong (range|value) format: /s],
   // What Java says about a regular expression, e.g. "Unclosed group near index 3".
   ["validation", /^[A-Z][^\n]*? near index \d+\n/s],
   ["permission", /^(Internal property|Property) assignments? .*system user/s],

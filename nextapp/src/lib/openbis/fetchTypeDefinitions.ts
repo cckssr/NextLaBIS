@@ -9,9 +9,14 @@ import type {
 } from "@/lib/masterdata/model";
 import { toPropertyTypeSummary } from "@/lib/masterdata/propertyUsage";
 import { TYPE_KINDS } from "@/lib/masterdata/typeHref";
-import type { EntityTypeDto, PropertyTypeDto, SearchResultDto } from "./dto";
+import type {
+  DeletionDto,
+  EntityTypeDto,
+  PropertyTypeDto,
+  SearchResultDto,
+} from "./dto";
 import { createDtoReader } from "./dtoReader";
-import { fetchEntityTypeDto } from "./fetchEntityType";
+import { fetchEntityTypeDto, toDtoKind } from "./fetchEntityType";
 import { NAMED_TYPE, PROPERTY_TYPE } from "./fetchOptions";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import {
@@ -116,6 +121,34 @@ export async function countEntities(
     [all(ofType(typeCode), ...values), count],
   );
   return totalCount;
+}
+
+const TRASH = dto("deletion.fetchoptions.DeletionFetchOptions", {
+  deletedObjects: dto("deletion.fetchoptions.DeletedObjectFetchOptions"),
+});
+
+/**
+ * Counts the entities of a type in the trash. openBIS has no search for them,
+ * so this loads what all deletions contain.
+ */
+export async function countEntitiesInTrash(
+  session: OpenbisSession,
+  kind: TypeKind,
+  typeCode: string,
+): Promise<number> {
+  const result = await callOpenbis<SearchResultDto<DeletionDto>>(
+    session,
+    "searchDeletions",
+    [dto("deletion.search.DeletionSearchCriteria"), TRASH],
+  );
+  const reader = createDtoReader(result);
+  return result.objects
+    .flatMap((deletion) => reader.read(deletion).deletedObjects)
+    .map((object) => reader.read(object))
+    .filter(
+      ({ entityKind, entityTypeCode }) =>
+        entityKind === toDtoKind(kind) && entityTypeCode === typeCode,
+    ).length;
 }
 
 /**

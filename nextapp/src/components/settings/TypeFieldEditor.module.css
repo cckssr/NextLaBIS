@@ -6,3 +6,18 @@
 .row[data-drop="below"] {
   box-shadow: inset 0 -2px 0 var(--mantine-color-text);
 }
+
+/* The table can be wider than the window. What spans all its columns stays in
+   the part that is visible. */
+.scrollArea {
+  container-type: inline-size;
+}
+
+.visiblePart {
+  position: sticky;
+  left: var(--table-horizontal-spacing, var(--mantine-spacing-xs));
+  width: min(
+    100%,
+    100cqi - 2 * var(--table-horizontal-spacing, var(--mantine-spacing-xs))
+  );
+}
