@@ -34,12 +34,14 @@ const meta = {
     hasApproval: false,
     errors: {},
     isDragged: false,
-    onChange: fn(),
-    onPasteRows: fn(() => false),
-    onEnter: fn(),
-    onStep: fn(),
-    onRemove: fn(),
-    onRestore: fn(),
+    actions: {
+      onChange: fn(),
+      onPasteRows: fn(() => false),
+      onEnter: fn(),
+      onStep: fn(),
+      onRemove: fn(),
+      onRestore: fn(),
+    },
   },
 } satisfies Meta<typeof TermRow>;
 
@@ -49,8 +51,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByLabelText("Label of HEXANE"), "s{Enter}");
-    await expect(args.onChange).toHaveBeenCalledWith({ label: "n-Hexanes" });
-    await expect(args.onEnter).toHaveBeenCalled();
+    await expect(args.actions.onChange).toHaveBeenCalledWith(term.id, {
+      label: "n-Hexanes",
+    });
+    await expect(args.actions.onEnter).toHaveBeenCalled();
   },
 };
 
@@ -58,7 +62,9 @@ export const New: Story = {
   args: { term: { ...term, id: "new:1", code: "", label: "", isNew: true } },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByLabelText("Code of the new term"), "a");
-    await expect(args.onChange).toHaveBeenCalledWith({ code: "A" });
+    await expect(args.actions.onChange).toHaveBeenCalledWith("new:1", {
+      code: "A",
+    });
   },
 };
 
@@ -72,7 +78,9 @@ export const Unofficial: Story = {
     await userEvent.click(
       canvas.getByRole("checkbox", { name: "HEXANE is official" }),
     );
-    await expect(args.onChange).toHaveBeenCalledWith({ official: true });
+    await expect(args.actions.onChange).toHaveBeenCalledWith(term.id, {
+      official: true,
+    });
   },
 };
 
@@ -82,7 +90,7 @@ export const Removed: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Undo removal of HEXANE" }),
     );
-    await expect(args.onRestore).toHaveBeenCalled();
+    await expect(args.actions.onRestore).toHaveBeenCalled();
   },
 };
 

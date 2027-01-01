@@ -38,6 +38,8 @@ import {
 import {
   checkVocabulary,
   cleanVocabulary,
+  findTermErrors,
+  type TermSettings,
   type VocabularySettings,
 } from "./vocabulary";
 import {
@@ -135,8 +137,8 @@ export const deleteEntityType = (kind: TypeKind, code: string) =>
 /** Checks the settings before they are sent. */
 async function sendVocabulary(
   input: VocabularySettings,
-  send: typeof sendNewVocabulary,
-  mock: typeof createVocabularyMock,
+  send: typeof sendVocabularySettings,
+  mock: typeof changeVocabularyMock,
 ): Promise<TypeChangeResult> {
   const settings = cleanVocabulary(input);
   const fieldErrors = checkVocabulary(settings);
@@ -148,8 +150,18 @@ async function sendVocabulary(
   );
 }
 
-export const createVocabulary = (settings: VocabularySettings) =>
-  sendVocabulary(settings, sendNewVocabulary, createVocabularyMock);
+export async function createVocabulary(
+  settings: VocabularySettings,
+  terms: TermSettings[],
+): Promise<TypeChangeResult> {
+  if (findTermErrors(terms).some(hasErrors))
+    return { ok: false, formError: "openBIS cannot store one of the terms." };
+  return sendVocabulary(
+    settings,
+    (session, cleaned) => sendNewVocabulary(session, cleaned, terms),
+    (cleaned) => createVocabularyMock(cleaned, terms),
+  );
+}
 
 export const changeVocabulary = (settings: VocabularySettings) =>
   sendVocabulary(settings, sendVocabularySettings, changeVocabularyMock);

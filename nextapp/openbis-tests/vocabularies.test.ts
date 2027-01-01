@@ -113,6 +113,18 @@ writes("creates, changes, and deletes a vocabulary", async () => {
   expect(await fetchVocabulary(session, settings.code)).toBeNull();
 });
 
+writes("creates a vocabulary with its terms, or nothing", async () => {
+  const settings = { ...EMPTY_VOCABULARY, code: code("FULL") };
+  const terms = [term("C", { label: "See" }), term("A:1"), term("B")];
+  await expect(
+    sendNewVocabulary(session, settings, [...terms, term("C")]),
+  ).rejects.toThrow();
+  expect(await fetchVocabulary(session, settings.code)).toBeNull();
+  await sendNewVocabulary(session, settings, terms);
+  expect(await loadTerms("FULL")).toEqual(terms);
+  await sendVocabularyDeletion(session, settings.code);
+});
+
 writes("saves terms in the order of the user", async () => {
   await sendNewVocabulary(session, {
     ...EMPTY_VOCABULARY,

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { getTypeChoicesMock } from "@/lib/masterdata/mockProvider";
 import {
@@ -28,6 +28,7 @@ const meta = {
         code,
       }),
     ),
+    onCreateVocabulary: fn(async ({ code }) => ({ ok: true as const, code })),
     onDone: fn(),
     onCancel: fn(),
   },
@@ -82,6 +83,33 @@ export const Vocabulary: Story = {
     await expect(
       canvas.getByRole("combobox", { name: /^Vocabulary/ }),
     ).toBeVisible();
+  },
+};
+
+/** A missing vocabulary does not end the work on the property type. */
+export const NewVocabulary: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: /^Data type/ }));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^CONTROLLEDVOCABULARY/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "New vocabulary" }),
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText(/^Code/), "solvents");
+    await userEvent.type(dialog.getByLabelText("Terms"), "Hexane");
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Create vocabulary" }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole("combobox", { name: /^Vocabulary/ })).toHaveValue(
+        "SOLVENTS",
+      ),
+    );
+    // It is not the form of the property type that was sent.
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(canvas.queryByText("Required")).toBeNull();
   },
 };
 

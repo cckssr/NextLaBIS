@@ -78,7 +78,8 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 
 `lib/masterdata/vocabulary.ts` holds the rules. Code, description, and the address of a term are changed in `VocabularyDialog` (`PATCH /api/vocabularies/<code>/settings`), the terms in an editor that sends one `TermPatch` to `PATCH /api/vocabularies/<code>`: the terms as they were, all terms in their new order, and the replacements for removed ones. `sendTerms` turns it into one transaction, and refuses it if somebody else has changed the terms.
 
-- **A new vocabulary starts without terms,** so the editor opens next. Rows copied from a spreadsheet (code, label, and description) become terms when they are pasted into the code of a new one; names without a code get one.
+- **A new vocabulary starts without terms,** so the editor opens next. Rows copied from a spreadsheet (code, label, and description) become terms when they are pasted into the code of a new one; names without a code get one. Rows of terms that are there already change them, empty cells change nothing, and the names of the columns are left out.
+- **The form for a property type can create a missing vocabulary,** with its terms, because no editor opens there.
 - **The address of a term** (`urlTemplate`) needs `${term}` where the code belongs. Only `http` and `https` become links.
 - **A term that entities have needs a replacement.** openBIS refuses the removal without saying which term it is, so `sendTerms` counts the entities, and `ReplaceTermsDialog` asks. The replacement happens in the same transaction. Entities in the trash block it even then, and the user is told so.
 - **Each new term and each move is an operation of its own.** If one operation contains several, openBIS 20.10 gives new terms the same place, and both versions mix up moves. `planTermMoves` finds the fewest moves.

@@ -6,7 +6,13 @@ import {
 } from "@/lib/entities/entityCode";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import type { PropertyDataType } from "@/lib/properties/model";
-import { suggestCode, type SettingErrors } from "./typeSettings";
+import {
+  checkLength,
+  MAX_CODE,
+  MAX_LABEL,
+  suggestCode,
+  type SettingErrors,
+} from "./typeSettings";
 
 /** A vocabulary in the list of all. */
 export interface VocabularySummary {
@@ -86,8 +92,9 @@ export const EMPTY_VOCABULARY: VocabularySettings = {
 export const VOCABULARY_CHANGED_ERROR =
   "Someone else has changed this vocabulary in the meantime. Load the page again to start from the current terms.";
 
-/** Longest label that openBIS stores. */
-const MAX_LABEL_LENGTH = 128;
+/** More does not fit into the database of openBIS. */
+const MAX_TERM_CODE = 50;
+const MAX_URL = 250;
 
 /** Where a term stands in the address template. */
 const PLACEHOLDER = "${term}";
@@ -118,18 +125,18 @@ const checkTermCode = (code: string): string | null =>
 export function findTermErrors(
   terms: readonly TermSettings[],
 ): SettingErrors<TermSettings>[] {
-  const codes = terms.map(({ code }) => code);
-  return terms.map(({ code, label }, index) => {
+  const taken = new Set<string>();
+  return terms.map(({ code, label }) => {
     const codeError = !code
       ? "Required"
-      : codes.indexOf(code) < index
+      : taken.has(code)
         ? "This code is taken already"
-        : checkTermCode(code);
+        : (checkTermCode(code) ?? checkLength(code, MAX_TERM_CODE));
+    taken.add(code);
+    const labelError = checkLength(label, MAX_LABEL);
     return {
       ...(codeError && { code: codeError }),
-      ...(label.length > MAX_LABEL_LENGTH && {
-        label: `At most ${MAX_LABEL_LENGTH} characters`,
-      }),
+      ...(labelError && { label: labelError }),
     };
   });
 }
@@ -140,14 +147,17 @@ export function checkVocabulary({
   urlTemplate,
 }: VocabularySettings): SettingErrors<VocabularySettings> {
   const normalized = normalizeEntityCode(code);
-  const codeError = normalized ? validateEntityCode(normalized) : "Required";
+  const codeError = normalized
+    ? (validateEntityCode(normalized) ?? checkLength(normalized, MAX_CODE))
+    : "Required";
   const template = urlTemplate.trim();
+  const urlError =
+    template && !toTermUrl(template, "X")
+      ? `Start with https:// and put ${PLACEHOLDER} where the code belongs`
+      : checkLength(template, MAX_URL);
   return {
     ...(codeError && { code: codeError }),
-    ...(template &&
-      !toTermUrl(template, "X") && {
-        urlTemplate: `Start with https:// and put ${PLACEHOLDER} where the code belongs`,
-      }),
+    ...(urlError && { urlTemplate: urlError }),
   };
 }
 
@@ -165,24 +175,78 @@ export const toTermUrl = (template: string, code: string): string | null =>
     ? template.replaceAll(PLACEHOLDER, encodeURIComponent(code))
     : null;
 
-/**
- * Terms from rows of a spreadsheet: code, label, and description. If there
- * are only names, they become the labels.
- */
-export const parseTermRows = (text: string): TermSettings[] =>
-  text
+/** A row of a spreadsheet. Empty cells stay empty. */
+export interface TermRowInput {
+  code: string;
+  label: string;
+  description: string;
+  /** What stood in the place of the code, if it is none. */
+  name: string;
+}
+
+/** Reads the columns code, label, and description, or only names. */
+export function parseTermRows(text: string): TermRowInput[] {
+  const rows = text
     .split(/\r?\n/)
     .map((row) => row.split("\t").map((cell) => cell.trim()))
-    .filter(([first]) => first)
+    .filter(([first]) => first);
+  const hasHeader =
+    rows.length > 1 &&
+    /^code$/i.test(rows[0][0]) &&
+    /^(label)?$/i.test(rows[0][1] ?? "");
+  return rows
+    .slice(hasHeader ? 1 : 0)
     .map(([first, label = "", description = ""]) => {
       const code = first.toUpperCase();
       return {
-        code: checkTermCode(code) ? suggestCode(first) : code,
-        label: label || (first === code ? "" : first),
+        code: checkTermCode(code)
+          ? suggestCode(first).slice(0, MAX_TERM_CODE)
+          : code,
+        label,
         description,
-        official: true,
+        name: first === code ? "" : first,
       };
     });
+}
+
+/** A new term of a row; a name is its label if there is no other. */
+export const toTerm = ({
+  code,
+  label,
+  description,
+  name,
+}: TermRowInput): TermSettings => ({
+  code,
+  label: label || name,
+  description,
+  official: true,
+});
+
+/**
+ * Changes the terms that have rows already; empty cells change nothing, and a
+ * removed term comes back. Terms of openBIS stay as they are.
+ *
+ * @returns The terms in their old order, and the rows for new ones
+ */
+export function applyTermRows<
+  T extends TermSettings & { isInternal: boolean; isRemoved: boolean },
+>(terms: readonly T[], rows: readonly TermRowInput[]) {
+  const known = new Set(terms.map(({ code }) => code));
+  const byCode = new Map(rows.map((row) => [row.code, row]));
+  return {
+    terms: terms.map((term): T => {
+      const row = byCode.get(term.code);
+      if (!row || term.isInternal) return term;
+      return {
+        ...term,
+        label: row.label || term.label,
+        description: row.description || term.description,
+        isRemoved: false,
+      };
+    }),
+    added: rows.filter(({ code }) => !known.has(code)),
+  };
+}
 
 /** Positions of a longest part of the list that is in order already. */
 function findSorted(ranks: readonly number[]): Set<number> {
@@ -221,10 +285,10 @@ export function planTermMoves(
   to: readonly string[],
   fixed: readonly string[] = [],
 ): TermMove[] {
-  const kept = to.filter((code) => from.includes(code));
-  const ranks = from
-    .filter((code) => to.includes(code))
-    .map((code) => to.indexOf(code));
+  const before = new Set(from);
+  const kept = to.filter((code) => before.has(code));
+  const places = new Map(to.map((code, index) => [code, index]));
+  const ranks = from.flatMap((code) => places.get(code) ?? []);
   const isSorted =
     kept.length === to.length &&
     ranks.every((rank, index) => index === 0 || ranks[index - 1] < rank);
@@ -256,6 +320,17 @@ export function parseTermPatch(body: unknown): TermPatch | null {
     isRecord(replacements) &&
     Object.values(replacements).every((code) => typeof code === "string")
     ? { base, terms, replacements: replacements as Record<string, string> }
+    : null;
+}
+
+/** A new vocabulary and its terms; `null` if the browser sent something else. */
+export function parseNewVocabulary(
+  body: unknown,
+): { settings: VocabularySettings; terms: TermSettings[] } | null {
+  if (!isRecord(body) || !Array.isArray(body.terms)) return null;
+  const settings = parseVocabulary(body.settings);
+  return settings && body.terms.every(isTerm)
+    ? { settings, terms: body.terms }
     : null;
 }
 

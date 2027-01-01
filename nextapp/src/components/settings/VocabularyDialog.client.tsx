@@ -27,6 +27,7 @@ export function VocabularyDialog({
       onClose={onClose}
       title={form.stored ? `Settings of ${form.stored.code}` : "New vocabulary"}
       closeOnClickOutside={false}
+      closeOnEscape={false}
       closeButtonProps={{ "aria-label": "Close" }}
     >
       <VocabularyForm {...form} onCancel={onClose} />

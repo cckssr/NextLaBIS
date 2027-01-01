@@ -65,7 +65,7 @@ import {
 import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
-import classes from "./TypeFieldEditor.module.css";
+import classes from "./rowDrag.module.css";
 import { getDropSide, useRowDrag } from "./useRowDrag";
 
 const UNDO_TIME_MS = 10_000;

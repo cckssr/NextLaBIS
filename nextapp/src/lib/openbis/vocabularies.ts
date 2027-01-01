@@ -6,6 +6,7 @@ import {
   VOCABULARY_CHANGED_ERROR,
   type TermPatch,
   type TermPatchResult,
+  type TermSettings,
   type VocabularyDetails,
   type VocabularySettings,
   type VocabularySummary,
@@ -149,18 +150,53 @@ export async function fetchVocabulary(
   };
 }
 
+/**
+ * Each term is an operation of its own: openBIS 20.10 gives all terms of one
+ * operation the same place.
+ */
+const toTermCreations = (
+  vocabularyCode: string,
+  terms: readonly TermSettings[],
+) =>
+  terms.map(({ code, label, description, official }) =>
+    dto("vocabulary.create.CreateVocabularyTermsOperation", {
+      creations: [
+        dto("vocabulary.create.VocabularyTermCreation", {
+          vocabularyId: toId(vocabularyCode),
+          code,
+          label: label || null,
+          description: description || null,
+          official,
+        }),
+      ],
+    }),
+  );
+
+/** All operations or none, one after the other. */
+const execute = (session: OpenbisSession, operations: unknown[]) =>
+  callOpenbis(session, "executeOperations", [
+    operations,
+    dto("operation.SynchronousOperationExecutionOptions", {
+      executeInOrder: true,
+    }),
+  ]);
+
 export async function sendNewVocabulary(
   session: OpenbisSession,
   { code, description, urlTemplate }: VocabularySettings,
+  terms: readonly TermSettings[] = [],
 ): Promise<void> {
-  await callOpenbis(session, "createVocabularies", [
-    [
-      dto("vocabulary.create.VocabularyCreation", {
-        code,
-        description: description || null,
-        urlTemplate: urlTemplate || null,
-      }),
-    ],
+  await execute(session, [
+    dto("vocabulary.create.CreateVocabulariesOperation", {
+      creations: [
+        dto("vocabulary.create.VocabularyCreation", {
+          code,
+          description: description || null,
+          urlTemplate: urlTemplate || null,
+        }),
+      ],
+    }),
+    ...toTermCreations(code, terms),
   ]);
 }
 
@@ -273,20 +309,7 @@ export async function sendTerms(
       : planTermMoves(orderBefore, order, fixed);
 
   const operations = [
-    // One operation each: openBIS 20.10 gives all terms of one the same place.
-    ...added.map(({ code, label, description, official }) =>
-      dto("vocabulary.create.CreateVocabularyTermsOperation", {
-        creations: [
-          dto("vocabulary.create.VocabularyTermCreation", {
-            vocabularyId: toId(vocabularyCode),
-            code,
-            label: label || null,
-            description: description || null,
-            official,
-          }),
-        ],
-      }),
-    ),
+    ...toTermCreations(vocabularyCode, added),
     ...(updates.length > 0 ? [toUpdate(updates)] : []),
     // One operation each: within one, openBIS mixes up the places.
     ...moves.map(({ code, after }) =>
@@ -318,12 +341,7 @@ export async function sendTerms(
   ];
   if (operations.length === 0) return { ok: true };
   try {
-    await callOpenbis(session, "executeOperations", [
-      operations,
-      dto("operation.SynchronousOperationExecutionOptions", {
-        executeInOrder: true,
-      }),
-    ]);
+    await execute(session, operations);
     return { ok: true };
   } catch (error) {
     if (!(error instanceof OpenbisError)) throw error;

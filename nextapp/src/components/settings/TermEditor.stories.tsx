@@ -85,6 +85,27 @@ export const PasteRows: Story = {
   },
 };
 
+/** A list that was changed in a spreadsheet can come back as a whole. */
+export const PasteChanges: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add term" }));
+    await userEvent.paste(
+      "Code\tLabel\tDescription\nTOLUENE\tMethylbenzene\nWATER\tWater\tPolar\nDMSO",
+    );
+    await expect(canvas.getByLabelText("Label of TOLUENE")).toHaveValue(
+      "Methylbenzene",
+    );
+    // Empty cells change nothing.
+    await expect(canvas.getByLabelText("Description of TOLUENE")).toHaveValue(
+      "Aromatic",
+    );
+    await expect(canvas.getByLabelText("Code of the new term")).toHaveValue(
+      "DMSO",
+    );
+    await expect(canvas.getByText(/^3 unsaved changes/)).toBeVisible();
+  },
+};
+
 /** The arrow keys on the handle move a term, and the focus goes with it. */
 export const Reorder: Story = {
   play: async ({ canvas, userEvent, args }) => {

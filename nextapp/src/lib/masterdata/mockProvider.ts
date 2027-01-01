@@ -59,6 +59,7 @@ import {
   findRemovedTerms,
   VOCABULARY_CHANGED_ERROR,
   type SaveTerms,
+  type TermSettings,
   type VocabularyDetails,
   type VocabularySettings,
   type VocabularySummary,
@@ -420,10 +421,15 @@ export const getVocabularyMock = (code: string): VocabularyDetails | null =>
 
 export function createVocabularyMock(
   settings: VocabularySettings,
+  terms: TermSettings[] = [],
 ): TypeChangeResult {
   const { code } = settings;
   if (getVocabularyMock(code)) return CODE_TAKEN;
-  setMockVocabulary(code, { ...settings, isInternal: false, terms: [] });
+  setMockVocabulary(code, {
+    ...settings,
+    isInternal: false,
+    terms: terms.map((term) => ({ ...term, isInternal: false })),
+  });
   return { ok: true, code };
 }
 

@@ -13,13 +13,16 @@ import {
 } from "./mockProvider";
 import { EMPTY_PROPERTY_TYPE } from "./typeSettings";
 import {
+  applyTermRows,
   checkVocabulary,
   EMPTY_VOCABULARY,
   findTermErrors,
+  parseNewVocabulary,
   parseTermPatch,
   parseTermRows,
   parseVocabulary,
   planTermMoves,
+  toTerm,
   toTermSettings,
   toTermUrl,
   type TermSettings,
@@ -55,13 +58,15 @@ describe("findTermErrors", () => {
         term(""),
         term("A B"),
         term("OK", { label: "x".repeat(129) }),
+        term("X".repeat(51)),
       ]),
     ).toEqual([
       {},
       { code: "This code is taken already" },
       { code: "Required" },
       { code: expect.stringContaining("letters") },
-      { label: "At most 128 characters" },
+      { label: "Use at most 128 characters" },
+      { code: "Use at most 50 characters" },
     ]);
   });
 });
@@ -92,13 +97,41 @@ describe("toTermUrl", () => {
 
 describe("parseTermRows", () => {
   it("reads code, label, and description, or only names", () => {
-    expect(
-      parseTermRows("h225\tFlammable\tLiquid\r\n\r\nDiethyl ether\nH301"),
-    ).toEqual([
+    const text = "h225\tFlammable\tLiquid\r\n\r\nDiethyl ether\nH301";
+    expect(parseTermRows(text).map(toTerm)).toEqual([
       term("H225", { label: "Flammable", description: "Liquid" }),
       term("DIETHYL_ETHER", { label: "Diethyl ether" }),
       term("H301"),
     ]);
+  });
+});
+
+describe("applyTermRows", () => {
+  const stored = (code: string, more = {}) => ({
+    ...term(code, { label: "Old", description: "Old" }),
+    isInternal: false,
+    isRemoved: false,
+    ...more,
+  });
+
+  it("changes terms that exist, without the names of the columns", () => {
+    const terms = [
+      stored("A"),
+      stored("B", { isRemoved: true }),
+      stored("C", { isInternal: true }),
+      stored("D"),
+    ];
+    const rows = parseTermRows("Code\tLabel\nA\tNew\nb\nC\tNew\nE\tNew");
+    const { terms: changed, added } = applyTermRows(terms, rows);
+    expect(changed).toEqual([
+      { ...terms[0], label: "New" },
+      stored("B"),
+      terms[2],
+      terms[3],
+    ]);
+    // It is the same object, so its row does not render again.
+    expect(changed[3]).toBe(terms[3]);
+    expect(added.map(toTerm)).toEqual([term("E", { label: "New" })]);
   });
 });
 
@@ -136,6 +169,9 @@ describe("requests", () => {
     expect(parseTermPatch({ ...patch, replacements: { B: 1 } })).toBeNull();
     expect(parseVocabulary(EMPTY_VOCABULARY)).toEqual(EMPTY_VOCABULARY);
     expect(parseVocabulary({ code: "A" })).toBeNull();
+    const body = { settings: EMPTY_VOCABULARY, terms: [term("A")] };
+    expect(parseNewVocabulary(body)).toEqual(body);
+    expect(parseNewVocabulary({ ...body, terms: undefined })).toBeNull();
   });
 });
 

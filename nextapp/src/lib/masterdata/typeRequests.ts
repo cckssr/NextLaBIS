@@ -12,7 +12,7 @@ import {
   VOCABULARIES_HREF,
   vocabularyHref,
 } from "./typeHref";
-import type { SaveTerms, VocabularySettings } from "./vocabulary";
+import type { SaveTerms, TermSettings, VocabularySettings } from "./vocabulary";
 import type {
   EntityTypeSettings,
   PropertyTypeSettings,
@@ -123,8 +123,10 @@ export const requestEntityTypeChange = (
 export const requestEntityTypeDeletion = (kind: TypeKind, code: string) =>
   send("DELETE", toRoute(typeHref(kind, code), "/api/types"));
 
-export const requestNewVocabulary = (settings: VocabularySettings) =>
-  send("POST", toRoute(VOCABULARIES_HREF, "/api"), settings);
+export const requestNewVocabulary = (
+  settings: VocabularySettings,
+  terms: TermSettings[] = [],
+) => send("POST", toRoute(VOCABULARIES_HREF, "/api"), { settings, terms });
 
 export const requestVocabularyChange = (settings: VocabularySettings) =>
   send(

@@ -80,7 +80,7 @@ export function VocabularyActions({
         stored={{ code, description, urlTemplate }}
         opened={dialog === "settings"}
         onClose={close}
-        onSubmit={onChange}
+        onSubmit={(settings) => onChange(settings)}
         onDone={() => {
           showDone(`Settings of ${code} saved`);
           close();

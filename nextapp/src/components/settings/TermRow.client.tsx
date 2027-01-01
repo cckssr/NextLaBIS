@@ -17,7 +17,7 @@ import {
   IconDotsVertical,
   IconTrash,
 } from "@tabler/icons-react";
-import type { ClipboardEvent, KeyboardEvent } from "react";
+import { memo, type ClipboardEvent, type KeyboardEvent } from "react";
 
 import type { SettingErrors } from "@/lib/masterdata/typeSettings";
 import type {
@@ -39,6 +39,21 @@ export interface EditedTerm extends VocabularyTermDetails {
   wasOfficial: boolean;
 }
 
+/**
+ * What the user can do with a row. The list passes the same object each time,
+ * so that only the rows that differ render again.
+ */
+export interface TermRowActions {
+  onChange: (id: string, change: Partial<TermSettings>) => void;
+  /** Rows of a spreadsheet; `true` if they became terms. */
+  onPasteRows: (id: string, text: string) => boolean;
+  /** Enter in one of the fields. */
+  onEnter: (id: string) => void;
+  onStep: (id: string, step: -1 | 1) => void;
+  onRemove: (id: string) => void;
+  onRestore: (id: string) => void;
+}
+
 export interface TermRowProps {
   term: EditedTerm;
   /** Shows the column about approval. */
@@ -47,41 +62,32 @@ export interface TermRowProps {
   isDragged: boolean;
   /** A dragged term would go here. */
   drop?: "above" | "below";
-  onChange: (change: Partial<TermSettings>) => void;
-  /** Rows of a spreadsheet; `true` if they became terms. */
-  onPasteRows: (text: string) => boolean;
-  /** Enter in one of the fields. */
-  onEnter: () => void;
-  onStep: (step: -1 | 1) => void;
-  onRemove: () => void;
-  onRestore: () => void;
+  actions: TermRowActions;
 }
 
 /** One term of a vocabulary, to change, move, or remove. */
-export function TermRow({
+export const TermRow = memo(function TermRow({
   term,
   hasApproval,
   errors,
   isDragged,
   drop,
-  onChange,
-  onPasteRows,
-  onEnter,
-  onStep,
-  onRemove,
-  onRestore,
+  actions,
 }: TermRowProps) {
   const { id, code, label, description, isNew, isRemoved, isInternal } = term;
   const name = code || "the new term";
+  const onChange = (change: Partial<TermSettings>) =>
+    actions.onChange(id, change);
+  const onStep = (step: -1 | 1) => actions.onStep(id, step);
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    onEnter();
+    actions.onEnter(id);
   }
 
   function handlePaste(event: ClipboardEvent) {
-    if (onPasteRows(event.clipboardData.getData("text/plain")))
+    if (actions.onPasteRows(id, event.clipboardData.getData("text/plain")))
       event.preventDefault();
   }
 
@@ -142,7 +148,7 @@ export function TermRow({
               variant="default"
               flex="none"
               aria-label={`Undo removal of ${name}`}
-              onClick={onRestore}
+              onClick={() => actions.onRestore(id)}
             >
               Undo
             </Button>
@@ -227,7 +233,7 @@ export function TermRow({
                   <Menu.Item
                     color="danger"
                     leftSection={<IconTrash size={14} aria-hidden />}
-                    onClick={onRemove}
+                    onClick={() => actions.onRemove(id)}
                   >
                     Remove
                   </Menu.Item>
@@ -239,4 +245,4 @@ export function TermRow({
       )}
     </Table.Tr>
   );
-}
+});

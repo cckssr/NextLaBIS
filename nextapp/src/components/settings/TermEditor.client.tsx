@@ -13,17 +13,20 @@ import {
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { EntityEditBar } from "@/components/shared/EntityEdit/EntityEditBar.client";
 import { EntityLeaveGuard } from "@/components/shared/EntityEdit/EntityLeaveGuard.client";
 import { vocabularyHref } from "@/lib/masterdata/typeHref";
 import { requestTerms } from "@/lib/masterdata/typeRequests";
+import type { SettingErrors } from "@/lib/masterdata/typeSettings";
 import {
+  applyTermRows,
   areSameTerms,
   findTermErrors,
   parseTermRows,
   planTermMoves,
+  toTerm,
   toTermSettings,
   type SaveTerms,
   type TermSettings,
@@ -31,7 +34,11 @@ import {
 } from "@/lib/masterdata/vocabulary";
 import { formatCount } from "@/lib/utils/pluralize";
 import { ReplaceTermsDialog } from "./ReplaceTermsDialog.client";
-import { TermRow, type EditedTerm } from "./TermRow.client";
+import {
+  TermRow,
+  type EditedTerm,
+  type TermRowActions,
+} from "./TermRow.client";
 import { getDropSide, useRowDrag } from "./useRowDrag";
 
 const UNDO_TIME_MS = 10_000;
@@ -54,6 +61,10 @@ const toNew = (term: TermSettings): EditedTerm => ({
   isInternal: false,
   wasOfficial: true,
 });
+
+/** One object for all, so that their rows do not render again. */
+const NO_ERRORS: SettingErrors<TermSettings> = {};
+const NO_REFUSALS: Record<string, string> = {};
 
 const EMPTY_TERM: TermSettings = {
   code: "",
@@ -84,7 +95,7 @@ export function TermEditor({
   const [error, setError] = useState<{ text: string; code?: string } | null>(
     null,
   );
-  const [refused, setRefused] = useState<Record<string, string>>({});
+  const [refused, setRefused] = useState(NO_REFUSALS);
   /** An empty code shows its error only once the user wanted to save. */
   const [showsAllErrors, setShowsAllErrors] = useState(false);
   const [usedTerms, setUsedTerms] = useState<Record<string, number> | null>(
@@ -97,11 +108,13 @@ export function TermEditor({
 
   const kept = terms.filter((term) => !term.isRemoved);
   const allErrors = new Map(
-    findTermErrors(kept).map((errors, index) => [kept[index].id, errors]),
+    findTermErrors(kept).flatMap((errors, index) =>
+      Object.keys(errors).length > 0 ? [[kept[index].id, errors]] : [],
+    ),
   );
   const errorsOf = ({ id, code }: EditedTerm) => {
-    const errors = allErrors.get(id) ?? {};
-    const shown = code || showsAllErrors ? errors : {};
+    const errors = allErrors.get(id) ?? NO_ERRORS;
+    const shown = code || showsAllErrors ? errors : NO_ERRORS;
     return refused[code] ? { ...shown, code: refused[code] } : shown;
   };
   const hasApproval = terms.some((term) => !term.wasOfficial);
@@ -149,39 +162,72 @@ export function TermEditor({
       setTerms(terms.filter((t) => t.id !== id).toSpliced(index, 0, term));
   }
 
-  function handleStep(term: EditedTerm, step: -1 | 1) {
-    const index = terms.indexOf(term) + step;
-    if (index < 0 || index >= terms.length) return;
-    moveTo(term.id, index);
-    setAnnouncement(
-      `${term.code} is number ${index + 1} of ${terms.length} terms`,
-    );
-    focusNext.current = `[data-handle="${CSS.escape(term.id)}"]`;
-  }
-
-  function change(id: string, next: Partial<EditedTerm>) {
-    setTerms((now) =>
-      now.map((term) => (term.id === id ? { ...term, ...next } : term)),
-    );
-    setRefused({});
-  }
-
   function handleAdd() {
     const term = toNew(EMPTY_TERM);
-    setTerms([...terms, term]);
+    setTerms((now) => [...now, term]);
     focusNext.current = `[data-field="${CSS.escape(term.id)}"] input`;
   }
 
-  /** Puts the rows in the place of the new term they were pasted into. */
-  function handlePasteRows(id: string, text: string): boolean {
-    if (!/[\t\n]/.test(text.trim())) return false;
-    const pasted = parseTermRows(text).map(toNew);
-    if (pasted.length === 0) return false;
-    setTerms(terms.flatMap((term) => (term.id === id ? pasted : [term])));
-    setAnnouncement(`${formatCount(pasted.length, "term")} added`);
-    focusNext.current = `[data-field="${CSS.escape(pasted.at(-1)!.id)}"] input`;
-    return true;
-  }
+  /** The terms for what the rows do, which stays the same all the time. */
+  const latest = useRef(terms);
+  useLayoutEffect(() => {
+    latest.current = terms;
+  }, [terms]);
+
+  const [rowActions] = useState((): TermRowActions => {
+    const change = (id: string, next: Partial<EditedTerm>) => {
+      setTerms((now) =>
+        now.map((term) => (term.id === id ? { ...term, ...next } : term)),
+      );
+      setRefused(NO_REFUSALS);
+    };
+    return {
+      onChange: change,
+      onEnter: (id) => {
+        const last = latest.current.at(-1);
+        if (last?.id === id && last.code) handleAdd();
+      },
+      onStep: (id, step) => {
+        const now = latest.current;
+        const index = now.findIndex((term) => term.id === id);
+        const next = index + step;
+        if (index === -1 || next < 0 || next >= now.length) return;
+        setTerms(now.toSpliced(index, 1).toSpliced(next, 0, now[index]));
+        setAnnouncement(
+          `${now[index].code} is number ${next + 1} of ${now.length} terms`,
+        );
+        focusNext.current = `[data-handle="${CSS.escape(id)}"]`;
+      },
+      // New terms take the place of the one they were pasted into.
+      onPasteRows: (id, text) => {
+        if (!/[\t\n]/.test(text.trim())) return false;
+        const rows = parseTermRows(text);
+        if (rows.length === 0) return false;
+        const now = latest.current;
+        const index = now.findIndex((term) => term.id === id);
+        const changed = applyTermRows(now.toSpliced(index, 1), rows);
+        const added = changed.added.map((row) => toNew(toTerm(row)));
+        setTerms(changed.terms.toSpliced(index, 0, ...added));
+        setAnnouncement(
+          `${formatCount(added.length, "term")} added, ${rows.length - added.length} changed`,
+        );
+        const lastId = added.at(-1)?.id ?? rows.at(-1)!.code;
+        focusNext.current = `[data-field="${CSS.escape(lastId)}"] input`;
+        return true;
+      },
+      onRemove: (id) =>
+        setTerms((now) =>
+          now.flatMap((term) =>
+            term.id !== id
+              ? [term]
+              : term.isNew
+                ? []
+                : [{ ...term, isRemoved: true }],
+          ),
+        ),
+      onRestore: (id) => change(id, { isRemoved: false }),
+    };
+  });
 
   function handleShowField(id: string) {
     const row = tableRef.current?.querySelector<HTMLElement>(
@@ -201,7 +247,7 @@ export function TermEditor({
     }
     const before = terms;
     setTerms(toEdited(stored));
-    setRefused({});
+    setRefused(NO_REFUSALS);
     setError(null);
     setShowsAllErrors(false);
     const undoId = `discarded-${vocabularyCode}`;
@@ -232,7 +278,7 @@ export function TermEditor({
   async function save(replacements: Record<string, string>) {
     setUsedTerms(null);
     setError(null);
-    setRefused({});
+    setRefused(NO_REFUSALS);
     const wrong = kept.find(
       ({ id }) => Object.keys(allErrors.get(id) ?? {}).length > 0,
     );
@@ -265,7 +311,7 @@ export function TermEditor({
         return;
       }
       setUsedTerms(result.usedTerms ?? null);
-      setRefused(result.fieldErrors ?? {});
+      setRefused(result.fieldErrors ?? NO_REFUSALS);
       if (result.formError)
         setError({ text: result.formError, code: result.errorCode });
     } catch {
@@ -292,8 +338,9 @@ export function TermEditor({
         </Button>
       </Group>
       <Text size="sm" c="dimmed">
-        To add many terms, copy the columns code, label, and description from a
-        spreadsheet and paste them into the code of a new term.
+        To add or change many terms, copy the columns code, label, and
+        description from a spreadsheet and paste them into the code of a new
+        term. Empty cells change nothing.
       </Text>
       {/* The terms in the order of a field. */}
       <ScrollArea viewportRef={tableRef}>
@@ -310,7 +357,7 @@ export function TermEditor({
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody data-section="terms">
-            {terms.map((term, index) => (
+            {terms.map((term) => (
               <TermRow
                 key={term.id}
                 term={term}
@@ -318,18 +365,7 @@ export function TermEditor({
                 errors={errorsOf(term)}
                 isDragged={draggedId === term.id}
                 drop={getDropSide(place, term.id)}
-                onChange={(next) => change(term.id, next)}
-                onPasteRows={(text) => handlePasteRows(term.id, text)}
-                onEnter={() => {
-                  if (index === terms.length - 1 && term.code) handleAdd();
-                }}
-                onStep={(step) => handleStep(term, step)}
-                onRemove={() =>
-                  term.isNew
-                    ? setTerms(terms.filter(({ id }) => id !== term.id))
-                    : change(term.id, { isRemoved: true })
-                }
-                onRestore={() => change(term.id, { isRemoved: false })}
+                actions={rowActions}
               />
             ))}
             {terms.length === 0 && (

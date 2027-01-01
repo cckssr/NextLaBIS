@@ -229,10 +229,10 @@ export const suggestCode = (name: string): string =>
     .replace(/^_|_$/g, "");
 
 /** More does not fit into the database of openBIS. */
-const MAX_CODE = 100;
-const MAX_LABEL = 128;
+export const MAX_CODE = 100;
+export const MAX_LABEL = 128;
 
-const checkLength = (text: string, max: number) =>
+export const checkLength = (text: string, max: number) =>
   text.length > max ? `Use at most ${max} characters` : undefined;
 
 function checkCode(code: string): string | undefined {

@@ -7,6 +7,10 @@ import {
   checkVocabulary,
   cleanVocabulary,
   EMPTY_VOCABULARY,
+  findTermErrors,
+  parseTermRows,
+  toTerm,
+  type TermSettings,
   type VocabularySettings,
 } from "@/lib/masterdata/vocabulary";
 import { SettingsFormFooter } from "./SettingsFormFooter.client";
@@ -15,14 +19,31 @@ import { useSettingsForm } from "./useSettingsForm";
 export interface VocabularyFormProps {
   /** The settings it has now; without them, the form creates one. */
   stored?: VocabularySettings;
-  onSubmit: (settings: VocabularySettings) => Promise<TypeChangeResult>;
+  /** Asks for the terms, too, where no editor for them opens next. */
+  withTerms?: boolean;
+  onSubmit: (
+    settings: VocabularySettings,
+    terms: TermSettings[],
+  ) => Promise<TypeChangeResult>;
   onDone: (code: string) => void;
   onCancel: () => void;
 }
 
+/** The first thing that is wrong with the terms. */
+function findTermsError(terms: readonly TermSettings[]): string | undefined {
+  const errors = findTermErrors(terms);
+  const index = errors.findIndex(({ code, label }) => code ?? label);
+  if (index === -1) return undefined;
+  const { code, label } = errors[index];
+  return `Row ${index + 1}, ${terms[index].code || "no code"}: ${code ?? label}`;
+}
+
+const toTerms = (text: string) => parseTermRows(text).map(toTerm);
+
 /** Creates a vocabulary, or changes what it has besides its terms. */
 export function VocabularyForm({
   stored,
+  withTerms = false,
   onSubmit,
   onDone,
   onCancel,
@@ -30,15 +51,21 @@ export function VocabularyForm({
   const isNew = stored === undefined;
   const initial = stored ?? EMPTY_VOCABULARY;
   const { values, set, field, submit, sending, failure } = useSettingsForm({
-    initial,
-    check: checkVocabulary,
-    onSubmit: (settings) => onSubmit(cleanVocabulary(settings)),
+    initial: { ...initial, terms: "" },
+    check: ({ terms, ...settings }) => {
+      const error = findTermsError(toTerms(terms));
+      return { ...checkVocabulary(settings), ...(error && { terms: error }) };
+    },
+    onSubmit: ({ terms, ...settings }) =>
+      onSubmit(cleanVocabulary(settings), toTerms(terms)),
     onDone,
   });
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        // The dialog can belong to another form.
+        event.stopPropagation();
         void submit();
       }}
       noValidate
@@ -73,6 +100,21 @@ export function VocabularyForm({
           value={values.description}
           onChange={(event) => set({ description: event.currentTarget.value })}
         />
+        {/* What to choose from. */}
+        {withTerms && (
+          <Textarea
+            label="Terms"
+            description="One in each line, or the columns code, label, and description of a spreadsheet"
+            placeholder={"Hexane\nToluene"}
+            autosize
+            minRows={4}
+            maxRows={12}
+            spellCheck={false}
+            {...field("terms")}
+            value={values.terms}
+            onChange={(event) => set({ terms: event.currentTarget.value })}
+          />
+        )}
         {/* Website that explains the terms. */}
         <TextInput
           label="Address of a term"
@@ -84,7 +126,13 @@ export function VocabularyForm({
           onChange={(event) => set({ urlTemplate: event.currentTarget.value })}
         />
         <SettingsFormFooter
-          action={isNew ? "Create and add terms" : "Save"}
+          action={
+            !isNew
+              ? "Save"
+              : withTerms
+                ? "Create vocabulary"
+                : "Create and add terms"
+          }
           sending={sending}
           disabled={
             !isNew &&

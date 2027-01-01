@@ -30,12 +30,35 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Create and add terms" }),
     );
-    await expect(args.onSubmit).toHaveBeenCalledWith({
-      code: "SOLVENTS",
-      description: "Liquids",
-      urlTemplate: "",
-    });
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      { code: "SOLVENTS", description: "Liquids", urlTemplate: "" },
+      [],
+    );
     await expect(args.onDone).toHaveBeenCalledWith("SOLVENTS");
+  },
+};
+
+/** In the form for a property type, no editor for the terms opens next. */
+export const WithTerms: Story = {
+  args: { withTerms: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(canvas.getByLabelText(/^Code/), "solvents");
+    const terms = canvas.getByLabelText("Terms");
+    await userEvent.type(terms, "Hexane{Enter}Hexane");
+    const create = canvas.getByRole("button", { name: "Create vocabulary" });
+    await userEvent.click(create);
+    await expect(
+      canvas.getByText("Row 2, HEXANE: This code is taken already"),
+    ).toBeVisible();
+    await userEvent.type(terms, "s");
+    await userEvent.click(create);
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "SOLVENTS" }),
+      [
+        expect.objectContaining({ code: "HEXANE", label: "Hexane" }),
+        expect.objectContaining({ code: "HEXANES", label: "Hexanes" }),
+      ],
+    );
   },
 };
 
