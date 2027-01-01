@@ -56,7 +56,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `fetchSearchOptions.ts`, `searchFilterCriteria.ts` | The filters of the search: what they offer, and their criteria |
 | `searchHit.ts` | Translates DTOs into results of a search |
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
-| `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one |
+| `changeAfsFiles.ts` | [Renames, moves, and deletes](#changing-files) files of an object or a collection, and creates folders |
+| `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one or its preview |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
 ## Rules of the API
@@ -139,9 +140,19 @@ Both servers take a file in parts, and NextLaBIS passes each part on as it arriv
 - **A part can have 10 MiB at most**, and names only certain characters (`uploadItems.ts`): no `&`, `*`, or `°`, and accents only as one character (NFC).
 - **AFS keeps its trash and its snapshots among the files**, in `/.afs.trash` and `/.afs.snapshots`. The official UI creates snapshots. The list leaves both out, as well as temporary files.
 
+### Changing files
+
+Only AFS can change files. All of this was tested on 7.1.0.
+
+- **Never move a folder into itself.** AFS confirms it, and then refuses every access to the files of this entity, even after a restart. `isPossibleMove` prevents it, in the browser and on the server.
+- **Moving also renames**, creates missing folders, and refuses a path that is taken.
+- **Deleting moves to `/.afs.trash`**, to the same path, and moving brings back from there. AFS puts two deleted folders with the same path together, so that bringing one back also brings back files of the other. If a file in the trash has the name of a folder in the path, AFS confirms the deletion and does nothing, but nobody can open or move the file afterwards. In both cases, `trashAfsEntry` first gives the file or folder a unique name.
+- **AFS makes the preview of an image**, a JPEG of at most 1980 pixels, for PNG, JPEG, GIF, BMP, and TIFF up to 100 MB. For everything else, a damaged image, and the extension `.tif` instead of `.tiff`, the answer is empty.
+- **The data store has no preview.** NextLaBIS shows the files of datasets themselves, if a browser can show their type.
+
 ### Who can upload
 
-Both ways need the right to create datasets, files of objects and collections also the right to change these. `getRights` follows the [capability role map](https://openbis.readthedocs.io/en/latest/system-documentation/configuration/optional-application-server-configuration.html#changing-the-capability-role-map) of the server, and so do the buttons of NextLaBIS. To take the upload from normal users, an administrator of openBIS adds this line to the file `capabilities` in the folder `etc` of the application server, and restarts it (tested on 7.1.0 and 20.10.13):
+Both ways need the right to create datasets. Files of objects and collections also need the right to change these, and AFS asks for the right to create datasets only for the first file or folder of an entity. `getRights` follows the [capability role map](https://openbis.readthedocs.io/en/latest/system-documentation/configuration/optional-application-server-configuration.html#changing-the-capability-role-map) of the server, and so do the buttons of NextLaBIS. To take the upload from normal users, an administrator of openBIS adds this line to the file `capabilities` in the folder `etc` of the application server, and restarts it (tested on 7.1.0 and 20.10.13):
 
 ```
 CREATE_DATASET: SPACE_POWER_USER

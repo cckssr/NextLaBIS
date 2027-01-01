@@ -290,6 +290,14 @@ export const afsFiles: OpenbisFile[] = [
     lastModified: date("2026-02-13T09:20:00Z"),
   },
   {
+    ownerPermId: objectInCollection.permId,
+    path: "/spectra/pl_map.tiff",
+    name: "pl_map.tiff",
+    directory: false,
+    size: 2_310_400,
+    lastModified: date("2026-02-13T09:42:00Z"),
+  },
+  {
     ownerPermId: collectionBatch001.permId,
     path: "/batch_protocol.pdf",
     name: "batch_protocol.pdf",

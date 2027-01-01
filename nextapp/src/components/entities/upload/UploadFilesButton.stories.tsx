@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
+import { useEffect } from "react";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import type { UploadEntityFiles } from "@/lib/files/uploadFiles";
 import { permId } from "@/lib/mocks/entityBuilders";
 import { mockFile } from "@/lib/mocks/mockUploads";
+import {
+  resetOpenFolders,
+  useOpenFolder,
+} from "@/components/entities/files/useOpenFolder";
 import { UploadFilesButton } from "./UploadFilesButton.client";
 
 const meta = {
@@ -14,6 +19,7 @@ const meta = {
     nextjs: { appDirectory: true },
     docs: { story: { inline: false, height: "420px" } },
   },
+  beforeEach: resetOpenFolders,
   args: {
     owner: { kind: "OBJECT", permId: permId("20260212143005123-3001") },
     files: [{ path: "/spectra/pl_595nm.csv" }],
@@ -119,5 +125,38 @@ export const StoppedHalfway: Story = {
     await expect(dialog.queryByText("a.csv")).toBeNull();
     await expect(uploadButton(dialog)).toBeEnabled();
     await expect(getRouter().refresh).toHaveBeenCalledOnce();
+  },
+};
+
+/** They go into the folder that is open in the list. */
+export const IntoTheOpenFolder: Story = {
+  render: function WithOpenFolder(args) {
+    const [, openFolder] = useOpenFolder(args.owner.permId);
+    useEffect(() => openFolder("/spectra"), [openFolder]);
+    return <UploadFilesButton {...args} />;
+  },
+  play: async (context) => {
+    const { args, userEvent } = context;
+    const dialog = await choose(context, mockFile("pl_595nm.csv"));
+    await expect(
+      dialog.getByText("Upload files to spectra"),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(dialog.getByText(/with this name already/)).toBeVisible(),
+    );
+    await userEvent.click(dialog.getByRole("button", { name: /^Remove/ }));
+    await userEvent.upload(
+      screen
+        .getByRole("dialog")
+        .querySelector<HTMLInputElement>("input[type=file]")!,
+      mockFile("b.csv"),
+    );
+    await dialog.findByText("b.csv");
+    await userEvent.click(uploadButton(dialog));
+    await expect(args.onUpload).toHaveBeenCalledWith(
+      args.owner,
+      [expect.objectContaining({ path: "spectra/b.csv" })],
+      expect.anything(),
+    );
   },
 };

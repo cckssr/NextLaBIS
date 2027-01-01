@@ -44,8 +44,15 @@ export interface ColumnDef extends TableColumn {
   sortable?: boolean;
   /** Key of a URL in each row; the cell links to it, unless it is empty. */
   linkKey?: string;
-  /** The link saves a file instead of opening a page. @default false */
-  download?: boolean;
+  /**
+   * Replaces what the cell shows, e.g. by a button. Sorting and the search
+   * still use the value.
+   */
+  render?: (row: TableRow) => ReactNode;
+  /** The heading is only for screen readers. @default false */
+  hiddenLabel?: boolean;
+  /** Stays at the right edge when the table scrolls. @default false */
+  sticky?: boolean;
   /** Words to set in bold in the cells. */
   highlight?: string[];
   /** CSS width; without it, the content decides. */
@@ -74,6 +81,8 @@ interface SortableTableProps<T extends TableRow> {
   emptyMessage?: string;
   /** Key of a value that identifies a row; the first column without it. */
   rowKey?: keyof T;
+  /** Rows with `true` under this key stay above the others. */
+  firstKey?: keyof T;
   /** Replaces the table's own search field. */
   searchInput?: ReactNode;
   /** Shows the table's own search field. */
@@ -92,20 +101,12 @@ function columnWidth({ width, minWidth }: ColumnDef): CSSProperties {
 
 interface CellLinkProps {
   href: string;
-  /** Saves a file instead of opening a page. */
-  download?: boolean;
   children: ReactNode;
 }
 
-function CellLink({ href, download, children }: CellLinkProps) {
-  const style = { href, inherit: true, fw: 500 };
-  // `Link` would load the file as soon as it is in view.
-  return download ? (
-    <Anchor {...style} download>
-      {children}
-    </Anchor>
-  ) : (
-    <Anchor {...style} component={Link}>
+function CellLink({ href, children }: CellLinkProps) {
+  return (
+    <Anchor component={Link} href={href} inherit fw={500}>
       {children}
     </Anchor>
   );
@@ -202,6 +203,7 @@ export function SortableTable<T extends TableRow>({
   searchPlaceholder = "Search by any field",
   emptyMessage = "Nothing found",
   rowKey,
+  firstKey,
   searchInput,
   showSearch = true,
   searchValue,
@@ -221,8 +223,11 @@ export function SortableTable<T extends TableRow>({
   const visibleRows = useMemo(() => {
     if (isSorted) return data;
     const found = filterRows(data, currentSearch, columns);
-    return sorting ? sortRows(found, sorting.key, sorting.descending) : found;
-  }, [data, isSorted, sorting, currentSearch, columns]);
+    const sorted = sorting
+      ? sortRows(found, sorting.key, sorting.descending)
+      : found;
+    return firstKey ? sortRows(sorted, String(firstKey), true) : sorted;
+  }, [data, isSorted, sorting, currentSearch, columns, firstKey]);
 
   const sortByColumn = (key: string) =>
     (server?.onSort ?? setInternalSorting)({
@@ -243,9 +248,15 @@ export function SortableTable<T extends TableRow>({
       }
     >
       {columns.map((col) => (
-        <Table.Td key={col.key} style={columnWidth(col)}>
-          {col.linkKey && row[col.linkKey] && cellText(row, col) ? (
-            <CellLink href={String(row[col.linkKey])} download={col.download}>
+        <Table.Td
+          key={col.key}
+          className={col.sticky ? classes.sticky : undefined}
+          style={columnWidth(col)}
+        >
+          {col.render ? (
+            col.render(row)
+          ) : col.linkKey && row[col.linkKey] && cellText(row, col) ? (
+            <CellLink href={String(row[col.linkKey])}>
               <CellText row={row} column={col} />
             </CellLink>
           ) : (
@@ -301,7 +312,11 @@ export function SortableTable<T extends TableRow>({
                   onSort={() => sortByColumn(col.key)}
                   style={columnWidth(col)}
                 >
-                  {col.label}
+                  {col.hiddenLabel ? (
+                    <VisuallyHidden>{col.label}</VisuallyHidden>
+                  ) : (
+                    col.label
+                  )}
                 </Th>
               ))}
             </Table.Tr>

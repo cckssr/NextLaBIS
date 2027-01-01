@@ -13,6 +13,8 @@ export interface EntityFiles {
    * and datasets of the kinds `CONTAINER` and `LINK`.
    */
   files: OpenbisFile[] | null;
+  /** Paths of its folders, which can be empty; only for `files` from AFS. */
+  folders?: string[];
   /** Why the files could not be loaded; `files` is then empty. */
   filesError?: string;
 }

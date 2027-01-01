@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { answerOrStatus } from "@/lib/auth/answerWith";
+import { answerOrStatus, answerWith } from "@/lib/auth/answerWith";
 import { isRecord } from "@/lib/entities/requestBody";
+import { changeFiles } from "@/lib/files/changeFiles";
+import { parseFileChange } from "@/lib/files/fileChanges";
 import { parseFileParams } from "@/lib/files/fileParams";
 import { getFileContent } from "@/lib/files/getFileContent";
 import { readPartData } from "@/lib/files/readPartData";
@@ -56,17 +58,32 @@ export async function PUT(request: NextRequest) {
   });
 }
 
-/** Reads the JSON of a request about an upload; `null` if it is none. */
-async function readUpload(request: NextRequest) {
+/** Reads the JSON of a request and its owner; `null` if it is none. */
+async function readBody(request: NextRequest) {
   // Forms of other websites cannot send this type.
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return null;
   const body: unknown = await request.json().catch(() => null);
   if (!isRecord(body)) return null;
   const owner = parseUploadOwner(body.owner);
-  return owner && isUploadId(body.upload)
-    ? { owner, uploadId: body.upload, path: body.path, size: body.size }
-    : null;
+  return owner && { body, owner };
+}
+
+/** The same for a request about an upload. */
+async function readUpload(request: NextRequest) {
+  const read = await readBody(request);
+  if (!read || !isUploadId(read.body.upload)) return null;
+  const { owner, body } = read;
+  const { path, size } = body;
+  return { owner, uploadId: read.body.upload, path, size };
+}
+
+/** Moves, renames, or deletes a file or folder, or creates a folder. */
+export async function PATCH(request: NextRequest) {
+  const read = await readBody(request);
+  const change = read && parseFileChange(read.body.change);
+  if (!change) return new NextResponse(null, { status: 400 });
+  return answerWith(() => changeFiles(read.owner, change));
 }
 
 /** Adds a file whose parts have all arrived to its object or collection. */

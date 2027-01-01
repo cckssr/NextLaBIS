@@ -1,32 +1,87 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
+import type { ChangeFiles } from "@/lib/files/fileChanges";
 import { fileHref } from "@/lib/files/fileParams";
 import { afsFiles } from "@/lib/mocks/entityShapes/entityShapeCases";
+import { mockImageHref } from "@/lib/mocks/mockUploads";
+import type { OpenbisFile } from "@/lib/model/OpenBISModel";
+import { resetOpenFolders } from "@/components/entities/files/useOpenFolder";
 import { FileTable } from "./FileTable.client";
 
-const files = afsFiles.filter(({ directory }) => !directory);
-const [spectrum] = files;
+const [spectrum] = afsFiles.filter(({ directory }) => !directory);
+
+const file = (path: string, size = 48_213): OpenbisFile => ({
+  ...spectrum,
+  path,
+  name: path.slice(path.lastIndexOf("/") + 1),
+  size,
+});
+
+const files = [
+  file("/notes.txt", 830),
+  file("/setup.png", 1_048_576),
+  file("/spectra/pl_595nm.csv"),
+  file("/spectra/raw/pl_595nm.dat"),
+];
 
 const meta = {
   title: "Entities/Tables/FileTable",
   component: FileTable,
-  args: { files, kind: "OBJECT" },
+  parameters: { nextjs: { appDirectory: true } },
+  beforeEach: resetOpenFolders,
+  args: {
+    files,
+    folders: ["/empty"],
+    kind: "OBJECT",
+    ownerPermId: spectrum.ownerPermId,
+    onChange: fn<ChangeFiles>(async (_owner, { type }) =>
+      type === "trash"
+        ? { ok: true, trashPath: "/.afs.trash/notes.txt" }
+        : { ok: true },
+    ),
+    imageHref: mockImageHref,
+  },
 } satisfies Meta<typeof FileTable>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+type PlayContext = Parameters<NonNullable<Story["play"]>>[0];
 
-const sizes = (canvas: { getAllByRole: (role: string) => HTMLElement[] }) =>
+/** The text of one column of every row. */
+const column = (canvas: PlayContext["canvas"], index: number) =>
   canvas
     .getAllByRole("row")
     .slice(1)
-    .map((row) => row.children[1].textContent);
+    .map((row) => row.children[index].textContent);
 
-/** The path shows the folders, and downloads the file. */
+/** Chooses an action from the menu of a file or folder. */
+async function choose(
+  { canvas, userEvent }: PlayContext,
+  name: string,
+  action: string,
+) {
+  await userEvent.click(
+    canvas.getByRole("button", { name: `Actions for ${name}` }),
+  );
+  await userEvent.click(await screen.findByRole("menuitem", { name: action }));
+}
+
+/** Folders come first. Without the right to change files, there is no menu. */
 export const Default: Story = {
-  play: async ({ canvas }) => {
-    const link = canvas.getByRole("link", { name: "spectra/pl_595nm.csv" });
+  play: async ({ canvas, userEvent }) => {
+    await expect(column(canvas, 0)).toEqual([
+      "empty",
+      "spectra",
+      "notes.txt",
+      "setup.png",
+    ]);
+    await expect(canvas.queryByRole("button", { name: /^Actions/ })).toBeNull();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "spectra" }));
+    await expect(column(canvas, 0)).toEqual(["raw", "pl_595nm.csv"]);
+    const link = canvas.getByRole("link", { name: "pl_595nm.csv" });
     await expect(link).toHaveAttribute("download");
     await expect(link).toHaveAttribute(
       "href",
@@ -36,22 +91,24 @@ export const Default: Story = {
         path: "/spectra/pl_595nm.csv",
       }),
     );
-    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "raw" }));
+    await userEvent.click(canvas.getByRole("button", { name: "All files" }));
+    await expect(canvas.queryByRole("navigation")).toBeNull();
   },
 };
 
 /** Sizes are written in the display locale, but sorted as numbers. */
 export const SortedBySize: Story = {
-  args: {
-    files: [
-      ...files,
-      { ...spectrum, path: "/notes.txt", name: "notes.txt", size: 830 },
-    ],
-  },
+  args: { files: [...files, file("/a.csv")], folders: [] },
   globals: { locale: "de-DE" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Size" }));
-    await expect(sizes(canvas)).toEqual(["830 Byte", "48,2 kB", "1 MB"]);
+    await expect(column(canvas, 1)).toEqual([
+      "2 files",
+      "830 Byte",
+      "48,2 kB",
+      "1 MB",
+    ]);
   },
 };
 
@@ -65,29 +122,124 @@ export const UnknownSizeAndDate: Story = {
   },
 };
 
-/** More than ten files can be searched, also by folder. */
-export const ManyFiles: Story = {
-  args: {
-    files: Array.from({ length: 24 }, (_, index) => {
-      const name = `frame_${index + 1}.tif`;
-      const folder = index < 12 ? "day_1" : "day_2";
-      return { ...spectrum, name, path: `/${folder}/${name}` };
-    }),
-  },
+/** An image opens in a dialog instead of being downloaded. */
+export const ImagePreview: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox"), "day_2/");
-    await expect(canvas.getAllByRole("row")).toHaveLength(13);
+    await userEvent.click(canvas.getByRole("button", { name: "setup.png" }));
+    await waitFor(() =>
+      expect(screen.getByRole("img", { name: "setup.png" })).toBeVisible(),
+    );
   },
 };
 
-export const LongPath: Story = {
+/** The rows have a menu to rename, move, and delete. */
+export const Organised: Story = {
+  args: { canOrganise: true },
+  play: async (context) => {
+    const { userEvent, args } = context;
+    await choose(context, "spectra", "Rename");
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Rename folder" }),
+    );
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "pl{Enter}");
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenCalledWith(
+        { kind: "OBJECT", permId: args.ownerPermId },
+        { type: "move", path: "/spectra", to: "/pl" },
+      ),
+    );
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** Nothing asks before, because the notification has an undo. */
+export const DeletedWithUndo: Story = {
+  args: { canOrganise: true },
+  play: async (context) => {
+    const { userEvent, args } = context;
+    await choose(context, "notes.txt", "Delete");
+    await screen.findByText("notes.txt moved to the trash");
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await expect(
+      await screen.findByText("notes.txt restored"),
+    ).toBeInTheDocument();
+    await expect(args.onChange).toHaveBeenLastCalledWith(expect.anything(), {
+      type: "restore",
+      path: "/.afs.trash/notes.txt",
+      to: "/notes.txt",
+    });
+  },
+};
+
+export const DeletionRefused: Story = {
   args: {
+    canOrganise: true,
+    onChange: fn<ChangeFiles>(async () => ({
+      ok: false,
+      error: "You may not change these files, or they are frozen.",
+    })),
+  },
+  play: async (context) => {
+    await choose(context, "notes.txt", "Delete");
+    await expect(
+      await screen.findByText("notes.txt was not deleted"),
+    ).toBeInTheDocument();
+    await expect(getRouter().refresh).not.toHaveBeenCalled();
+  },
+};
+
+export const EmptyFolder: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "empty" }));
+    await expect(canvas.getByText("This folder is empty")).toBeVisible();
+  },
+};
+
+/** Datasets start in the first folder with a choice, and never change. */
+export const DatasetFolders: Story = {
+  args: {
+    kind: "DATASET",
+    folders: undefined,
     files: [
-      {
-        ...spectrum,
-        path: `/${"measurement_series_2026/".repeat(6)}photoluminescence_595nm_room_temperature.csv`,
-      },
-      ...files,
+      file("/original/DEFAULT/a.csv"),
+      file("/original/DEFAULT/day_1/b.csv"),
     ],
   },
+  play: async ({ canvas }) => {
+    await expect(column(canvas, 0)).toEqual(["day_1", "a.csv"]);
+    await expect(
+      canvas.getByRole("button", { name: "original" }),
+    ).toBeVisible();
+  },
+};
+
+/** More than ten files can be searched, also in the folders of the open one. */
+export const ManyFiles: Story = {
+  args: {
+    folders: [],
+    files: Array.from({ length: 24 }, (_, index) =>
+      file(`/${index < 12 ? "day_1" : "day_2"}/frame_${index + 1}.tif`),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox"), "frame_24");
+    await expect(column(canvas, 0)).toEqual(["day_2/frame_24.tif"]);
+    await userEvent.clear(canvas.getByRole("textbox"));
+    await expect(column(canvas, 0)).toEqual(["day_1", "day_2"]);
+  },
+};
+
+/** Long names wrap, and the menu stays whole. */
+export const LongNames: Story = {
+  args: {
+    canOrganise: true,
+    files: [
+      file(`/${"photoluminescence_".repeat(8)}595nm.csv`),
+      file(`/${"measurement_series_2026_".repeat(6)}/a.csv`),
+    ],
+  },
+  globals: { viewport: { value: "mobile1" } },
 };

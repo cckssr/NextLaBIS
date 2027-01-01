@@ -98,7 +98,7 @@ it("shows the page without files if they could not be loaded", async () => {
 
 it("has mock data without a server", async () => {
   vi.stubEnv("OPENBIS_URL", "");
-  expect(await getEntityFiles(object)).toEqual({ files: [] });
+  expect(await getEntityFiles(object)).toEqual({ files: [], folders: [] });
   const content = getFileContentMock("/a.csv");
   expect(await new Response(content).text()).toContain("/a.csv");
 });

@@ -38,7 +38,7 @@ describe("files on objects and collections (AFS)", () => {
       { status: 400 },
     );
 
-  it("lists files without folders", async () => {
+  it("lists files and folders", async () => {
     const mock = answer(
       [
         "1-1\t/spectra/pl 595nm.csv\tpl 595nm.csv\tfalse\t8\t1798411152257",
@@ -50,6 +50,7 @@ describe("files on objects and collections (AFS)", () => {
     const files = await fetchAfsFiles(session, "1-1");
     expect(files.map(({ path, size }) => [path, size])).toEqual([
       ["/spectra/pl 595nm.csv", 8],
+      ["/spectra", undefined],
       ["/Übersicht.txt", 0],
       ["/page.html", 25],
     ]);
@@ -91,12 +92,14 @@ describe("files on objects and collections (AFS)", () => {
       "Unknown error of type UserFailureException, please contact support, this error comes with message: Access denied to object with DataSetPermId = [1-1].",
       "permission",
     ],
+    ["Path ../../1/disk/1-1/a&b contains invalid characters", "validation"],
     ["Something else", "server"],
   ])("tells errors apart: %s", async (message, category) => {
     answerError(message);
     const error = await fetchAfsFiles(session, "1-1").catch((e) => e);
     expect(error).toMatchObject({ name: "OpenbisError", category });
     expect(error.message).not.toContain(session.token);
+    expect(error.message).not.toContain("disk");
   });
 
   it("reports a web server that does not know AFS", async () => {

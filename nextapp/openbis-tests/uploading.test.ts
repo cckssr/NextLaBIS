@@ -204,7 +204,10 @@ describe.runIf(mayWrite)("files on objects and collections", () => {
   }
 
   const pathsOf = async (owner = objectId) =>
-    (await fetchAfsFiles(session, owner)).map(({ path }) => path).sort();
+    (await fetchAfsFiles(session, owner))
+      .filter(({ directory }) => !directory)
+      .map(({ path }) => path)
+      .sort();
 
   it("adds files, also large and empty ones", async (test) => {
     test.skip(!hasAfs, "openBIS 20.10 has none");

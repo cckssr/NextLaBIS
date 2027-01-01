@@ -7,14 +7,14 @@ import { useState } from "react";
 import type { EntityActionResult } from "@/lib/entities/entityActions";
 
 export interface DeletedNoticeProps {
-  /** Code of the entity that was deleted. */
+  /** Code of the entity that was deleted, or name of the file. */
   code: string;
-  /** Path of its page, to open it after the undo. */
-  href: string;
+  /** Path of its page, to open it after the undo; files have none. */
+  href?: string;
   /** Brings it back from the trash. */
   onUndo: () => Promise<EntityActionResult>;
   /** The link to the page was used. */
-  onOpen: () => void;
+  onOpen?: () => void;
 }
 
 /**
@@ -53,14 +53,16 @@ export function DeletedNotice({
           {code} {state === "restored" ? "restored" : "moved to the trash"}
         </Text>
         {state === "restored" ? (
-          <Button
-            {...buttonProps}
-            component={Link}
-            href={href}
-            onClick={onOpen}
-          >
-            Open
-          </Button>
+          href && (
+            <Button
+              {...buttonProps}
+              component={Link}
+              href={href}
+              onClick={onOpen}
+            >
+              Open
+            </Button>
+          )
         ) : (
           <Button
             {...buttonProps}

@@ -17,23 +17,36 @@ import {
   summarizeUploadErrors,
   type UploadItem,
 } from "@/lib/files/uploadItems";
+import {
+  closestFolder,
+  findFolders,
+  isWithin,
+  TOP_FOLDER,
+} from "@/lib/files/fileTree";
 import type { UploadOwner } from "@/lib/files/uploadParams";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { formatCount } from "@/lib/utils/pluralize";
+import { useOpenFolder } from "@/components/entities/files/useOpenFolder";
 import { UploadFiles } from "./UploadFiles.client";
 
 export interface UploadFilesButtonProps {
   owner: UploadOwner;
   /** The files it has already; none of them is overwritten. */
   files: readonly Pick<OpenbisFile, "path">[];
+  /** Paths of its folders. */
+  folders?: readonly string[];
   /** Without it, the server stores them. */
   onUpload?: UploadEntityFiles;
 }
 
-/** Adds files to an object or a collection, in a dialog. */
+/**
+ * Adds files to an object or a collection, in a dialog. They go into the folder
+ * that is open in the list of files.
+ */
 export function UploadFilesButton({
   owner,
   files,
+  folders,
   onUpload = uploadEntityFiles,
 }: UploadFilesButtonProps) {
   const router = useRouter();
@@ -42,14 +55,24 @@ export function UploadFilesButton({
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController>(null);
-  const existing = useMemo(
-    () => files.map(({ path }) => path.replace(/^\//, "")),
-    [files],
+  const [chosen] = useOpenFolder(owner.permId);
+  const allFolders = useMemo(
+    () => findFolders(files, folders),
+    [files, folders],
   );
-  const errors = useMemo(
-    () => findUploadErrors(items, "ENTITY", existing),
-    [items, existing],
-  );
+  const folder = closestFolder(chosen ?? TOP_FOLDER, allFolders);
+  const errors = useMemo(() => {
+    const inFolder = (paths: readonly string[]) =>
+      paths
+        .filter((path) => isWithin(path, folder))
+        .map((path) => path.slice(folder.length + 1));
+    return findUploadErrors(
+      items,
+      "ENTITY",
+      inFolder(files.map(({ path }) => path)),
+      inFolder(allFolders),
+    );
+  }, [items, files, folder, allFolders]);
 
   // Another page would stop the upload.
   useWindowEvent("beforeunload", (event) => {
@@ -68,10 +91,15 @@ export function UploadFilesButton({
     abort.current = new AbortController();
     setError(null);
     setProgress({ sent: 0, total: 0, files: 0 });
-    const result = await onUpload(owner, items, {
+    const prefix = `${folder}/`.slice(1);
+    const placed = items.map((item) => ({
+      ...item,
+      path: prefix + item.path,
+    }));
+    const result = await onUpload(owner, placed, {
       signal: abort.current.signal,
       onProgress: setProgress,
-      onFileDone: (path) => done.add(path),
+      onFileDone: (path) => done.add(path.slice(prefix.length)),
     }).catch(() => ({
       ok: false as const,
       error: "The upload failed. Reload the page to see which files arrived.",
@@ -108,7 +136,8 @@ export function UploadFilesButton({
       <Modal
         opened={opened}
         onClose={handleClose}
-        title="Upload files"
+        title={folder ? `Upload files to ${folder.slice(1)}` : "Upload files"}
+        styles={{ title: { overflowWrap: "anywhere" } }}
         size="lg"
         centered
         // A click beside it must not lose the chosen files.

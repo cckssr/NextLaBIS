@@ -24,8 +24,14 @@ export async function getEntityFiles(owner: FileOwner): Promise<EntityFiles> {
   if (!getOpenbisServer()) return getEntityFilesMock(owner);
   try {
     const files = await runAsUser((session) => fetchFiles(session, owner));
+    if (!files) return { files };
     return {
-      files: files?.toSorted((a, b) => compare(a.path, b.path)) ?? null,
+      files: files
+        .filter(({ directory }) => !directory)
+        .sort((a, b) => compare(a.path, b.path)),
+      folders: files
+        .filter(({ directory }) => directory)
+        .map(({ path }) => path),
     };
   } catch (error) {
     if (!(error instanceof OpenbisError)) throw error;

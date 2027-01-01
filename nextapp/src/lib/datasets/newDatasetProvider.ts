@@ -7,7 +7,7 @@ import type {
   EntityTypeChoice,
   NewEntity,
 } from "@/lib/entities/newEntity";
-import { addUploadedFile } from "@/lib/files/mockProvider";
+import { addDatasetFile } from "@/lib/files/mockProvider";
 import { commonUsers } from "@/lib/mocks/commonUsers";
 import {
   createdDatasets,
@@ -163,7 +163,7 @@ export function createDatasetMock({
   createdDatasets.push({ ...dataset, properties: creation.properties });
   // A data store server keeps uploaded files in this folder.
   for (const [path, size] of files)
-    addUploadedFile(permId, `original/${path}`, size);
+    addDatasetFile(permId, `original/${path}`, size);
   uploads.delete(uploadId);
   return { ok: true, permId, code: permId };
 }

@@ -1,3 +1,4 @@
+import { isInternalPath } from "@/lib/files/fileTree";
 import type { FileContent } from "@/lib/files/model";
 import type { OpenbisFile, OpenbisPermId } from "@/lib/model/OpenBISModel";
 import { withoutSessionToken } from "./classifyError";
@@ -17,6 +18,8 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["permission", /^Unknown error of type UserFailureException.*Access denied/s],
   ["conflict", /^Path given to: \w+ - In store: /s],
   ["notFound", /^Unknown error of type NoSuchFileException/],
+  ["notFound", /^Path given to: \w+ - Not in store: /s],
+  ["validation", /^Path .* contains invalid characters$/s],
   ["notFound", /^'.*' is not a file\.$/s],
 ];
 
@@ -36,6 +39,8 @@ async function toError(response: Response): Promise<OpenbisError> {
   // These texts have the path on the disk of the server.
   if (category === "notFound")
     return new OpenbisError(category, "AFS has no such file");
+  if (category === "validation")
+    return new OpenbisError(category, "AFS does not accept this name");
   return category === "conflict"
     ? new OpenbisError(category, "AFS has such a file already")
     : new OpenbisError(category, withoutSessionToken(text));
@@ -81,19 +86,18 @@ export async function callAfs(
 
 /** Folders of AFS itself, and files that are not complete (`uploadAfsFile.ts`). */
 const isHidden = ({ path }: OpenbisFile) =>
-  /^\/\.afs\.(trash|snapshots)\//.test(path) ||
-  /^\/\.[0-9a-f-]{36}\.part$/.test(path);
+  isInternalPath(path) || /^\/\.[0-9a-f-]{36}\.part$/.test(path);
 
 /**
- * Loads the files stored directly on an object or a collection, without
- * folders, in any order.
+ * Loads the files and folders stored directly on an object or a collection, in
+ * any order.
  */
 export async function fetchAfsFiles(
   session: OpenbisSession,
   ownerPermId: OpenbisPermId | string,
 ): Promise<OpenbisFile[]> {
   const files = await fetchAfsFolder(session, ownerPermId, "/", true);
-  return files.filter((file) => !file.directory && !isHidden(file));
+  return files.filter((file) => !isHidden(file));
 }
 
 /** Loads the files and folders in a folder; none if it does not exist. */
@@ -155,4 +159,24 @@ export async function openAfsFile(
     signal,
   );
   return response.body;
+}
+
+/** Opens the small JPEG that AFS makes of an image. */
+export async function openAfsPreview(
+  session: OpenbisSession,
+  ownerPermId: string,
+  path: string,
+  signal?: AbortSignal,
+): Promise<FileContent> {
+  const response = await callAfs(
+    session,
+    "api",
+    { method: "preview", owner: ownerPermId, source: path },
+    signal,
+  );
+  const image = await response.blob();
+  // Its answer for a file that it cannot read, or that is too large.
+  if (image.size === 0)
+    throw new OpenbisError("notFound", "AFS has no preview of this file");
+  return image.stream();
 }

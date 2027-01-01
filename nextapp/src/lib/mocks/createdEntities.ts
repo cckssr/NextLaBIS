@@ -26,8 +26,10 @@ interface CreatedEntities {
   collections: OpenbisCollectionDetail[];
   objects: OpenbisObjectDetail[];
   datasets: OpenbisDatasetDetail[];
-  /** Names and sizes of uploaded files; nobody keeps what is in them. */
-  files: OpenbisFile[];
+  /** Names and sizes of uploaded files of datasets; not what is in them. */
+  datasetFiles: OpenbisFile[];
+  /** The files of every object or collection where they changed, by its permId. */
+  entityFiles: Map<string, OpenbisFile[]>;
   /** How much of each file has arrived, by upload and path. */
   uploads: Map<string, Map<string, number>>;
   /** The parents of every object whose parents changed, by its permId. */
@@ -62,7 +64,8 @@ export const {
   collections: createdCollections,
   objects: createdObjects,
   datasets: createdDatasets,
-  files: uploadedFiles,
+  datasetFiles: uploadedFiles,
+  entityFiles,
   uploads,
   parents: changedParents,
   places: changedPlaces,
@@ -79,7 +82,8 @@ export const {
   collections: [],
   objects: [],
   datasets: [],
-  files: [],
+  datasetFiles: [],
+  entityFiles: new Map(),
   uploads: new Map(),
   parents: new Map(),
   commentLogs: new Map(),

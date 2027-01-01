@@ -111,7 +111,13 @@ export default async function DatasetPage({
           ? {
               count: files.length,
               error: filesError,
-              content: <FileTable kind="DATASET" files={files} />,
+              content: (
+                <FileTable
+                  kind="DATASET"
+                  ownerPermId={dataset.permId}
+                  files={files}
+                />
+              ),
             }
           : undefined,
       }}

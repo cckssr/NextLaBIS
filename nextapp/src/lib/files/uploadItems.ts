@@ -45,7 +45,11 @@ const REFUSED_CHARACTERS: Record<UploadTarget, RegExp> = {
 /** AFS refuses longer ones, and most disks as well. */
 const MAX_NAME_BYTES = 215;
 
-function findNameError(name: string, target: UploadTarget): string | null {
+/** Why openBIS refuses a name, or `null`. */
+export function findNameError(
+  name: string,
+  target: UploadTarget,
+): string | null {
   const refused = [...new Set(name.match(REFUSED_CHARACTERS[target]))];
   if (refused.length > 0) {
     const shown = refused.filter((character) => /\P{C}/u.test(character));
@@ -55,6 +59,8 @@ function findNameError(name: string, target: UploadTarget): string | null {
   }
   if (new TextEncoder().encode(name).length > MAX_NAME_BYTES)
     return "The name is too long for openBIS";
+  if (target === "ENTITY" && name.startsWith(".afs."))
+    return "openBIS uses names with .afs. at the start itself";
   if (target === "ENTITY" && /^ | $|\.$/.test(name))
     return "openBIS does not accept a space at the start or end of the name, or a dot at the end";
   return null;
@@ -72,15 +78,20 @@ const foldersOf = (path: string) =>
  * they have arrived.
  *
  * @param existing Paths of the files that are there already
+ * @param existingFolders Paths of the folders, which can be empty
  */
 export function findUploadErrors(
   items: readonly UploadItem[],
   target: UploadTarget,
   existing: readonly string[] = [],
+  existingFolders: readonly string[] = [],
 ): Map<string, string> {
   const taken = new Set(existing);
   const files = new Set([...existing, ...items.map(({ path }) => path)]);
-  const folders = new Set([...files].flatMap(foldersOf));
+  const folders = new Set([
+    ...existingFolders,
+    ...[...files].flatMap(foldersOf),
+  ]);
   const errors = new Map<string, string>();
   for (const { path } of items) {
     const error =
