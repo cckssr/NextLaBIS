@@ -14,6 +14,7 @@ import { Dropzone } from "@mantine/dropzone";
 import { IconFolder, IconPencil, IconUpload, IconX } from "@tabler/icons-react";
 import { useState, type Ref } from "react";
 
+import { readChosenFiles } from "@/lib/files/readChosenFiles";
 import type { UploadProgress } from "@/lib/files/uploadFiles";
 import {
   addUploadItems,
@@ -131,6 +132,7 @@ export function UploadFiles({
             onDropAny={add}
             // Says nothing about an empty folder.
             onDrop={() => {}}
+            getFilesFromEvent={readChosenFiles}
             role="button"
             aria-label="Choose files"
             flex="1 1 16rem"
