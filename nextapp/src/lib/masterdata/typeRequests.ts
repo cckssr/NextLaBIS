@@ -9,10 +9,14 @@ import {
   propertyTypeHref,
   typeHref,
   typeListHref,
+  VOCABULARIES_HREF,
+  vocabularyHref,
 } from "./typeHref";
+import type { SaveTerms, VocabularySettings } from "./vocabulary";
 import type {
   EntityTypeSettings,
   PropertyTypeSettings,
+  TypeChangeFailure,
   TypeChangeResult,
   TypeChoices,
 } from "./typeSettings";
@@ -63,11 +67,11 @@ export const requestTypeChoices = async (): Promise<TypeChoices> => {
 };
 
 /** @throws If the server did not answer */
-async function send(
+async function send<Result = TypeChangeResult>(
   method: "POST" | "PATCH" | "DELETE",
   route: string,
   body?: unknown,
-): Promise<TypeChangeResult> {
+): Promise<Result | TypeChangeFailure> {
   const response = await fetch(route, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -118,3 +122,20 @@ export const requestEntityTypeChange = (
 
 export const requestEntityTypeDeletion = (kind: TypeKind, code: string) =>
   send("DELETE", toRoute(typeHref(kind, code), "/api/types"));
+
+export const requestNewVocabulary = (settings: VocabularySettings) =>
+  send("POST", toRoute(VOCABULARIES_HREF, "/api"), settings);
+
+export const requestVocabularyChange = (settings: VocabularySettings) =>
+  send(
+    "PATCH",
+    `${toRoute(vocabularyHref(settings.code), "/api")}/settings`,
+    settings,
+  );
+
+export const requestVocabularyDeletion = (code: string) =>
+  send("DELETE", toRoute(vocabularyHref(code), "/api"));
+
+/** Asks the server to save the terms of a vocabulary. */
+export const requestTerms: SaveTerms = (code, patch) =>
+  send("PATCH", toRoute(vocabularyHref(code), "/api"), patch);

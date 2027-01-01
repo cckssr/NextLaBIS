@@ -9,7 +9,7 @@ covers:
   - nextapp/src/lib/masterdata
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -17,20 +17,23 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 
 `SETTINGS_GROUPS` in `nextapp/src/lib/settings/settingsPages.ts` lists every page once. The menu in the header (`SettingsMenu`), the navigation beside the pages (`SettingsNav`), and the overview (`SettingsOverview`) take their entries from it. On small screens, `SettingsLayout` replaces the navigation with a link to the overview.
 
-| Address                                                         | Component          | Content                                                                             |
-| --------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| `/settings`                                                     | `SettingsOverview` | All pages with what they are for                                                    |
-| `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList`   | All types of a kind; administrators can create one                                  |
-| `/settings/object-types/<code>`, …                              | `EntityTypePage`   | Properties of a type, and the form they make                                        |
-| `/settings/object-types/<code>/edit`, …                         | `TypeFieldEditor`  | The same properties to change; other users than administrators get the type instead |
-| `/settings/property-types`                                      | `PropertyTypeList` | All property types, and how many types use each; administrators can create one      |
-| `/settings/property-types/<code>`                               | `PropertyTypePage` | Settings of a property type, and the types that have it                             |
+| Address                                                         | Component          | Content                                                                                      |
+| --------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| `/settings`                                                     | `SettingsOverview` | All pages with what they are for                                                             |
+| `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList`   | All types of a kind; administrators can create one                                           |
+| `/settings/object-types/<code>`, …                              | `EntityTypePage`   | Properties of a type, and the form they make                                                 |
+| `/settings/object-types/<code>/edit`, …                         | `TypeFieldEditor`  | The same properties to change; other users than administrators get the type instead          |
+| `/settings/property-types`                                      | `PropertyTypeList` | All property types, and how many types use each; administrators can create one               |
+| `/settings/property-types/<code>`                               | `PropertyTypePage` | Settings of a property type, and the types that have it                                      |
+| `/settings/vocabularies`                                        | `VocabularyList`   | All vocabularies, with the number of terms and property types; administrators can create one |
+| `/settings/vocabularies/<code>`                                 | `VocabularyPage`   | Terms of a vocabulary, and the property types that have it                                   |
+| `/settings/vocabularies/<code>/edit`                            | `TermEditor`       | The same terms to change; other users than administrators get the vocabulary instead         |
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
 
 ## Types
 
-`nextapp/src/lib/masterdata/` holds the domain functions: `getEntityTypes`, `getEntityType`, `getPropertyTypes`, and `getPropertyType`. `typeHref.ts` builds all addresses. The header of an entity links to its type.
+`nextapp/src/lib/masterdata/` holds the domain functions: `getEntityTypes`, `getEntityType`, `getPropertyTypes`, `getPropertyType`, `getVocabularies`, and `getVocabulary`. `typeHref.ts` builds all addresses. The header of an entity links to its type.
 
 - **A list is loaded completely** and filtered in the browser. With 750 property types and 100 object types, openBIS 7.1 answers in less than 0.1 s.
 - **The filters are in the address,** so the way back from a type leads to the same rows. They replace the entry of the browser history instead of adding one.
@@ -70,3 +73,15 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **Unique values and patterns exist from openBIS 7 on** (`getCanLimitValues`). openBIS checks a new pattern against the values that exist, and accepts patterns only for data types that are one plain text (`canHavePattern`).
 - **On 20.10, an OBJECT property cannot become mandatory with a value for the entities that exist.** The database refuses it, and the user is told to fill in the values first.
 - **Without an openBIS server,** the change lasts until the server restarts (`lib/mocks/changedTypes.ts`).
+
+## Vocabularies
+
+`lib/masterdata/vocabulary.ts` holds the rules. Code, description, and the address of a term are changed in `VocabularyDialog` (`PATCH /api/vocabularies/<code>/settings`), the terms in an editor that sends one `TermPatch` to `PATCH /api/vocabularies/<code>`: the terms as they were, all terms in their new order, and the replacements for removed ones. `sendTerms` turns it into one transaction, and refuses it if somebody else has changed the terms.
+
+- **A new vocabulary starts without terms,** so the editor opens next. Rows copied from a spreadsheet (code, label, and description) become terms when they are pasted into the code of a new one; names without a code get one.
+- **The address of a term** (`urlTemplate`) needs `${term}` where the code belongs. Only `http` and `https` become links.
+- **A term that entities have needs a replacement.** openBIS refuses the removal without saying which term it is, so `sendTerms` counts the entities, and `ReplaceTermsDialog` asks. The replacement happens in the same transaction. Entities in the trash block it even then, and the user is told so.
+- **Each new term and each move is an operation of its own.** If one operation contains several, openBIS 20.10 gives new terms the same place, and both versions mix up moves. `planTermMoves` finds the fewest moves.
+- **Official is final.** Users without administration rights can only add unofficial terms. An administrator can approve them, and openBIS cannot take that back, so the column shows up only while something waits for approval.
+- **Internal vocabularies accept new terms,** but openBIS refuses every change of their settings. Its own terms are locked: openBIS 7.1 would let an administrator remove them, although the ELN needs them.
+- **A vocabulary with a property type cannot be deleted,** and there is no trash for it.

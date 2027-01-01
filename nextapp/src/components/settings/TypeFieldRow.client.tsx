@@ -19,11 +19,9 @@ import {
   IconArrowUp,
   IconDotsVertical,
   IconFolderSymlink,
-  IconGripVertical,
   IconLock,
   IconTrash,
 } from "@tabler/icons-react";
-import type { KeyboardEvent } from "react";
 
 import { describeDataType } from "@/lib/masterdata/describeAssignment";
 import { canHavePattern, type EditedField } from "@/lib/masterdata/fieldEditor";
@@ -31,7 +29,8 @@ import type {
   PropertyAssignment,
   PropertyPatternType,
 } from "@/lib/properties/model";
-import classes from "./TypeFieldEditor.module.css";
+import { DragHandle } from "./DragHandle.client";
+import classes from "./rowDrag.module.css";
 
 const PATTERN_TYPES: { value: PropertyPatternType; label: string }[] = [
   { value: "NONE", label: "Any value" },
@@ -93,13 +92,6 @@ export function TypeFieldRow({
   const isComputed = assignment.plugin?.type === "DYNAMIC_PROPERTY";
   const patternType = assignment.patternType ?? "NONE";
 
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    // The page would scroll.
-    event.preventDefault();
-    onStep(event.key === "ArrowUp" ? -1 : 1);
-  }
-
   return (
     <Table.Tr
       className={classes.row}
@@ -112,22 +104,7 @@ export function TypeFieldRow({
     >
       {/* Handle to drag the row, also with the arrow keys. */}
       <Table.Td pe={0} w={36}>
-        <Tooltip label="Drag, or press ↑ or ↓" openDelay={500} withArrow>
-          <ActionIcon
-            component="div"
-            role="button"
-            tabIndex={0}
-            draggable
-            variant="subtle"
-            color="gray"
-            aria-label={`Move ${label}`}
-            data-handle={code}
-            style={{ cursor: "grab" }}
-            onKeyDown={handleKeyDown}
-          >
-            <IconGripVertical size={16} aria-hidden />
-          </ActionIcon>
-        </Tooltip>
+        <DragHandle id={code} name={label} onStep={onStep} />
       </Table.Td>
       {/* What the property is, and what is wrong with it. */}
       <Table.Td style={{ overflowWrap: "anywhere" }}>
@@ -192,7 +169,7 @@ export function TypeFieldRow({
               size="compact-sm"
               variant="default"
               flex="none"
-              aria-label={`Keep ${label}`}
+              aria-label={`Undo removal of ${label}`}
               onClick={onRestore}
             >
               Undo

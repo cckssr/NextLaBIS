@@ -1,5 +1,5 @@
 /**
- * Creating, changing, and deleting types and property types. Only an
+ * Creating, changing, and deleting types, property types, and vocabularies. Only an
  * administrator of the server may do it, which openBIS checks. Without an
  * openBIS server, it lasts until the server restarts.
  *
@@ -25,8 +25,21 @@ import {
   createPropertyTypeMock,
   deleteEntityTypeMock,
   deletePropertyTypeMock,
+  changeVocabularyMock,
+  createVocabularyMock,
+  deleteVocabularyMock,
 } from "./mockProvider";
 import type { TypeKind } from "./model";
+import {
+  sendNewVocabulary,
+  sendVocabularyDeletion,
+  sendVocabularySettings,
+} from "@/lib/openbis/vocabularies";
+import {
+  checkVocabulary,
+  cleanVocabulary,
+  type VocabularySettings,
+} from "./vocabulary";
 import {
   checkEntityType,
   checkPropertyType,
@@ -117,4 +130,33 @@ export const deleteEntityType = (kind: TypeKind, code: string) =>
     code,
     (session) => sendEntityTypeDeletion(session, kind, code),
     () => deleteEntityTypeMock(kind, code),
+  );
+
+/** Checks the settings before they are sent. */
+async function sendVocabulary(
+  input: VocabularySettings,
+  send: typeof sendNewVocabulary,
+  mock: typeof createVocabularyMock,
+): Promise<TypeChangeResult> {
+  const settings = cleanVocabulary(input);
+  const fieldErrors = checkVocabulary(settings);
+  if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
+  return run(
+    settings.code,
+    (session) => send(session, settings),
+    () => mock(settings),
+  );
+}
+
+export const createVocabulary = (settings: VocabularySettings) =>
+  sendVocabulary(settings, sendNewVocabulary, createVocabularyMock);
+
+export const changeVocabulary = (settings: VocabularySettings) =>
+  sendVocabulary(settings, sendVocabularySettings, changeVocabularyMock);
+
+export const deleteVocabulary = (code: string) =>
+  run(
+    code,
+    (session) => sendVocabularyDeletion(session, code),
+    () => deleteVocabularyMock(code),
   );

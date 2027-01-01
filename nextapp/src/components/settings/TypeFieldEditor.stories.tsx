@@ -95,7 +95,7 @@ export const Remove: Story = {
     );
     await expect(canvas.getByText("Removed when you save")).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("button", { name: `Keep ${first.label}` }),
+      canvas.getByRole("button", { name: `Undo removal of ${first.label}` }),
     );
     await expect(canvas.getByText("No changes")).toBeVisible();
   },

@@ -66,7 +66,7 @@ import { TypeFieldQuestionsDialog } from "./TypeFieldQuestionsDialog.client";
 import { TypeFieldRow } from "./TypeFieldRow.client";
 import { TypeFieldSectionHeader } from "./TypeFieldSectionHeader.client";
 import classes from "./TypeFieldEditor.module.css";
-import { useFieldDrag } from "./useFieldDrag";
+import { getDropSide, useRowDrag } from "./useRowDrag";
 
 const UNDO_TIME_MS = 10_000;
 
@@ -156,9 +156,24 @@ export function TypeFieldEditor({
     return [...propertyTypes, ...created].filter(({ code }) => !used.has(code));
   }, [propertyTypes, created, sections]);
 
-  const { draggedCode, place, dragHandlers } = useFieldDrag(
-    sections,
-    setSections,
+  const { draggedId, place, dragHandlers } = useRowDrag(
+    (code, { sectionId, besideId, isBelow }) => {
+      const codes = (sections.find(({ id }) => id === sectionId)?.fields ?? [])
+        .map(({ assignment }) => assignment.propertyType.code)
+        .filter((other) => other !== code);
+      const index =
+        besideId === undefined ? 0 : codes.indexOf(besideId) + Number(isBelow);
+      setSections(moveField(sections, code, sectionId, index));
+    },
+    (code, sectionId) => {
+      const own = sections.find(({ fields }) =>
+        fields.some(({ assignment }) => assignment.propertyType.code === code),
+      );
+      const isLocked = own?.fields.find(
+        ({ assignment }) => assignment.propertyType.code === code,
+      )?.assignment.managedInternally;
+      return !isLocked || own?.id === sectionId;
+    },
   );
 
   // A moved row is another element, so the browser drops its focus.
@@ -438,7 +453,7 @@ export function TypeFieldEditor({
                     error={sectionErrors.get(section.id) ?? null}
                     isDropPlace={
                       place?.sectionId === section.id &&
-                      place.besideCode === undefined
+                      place.besideId === undefined
                     }
                     columnCount={columnCount}
                     onRename={(title) =>
@@ -497,14 +512,8 @@ export function TypeFieldEditor({
                           (showsAllErrors && patternErrors.get(code)) ||
                           undefined
                         }
-                        isDragged={draggedCode === code}
-                        drop={
-                          place?.besideCode !== code
-                            ? undefined
-                            : place.isBelow
-                              ? "below"
-                              : "above"
-                        }
+                        isDragged={draggedId === code}
+                        drop={getDropSide(place, code)}
                         targets={sections
                           .filter(({ id }) => id !== section.id)
                           .map((s) => ({

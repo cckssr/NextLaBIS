@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import classes from "./TypeFieldEditor.module.css";
+import classes from "./rowDrag.module.css";
 import {
   isSectionLocked,
   UNTITLED,

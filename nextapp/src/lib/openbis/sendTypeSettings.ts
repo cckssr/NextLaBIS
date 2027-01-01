@@ -259,9 +259,9 @@ export async function sendEntityTypeDeletion(
 export function toTypeFailure(error: unknown): TypeChangeFailure {
   if (!(error instanceof OpenbisError)) throw error;
   const { message } = error;
-  if (/^(Property|Entity) type .*already exists/s.test(message))
+  if (/^((Property|Entity) type .*|Vocabulary )already exists/s.test(message))
     return { ok: false, fieldErrors: { code: "This code is taken already" } };
-  if (/^(Property Type )?'[^']*' is being used\./.test(message))
+  if (/^(Property Type |Vocabulary )?'[^']*' is being used\./.test(message))
     return {
       ok: false,
       formError: "It is in use by now. Load the page again to see where.",

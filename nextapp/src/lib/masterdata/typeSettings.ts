@@ -8,6 +8,7 @@ import type {
   PropertyTypeDefinition,
 } from "@/lib/properties/model";
 import type { EntityTypeDetails, TypeKind } from "./model";
+import type { VocabularySettings } from "./vocabulary";
 
 /** What an administrator can set for a property type. */
 export interface PropertyTypeSettings {
@@ -52,7 +53,9 @@ export type SettingErrors<T> = Partial<Record<keyof T, string>>;
 export interface TypeChangeFailure {
   ok: false;
   formError?: string;
-  fieldErrors?: SettingErrors<PropertyTypeSettings & EntityTypeSettings>;
+  fieldErrors?: SettingErrors<
+    PropertyTypeSettings & EntityTypeSettings & VocabularySettings
+  >;
   /** Leads to the entry in the log of the server. */
   errorCode?: string;
 }

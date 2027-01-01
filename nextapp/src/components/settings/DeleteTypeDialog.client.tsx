@@ -47,7 +47,7 @@ function DeleteForm({
           icon={<IconAlertTriangle aria-hidden />}
           title="This cannot be undone"
         >
-          openBIS has no trash for {name}s.
+          openBIS does not move a {name} to the trash.
         </Alert>
         <Text size="sm" style={{ overflowWrap: "anywhere" }}>
           Delete {code}? {hint}

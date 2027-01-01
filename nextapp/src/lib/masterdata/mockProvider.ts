@@ -7,7 +7,12 @@ import {
   deleteMockType,
   getCreatedTypes,
   getMockPropertyTypes,
+  getChangedVocabularies,
   getMockTypeSettings,
+  mockVocabularyCode,
+  replaceMockTerms,
+  setMockVocabulary,
+  type MockVocabulary,
   setMockAssignments,
   setMockPropertyType,
   setMockTypeSettings,
@@ -49,6 +54,15 @@ import {
   TYPE_CHANGED_ERROR,
   type SaveTypeFields,
 } from "./typeFields";
+import {
+  areSameTerms,
+  findRemovedTerms,
+  VOCABULARY_CHANGED_ERROR,
+  type SaveTerms,
+  type VocabularyDetails,
+  type VocabularySettings,
+  type VocabularySummary,
+} from "./vocabulary";
 import { TYPE_KINDS } from "./typeHref";
 import {
   DATA_TYPES,
@@ -140,12 +154,11 @@ export function getEntityTypeMock(
   };
 }
 
-/** The mocks have terms without a vocabulary; it gets the code of the property. */
 const withVocabulary = (
   propertyType: PropertyTypeDefinition,
 ): PropertyTypeDefinition =>
   propertyType.vocabularyTerms && !propertyType.vocabularyCode
-    ? { ...propertyType, vocabularyCode: propertyType.code }
+    ? { ...propertyType, vocabularyCode: mockVocabularyCode(propertyType) }
     : propertyType;
 
 /** Every property type of the mocks with the types that have it, by code. */
@@ -229,18 +242,16 @@ export const saveTypeFieldsMock: SaveTypeFields = async (kind, code, patch) => {
 
 /** See `getTypeChoices`. The scripts are those of a new openBIS 7. */
 export function getTypeChoicesMock(): TypeChoices {
-  const vocabularies = new Set(
-    [...getProperties().values()].flatMap(
-      ({ propertyType }) => propertyType.vocabularyCode ?? [],
-    ),
-  );
   const scripts = [
     "DEFAULT_EXPERIMENT.date_range_validation",
     "EXPERIMENTAL_STEP.date_range_validation",
   ];
   return {
     dataTypes: [...DATA_TYPES],
-    vocabularies: [...vocabularies].sort().map((code) => ({ code })),
+    vocabularies: getVocabulariesMock().map(({ code, description }) => ({
+      code,
+      description,
+    })),
     objectTypes: getEntityTypesMock("OBJECT")
       .map(({ code, description }) => ({ code, description }))
       .sort((a, b) => a.code.localeCompare(b.code)),
@@ -284,9 +295,10 @@ function toDefinition(
     metaData: widget ? { custom_widget: widget } : undefined,
     vocabularyCode: vocabularyCode ?? undefined,
     vocabularyTerms: vocabularyCode
-      ? [...getProperties().values()].find(
-          ({ propertyType }) => propertyType.vocabularyCode === vocabularyCode,
-        )?.propertyType.vocabularyTerms
+      ? getVocabularyMock(vocabularyCode)?.terms.map((term) => ({
+          ...term,
+          label: term.label || term.code,
+        }))
       : undefined,
   };
 }
@@ -359,3 +371,109 @@ export function deleteEntityTypeMock(
   deleteMockType(kind, code);
   return { ok: true, code };
 }
+
+/** Every vocabulary of the mocks with the property types that have it. */
+function getVocabularies(): Map<string, VocabularyDetails> {
+  const found = new Map<string, VocabularyDetails>();
+  const add = (vocabulary: MockVocabulary) =>
+    found.set(vocabulary.code, { ...vocabulary, usedIn: [] });
+  const changed = getChangedVocabularies();
+  for (const vocabulary of changed.values()) if (vocabulary) add(vocabulary);
+  for (const { propertyType } of getProperties().values()) {
+    const { code, label, dataType, vocabularyTerms = [] } = propertyType;
+    if (dataType !== "CONTROLLEDVOCABULARY") continue;
+    const vocabularyCode = mockVocabularyCode(propertyType);
+    if (!found.has(vocabularyCode))
+      add({
+        code: vocabularyCode,
+        description: `Terms for ${label}`,
+        urlTemplate: "",
+        isInternal: false,
+        terms: vocabularyTerms.map((term) => ({
+          code: term.code,
+          label: term.label,
+          description: term.description ?? "",
+          official: term.official ?? true,
+          isInternal: false,
+        })),
+      });
+    found.get(vocabularyCode)?.usedIn.push({ code, label, dataType });
+  }
+  return found;
+}
+
+/** See `getVocabularies`. */
+export const getVocabulariesMock = (): VocabularySummary[] =>
+  [...getVocabularies().values()]
+    .map(({ code, description, terms, isInternal, usedIn }) => ({
+      code,
+      description: description || undefined,
+      termCount: terms.length,
+      isInternal,
+      usageCount: usedIn.length,
+    }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+
+/** See `getVocabulary`. */
+export const getVocabularyMock = (code: string): VocabularyDetails | null =>
+  getVocabularies().get(code) ?? null;
+
+export function createVocabularyMock(
+  settings: VocabularySettings,
+): TypeChangeResult {
+  const { code } = settings;
+  if (getVocabularyMock(code)) return CODE_TAKEN;
+  setMockVocabulary(code, { ...settings, isInternal: false, terms: [] });
+  return { ok: true, code };
+}
+
+export function changeVocabularyMock(
+  settings: VocabularySettings,
+): TypeChangeResult {
+  const { code } = settings;
+  const before = getVocabularyMock(code);
+  if (!before) return NOT_FOUND;
+  setMockVocabulary(code, { ...before, ...settings });
+  return { ok: true, code };
+}
+
+export function deleteVocabularyMock(code: string): TypeChangeResult {
+  if (getVocabularyMock(code)?.usedIn.length) return IN_USE;
+  setMockVocabulary(code, null);
+  return { ok: true, code };
+}
+
+/** Number of entities with a term. */
+function countTermUses(vocabulary: VocabularyDetails, term: string): number {
+  const codes = vocabulary.usedIn.map(({ code }) => code);
+  return [
+    ...getMockObjects(),
+    ...getMockCollections(),
+    ...getMockDatasets(),
+  ].filter((entity) => {
+    const { properties } = getMockProperties(entity);
+    return codes.some((code) => [properties[code]].flat().includes(term));
+  }).length;
+}
+
+/** See `saveTerms`. */
+export const saveTermsMock: SaveTerms = async (vocabularyCode, patch) => {
+  const before = getVocabularyMock(vocabularyCode);
+  if (!before)
+    return { ok: false, formError: "There is no such vocabulary any more." };
+  if (!areSameTerms(before.terms, patch.base))
+    return { ok: false, formError: VOCABULARY_CHANGED_ERROR };
+  const usedTerms = Object.fromEntries(
+    findRemovedTerms(patch)
+      .filter((term) => !(term in patch.replacements))
+      .map((term) => [term, countTermUses(before, term)] as const)
+      .filter(([, count]) => count > 0),
+  );
+  if (Object.keys(usedTerms).length > 0) return { ok: false, usedTerms };
+  replaceMockTerms(vocabularyCode, patch.replacements);
+  setMockVocabulary(vocabularyCode, {
+    ...before,
+    terms: patch.terms.map((term) => ({ ...term, isInternal: false })),
+  });
+  return { ok: true };
+};
