@@ -2,9 +2,11 @@
 // `/api/deletions/*`.
 
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { readErrorCode } from "@/lib/logging/errorCode";
 import { announceNavigationChange } from "@/lib/navigation/navigationChange";
 import { entityHref, entityKindPath } from "@/lib/utils/entityHref";
 import type {
+  ActionFailure,
   ChangeTags,
   DeleteEntity,
   DeletionResult,
@@ -17,12 +19,11 @@ import type {
 } from "./entityActions";
 import { ENTITIES_ROUTE, SESSION_ENDED } from "./entityRequests";
 
-type Refusal = Extract<EntityActionResult, { ok: false }>;
-
 async function post<T extends EntityActionResult>(
   route: string,
   body: unknown,
-): Promise<T | Refusal> {
+): Promise<T | ActionFailure> {
+  let errorCode: string | undefined;
   try {
     const response = await fetch(route, {
       method: "POST",
@@ -31,6 +32,7 @@ async function post<T extends EntityActionResult>(
     });
     if (response.ok) return await response.json();
     if (response.status === 401) return { ok: false, error: SESSION_ENDED };
+    errorCode = readErrorCode(response);
   } catch {
     // The same as an error of the server: nobody knows whether it was done.
   }
@@ -38,6 +40,7 @@ async function post<T extends EntityActionResult>(
     ok: false,
     error:
       "No answer from openBIS. Reload the page to see whether it was done.",
+    errorCode,
   };
 }
 
@@ -51,7 +54,7 @@ const actionRoute = (
 async function postAndUpdateTree<T extends EntityActionResult>(
   route: string,
   body: unknown,
-): Promise<T | Refusal> {
+): Promise<T | ActionFailure> {
   const result = await post<T>(route, body);
   if (result.ok) announceNavigationChange();
   return result;

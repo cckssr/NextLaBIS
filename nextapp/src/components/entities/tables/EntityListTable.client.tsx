@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Group, Pagination, Text } from "@mantine/core";
+import { Alert, Button, Group } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { useRef } from "react";
 
@@ -14,6 +14,7 @@ import {
 } from "@/lib/entities/entityList";
 import { requestEntityList } from "@/lib/entities/entityListRequests";
 import { SortableTable } from "@/components/shared/SortableTable/SortableTable.client";
+import { TablePager } from "@/components/shared/SortableTable/TablePager.client";
 import classes from "./EntityListTable.module.css";
 import { EntityTable } from "./EntityTable.client";
 import {
@@ -36,13 +37,6 @@ export interface EntityListTableProps {
 
 const sortFieldOf = (key: string) =>
   LIST_SORT_FIELDS.find((field) => field === key);
-
-const CONTROL_LABEL = {
-  first: "First page",
-  previous: "Previous page",
-  next: "Next page",
-  last: "Last page",
-};
 
 /** A list with more rows than the page has loaded. */
 function PagedTable({
@@ -74,7 +68,6 @@ function PagedTable({
     ...column,
     sortable: sortFieldOf(column.key) !== undefined,
   }));
-  const start = (page - 1) * LIST_PAGE_SIZE;
 
   return (
     <div ref={top} className={classes.top}>
@@ -122,23 +115,15 @@ function PagedTable({
       )}
       {/* Which rows these are, and the way to the others. */}
       {!error && total > LIST_PAGE_SIZE && (
-        <Group justify="space-between" mt="xs">
-          <Text size="sm" c="dimmed">
-            {`${start + 1}–${Math.min(start + LIST_PAGE_SIZE, total)} of ${total}`}
-          </Text>
-          <Pagination
-            size="sm"
-            total={Math.ceil(total / LIST_PAGE_SIZE)}
-            value={page}
-            onChange={(next) => {
-              onPage(next);
-              top.current?.scrollIntoView({ block: "start" });
-            }}
-            getControlProps={(control) => ({
-              "aria-label": CONTROL_LABEL[control],
-            })}
-          />
-        </Group>
+        <TablePager
+          page={page}
+          pageSize={LIST_PAGE_SIZE}
+          total={total}
+          onPage={(next) => {
+            onPage(next);
+            top.current?.scrollIntoView({ block: "start" });
+          }}
+        />
       )}
     </div>
   );

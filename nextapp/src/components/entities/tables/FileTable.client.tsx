@@ -1,6 +1,13 @@
 "use client";
 
-import { Anchor, Breadcrumbs, Group, Stack, TextInput } from "@mantine/core";
+import {
+  Anchor,
+  Breadcrumbs,
+  Checkbox,
+  Group,
+  Stack,
+  TextInput,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
   IconCheck,
@@ -12,7 +19,12 @@ import {
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import type { ChangeFiles, FileChange } from "@/lib/files/fileChanges";
+import { LIST_PAGE_SIZE } from "@/lib/entities/entityList";
+import type {
+  ChangeFiles,
+  FileChange,
+  FileChangeResult,
+} from "@/lib/files/fileChanges";
 import { fileHref } from "@/lib/files/fileParams";
 import { hasPreview, previewHref } from "@/lib/files/filePreview";
 import {
@@ -28,16 +40,23 @@ import {
 import type { FileId, FileOwnerKind } from "@/lib/files/model";
 import { filesHref } from "@/lib/files/filesView";
 import { requestFileChange } from "@/lib/files/requestFileChange";
+import {
+  describePaths,
+  planMoves,
+  runFileChanges,
+  withoutNested,
+} from "@/lib/files/severalFiles";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
 import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneContext";
 import { formatDay } from "@/lib/utils/datetimeFunctions";
 import { formatFileSize } from "@/lib/utils/formatFileSize";
 import { formatCount } from "@/lib/utils/pluralize";
-import type { TableRow } from "@/lib/utils/tableRows";
+import { filterRows, type TableRow } from "@/lib/utils/tableRows";
 import { DeletedNotice } from "@/components/entities/actions/DeletedNotice.client";
 import { FileActionMenu } from "@/components/entities/files/FileActionMenu.client";
 import { FileNameDialog } from "@/components/entities/files/FileNameDialog.client";
+import { FileSelectionBar } from "@/components/entities/files/FileSelectionBar.client";
 import { FilePreviewDialog } from "@/components/entities/files/FilePreviewDialog.client";
 import { MoveFileDialog } from "@/components/entities/files/MoveFileDialog.client";
 import {
@@ -87,6 +106,7 @@ const DONE = {
  *
  * - A file is downloaded by a click on its name; an image is shown first.
  * - The search also finds files in the folders of the open one.
+ * - Several files and folders can be selected, and moved or deleted together.
  * - Deleted files go to the trash, with an undo.
  *
  * The section around it shows the number of files and the empty state.
@@ -112,6 +132,11 @@ export function FileTable({
   const [dialog, setDialog] = useState<"preview" | "rename" | "move" | null>(
     null,
   );
+  /** What the dialog moves. */
+  const [moved, setMoved] = useState<readonly string[]>([]);
+  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
+  /** While the selection is deleted: how many are in the trash. */
+  const [deleted, setDeleted] = useState<number | null>(null);
 
   const folders = useMemo(
     () => findFolders(files, namedFolders),
@@ -122,8 +147,6 @@ export function FileTable({
     folders,
   );
   const isSearching = search.trim() !== "";
-  const isInside = (path: string) =>
-    isSearching ? isWithin(path, folder) : parentFolder(path) === folder;
   const isFolder = folders.includes(target);
 
   const toFileId = (path: string): FileId => ({
@@ -135,6 +158,7 @@ export function FileTable({
   function openFolder(path: string) {
     setFolder(path);
     setSearch("");
+    setMarked(new Set());
   }
 
   const folderLink = useFolderLink(openFolder);
@@ -144,90 +168,182 @@ export function FileTable({
     setDialog(name);
   }
 
-  /** Shows the files as they are afterwards. */
-  async function change(next: FileChange) {
+  /** One after the other; the page then shows the files as they are. */
+  async function change(
+    changes: readonly FileChange[],
+    onProgress?: (done: number) => void,
+  ) {
     if (kind === "DATASET")
-      return { ok: false as const, error: "Datasets never change." };
-    const result = await onChange({ kind, permId: ownerPermId }, next);
-    if (!result.ok) return result;
+      return { done: [], error: "Datasets never change." };
+    const owner = { kind, permId: ownerPermId };
+    const result = await runFileChanges(
+      changes,
+      (next) => onChange(owner, next),
+      onProgress,
+    );
     // The details of a file that is not there any more.
-    if (selected && (selected === next.path || isWithin(selected, next.path)))
+    if (
+      selected &&
+      result.done.some(
+        ({ change: { path } }) => selected === path || isWithin(selected, path),
+      )
+    )
       onSelect?.(null);
-    router.refresh();
+    if (result.done.length > 0) router.refresh();
     return result;
   }
 
-  const moveTo = (to: string) => change({ type: "move", path: target, to });
+  async function handleRename(name: string): Promise<FileChangeResult> {
+    const to = `${parentFolder(target)}/${name}`;
+    const { error } = await change([{ type: "move", path: target, to }]);
+    return error ? { ok: false, error } : { ok: true };
+  }
 
-  async function handleDelete(path: string) {
-    const result = await change({ type: "trash", path });
-    const name = nameOf(path);
-    if (!result.ok) {
+  async function handleMove(to: string): Promise<FileChangeResult> {
+    const plan = planMoves(moved, to, [
+      ...files.map(({ path }) => path),
+      ...folders,
+    ]);
+    if (!plan.ok) return plan;
+    const { done, error } = await change(plan.moves);
+    const arrived = new Set(done.map(({ change: { path } }) => path));
+    setMarked((all) => new Set([...all].filter((path) => !arrived.has(path))));
+    if (!error) return { ok: true };
+    setMoved(moved.filter((path) => !arrived.has(path)));
+    return {
+      ok: false,
+      error:
+        done.length > 0
+          ? `${formatCount(done.length, "item")} moved, then it stopped. ${error}`
+          : error,
+    };
+  }
+
+  async function handleDelete(
+    paths: readonly string[],
+    onProgress?: (done: number) => void,
+  ) {
+    const { done, error } = await change(
+      paths.map((path) => ({ type: "trash", path })),
+      onProgress,
+    );
+    if (error)
       notifications.show({
         color: "danger",
-        title: `${name} was not deleted`,
-        message: result.error,
+        title: `${describePaths(paths.slice(done.length))} ${paths.length - done.length === 1 ? "was" : "were"} not deleted`,
+        message: error,
       });
-      return;
-    }
-    const { trashPath } = result;
-    if (!trashPath) return;
+    // The last one first, as with any undo.
+    let restores = done
+      .flatMap(({ change: { path }, trashPath }): FileChange[] =>
+        trashPath ? [{ type: "restore", path: trashPath, to: path }] : [],
+      )
+      .reverse();
+    if (restores.length === 0) return;
     const notice = {
-      id: `deleted-${ownerPermId}-${trashPath}`,
+      id: `deleted-${ownerPermId}-${restores[0].path}`,
       ...DONE,
       autoClose: UNDO_TIME_MS,
-      message: <DeletedNotice code={name} onUndo={handleUndo} />,
+      message: (
+        <DeletedNotice
+          code={describePaths(paths.slice(0, done.length))}
+          onUndo={handleUndo}
+        />
+      ),
     };
-    async function handleUndo() {
+    async function handleUndo(): Promise<FileChangeResult> {
       // Nothing may close it before there is an answer.
       notifications.update({ ...notice, autoClose: false });
-      const undone = await change({
-        type: "restore",
-        path: trashPath!,
-        to: path,
-      });
-      if (undone.ok) notifications.update(notice);
-      return undone;
+      const undone = await change(restores);
+      // Another try goes on where this one stopped.
+      restores = restores.slice(undone.done.length);
+      if (undone.error) return { ok: false, error: undone.error };
+      notifications.update(notice);
+      return { ok: true };
     }
     notifications.show(notice);
   }
 
+  async function handleDeleteSelected() {
+    setDeleted(0);
+    await handleDelete(withoutNested(markedPaths), setDeleted);
+    setDeleted(null);
+    setMarked(new Set());
+  }
+
+  function openMove(paths: readonly string[]) {
+    setMoved(paths);
+    setDialog("move");
+  }
+
+  // Number and size of the files in each folder, at any depth.
+  const contents = useMemo(() => {
+    const all = new Map<string, { count: number; size: number }>();
+    for (const { path, size = 0 } of files)
+      for (const name of pathOfFolders(parentFolder(path))) {
+        const sum = all.get(name) ?? { count: 0, size: 0 };
+        all.set(name, { count: sum.count + 1, size: sum.size + size });
+      }
+    return all;
+  }, [files]);
   // Of the open folder; the search shows from which folder a file is.
-  const rows: TableRow[] = [
-    ...folders.filter(isInside).map((path) => {
-      const inside = files.filter((file) => isWithin(file.path, path));
-      const size = inside.reduce((sum, file) => sum + (file.size ?? 0), 0);
-      return {
-        path,
-        name: path.slice(folder.length + 1),
-        isFolder: true,
-        size,
-        sizeText: formatCount(inside.length, "file"),
-        modified: "",
-        modifiedDay: "",
-        menu: "",
-      };
-    }),
-    ...files
-      .filter(({ path }) => isInside(path))
-      .map(({ path, size, lastModified }) => ({
-        path,
-        name: path.slice(folder.length + 1),
-        isFolder: false,
-        // Files of unknown size come first.
-        size: size ?? -1,
-        sizeText: size === undefined ? "" : formatFileSize(size, locale),
-        // Sorts correctly as text, unlike the day as shown.
-        modified: lastModified?.toISOString() ?? "",
-        modifiedDay: lastModified
-          ? formatDay(lastModified, locale, timeZone)
-          : "",
-        menu: "",
-      })),
-  ];
-  const images = new Set(
-    files.filter((file) => hasPreview(file, kind)).map(({ path }) => path),
+  const rows = useMemo((): TableRow[] => {
+    const isInside = (path: string) =>
+      isSearching ? isWithin(path, folder) : parentFolder(path) === folder;
+    return [
+      ...folders.filter(isInside).map((path) => {
+        const { count, size } = contents.get(path) ?? { count: 0, size: 0 };
+        return {
+          path,
+          name: path.slice(folder.length + 1),
+          isFolder: true,
+          size,
+          sizeText: formatCount(count, "file"),
+          modified: "",
+          modifiedDay: "",
+          menu: "",
+        };
+      }),
+      ...files
+        .filter(({ path }) => isInside(path))
+        .map(({ path, size, lastModified }) => ({
+          path,
+          name: path.slice(folder.length + 1),
+          isFolder: false,
+          // Files of unknown size come first.
+          size: size ?? -1,
+          sizeText: size === undefined ? "" : formatFileSize(size, locale),
+          // Sorts correctly as text, unlike the day as shown.
+          modified: lastModified?.toISOString() ?? "",
+          modifiedDay: lastModified
+            ? formatDay(lastModified, locale, timeZone)
+            : "",
+          menu: "",
+        })),
+    ];
+  }, [files, folders, folder, contents, isSearching, locale, timeZone]);
+  const images = useMemo(
+    () =>
+      new Set(
+        files.filter((file) => hasPreview(file, kind)).map(({ path }) => path),
+      ),
+    [files, kind],
   );
+  // Only what the list shows, on any page, so that nothing else is deleted.
+  const found = useMemo(
+    () =>
+      filterRows(rows, search, [{ key: "name" }]).map(({ path }) =>
+        String(path),
+      ),
+    [rows, search],
+  );
+  const markedPaths = found.filter((path) => marked.has(path));
+
+  function mark(paths: readonly string[], isMarked: boolean) {
+    const next = new Set(marked);
+    paths.forEach((path) => (isMarked ? next.add(path) : next.delete(path)));
+    setMarked(next);
+  }
 
   /** The name opens a folder, shows an image, or downloads a file. */
   function renderName({ path: value, name, isFolder: opensFolder }: TableRow) {
@@ -283,15 +399,20 @@ export function FileTable({
         name={nameOf(path)}
         downloadHref={hasNoFile ? undefined : fileHref(toFileId(path))}
         onRename={() => openDialog("rename", path)}
-        onMove={() => openDialog("move", path)}
-        onDelete={() => void handleDelete(path)}
+        onMove={() => openMove([path])}
+        onDelete={() => void handleDelete([path])}
       />
     );
   };
 
   const columns: ColumnDef[] = [
     { key: "name", label: "Name", minWidth: 200, render: renderName },
-    { key: "size", label: "Size", displayKey: "sizeText" },
+    {
+      key: "size",
+      label: "Size",
+      displayKey: "sizeText",
+      searchable: false,
+    },
   ];
   // The files of datasets have no dates.
   if (files.some(({ lastModified }) => lastModified))
@@ -299,11 +420,13 @@ export function FileTable({
       key: "modified",
       label: "Last modified",
       displayKey: "modifiedDay",
+      searchable: false,
     });
   if (canOrganise)
     columns.push({
       key: "menu",
       label: "Actions",
+      searchable: false,
       hiddenLabel: true,
       sticky: true,
       sortable: false,
@@ -313,6 +436,42 @@ export function FileTable({
     });
 
   const previewed = files.find(({ path }) => path === target);
+  if (canOrganise)
+    columns.unshift({
+      key: "path",
+      label: "Selected",
+      heading: (
+        <Checkbox
+          size="xs"
+          aria-label="Select all"
+          checked={
+            markedPaths.length > 0 && markedPaths.length === found.length
+          }
+          indeterminate={
+            markedPaths.length > 0 && markedPaths.length < found.length
+          }
+          disabled={found.length === 0 || deleted !== null}
+          onChange={(event) => mark(found, event.currentTarget.checked)}
+        />
+      ),
+      searchable: false,
+      sortable: false,
+      width: 1,
+      minWidth: 1,
+      render: ({ path: value }) => {
+        const path = String(value);
+        return (
+          <Checkbox
+            size="xs"
+            aria-label={`Select ${nameOf(path)}`}
+            checked={marked.has(path)}
+            disabled={deleted !== null}
+            onChange={(event) => mark([path], event.currentTarget.checked)}
+          />
+        );
+      },
+    });
+
   const closeDialog = () => setDialog(null);
   const searchLabel = folder ? "Search in this folder" : "Search files";
 
@@ -344,6 +503,8 @@ export function FileTable({
         columns={columns}
         rowKey="path"
         firstKey="isFolder"
+        pageSize={LIST_PAGE_SIZE}
+        listKey={folder}
         emptyMessage={isSearching ? "Nothing found" : "This folder is empty"}
         searchValue={search}
         showSearch={false}
@@ -361,7 +522,21 @@ export function FileTable({
         }
         highlightOnHover
       />
-      {/* Dialogs, each about one file or folder. */}
+      {/* What can be done with the selected files and folders. */}
+      {markedPaths.length > 0 && (
+        <FileSelectionBar
+          count={
+            deleted === null
+              ? markedPaths.length
+              : withoutNested(markedPaths).length
+          }
+          deleted={deleted}
+          onMove={() => openMove(withoutNested(markedPaths))}
+          onDelete={() => void handleDeleteSelected()}
+          onClear={() => setMarked(new Set())}
+        />
+      )}
+      {/* Dialogs. */}
       {previewed && (
         <FilePreviewDialog
           opened={dialog === "preview"}
@@ -380,14 +555,14 @@ export function FileTable({
         taken={[...files.map(({ path }) => path), ...folders]
           .filter((path) => parentFolder(path) === parentFolder(target))
           .map(nameOf)}
-        onSave={(name) => moveTo(`${parentFolder(target)}/${name}`)}
+        onSave={handleRename}
       />
       <MoveFileDialog
         opened={dialog === "move"}
         onClose={closeDialog}
-        path={target}
+        paths={moved}
         folders={folders}
-        onMove={(to) => moveTo(`${to}/${nameOf(target)}`)}
+        onMove={handleMove}
       />
     </Stack>
   );

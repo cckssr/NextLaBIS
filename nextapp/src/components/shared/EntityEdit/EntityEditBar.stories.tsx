@@ -32,7 +32,10 @@ const meta = {
     onShowField: fn(),
   },
   argTypes: {
-    backup: { control: "inline-radio", options: ["none", "pending", "kept", "failed"] },
+    backup: {
+      control: "inline-radio",
+      options: ["none", "pending", "kept", "failed"],
+    },
   },
 } satisfies Meta<typeof EntityEditBar>;
 
@@ -131,6 +134,17 @@ export const ManyChanges: Story = {
 export const NotSaved: Story = {
   args: {
     error: `Validation script: expiry must be after synthesis.\nBand gap (eV): ${"x".repeat(120)}`,
+  },
+};
+
+/** An error on the server: the code leads to the entry in its log. */
+export const ServerError: Story = {
+  args: {
+    error: "Saving failed. Your changes are still here; try again.",
+    errorCode: "4f9c02e1",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(/4f9c02e1/);
   },
 };
 

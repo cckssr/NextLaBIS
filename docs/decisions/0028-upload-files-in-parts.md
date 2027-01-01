@@ -28,4 +28,4 @@ Files can have many gigabytes. Both file servers of openBIS take them in parts, 
 
 - A web server in front of NextLaBIS must accept requests of 8 MiB. nginx needs `client_max_body_size`.
 - The progress is real, a lost part is sent again, and the upload can be cancelled.
-- An upload does not continue after the page was closed. What has arrived for a dataset is removed with the session. A temporary file of an object or a collection is removed if the user cancels, but stays, hidden, if the browser crashes.
+- An upload does not continue after the user has left the page, and the page asks first. What has arrived for a dataset is removed with the session. A temporary file of an object or a collection is removed if the user cancels or leaves the page inside the app, but stays, hidden, if the browser crashes.

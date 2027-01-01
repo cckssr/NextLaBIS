@@ -115,6 +115,8 @@ export function NewEntityForm({
   const [files, setFiles] = useState(NO_FILES);
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const upload = useRef<AbortController>(null);
+  // Otherwise the dataset would be created after the user has left the page.
+  useEffect(() => () => upload.current?.abort(), []);
   const created = useRef<{ permId: string; code: string } | null>(null);
 
   const shownAssignments = useMemo(

@@ -108,6 +108,15 @@ export const Cancelled: Story = {
   },
 };
 
+/** Neither Escape nor a click beside the dialog loses the chosen files. */
+export const KeepsChosenFiles: Story = {
+  play: async (context) => {
+    const dialog = await choose(context, mockFile("a.csv"));
+    await context.userEvent.keyboard("{Escape}");
+    await expect(dialog.getByText("a.csv")).toBeInTheDocument();
+  },
+};
+
 /** What has arrived is there; the rest can be sent again. */
 export const StoppedHalfway: Story = {
   args: {
@@ -144,7 +153,9 @@ export const IntoTheOpenFolder: Story = {
     await waitFor(() =>
       expect(dialog.getByText(/with this name already/)).toBeVisible(),
     );
-    await userEvent.click(dialog.getByRole("button", { name: /^Remove/ }));
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Remove pl_595nm.csv" }),
+    );
     await userEvent.upload(
       screen
         .getByRole("dialog")

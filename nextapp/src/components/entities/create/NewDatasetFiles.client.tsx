@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import type { UploadProgress } from "@/lib/files/uploadFiles";
 import {
   findUploadErrors,
+  renameRefusedItems,
   summarizeUploadErrors,
   type UploadItem,
 } from "@/lib/files/uploadItems";
@@ -85,6 +86,7 @@ export function NewDatasetFiles({
         }}
         errors={errors}
         error={error}
+        onRenameRefused={() => onChange(renameRefusedItems(value, "DATASET"))}
         progress={progress}
         onCancel={onCancel}
       />

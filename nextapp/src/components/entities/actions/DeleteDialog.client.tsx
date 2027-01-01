@@ -17,6 +17,7 @@ import { isDeletedForGood } from "@/lib/entities/deletion";
 import type { DeletionResult } from "@/lib/entities/entityActions";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import type { OpenbisEntity } from "@/lib/model/OpenBISModel";
+import { ActionError, type ActionErrorProps } from "./ActionError.client";
 
 export interface DeleteDialogProps {
   entity: OpenbisEntity;
@@ -37,7 +38,7 @@ function DeleteForm({
   const [reason, setReason] = useState("");
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ActionErrorProps["failure"]>(null);
 
   const isFinal = isDeletedForGood(entity.kind);
   const kindLabel = ENTITY_KIND_LABELS[entity.kind].toLowerCase();
@@ -48,11 +49,11 @@ function DeleteForm({
   async function handleSubmit() {
     if (!isReady || sending) return;
     setSending(true);
-    setError(null);
+    setFailure(null);
     const result = await onDelete(reason.trim());
     if (result.ok) return onClose();
     setSending(false);
-    setError(result.error);
+    setFailure(result);
   }
 
   return (
@@ -111,11 +112,7 @@ function DeleteForm({
             spellCheck={false}
           />
         )}
-        {error && (
-          <Text size="sm" c="danger" role="alert">
-            {error}
-          </Text>
-        )}
+        <ActionError failure={failure} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose} disabled={sending}>
             Cancel

@@ -51,26 +51,29 @@ function dataOf(file: File): DataTransfer {
 
 /** The list looks as usual, until files are dragged over the page. */
 export const Default: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByText(/^Drop/)).toBeNull();
+  play: async () => {
+    await expect(screen.queryByText(/^Drop/)).toBeNull();
   },
 };
 
+/** The whole page takes the files, wherever the list is. */
 export const Dragging: Story = {
-  play: async ({ canvas }) => {
+  play: async () => {
     drag("dragenter", dataOf(mockFile("a.csv")));
-    await expect(await canvas.findByText("Drop here to upload")).toBeVisible();
+    await expect(await screen.findByText("Drop here to upload")).toBeVisible();
+    const area = screen.getByRole("button", { name: "Choose files" });
+    await expect(area.clientHeight).toBeGreaterThan(window.innerHeight - 50);
   },
 };
 
 /** The area goes again if the files leave the page. */
 export const DraggedAway: Story = {
-  play: async ({ canvas }) => {
+  play: async () => {
     const files = dataOf(mockFile("a.csv"));
     drag("dragenter", files);
-    await canvas.findByText(/^Drop here/);
+    await screen.findByText(/^Drop here/);
     drag("dragleave", files);
-    await waitFor(() => expect(canvas.queryByText(/^Drop here/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Drop here/)).toBeNull());
   },
 };
 
@@ -83,7 +86,7 @@ export const Dropped: Story = {
     drag(
       "drop",
       files,
-      await canvas.findByText("Drop here to upload to spectra"),
+      await screen.findByText("Drop here to upload to spectra"),
     );
     const dialog = within(await screen.findByRole("dialog"));
     await dialog.findByText("b.csv");
@@ -93,17 +96,32 @@ export const Dropped: Story = {
       [expect.objectContaining({ path: "spectra/b.csv" })],
       expect.anything(),
     );
-    await expect(canvas.queryByText(/^Drop here/)).toBeNull();
+    await expect(screen.queryByText(/^Drop here/)).toBeNull();
+  },
+};
+
+/** openBIS gets folders only with their files, so there is nothing to upload. */
+export const DroppedEmptyFolder: Story = {
+  play: async ({ args }) => {
+    drag("dragenter", dataOf(mockFile("a.csv")));
+    // What is left of an empty folder after the browser has read it.
+    const files = dataOf(new File([""], ".DS_Store"));
+    drag("drop", files, await screen.findByText("Drop here to upload"));
+    await expect(
+      await screen.findByText(/^There is no file to upload/),
+    ).toBeInTheDocument();
+    await expect(screen.queryByRole("dialog")).toBeNull();
+    await expect(args.onUpload).not.toHaveBeenCalled();
   },
 };
 
 /** Text that is dragged is not for this area. */
 export const DraggedText: Story = {
-  play: async ({ canvas }) => {
+  play: async () => {
     const dataTransfer = new DataTransfer();
     dataTransfer.setData("text/plain", "a");
     drag("dragenter", dataTransfer);
-    await expect(canvas.queryByText(/^Drop here/)).toBeNull();
+    await expect(screen.queryByText(/^Drop here/)).toBeNull();
   },
 };
 

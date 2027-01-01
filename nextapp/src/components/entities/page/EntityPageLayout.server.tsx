@@ -20,6 +20,8 @@ export interface EntityPageSection {
   count?: number;
   /** The content can be filled in edit mode, so it is there when empty, too. */
   editable?: boolean;
+  /** The content is there when empty, too, e.g. an area to drop files. */
+  shownEmpty?: boolean;
   /** Shown when `count` is 0, if it says more than the heading does. */
   emptyText?: string;
   /** Shown instead of the content when it could not be loaded. */
@@ -98,7 +100,7 @@ export function EntityPageLayout<K extends OpenbisEntityKind>({
                   id={id}
                   title={title}
                   count={section.count}
-                  editable={section.editable}
+                  shownEmpty={section.editable || section.shownEmpty}
                   emptyText={section.emptyText}
                   error={section.error}
                   actions={section.actions}

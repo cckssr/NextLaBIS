@@ -15,6 +15,7 @@ Code: `nextapp/src/components/shared/`
 | `SortableTable` | Every table of entities: sorting, search, column definitions (`ColumnDef`)                      |
 | `CollapsibleSection` | Part of a page that its heading opens and closes; `revealInSections` opens it from code |
 | `CopyTextButton` | Button that copies a text, e.g. a code or a property value, and confirms it |
+| `ErrorCode` | Code of an error on the server, to copy; see [Errors and logging](logging.md) |
 | `AppLogo` | Logo of the operator or the icon of the app, beside the name of the app ([Branding](branding.md)) |
 | `OperatorNotice`, `OperatorLinks` | Notice and links of the operator, on every page and on the login page ([Branding](branding.md#notice-to-all-users), [Configuration](configuration.md)) |
 | `LoadingPage` | Frame of the outline that a `loading.tsx` shows, see [Routes](routes.md#while-a-page-loads) |
@@ -31,7 +32,7 @@ Move a component to `shared` when a second area needs it, not in advance. A shar
 
 `SortableTable` tells screen readers by which column it is sorted, and how many rows a search has found.
 
-`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. With `server`, it has only a part of the rows and leaves both to the server. A column with `linkKey` links its cells to the URL in that field. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`. `render` replaces what a cell shows, e.g. by a button, `sticky` keeps a column such as a menu in view on narrow screens, and `firstKey` keeps some rows on top, such as folders. `highlight` shows words in bold, e.g. those of a search.
+`SortableTable` accepts only strings, numbers and booleans as cell values. Convert dates and users before passing them in, as `EntityTable` does. Its search and sorting are pure functions in `nextapp/src/lib/utils/tableRows.ts`. With `server`, it has only a part of the rows and leaves both to the server. A column with `linkKey` links its cells to the URL in that field. If the value to show does not sort well, such as a date in the display locale, sort by `key` and show the field in `displayKey`. `render` replaces what a cell shows, e.g. by a button, `sticky` keeps a column such as a menu in view on narrow screens, and `firstKey` keeps some rows on top, such as folders. `searchable: false` keeps a column out of the search, `heading` replaces a heading, e.g. by a checkbox, and `pageSize` shows long lists in pages (`TablePager`). `highlight` shows words in bold, e.g. those of a search.
 
 ## Rich text
 

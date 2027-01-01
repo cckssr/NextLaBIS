@@ -220,6 +220,20 @@ export const OnlyRelations: Story = {
   },
 };
 
+/** Files need no edit mode, so the area to drop them is no reason for *Edit*. */
+export const OnlyFiles: Story = {
+  args: {
+    ...NoProperties.args,
+    sections: {
+      files: { count: 0, shownEmpty: true, content: "Drop files here" },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Drop files here")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Edit" })).toBeNull();
+  },
+};
+
 const commentLogAssignment: PropertyAssignment = {
   propertyType: {
     code: "XMLCOMMENTS",

@@ -125,7 +125,9 @@ The name of a file is a link to `/api/files`, which sends the content through th
 
 - **The list shows one folder at a time**, folders first, and the search also finds files in the folders below. A dataset opens in the first folder with a choice, because its files are always in folders such as `original/DEFAULT`.
 - **The open folder applies to the whole section**: *New folder* (`NewFolderButton`) and *Upload files* put things into it. They are next to the heading, so `useOpenFolder` keeps the folder for them and for the list.
+- **The search finds only names**, not sizes or dates. Long lists have pages.
 - **Files of objects and collections can be renamed, moved, and deleted**, and so can folders (`FileActionMenu`), by everyone who may change the entity, unless its files are frozen. Files of datasets never change.
+- **Several files and folders can be selected** and then moved or deleted together (`FileSelectionBar`). *Select all* means everything the list shows, on all its pages. openBIS has no such operation, so NextLaBIS makes the changes one after the other (`runFileChanges`) and stops at the first that is refused. *Undo* brings back everything that was deleted.
 - **Deleted files go to the trash** of openBIS, and the notification has *Undo*. NextLaBIS has no list of the trash.
 - **Nothing is ever overwritten.** A name that is taken is refused.
 
@@ -165,9 +167,12 @@ There are two ways to store files, and they are for different purposes:
 Both use `UploadFiles` to choose files and to show the progress, and both send the files in parts through NextLaBIS ([decision 28](../decisions/0028-upload-files-in-parts.md)).
 
 - **Files and whole folders can be dropped or chosen.** They keep their paths.
-- **Files can also be dropped on the list of files** (`FileDropArea`). The area shows as soon as files are dragged over the page, or always, if there are no files. It opens the upload dialog, so that names are checked before anything is sent.
+- **Files can also be dropped on the list of files** (`FileDropArea`). While files are dragged, the area covers the whole page, so that it can be hit in a long list, too. Without any files, a small one is always there. It opens the upload dialog, so that names are checked before anything is sent.
 - **What openBIS would refuse is shown before the upload** (`findUploadErrors`): names with characters it does not accept, and names that are taken. Nothing is ever overwritten.
 - **A part that gets lost is sent again**, twice at most. Then the upload stops, and says at which file. For an object or a collection, files that were complete by then stay; the others remain in the dialog.
+- **Folders are uploaded only with their files.** The browser does not tell about an empty one, so a message says that there was nothing to upload.
+- **Refused files can be renamed or removed**, one by one or all at once (`renameRefusedItems`). The list keeps showing the original name.
+- **Leaving the page stops the upload**, and the page asks before (`UploadLeaveGuard`). For a dataset, nothing is created then.
 - **The buttons appear only if the user has the right**, and if nothing is frozen for it ([who can upload](openbis.md#who-can-upload)).
 
 ## History
@@ -276,7 +281,7 @@ sequenceDiagram
 - **The server searches** (`/api/objects`), because the browser never has all objects.
 - **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
 
-A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*.
+A section that can be filled in edit mode is `editable`, so its content is there even with *(0)*. `shownEmpty` does the same for content that needs no edit mode, such as the area to drop files; only `editable` sections make *Edit* appear.
 
 To make another part of a page editable, add its field to `EntityPatch` and `mergeEntityPatches`, and call `useEntityEditPart` in the component.
 

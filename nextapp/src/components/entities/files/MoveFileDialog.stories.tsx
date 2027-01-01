@@ -11,7 +11,7 @@ const meta = {
   args: {
     opened: true,
     onClose: fn(),
-    path: "/spectra/pl_595nm.csv",
+    paths: ["/spectra/pl_595nm.csv"],
     folders: ["/images", "/spectra", "/spectra/raw"],
     onMove: fn(async (): Promise<FileChangeResult> => ({ ok: true })),
   },
@@ -57,14 +57,29 @@ export const ToTheTopLevel: Story = {
 
 /** A folder cannot go into itself or a folder inside it. */
 export const Folder: Story = {
-  args: { path: "/spectra" },
+  args: { paths: ["/spectra"] },
   play: async ({ userEvent }) => {
     await expect(await openList(userEvent)).toEqual(["images"]);
   },
 };
 
+/** Only folders into which all can go; what is there already stays. */
+export const Several: Story = {
+  args: { paths: ["/spectra/raw", "/images/a.png", "/notes.txt"] },
+  play: async ({ userEvent }) => {
+    await expect(
+      await screen.findByText("3 items are in different folders."),
+    ).toBeInTheDocument();
+    await expect(await openList(userEvent)).toEqual([
+      "Top level",
+      "images",
+      "spectra",
+    ]);
+  },
+};
+
 export const NoOtherFolder: Story = {
-  args: { path: "/notes.txt", folders: [] },
+  args: { paths: ["/notes.txt"], folders: [] },
   play: async () => {
     await expect(
       await screen.findByText(/no other folder/),
@@ -94,6 +109,8 @@ export const Refused: Story = {
 
 export const LongPath: Story = {
   args: {
-    path: `/${"measurement_series_2026/".repeat(5)}photoluminescence_595nm_room_temperature.csv`,
+    paths: [
+      `/${"measurement_series_2026/".repeat(5)}photoluminescence_595nm_room_temperature.csv`,
+    ],
   },
 };

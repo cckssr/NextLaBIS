@@ -165,7 +165,7 @@ export default async function CollectionOverviewPage({
                 </Group>
               ),
               // Also without files, for the area to drop some.
-              editable: canUploadFiles || (folders?.length ?? 0) > 0,
+              shownEmpty: canUploadFiles || (folders?.length ?? 0) > 0,
               content: canUploadFiles ? (
                 <FileDropArea
                   owner={collection}

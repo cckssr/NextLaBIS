@@ -3,14 +3,15 @@
 import { Button, Group, Modal, Select, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 
-import { isPossibleMove, type FileChangeResult } from "@/lib/files/fileChanges";
-import { nameOf, parentFolder, TOP_FOLDER } from "@/lib/files/fileTree";
+import type { FileChangeResult } from "@/lib/files/fileChanges";
+import { parentFolder, TOP_FOLDER } from "@/lib/files/fileTree";
+import { describePaths, findMoveTargets } from "@/lib/files/severalFiles";
 
 export interface MoveFileDialogProps {
   opened: boolean;
   onClose: () => void;
-  /** The file or folder to move. */
-  path: string;
+  /** The files and folders to move, at least one. */
+  paths: readonly string[];
   /** All folders of the entity, without the top level. */
   folders: readonly string[];
   /** @param folder Where it goes, `""` for the top level */
@@ -23,7 +24,7 @@ const TOP_VALUE = "/";
 /** Mounted with the dialog, so that it starts anew each time. */
 function MoveForm({
   onClose,
-  path,
+  paths,
   folders,
   onMove,
 }: Omit<MoveFileDialogProps, "opened">) {
@@ -31,14 +32,11 @@ function MoveForm({
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  // Not where it is, and for a folder not into itself.
-  const options = [TOP_FOLDER, ...folders]
-    .filter((target) => isPossibleMove(path, `${target}/${nameOf(path)}`))
-    .filter((target) => target !== path)
-    .map((target) => ({
-      value: target || TOP_VALUE,
-      label: target.slice(1) || "Top level",
-    }));
+  const options = findMoveTargets(paths, folders).map((target) => ({
+    value: target || TOP_VALUE,
+    label: target.slice(1) || "Top level",
+  }));
+  const [place, ...otherPlaces] = new Set(paths.map(parentFolder));
 
   async function handleSubmit() {
     if (!folder || sending) return;
@@ -60,10 +58,12 @@ function MoveForm({
       <Stack>
         {/* What is moved, and where it is now. */}
         <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-          {nameOf(path)} is{" "}
-          {parentFolder(path)
-            ? `in ${parentFolder(path).slice(1)}`
-            : "at the top level"}
+          {describePaths(paths)} {paths.length === 1 ? "is" : "are"}{" "}
+          {otherPlaces.length > 0
+            ? "in different folders"
+            : place
+              ? `in ${place.slice(1)}`
+              : "at the top level"}
           .
         </Text>
         {options.length > 0 ? (
@@ -94,7 +94,7 @@ function MoveForm({
   );
 }
 
-/** Moves a file or a folder to another folder of the same entity. */
+/** Moves files and folders to another folder of the same entity. */
 export function MoveFileDialog({
   opened,
   onClose,
