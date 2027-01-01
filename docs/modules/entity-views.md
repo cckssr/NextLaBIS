@@ -131,9 +131,17 @@ The name of a file is a link to `/api/files`, which sends the content through th
 
 `changeFiles` in `nextapp/src/lib/files/` makes all changes, and the page loads the files again afterwards. `parseFileChange` checks each request on the server, because some changes [damage the files in openBIS](openbis.md#changing-files).
 
+### Page with all files
+
+*Open all files* (`AllFilesLink`) leads from the section to `/files` below the page of an object, a collection, or a dataset. `EntityFilesPage` shows the folders (`FolderTree`), the same `FileTable`, and the details of a file (`FileDetails`) next to each other. It is a page of the entity and not an entity of its own, because files have no type and no properties in openBIS.
+
+- **The address names the folder and the file** (`filesHref`), so both can be shared, and the browser can go back. If one is gone, the page says so.
+- **Opening a folder loads nothing.** The page has the list of all files, and only changes the address. `FolderInAddressContext` gives the open folder to everything that uses `useOpenFolder`, such as *Upload files*.
+- **A click on a file shows its details** instead of downloading it, also if it has no preview. Without room for a third column, they open in a dialog, and the folders are only in the path above the list.
+
 ### Image preview
 
-A click on an image shows it (`FilePreviewDialog`), with a button to download the original. `getPreviewSource` decides which files have a preview, and where the image comes from:
+In the section, a click on an image shows it (`FilePreviewDialog`), with a button to download the original. `getPreviewSource` decides which files have a preview, and where the image comes from:
 
 | | Objects and collections | Datasets |
 | --- | --- | --- |

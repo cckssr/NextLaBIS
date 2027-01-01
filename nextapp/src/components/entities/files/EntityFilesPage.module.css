@@ -1,0 +1,48 @@
+/* The columns follow the width of the page, not of the window, as on the pages of entities. */
+.page {
+  container: files-page / inline-size;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-lg);
+  align-items: start;
+}
+
+.tree {
+  display: none;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+@container files-page (min-width: 760px) {
+  .tree {
+    display: block;
+  }
+
+  .columns[data-tree] {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .columns[data-details] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .columns[data-tree][data-details] {
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
+  }
+
+  .tree,
+  .details {
+    position: sticky;
+    top: calc(var(--app-shell-header-offset, 0px) + var(--mantine-spacing-md));
+    max-height: calc(
+      100dvh - var(--app-shell-header-offset, 0px) - 2 *
+        var(--mantine-spacing-md)
+    );
+    overflow-y: auto;
+  }
+}

@@ -50,6 +50,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `datasets`    | `getDatasetTypeChoice`, `getNewDataset` | Pages for a [new dataset](entity-views.md#new-datasets) |
 | `datasets`    | `startDatasetUpload`    | Checks a new dataset before the upload, called by `/api/uploads` |
 | `files`       | `saveDatasetPart`, `saveEntityPart`, `finishEntityUpload`, `discardEntityUpload` | [Upload](entity-views.md#uploading-files) of files in parts, called by `/api/uploads` and `/api/files` |
+| `files`       | `getFilesPage`, `getFilesTitle` | [Page with all files](entity-views.md#page-with-all-files) |
 | `files`       | `changeFiles`, `getFilePreview` | [Changes](entity-views.md#folders-and-changes) of files, and their [preview](entity-views.md#image-preview), called by `/api/files` |
 | `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
 | `history`     | `getEntityHistory`, `getEntityState`, `getPastValues` | [History](entity-views.md#history) of all entities but spaces, their [state at an earlier time](entity-views.md#state-at-an-earlier-time), and old values for the form |

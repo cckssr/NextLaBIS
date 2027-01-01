@@ -22,6 +22,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Project page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores nothing |
 | Dataset page | Built; with `OPENBIS_URL`, changes are saved in openBIS; with mock data, saving stores only comments, until the server restarts |
 | Menu of an entity | Tags, moving, freezing, and deleting built; with `OPENBIS_URL`, they are saved in openBIS; with mock data, they last until the server restarts |
+| Page with all files of an entity | Built for collections, objects, and datasets, also with `OPENBIS_URL`; the search finds only names |
 | History of an entity, and its state at an earlier time | Built for projects, collections, objects, and datasets, also with `OPENBIS_URL`; with mock data, only a few entities have past changes |
 | New object, collection, project, space, dataset | Built; with `OPENBIS_URL`, they are created in openBIS; with mock data, they are lost when the server restarts, and editing them stores nothing |
 | Dashboard | Spaces, and the pages opened last |

@@ -26,6 +26,7 @@ import {
   TOP_FOLDER,
 } from "@/lib/files/fileTree";
 import type { FileId, FileOwnerKind } from "@/lib/files/model";
+import { filesHref } from "@/lib/files/filesView";
 import { requestFileChange } from "@/lib/files/requestFileChange";
 import type { OpenbisFile } from "@/lib/model/OpenBISModel";
 import { useDisplayLocale } from "@/lib/properties/format/displayLocaleContext";
@@ -39,7 +40,11 @@ import { FileActionMenu } from "@/components/entities/files/FileActionMenu.clien
 import { FileNameDialog } from "@/components/entities/files/FileNameDialog.client";
 import { FilePreviewDialog } from "@/components/entities/files/FilePreviewDialog.client";
 import { MoveFileDialog } from "@/components/entities/files/MoveFileDialog.client";
-import { useOpenFolder } from "@/components/entities/files/useOpenFolder";
+import {
+  inPageLink,
+  useFolderLink,
+  useOpenFolder,
+} from "@/components/entities/files/useOpenFolder";
 import {
   SortableTable,
   type ColumnDef,
@@ -60,6 +65,13 @@ export interface FileTableProps {
   onChange?: ChangeFiles;
   /** Address of the image of a file; without it, from the server. */
   imageHref?: (file: FileId) => string;
+  /** The file whose details are shown next to the table. */
+  selected?: string;
+  /**
+   * Shows the details of a file, or of none. Without it, a click on a name
+   * shows an image, and downloads any other file.
+   */
+  onSelect?: (path: string | null) => void;
 }
 
 /** Time to undo a deletion, as for entities. */
@@ -87,6 +99,8 @@ export function FileTable({
   canOrganise = false,
   onChange = requestFileChange,
   imageHref = previewHref,
+  selected,
+  onSelect,
 }: FileTableProps) {
   const locale = useDisplayLocale();
   const timeZone = useDisplayTimeZone();
@@ -123,6 +137,8 @@ export function FileTable({
     setSearch("");
   }
 
+  const folderLink = useFolderLink(openFolder);
+
   function openDialog(name: typeof dialog, path: string) {
     setTarget(path);
     setDialog(name);
@@ -133,7 +149,11 @@ export function FileTable({
     if (kind === "DATASET")
       return { ok: false as const, error: "Datasets never change." };
     const result = await onChange({ kind, permId: ownerPermId }, next);
-    if (result.ok) router.refresh();
+    if (!result.ok) return result;
+    // The details of a file that is not there any more.
+    if (selected && (selected === next.path || isWithin(selected, next.path)))
+      onSelect?.(null);
+    router.refresh();
     return result;
   }
 
@@ -213,24 +233,37 @@ export function FileTable({
   function renderName({ path: value, name, isFolder: opensFolder }: TableRow) {
     const path = String(value);
     const isImage = images.has(path);
+    const isSelected = path === selected;
     const Icon = opensFolder ? IconFolder : isImage ? IconPhoto : IconFile;
     const link = {
       inherit: true,
-      fw: 500,
+      fw: isSelected ? 700 : 500,
+      "aria-current": isSelected || undefined,
       ta: "start",
       style: { overflowWrap: "anywhere" },
     } as const;
     return (
       <Group gap="xs" wrap="nowrap">
         <Icon size={18} stroke={1.5} aria-hidden style={{ flex: "none" }} />
-        {opensFolder || isImage ? (
+        {opensFolder ? (
+          <Anchor {...link} {...folderLink(path)}>
+            {name}
+          </Anchor>
+        ) : onSelect ? (
+          <Anchor
+            {...link}
+            {...inPageLink(filesHref(kind, ownerPermId, folder, path), () =>
+              onSelect(path),
+            )}
+          >
+            {name}
+          </Anchor>
+        ) : isImage ? (
           <Anchor
             {...link}
             component="button"
             type="button"
-            onClick={() =>
-              opensFolder ? openFolder(path) : openDialog("preview", path)
-            }
+            onClick={() => openDialog("preview", path)}
           >
             {name}
           </Anchor>
@@ -279,6 +312,7 @@ export function FileTable({
       render: renderMenu,
     });
 
+  const previewed = files.find(({ path }) => path === target);
   const closeDialog = () => setDialog(null);
   const searchLabel = folder ? "Search in this folder" : "Search files";
 
@@ -297,12 +331,7 @@ export function FileTable({
                 {nameOf(path)}
               </span>
             ) : (
-              <Anchor
-                key={path}
-                component="button"
-                type="button"
-                onClick={() => openFolder(path)}
-              >
+              <Anchor key={path} {...folderLink(path)}>
                 {path ? nameOf(path) : "All files"}
               </Anchor>
             ),
@@ -333,13 +362,15 @@ export function FileTable({
         highlightOnHover
       />
       {/* Dialogs, each about one file or folder. */}
-      <FilePreviewDialog
-        opened={dialog === "preview"}
-        onClose={closeDialog}
-        name={nameOf(target)}
-        src={imageHref(toFileId(target))}
-        downloadHref={fileHref(toFileId(target))}
-      />
+      {previewed && (
+        <FilePreviewDialog
+          opened={dialog === "preview"}
+          onClose={closeDialog}
+          file={previewed}
+          src={imageHref(toFileId(target))}
+          downloadHref={fileHref(toFileId(target))}
+        />
+      )}
       <FileNameDialog
         opened={dialog === "rename"}
         onClose={closeDialog}
