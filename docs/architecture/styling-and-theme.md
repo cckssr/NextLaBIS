@@ -57,4 +57,4 @@ The app uses little colour on purpose, so that errors, warnings, and unsaved cha
 
 ## Design drafts
 
-The mockups in `docs/images/` show the intended direction, not the current state. The components in Storybook are authoritative.
+The mockups in `docs/images/` show the intended direction, not the current state; only `docs/images/screenshots/` shows the real interface. The components in Storybook are authoritative.
