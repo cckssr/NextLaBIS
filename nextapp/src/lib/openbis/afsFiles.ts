@@ -79,9 +79,10 @@ export async function callAfs(
   return response;
 }
 
-/** The trash of AFS, and files that are not complete (`uploadAfsFile.ts`). */
+/** Folders of AFS itself, and files that are not complete (`uploadAfsFile.ts`). */
 const isHidden = ({ path }: OpenbisFile) =>
-  path.startsWith("/.afs.trash/") || /^\/\.[0-9a-f-]{36}\.part$/.test(path);
+  /^\/\.afs\.(trash|snapshots)\//.test(path) ||
+  /^\/\.[0-9a-f-]{36}\.part$/.test(path);
 
 /**
  * Loads the files stored directly on an object or a collection, without

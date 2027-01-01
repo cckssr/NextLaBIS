@@ -137,7 +137,7 @@ Both servers take a file in parts, and NextLaBIS passes each part on as it arriv
 - **AFS confirms a move that it did not carry out**, if a folder in the path is a file. The result is therefore checked.
 - **The parts of one file must be sent one after the other.** AFS loses some that arrive at the same time. Different files can be sent together.
 - **A part can have 10 MiB at most**, and names only certain characters (`uploadItems.ts`): no `&`, `*`, or `°`, and accents only as one character (NFC).
-- **The trash of AFS is a folder among the files**, `/.afs.trash`. The list leaves it out, as well as temporary files.
+- **AFS keeps its trash and its snapshots among the files**, in `/.afs.trash` and `/.afs.snapshots`. The official UI creates snapshots. The list leaves both out, as well as temporary files.
 
 ### Who can upload
 

@@ -48,9 +48,15 @@ describe("files on objects (AFS)", () => {
     );
   });
 
-  it("hides the trash and files that are not complete", async () => {
+  it("hides the trash, snapshots, and files that are not complete", async () => {
     serve(() =>
-      ["/a.txt", "/.afs.trash/b.txt", `/.${ID}.part`, "/.hidden"]
+      [
+        "/a.txt",
+        "/.afs.trash/b.txt",
+        "/.afs.snapshots/a.txt/1",
+        `/.${ID}.part`,
+        "/.hidden",
+      ]
         .map((path) => `1-1\t${path}\t${path}\tfalse\t1\t0`)
         .join("\n"),
     );
