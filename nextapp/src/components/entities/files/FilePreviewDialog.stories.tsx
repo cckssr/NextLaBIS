@@ -37,6 +37,24 @@ export const Default: Story = {
   },
 };
 
+/** Escape closes only the enlarged image, and the dialog stays. */
+export const ImageEnlarged: Story = {
+  play: async ({ args, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Enlarge pl_map.tiff" }),
+    );
+    await screen.findByRole("button", { name: "Close image" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Close image" })).toBeNull(),
+    );
+    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(
+      screen.getByRole("link", { name: "Download original" }),
+    ).toBeVisible();
+  },
+};
+
 /** openBIS cannot show every image, e.g. a damaged one. */
 export const NotShown: Story = {
   args: { src: "data:image/png,damaged" },

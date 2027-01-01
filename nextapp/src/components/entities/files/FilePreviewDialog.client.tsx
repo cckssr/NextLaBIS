@@ -16,16 +16,20 @@ export function FilePreviewDialog({
   ...details
 }: FilePreviewDialogProps) {
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={details.file.name}
-      size="xl"
-      centered
-      styles={{ title: { overflowWrap: "anywhere" } }}
-      closeButtonProps={{ "aria-label": "Close" }}
-    >
-      <FileDetails {...details} />
-    </Modal>
+    // For the enlarged image, which is a dialog on top of this one.
+    <Modal.Stack>
+      <Modal
+        stackId="details"
+        opened={opened}
+        onClose={onClose}
+        title={details.file.name}
+        size="xl"
+        centered
+        styles={{ title: { overflowWrap: "anywhere" } }}
+        closeButtonProps={{ "aria-label": "Close" }}
+      >
+        <FileDetails {...details} />
+      </Modal>
+    </Modal.Stack>
   );
 }

@@ -139,11 +139,11 @@ The name of a file is a link to `/api/files`, which sends the content through th
 
 - **The address names the folder and the file** (`filesHref`), so both can be shared, and the browser can go back. If one is gone, the page says so.
 - **Opening a folder loads nothing.** The page has the list of all files, and only changes the address. `FolderInAddressContext` gives the open folder to everything that uses `useOpenFolder`, such as *Upload files*.
-- **A click on a file shows its details** instead of downloading it, also if it has no preview. Without room for a third column, they open in a dialog, and the folders are only in the path above the list.
+- **A click on a file shows its details** instead of downloading it, also if it has no preview. Without room for a third column, they open in a dialog, and the folders are only in the path above the list. The list has a download button for each file.
 
 ### Image preview
 
-In the section, a click on an image shows it (`FilePreviewDialog`), with a button to download the original. `getPreviewSource` decides which files have a preview, and where the image comes from:
+In the section, a click on an image shows it (`FilePreviewDialog`), with a button to download the original. There and in the details, another click enlarges the image to the whole window (`PreviewImage`). `getPreviewSource` decides which files have a preview, and where the image comes from:
 
 | | Objects and collections | Datasets |
 | --- | --- | --- |

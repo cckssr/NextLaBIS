@@ -39,6 +39,16 @@ export const WithActions: Story = {
   },
 };
 
+/** The way back is only an icon. */
+export const Mobile: Story = {
+  args: WithActions.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    const back = canvas.getByRole("link", { name: "Back to collection" });
+    await expect(back).toHaveTextContent("");
+  },
+};
+
 export const LongName: Story = {
   args: { name: "Core-shell_series_".repeat(12) },
   globals: { viewport: { value: "mobile1", isRotated: false } },

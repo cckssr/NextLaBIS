@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, Text, Title } from "@mantine/core";
+import { ActionIcon, Button, Group, Text, Title } from "@mantine/core";
 import { IconChevronLeft } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -30,6 +30,8 @@ export function EntitySubpageHeader({
   name,
   actions,
 }: EntitySubpageHeaderProps) {
+  const href = entityHref(kind, permId);
+  const backLabel = `Back to ${ENTITY_KIND_LABELS[kind].toLowerCase()}`;
   return (
     <Group justify="space-between" align="flex-end">
       {/* What it shows, and of which entity. */}
@@ -43,15 +45,26 @@ export function EntitySubpageHeader({
       </Group>
       <Group gap="xs">
         {actions}
-        {/* Back to its page. */}
+        {/* Back to its page; on a phone, only an icon. */}
         <Button
           component={Link}
-          href={entityHref(kind, permId)}
+          href={href}
+          visibleFrom="sm"
           variant="default"
           leftSection={<IconChevronLeft size={16} aria-hidden />}
         >
-          {`Back to ${ENTITY_KIND_LABELS[kind].toLowerCase()}`}
+          {backLabel}
         </Button>
+        <ActionIcon
+          component={Link}
+          href={href}
+          hiddenFrom="sm"
+          variant="default"
+          size="input-sm"
+          aria-label={backLabel}
+        >
+          <IconChevronLeft size={16} aria-hidden />
+        </ActionIcon>
       </Group>
     </Group>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ActionIcon,
   Anchor,
   Breadcrumbs,
   Checkbox,
@@ -11,6 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconCheck,
+  IconDownload,
   IconFile,
   IconFolder,
   IconPhoto,
@@ -392,25 +394,44 @@ export function FileTable({
     );
   }
 
-  const renderMenu = ({ path: value, isFolder: hasNoFile }: TableRow) => {
+  const renderActions = ({ path: value, isFolder: hasNoFile }: TableRow) => {
     const path = String(value);
     return (
-      <FileActionMenu
-        name={nameOf(path)}
-        downloadHref={hasNoFile ? undefined : fileHref(toFileId(path))}
-        onRename={() => openDialog("rename", path)}
-        onMove={() => openMove([path])}
-        onDelete={() => void handleDelete([path])}
-      />
+      <Group gap={0} wrap="nowrap" justify="flex-end">
+        {/* openBIS has no download of a whole folder. */}
+        {!hasNoFile && (
+          <ActionIcon
+            component="a"
+            href={fileHref(toFileId(path))}
+            download
+            variant="subtle"
+            color="gray"
+            aria-label={`Download ${nameOf(path)}`}
+          >
+            <IconDownload size={18} stroke={1.5} aria-hidden />
+          </ActionIcon>
+        )}
+        {/* Everything else. */}
+        {canOrganise && (
+          <FileActionMenu
+            name={nameOf(path)}
+            onRename={() => openDialog("rename", path)}
+            onMove={() => openMove([path])}
+            onDelete={() => void handleDelete([path])}
+          />
+        )}
+      </Group>
     );
   };
 
   const columns: ColumnDef[] = [
-    { key: "name", label: "Name", minWidth: 200, render: renderName },
+    // Narrow enough for a phone, where the size still fits.
+    { key: "name", label: "Name", minWidth: 140, render: renderName },
     {
       key: "size",
       label: "Size",
       displayKey: "sizeText",
+      minWidth: 88,
       searchable: false,
     },
   ];
@@ -422,18 +443,17 @@ export function FileTable({
       displayKey: "modifiedDay",
       searchable: false,
     });
-  if (canOrganise)
-    columns.push({
-      key: "menu",
-      label: "Actions",
-      searchable: false,
-      hiddenLabel: true,
-      sticky: true,
-      sortable: false,
-      width: 1,
-      minWidth: 1,
-      render: renderMenu,
-    });
+  columns.push({
+    key: "menu",
+    label: "Actions",
+    searchable: false,
+    hiddenLabel: true,
+    sticky: true,
+    sortable: false,
+    width: 1,
+    minWidth: 1,
+    render: renderActions,
+  });
 
   const previewed = files.find(({ path }) => path === target);
   if (canOrganise)

@@ -1,0 +1,25 @@
+.button {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.sign {
+  position: absolute;
+  right: var(--mantine-spacing-xs);
+  bottom: var(--mantine-spacing-xs);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+/* The rest of the window, so that the image is never cut off. */
+.body {
+  flex: 1;
+  min-height: 0;
+}

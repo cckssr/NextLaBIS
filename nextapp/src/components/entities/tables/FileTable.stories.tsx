@@ -68,7 +68,7 @@ async function choose(
   await userEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
-/** Folders come first. Without the right to change files, there is no menu. */
+/** Folders come first. Without the right to change files, there is only the download. */
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(column(canvas, 0)).toEqual([
@@ -78,6 +78,11 @@ export const Default: Story = {
       "setup.png",
     ]);
     await expect(canvas.queryByRole("button", { name: /^Actions/ })).toBeNull();
+    await expect(
+      canvas
+        .getAllByRole("link", { name: /^Download/ })
+        .map((link) => link.getAttribute("aria-label")),
+    ).toEqual(["Download notes.txt", "Download setup.png"]);
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "spectra" }));
     await expect(column(canvas, 0)).toEqual(["raw", "pl_595nm.csv"]);
@@ -118,7 +123,7 @@ export const UnknownSizeAndDate: Story = {
     files: [{ ...spectrum, size: undefined, lastModified: undefined }],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("columnheader")).toHaveLength(2);
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(3);
   },
 };
 

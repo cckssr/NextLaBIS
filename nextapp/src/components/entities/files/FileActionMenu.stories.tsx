@@ -9,7 +9,6 @@ const meta = {
   parameters: { docs: { story: { inline: false, height: "220px" } } },
   args: {
     name: "pl_595nm.csv",
-    downloadHref: "/api/files?path=pl_595nm.csv",
     onRename: fn(),
     onMove: fn(),
     onDelete: fn(),
@@ -24,24 +23,9 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Actions for pl_595nm.csv" }),
     );
-    const download = await screen.findByRole("menuitem", { name: "Download" });
-    await waitFor(() => expect(download).toBeVisible());
-    await expect(download).toHaveAttribute("href", args.downloadHref);
-    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    const remove = await screen.findByRole("menuitem", { name: "Delete" });
+    await waitFor(() => expect(remove).toBeVisible());
+    await userEvent.click(remove);
     await expect(args.onDelete).toHaveBeenCalledOnce();
-  },
-};
-
-/** openBIS has no download of a whole folder. */
-export const Folder: Story = {
-  args: { name: "spectra", downloadHref: undefined },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button"));
-    await waitFor(() =>
-      expect(screen.getByRole("menuitem", { name: "Move" })).toBeVisible(),
-    );
-    await expect(
-      screen.queryByRole("menuitem", { name: "Download" }),
-    ).toBeNull();
   },
 };
