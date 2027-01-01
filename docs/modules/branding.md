@@ -83,6 +83,7 @@ For everything that `theme.json` cannot do, the app loads this file after its ow
 | `--mantine-color-text`, `--mantine-color-dimmed` | Text, and secondary text |
 | `--mantine-color-default-border` | Lines, and borders of cards |
 | `--app-header-background` | Background of the header |
+| `--app-tabs-background` | Background of the row of open pages below the header |
 | `--app-navigation-background` | Background of the side navigation |
 | `--app-input-border`, `--app-input-focus` | Border of an input, and the ring around the focused one |
 
@@ -96,7 +97,11 @@ They need the selector of a colour scheme, otherwise the default wins:
 
 The app does not check the contrast of these colours.
 
-Other rules work, but any update can break them. Class names such as `.ZC1QSG_home` are generated and change with the build; names such as `.mantine-Button-root` belong to Mantine.
+`custom.css` in the [example](#set-it-up) sets all of them for both schemes.
+
+All other variables can be changed too, but any update can rename or remove them. The developer tools of the browser list them with their values at the `<html>` element, and [Mantine describes its own](https://mantine.dev/styles/css-variables/) (`--mantine-…`).
+
+Other rules also work without a guarantee. Class names such as `.ZC1QSG_home` are generated and change with the build; names such as `.mantine-Button-root` belong to Mantine.
 
 ## Mistakes
 

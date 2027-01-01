@@ -232,7 +232,7 @@ export const BrandingVariables: Story = {
   render: () => <pre>{exampleCss}</pre>,
   play: async () => {
     const names = new Set(exampleCss.match(/--[\w-]+(?=:)/g));
-    await expect(names.size).toBe(8);
+    await expect(names.size).toBe(9);
     const root = getComputedStyle(document.documentElement);
     for (const name of names)
       await expect(root.getPropertyValue(name), name).not.toBe("");

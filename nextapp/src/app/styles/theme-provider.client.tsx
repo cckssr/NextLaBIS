@@ -47,6 +47,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   // Only to be changed by operators, see `docs/modules/branding.md`.
   variables: {
     "--app-header-background": "var(--mantine-color-body)",
+    "--app-tabs-background": "var(--mantine-color-body)",
     "--app-navigation-background": "var(--mantine-color-body)",
   },
   light: {
