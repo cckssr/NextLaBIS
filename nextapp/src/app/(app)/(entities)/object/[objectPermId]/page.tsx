@@ -185,7 +185,7 @@ export default async function ObjectPage({
                 </Group>
               ),
               // Also without files, for the area to drop some.
-              editable: canUploadFiles || (folders?.length ?? 0) > 0,
+              shownEmpty: canUploadFiles || (folders?.length ?? 0) > 0,
               content: canUploadFiles ? (
                 <FileDropArea owner={object} files={files} folders={folders}>
                   {fileTable}

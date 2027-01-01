@@ -44,3 +44,8 @@
 tr:hover > .sticky {
   background-color: inherit;
 }
+
+/* The next page starts at its first row, below what sticks to the top. */
+.top {
+  scroll-margin-top: var(--entity-page-top, 80px);
+}

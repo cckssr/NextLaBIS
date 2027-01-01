@@ -1,0 +1,23 @@
+/* Keeps the focus above the bar, without moving the page for the bar itself. */
+:root:has(.bar) {
+  scroll-padding-bottom: 64px;
+}
+
+.bar :is(button) {
+  scroll-margin-block: 0 -64px;
+}
+
+/* In view in a long list; below the table, so that no row moves. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+
+/* The bar of the edit mode has the bottom of the window. */
+:root:has([data-entity-edit-bar]) .bar {
+  position: static;
+}

@@ -49,6 +49,10 @@ const REFUSED_CHARACTERS: Record<UploadTarget, RegExp> = {
   ENTITY: /[^0-9\p{L} $!#%'()+,\-.;=@[\]^_{}~]/gu,
 };
 
+/** After a folder without files was dropped or chosen. */
+export const NO_FILES_DROPPED =
+  "There is no file to upload. Folders are only uploaded with their files.";
+
 /** AFS refuses longer ones, and most disks as well. */
 const MAX_NAME_BYTES = 215;
 

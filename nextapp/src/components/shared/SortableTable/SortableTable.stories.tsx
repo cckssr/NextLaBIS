@@ -320,6 +320,29 @@ export const RenderedCells: Story = {
   },
 };
 
+/** With `pageSize`; a search or another order starts at the first page again. */
+export const Paged: Story = {
+  args: {
+    data: Array.from({ length: 25 }, (_, index) => ({
+      name: `Sample ${index + 1}`,
+    })),
+    columns: [{ key: "name", label: "Name" }],
+    pageSize: 10,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "3" }));
+    await expect(canvas.getByText("21–25 of 25")).toBeVisible();
+    await expect(canvas.getAllByRole("row")).toHaveLength(6);
+    await userEvent.click(canvas.getByRole("button", { name: "Name" }));
+    await expect(canvas.getByText("1–10 of 25")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox"), "sample 2");
+    await expect(canvas.getAllByRole("row")).toHaveLength(8);
+    await expect(
+      canvas.queryByRole("button", { name: "Next page" }),
+    ).toBeNull();
+  },
+};
+
 export const EmptyState: Story = {
   args: {
     data: [],

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor, within } from "storybook/test";
 
 import type { ChangeFiles } from "@/lib/files/fileChanges";
 import { fileHref } from "@/lib/files/fileParams";
@@ -213,6 +213,141 @@ export const DatasetFolders: Story = {
     await expect(
       canvas.getByRole("button", { name: "original" }),
     ).toBeVisible();
+  },
+};
+
+/** Several files and folders are deleted together, and restored together. */
+export const SelectedDeleted: Story = {
+  args: {
+    canOrganise: true,
+    onChange: fn<ChangeFiles>(async (_owner, { type, path }) =>
+      type === "trash"
+        ? { ok: true, trashPath: `/.afs.trash${path}` }
+        : { ok: true },
+    ),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const tick = (name: string) =>
+      userEvent.click(canvas.getByRole("checkbox", { name }));
+    await tick("Select all");
+    await expect(canvas.getByText("4 selected")).toBeVisible();
+    await tick("Select empty");
+    await tick("Select setup.png");
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select all" }),
+    ).toBePartiallyChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+    await screen.findByText("2 items moved to the trash");
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
+    await waitFor(() => expect(canvas.queryByText(/selected$/)).toBeNull());
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await expect(
+      await screen.findByText("2 items restored"),
+    ).toBeInTheDocument();
+    await expect(
+      mocked(args.onChange!).mock.calls.map(([, { type, path }]) => [
+        type,
+        path,
+      ]),
+    ).toEqual([
+      ["trash", "/spectra"],
+      ["trash", "/notes.txt"],
+      ["restore", "/.afs.trash/notes.txt"],
+      ["restore", "/.afs.trash/spectra"],
+    ]);
+  },
+};
+
+/** What was deleted before the refusal can still be restored. */
+export const SelectedDeletionStopped: Story = {
+  args: {
+    canOrganise: true,
+    onChange: fn<ChangeFiles>(async (_owner, { path }) =>
+      path === "/notes.txt"
+        ? { ok: false, error: "You may not change these files." }
+        : { ok: true, trashPath: `/.afs.trash${path}` },
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select all" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+    await expect(
+      await screen.findByText("2 items were not deleted"),
+    ).toBeInTheDocument();
+    await expect(
+      screen.getByText("2 items moved to the trash"),
+    ).toBeInTheDocument();
+  },
+};
+
+/** A name that is taken is found before anything moves. */
+export const SelectedMoved: Story = {
+  args: {
+    canOrganise: true,
+    files: [...files, file("/spectra/notes.txt")],
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    for (const name of ["notes.txt", "setup.png"])
+      await userEvent.click(
+        canvas.getByRole("checkbox", { name: `Select ${name}` }),
+      );
+    await userEvent.click(canvas.getByRole("button", { name: "Move" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const moveTo = async (folder: string) => {
+      await userEvent.click(dialog.getByRole("combobox"));
+      await userEvent.click(
+        await screen.findByRole("option", { name: folder }),
+      );
+      await userEvent.click(dialog.getByRole("button", { name: "Move" }));
+    };
+    await moveTo("spectra");
+    await expect(
+      await dialog.findByText(/two with the name notes.txt/),
+    ).toBeInTheDocument();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await moveTo("empty");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await expect(args.onChange).toHaveBeenLastCalledWith(expect.anything(), {
+      type: "move",
+      path: "/setup.png",
+      to: "/empty/setup.png",
+    });
+  },
+};
+
+/** Long lists have pages. *Select all* means all of them, or all found. */
+export const ManyPages: Story = {
+  args: {
+    canOrganise: true,
+    folders: [],
+    files: Array.from({ length: 120 }, (_, index) =>
+      file(`/frame_${index + 1}.tif`),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("1–100 of 120")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(column(canvas, 1)[0]).toBe("frame_101.tif");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select all" }));
+    await expect(canvas.getByText("120 selected")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox"), "frame_12");
+    await expect(column(canvas, 1)).toEqual(["frame_12.tif", "frame_120.tif"]);
+    await expect(canvas.getByText("2 selected")).toBeVisible();
+  },
+};
+
+/** The size "48.2 kB" and the date are not searched. */
+export const SearchedByName: Story = {
+  args: {
+    folders: [],
+    files: Array.from({ length: 12 }, (_, index) =>
+      file(`/frame_${index}.tif`),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox"), "kB");
+    await expect(canvas.getByText("Nothing found")).toBeVisible();
   },
 };
 

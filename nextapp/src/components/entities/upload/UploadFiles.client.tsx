@@ -17,6 +17,7 @@ import { useState, type Ref } from "react";
 import type { UploadProgress } from "@/lib/files/uploadFiles";
 import {
   addUploadItems,
+  NO_FILES_DROPPED,
   renameUploadItem,
   totalSize,
   toUploadItems,
@@ -69,8 +70,14 @@ export function UploadFiles({
   const locale = useDisplayLocale();
   /** The file whose path is a text field. */
   const [renamed, setRenamed] = useState<string | null>(null);
-  const add = (files: File[]) =>
-    onChange(addUploadItems(items, toUploadItems(files)));
+  /** The last folder had no files. */
+  const [nothingAdded, setNothingAdded] = useState(false);
+
+  function add(files: File[]) {
+    const added = toUploadItems(files);
+    setNothingAdded(added.length === 0);
+    if (added.length > 0) onChange(addUploadItems(items, added));
+  }
   const sorted = items.toSorted(
     (a, b) => Number(errors.has(b.path)) - Number(errors.has(a.path)),
   );
@@ -121,7 +128,9 @@ export function UploadFiles({
         <Group align="stretch" gap="sm">
           <Dropzone
             ref={ref}
-            onDrop={add}
+            onDropAny={add}
+            // Says nothing about an empty folder.
+            onDrop={() => {}}
             role="button"
             aria-label="Choose files"
             flex="1 1 16rem"
@@ -150,6 +159,11 @@ export function UploadFiles({
             )}
           </FileButton>
         </Group>
+      )}
+      {nothingAdded && !progress && (
+        <Text size="sm" c="warning" role="status">
+          {NO_FILES_DROPPED}
+        </Text>
       )}
       {/* What is wrong with the files as a whole. */}
       {error && (

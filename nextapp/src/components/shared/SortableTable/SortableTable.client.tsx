@@ -2,6 +2,7 @@
 
 import {
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type ComponentProps,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/utils/tableRows";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./SortableTable.module.css";
+import { TablePager } from "./TablePager.client";
 
 export interface ColumnDef extends TableColumn {
   /** Column heading. */
@@ -49,6 +51,8 @@ export interface ColumnDef extends TableColumn {
    * still use the value.
    */
   render?: (row: TableRow) => ReactNode;
+  /** Shown instead of the label in the heading, e.g. a checkbox for all rows. */
+  heading?: ReactNode;
   /** The heading is only for screen readers. @default false */
   hiddenLabel?: boolean;
   /** Stays at the right edge when the table scrolls. @default false */
@@ -89,6 +93,10 @@ interface SortableTableProps<T extends TableRow> {
   showSearch?: boolean;
   /** Search text from outside, e.g. from `searchInput`. */
   searchValue?: string;
+  /** Shows the rows in pages of this size. */
+  pageSize?: number;
+  /** Names the list: with another one, the first page is shown again. */
+  listKey?: string;
   /** Leaves sorting and searching to the server; goes with `searchValue`. */
   server?: ServerTable;
 }
@@ -154,7 +162,7 @@ function Th({ children, reversed, sorted, sortable, onSort, style }: ThProps) {
   if (!sortable) {
     return (
       <Table.Th className={classes.th} style={style}>
-        <Text fw={500} fz="sm" px="md" py="xs">
+        <Text component="div" fw={500} fz="sm" px="md" py="xs">
           {children}
         </Text>
       </Table.Th>
@@ -207,6 +215,8 @@ export function SortableTable<T extends TableRow>({
   searchInput,
   showSearch = true,
   searchValue,
+  pageSize = Infinity,
+  listKey = "",
   server,
   ...tableProps
 }: SortableTableProps<T> & ComponentProps<typeof Table>) {
@@ -229,6 +239,19 @@ export function SortableTable<T extends TableRow>({
     return firstKey ? sortRows(sorted, String(firstKey), true) : sorted;
   }, [data, isSorted, sorting, currentSearch, columns, firstKey]);
 
+  // The page belongs to these rows in this order.
+  const pageKey = JSON.stringify([listKey, currentSearch, sorting]);
+  const [chosenPage, setChosenPage] = useState({ key: pageKey, page: 1 });
+  const top = useRef<HTMLDivElement>(null);
+  const isPaged = visibleRows.length > pageSize;
+  const page =
+    isPaged && chosenPage.key === pageKey
+      ? Math.min(chosenPage.page, Math.ceil(visibleRows.length / pageSize))
+      : 1;
+  const pageRows = isPaged
+    ? visibleRows.slice((page - 1) * pageSize, page * pageSize)
+    : visibleRows;
+
   const sortByColumn = (key: string) =>
     (server?.onSort ?? setInternalSorting)({
       key,
@@ -241,7 +264,7 @@ export function SortableTable<T extends TableRow>({
     else if (!isControlledSearch) setInternalSearch(value);
   };
 
-  const rows = visibleRows.map((row, index) => (
+  const rows = pageRows.map((row, index) => (
     <Table.Tr
       key={
         resolvedRowKey ? String(row[resolvedRowKey] ?? index) : String(index)
@@ -268,7 +291,7 @@ export function SortableTable<T extends TableRow>({
   ));
 
   return (
-    <div>
+    <div ref={top} className={classes.top}>
       {/* Search field: the table's own, or one passed in. */}
       {searchInput ? (
         searchInput
@@ -312,11 +335,12 @@ export function SortableTable<T extends TableRow>({
                   onSort={() => sortByColumn(col.key)}
                   style={columnWidth(col)}
                 >
-                  {col.hiddenLabel ? (
-                    <VisuallyHidden>{col.label}</VisuallyHidden>
-                  ) : (
-                    col.label
-                  )}
+                  {col.heading ??
+                    (col.hiddenLabel ? (
+                      <VisuallyHidden>{col.label}</VisuallyHidden>
+                    ) : (
+                      col.label
+                    ))}
                 </Th>
               ))}
             </Table.Tr>
@@ -337,6 +361,18 @@ export function SortableTable<T extends TableRow>({
           </Table.Tbody>
         </Table>
       </ScrollArea>
+      {/* Which rows these are, and the way to the others. */}
+      {isPaged && (
+        <TablePager
+          page={page}
+          pageSize={pageSize}
+          total={visibleRows.length}
+          onPage={(next) => {
+            setChosenPage({ key: pageKey, page: next });
+            top.current?.scrollIntoView({ block: "start" });
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -69,7 +69,7 @@ export const EmptyWithText: Story = {
 
 /** Without entries, but edit mode can add some, so the content is there. */
 export const EmptyButEditable: Story = {
-  args: { count: 0, editable: true, children: "Search field" },
+  args: { count: 0, shownEmpty: true, children: "Search field" },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("heading", { name: "Children (0)" }),

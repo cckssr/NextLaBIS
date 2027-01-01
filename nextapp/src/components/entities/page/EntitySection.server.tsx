@@ -11,10 +11,10 @@ export interface EntitySectionProps {
   /** Number of entries; with `0` the content is left out. */
   count?: number;
   /**
-   * The content can be filled in edit mode, so it is there without entries,
-   * too. @default false
+   * The content is there without entries, too, because it can be filled.
+   * @default false
    */
-  editable?: boolean;
+  shownEmpty?: boolean;
   /** Shown without entries, if it says more than the `(0)` in the heading. */
   emptyText?: string;
   /** The content could not be loaded: shown instead of it, never as empty. */
@@ -34,7 +34,7 @@ export function EntitySection({
   id,
   title,
   count,
-  editable = false,
+  shownEmpty = false,
   emptyText,
   error,
   actions,
@@ -72,7 +72,7 @@ export function EntitySection({
         >
           {error}
         </Alert>
-      ) : count === 0 && !editable ? (
+      ) : count === 0 && !shownEmpty ? (
         emptyText && (
           <Text size="sm" c="dimmed">
             {emptyText}

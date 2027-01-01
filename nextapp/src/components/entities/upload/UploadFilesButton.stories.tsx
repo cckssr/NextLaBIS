@@ -153,7 +153,9 @@ export const IntoTheOpenFolder: Story = {
     await waitFor(() =>
       expect(dialog.getByText(/with this name already/)).toBeVisible(),
     );
-    await userEvent.click(dialog.getByRole("button", { name: /^Remove/ }));
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Remove pl_595nm.csv" }),
+    );
     await userEvent.upload(
       screen
         .getByRole("dialog")
