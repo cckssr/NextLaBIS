@@ -4,7 +4,10 @@
 import { openProjects } from "@/lib/collections/newCollectionProvider";
 import {
   addMockDeletion,
+  entityKey,
+  ownsDeletion,
   setMockPlace,
+  trash,
   undoMockDeletion,
 } from "@/lib/mocks/createdEntities";
 import {
@@ -25,6 +28,7 @@ import type {
 import { openPlaces } from "@/lib/objects/newObjectProvider";
 import { OpenbisError } from "@/lib/openbis/OpenbisError";
 import { openSpaces } from "@/lib/projects/newProjectProvider";
+import { isTrashKind } from "@/lib/trash/trash";
 import { isDeletedForGood } from "./deletion";
 import { getPlaceOf, type MovableKind, type PlaceRef } from "./movePlace";
 import type { EntityPlace } from "./newEntity";
@@ -150,6 +154,7 @@ function collectDeleted(entity: OpenbisEntity): OpenbisEntity[] {
 export function deleteEntityMock(
   kind: OpenbisEntityKind,
   permId: string,
+  reason = "",
 ): string | null {
   const entity = find(kind, permId);
   checkOwnerIsOpen(entity);
@@ -167,11 +172,52 @@ export function deleteEntityMock(
   const frozen = deleted.find((e) => e.frozen);
   if (frozen) throw refuse(`Not possible, because ${frozen.code} is frozen.`);
   const id = addMockDeletion(deleted);
-  return isFinal ? null : id;
+  if (!isTrashKind(kind)) return null;
+
+  const count = (counted: OpenbisEntityKind) =>
+    deleted.filter((e) => e !== entity && e.kind === counted).length;
+  const container = "container" in entity ? entity.container : null;
+  trash.set(id, {
+    entry: {
+      id,
+      reason,
+      date: new Date(),
+      deleted: [
+        {
+          kind,
+          permId: entity.permId,
+          identifier:
+            "identifier" in entity
+              ? (entity.identifier ?? entity.code)
+              : entity.code,
+          typeCode: "type" in entity ? (entity.type?.code ?? "") : "",
+        },
+      ],
+      contents: {
+        COLLECTION: count("COLLECTION"),
+        OBJECT: count("OBJECT"),
+        DATASET: count("DATASET"),
+      },
+      canDeleteForGood: true,
+    },
+    owners: [getPlaceOf(entity), container].flatMap((ref) =>
+      ref ? entityKey(ref) : [],
+    ),
+  });
+  return id;
 }
 
 /** See `restoreDeletion`. */
-export function restoreDeletionMock(deletionId: string): void {
-  if (!undoMockDeletion(deletionId))
-    throw new OpenbisError("notFound", `No deletion ${deletionId}`);
+export function restoreDeletionMock(...ids: string[]): void {
+  const unknown = ids.find((id) => !trash.has(id));
+  if (unknown) throw new OpenbisError("notFound", `No deletion ${unknown}`);
+  const isBlocked = [...trash.keys()].some(
+    (other) =>
+      !ids.includes(other) && ids.some((id) => ownsDeletion(other, id)),
+  );
+  if (isBlocked)
+    throw refuse(
+      "It belongs to something else in the trash. Restore both together.",
+    );
+  ids.forEach(undoMockDeletion);
 }

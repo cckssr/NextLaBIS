@@ -13,6 +13,7 @@ export interface RpcErrorDto {
  */
 const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
   ["permission", /^Access denied to object with /s],
+  ["permission", /^Access denied to at least one of the /s],
   ["permission", /^Authorization failure/s],
   ["notFound", /^Object with \w+ = \[.*\] has not been found\./s],
   ["notFound", /^Unknown sample:/s],

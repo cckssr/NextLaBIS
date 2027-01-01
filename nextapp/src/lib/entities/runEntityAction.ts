@@ -24,14 +24,19 @@ import {
 type Refusal = Extract<EntityActionResult, { ok: false }>;
 
 /** @throws The error itself if the user can do nothing about it */
+export function toActionFailure(error: unknown): Refusal {
+  const { formError } = toSaveFailure(error, {});
+  return { ok: false, error: formError ?? "openBIS refused it." };
+}
+
+/** @throws The error itself if the user can do nothing about it */
 async function run<T extends object | void>(
   action: () => T | Promise<T>,
 ): Promise<({ ok: true } & T) | Refusal> {
   try {
     return { ok: true, ...(await action()) };
   } catch (error) {
-    const { formError } = toSaveFailure(error, {});
-    return { ok: false, error: formError ?? "openBIS refused it." };
+    return toActionFailure(error);
   }
 }
 
@@ -95,18 +100,18 @@ export const deleteEntity: DeleteEntity = (kind, permId, reason) =>
       ? await runInSession((session) =>
           sendDeletion(session, kind, permId, reason),
         )
-      : deleteEntityMock(kind, permId),
+      : deleteEntityMock(kind, permId, reason),
   }));
 
 /**
- * Brings back what a deletion moved to the trash. openBIS allows it to whoever
+ * Brings back what deletions moved to the trash. openBIS allows it to whoever
  * deleted it, and to administrators.
  *
  * @throws OpenbisError `session` or `server`
  */
-export const restoreDeletion: RestoreDeletion = (deletionId) =>
+export const restoreDeletion: RestoreDeletion = (...deletionIds) =>
   run(() =>
     getOpenbisServer()
-      ? runInSession((session) => sendRestore(session, deletionId))
-      : restoreDeletionMock(deletionId),
+      ? runInSession((session) => sendRestore(session, ...deletionIds))
+      : restoreDeletionMock(...deletionIds),
   );

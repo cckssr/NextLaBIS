@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { permId } from "@/lib/mocks/entityBuilders";
-import { sendDeletion, sendRestore } from "./sendDeletion";
+import { sendDeletion, sendFinalDeletion, sendRestore } from "./sendDeletion";
 import { sendFreeze } from "./sendFreeze";
 import { sendMove } from "./sendMove";
 import { sendTagPatch } from "./sendTagPatch";
@@ -133,4 +133,29 @@ it("knows a deletion by its id, also for the undo", async () => {
 it("has no id for a deletion that is final", async () => {
   recordRequest(null);
   expect(await sendDeletion(session, "PROJECT", "1-1", "Old")).toBeNull();
+});
+
+/** Answers every request with an error of openBIS. */
+const refuseWith = (message: string) =>
+  vi.stubGlobal("fetch", async () => Response.json({ error: { message } }));
+
+it("names the deletions that block a final one", async () => {
+  refuseWith(
+    "Permanent deletion not possible because the following deletion sets have to be deleted first:\n" +
+      "Deletion Set 6: (deletion date: 2027-01-01 23:37:06, reason: Deletion Set 9: x, entities: Data Set   D3 (RAW)\n)\n" +
+      "Deletion Set 12: (deletion date: 2027-01-01 23:37:07, reason: , entities: Sample   /A/B (X)\n)",
+  );
+  expect(await sendFinalDeletion(session, ["7"])).toEqual(["6", "12"]);
+});
+
+it.each([
+  "Exception occurred inside: 'ch.systemsx.cisd.openbis.generic.shared.dto.SamplePE.experimentInternal' (setter)",
+  "Exception occurred inside setter of ch.systemsx.cisd.openbis.generic.shared.dto.DataPE.experimentInternal; nested exception",
+  "No row with the given identifier exists: [ch.systemsx.cisd.openbis.generic.shared.dto.SamplePE#82]",
+])("explains why something cannot be restored alone: %s", async (message) => {
+  refuseWith(message);
+  await expect(sendRestore(session, "7")).rejects.toMatchObject({
+    category: "conflict",
+    message: expect.stringContaining("Restore both together"),
+  });
 });

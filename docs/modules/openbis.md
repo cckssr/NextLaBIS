@@ -36,7 +36,8 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
 | `sendFreeze.ts` | Freezes an entity, or only its files |
 | `sendMove.ts`, `fetchMovePlaces.ts` | Moves an entity, and lists where the user may move it |
-| `sendDeletion.ts` | Deletes an entity, and restores it from the trash |
+| `sendDeletion.ts` | Deletes an entity, restores it from the trash, and deletes it there for good |
+| `fetchTrash.ts` | Lists the [trash](settings.md#trash) |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
 | `createEntity.ts` | Creates an object, a collection, a project, or a space in one request |
 | `nextCode.ts` | The next code, as in the ELN |
@@ -94,6 +95,10 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **openBIS generates no code that fits the ELN.** The service `as-eln-lims-api` counts the objects of one type on the whole server, but another type can have the same prefix. It counts nothing usable for collections. `nextCode.ts` therefore also searches for the highest number, and `createEntity.ts` tries the next one if a code is taken.
 - **An entity in the trash keeps its code**, and no search finds it.
 - **Only collections, objects, and datasets have a trash.** An object takes its components and datasets with it, a collection its objects and datasets, and a container its components; children stay. `revertDeletions` brings all of it back with its links, for whoever deleted it and for administrators. Projects and spaces are deleted at once, and only when they are empty, also in the trash.
+- **A user sees only their own deletions in the trash,** an administrator of a space all that have something from it. An observer gets an error. Only an administrator of every space in a deletion can delete it for good.
+- **A deletion names only what somebody deleted,** and counts what went along. For a dataset it has only the code. It does not say who it was.
+- **An object cannot be restored while its collection is in the trash.** The error is one of the database layer, so `sendRestore` explains it. In one request, both come back, in any order. openBIS 7 restores a component without its container, and links them again when that comes back.
+- **A final deletion fails if something in another deletion belongs to it.** openBIS names these deletions, but not for a collection. `forceDeletionOfDependentDeletions` would delete them as well, without saying what it was, so NextLaBIS does not use it.
 - **openBIS confirms the deletion of an unknown entity.** It then returns no deletion, as for a project.
 - **Moving an entity keeps its permId and changes its identifier.** The project and space of an object do not follow from its collection, so `sendMove.ts` sends all three.
 - **Moving needs more rights on 20.10.** There, it takes a power user in both places; on openBIS 7, the right to change the entity is enough.

@@ -18,6 +18,8 @@ export interface SettingsGroup {
 /** Overview of all settings. */
 export const SETTINGS_HREF = "/settings";
 
+export const TRASH_HREF = "/settings/trash";
+
 /** Every page of the settings, as the header, the navigation, and the overview list them. */
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
@@ -47,6 +49,16 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         href: VOCABULARIES_HREF,
         label: "Vocabularies",
         description: "Lists of terms that a field lets users choose from",
+      },
+    ],
+  },
+  {
+    label: "Server",
+    pages: [
+      {
+        href: TRASH_HREF,
+        label: "Trash",
+        description: "Deleted entities, to restore or to delete for good",
       },
     ],
   },

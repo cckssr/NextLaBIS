@@ -73,9 +73,9 @@ export type DeleteEntity = (
   reason: string,
 ) => Promise<DeletionResult>;
 
-/** Brings everything back that a deletion moved to the trash. */
+/** Brings everything back that deletions moved to the trash: all or nothing. */
 export type RestoreDeletion = (
-  deletionId: string,
+  ...deletionIds: string[]
 ) => Promise<EntityActionResult>;
 
 /** Loads all tags of the user in alphabetical order. */

@@ -7,9 +7,10 @@ covers:
   - nextapp/src/components/settings
   - nextapp/src/lib/settings
   - nextapp/src/lib/masterdata
+  - nextapp/src/lib/trash
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/trash/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -28,6 +29,7 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/vocabularies`                                        | `VocabularyList`   | All vocabularies, with the number of terms and property types; administrators can create one |
 | `/settings/vocabularies/<code>`                                 | `VocabularyPage`   | Terms of a vocabulary, and the property types that have it                                   |
 | `/settings/vocabularies/<code>/edit`                            | `TermEditor`       | The same terms to change; other users than administrators get the vocabulary instead         |
+| `/settings/trash`                                               | `TrashList`        | What was deleted, to restore it, or to delete it for good                                    |
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
 
@@ -91,3 +93,14 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **Official is final.** Users without administration rights can only add unofficial terms. An administrator can approve them, and openBIS cannot take that back, so the column shows up only while something waits for approval.
 - **Internal vocabularies accept new terms,** but openBIS refuses every change of their settings. Its own terms are locked: openBIS 7.1 would let an administrator remove them, although the ELN needs them.
 - **A vocabulary with a property type cannot be deleted,** and there is no trash for it.
+
+## Trash
+
+`getTrash` loads all deletions, and the routes `/api/deletions/restore` and `/api/deletions/delete` take the ids of one or several. Both do all or nothing. How openBIS treats them is in [the rules of the API](openbis.md#rules-of-the-api).
+
+- **A row is one deletion,** which can have several entities. It can be restored only as a whole. What went along is only a number, because openBIS does not name it.
+- **Administrators see what is from their spaces,** other users what they have deleted themselves. Only administrators can delete for good, so the button is missing for others.
+- **Only what is visible is selected.** An entry that the filter hides is left out, even if it was selected before.
+- **Nothing is deleted that the user has not seen.** If other entries belong to the selected ones, the official interface offers to delete them along without naming them. `DeleteForGoodDialog` lists them and asks again.
+- **Restoring does not ask,** because deleting again undoes it. Before a final deletion, the user types the code, or the number of entities.
+- **The page does not say who has deleted something, or where a dataset was,** because openBIS does not return it.

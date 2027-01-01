@@ -28,11 +28,11 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Dashboard | Spaces, and the pages opened last |
 | Quick search in the header | Built, also with `OPENBIS_URL` |
 | Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
-| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL` |
+| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL`. The trash can be restored and deleted for good; with mock data, it holds only what was deleted since the server started |
 | User page | Placeholder |
-| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; reads, creates, changes, and deletes types and property types; creates objects, collections, projects, spaces, and datasets, uploads, moves, and deletes files, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
+| API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; reads, creates, changes, and deletes types and property types; creates objects, collections, projects, spaces, and datasets, uploads, moves, and deletes files, saves changes of entities, moves, freezes, and deletes them, reads and empties the trash, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
-| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, tags, adding comments, search for objects to link, search for entities of every kind, pages of long lists, download, preview, and upload of files, changes of files, and creating, changing, and deleting types and property types |
+| `/app/api/*` routes | Login, navigation tree, creating entities, saving changes, moving, freezing, deleting, the trash, tags, adding comments, search for objects to link, search for entities of every kind, pages of long lists, download, preview, and upload of files, changes of files, and creating, changing, and deleting types and property types |
 
 ## Known gaps
 
@@ -47,7 +47,7 @@ A gap is removed from this list in the PR that closes it.
 | The tree loads all objects of an open collection on the server, because openBIS cannot sort by name; 3000 objects take 0.4 s. Pages load all files, parents, children, and datasets of an object at once | no issue yet |
 | The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
 | Searches cannot look into the properties of linked objects. They cannot find objects *without* a certain parent or child, because openBIS cannot search for it. A text in quotes does not find the labels of vocabulary terms | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
-| The page for the user is a placeholder, and the settings hold only the types and vocabularies | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
+| The page for the user is a placeholder, and the settings hold only the types, the vocabularies, and the trash | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | The script of a property and semantic annotations can be set only in openBIS | [#66](https://github.com/cckssr/NextLaBIS/issues/66) |
 | A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it. Roles in a space can be assigned only in openBIS | [#790](https://github.com/cckssr/NextLaBIS/issues/790) |
 | With home spaces, almost every user can create spaces, because openBIS allows it to the administrator of any space. Only [openBIS can restrict it](modules/openbis.md#rules-of-the-api); the form is then still offered, but refused | no issue yet |
@@ -59,7 +59,6 @@ A gap is removed from this list in the PR that closes it.
 | With mock data, the numbers of projects and collections on the dashboard include new ones only for new spaces | no issue yet |
 | Dashboard uses the older view model `SpaceDisplayData` | [#48](https://github.com/cckssr/NextLaBIS/issues/48) |
 | An object moves without its children and not directly into a space, a dataset cannot be moved, and several entities cannot be moved at once | [#92](https://github.com/cckssr/NextLaBIS/issues/92) |
-| No page shows the trash; after the *Undo* of a deletion is gone, only the ELN can restore it | [#71](https://github.com/cckssr/NextLaBIS/issues/71) |
 | An entity is frozen without its content; the ELN can freeze that along | [#63](https://github.com/cckssr/NextLaBIS/issues/63) |
 | No page lists the tags of the user, and a tag cannot be renamed or deleted | [#83](https://github.com/cckssr/NextLaBIS/issues/83) |
 | Container and components of objects, and all relations of datasets cannot be edited | [#144](https://github.com/cckssr/NextLaBIS/issues/144) |
@@ -67,7 +66,7 @@ A gap is removed from this list in the PR that closes it.
 | Objects can be created only in a project or a collection, not directly in a space | no issue yet |
 | A new dataset gets no parents, and is always of the kind `PHYSICAL` | [#158](https://github.com/cckssr/NextLaBIS/issues/158) |
 | Files can only be downloaded one by one. Only images have a preview, and TIFF only with the extension `.tiff` on objects and collections | [#64](https://github.com/cckssr/NextLaBIS/issues/64) |
-| A file cannot be replaced, and its earlier versions are not shown. The trash has no page, only *Undo* right after the deletion | [#788](https://github.com/cckssr/NextLaBIS/issues/788) |
+| A file cannot be replaced, and its earlier versions are not shown. Deleted files have no page, only *Undo* right after the deletion | [#788](https://github.com/cckssr/NextLaBIS/issues/788) |
 | Errors in the browser are not in the log of the server | no issue yet |
 | No switch for dark mode; the app always starts in light mode | [#568](https://github.com/cckssr/NextLaBIS/issues/568) |
 
