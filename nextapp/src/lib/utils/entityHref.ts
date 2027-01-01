@@ -33,9 +33,9 @@ interface EntityPlaceRef {
 
 /** What is known about an entity before it is created. */
 export interface NewEntityStart {
-  /** What it will be in (`toPlaceId`); a dataset always needs it. */
+  /** What it will be in (`toPlaceId`): datasets always need it, spaces never. */
   placeId?: string;
-  /** Not for projects, which have no type. */
+  /** Not for spaces and projects, which have no type. */
   typeCode?: string;
   /** permId of the object to duplicate; it decides the type. */
   sourceId?: string;
@@ -47,7 +47,7 @@ export interface NewEntityStart {
 
 /** Address of the page for a new entity, matching `src/app/(app)/(misc)/create/<kind>`. */
 export function newEntityHref(
-  kind: Exclude<OpenbisEntityKind, "SPACE">,
+  kind: OpenbisEntityKind,
   { placeId, typeCode, sourceId, parentId, another }: NewEntityStart = {},
 ): string {
   const params = new URLSearchParams();

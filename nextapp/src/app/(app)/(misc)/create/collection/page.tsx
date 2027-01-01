@@ -5,6 +5,7 @@ import { EntityTypePicker } from "@/components/entities/create/EntityTypePicker.
 import { NewEntityForm } from "@/components/entities/create/NewEntityForm.client";
 import { getCollectionTypeChoice } from "@/lib/collections/getCollectionTypeChoice";
 import { getNewCollection } from "@/lib/collections/getNewCollection";
+import { getCanCreateSpace } from "@/lib/spaces/getCanCreateSpace";
 import { firstParam } from "@/lib/utils/firstParam";
 
 export const metadata: Metadata = { title: "New collection" };
@@ -23,7 +24,11 @@ export default async function NewCollectionPage({
   const projectId = firstParam(params.in);
 
   if (!typeCode) {
-    return <EntityTypePicker {...await getCollectionTypeChoice(projectId)} />;
+    const [choice, canCreateSpace] = await Promise.all([
+      getCollectionTypeChoice(projectId),
+      getCanCreateSpace(),
+    ]);
+    return <EntityTypePicker {...choice} canCreateSpace={canCreateSpace} />;
   }
 
   const newCollection = await getNewCollection({ typeCode, projectId });

@@ -6,8 +6,11 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { useEffect, useRef } from "react";
 
+import { parseElnObjectAddress } from "@/lib/richText/objectLink";
+import { entityHref } from "@/lib/utils/entityHref";
 import { getLinkTarget, removeLink } from "./richTextLink";
 import classes from "./RichText.module.css";
+import { useRichTextNavigation } from "./richTextNavigation";
 
 export interface RichTextLinkBubbleProps {
   editor: Editor;
@@ -31,6 +34,9 @@ export function RichTextLinkBubble({
       editor.isActive("link") ? getLinkTarget(editor).href : "",
   });
 
+  const { openbisOrigin } = useRichTextNavigation();
+  const permId = parseElnObjectAddress(href, openbisOrigin);
+
   useEffect(() => {
     // Tiptap makes it a stop of the Tab key.
     if (ref.current) ref.current.tabIndex = -1;
@@ -52,9 +58,9 @@ export function RichTextLinkBubble({
     >
       <Paper withBorder shadow="md" px="xs" py={4}>
         <Group gap={4} wrap="nowrap">
-          {/* The address; opens in a new tab. */}
+          {/* The address, or the object; opens in a new tab. */}
           <Anchor
-            href={href}
+            href={permId ? entityHref("OBJECT", permId) : href}
             target="_blank"
             rel="noopener noreferrer"
             size="sm"
@@ -63,7 +69,7 @@ export function RichTextLinkBubble({
             mr={4}
             tabIndex={-1}
           >
-            {href}
+            {permId ? "Open object" : href}
           </Anchor>
           <Tooltip label="Edit link" withArrow>
             <ActionIcon

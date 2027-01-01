@@ -7,6 +7,7 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { useRef, useState, type KeyboardEvent } from "react";
 
 import { parseHyperlinkInput } from "@/lib/properties/codecs/hyperlinkCodecs";
+import { toStoredAddress } from "@/lib/richText/objectLink";
 import classes from "./RichText.module.css";
 import {
   applyLink,
@@ -25,7 +26,8 @@ export interface RichTextLinkButtonProps {
  * Sets, changes, or removes a link: its text and its address. Applies to the
  * link at the cursor or to the selected text; without either, a new link is
  * inserted. Takes addresses like HYPERLINK properties do, so `example.org`
- * becomes `https://example.org`.
+ * becomes `https://example.org`. The address of an object page of this app is
+ * stored as the one in the ELN (`toStoredAddress`).
  */
 export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
   const [opened, setOpened] = useState(false);
@@ -76,7 +78,8 @@ export function RichTextLinkButton({ editor, title }: RichTextLinkButtonProps) {
     // Only spaces around a new text are a mistake.
     const newText = text === target.text ? text : text.trim();
     if (!isSameAddress || newText !== (target.text ?? "")) {
-      applyLink(editor, target, { text: newText, href: parsed.value });
+      const href = toStoredAddress(parsed.value, location.origin);
+      applyLink(editor, target, { text: newText, href });
     }
     close();
   }

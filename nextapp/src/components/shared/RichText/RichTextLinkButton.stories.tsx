@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { RichTextEditor as MantineEditor } from "@mantine/tiptap";
 import { expect, screen, waitFor } from "storybook/test";
 
+import { elnObjectAddress } from "@/lib/richText/objectLink";
 import { RichTextLinkButton } from "./RichTextLinkButton.client";
 import { clickIntoText, storedText, useStoryEditor } from "./useStoryEditor";
 
@@ -130,6 +131,21 @@ export const NewLink: Story = {
     await userEvent.keyboard(" and more");
     await expect(storedText()).toBe(
       '<p><a href="https://www.example.org">Reference</a> and more</p>',
+    );
+  },
+};
+
+/** The address of an object page of this app is stored as that of the ELN. */
+export const ObjectPageAddress: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.dblClick(await canvas.findByText("reference"));
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Web address" }),
+      `${location.origin}/object/20240115093015001-5001{Enter}`,
+    );
+    await expect(storedText()).toBe(
+      `<p><a href="${elnObjectAddress("20240115093015001-5001").replaceAll("&", "&amp;")}">reference</a></p>`,
     );
   },
 };

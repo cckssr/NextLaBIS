@@ -3,6 +3,7 @@
  * its predecessor, and by other tools.
  */
 import type { RawPropertyValue } from "@/lib/properties/model";
+import { elnObjectAddress } from "@/lib/richText/objectLink";
 
 /**
  * Address of an image the ELN uploaded. The mock file is in `public/`, under
@@ -11,10 +12,14 @@ import type { RawPropertyValue } from "@/lib/properties/model";
 const IMAGE_ADDRESS =
   "/openbis/openbis/file-service/eln-lims/3b/a1/4b/5f0c1f7e-2f0b-4d55-9a51-6b1d9f2f7c10/5f0c1f7e-2f0b-4d55-9a51-6b1d9f2f7c10.png";
 
-/** Headings, lists, a table, an image, and a link, as in a lab notebook. */
+/** Address of QD_B1_001 in the ELN. */
+const LINKED_OBJECT_ADDRESS = elnObjectAddress("20240115093015001-5001");
+
+/** Headings, lists, a table, an image, and links, as in a lab notebook. */
 export const richTextReport =
   "<h2>Result</h2>" +
   "<p>The <strong>oleate ligand shell</strong> melts near 10 °C (ΔH = 21.4 J g<sup>-1</sup>). CO<sub>2</sub> was not detected.</p>" +
+  `<p>Same batch as <a href="${LINKED_OBJECT_ADDRESS.replaceAll("&", "&amp;")}">CdSe core-shell QD, first synthesis run</a>.</p>` +
   `<figure class="image"><img src="${IMAGE_ADDRESS}" alt="DSC curve with a dip near 10 °C"><figcaption>Second heating run</figcaption></figure>` +
   "<h3>Runs</h3>" +
   '<figure class="table"><table><thead><tr><th>Run</th><th>Rate (K/min)</th><th>Onset (°C)</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>8.7</td></tr><tr><td>2</td><td>20</td><td>9.4</td></tr></tbody></table></figure>' +

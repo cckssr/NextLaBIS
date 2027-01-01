@@ -8,6 +8,7 @@ const object = {
   properties: { NAME: "Zinc oleate", TAGS: ["a", null] },
   parents: ["2-2"],
 };
+const space = { code: "LAB", description: "<p>Lasers</p>" };
 const project = { placeId: "/space/LAB", code: "NEW" };
 
 describe("parseEntityCreation", () => {
@@ -19,6 +20,10 @@ describe("parseEntityCreation", () => {
     expect(parseEntityCreation("PROJECT", project)).toEqual({
       kind: "PROJECT",
       data: project,
+    });
+    expect(parseEntityCreation("SPACE", space)).toEqual({
+      kind: "SPACE",
+      data: space,
     });
   });
 
@@ -38,9 +43,9 @@ describe("parseEntityCreation", () => {
     ).toBeNull();
   });
 
-  it("links only objects, and creates no spaces or datasets", () => {
+  it("links only objects, puts a space into nothing, and creates no datasets", () => {
     expect(parseEntityCreation("COLLECTION", object)).toBeNull();
-    expect(parseEntityCreation("SPACE", object)).toBeNull();
+    expect(parseEntityCreation("SPACE", project)).toBeNull();
     expect(parseEntityCreation("DATASET", object)).toBeNull();
   });
 });

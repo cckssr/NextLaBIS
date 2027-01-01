@@ -39,12 +39,18 @@ import {
   type ToolbarCommand,
 } from "./richTextCommands";
 import { RichTextLinkButton } from "./RichTextLinkButton.client";
+import {
+  RichTextObjectButton,
+  type RichTextObjectForm,
+} from "./RichTextObjectButton.client";
 import { RichTextSymbolButton } from "./RichTextSymbolButton.client";
 
 export interface RichTextToolbarProps {
   editor: Editor;
   /** Name of the field, for screen readers. */
   label: string;
+  /** Form to choose an object; without it there is no button for that. */
+  objectForm?: RichTextObjectForm;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -187,7 +193,7 @@ const widthOf = (buttons: number, buttonSize: number) => {
   const dividersAndPadding = 5 * (5 + gap) + 8;
   return buttons * (buttonSize + gap) + paragraphStyle + dividersAndPadding;
 };
-const ALL_BUTTONS = 20;
+const ALL_BUTTONS = 21;
 
 /** Marks a button as one that the arrow keys of the toolbar reach. */
 const TOOLBAR_ITEM = { "data-toolbar-toggle": true };
@@ -198,7 +204,12 @@ const TOOLBAR_ITEM = { "data-toolbar-toggle": true };
  * less. The whole toolbar is one stop for the Tab key: the arrow keys move within it, and
  * Escape leads back to the text.
  */
-export function RichTextToolbar({ editor, label, ref }: RichTextToolbarProps) {
+export function RichTextToolbar({
+  editor,
+  label,
+  objectForm,
+  ref,
+}: RichTextToolbarProps) {
   const isMac = ["macos", "ios"].includes(useOs());
   const showKeys = (keys: string) =>
     isMac
@@ -346,7 +357,7 @@ export function RichTextToolbar({ editor, label, ref }: RichTextToolbarProps) {
       {LISTS.map((command) => button(command))}
       {showLessUsed && button(QUOTE)}
       {divider}
-      {/* Formats of words, and the link. */}
+      {/* Formats of words, and links to a web page or an object. */}
       {FORMATS.map((command) => button(command))}
       {showLessUsed && [STRIKETHROUGH, UNDERLINE].map((c) => button(c))}
       {button(HIGHLIGHT)}
@@ -354,6 +365,7 @@ export function RichTextToolbar({ editor, label, ref }: RichTextToolbarProps) {
         editor={editor}
         title={`Link (${showKeys("Mod+K")})`}
       />
+      {objectForm && <RichTextObjectButton editor={editor} form={objectForm} />}
       {divider}
       {SCRIPTS.map((command) => button(command))}
       {divider}

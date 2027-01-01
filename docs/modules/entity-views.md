@@ -263,6 +263,7 @@ sequenceDiagram
 - **Added and removed objects stay in the list, marked,** until they are saved. The number in the heading counts what is stored.
 - **A link has two ends, and each object can be frozen** (`frozenForParents`, `frozenForChildren`). If the object of the page is frozen, nothing can be changed. If the other one is, its link has a lock, and the search does not offer it.
 - **openBIS allows no circles.** The picker leaves out the object itself and those linked the other way round. Longer circles show only on saving, as an error in the bar.
+- **A rich text can add a parent.** Who links an object in a text can also add it as a parent, which is off by default. The part with the parents offers this to the others as `parents` of `useEntityEdit`. The search for a link also finds objects that are frozen for children; openBIS then rejects the new parent on saving.
 - **The server searches** (`/api/objects`), because the browser never has all objects.
 - **Each relation has a local draft of its own**, next to that of the properties, so a user can open a parent and come back without losing changes.
 
@@ -272,29 +273,34 @@ To make another part of a page editable, add its field to `EntityPatch` and `mer
 
 ## Creating entities
 
-New objects, collections, projects, and datasets are made on pages of their own below `/create`. An object, a collection, or a dataset takes two steps: its type, then the form of that type. A project has no type, so it has only the form. Every choice is in the address (`newEntityHref`), so the form of a type in a collection can be a bookmark.
+New objects, collections, projects, spaces, and datasets are made on pages of their own below `/create`. An object, a collection, or a dataset takes two steps: its type, then the form of that type. A project or a space has no type, so it has only the form. Every choice is in the address (`newEntityHref`), so the form of a type in a collection can be a bookmark.
 
 | Part | Role |
 | --- | --- |
 | `NewEntityButton` | *New project* on the page of a space, *New collection* on that of a project, *New object* on that of a project or collection, *New dataset* on that of a collection or object. *New child* and *Duplicate* are in the [menu](#actions-for-the-whole-entity) of an object |
-| `NewEntityKindNav` | Switches between the three pages, if the user comes from *Create* in the header |
+| `NewEntityKindNav` | Switches between these pages, if the user comes from *Create* in the header |
 | `NewEntitySkeleton` | Outline of these pages while they load |
 | `EntityTypePicker` | The types, each a link to its form |
 | `NewEntityForm` | The form for an object, a collection, or a dataset; an `EntityEditProvider` that starts in edit mode |
-| `NewProjectForm` | The same for a project, with `NewProjectDescription` instead of properties |
+| `NewProjectForm`, `NewSpaceForm` | The same for a project and a space, with `NewEntityDescription` instead of properties; both use `NewDescribedEntityForm` |
 | `NewEntityFields` | Place and code, a part of the edit mode like the properties |
 | `NewDatasetFiles` | The files of a dataset, instead of place and code |
 
 For all of them, with some exceptions for [datasets](#new-datasets):
 
-- **The place is the level above**: a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Only places where the user may create this kind are offered ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)), and none that are frozen for it. The buttons on the entity pages follow the same rule.
-- **The code can stay empty, except for projects.** The server gives the next one as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)): by type for objects, `<PROJECT>_EXP_<n>` for collections. It gives none to projects.
+- **The place is the level above**: none for a space, a space for a project, a project for a collection, a project or a collection for an object. The levels above that follow from it. Only places where the user may create this kind are offered ([decision 25](../decisions/0025-ask-openbis-for-the-right-to-create.md)), and none that are frozen for it. The buttons on the entity pages follow the same rule.
+- **The code can stay empty, except for spaces and projects.** The server gives the next one as in the ELN ([decision 16](../decisions/0016-write-data-like-the-eln.md)): by type for objects, `<PROJECT>_EXP_<n>` for collections. It gives none to spaces and projects.
 - **A place is named by the path of its page** (`toPlaceId`), such as `/project/…`, because a project and a collection can have the same permId.
 - **The browser sends the new entity to `/api/entities/<kind>`** (`requestCreation`). openBIS creates it completely or not at all, so an error leaves nothing behind. It appears in the bar or at its field, a code that is taken at the code, and everything typed stays.
 - **What fits the place comes first in the type picker**: the type the collection is meant for (`DEFAULT_OBJECT_TYPE` of the ELN), then the types the place has already.
 - **The search finds a type by its fields, too**, by their labels for users who do not know the types, and by their property codes.
-- **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a project do not.
+- **The form leaves the page only after its draft is gone** (`onSaved` of `EntityEditProvider`). Leaving earlier would offer the saved values again as unsaved changes. Only properties have a draft; place, code, and the description of a space or project do not.
 - **Properties that nobody can fill in are left out**, such as computed ones. A mandatory property without an editor stays visible. If it has no value, a notice above the form says that openBIS will refuse the entity, and why. The ELN cannot create such an entity either.
+
+Only for spaces, because not everyone can create them ([who](openbis.md#rules-of-the-api)):
+
+- **Only those who have the right are offered it**, on the dashboard and in `NewEntityKindNav`. Whoever else opens the address reads who can create a space, instead of filling in a form that openBIS refuses.
+- **The form says who has access.** openBIS makes the user the administrator of the new space and gives nobody else a role.
 
 Only for objects, because they come in series:
 
@@ -315,7 +321,7 @@ Only for objects, because they come in series:
 
 | Component                | Role                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
-| `Header`                 | Title and create button                                                |
+| `Header`                 | Title, and *Create New Space* for those who may ([creating entities](#creating-entities)) |
 | `DashboardSkeleton`      | The dashboard while its spaces load                                    |
 | `SpacesOverviewCard`     | The spaces changed last, with a link that shows all of them (`/dashboard?spaces=all`) |
 | `LinkButton` | Link that looks like a button, for Server Components |

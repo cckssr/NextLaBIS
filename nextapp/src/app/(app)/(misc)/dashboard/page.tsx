@@ -20,13 +20,13 @@ export default async function DashboardPage({
   searchParams,
 }: DashboardPageProps) {
   const showsAll = (await searchParams).spaces === "all";
-  const { spaces, total } = await getDashboardOverview(
+  const { spaces, total, canCreateSpace } = await getDashboardOverview(
     showsAll ? undefined : MAX_SPACES,
   );
 
   return (
     <Stack>
-      <DashboardHeader />
+      <DashboardHeader canCreateSpace={canCreateSpace} />
       {/* Spaces on the left, what the user did on the right; below each other on phones. */}
       <Grid mt="md" gap="md">
         <GridCol span={{ base: 12, md: 8 }}>

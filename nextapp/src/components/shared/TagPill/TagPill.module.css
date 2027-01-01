@@ -9,12 +9,9 @@
   display: inline-flex;
   max-width: 100%;
   border-radius: var(--mantine-radius-xl);
+  text-decoration: none;
 }
 
 .link .tagPill {
   cursor: pointer;
-}
-
-.link:hover .tagPill {
-  text-decoration: underline;
 }

@@ -5,11 +5,13 @@ import type {
 } from "@/lib/datasets/model";
 import { isUploadId } from "@/lib/files/uploadParams";
 import type { ProjectCreation } from "@/lib/projects/model";
+import type { SpaceCreation } from "@/lib/spaces/model";
 import type { EntityCreation, TypedCreatableKind } from "./newEntity";
 import { isPropertyValues, isRecord, isTextList } from "./requestBody";
 
 /** What the browser sends to create an entity, with its kind. */
 export type AnyEntityCreation =
+  | { kind: "SPACE"; data: SpaceCreation }
   | { kind: "PROJECT"; data: ProjectCreation }
   | { kind: TypedCreatableKind; data: EntityCreation }
   | { kind: "DATASET"; data: UploadedDatasetCreation };
@@ -20,6 +22,11 @@ type Checks<T> = Record<keyof T, (value: unknown) => boolean>;
 
 const optional = (check: (value: unknown) => boolean) => (value: unknown) =>
   value === undefined || check(value);
+
+const SPACE_CHECKS: Checks<SpaceCreation> = {
+  code: isText,
+  description: optional(isText),
+};
 
 const PROJECT_CHECKS: Checks<ProjectCreation> = {
   placeId: isText,
@@ -66,6 +73,10 @@ export function parseEntityCreation(
   body: unknown,
 ): AnyEntityCreation | null {
   if (!isRecord(body)) return null;
+  if (kind === "SPACE")
+    return matches(body, SPACE_CHECKS)
+      ? { kind, data: body as unknown as SpaceCreation }
+      : null;
   if (kind === "PROJECT")
     return matches(body, PROJECT_CHECKS)
       ? { kind, data: body as unknown as ProjectCreation }

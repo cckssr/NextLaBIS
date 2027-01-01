@@ -14,7 +14,7 @@ The ELN-LIMS UI stores rich text as HTML, written by CKEditor 5 (version 18). Ne
 ## Decision
 
 - The editor is Tiptap, through `@mantine/tiptap`. It takes over the theme, and its schema can be extended until it matches that of CKEditor.
-- What is written is HTML that the editor of the ELN keeps, in its notation (e.g. `<figure class="table">`, list items without `<p>`). NextLaBIS adds no elements of its own.
+- What is written is HTML that the editor of the ELN keeps, in its notation (e.g. `<figure class="table">`, list items without `<p>`). NextLaBIS adds no elements of its own. A link to an object is stored as its address in the ELN, not in NextLaBIS, so it works in both.
 - A text is written only after a change. If a change would remove something, the user is told what, and decides.
 - Stored HTML is cleaned with `sanitize-html` each time it is shown, on the server and in the browser with the same result.
 

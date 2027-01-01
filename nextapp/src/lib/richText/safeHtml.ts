@@ -5,6 +5,7 @@
  */
 import sanitizeHtml from "sanitize-html";
 
+import { toObjectPage } from "./objectLink";
 import { escapeHtml, isHtml } from "./richTextValue";
 
 /** Elements the ELN writes, and a few that imports and scripts use. */
@@ -73,14 +74,30 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemesAppliedToAttributes: ["href", "src", "url"],
 };
 
-const VIEW_OPTIONS: sanitizeHtml.IOptions = {
+export interface ViewHtmlOptions {
+  /** Links to objects in the ELN open their page here instead. */
+  objectPages?: {
+    /** Of the own openBIS server; without it, only addresses without a server count. */
+    openbisOrigin?: string;
+  };
+}
+
+const viewOptions = ({
+  objectPages,
+}: ViewHtmlOptions): sanitizeHtml.IOptions => ({
   ...OPTIONS,
   transformTags: {
-    // Reading is not left by accident, and the other page gets no access.
-    a: (tagName, attribs) => ({
-      tagName,
-      attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" },
-    }),
+    a: (tagName, attribs): sanitizeHtml.Tag => {
+      const page =
+        objectPages &&
+        toObjectPage(attribs.href ?? "", objectPages.openbisOrigin);
+      if (page) return { tagName, attribs: { href: page } };
+      return {
+        tagName,
+        // Reading is not left by accident, and the other page gets no access.
+        attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" },
+      };
+    },
     // The ELN stores embedded videos and maps only by their address.
     oembed: (_tagName, { url = "" }) => ({
       tagName: "a",
@@ -88,7 +105,7 @@ const VIEW_OPTIONS: sanitizeHtml.IOptions = {
       text: url,
     }),
   },
-};
+});
 
 /** A plain text as HTML: blank lines separate paragraphs. */
 function textToHtml(text: string): string {
@@ -115,8 +132,11 @@ export function hasEmbeddedImage(cleanHtml: string): boolean {
  * The stored text as clean HTML for reading. Links open in a new tab, and
  * embedded media become links.
  */
-export function toViewHtml(stored: string): string {
+export function toViewHtml(
+  stored: string,
+  options: ViewHtmlOptions = {},
+): string {
   return isHtml(stored)
-    ? sanitizeHtml(stored, VIEW_OPTIONS)
+    ? sanitizeHtml(stored, viewOptions(options))
     : textToHtml(stored);
 }
