@@ -3,23 +3,40 @@ import type {
   EntityTypeRef,
   OpenbisEntityKind,
 } from "@/lib/model/OpenBISModel";
-import type { PropertyAssignment } from "@/lib/properties/model";
-import type { SearchOptions } from "@/lib/search/model";
-import { commonAssignments } from "@/lib/search/searchFilters";
+import type {
+  PropertyAssignment,
+  PropertyTypeDefinition,
+} from "@/lib/properties/model";
+import { toKindProperties } from "@/lib/search/advanced/fieldList";
+import {
+  conditionsOf,
+  ME,
+  propertyCodesIn,
+  type QueryGroup,
+} from "@/lib/search/advanced/queryTree";
+import type { QueryContext } from "@/lib/search/advanced/resolveQuery";
+import type { KindProperties, SearchOptions } from "@/lib/search/model";
+import {
+  chosenTypes,
+  commonAssignments,
+  splitExcluded,
+} from "@/lib/search/searchFilters";
+import { PLACE_KINDS, type SearchQuery } from "@/lib/search/searchQuery";
+import { relationsOf } from "@/lib/search/searchRelations";
 import type {
   EntityTypeDto,
-  ExperimentDto,
-  PersonDto,
-  ProjectDto,
+  PropertyTypeDto,
+  Ref,
   SearchResultDto,
-  SpaceDto,
 } from "./dto";
-import { createDtoReader, type DtoReader } from "./dtoReader";
-import { PAGE_TYPE, PERSON } from "./fetchOptions";
+import { createDtoReader } from "./dtoReader";
+import { fetchEntityPath } from "./fetchEntityPath";
+import { fetchPersons, searchAll } from "./fetchFilterChoices";
+import { PAGE_TYPE, PROPERTY_TYPE } from "./fetchOptions";
 import { fetchOwnTags } from "./fetchOwnTags";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
-import { collections, projects, spaces } from "./searchCriteria";
-import { toAssignments, toPerson, toRef } from "./toModel";
+import { fetchSessionUser } from "./session";
+import { toAssignments, toPropertyType } from "./toModel";
 
 /** How the types of each kind are found. */
 const TYPES: Record<
@@ -35,27 +52,11 @@ const TYPES: Record<
   DATASET: { name: "DataSet", area: "dataset", entityKind: "DATA_SET" },
 };
 
-/** Everything a search finds, each translated. */
-async function searchAll<TDto, T>(
-  session: OpenbisSession,
-  method: string,
-  criteria: unknown,
-  fetchOptions: unknown,
-  translate: (reader: DtoReader, ref: TDto) => T,
-): Promise<T[]> {
-  const result = await callOpenbis<{ objects: TDto[] }>(session, method, [
-    criteria,
-    fetchOptions,
-  ]);
-  const reader = createDtoReader(result);
-  return result.objects.map((ref) => translate(reader, ref));
-}
-
 const byCode = (a: { code: string }, b: { code: string }) =>
   a.code.localeCompare(b.code);
 
 /** The types of a kind, without their properties. */
-async function fetchTypes(
+async function fetchTypesOf(
   session: OpenbisSession,
   kind: TypedKind,
 ): Promise<EntityTypeRef[]> {
@@ -72,6 +73,20 @@ async function fetchTypes(
   );
   return types.sort(byCode);
 }
+
+async function fetchTypes(
+  session: OpenbisSession,
+): Promise<SearchOptions["types"]> {
+  const [OBJECT, COLLECTION, DATASET] = await Promise.all([
+    fetchTypesOf(session, "OBJECT"),
+    fetchTypesOf(session, "COLLECTION"),
+    fetchTypesOf(session, "DATASET"),
+  ]);
+  return { OBJECT, COLLECTION, DATASET };
+}
+
+const fetchTags = async (session: OpenbisSession) =>
+  (await fetchOwnTags(session)).toSorted((a, b) => a.localeCompare(b));
 
 /** The properties that all of these types have; unknown types count as none. */
 async function fetchAssignments(
@@ -98,91 +113,121 @@ async function fetchAssignments(
   );
 }
 
-type Place = SearchOptions["places"][number];
-
-/** All spaces, projects, and collections, in the order of their paths. */
-async function fetchPlaces(session: OpenbisSession): Promise<Place[]> {
-  const found = await Promise.all([
-    searchAll(
-      session,
-      "searchSpaces",
-      spaces(),
-      dto("space.fetchoptions.SpaceFetchOptions"),
-      (reader, ref: SearchResultDto<SpaceDto>["objects"][number]): Place =>
-        toRef(reader, "SPACE", ref),
+/** The chosen ones have a label; all others are loaded when they are needed. */
+const fetchChosen = async (
+  session: OpenbisSession,
+  valuesOf: (...ids: string[]) => string[],
+) => {
+  const [places, persons] = await Promise.all([
+    Promise.all(
+      Object.entries(PLACE_KINDS).flatMap(([id, kind]) =>
+        valuesOf(id).map(async (permId) =>
+          (await fetchEntityPath(session, kind, permId)).slice(-1),
+        ),
+      ),
     ),
-    searchAll(
-      session,
-      "searchProjects",
-      projects(),
-      dto("project.fetchoptions.ProjectFetchOptions"),
-      (reader, ref: SearchResultDto<ProjectDto>["objects"][number]): Place =>
-        toRef(reader, "PROJECT", ref),
-    ),
-    searchAll(
-      session,
-      "searchExperiments",
-      collections(),
-      dto("experiment.fetchoptions.ExperimentFetchOptions"),
-      (reader, ref: SearchResultDto<ExperimentDto>["objects"][number]): Place =>
-        toRef(reader, "COLLECTION", ref),
-    ),
+    fetchPersons(session, valuesOf("by", "changedBy")),
   ]);
-  const pathOf = ({ identifier, code }: Place) => identifier ?? `/${code}`;
-  return found
-    .flat()
-    .map(({ kind, permId, code, identifier }) => ({
-      kind,
-      permId,
-      code,
-      identifier,
-    }))
-    .sort((a, b) => pathOf(a).localeCompare(pathOf(b)));
-}
+  return { places: places.flat(), persons };
+};
 
 /**
- * Loads what the filters of a search offer.
- *
- * @param typeCodes The types already chosen; they decide the properties
+ * Loads what the filters of a search offer. The types that are already chosen
+ * decide the properties.
  */
 export async function fetchSearchOptions(
   session: OpenbisSession,
-  kind: OpenbisEntityKind | null,
-  typeCodes: readonly string[],
+  query: Pick<SearchQuery, "kind" | "filters">,
 ): Promise<SearchOptions> {
-  const [
-    ofObjects,
-    ofCollections,
-    ofDatasets,
-    assignments,
-    places,
-    tags,
-    persons,
-  ] = await Promise.all([
-    fetchTypes(session, "OBJECT"),
-    fetchTypes(session, "COLLECTION"),
-    fetchTypes(session, "DATASET"),
-    fetchAssignments(session, kind, typeCodes),
-    fetchPlaces(session),
-    fetchOwnTags(session),
-    searchAll(
-      session,
-      "searchPersons",
-      dto("person.search.PersonSearchCriteria"),
-      PERSON,
-      (reader, ref: SearchResultDto<PersonDto>["objects"][number]) =>
-        toPerson(reader, ref),
+  const valuesOf = (...ids: string[]) =>
+    query.filters
+      .filter(({ id }) => ids.includes(id))
+      .map(({ value }) => splitExcluded(value).value);
+  const [types, assignments, related, chosen, tags] = await Promise.all([
+    fetchTypes(session),
+    fetchAssignments(session, query.kind, chosenTypes(query)),
+    Promise.all(
+      relationsOf(query.kind).map(async ({ id, kind }) => [
+        id,
+        await fetchAssignments(session, kind, chosenTypes(query, `${id}.`)),
+      ]),
     ),
+    fetchChosen(session, valuesOf),
+    fetchTags(session),
   ]);
   return {
-    types: {
-      OBJECT: ofObjects,
-      COLLECTION: ofCollections,
-      DATASET: ofDatasets,
-    },
+    types,
     assignments,
-    places,
-    tags: tags.toSorted((a, b) => a.localeCompare(b)),
-    persons: persons.filter((person) => person !== undefined),
+    related: Object.fromEntries(related),
+    ...chosen,
+    tags,
+  };
+}
+
+/** All types of a kind with their properties. */
+export async function fetchKindProperties(
+  session: OpenbisSession,
+  kind: TypedKind,
+): Promise<KindProperties> {
+  const { name, area } = TYPES[kind];
+  const types = await searchAll(
+    session,
+    `search${name}Types`,
+    dto(`${area}.search.${name}TypeSearchCriteria`),
+    PAGE_TYPE[kind],
+    (reader, ref: Ref<EntityTypeDto>) => ({
+      code: reader.read(ref).code,
+      assignments: toAssignments(reader, ref),
+    }),
+  );
+  return toKindProperties(types);
+}
+
+/** The properties with these codes that the server has, in this order. */
+export async function fetchPropertyTypes(
+  session: OpenbisSession,
+  codes: readonly string[],
+): Promise<PropertyTypeDefinition[]> {
+  if (codes.length === 0) return [];
+  const result = await callOpenbis<Record<string, Ref<PropertyTypeDto>>>(
+    session,
+    "getPropertyTypes",
+    [
+      codes.map((permId) => dto("property.id.PropertyTypePermId", { permId })),
+      PROPERTY_TYPE,
+    ],
+  );
+  const reader = createDtoReader(result);
+  const types = Object.values(result).map((ref) =>
+    toPropertyType(reader, reader.read(ref)),
+  );
+  return types.sort((a, b) => codes.indexOf(a.code) - codes.indexOf(b.code));
+}
+
+/** Loads what the conditions of an advanced search are about. */
+export async function fetchQueryContext(
+  session: OpenbisSession,
+  query: QueryGroup,
+): Promise<Omit<QueryContext, "timeZone" | "now">> {
+  const conditions = conditionsOf(query);
+  const valuesOf = (...ids: string[]) => [
+    ...new Set(
+      conditions
+        .filter(({ field }) => ids.includes(field))
+        .flatMap(({ values }) => values),
+    ),
+  ];
+  const isAboutMe = valuesOf("by", "changedBy").includes(ME);
+  const [types, propertyTypes, chosen, tags, user] = await Promise.all([
+    fetchTypes(session),
+    fetchPropertyTypes(session, propertyCodesIn(query)),
+    fetchChosen(session, (...ids) => valuesOf(...ids).filter((v) => v !== ME)),
+    fetchTags(session),
+    isAboutMe ? fetchSessionUser(session) : null,
+  ]);
+  return {
+    options: { types, ...chosen, tags },
+    propertyTypes,
+    userId: user?.userId ?? "",
   };
 }

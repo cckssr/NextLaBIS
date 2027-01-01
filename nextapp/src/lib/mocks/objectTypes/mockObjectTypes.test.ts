@@ -11,6 +11,7 @@ import type {
   RawPropertyValue,
 } from "@/lib/properties/model";
 import { objectReferenceValidator } from "@/lib/properties/codecs/objectCodecs";
+import { findListError, getEntryType } from "@/lib/properties/listProperty";
 import { isEmptyRawValue } from "@/lib/properties/rawPropertyValue";
 import { vocabularyTermValidator } from "@/lib/properties/codecs/vocabularyCodecs";
 
@@ -28,12 +29,14 @@ const UNRESOLVED_PERM_ID = "20250101000000099-9999";
 
 const allAssignments = mockObjectTypes.flatMap((type) => type.assignments);
 
-/** Error of one stored single value, or null when it parses and resolves. */
+/** Error of one stored value, or null when it parses and resolves. */
 function valueError(
   assignment: PropertyAssignment,
   raw: RawPropertyValue | undefined,
 ): string | null {
   const { propertyType } = assignment;
+  if (getEntryType(propertyType))
+    return findListError(propertyType, raw, allMockReferenceObjects);
   const codec = getPropertyCodec(propertyType);
   if (!codec) return null;
   const result = codec.parse(raw ?? null);
@@ -123,8 +126,6 @@ describe.each(typesWithEntities.map((entry) => [entry.type.code, entry]))(
           (a) => a.propertyType.code === code,
         );
         expect(assignment, code).toBeDefined();
-        // lists have no codec yet (#607): kept as examples, not checked
-        if (!getPropertyCodec(assignment!.propertyType)) continue;
         expect(valueError(assignment!, raw), code).not.toBeNull();
       }
     });

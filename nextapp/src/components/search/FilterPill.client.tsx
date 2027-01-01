@@ -11,12 +11,15 @@ import {
   formatFilterValue,
   type FilterField,
 } from "@/lib/search/searchFilters";
-import { FilterEditor } from "./FilterEditor.client";
+import { FilterEditor, type FilterEditorProps } from "./FilterEditor.client";
 
 /** A longer value is cut off; the inputs show all of it. */
 const MAX_WIDTH = 260;
 
-export interface FilterPillProps {
+export interface FilterPillProps extends Pick<
+  FilterEditorProps,
+  "onLoadChoices"
+> {
   field: FilterField;
   /** As in `SearchFilter`; empty for a filter that is just being added. */
   value: string;
@@ -36,6 +39,7 @@ export function FilterPill({
   value,
   onChange,
   onRemove,
+  onLoadChoices,
 }: FilterPillProps) {
   const locale = useDisplayLocale();
   const [isOpen, setIsOpen] = useState(value === "");
@@ -59,7 +63,7 @@ export function FilterPill({
       opened={isOpen}
       onChange={(opened) => !opened && handleClose()}
       position="bottom-start"
-      width="min(380px, calc(100vw - 32px))"
+      width="min(450px, calc(100vw - 32px))"
       shadow="md"
       trapFocus
       returnFocus
@@ -73,6 +77,7 @@ export function FilterPill({
             variant="default"
             miw={0}
             px="xs"
+            title={text || undefined}
             onClick={() => (isOpen ? handleClose() : setIsOpen(true))}
           >
             <Text span inherit truncate>
@@ -99,6 +104,7 @@ export function FilterPill({
         <FilterEditor
           field={field}
           value={value}
+          onLoadChoices={onLoadChoices}
           onApply={(next) => {
             setIsOpen(false);
             // A new filter was opened from the menu, which is gone.

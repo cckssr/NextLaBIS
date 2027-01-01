@@ -1,0 +1,43 @@
+# How git-cliff finds the next version and writes the changelog, see
+# docs/workflows/git-and-releases.md.
+
+[changelog]
+header = """
+# Changelog
+
+Written by the workflow *Prepare release* from the titles of the merged PRs, see [Git and releases](docs/workflows/git-and-releases.md#releases).
+"""
+body = """
+## {{ version | trim_start_matches(pat="v") }} ({{ timestamp | date(format="%Y-%m-%d") }})
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+
+{% for commit in commits -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}
+{% endfor -%}
+{% endfor -%}
+"""
+trim = false
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+# "(#12)" is only in the commit of a merged PR. The commits of its branch, which
+# a merge commit brings along, are left out. The numbers sort the groups.
+commit_parsers = [
+  { message = '^\w+(\([^)]*\))?!:.*\(#\d+\)', group = "<!-- 0 -->Breaking changes" },
+  { message = '^(feat|fix|perf)\(branding\).*\(#\d+\)', group = "<!-- 1 -->Branding" },
+  { message = '^feat.*\(#\d+\)', group = "<!-- 2 -->Features" },
+  { message = '^(fix|perf).*\(#\d+\)', group = "<!-- 3 -->Fixes" },
+  { message = '.*', skip = true },
+]
+tag_pattern = "v[0-9].*"
+# So the notes of a release repeat those of its release candidates.
+ignore_tags = "-rc"
+sort_commits = "newest"
+
+[bump]
+initial_tag = "v0.1.0"
+features_always_bump_minor = true
+# Before 1.0, a breaking change is a new minor version.
+breaking_always_bump_major = false

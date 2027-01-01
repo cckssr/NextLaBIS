@@ -30,6 +30,8 @@ const ASSIGNMENTS = [
     metaData: { custom_widget: "Word Processor" },
   }),
   assign("REF", "OBJECT"),
+  assign("POINTS", "ARRAY_REAL"),
+  assign("TAGS", "VARCHAR", { multiValue: true }),
   assign("SHEET", "XML", { metaData: { custom_widget: "Spreadsheet" } }),
   assign("XMLCOMMENTS", "XML", { managedInternally: true }),
 ];
@@ -37,7 +39,7 @@ const ASSIGNMENTS = [
 type Time = number | null;
 const value = (
   code: string,
-  content: string | number,
+  content: string | number | number[],
   from: number,
   to: Time = null,
   author = ANNA,
@@ -117,6 +119,25 @@ describe("saves", () => {
       { person: null, changes: [{ removed: { count: 1 } }] },
       { person: null, changes: [{ before: "a", after: null }] },
     ]);
+  });
+
+  it("shows a new order in an array, but not among several values", () => {
+    const { items } = read([
+      value("POINTS", [1, 2, 3], 0, 60),
+      value("POINTS", [3, 2, 1], 60),
+      value("TAGS", "a", 0, 60),
+      value("TAGS", "b", 0, 60),
+      value("TAGS", "b", 60),
+      value("TAGS", "a", 60),
+    ]);
+    expect(items[0].changes).toMatchObject([
+      { code: "POINTS", before: [1, 2, 3], after: [3, 2, 1] },
+    ]);
+  });
+
+  it("keeps a single value of a multi-value property a list", () => {
+    const { items } = read([value("TAGS", "a", 0)]);
+    expect(items[0].changes).toMatchObject([{ before: null, after: ["a"] }]);
   });
 
   it("compares all values of a property with several", () => {

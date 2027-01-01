@@ -137,4 +137,18 @@ describe("the filter of fetchNavigationChildren", () => {
     });
     expect(await matches(null)).toEqual(["A", "B"]);
   });
+
+  it("leaves out matches that only fit in place of a backslash", async () => {
+    stubServer(({ method }) => {
+      if (method === "searchSpaces") return found(entity("A"), entity("B"));
+      return method === "searchProjects"
+        ? found(entity("RUN1", "1", { space: entity("A") }))
+        : found();
+    });
+    const backslash = { ...query(null), text: "\\" };
+    expect(await fetchNavigationChildren(session, backslash)).toEqual({
+      nodes: [],
+      total: 0,
+    });
+  });
 });

@@ -87,9 +87,9 @@ export const View: Story = {
 };
 
 /**
- * Every data type as an input. Computed, multi-value, `ARRAY_*` and
- * spreadsheet properties are read-only; the legacy material is hidden in
- * edit forms (`showInEditView = false`).
+ * Every data type as an input. Computed and spreadsheet properties are
+ * read-only; the legacy material is hidden in edit forms
+ * (`showInEditView = false`).
  */
 export const Edit: Story = {
   args: { initialMode: "edit" },
@@ -104,11 +104,6 @@ export const Edit: Story = {
     ).toBeNull();
     const locked = [
       ["QUANTUM_DOT_SAMPLE.BAND_GAP_EV", PROPERTY_LOCK_TEXT.computed],
-      ["QUANTUM_DOT_SAMPLE.SHELL_MATERIALS", PROPERTY_LOCK_TEXT.unsupported],
-      [
-        "QUANTUM_DOT_SAMPLE.ABSORPTION_PEAKS_NM",
-        PROPERTY_LOCK_TEXT.unsupported,
-      ],
       ["QUANTUM_DOT_SAMPLE.SPECTRUM_TABLE", PROPERTY_LOCK_TEXT.unsupported],
     ];
     for (const [code, reason] of locked) {
@@ -116,6 +111,17 @@ export const Edit: Story = {
       await expect(field).toHaveTextContent(`Not editable: ${reason}`);
       await expect(field?.querySelector("input, textarea")).toBeNull();
     }
+  },
+};
+
+/** Text of an array that does not parse stays when another field changes. */
+export const KeepsInvalidArray: Story = {
+  args: { initialMode: "edit" },
+  play: async ({ canvas, userEvent }) => {
+    const peaks = canvas.getByLabelText(/^Absorption peaks/);
+    await userEvent.type(peaks, "; 6x");
+    await userEvent.type(canvas.getByLabelText(/^Sample name/), "!");
+    await expect(peaks).toHaveValue("412.5; 587.1; 6x");
   },
 };
 
@@ -776,6 +782,48 @@ export const ObjectPicked: Story = {
   },
 };
 
+/** A draft with a wrong entry of a multi-value property goes on there. */
+export const DraftWithWrongEntry: Story = {
+  args: {
+    assignments: xrayDiffractionType.assignments,
+    properties: xrayDiffractionType.values.QD_MO_XRD_001,
+    draftKey: DRAFT_KEY,
+  },
+  beforeEach: withDraft(
+    draftOf({
+      "XRD.OBSERVED_REFLECTIONS_HKL": {
+        dataType: "ARRAY_INTEGER",
+        multiValue: true,
+        base:
+          xrayDiffractionType.values.QD_MO_XRD_001[
+            "XRD.OBSERVED_REFLECTIONS_HKL"
+          ] ?? null,
+        value: null,
+        input: { text: "1; 1; 1\n2; x", error: "Entry 2: …" },
+      },
+    }),
+  ),
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Restore" }),
+    );
+    const list = await canvas.findByRole("group", {
+      name: "Observed reflections (hkl)",
+    });
+    const [, wrong] = list.querySelectorAll("textarea:not([aria-hidden])");
+    await expect(wrong).toHaveValue("2; x");
+    await expect(wrong).toHaveAttribute("aria-invalid", "true");
+    await userEvent.type(wrong, "{Backspace}2; 0");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      "XRD.OBSERVED_REFLECTIONS_HKL": [
+        ["1", "1", "1"],
+        ["2", "2", "0"],
+      ],
+    });
+  },
+};
+
 /** The draft keeps the object as well, so it needs no search. */
 export const DraftWithPickedObject: Story = {
   args: { ...ObjectPicked.args, initialMode: "view", draftKey: DRAFT_KEY },
@@ -785,7 +833,7 @@ export const DraftWithPickedObject: Story = {
         dataType: "OBJECT",
         base: null,
         value: pickedObject.permId,
-        object: pickedObject,
+        objects: [pickedObject],
       },
     }),
   ),

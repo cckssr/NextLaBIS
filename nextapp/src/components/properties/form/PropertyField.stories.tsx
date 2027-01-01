@@ -140,11 +140,15 @@ export const LockedEveryDataType: Story = {
   },
 };
 
-/** Multi-value properties have no field yet: the stored values as text. */
+/**
+ * Lists have a field of their own, see
+ * [ListPropertyField](?path=/docs/properties-fields-listpropertyfield--docs).
+ */
 export const MultiValue: Story = {
   args: propsOf("QUANTUM_DOT_SAMPLE.SHELL_MATERIALS"),
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("CdSe, PbS")).toBeVisible();
+    await expect(canvas.getByText("CdSe")).toBeVisible();
+    await expect(canvas.getByText("PbS")).toBeVisible();
   },
 };
 

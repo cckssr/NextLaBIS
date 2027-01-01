@@ -15,6 +15,7 @@ NextLaBIS/
 │       ├── lib/      # Data fetching, mock providers, models
 │       └── types/
 ├── docs/             # Architecture, modules, workflows, decisions (Markdown)
+├── packaging/        # Container image, archive, and examples of a release
 ├── docs-site/        # Builds docs/ into the published site (Astro Starlight)
 └── .github/          # CI workflows, issue and PR templates
 ```
@@ -34,13 +35,13 @@ npm run typecheck    # Type-check app and stories (tsconfig.json + tsconfig.stor
 npm run storybook        # Storybook dev server on :6006
 npm run build-storybook  # Static Storybook build
 npm run test-unit        # Unit tests of pure functions in src/lib (Vitest, no browser)
-npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md), not in CI
+npm run test-openbis     # API adapter against a real openBIS server (docs/modules/openbis.md); CI starts its own
 npm run seed-openbis     # Create the mock data on an openBIS test server (docs/modules/openbis.md)
 npm run test-storybook   # Render every story in headless Chromium (Vitest + Playwright)
 npx storybook tools test run [--changed]  # Same tests plus an accessibility report (Storybook CLI)
 ```
 
-Automated tests are the Storybook story tests and unit tests for pure functions in `src/lib/` (`<name>.test.ts` next to the code). Components are tested through their stories. The story tests need a browser (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → test-unit → build` plus a separate Storybook job (`test-storybook → build-storybook`) on PRs targeting `main` or `develop`.
+Automated tests are the Storybook story tests and unit tests for pure functions in `src/lib/` (`<name>.test.ts` next to the code). Components are tested through their stories. The story tests need a browser (first run needs `npx playwright install chromium-headless-shell`; if that install is not possible, `PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test-storybook` uses the installed Google Chrome, but `npx storybook tools test run` always needs the Playwright browser). CI runs `check-naming → check-stories → lint → typecheck → test-unit → build` plus a separate Storybook job (`test-storybook → build-storybook`) on every PR that changes `nextapp/`, and an openBIS job per version (`seed-openbis → test-openbis`) when the API adapter changes. PRs into `main`, pushes to `main`, and a nightly run on `develop` run everything (`docs/workflows/ci.md`).
 
 ## Architecture
 
@@ -65,7 +66,7 @@ app/page.tsx (Server)
 
 ### Phase 1 constraint
 
-**Pages show mock data.** It comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The API adapter in `src/lib/openbis/` is built alongside (`docs/modules/openbis.md`); only domain functions may use it, and a page is connected to it only when its issue says so. `docs/status.md` says what is connected. With `OPENBIS_URL` set, the app needs a login and must never show mock data (`docs/modules/auth.md`).
+**Pages show mock data** with `npm run dev`; a production build contains none and does not start without `OPENBIS_URL`. It comes from `src/lib/mocks/` or `src/lib/<domain>/mockProvider.ts`. The API adapter in `src/lib/openbis/` is built alongside (`docs/modules/openbis.md`); only domain functions may use it, and a page is connected to it only when its issue says so. `docs/status.md` says what is connected. With `OPENBIS_URL` set, the app needs a login and must never show mock data (`docs/modules/auth.md`).
 
 The data-fetching functions `src/lib/<domain>/get<Entity>Overview.ts` (e.g. `lib/spaces/getSpaceOverview.ts`) are the single swap point for Phase 2 API integration; components must not change.
 
@@ -143,7 +144,7 @@ Strict mode is on (`strict: true`, `noUnusedLocals`, `noUnusedParameters`). Fix 
 
 - All PRs target `develop`, not `main`
 - Feature branches: `feature/<domain>-<short-name>`
-- `main` receives only stable releases (end of a phase)
+- `main` receives only releases, made as soon as a usable part is finished (`docs/workflows/git-and-releases.md`). PR titles decide the version and the changelog; mark changes that operators must act on with `!`, and use the scope `branding` for the branding folder
 - PRs into `develop` are squash-merged by default. The squash commit takes the PR title and the PR description, so keep the description short (Summary, Changes, `Closes`/`Refs`); the DoD checks are enforced by CI, not listed in the PR
 - Use a merge commit instead when the separate commits matter (e.g. a move-only commit next to follow-up fixes) or for stacked PRs, where squashing breaks the PRs built on top
 

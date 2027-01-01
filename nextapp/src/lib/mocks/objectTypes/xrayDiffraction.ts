@@ -236,6 +236,19 @@ export const xrayDiffractionType: MockObjectType = {
     },
     {
       propertyType: {
+        code: "XRD.OBSERVED_REFLECTIONS_HKL",
+        label: "Observed reflections (hkl)",
+        description: "Indices h, k and l of each indexed reflection.",
+        dataType: "ARRAY_INTEGER",
+        multiValue: true,
+      },
+      mandatory: false,
+      section: "Structure",
+      ordinal: 14,
+      showInEditView: true,
+    },
+    {
+      propertyType: {
         code: "XRD.PEAK_LIST",
         label: "Peak list",
         description:
@@ -245,7 +258,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: false,
       section: "Evaluation",
-      ordinal: 14,
+      ordinal: 15,
       showInEditView: true,
     },
     {
@@ -258,7 +271,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: false,
       section: "Evaluation",
-      ordinal: 15,
+      ordinal: 16,
       showInEditView: true,
       plugin: { name: "CRYSTALLITE_SIZE_SCHERRER", type: "MANAGED_PROPERTY" },
     },
@@ -270,7 +283,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: false,
       section: "Evaluation",
-      ordinal: 16,
+      ordinal: 17,
       showInEditView: true,
     },
     {
@@ -281,7 +294,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: false,
       section: "Evaluation",
-      ordinal: 17,
+      ordinal: 18,
       showInEditView: true,
     },
     {
@@ -296,7 +309,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: true,
       section: "Instrument and radiation",
-      ordinal: 18,
+      ordinal: 19,
       showInEditView: true,
     },
     {
@@ -310,7 +323,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: true,
       section: "Evaluation",
-      ordinal: 19,
+      ordinal: 20,
       showInEditView: true,
     },
     {
@@ -323,7 +336,7 @@ export const xrayDiffractionType: MockObjectType = {
       },
       mandatory: true,
       section: "Scan",
-      ordinal: 20,
+      ordinal: 21,
       showInEditView: true,
     },
   ],
@@ -346,6 +359,11 @@ export const xrayDiffractionType: MockObjectType = {
       "XRD.LATTICE_B": "6.077",
       "XRD.LATTICE_C": "6.077",
       "XRD.MAIN_REFLECTION_HKL": [1, 1, 1],
+      "XRD.OBSERVED_REFLECTIONS_HKL": [
+        [1, 1, 1],
+        [2, 2, 0],
+        [3, 1, 1],
+      ],
       "XRD.PEAK_LIST":
         '<peakList>\n  <peak twoTheta="25.36" intensity="100" hkl="111"/>\n  <peak twoTheta="42.02" intensity="62" hkl="220"/>\n  <peak twoTheta="49.72" intensity="35" hkl="311"/>\n</peakList>',
       "XRD.CRYSTALLITE_SIZE": "4.1",

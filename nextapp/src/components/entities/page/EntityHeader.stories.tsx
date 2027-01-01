@@ -84,8 +84,18 @@ export const Space: Story = {
   args: { entity: mockSpaceContents[0].space, name: undefined },
 };
 
+/** A tag leads to the other entities that have it. */
 export const Collection: Story = {
-  args: { entity: qdCharCollections[0], name: undefined },
+  args: {
+    entity: { ...qdCharCollections[0], tags: ["2024-Q1"] },
+    name: undefined,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "2024-Q1" })).toHaveAttribute(
+      "href",
+      "/search?kind=collection&tag=2024-Q1",
+    );
+  },
 };
 
 export const Dataset: Story = {

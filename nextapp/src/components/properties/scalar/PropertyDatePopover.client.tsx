@@ -24,6 +24,8 @@ export interface PropertyDatePopoverProps {
   onPick: (date: string) => void;
   /** Accessible name of the button, e.g. "Pick a date". */
   label?: string;
+  /** Inside another popover, which a click elsewhere would close. */
+  isNested?: boolean;
 }
 
 /**
@@ -35,10 +37,18 @@ export function PropertyDatePopover({
   value,
   onPick,
   label = "Pick a date",
+  isNested = false,
 }: PropertyDatePopoverProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <Popover opened={opened} onChange={setOpened} withArrow trapFocus>
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      withArrow
+      trapFocus
+      withinPortal={!isNested}
+      returnFocus={isNested}
+    >
       {/* Button inside the date input. */}
       <Popover.Target>
         <ActionIcon

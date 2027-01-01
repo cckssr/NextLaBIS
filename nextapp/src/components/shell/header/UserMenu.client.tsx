@@ -17,12 +17,18 @@ import { formatUserName } from "@/lib/utils/userFunctions";
 
 export interface UserMenuProps {
   user: PersonRef;
+  /** Of NextLaBIS, for questions to the support. */
+  version?: string;
   /** Rejects if the user is still signed in. @default signOut */
   onSignOut?: () => Promise<void>;
 }
 
 /** The user who is signed in, with a menu to sign out. */
-export function UserMenu({ user, onSignOut = signOut }: UserMenuProps) {
+export function UserMenu({
+  user,
+  version,
+  onSignOut = signOut,
+}: UserMenuProps) {
   const [isPending, setIsPending] = useState(false);
   const name = formatUserName(user);
 
@@ -73,6 +79,13 @@ export function UserMenu({ user, onSignOut = signOut }: UserMenuProps) {
         >
           Sign out
         </Menu.Item>
+        {/* The installation itself can have another name than NextLaBIS. */}
+        {version && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>NextLaBIS {version}</Menu.Label>
+          </>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

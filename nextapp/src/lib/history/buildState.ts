@@ -2,7 +2,10 @@ import {
   getPropertyLock,
   isCommentLog,
 } from "@/lib/properties/form/propertyAccess";
-import type { RawPropertyValues } from "@/lib/properties/model";
+import type {
+  PropertyAssignment,
+  RawPropertyValues,
+} from "@/lib/properties/model";
 import { toCategory } from "./buildHistory";
 import { groupSaves } from "./groupSaves";
 import type {
@@ -30,13 +33,22 @@ const isThere =
   ({ from, to }: HistoryEntry) =>
     from <= time && (to ?? Infinity) > time;
 
-function toValues(entries: readonly HistoryEntry[]): RawPropertyValues {
+function toValues(
+  entries: readonly HistoryEntry[],
+  assignments: readonly PropertyAssignment[],
+): RawPropertyValues {
+  const types = new Map(
+    assignments.map(({ propertyType }) => [propertyType.code, propertyType]),
+  );
   const byCode = Map.groupBy(
     entries.filter((e): e is ValueEntry & HistoryEntry => e.type === "value"),
     ({ code }) => code,
   );
   return Object.fromEntries(
-    [...byCode].map(([code, values]) => [code, valueOf(values)]),
+    [...byCode].map(([code, values]) => [
+      code,
+      valueOf(values, types.get(code)),
+    ]),
   );
 }
 
@@ -44,7 +56,8 @@ function toValues(entries: readonly HistoryEntry[]): RawPropertyValues {
 export const getValuesAt = (
   history: StoredHistory,
   time: number,
-): RawPropertyValues => toValues(readEntries(history).filter(isThere(time)));
+): RawPropertyValues =>
+  toValues(readEntries(history).filter(isThere(time)), history.assignments);
 
 function toStateLinks(
   then: readonly HistoryEntry[],
@@ -88,7 +101,9 @@ export function buildState(
   const entries = readEntries(history);
   const then = entries.filter(isThere(time));
   const now = entries.filter(({ to }) => to === null);
-  const [properties, today] = [toValues(then), toValues(now)];
+  const [properties, today] = [then, now].map((entries) =>
+    toValues(entries, history.assignments),
+  );
 
   // openBIS computes these again and again, and keeps no old values.
   const isComputed = (a: (typeof history.assignments)[number]) =>
@@ -103,7 +118,8 @@ export function buildState(
         properties[property] ?? null,
         today[property] ?? null,
       ];
-      if (isSameValue(before, after)) return [];
+      if (isSameValue(before, after, byCode.get(property)?.propertyType))
+        return [];
       const change = toHistoryChange(
         { type: "property", code: property, before, after },
         byCode,
