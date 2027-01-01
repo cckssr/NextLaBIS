@@ -1,0 +1,18 @@
+/* Mantine's colours of weekends (red-6) and of days outside the month (half
+   transparent) are too light to read. */
+.day {
+  --weekend: var(--mantine-color-red-9);
+}
+
+:global([data-mantine-color-scheme="dark"]) .day {
+  --weekend: var(--mantine-color-red-4);
+}
+
+.day[data-weekend]:not([data-selected], :disabled) {
+  color: var(--weekend);
+}
+
+.day[data-outside]:not([data-selected], :disabled) {
+  color: var(--mantine-color-dimmed);
+  opacity: 1;
+}

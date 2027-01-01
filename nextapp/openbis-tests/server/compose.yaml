@@ -1,0 +1,41 @@
+# A throwaway openBIS server for the tests, started by start.sh.
+# Its passwords are public: never use it for real data.
+name: nextlabis-openbis-${OPENBIS_VERSION:?set it to 7.1.0 or 20.10.13}
+
+services:
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      # openBIS 7.1.0 creates its role without a password if it is missing.
+      - ./create-role.sql:/docker-entrypoint-initdb.d/create-role.sql:ro
+    healthcheck:
+      # By TCP: the server that runs create-role.sql only listens on a socket.
+      test: pg_isready --host=127.0.0.1 --username=postgres
+      interval: 2s
+      retries: 30
+
+  openbis:
+    image: openbis/openbis-app:${OPENBIS_VERSION}
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      OPENBIS_ADMIN_PASS: ${OPENBIS_TEST_PASSWORD:-nextlabis-test}
+      OPENBIS_DB_HOST: database
+      OPENBIS_DB_ADMIN_USER: postgres
+      OPENBIS_DB_ADMIN_PASS: postgres
+      OPENBIS_DB_APP_USER: openbis
+      OPENBIS_DB_APP_PASS: openbis
+      OPENBIS_FQDN: localhost
+
+  # One address for the application server, the data store, and AFS.
+  web:
+    image: nginx:1-alpine
+    depends_on:
+      - openbis
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 127.0.0.1:${OPENBIS_PORT:-8088}:80

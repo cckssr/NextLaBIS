@@ -1,0 +1,204 @@
+name: CI
+
+# Which job runs when: docs/workflows/ci.md
+
+on:
+  pull_request:
+    # ready_for_review: a PR opened by a workflow starts no CI, marking it as
+    # ready does.
+    types: [opened, synchronize, reopened, ready_for_review]
+  # release.yml calls it for every push to main.
+  workflow_call:
+  schedule:
+    - cron: "0 2 * * *" # Every night, on develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: ./nextapp
+
+jobs:
+  # A skipped job counts as passed for a required check. A workflow skipped by
+  # `paths` would leave the check open, and block the PR.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
+      openbis: ${{ steps.changes.outputs.openbis }}
+      packages: ${{ steps.changes.outputs.packages }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the merge result of the PR, and its base
+
+      - name: Find out what to test
+        id: changes
+        working-directory: .
+        env:
+          EVERYTHING: ${{ github.event_name != 'pull_request' || github.base_ref == 'main' }}
+        run: |
+          changed() {
+            [[ "$EVERYTHING" == true ]] || ! git diff --quiet HEAD^1 HEAD -- "$@"
+          }
+          changed nextapp .github/workflows/ci.yml && app=true || app=false
+          changed nextapp/src/lib/openbis nextapp/openbis-tests nextapp/openbis-seed \
+            .github/workflows/ci.yml && openbis=true || openbis=false
+          changed packaging docs/operation nextapp/scripts nextapp/next.config.ts \
+            nextapp/package-lock.json nextapp/openbis-tests/server nextapp/src/instrumentation.ts \
+            nextapp/src/lib/config .github/workflows/ci.yml && packages=true || packages=false
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "openbis=$openbis" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check file naming conventions
+        run: npm run check-naming
+
+      - name: Check every component has a story
+        run: npm run check-stories
+
+      - name: Run linter
+        run: npm run lint
+
+      - name: Check TypeScript (app + stories)
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm run test-unit
+
+      - name: Build Next.js
+        run: npm run build
+
+  storybook:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run story tests
+        run: npm run test-storybook
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+  openbis:
+    name: openbis (${{ matrix.version }})
+    needs: changes
+    if: needs.changes.outputs.openbis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["7.1.0", "20.10.13"]
+    env:
+      # The server exists only during this job.
+      OPENBIS_URL: http://localhost:8088
+      OPENBIS_TEST_USER: admin
+      OPENBIS_TEST_PASSWORD: nextlabis-test
+      OPENBIS_TEST_WRITE: "1"
+      OPENBIS_TEST_FREEZE: "1"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start openBIS
+        run: openbis-tests/server/start.sh ${{ matrix.version }}
+
+      - name: Create the mock data
+        run: npm run seed-openbis -- --write
+
+      - name: Test the API adapter
+        run: npm run test-openbis
+
+      - name: Show the log of openBIS
+        if: failure()
+        run: docker logs --tail 200 "$(docker ps --quiet --filter ancestor=openbis/openbis-app:${{ matrix.version }})"
+
+  packages:
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Create the release packages
+        run: ../packaging/build-archive.sh
+
+      - name: Start openBIS
+        run: openbis-tests/server/start.sh 7.1.0
+
+      - name: Install the packages and sign in
+        run: ../packaging/test-packages.sh 7.1.0
+
+      - name: Keep the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packaging/dist/*.tar.gz
+          retention-days: 7

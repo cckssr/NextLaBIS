@@ -1,0 +1,4 @@
+/* The results before, while others are loading. */
+.pending {
+  opacity: 0.5;
+}

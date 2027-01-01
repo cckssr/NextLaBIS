@@ -1,0 +1,4 @@
+/* Gets the focus only from code, e.g. when the focused field is gone. */
+.root:focus {
+  outline: none;
+}

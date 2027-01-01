@@ -1,0 +1,14 @@
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.text ins {
+  background: var(--mantine-color-success-light);
+  text-decoration: underline;
+}
+
+.text del {
+  background: var(--mantine-color-danger-light);
+  text-decoration: line-through;
+}

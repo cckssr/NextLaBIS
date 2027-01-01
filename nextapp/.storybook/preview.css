@@ -1,0 +1,5 @@
+/* Docs pages stay light in the dark scheme; the stories in them need the
+   background of the app, or their light text is not readable. */
+.docs-story {
+  background-color: var(--mantine-color-body);
+}

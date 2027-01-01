@@ -1,0 +1,409 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Properties/Introduction" />
+
+# Property system
+
+Every openBIS property data type gets its own field component in `src/components/properties/`. A form for an entity (object, collection, dataset) puts them together from the entity type's property assignments ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). This page is the single decision log of the property system: the general decisions first, then one section per data type. The states of each field are its stories under _Properties_; each section links to them.
+
+Epic: [#65](https://github.com/cckssr/NextLaBIS/issues/65) · Foundation: [#606](https://github.com/cckssr/NextLaBIS/issues/606) · Widget layer: [#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247) · Source of truth for openBIS behaviour: the V3 JSON-RPC API (`as.dto.*` DTOs; checked against `@openbis/openbis.esm` 6.6.0).
+
+**Contents**: [Fields](#fields) · [Building blocks](#building-blocks) · [General decisions](#general-decisions) · [Story checklist](#story-checklist-for-every-field) · [INTEGER and REAL](#integer-and-real) · [BOOLEAN](#boolean) · [VARCHAR](#varchar) · [MULTILINE_VARCHAR](#multiline_varchar) · [Rich text](#rich-text) · [HYPERLINK](#hyperlink) · [DATE and TIMESTAMP](#date-and-timestamp) · [CONTROLLEDVOCABULARY](#controlledvocabulary) · [OBJECT](#object) · [MATERIAL](#material-legacy) · [XML](#xml) · [JSON](#json) · [Lists](#lists)
+
+## Fields
+
+What is missing is on the page [Project status](https://cckssr.github.io/NextLaBIS/status/).
+
+| Data type              | Field                 | Issue                                                                                                          | Stories                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| INTEGER, REAL          | Numeric input         | [#215](https://github.com/cckssr/NextLaBIS/issues/215)                                                         | [Integer](?path=/docs/properties-fields-integerpropertyfield--docs) · [Real](?path=/docs/properties-fields-realpropertyfield--docs)                                                                                                                                                                                                             |
+| BOOLEAN                | Chip                  | [#214](https://github.com/cckssr/NextLaBIS/issues/214)                                                         | [Boolean](?path=/docs/properties-fields-booleanpropertyfield--docs)                                                                                                                                                                                                                                                                             |
+| VARCHAR                | Text input            | [#209](https://github.com/cckssr/NextLaBIS/issues/209)                                                         | [Varchar](?path=/docs/properties-fields-varcharpropertyfield--docs)                                                                                                                                                                                                                                                                             |
+| MULTILINE_VARCHAR      | Text area             | [#210](https://github.com/cckssr/NextLaBIS/issues/210)                                                         | [Multiline](?path=/docs/properties-fields-multilinevarcharpropertyfield--docs)                                                                                                                                                                                                                                                                  |
+| Rich text              | Rich text editor      | [#211](https://github.com/cckssr/NextLaBIS/issues/211)                                                         | [Rich text](?path=/docs/properties-fields-richtextpropertyfield--docs)                                                                                                                                                                                                                                                                          |
+| HYPERLINK              | Link input            | [#216](https://github.com/cckssr/NextLaBIS/issues/216)                                                         | [Hyperlink](?path=/docs/properties-fields-hyperlinkpropertyfield--docs)                                                                                                                                                                                                                                                                         |
+| DATE, TIMESTAMP        | Date / date-time      | [#212](https://github.com/cckssr/NextLaBIS/issues/212)                                                         | [Date](?path=/docs/properties-fields-datepropertyfield--docs) · [Timestamp](?path=/docs/properties-fields-timestamppropertyfield--docs)                                                                                                                                                                                                         |
+| CONTROLLEDVOCABULARY   | Searchable dropdown   | [#213](https://github.com/cckssr/NextLaBIS/issues/213)                                                         | [Vocabulary](?path=/docs/properties-fields-vocabularypropertyfield--docs)                                                                                                                                                                                                                                                                       |
+| OBJECT                 | Object picker         | [#217](https://github.com/cckssr/NextLaBIS/issues/217)                                                         | [Object](?path=/docs/properties-fields-objectpropertyfield--docs)                                                                                                                                                                                                                                                                               |
+| MATERIAL               | Display only (legacy) | [#218](https://github.com/cckssr/NextLaBIS/issues/218)                                                         | [Material](?path=/docs/properties-fields-materialpropertyfield--docs)                                                                                                                                                                                                                                                                           |
+| JSON                   | JSON editor           | [#219](https://github.com/cckssr/NextLaBIS/issues/219)                                                         | [Json](?path=/docs/properties-fields-jsonpropertyfield--docs)                                                                                                                                                                                                                                                                                   |
+| XML                    | XML source            | [#220](https://github.com/cckssr/NextLaBIS/issues/220)                                                         | [Xml](?path=/docs/properties-fields-xmlpropertyfield--docs)                                                                                                                                                                                                                                                                                     |
+| `ARRAY_*`, multi-value | List                  | [#607](https://github.com/cckssr/NextLaBIS/issues/607), [#749](https://github.com/cckssr/NextLaBIS/issues/749) | [List](?path=/docs/properties-fields-listpropertyfield--docs) · [Array](?path=/docs/properties-fields-arraypropertyfield--docs) · [Terms](?path=/docs/properties-fields-vocabularylistfield--docs) · [Objects](?path=/docs/properties-fields-objectlistfield--docs) · [Other values](?path=/docs/properties-fields-repeatedpropertyfield--docs) |
+| –                      | Form assembly         | [#221](https://github.com/cckssr/NextLaBIS/issues/221)                                                         | [EntityPropertyForm](?path=/docs/properties-form-entitypropertyform--docs) · [PropertyField](?path=/docs/properties-form-propertyfield--docs)                                                                                                                                                                                                   |
+
+## Building blocks
+
+The files that all data types share, and the folders, are listed on the page [Property fields](https://cckssr.github.io/NextLaBIS/modules/properties/) of the documentation; [Property system](https://cckssr.github.io/NextLaBIS/architecture/property-system/) shows how a value travels between openBIS and a field. The files of each data type:
+
+| Data type              | Component · state hook                                                                                                                                       | Codec, validator, and helpers                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| INTEGER, REAL          | `IntegerPropertyField`, `RealPropertyField`<br />`useNumericPropertyField`                                                                                   | `numericCodecs.ts`, `numberFormat.ts`                                  |
+| BOOLEAN                | `BooleanPropertyField`<br />`useBooleanPropertyField`                                                                                                        | `booleanCodecs.ts`                                                     |
+| VARCHAR                | `VarcharPropertyField`<br />`useTextPropertyField`                                                                                                           | `textCodecs.ts`                                                        |
+| MULTILINE_VARCHAR      | `MultilineVarcharPropertyField`<br />`useTextPropertyField`                                                                                                  | `textCodecs.ts`                                                        |
+| Rich text              | `RichTextPropertyField`<br />`useRichTextEditor`                                                                                                             | `textCodecs.ts`                                                        |
+| HYPERLINK              | `HyperlinkPropertyField`<br />`useDraftPropertyField`                                                                                                        | `hyperlinkCodecs.ts`                                                   |
+| DATE, TIMESTAMP        | `DatePropertyField`, `TimestampPropertyField`<br />`useDateTimePropertyField`                                                                                | `dateTimeCodecs.ts`, `dateTime.ts`                                     |
+| CONTROLLEDVOCABULARY   | `VocabularyPropertyField`<br />`usePropertySelect`                                                                                                           | `vocabularyCodecs.ts`                                                  |
+| OBJECT                 | `ObjectPropertyField`<br />`useObjectSearch`                                                                                                                 | `objectCodecs.ts`                                                      |
+| MATERIAL               | `MaterialPropertyField`<br />none (stateless)                                                                                                                | `materialCodecs.ts`                                                    |
+| XML                    | `XmlPropertyField`<br />`useDraftPropertyField`                                                                                                              | `xmlCodecs.ts`, `xmlSyntax.ts`                                         |
+| JSON                   | `JsonPropertyField`<br />`useDraftPropertyField`                                                                                                             | `jsonCodecs.ts`, `jsonSyntax.ts`                                       |
+| `ARRAY_*`, multi-value | `ListPropertyField`, `ArrayPropertyField`, `VocabularyListField`, `ObjectListField`, `RepeatedPropertyField`<br />`useDraftPropertyField`, `useObjectSearch` | `listProperty.ts`, `listCodec.ts`, `listText.ts`, `repeatedEntries.ts` |
+
+## General decisions
+
+### Contract and modes
+
+1. **One component per data type.** Naming `<Type>PropertyField.client.tsx`, implementing `PropertyFieldProps<T>`. Each ships a codec as a pure function, which also checks the value. A separate validator exists only where a check is needed without parsing (XML) or depends on other data (vocabulary terms, objects).
+2. **The contract extends the former `FormProps`.** `name` → `label` (openBIS term), `pastValue` → controlled `value` + `onChange`, `editable` → `mode` + `readOnly`. The shape matches `@mantine/form`'s `getInputProps`, so a form can spread it in.
+3. **Two modes, `view` and `edit`, set for the whole entity.** OpenBIS edits and saves an entity as a whole (as the ELN does). The API could express single-property updates (an object update only holds the properties you set). Inline per-field editing would need save/confirm at form level, not in the fields, so the components do not depend on that choice.
+4. **`readOnly` is separate from `mode`.** A field that cannot be edited (decision 33) is shown as text with a lock icon, which names the reason (`PROPERTY_LOCK_TEXT`), at input height inside the edit form, not as a disabled input (disabled inputs have poor contrast and cannot be copied from).
+5. **Empty is a value (`null`), not a mode.** Absent, `""` and `[]` all mean unset; the UI never writes `""`, clearing an input unsets the property.
+
+### Look of a field
+
+6. **Label always sits above input.** View and edit share one layout, so a field looks the same in both; floating labels hide the placeholder and are harder to scan in dense forms.
+7. **Empty edit state (creation) shows placeholder.** Label on top, an example value as placeholder (`e.g. 595`), the hint below the input, the required asterisk next to the label. Placeholders never carry essential information: they vanish on input. Pickers (vocabulary, object) say what to do instead (`Select a term`, `Search PRECURSOR_SOLUTION objects`); text fields have none by default (see VARCHAR).
+8. **Property description is tooltip.** Next to the label (hover, focus, touch) is an info icon for the description. openBIS descriptions can be long; inline text would make rows uneven. In edit mode the Tab key skips the icon, and the tooltip opens when Tab reaches the field; Escape closes it. A click into the field does not open it, because it covers the field above. In view mode and in locked fields there is no input, so the icon keeps its Tab stop.
+9. **Error replaces hint.** So a field does not grow when it becomes invalid. Errors also show in view mode, e.g. for a stored value that does not parse.
+10. **Labels wrap, never truncate.** The complete label must be visible at all times; users put units ("Wavelength (nm)") or translations in labels.
+11. **The required marker shows in edit mode only.**
+
+### Validation
+
+12. **Fields validate only their own value.** Only their format, range, and precision. Mandatory checks (decision 45) and cross-field rules are form-level ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). The check is the same pure function in the field and in the form.
+13. **OpenBIS-side validation enforced server side.** For example `pattern` + `patternType` on the assignment, `unique`. openBIS 7 documents the pattern types `NONE`, `PATTERN` (regular expression), `RANGES` and `VALUES`; the API types them as plain strings.
+
+### Raw values
+
+14. **Raw values follow the JSON-RPC API.** `properties` is typed `Serializable`: a value can arrive as a string (`"42"`, `"true"`) or in native form (number, boolean, epoch ms for timestamps), lists for `ARRAY_*` and multi-value properties. openBIS 7.1 returns single values as strings and lists as JSON arrays; **every codec still accepts both forms**, because the API does not promise one; the mocks contain both (`propertyEdgeCaseValues`, `propertyEdgeCaseValuesNative`).
+
+### Layout
+
+15. **Equal columns, filled rows.** The form has equal columns, so edges line up across rows and sections. A field takes one column. `MULTILINE_VARCHAR`, `XML`, and `JSON` take as few columns as they need to stay within 8 lines, so a low block fits next to other fields, and a high one gets the full width. Rich text always takes the whole row: it can hold tables, and its toolbar needs the room. Columns left at the end of a row go to the value that wraps most, else to a block. A row with only short values keeps its gap: a wider number is not easier to read. The stored value decides (`getFieldSpans`), so a field keeps its width on _Edit_ and while typing. The price is that objects of one type can differ in their layout. A width per data type was rejected, because it gives every row other edges.
+16. **Responsiveness follows container.** Fields live in pages, panels and drawers of different widths. `EntityPropertyFields` shows as many columns as fit into its own width, one to four, each at least `PROPERTY_FIELD_MIN_WIDTH` (280 px) wide. Every field renders at that width without overflow and has a `NarrowContainer` story for it. Fields are never reordered to fill gaps, so reading and tab order stay the configured one. Fields next to each other share their rows (`subgrid`), so their values line up even if one label needs several lines.
+
+### Accessibility
+
+17. **Ids and ARIA only through Mantine input wrapper.** Accessibility is done from Mantine itself; it replaces any `aria-describedby` passed in. So the shell renders the label, and the input renders hint and error via `propertyInputProps(inputId, { hint, error, mandatory })`. Mandatory uses `aria-required`, not `required`, so the browser shows no native validation bubble.
+
+### OpenBIS details to keep in mind
+
+18. **Data type spelling from API.** Data types are spelled as in the API, except that the object reference type is `OBJECT`: this project uses the current openBIS terms everywhere (Object, Collection, Dataset), and the Phase 2 API adapter maps the legacy API names. The terms and their API names are in `docs/glossary.md`. `JSON` and `ARRAY_*` exist from openBIS 7 on. There is no `ENUM` type: enumerations are `CONTROLLEDVOCABULARY`.
+19. **`multiValue` is a list.** The `multiValue` switch on property type level (openBIS 7) turns any data type into a list. Such lists and those of the `ARRAY_*` types share one field (section [Lists](#lists)); the single-value fields know nothing of lists.
+20. **History is per property.** The API returns `PropertyHistoryEntry` per property (`propertyName`, `propertyValue`, `validFrom`, `validTo`, `author`), so a per-field history (e.g. an indicator in the shell's label row with a popover) is possible, view-only. It belongs to [#72](https://github.com/cckssr/NextLaBIS/issues/72).
+21. **Units only in label.** Users write the unit in the label. Conversion is the job of a unit-aware widget ([#509](https://github.com/cckssr/NextLaBIS/issues/509)), not of the field: the server stores the value in one defined unit (kept in the property type's `metaData`, like openBIS' `custom_widget`), the user enters and reads it in any compatible unit, and the client converts.
+22. **INTEGER is a `bigint`.** openBIS stores a Java long (−2^63 to 2^63−1). A JavaScript `number` rounds beyond 2^53, so the typed value is a `bigint` and every value in the range is shown, edited and saved exactly.
+
+### Added while building fields
+
+23. **Invalid stored values are kept, not dropped** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). A raw value that does not parse reaches the field as `invalidValue` (text) with `value = null` and the codec's error (`rawToFieldState`). View mode shows it with the error; edit mode starts with it as input text, so the user corrects it instead of silently losing it.
+24. **A field reports its own error** through `onValidationChange` (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)). While the input cannot be parsed, `onChange` is not called and the form keeps the last valid value; the form needs the error to block saving. Fields whose input cannot be invalid (BOOLEAN, VARCHAR, MULTILINE_VARCHAR, the pickers) never call it; a picker validates a stored value against its options itself and shows the error (decision 30).
+25. **The form writes only changed properties** (for [#221](https://github.com/cckssr/NextLaBIS/issues/221)). Together with 23, an invalid stored value survives a save unless the user edits it. The API supports this: an update only carries the properties it sets.
+26. **`hint` is part of the contract** (added with [#215](https://github.com/cckssr/NextLaBIS/issues/215)): an optional input helper per property, below the input in edit mode.
+27. **Values are displayed in the browser language** (decimal separator, date format; not grouping, which stays a narrow space everywhere). Fields read it with `useDisplayLocale()`: the server and the first client render use `en-US`, right after hydration the client switches to `navigator.languages` (`resolveDisplayLocale`) and follows changes of it. Pages stay static and hydration matches; the price is a brief switch from "1.5" to "1,5" after load for non-English browsers. Input accepts both separators in every locale, and stored values stay machine format. In Storybook the toolbar item _Locale_ pins it through `DisplayLocaleProvider`; stories pin it with `globals: { locale: "de-DE" }`. Phase 2 can take the locale from the openBIS user settings instead, without changing fields.
+28. **Typed inputs share one draft behaviour** (INTEGER, REAL, HYPERLINK, DATE, TIMESTAMP, XML, JSON; `useDraftPropertyField`): the input keeps its own text while typing; valid text goes to `onChange` at once, invalid text to `onValidationChange`. The error shows from the first blur on, then updates while typing (reward early, punish late). Blur rewrites valid text the user edited in its canonical form. **Only an edit writes**: focusing and leaving a field never calls `onChange` or `onValidationChange`, so an invalid stored value stays as stored even if its text would parse here (`"0,87"`), and does not block saving (decision 25). Emptying a field with an invalid stored value calls `onChange(null)`.
+29. **A field is a basis field per data type; widgets come on top** ([#509](https://github.com/cckssr/NextLaBIS/issues/509#issuecomment-7809058247)). A widget (e.g. rich text on MULTILINE_VARCHAR, units on REAL) implements the same `PropertyFieldProps<T>` and never changes the storage format; the basis field is always the fallback. Which one renders is decided centrally in the field registry of [#221](https://github.com/cckssr/NextLaBIS/issues/221), not inside a field. `PropertyField` reads `metaData.custom_widget` for this.
+30. **Pickers share one behaviour** (CONTROLLEDVOCABULARY with `usePropertySelect`, OBJECT with `useObjectSearch`, both on a searchable Mantine `Select`). Terms are filtered in the browser, objects are searched by the server, because the browser never has all of them. The list opens on a click, on typing, or with an arrow key, but not when the field only gets the focus, because it would cover the fields around it. Search matches every typed word anywhere in the option's search text. Enter picks the only remaining match without arrow keys; the arrow-key highlight is a light fill with normal text (set in the theme for every `Select`). The clear button, or emptying the input and leaving it, unsets the property, also in mandatory fields (decision 12: a missing mandatory value is a form-level error); clicking the selected option does not deselect it. The value is the stored reference as text, and the field checks it against its options itself (`xValidator(…)`): a value that is no option (deleted term, unresolved object, wrong object type) or does not parse is shown as text with its error in both modes and **stays selected** in edit mode, so the user sees what is stored, until they pick an option. Nothing is written before that (decision 25).
+31. **Every value can be copied** (view and read-only mode). A copy button sits right after the value; it appears on hover and keyboard focus and is always visible on devices without hover; it only fades, so the layout does not shift. It copies the **stored** value, not the formatted one: `1234.5` rather than `1 234,5`, ISO dates, the term code, the object permId (also when stored by identifier), `true`/`false`. A value shown with an error (invalid stored value, unresolved reference, deleted term) has no copy button, as in JSON: copying it would pass on a value known to be wrong. Each field supplies that text as `copyText` of `PropertyFieldShell` (`toCopyText` in `useDraftPropertyField`). Clicking the value itself never copies: it would clash with selecting part of the text, with links and with switching to edit mode. Input fields have no copy button, except JSON and XML, whose documents are tedious to select (`CopyTextButton` in their corner, also in view mode, instead of the shell's).
+32. **An entity form has one central state, independent of the form library** (for [#221](https://github.com/cckssr/NextLaBIS/issues/221)). `toFormState` parses the raw values, `toPropertyPatch` returns what to write (decision 25), `isSamePropertyValue` tells whether a property changed on the server in the meantime (`"42"` equals `42`, timestamps compare by instant). openBIS updates carry no expected version, so NextLaBIS has to compare before saving. Property codes may contain `.`, which `@mantine/form` reads as a nested path; form keys therefore go through `propertyFieldKey`.
+33. **One function decides whether a property is editable** (`getPropertyLock`). Locked are dynamic and managed properties (`plugin` on the assignment), `showInEditView = false`, MATERIAL, and values without an editor that keeps them intact: multi-value MULTILINE_VARCHAR, XML, and JSON, single lists as described in section [Lists](#lists), and XML with the `Spreadsheet` widget (Base64 content). `managedInternally` does not lock: it protects the definition of the property type, not the value.
+
+### Entity form
+
+34. **`usePropertyForm` owns the state, `@mantine/form` only stores it** ([#221](https://github.com/cckssr/NextLaBIS/issues/221)). Values and errors live in `@mantine/form` (`controlled` mode, because fields take `value`); parsing, patch, locks and mandatory checks stay pure functions in `lib/properties`. Text that does not parse exists only inside its field, so fields are remounted on discard and after a save (`revision` in their `key`).
+35. **Only what the user can fix blocks saving**: a missing mandatory value in an editable property, and input that does not parse. An untouched invalid stored value does not block, also in a mandatory property. A blocked save focuses the first such field. Without changes there is nothing to save, except for a new entity.
+36. **Server errors show at their field, or above the buttons** when they concern the entity or a property without an input (`PropertySaveResult`). The input is always kept. If someone else changed a property in the meantime (`propertyConflicts`), the field shows both values and saving again overwrites the one in openBIS.
+37. **Enter does not save.** Barcode scanners can send Enter after a value, and saving leaves edit mode.
+38. **Locked properties stay visible in edit mode**, read-only, except those openBIS hides in edit forms (`showInEditView = false`); view mode shows all. A frozen entity has no edit mode.
+39. **An interrupted section is shown once.** Ordinals can place a property of another section in between; the form merges the parts at the section's first position. Properties without a section come first, without a heading.
+
+### Local drafts
+
+40. **Unsaved changes are kept in the browser** (`useLocalDraft`, IndexedDB through `lib/drafts/draftStore.ts`): written 1 s after the last change, every 5 s while typing without a pause, and when the page is hidden or left. The last write of a page that is being left goes to localStorage, because browsers can drop an IndexedDB write at that moment. A draft protects against a crash; it is no archive: it is unencrypted on the user's computer, and browsers may delete it. The bar says whether the backup works. It is deleted after saving, discarding, and 30 days.
+41. **A draft holds only the changes**: per property the data type, the raw value it is based on and the new raw value, plus input that does not parse (half-written JSON or XML would be the biggest loss). A field reports that text through `onInvalidInput`.
+42. **The user decides about a found draft before editing.** Until then the form is locked, so a new edit cannot overwrite the old draft. Exception: coming back to a tab of the app with unsaved changes restores them at once, because the user has just left them there.
+43. **Restoring compares per property**, by codec (`isSamePropertyValue`), not by modification date. If the value in openBIS changed since, both values are shown at the field and the user picks. Changes that were already saved are skipped; those to properties that are gone, retyped or locked now are listed as text to copy.
+44. **The key names server, user, entity kind and entity** (`toDraftKey`). A new entity has no permId and uses an id made up by the browser. Two tabs editing the same entity share one draft: the last write wins.
+
+### Feedback while editing
+
+45. **Every check of a single property shows its error when the user leaves the field**, not only on save: input that does not parse (decision 28) and a missing mandatory value, whether it was emptied or skipped. From then on the error follows the input and goes away with the first valid value. Fields the user has not reached stay calm; a blocked save shows the errors of all. Moving into the calendar or list of the field, or to another window, does not count as leaving (`useFieldLeave`). The error appears only after a click is complete (`afterPointerPress`): it moves the fields below, and the click would miss its target.
+46. **The form shows what will be saved.** A changed field has a line at its side and names the value in openBIS below, with _Reset_. The bar counts changes and errors separately, errors from the moment the field shows them. The number of errors leads to the next one, the number of changes opens a list of links to the fields. The list repeats no values, they are at the fields. _Reset_ is not in the tab order, so Tab leads from field to field.
+47. **Ctrl+S (⌘S) saves**, also from within a field (Enter does not, decision 37).
+48. **Discarding asks nothing but can be undone** for ten seconds (with the keyboard until the message is closed), including input that does not parse. A question before every discard would only be clicked away. Editing again gives up the discarded changes.
+49. **Leaving the page with unsaved changes asks first**, although the browser keeps them (decision 40): a draft is easily forgotten. The dialog says whether there is a backup.
+50. **Sections can be collapsed, without effect on saving.** A changed field in a collapsed section is saved like any other, and one with an error blocks saving. The bar counts both, and its links open the section. All sections are open at first.
+51. **View mode leaves out empty fields**, and sections with nothing else, as the ELN does. Types often have many optional properties, and a page of dashes hides the values. _Show n empty fields_ below the form shows them, so a missing value can still be found. Edit mode always has all fields. The price is that fields move on _Edit_. The choice is not remembered.
+
+## Story checklist for every field
+
+`View` · `ViewEmpty` · `EditEmpty` (creation) · `EditFilled` · `Mandatory` · `WithHint` · `ErrorState` (form-level error) · `ErrorInView` and `EditInvalidStored` (invalid stored value) · `ReadOnly` · `ReadOnlyEmpty` · `LongLabel` · `NarrowContainer` · `NativeRawValue` (or `InvalidNativeRawValue` where the type has no native form) · `Clearing` · `play` tests for invalid input. Type-specific stories come after these. A story that does not apply to a type is left out (e.g. no `Mandatory` for the read-only MATERIAL field).
+
+### INTEGER and REAL
+
+Issue [#215](https://github.com/cckssr/NextLaBIS/issues/215) · Stories: [Integer](?path=/docs/properties-fields-integerpropertyfield--docs), [Real](?path=/docs/properties-fields-realpropertyfield--docs).
+
+- **Input is a `TextInput`, not Mantine's `NumberInput`.** `NumberInput` cannot take scientific notation or both decimal separators. The text keyboard is used on purpose: numeric keypads on iOS lack "-" and "e".
+- **Decimal separator: "." or ","**, never both in one number ("1.234,5" is an error), never twice. Because digit groups are separated only by spaces, "," is never a thousands separator, so "1,234" is always 1.234: no ambiguity.
+- **Accepted on input:** spaces between digit groups ("1 588 000", also narrow and no-break spaces), a typeset minus ("−20"), powers of ten as `1.5e-3`, `1.5E-3`, `1.5×10^-3`, `1.5 x 10^-3`, and `1.5 × 10⁻³` exactly as view mode shows it, so copying from view and pasting into edit works. INTEGER also accepts whole numbers written as "4.0" or "1e3". The story _RealPropertyField → InputFormats_ is the tested reference.
+- **Draft behaviour** as in decision 28. **On blur the input is rewritten in the display locale** (en-US: "1,5" → "1.5"; de-DE: "1.5" → "1,5"; "1 000" → "1000" in both), so the user sees how it was understood. The placeholder follows the locale too (`e.g. 1,5e-3` in de-DE).
+- **No hint by default.** A permanent format hint under every number would make rows uneven; the placeholder (`e.g. 1.5e-3`, `e.g. 42`) shows the exponent format, and the error message lists the accepted forms (`Enter a number, e.g. 1.5, 1,5 or 1.5e-3`).
+- **View mode never rounds.** Decimal separator of the display locale (decision 27: "1.5" in en-US, "1,5" in de-DE, also in powers of ten); thousands grouped with a narrow no-break space (U+202F) from five integer digits on, as SI / ISO 80000 do ("2026", "1 588 000"); decimals are not grouped. REAL values below 10⁻⁴ or from 10⁹ on are shown as powers of ten ("1.2 × 10⁻⁸", "6.02214076 × 10²³"); INTEGER always shows every digit. The minus stays ASCII "-" so values paste into spreadsheets.
+- **Stored values are strict machine format**: a raw "0,87" is an invalid stored value (shown with its error), even though "0,87" typed by a user is accepted. Both JSON forms (string, number) parse.
+- **Codecs write strings** in machine format (openBIS 7.1 takes JSON numbers too).
+- **No min / max**: openBIS property types have no numeric range; a range can only come from the assignment's `pattern` (decision 13).
+- **INTEGER is exact in the whole range of openBIS** (decision 22, stories _BeyondSafeIntegerRange_ and _RangeLimit_). A number outside it is an error, not rounded. A stored value that arrives as a JSON number beyond 2^53 is an invalid stored value: it was already rounded when the JSON was read, and saving it would write the rounded value. openBIS returns strings, so this is only a safeguard.
+- **No arrow-key stepping or spinner**: meaningless for scientific values, and easy to change a value by accident.
+
+### BOOLEAN
+
+Issue [#214](https://github.com/cckssr/NextLaBIS/issues/214) · Stories: [Boolean](?path=/docs/properties-fields-booleanpropertyfield--docs).
+
+- **Three states: Yes, No, unset.** openBIS keeps an absent property apart from `false`, so unset is a state of its own, never shown as "No".
+- **One chip that names its state**: tinted with a check mark = Yes, plain = No, hollow with a dashed border = unset ("Not set"). The × to clear sits inside the chip on the right. Chosen over a checkbox with an indeterminate state: an empty box reads as unset, and "indeterminate" conventionally means "partly selected", not "no value".
+- **Yes, No and Not set chips are equally wide** (all three texts share one grid cell, the inactive ones hidden, and the slot of the clear button is always reserved), so toggling or clearing does not move the layout. In mandatory fields the text therefore sits slightly left of centre; accepted.
+- **A click toggles Yes ⇄ No**; from unset it sets Yes. Clicks never return to unset: the × does, and so do Delete and Backspace on the chip. After clearing, focus stays on the chip.
+- **Underneath is a native checkbox** (checked = Yes, `indeterminate` = unset), so screen readers announce "checked", "not checked" or "mixed", and Space toggles.
+- **View mode** shows "Yes" / "No" / dash, never a disabled control.
+- **Stored values**: "true" / "false" in any case, or a JSON boolean. Anything else ("yes", "1") is an invalid stored value: openBIS itself would read it as `false`, so we show it with an error instead of guessing. In edit mode the field starts unset with the error; the user picks Yes or No, or clears it, which writes the property as unset (decision 25 otherwise keeps it).
+- **Mandatory**: unset is a form-level error ("Required"), like for every field.
+
+### VARCHAR
+
+Issue [#209](https://github.com/cckssr/NextLaBIS/issues/209) · Stories: [Varchar](?path=/docs/properties-fields-varcharpropertyfield--docs).
+
+- **Mantine `TextInput`**, no spell check and no browser autocomplete: VARCHAR values are mostly names and codes, where red underlines and suggestions from other forms are noise.
+- **What the user types is normalized before it becomes the value**: edges trimmed, Unicode NFC (text pasted from PDFs often has decomposed accents; NFC looks the same but compares and searches correctly), whitespace-only means unset. Inner spaces are kept. The normalized text is committed on every change, so trailing spaces never reach `onChange`; on blur the input shows it.
+- **Pasted line breaks become single spaces.** Browsers drop line breaks in single-line inputs and glue the lines together ("CdSe coreZnS shell").
+- **Stored text is never changed on read**: no trimming, no normalization; only what the user edits is normalized (decision 25 keeps untouched values as they are). A whitespace-only stored value counts as unset, a JSON number or boolean is read as its text.
+- **A list is an invalid stored value** (a single-value property cannot hold one). It is shown as text with the error; unlike the typed inputs (decision 28), leaving the field without typing commits nothing, because joining a list into one text changes the data instead of correcting its notation.
+- **No default placeholder**: a generic example does not fit names, codes and free text alike, so placeholders come per property.
+- **No length limit and no format check**: openBIS defines none on the property type, and openBIS 7.1 stores a million characters. A format can only come from the assignment's `pattern` (decision 13).
+- **View mode** shows the text as is; long unbroken values wrap. Links in text are not made clickable: that is what HYPERLINK is for.
+
+### MULTILINE_VARCHAR
+
+Issue [#210](https://github.com/cckssr/NextLaBIS/issues/210) · Stories: [Multiline](?path=/docs/properties-fields-multilinevarcharpropertyfield--docs). A text block that takes as many columns as it needs (decision 15). Builds on VARCHAR: same state hook (`useTextPropertyField` with `multiline`) and codec (`multilineVarcharCodec` is `varcharCodec`).
+
+In openBIS `MULTILINE_VARCHAR` differs from `VARCHAR` only in storage (no length limit) and in allowing line breaks. Rich text is not part of the data type: it comes from the `Word Processor` custom widget, which stores HTML in the same text. This field is the **plain basis field**; [rich text](#rich-text) is a widget on top of it (decision 29).
+
+- **Mantine `Textarea` with `autosize`, at least 3 rows, no maximum.** The input grows with its content and never scrolls inside: the user sees the whole text by scrolling the page.
+- **Same normalization as VARCHAR, line breaks kept**: Unicode NFC, edges of the whole text trimmed, whitespace-only means unset. CRLF and CR become LF. Blank lines, indentation and trailing spaces inside the text are kept; indentation of the first line is lost with the trimmed edge, which is accepted.
+- **Pasted text is inserted as is**, line breaks included (VARCHAR joins the lines).
+- **Spell check on**, browser autocomplete off: the value is prose, not a name or code.
+- **Tab moves focus** to the next field and does not indent (keyboard navigation).
+- **Stored values as VARCHAR**: a JSON number or boolean is read as its text, a list is an invalid stored value, stored text is never changed on read.
+- **No length limit and no character counter**: openBIS defines none.
+- **View mode keeps line breaks** (`white-space: pre-wrap`) and shows the whole text. Only on small screens (below the `sm` breakpoint) text taller than about 8 lines collapses behind "Show more" (Mantine `Spoiler`). The same applies to read-only edit mode.
+- **Read-only alignment**: the shell's `multiline` prop puts the lock icon next to the first line, and in edit mode a one-line value is centered in the input height like the neighboring inputs.
+- **Any value is plain text**, also HTML from a property that used the `Word Processor`: tags are shown, never interpreted. No detection, no hint.
+- **No `Word Processor` handling**: the field does not look at `custom_widget`; choosing a widget is the job of the field registry (decision 29).
+
+### Rich text
+
+Issue [#211](https://github.com/cckssr/NextLaBIS/issues/211) · Stories: [Rich text](?path=/docs/properties-fields-richtextpropertyfield--docs), editor: [RichTextInput](?path=/docs/shared-richtext-richtextinput--docs). `MULTILINE_VARCHAR` with the custom widget `Word Processor`: the text is HTML that the ELN writes with CKEditor 5. Why Tiptap, and which HTML is written: [decision record 23](https://cckssr.github.io/NextLaBIS/decisions/0023-edit-rich-text-with-tiptap/).
+
+**What is stored**
+
+- **Only a change writes.** Opening and leaving the text reports nothing, and undoing every change reports the stored text exactly as it was, not in another notation.
+- **Only HTML that the ELN keeps is written**: what its editor does not know would be lost with the next edit there.
+- **An edit never removes something silently.** If the editor cannot keep a part of the text (code blocks, indentation, captions of tables), the text stays read-only with a note that names it, and _Edit anyway_. Images and media are kept as blocks that can be moved and deleted.
+- **Text without markup** (imports, scripts) is shown as typed, and becomes HTML with the first change.
+- **HTML is always cleaned before it is shown** (`toViewHtml`), whoever wrote it. The comparison with a changed value, the layout, and tables use the plain text.
+
+**Editing**
+
+- **The toolbar shows every format with a button**, in the order of common editors: undo, blocks, formats of words, sub- and superscript, alignment, and what can be inserted. If it does not fit into one line, the alignments move into _More formatting_, then quote, strikethrough, and underline.
+- **For fast typing** only `- `, `1. `, and `## ` turn into a list or a heading. Other Markdown would change text such as `a*b*c` or `~5 mg`. Undo takes the change back.
+- **With the keyboard** the toolbar is one tab stop with arrow keys; Alt+F10 leads to it and Escape back. Tab indents a list item and moves to the next cell of a table; Escape and then Tab leaves the text. Ctrl+K sets a link.
+- **On touch devices** the controls are 44 px high, and all functions of keys are also in the toolbar. In a narrow container the toolbar is one line that scrolls. It stays visible while a long text scrolls.
+- **A link** has a form for its text and its address (toolbar or Ctrl+K). With the cursor in a link, its address appears below it, with buttons to open, change, and remove it; a click on the link itself only places the cursor.
+- **Pasted text** keeps its structure and loses foreign fonts, sizes, and colors. Images are not inserted, with a message: the ELN refuses embedded images, so they need an upload.
+- **Colors and font sizes** from the ELN are kept, but the toolbar offers only the highlighter.
+- **The editor is loaded only when a rich text is edited.** Until then, and in view mode, nothing of it is in the page.
+- **No server-side check of the text, no character counter**, as in MULTILINE_VARCHAR.
+- **Copying** in view mode puts formatted and plain text on the clipboard, so it pastes well into Word and into a plain input.
+
+### HYPERLINK
+
+Issue [#216](https://github.com/cckssr/NextLaBIS/issues/216) · Stories: [Hyperlink](?path=/docs/properties-fields-hyperlinkpropertyfield--docs).
+
+- **Only `http://`, `https://` and `ftp://` links**, the schemes openBIS accepts. Everything else (`javascript:`, `data:`, `file:`, `mailto:`) is rejected on input, and a stored value with another scheme is never rendered as a link, only as text with the error. Rendering `javascript:` URLs as `href` is an XSS risk. Browsers do not open `ftp://` themselves but hand the link to the operating system.
+- **The scheme is optional on input.** `www.example.org/x` and `example.org` are accepted and stored as `https://…`; the input shows the prefixed text after blur. `https` is assumed because most sites redirect to it; a site that only serves `http` needs the explicit `http://`. The host must contain a dot (or be `localhost`), so "see wiki" or "foo" are errors; `host:8080` is not mistaken for a scheme.
+- **Otherwise the value is stored as typed**, only trimmed and prefixed if needed. It is not normalized through `URL` (that would add a trailing slash, lowercase the host, encode characters). Whitespace inside is an error. The same rules apply to stored raw values, so a stored "example.org" parses to `https://example.org`.
+- **The value is a `string`.** The codec accepts the raw string; a native non-string raw value (number, boolean, list) is an invalid stored value, since openBIS stores HYPERLINK as text.
+- **Edit mode is a `TextInput` with `type="url"` and `inputMode="url"`** (URL keyboard on mobile). Native validation does not trigger: draft behaviour as in decision 28; blank unsets the property. Placeholder `e.g. https://example.org/protocol`.
+- **View mode shows the URL on one line, cut off with an ellipsis where the width runs out, and the full URL in a tooltip** (hover, keyboard focus, touch). Wide containers show short URLs completely. The link opens in a new tab with `rel="noopener noreferrer"`, an external-link icon and a visually hidden "(opens in a new tab)"; the link text in the DOM is always the full URL, so screen readers and copy work. The end of the URL is what gets cut, because plain CSS cannot truncate in the middle. Host-only display was dropped: it hides which document is linked.
+- **No link check.** The field does not test whether the URL is reachable; that is slow, needs network, and fails for intranet links.
+
+### DATE and TIMESTAMP
+
+Issue [#212](https://github.com/cckssr/NextLaBIS/issues/212) · Stories: [Date](?path=/docs/properties-fields-datepropertyfield--docs), [Timestamp](?path=/docs/properties-fields-timestamppropertyfield--docs). You can type a date in many spellings or pick it in a calendar; the stored value is always ISO.
+
+|               | `DATE`              | `TIMESTAMP`                    |
+| ------------- | ------------------- | ------------------------------ |
+| Component     | `DatePropertyField` | `TimestampPropertyField`       |
+| Typed value   | `"2026-02-12"`      | `"2026-09-30T12:30:00+00:00"`  |
+| Edit input    | `2026-02-12`        | `2026-09-30 14:30 +02:00`      |
+| View (en-US)  | `Feb 12, 2026`      | `Sep 30, 2026, 2:30 PM +02:00` |
+| View (de-DE)  | `12.02.2026`        | `30.09.2026, 14:30 +02:00`     |
+| Raw (openBIS) | `2026-02-12`        | `2026-09-30 12:30:00 +0000`    |
+
+#### What you can type
+
+The input accepts a list of patterns (`DATE_INPUT_PATTERNS` in `lib/properties/format/dateTime.ts`), tried in order. The first one that matches **and** is a real calendar day wins. Order is always ISO (year first) or German (day first), never month first.
+
+| Pattern      | Examples                               | Result                       |
+| ------------ | -------------------------------------- | ---------------------------- |
+| `YYYY-MM-DD` | `2026-02-12`, `2026/2/12`, `2026.2.12` | `2026-02-12`                 |
+| `DD.MM.YYYY` | `12.02.2026`, `15-1-2027`, `5/3/2026`  | `2027-01-15` for `15-1-2027` |
+| `DD.MM.YY`   | `15.3.26`                              | `2026-03-15`                 |
+| `YYYYMMDD`   | `20261230`                             | `2026-12-30`                 |
+| `DDMMYYYY`   | `15012027`                             | `2027-01-15`                 |
+| `DDMMYY`     | `150326`                               | `2026-03-15`                 |
+
+- **Separators:** `-`, `.` or `/`, the same one twice. Day and month may have one digit.
+- **Two-digit years:** 00–69 mean 2000–2069, 70–99 mean 1970–1999.
+- **All digits:** `YYYYMMDD` is tried before `DDMMYYYY`. `20261230` is 30 Dec 2026; `15012027` is not a valid `YYYYMMDD`, so it is 15 Jan 2027.
+- **Ambiguity** follows the order: `12.11.10` is 12 Nov 2010, `03/05/2026` is 3 May.
+- **Impossible days** (`2026-02-30`, `29.02.2025`) are errors. The error shows on blur; the form keeps the last valid value.
+- **TIMESTAMP** adds an optional time and offset after the date: `14:30` or `14:30:15` (a date alone means midnight), and `+02:00`, `+0200`, `+02`, `-05:00` or `Z`. ISO with `T` works too: `2026-09-30T14:30:00+02:00`.
+
+While typing, shorter valid prefixes reach `onChange` (`2026-02-3` is Feb 3); the final text wins, and blur rewrites it as ISO. Stored raw values stay strict ISO: the patterns are for people, not for the API.
+
+#### Values and codecs
+
+- **Typed values are strings, not `Date`.** A `Date` lives in the browser's zone: a DATE would shift a day when the zone changes, and `Date` objects do not compare with `===`. The typed TIMESTAMP is always in UTC, as openBIS returns it, so equal instants are equal strings and an undone change is no change.
+- **Raw forms.** Strings: DATE `YYYY-MM-DD`; TIMESTAMP `YYYY-MM-DD HH:mm:ss ±HHmm` (as in the mocks), also ISO with `T`, without seconds, or without offset (read as UTC). Native: epoch ms. For a DATE it is read as the UTC day. Serialization always writes the string forms, a TIMESTAMP in UTC.
+- **`timestampCodec` is also the item codec of `ARRAY_TIMESTAMP`** ([#607](https://github.com/cckssr/NextLaBIS/issues/607)).
+
+#### Input
+
+- **Typing comes first, the calendar helps.** The issue requires typing. Both fields are a text input with draft behaviour as in decision 28, plus a calendar button (`PropertyDatePopover`). `DateTimePicker` of `@mantine/dates` has no free typing, so only `DatePicker` is used. A pick changes only the date and keeps the time of day.
+- **The input stays ISO in every locale.** It is unambiguous, and every accepted pattern parses back to it. A text like "Feb 12, 2026" would not.
+
+#### Time zone
+
+- **A TIMESTAMP is shown in the time zone of the browser** ([#664](https://github.com/cckssr/NextLaBIS/issues/664)). openBIS stores the instant only and returns it in UTC, whatever offset was entered, so there is no original offset to show. Two people in different zones see different clock times for the same instant.
+- **The offset is always visible**, in view mode and in the input, so a time is never ambiguous. It is optional when typing: without one, the time is meant in the browser's zone **at the typed date**, including daylight saving time (Berlin: `+01:00` in January, `+02:00` in July). A typed offset is respected; blur then shows the same instant in the browser's zone.
+- **Clock changes:** a time that occurs twice is the first one, unless the offset is typed; a time that is skipped moves forward (`02:30` becomes `03:30`).
+- **The locale changes only the notation**, never the time zone.
+- **A DATE has no time zone** and is never converted.
+- Fields read the zone with `useDisplayTimeZone()`. The server and the first client render use UTC, right after hydration the client switches to the browser's zone, like the locale (decision 27). In Storybook the toolbar item _Time zone_ pins it through `DisplayTimeZoneProvider` (default `Europe/Berlin`); stories pin it with `globals: { timeZone: "America/New_York" }`.
+
+#### Display
+
+- **View mode follows the display locale** (decision 27). A DATE is formatted without any zone, so the day never shifts. Seconds show only when not zero.
+- **A relative hint** ("in 7 months") is left out.
+- **Out of scope:** date ranges, min/max (openBIS has none on the property type; `pattern` see decision 13), a time zone picker.
+
+#### Tests
+
+Besides the usual state stories, each field has a generated `ParsingMatrix` story that runs `lib/mocks/dateTimeCases.ts`: boundary dates (leap days, month ends, the two-digit-year pivot) in every spelling, the order rules, about 35 invalid inputs, raw values and, for TIMESTAMP, date × time × offset combinations (about 1600) with a serialize/parse round trip. Failures are listed in the assertion message. Run only these with `npx vitest run --project storybook -t ParsingMatrix`.
+
+### CONTROLLEDVOCABULARY
+
+Issue [#213](https://github.com/cckssr/NextLaBIS/issues/213) · Stories: [Vocabulary](?path=/docs/properties-fields-vocabularypropertyfield--docs).
+
+- **Picker as in decision 30.** It shows the term `label` and stores the term `code`, which is what openBIS keeps as the property value. Search matches label and code (users know codes like `CDSE` from the ELN).
+- **The vocabulary is a prop (`terms`)**, not part of the field contract. A form passes `propertyType.vocabularyTerms`. Terms keep their given order (openBIS orders by `ordinal`); the field does not sort.
+- **Descriptions are option hints**: shown in small grey text under the label in the list. They are not shown in view mode, where only the label counts.
+- **Unofficial terms** (`official: false`, added by users, awaiting approval) are valid but carry an "Unofficial" badge in the list and in view mode.
+- **A stored code that is no term is kept, not dropped** (decisions 23 and 30). The form passes it as `value` (`rawToFieldState(vocabularyCodec, raw)`), and the field shows it with the error `"GAAS" is not a term of this vocabulary any more`. Reason: terms can be deleted or replaced in openBIS while objects still reference them.
+- **Codes are matched case-insensitively** and the term's own spelling is returned (openBIS upper-cases term codes; a stored `cdse` means `CDSE`). Surrounding whitespace is ignored.
+- **The codec only checks shape** (string in, string out). Whether the code is a term depends on the vocabulary, so it is a separate pure function, `vocabularyTermValidator(terms)`, which the field runs itself.
+- **No free text and no "add term".** Adding terms is a vocabulary administration task and, for non-admins, openBIS creates unofficial terms through a separate request. Out of scope for the field.
+- **Several terms** (`multiValue`) have a field of their own, see section [Lists](#lists).
+- **Long term labels wrap**; the story _NarrowContainer_ renders the field at the smallest width of a column.
+- **Large vocabularies**: the list is scrollable and searched client-side; fine up to a few hundred terms. Very large vocabularies would need server-side search (Phase 2).
+
+### OBJECT
+
+Issue [#217](https://github.com/cckssr/NextLaBIS/issues/217) · Stories: [Object](?path=/docs/properties-fields-objectpropertyfield--docs).
+
+- **The value is the reference as text**: a permId (what the V3 API returns, `SamplePermId`) or an identifier (older data, the mocks). Both parse; the field resolves them against its `objects` prop. The picker always writes a permId, because identifiers change when an object moves.
+- **No separate native raw form.** The API sends a reference as a string either way; numbers, booleans and lists are invalid stored values.
+- **View mode** links the object's code to its page (`/object/<permId>`), with the `NAME` property dimmed next to it and the identifier below. Without a name, code and identifier only.
+- **Edit mode is a picker as in decision 30.** The server searches (`/api/objects`), 250 ms after the last key and only once the picker is open. The option shows code, name, and identifier; the input shows the code. Enter picks the only match even while the search still runs, so a barcode scanner works.
+- **`objectTypeCode` restricts the picker** to objects of that type, and the placeholder names it (`Search PRECURSOR_SOLUTION objects`). Without it every object is offered.
+- **A stored reference that does not resolve** (object deleted or not visible to the user) **or points to another object type** is shown as text with an error; in edit mode it stays selected as text with the error until the user picks an object (decision 30). Since the form writes only changed properties, an unresolved reference survives a save unless the user changes it.
+- **These errors are not reported through `onValidationChange`** (decision 24): the picker cannot produce invalid input. The form can run `objectReferenceValidator(objects, objectTypeCode)` itself if it wants to block saving.
+- **A link to a hidden object is never replaced or cleared**: openBIS shows such a property as unset, see section [Lists](#lists).
+- **`objects` holds only the objects the entity already refers to**, so that stored values resolve without a search. The form adds each picked object, and the local draft keeps it with the value, so a restored draft resolves as well.
+- **Several objects** (`multiValue`) have a field of their own, see section [Lists](#lists).
+- **Not now:** creating a new object from the picker, a table/tree browser for large instances.
+
+### MATERIAL (legacy)
+
+Issue [#218](https://github.com/cckssr/NextLaBIS/issues/218) · Stories: [Material](?path=/docs/properties-fields-materialpropertyfield--docs).
+
+**What it was.** Materials were global records outside the space hierarchy, identified by code plus material type (`MaterialPermId(code, typeCode)`), mainly used by the screening (HCS) installations for genes, compounds and oligos. A `MATERIAL` property referenced one material, optionally restricted to a material type (`materialType` on the property type). openBIS writes the reference as `CODE (TYPE)` (dynamic property scripts build it with `material(code, typeCode)`).
+
+**Status in openBIS.** The admin documentation says material types "are no longer supported and will be decommissioned soon. They should NOT be used", and lists the `MATERIAL` data type as "Not used in ELN. It will be dismissed." pyBIS calls materials deprecated. Objects replace them.
+
+**Decision: display only.**
+
+- `MaterialPropertyField` shows a stored reference as `CODE (TYPE)` and is **always read-only**, also in edit mode (lock icon), whatever `readOnly` says. No picker, no search: an installation still using materials edits them in the legacy UI or migrates them to objects. Without state it is not a `.client` component and renders in Server and Client Components alike.
+- `materialCodec` accepts only the `CODE (TYPE)` string; anything else is an invalid stored value, shown with its error. The V3 API of 20.10.13.1 sends exactly this text.
+- No link: NextLaBIS has no material pages.
+- No `materialTypeCode` in the property type model: without editing nothing needs it.
+- This deviates from #218's design note ("editing with a simple search") on purpose: building a picker for a data type openBIS is removing is wasted work.
+
+### XML
+
+Issue [#220](https://github.com/cckssr/NextLaBIS/issues/220) · Stories: [Xml](?path=/docs/properties-fields-xmlpropertyfield--docs). A block that takes as many columns as it needs (decision 15).
+
+In openBIS `XML` is a text property that the server checks for well-formedness (and against the property type's `schema`, if set). In the ELN it mostly holds data of the `Spreadsheet` widget (base64 JSON inside `<DATA>`), sometimes exported instrument settings. This field is the **plain basis field**: it shows and edits the XML source. The `Spreadsheet` widget comes on top ([#396](https://github.com/cckssr/NextLaBIS/issues/396), decision 29); until then such values are shown raw.
+
+- **Own scanner, no dependency** (`scanXml` in `xmlSyntax.ts`): one pass splits the text into tokens for the colors and finds the first well-formedness error. It is pure TypeScript, so the server, the browser and the tests give the same result; `DOMParser` exists only in the browser and words its errors differently per browser. It checks what goes wrong in practice: unclosed or crossed tags, more than one root, text outside the root, unquoted or duplicate attributes, a bare `&` or `<`, unknown entities, unterminated comments, CDATA sections and processing instructions, an XML declaration that is not at the very start. With a DOCTYPE, entity names are not checked (they may be declared there). The story _InvalidInputKinds_ is the tested reference.
+- **Errors name the place**: `Not well-formed XML: Expected </b>, found </a> (line 1, column 7)`.
+- **View mode shows the source with colors** (tag names, attribute names and values, entities and CDATA, muted punctuation, comments and declarations) in a Mantine `Code` block, colors per color scheme. Long lines and long unbroken words (base64) **wrap** instead of scrolling sideways, so the field fits its column; indentation is kept. On small screens (below `sm`) sources taller than about 8 lines collapse behind "Show more", as for MULTILINE_VARCHAR. Above 100 000 characters the source is shown without colors (one element per token would make very large values slow).
+- **Edit mode is a monospace `Textarea`** (`autosize`, at least 3 rows, no maximum, no spell check, Tab moves focus). **No highlighting while typing**: that needs a code editor (e.g. CodeMirror, well over 100 kB), which is out of proportion for a basis field; a widget can bring one later.
+- **Copy button in the top-right corner** (`CopyTextButton`, shared with JSON) copies the whole source: the stored text in view and read-only mode, the current input in edit mode (also while it is not well-formed). The source keeps room on the right so the button never covers text.
+- **Draft behaviour** as in decision 28: well-formed text goes to `onChange` at once, ill-formed text to `onValidationChange`; the error shows from the first blur on.
+- **The value is never rewritten**: no trimming, no Unicode normalization, no line-break conversion, no pretty-printing, neither on read nor on blur. Focusing and leaving a stored value writes nothing (story _EditKeepsStoredText_). Whitespace-only input unsets the property.
+- **Stored values**: only a string can be XML. Ill-formed XML, a JSON number or boolean and a list are invalid stored values, shown with the error (decision 23); edit mode starts with the text and commits nothing until it is fixed.
+- **`showRawValueInForms`** (assignment) does not affect the basis field, which always shows the source; it matters for widgets.
+- **Left out**: validation against `schema` (needs an XSD validator; Phase 2 or the server's answer), a "Format" action to pretty-print.
+
+### JSON
+
+Issue [#219](https://github.com/cckssr/NextLaBIS/issues/219) · Stories: [Json](?path=/docs/properties-fields-jsonpropertyfield--docs). openBIS 7 only. A block that takes as many columns as it needs (decision 15).
+
+- **The value is the JSON text, not a parsed object.** `JSON.parse` followed by `JSON.stringify` changes the data: `1.0` becomes `1`, `5e2` becomes `500`, integers beyond 2^53 are rounded, duplicate keys are dropped. So the text is only checked and stored exactly as typed.
+- **Mantine `JsonInput`** (monospace, `autosize`, at least 4 rows, no maximum, like MULTILINE_VARCHAR). Its own validation and `formatOnBlur` are not used: its check replaces the error message with a bare red border, and `formatOnBlur` round-trips through `JSON.parse` (see above).
+- **Draft behaviour as in decision 28**: valid JSON goes to `onChange` at once, invalid JSON to `onValidationChange`, the error shows from the first blur on. Blur keeps the text as typed, so focusing and leaving a stored value writes nothing (decision 25).
+- **Formatting is an explicit action**: the "Format JSON" button in the input's top-right corner re-indents with two spaces and commits the result like an edit. It moves only whitespace (`formatJson`, a tokenizer, no parsing), so numbers, strings and key order stay as written. It is disabled while the text is empty, invalid or already formatted.
+- **"Copy JSON" copies the whole document**, next to "Format JSON" in edit mode (the current text) and in the top-right corner of the code block in view and read-only mode (the stored text, not the formatted view, also when collapsed; Cedric). Shared button `CopyTextButton`, also used by XML.
+- **Errors name the position**: `Invalid JSON at line 2, column 7: expected a value`, or `the text ends too early` for unfinished text. The check is our own scanner (`findJsonSyntaxError` in `jsonSyntax.ts`, RFC 8259) because `JSON.parse` messages differ between browsers. Only strict JSON: no comments, single quotes or trailing commas.
+- **Whitespace-only means unset.** Typed text is not trimmed (whitespace around a document is insignificant, and trimming on blur would write back stored values nobody edited).
+- **Stored values**: a string must be valid JSON, otherwise it is an invalid stored value, shown as stored with its error (decision 23). A native number, boolean or list is a valid document itself and is read as its JSON text. openBIS 7.1 sends a string and rejects a native JSON object on writing.
+- **View mode shows the document formatted** in a code block (display only; the stored text stays as is). Long lines wrap; documents taller than about 18 lines collapse behind "Show more" on every screen size, unlike MULTILINE_VARCHAR: JSON from instruments can be thousands of lines. The same applies to read-only edit mode.
+- **No syntax highlighting and no schema validation.** Highlighting would need a new dependency (`@mantine/code-highlight` or an editor such as CodeMirror); openBIS has no JSON schema on the property type.
+
+### Lists
+
+Issues [#607](https://github.com/cckssr/NextLaBIS/issues/607) (`ARRAY_*`) and [#749](https://github.com/cckssr/NextLaBIS/issues/749) (multi-value) · Stories: [List](?path=/docs/properties-fields-listpropertyfield--docs), [Array](?path=/docs/properties-fields-arraypropertyfield--docs), [Terms](?path=/docs/properties-fields-vocabularylistfield--docs), [Objects](?path=/docs/properties-fields-objectlistfield--docs), [Other values](?path=/docs/properties-fields-repeatedpropertyfield--docs).
+
+- **Two kinds of lists.** `ARRAY_*` is a data type, and its value is one array. `multiValue` is a switch on the property type and makes a list of any data type, also of an array: such a value is a list of lists. `getEntryType` gives the type of an entry, so that an entry is read, checked and written like a single value.
+- **Semicolons separate numbers**, in every locale. A comma can be a decimal separator, so `1,5, 2,5` would be ambiguous. Brackets as in the ELN never show: they are the notation of the API.
+- **The entries decide the layout** (`getListLayout`). The numbers of an array follow each other in a line. Terms and VARCHAR values of a multi-value property are pills, with a mark at an unofficial term. Everything else has a line per entry, because it can contain a semicolon or is long: texts and timestamps of an array, objects, links, and whole arrays. Where there is only one line, e.g. in the history, semicolons separate the entries and `|` the arrays.
+- **Long lists are cut** after 50 entries, with the number of those not shown. The copy button has all of them, one per line and as stored, so that a spreadsheet takes them as a column; each array of a multi-value array fills a row.
+- **Errors name the entry**: `Entry 2: Stored value "58x" is not a number`. The checks are those of the single value. openBIS accepts `NaN` and `Infinity` in an array, which no REAL can hold; they are shown as stored, with the error. An empty text is an entry of its own and shows as _(empty)_.
+- **Order counts in an array, not among several values.** The history of openBIS returns the values of a multi-value property in any order, so only a new order in an `ARRAY_*` is a change there.
+- **Large whole numbers keep their digits.** openBIS sends the numbers of an array as JSON numbers, up to 2^63. The API adapter reads those above 2^53 as text (`parseJson`).
+- **An array is edited as text** (`ArrayPropertyField`), not as a row of inputs: arrays are typed at once or pasted from a spreadsheet, and rows for fifty numbers would fill the page. Numbers stand in a line as in view mode, texts and timestamps have a line each. The number of entries stands below, so that a wrong separator is noticed. From ten lines on the field scrolls.
+- **What separates numbers:** semicolons, spaces, line breaks, and tabs in pasted text. A space always separates, so `12 345` is two numbers; leaving the field shows them as `12; 345`. Only narrow and no-break spaces group digits, because view mode shows large numbers with them, and they can be copied from there. The Tab key itself leads to the next field. `[1.5, 2.5]`, the notation of the ELN, is read as well. Other commas are an error that points to the semicolon, because `1,2` is 1.2. An empty entry between others is an error, because it can be an empty cell; empty lines between texts are left out.
+- **Wrong entries are underlined** in the text, and a click on the error selects the first one. The marks are a layer on the input with the same text, because a text area cannot style parts of its text.
+- **An array the text would change is locked**: texts with line breaks, empty texts, and texts with spaces at an end. So is one with more than 1000 entries, where typing gets slow.
+- **Entries are written as text** (`"1.5"`). openBIS 7.1 turns them into numbers, and a large whole number stays exact.
+- **Several terms are pills in the input** (`VocabularyListField`), on Mantine's `MultiSelect`. It searches and marks unofficial terms like the field of a single term. The list stays open after a pick, so that the next term needs no extra click. A code that is no term any more stays, with an error, until it is removed.
+- **Several objects are a list with a search below** (`ObjectListField`). After a pick, the search is empty and stays open. An object that does not resolve has its error in its own entry. openBIS keeps neither the order of the objects nor duplicates, so a new order is no change (`setCodec`).
+- **What is chosen stays in the dropdown, with a check mark** (`PickedOption`), for terms and objects. Leaving it out would move the other options, and a search for it would say that nothing matches. Picking it again removes it. Enter without the arrow keys only ever adds, so that a code scanned twice stays.
+- **All other values repeat the field of a single one** (`RepeatedPropertyField`), so that each is read, formatted, and checked as usual, with its error below it. Enter goes to the next entry and adds one after the last, because values are typed or scanned one after the other. In an array, Enter separates the values of the array, so there only the button _Add list_ adds one.
+- **Empty entries do not count** and go away when the user leaves the field. Emptying an entry therefore removes it, and the Tab key does not stop at the remove buttons.
+- **Several values that the inputs would change are locked** like arrays: empty texts, and texts with line breaks or outer spaces. So is a property with more than 200 values, each of which would need an input.
+- **Not now:** several values of MULTILINE_VARCHAR (with rich text), XML, or JSON. They stay read-only until someone needs them.
+- **Links to hidden objects are never removed.** openBIS leaves out objects that the user may not see or that are in the trash, without a hint: a list is shorter, and a single object looks unset. Saving would then remove those links for good. The history still names them, so saving compares the two and refuses, also to clear the property (`findHiddenLinks`). The error gives the permId of an object without access. openBIS does not tell which object is in the trash, so there it says when it was linked, and by whom.

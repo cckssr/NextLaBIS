@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Project documentation
-    url: https://github.com/NextLaBIS/NextLaBIS/tree/main/docs
-    about: Review project docs before opening a new issue.
+  - name: Feature list (full scope)
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/ui-feature-list.md
+    about: See all ~600 planned features before opening a new issue.
+  - name: Project Management Guide
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/workflows/issues-and-planning.md
+    about: Understand the epic → feature → task hierarchy and label system.
+  - name: Architecture Docs
+    url: https://github.com/cckssr/NextLaBIS/blob/develop/docs/architecture/overview.md
+    about: Layers, data flow, and what each folder does.

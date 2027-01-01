@@ -1,0 +1,177 @@
+/**
+ * What the user created or changed in the app: entities, links between objects,
+ * tags, comments, what is frozen, moved, and in the trash. It lives in the memory of the server until it
+ * restarts, so that pages, lists, and links work in Phase 1. Each list has the
+ * oldest first, and is empty in Storybook and after a start.
+ */
+import {
+  ONLY_FILES,
+  type FreezeFlag,
+  type FreezeScope,
+} from "@/lib/entities/freezeState";
+import type { PlaceRef } from "@/lib/entities/movePlace";
+import type {
+  EntityRef,
+  OpenbisCollectionDetail,
+  OpenbisEntity,
+  OpenbisObjectDetail,
+  OpenbisProject,
+} from "@/lib/model/OpenBISModel";
+import { permId } from "./entityBuilders";
+
+interface CreatedEntities {
+  projects: OpenbisProject[];
+  collections: OpenbisCollectionDetail[];
+  objects: OpenbisObjectDetail[];
+  /** The parents of every object whose parents changed, by its permId. */
+  parents: Map<string, EntityRef<"OBJECT">[]>;
+  /** The comment log of every entity with a new comment, by its permId. */
+  commentLogs: Map<string, string>;
+  /** The new place of every entity that was moved, by `entityKey`. */
+  places: Map<string, PlaceRef>;
+  /** What each deletion took along, as `entityKey`; by the id of the deletion. */
+  deletions: Map<string, ReadonlySet<string>>;
+  /** When which object got which parents, for its history. */
+  parentLog: { permId: string; time: number; parentIds: string[] }[];
+  /** When which entity (`entityKey`) was moved where, for its history. */
+  placeLog: { key: string; time: number; place: PlaceRef }[];
+  /** Raised with every change that the navigation tree shows. */
+  revision: { changes: number };
+  /** What was frozen, by `entityKey`: the entity itself and these flags. */
+  flags: Map<string, ReadonlySet<FreezeFlag>>;
+  /** Of which only the files were frozen, by `entityKey`. */
+  frozenFiles: Set<string>;
+  /** The tags of every entity whose tags changed, by `entityKey`. */
+  tags: Map<string, string[]>;
+}
+
+const holder = globalThis as typeof globalThis & {
+  // Routes can have their own copy of a module; `globalThis` is one for all.
+  mockCreatedEntities?: CreatedEntities;
+};
+
+export const {
+  projects: createdProjects,
+  collections: createdCollections,
+  objects: createdObjects,
+  parents: changedParents,
+  places: changedPlaces,
+  deletions,
+  commentLogs: changedCommentLogs,
+  parentLog,
+  placeLog,
+  revision,
+  flags: changedFlags,
+  frozenFiles,
+  tags: changedTags,
+}: CreatedEntities = (holder.mockCreatedEntities ??= {
+  projects: [],
+  collections: [],
+  objects: [],
+  parents: new Map(),
+  commentLogs: new Map(),
+  places: new Map(),
+  deletions: new Map(),
+  parentLog: [],
+  placeLog: [],
+  revision: { changes: 0 },
+  flags: new Map(),
+  frozenFiles: new Set(),
+  tags: new Map(),
+});
+
+/** How many entities there are. */
+export const countCreatedEntities = () =>
+  createdProjects.length + createdCollections.length + createdObjects.length;
+
+/** Replaces the parents of an object. */
+export function setMockParents(
+  permId: string,
+  parents: EntityRef<"OBJECT">[],
+): void {
+  changedParents.set(permId, parents);
+  parentLog.push({
+    permId,
+    time: Date.now(),
+    parentIds: parents.map((parent) => parent.permId),
+  });
+  revision.changes++;
+}
+
+/** A permId is unique only within a kind. */
+export const entityKey = ({
+  kind,
+  permId,
+}: Pick<OpenbisEntity, "kind" | "permId">) => `${kind}:${permId}`;
+
+/** Moves an entity; what is in it follows. */
+export function setMockPlace(entity: OpenbisEntity, place: PlaceRef): void {
+  changedPlaces.set(entityKey(entity), place);
+  placeLog.push({ key: entityKey(entity), time: Date.now(), place });
+  revision.changes++;
+}
+
+/** Hides entities until the deletion is undone. Returns its id. */
+export function addMockDeletion(entities: readonly OpenbisEntity[]): string {
+  const id = String(++revision.changes);
+  deletions.set(id, new Set(entities.map(entityKey)));
+  return id;
+}
+
+/** Brings back what a deletion took along; `false` if there is none. */
+export function undoMockDeletion(id: string): boolean {
+  revision.changes++;
+  return deletions.delete(id);
+}
+
+/** Whether an entity was deleted, itself or together with another one. */
+export const isMockDeleted = (entity: Pick<OpenbisEntity, "kind" | "permId">) =>
+  [...deletions.values()].some((keys) => keys.has(entityKey(entity)));
+
+/** Whether any entity is somewhere else than the mocks say. */
+export const hasMockPlaceChanges = () =>
+  changedPlaces.size > 0 || deletions.size > 0;
+
+/** Freezes an entity or its files; flags that are set already stay. */
+export function setMockFrozen(entity: OpenbisEntity, scope: FreezeScope): void {
+  const key = entityKey(entity);
+  if (scope === ONLY_FILES) {
+    frozenFiles.add(key);
+    return;
+  }
+  changedFlags.set(key, new Set([...(changedFlags.get(key) ?? []), ...scope]));
+}
+
+/** Replaces the tags of an entity. */
+export function setMockTags(entity: OpenbisEntity, tags: string[]): void {
+  changedTags.set(entityKey(entity), tags);
+}
+
+/** The entity with its new tags and flags; the same one without any. */
+export function withMockChanges<T extends OpenbisEntity>(entity: T): T {
+  const key = entityKey(entity);
+  const flags = changedFlags.get(key);
+  const tags = changedTags.get(key);
+  const hasFrozenFiles =
+    "frozenForFiles" in entity && (flags || frozenFiles.has(key));
+  if (!flags && !tags && !hasFrozenFiles) return entity;
+  return {
+    ...entity,
+    ...(tags && { tags }),
+    ...(flags && {
+      frozen: true,
+      ...Object.fromEntries([...flags].map((flag) => [flag, true])),
+    }),
+    ...(hasFrozenFiles && { frozenForFiles: true }),
+  };
+}
+
+/** Differs after every new entity, changed link, move, and deletion. */
+export const getMockRevision = () =>
+  `${countCreatedEntities()}-${revision.changes}`;
+
+/** `20260301120000000-900001` */
+export function nextPermId(now: Date) {
+  const time = now.toISOString().replace(/\D/g, "");
+  return permId(`${time}-${900000 + countCreatedEntities()}`);
+}

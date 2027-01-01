@@ -1,0 +1,157 @@
+/*
+ * Look of the Mermaid diagrams. Diagrams only name a role (`node:::ui`), so
+ * they stay readable on GitHub, where these styles do not apply. The roles are
+ * listed in docs/workflows/documentation.md.
+ *
+ * `!important` is needed: Mermaid puts its own styles into every SVG, scoped
+ * by id.
+ */
+:root {
+  --dg-text: #e6e8ee;
+  --dg-line: #8b93a7;
+  --dg-group: #ffffff08;
+  --dg-group-line: #ffffff26;
+  --dg-label: #23262f;
+  --dg-neutral: #2b2f3a;
+  --dg-neutral-line: #6b7388;
+  --dg-ui: #1d3557;
+  --dg-ui-line: #6ea8fe;
+  --dg-logic: #143d33;
+  --dg-logic-line: #4fd1a5;
+  --dg-state: #3b2a5c;
+  --dg-state-line: #b794f6;
+  --dg-external: #4a3512;
+  --dg-external-line: #f0b429;
+  --dg-problem: #4f1f27;
+  --dg-problem-line: #f58a97;
+}
+
+:root[data-theme="light"] {
+  --dg-text: #1f2430;
+  --dg-line: #667085;
+  --dg-group: #0f172a08;
+  --dg-group-line: #0f172a24;
+  --dg-label: #ffffff;
+  --dg-neutral: #f2f4f7;
+  --dg-neutral-line: #98a2b3;
+  --dg-ui: #e3efff;
+  --dg-ui-line: #3b7ddd;
+  --dg-logic: #dcf7ec;
+  --dg-logic-line: #1f9d74;
+  --dg-state: #efe7fd;
+  --dg-state-line: #8457d6;
+  --dg-external: #fff1d1;
+  --dg-external-line: #c98a06;
+  --dg-problem: #fde4e7;
+  --dg-problem-line: #d2475a;
+}
+
+pre.mermaid {
+  margin-block: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* Same font as DIAGRAM_FONT in astro.config.mjs, or labels are cut off. */
+pre.mermaid,
+pre.mermaid svg,
+pre.mermaid svg :is(text, tspan, p, span, foreignObject) {
+  font-family: system-ui, sans-serif !important;
+}
+
+/* Boxes */
+pre.mermaid .node {
+  --fill: var(--dg-neutral);
+  --line: var(--dg-neutral-line);
+}
+pre.mermaid .node.ui {
+  --fill: var(--dg-ui);
+  --line: var(--dg-ui-line);
+}
+pre.mermaid .node.logic {
+  --fill: var(--dg-logic);
+  --line: var(--dg-logic-line);
+}
+pre.mermaid .node.state {
+  --fill: var(--dg-state);
+  --line: var(--dg-state-line);
+}
+pre.mermaid .node.external {
+  --fill: var(--dg-external);
+  --line: var(--dg-external-line);
+}
+pre.mermaid .node.problem {
+  --fill: var(--dg-problem);
+  --line: var(--dg-problem-line);
+}
+pre.mermaid .node :is(rect, polygon, circle, ellipse, path) {
+  fill: var(--fill) !important;
+  stroke: var(--line) !important;
+  stroke-width: 1.5px !important;
+}
+pre.mermaid .node rect {
+  rx: 8px;
+  ry: 8px;
+}
+pre.mermaid .node.outside :is(rect, polygon, circle, ellipse, path) {
+  stroke-dasharray: 5 4 !important;
+}
+pre.mermaid :is(.nodeLabel, .cluster-label, .edgeLabel, .label) :is(p, span),
+pre.mermaid :is(.nodeLabel, .cluster-label span, .edgeLabel) {
+  color: var(--dg-text) !important;
+}
+
+/* Groups */
+pre.mermaid .cluster rect {
+  fill: var(--dg-group) !important;
+  stroke: var(--dg-group-line) !important;
+  rx: 12px;
+  ry: 12px;
+}
+
+/* Arrows */
+pre.mermaid .flowchart-link {
+  stroke: var(--dg-line) !important;
+  stroke-width: 1.5px !important;
+}
+pre.mermaid .marker,
+pre.mermaid .marker path {
+  fill: var(--dg-line) !important;
+  stroke: var(--dg-line) !important;
+}
+pre.mermaid .edgeLabel :is(p, span),
+pre.mermaid .edgeLabel {
+  background-color: var(--dg-label) !important;
+}
+pre.mermaid .edgeLabel rect {
+  fill: var(--dg-label) !important;
+}
+
+/* Sequence diagrams */
+pre.mermaid rect.actor {
+  fill: var(--dg-ui) !important;
+  stroke: var(--dg-ui-line) !important;
+  rx: 8px;
+  ry: 8px;
+}
+pre.mermaid text.actor > tspan,
+pre.mermaid :is(.messageText, .loopText, .labelText, .noteText),
+pre.mermaid :is(.loopText, .labelText, .noteText) > tspan {
+  fill: var(--dg-text) !important;
+  stroke: none !important;
+}
+pre.mermaid .actor-line {
+  stroke: var(--dg-group-line) !important;
+}
+pre.mermaid :is(.messageLine0, .messageLine1) {
+  stroke: var(--dg-line) !important;
+}
+pre.mermaid rect.note {
+  fill: var(--dg-state) !important;
+  stroke: var(--dg-state-line) !important;
+  rx: 6px;
+  ry: 6px;
+}

@@ -1,0 +1,95 @@
+/* Mantine only moves the closed navigation out of view. Hidden, its links
+   cannot get the focus and are not read out. */
+.navbar {
+  transition-property: transform, top, height, visibility;
+}
+
+@media (max-width: 47.99em) {
+  .navbar:not([data-mobile-open]) {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 48em) {
+  .navbar:not([data-desktop-open]) {
+    visibility: hidden;
+  }
+}
+
+/*
+ * Centered in the window, not in the space beside the navigation: opening it
+ * moves the page only if it needs the space. 100% is the space beside the
+ * navigation, so the window is wider by the offset.
+ */
+.page {
+  --page-width: 1168px;
+
+  max-width: var(--page-width);
+  margin-inline-start: max(
+    0px,
+    (100% - var(--app-shell-navbar-offset, 0px) - var(--page-width)) / 2
+  );
+  /* Together with the padding that Mantine animates */
+  transition: margin-inline-start var(--app-shell-transition-duration)
+    var(--app-shell-transition-timing-function);
+}
+
+/* The scrollbar does not move the page, see docs/modules/shell.md. */
+:global(html):has(.page):not(:has(:global(body[data-scroll-locked]))) {
+  overflow-y: scroll;
+}
+
+/* Invisible if there is nothing to scroll: then the animation does not run. */
+@supports (animation-timeline: scroll()) {
+  :global(html):has(.page) {
+    scrollbar-color: transparent transparent;
+    animation: show-scrollbar linear both;
+    animation-timeline: scroll(self);
+  }
+
+  /* Not inherited by the parts of the page. */
+  :global(html):has(.page) > :global(body) {
+    scrollbar-color: auto;
+  }
+}
+
+@keyframes show-scrollbar {
+  from,
+  to {
+    scrollbar-color: auto;
+  }
+}
+
+/* Only gets the focus from the skip link, or after closing the last tab. */
+.main:focus {
+  outline: none;
+}
+
+/*
+ * Whatever gets the focus stays below the headers, which cover the page. Pages
+ * with a sticky header of their own set its height. Parts that are sticky
+ * themselves set 0, or the page would move with every step of the Tab key.
+ */
+.main
+  :where(a, button, input, textarea, select, [tabindex], [contenteditable]) {
+  scroll-margin-top: calc(
+    var(--app-shell-header-offset, 0px) +
+      var(--entity-sticky-header-height, 0px)
+  );
+}
+
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+  padding: 8px 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-text);
+  background-color: var(--mantine-color-body);
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}

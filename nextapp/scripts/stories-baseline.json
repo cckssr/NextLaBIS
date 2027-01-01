@@ -1,0 +1,4 @@
+{
+  "_comment": "Components that existed before stories were required. Only remove entries (when adding a story); never add new ones. See scripts/check-stories.mjs.",
+  "components": []
+}

@@ -1,0 +1,10 @@
+.tips {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px var(--mantine-spacing-md);
+  margin: 0;
+}
+
+.tip {
+  display: contents;
+}

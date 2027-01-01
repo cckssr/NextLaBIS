@@ -1,0 +1,86 @@
+/** Properties of the mock objects, collections and datasets, found by type. */
+import { toDraftKey } from "@/lib/drafts/draftKey";
+import { getEntityName } from "@/lib/entities/getEntityName";
+import type { PropertiesOverview, WithName } from "@/lib/entities/model";
+import type {
+  OpenbisCollection,
+  OpenbisDataset,
+  OpenbisEntity,
+  OpenbisObject,
+  WithProperties,
+} from "@/lib/model/OpenBISModel";
+import { isCommentLog } from "@/lib/properties/form/propertyAccess";
+import { mockCollectionTypes } from "./collectionTypes/mockCollectionTypes";
+import { mockDatasetTypes } from "./datasetTypes/mockDatasetTypes";
+import { commonUsers } from "./commonUsers";
+import {
+  changedCommentLogs,
+  createdCollections,
+  createdObjects,
+} from "./createdEntities";
+import { findCreatableType } from "./creatableTypes";
+import { findLabStockType } from "./mockLabStock";
+import {
+  allMockReferenceObjects,
+  findMockObjectType,
+} from "./objectTypes/mockObjectTypes";
+
+type EntityWithProperties = OpenbisObject | OpenbisCollection | OpenbisDataset;
+
+function findType(entity: EntityWithProperties) {
+  if (entity.kind === "COLLECTION")
+    return mockCollectionTypes.find((type) => type.code === entity.type.code);
+  if (entity.kind === "DATASET")
+    return mockDatasetTypes.find((type) => type.code === entity.type.code);
+  return (
+    findMockObjectType(entity.type.code) ??
+    findLabStockType(entity) ??
+    // An object of a stock type the user created.
+    findCreatableType(entity.type.code)
+  );
+}
+
+/** Key of the unsaved changes of an entity. */
+export function getMockDraftKey({
+  kind,
+  permId,
+}: Pick<OpenbisEntity, "kind" | "permId">): string {
+  // Phase 2: server and user of the session
+  return toDraftKey({
+    instance: "mock",
+    userId: commonUsers.johnDoe.userId,
+    kind,
+    id: { permId },
+  });
+}
+
+/** What the page of an entity needs; without a mock type, no properties. */
+export function getMockProperties(
+  entity: EntityWithProperties,
+): PropertiesOverview & WithProperties {
+  const type = findType(entity);
+  const created = [...createdObjects, ...createdCollections].find(
+    ({ permId }) => permId === entity.permId,
+  );
+  const assignments = type?.assignments ?? [];
+  const properties = created?.properties ?? type?.values[entity.code] ?? {};
+  const commentLog = changedCommentLogs.get(entity.permId);
+  const commentCode = assignments.find(isCommentLog)?.propertyType.code;
+  return {
+    properties:
+      commentCode && commentLog
+        ? { ...properties, [commentCode]: commentLog }
+        : properties,
+    assignments,
+    referenceObjects: type ? allMockReferenceObjects : [],
+    draftKey: getMockDraftKey(entity),
+  };
+}
+
+/** The entity as lists show it. */
+export function withMockName<T extends EntityWithProperties>(
+  entity: T,
+): WithName<T> {
+  const { assignments, properties } = getMockProperties(entity);
+  return { ...entity, name: getEntityName(assignments, properties) };
+}

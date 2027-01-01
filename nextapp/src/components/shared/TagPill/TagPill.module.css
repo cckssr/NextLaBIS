@@ -1,0 +1,20 @@
+/* TagPill styles CSS for conforming with Mantine components Styles API */
+.tagPill {
+  border: 1px solid var(--mantine-color-primary-7);
+  background-color: transparent;
+  flex-shrink: 0;
+}
+
+.link {
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-xl);
+}
+
+.link .tagPill {
+  cursor: pointer;
+}
+
+.link:hover .tagPill {
+  text-decoration: underline;
+}

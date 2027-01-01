@@ -1,36 +1,40 @@
-// Package import
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import React from "react";
-
-// Style import
-import "./globals.css";
+// Import styles of packages that you've installed.
+// All packages except `@mantine/hooks` require styles imports
 import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
+import "@mantine/notifications/styles.css";
+import "@mantine/tiptap/styles.css";
+import { ThemeProvider } from "./styles/theme-provider.client";
+import { getAppConfig } from "@/lib/config/getAppConfig";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
+import type { Metadata } from "next";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  title: "NextLaBIS",
-  description: "Modern web interface for OpenBIS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await getAppConfig();
+  return {
+    title: { default: title, template: `%s | ${title}` },
+    applicationName: title,
+    description,
+  };
+}
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+    <html lang="en" {...mantineHtmlProps}>
+      <head>
+        <ColorSchemeScript />
+      </head>
+      <body>
+        <ThemeProvider>
+          {children}
+          <Notifications />
+        </ThemeProvider>
       </body>
     </html>
   );

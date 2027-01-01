@@ -1,0 +1,19 @@
+/*
+ * Border and focus of every input, set in `theme.ts`. Mantine's border is too
+ * light to show where an empty input is, and its focus only changes the grey
+ * of the border. Errors keep their colour.
+ */
+.wrapper.wrapper:is([data-variant="default"], [data-variant="filled"]):not(
+    [data-error]
+  ) {
+  --input-bd: var(--app-input-border);
+}
+
+.input:focus-within {
+  outline: 2px solid var(--app-input-focus);
+  outline-offset: 1px;
+}
+
+.checkbox.checkbox:not(:checked, :indeterminate, :disabled, [data-error]) {
+  border-color: var(--app-input-border);
+}

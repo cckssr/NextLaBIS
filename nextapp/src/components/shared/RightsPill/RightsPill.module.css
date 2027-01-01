@@ -1,0 +1,25 @@
+/*
+ * A soft tint per role, from the variant `light` of the theme, which also has
+ * readable text in both schemes. No red or orange: they mean errors and
+ * warnings.
+ */
+/* FIXME: text is not vertically centered */
+.admin {
+  background-color: var(--mantine-color-violet-light);
+  color: var(--mantine-color-violet-light-color);
+}
+
+.powerUser {
+  background-color: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.user {
+  background-color: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
+}
+
+.observer {
+  background-color: var(--mantine-color-gray-light);
+  color: var(--mantine-color-gray-light-color);
+}

@@ -1,0 +1,42 @@
+/* One line, also before the browser has measured what fits */
+.trail {
+  --menu-width: 56px;
+
+  height: 28px;
+  overflow: hidden;
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 28px;
+  white-space: nowrap;
+  /* Clipped otherwise, like everything outside of the box */
+  outline-offset: -2px;
+}
+
+.level .label {
+  max-width: 240px;
+}
+
+/* Leaves room for the menu, or it would be hidden itself */
+.current {
+  max-width: calc(100% - var(--menu-width));
+}
+
+.separator {
+  flex-shrink: 0;
+  padding-inline: var(--mantine-spacing-xs);
+}
+
+.menu {
+  max-width: min(360px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+}

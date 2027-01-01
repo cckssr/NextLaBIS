@@ -1,0 +1,89 @@
+name: Docs
+
+# Checks and builds the documentation on PRs. On develop, publishes it to
+# GitHub Pages together with Storybook (/ and /storybook/).
+# Repository settings this needs: docs/workflows/ci.md#publishing
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - "docs/**"
+      - "docs-site/**"
+      - "nextapp/**"
+      - ".github/**"
+      - "*.md"
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # for the comparison with the base branch
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: |
+            ./docs-site/package-lock.json
+            ./nextapp/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./docs-site
+        run: npm ci
+
+      - name: Check links, paths, module coverage and decision records
+        working-directory: ./docs-site
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: npm run check-docs -- ${BASE_REF:+--changed "origin/$BASE_REF"}
+
+      - name: Build documentation
+        working-directory: ./docs-site
+        run: npm run build
+
+      # PRs build Storybook in ci.yml already.
+      - name: Build Storybook into the site
+        if: github.event_name != 'pull_request'
+        working-directory: ./nextapp
+        run: |
+          npm ci
+          npm run build-storybook -- --output-dir ../docs-site/dist/storybook
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./docs-site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
