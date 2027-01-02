@@ -49,7 +49,7 @@ export function NewSpaceForm({
     <NewDescribedEntityForm
       kind="SPACE"
       navigation={<NewEntityKindNav current="SPACE" canCreateSpace />}
-      hint="A space holds projects and decides who has access to them. You become its administrator. Everyone else needs a role, which is assigned in openBIS."
+      hint="A space holds projects and decides who has access to them. You become its administrator. Everyone else needs a role, which you add on its page."
       onCreate={({ code, description }) => onCreate({ code, description })}
     />
   );
