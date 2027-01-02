@@ -9,9 +9,10 @@ covers:
   - nextapp/src/lib/masterdata
   - nextapp/src/lib/access
   - nextapp/src/lib/eln
+  - nextapp/src/lib/events
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/access/`, `nextapp/src/lib/openbis/access.ts`, `nextapp/src/lib/eln/`, `nextapp/src/lib/openbis/elnSettings.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/access/`, `nextapp/src/lib/openbis/access.ts`, `nextapp/src/lib/eln/`, `nextapp/src/lib/openbis/elnSettings.ts`, `nextapp/src/lib/events/`, `nextapp/src/lib/openbis/fetchEventLog.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -34,6 +35,8 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/groups`, `/settings/groups/<code>`                   | `GroupList`, `GroupPage` | All groups, and the members and roles of one                                           |
 | `/settings/roles`                                               | `RoleList`         | Every role on the server                                                                     |
 | `/settings/inventory`                                           | `InventorySpaces`  | Which spaces are in the inventory; only for administrators                                   |
+| `/settings/log`                                                 | `EventLog`         | What was deleted for good or frozen; only for administrators                                 |
+| `/settings/server`                                              | `ServerInfoPage`   | Versions and configuration of the server                                                     |
 
 Pages with `isForAdministrators` are missing in all menus for other users (`useSettingsGroups`).
 
@@ -128,3 +131,19 @@ The openBIS ELN shows the spaces of the inventory apart from those of the lab no
 - **Moving a space gives nobody a role.** The lists count for roles only when the ELN registers a user, or when a new space is created: then the users of the other spaces on the same list get a role in it, *User* or, if it is read-only, *Observer*. For a space of a group, the group gets it, and `<GROUP>_ADMIN` becomes its administrator.
 - **Creating the space, its roles, and its entry is one transaction.** The service of the ELN (`createSpace`) does the same in three steps, which is why NextLaBIS does not use it.
 - **Deleting a space removes its entry,** or a new space with the same code would be in the inventory at once. If the user may not change the settings, the entry stays.
+
+## Log
+
+The log lists what was deleted for good or frozen: when, by whom, and why. `getEventLog` loads it from `searchEvents`. The filters, the order, and the page are in the address (`lib/events/eventLog.ts`), and openBIS finds the events.
+
+- **Only an administrator of the server can read it.** openBIS refuses everyone else, so they get a page that says so.
+- **New entries come late.** openBIS collects them with a task (`events-search-task`) that runs every 15 minutes by default.
+- **The trash is not in it.** An entity appears only once it is deleted for good.
+- **Moves are not in it, either,** although the API has the event type `MOVEMENT`. They are in the [history](entity-views.md#history) of the entity.
+- **The code of a deleted object or collection is only in its content,** the JSON that openBIS keeps with its attributes, properties, and links. The page shows the code, but openBIS cannot search for it, only for the permId, the place, and the reason.
+- **The details are sent with the list,** because openBIS cannot load a single event. Long values are cut off.
+- **For a freeze, the reason is a list of its flags,** which the page turns into words.
+
+## About this server
+
+`getServerInfo` shows the versions and some of the configuration, for everyone. openBIS tells each user the same, but to an administrator it also sends its complete configuration with all passwords (`as-service-properties`). So `toOpenbisInfo` picks the values one by one, and nothing else may leave the server.

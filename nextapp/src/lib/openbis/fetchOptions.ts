@@ -115,6 +115,7 @@ const SORT_OPTIONS = {
   experiment: "Experiment",
   sample: "Sample",
   dataset: "DataSet",
+  event: "Event",
 };
 
 /**

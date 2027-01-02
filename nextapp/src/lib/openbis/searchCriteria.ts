@@ -198,6 +198,39 @@ export const withPerson = (role: "Registrator" | "Modifier", userId: string) =>
     ],
   });
 
+/** Entries of the log of the server; only an administrator may search it. */
+export const events = (criteria: unknown[], operator: "AND" | "OR" = "AND") =>
+  search("event.search.EventSearchCriteria", criteria, operator);
+
+const eventSearch = (name: string, field: string, fieldValue: unknown) =>
+  dto(`event.search.Event${name}SearchCriteria`, {
+    fieldName: `event_${field}`,
+    fieldType: "ATTRIBUTE",
+    fieldValue,
+  });
+
+/** e.g. `DELETION`. */
+export const withEventType = (type: string) =>
+  eventSearch("Type", "type", type);
+export const withEventEntityType = (type: string) =>
+  eventSearch("EntityType", "entity_type", type);
+
+/**
+ * The text is a part of the identifier, the place, or the reason. The code of
+ * a deleted object or collection is in none of them.
+ */
+export const withEventText = (text: string) =>
+  events(
+    [
+      eventSearch("Identifier", "identifier", contains(text)),
+      eventSearch("Description", "description", contains(text)),
+      eventSearch("EntitySpace", "entity_space", contains(text)),
+      eventSearch("EntityProject", "entity_project", contains(text)),
+      eventSearch("Reason", "reason", contains(text)),
+    ],
+    "OR",
+  );
+
 /** A tag of the user. Fails for spaces and projects, which have none. */
 export const withTag = (code: string) =>
   dto("tag.search.TagSearchCriteria", { criteria: [withCode(code)] });
