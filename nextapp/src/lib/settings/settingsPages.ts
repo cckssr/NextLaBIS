@@ -1,3 +1,4 @@
+import { GROUPS_HREF, ROLES_HREF, USERS_HREF } from "@/lib/access/access";
 import {
   PROPERTY_TYPES_HREF,
   typeListHref,
@@ -50,7 +51,34 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       },
     ],
   },
+  {
+    label: "Access",
+    pages: [
+      {
+        href: USERS_HREF,
+        label: "Users",
+        description: "Who can use openBIS, with their groups and roles",
+      },
+      {
+        href: GROUPS_HREF,
+        label: "User groups",
+        description: "Users who get their roles together",
+      },
+      {
+        href: ROLES_HREF,
+        label: "Roles",
+        description:
+          "Who may do what on the server, in a space, or in a project",
+      },
+    ],
+  },
 ];
+
+/** The page with this address, or the list that leads to it. */
+export const findSettingsPage = (pathname: string) =>
+  SETTINGS_GROUPS.flatMap(({ pages }) => pages).find(({ href }) =>
+    isSettingsPageOpen(href, pathname),
+  );
 
 /** Whether the page, or one below it, is open. */
 export const isSettingsPageOpen = (href: string, pathname: string) =>

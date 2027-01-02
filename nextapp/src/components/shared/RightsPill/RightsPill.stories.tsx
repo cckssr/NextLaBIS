@@ -38,7 +38,7 @@ export const Disabled: Story = { args: { role: "DISABLED" } };
 export const Rights: Story = {
   args: { role: "USER" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByText("user"));
+    await userEvent.hover(canvas.getByText("User"));
     await expect(await screen.findByRole("tooltip")).toHaveTextContent(
       /Cannot delete\.$/,
     );
@@ -72,7 +72,9 @@ export const AllRolesDark: Story = {
 export const CssCheck: Story = {
   args: { role: "ADMIN" },
   play: async ({ canvas }) => {
-    const pill = canvas.getByText("admin").closest(".mantine-Pill-root");
+    const pill = canvas
+      .getByText("Administrator")
+      .closest(".mantine-Pill-root");
     await expect(pill).not.toBeNull();
     await expect(getComputedStyle(pill as Element).backgroundColor).toBe(
       "rgb(229, 219, 255)",

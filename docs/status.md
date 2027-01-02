@@ -28,7 +28,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Dashboard | Spaces, and the pages opened last |
 | Quick search in the header | Built, also with `OPENBIS_URL` |
 | Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
-| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL` |
+| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL`. The same goes for users, groups, and roles |
 | User page | Placeholder |
 | API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; reads, creates, changes, and deletes types and property types; creates objects, collections, projects, spaces, and datasets, uploads, moves, and deletes files, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |
@@ -47,9 +47,9 @@ A gap is removed from this list in the PR that closes it.
 | The tree loads all objects of an open collection on the server, because openBIS cannot sort by name; 3000 objects take 0.4 s. Pages load all files, parents, children, and datasets of an object at once | no issue yet |
 | The number of rows per page of a long list is fixed | [#643](https://github.com/cckssr/NextLaBIS/issues/643) |
 | Searches cannot look into the properties of linked objects. They cannot find objects *without* a certain parent or child, because openBIS cannot search for it. A text in quotes does not find the labels of vocabulary terms | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
-| The page for the user is a placeholder, and the settings hold only the types and vocabularies | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
+| The page for the user is a placeholder, and the settings have no page for personal preferences | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | The script of a property and semantic annotations can be set only in openBIS | [#66](https://github.com/cckssr/NextLaBIS/issues/66) |
-| A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it. Roles in a space can be assigned only in openBIS | [#790](https://github.com/cckssr/NextLaBIS/issues/790) |
+| A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it | [#790](https://github.com/cckssr/NextLaBIS/issues/790) |
 | With home spaces, almost every user can create spaces, because openBIS allows it to the administrator of any space. Only [openBIS can restrict it](modules/openbis.md#rules-of-the-api); the form is then still offered, but refused | no issue yet |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows what other users changed only after a reload, and an open tab keeps the old name of its entity | no issue yet |

@@ -15,6 +15,7 @@ export const ENTITY_SECTION_TITLES = {
   datasets: "Datasets",
   files: "Files",
   comments: "Comments",
+  access: "Access",
 } as const;
 
 /** Also the anchor of the section, e.g. `/object/<permId>#parents`. */
@@ -27,7 +28,7 @@ export type EntitySectionId = keyof typeof ENTITY_SECTION_TITLES;
  * container, a dataset can be in several.
  */
 export const ENTITY_SECTIONS = {
-  SPACE: ["description", "projects", "objects"],
+  SPACE: ["description", "projects", "objects", "access"],
   PROJECT: ["description", "collections", "objects"],
   COLLECTION: ["properties", "objects", "datasets", "files", "comments"],
   OBJECT: [
