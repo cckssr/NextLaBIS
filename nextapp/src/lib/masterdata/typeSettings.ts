@@ -235,7 +235,7 @@ export const MAX_LABEL = 128;
 export const checkLength = (text: string, max: number) =>
   text.length > max ? `Use at most ${max} characters` : undefined;
 
-function checkCode(code: string): string | undefined {
+export function checkCode(code: string): string | undefined {
   const normalized = normalizeEntityCode(code);
   if (!normalized) return "Required";
   return validateEntityCode(normalized) ?? checkLength(normalized, MAX_CODE);

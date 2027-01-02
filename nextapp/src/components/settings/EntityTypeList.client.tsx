@@ -1,8 +1,9 @@
 "use client";
 
-import { Button, Group, Stack, Title } from "@mantine/core";
+import { Button, Group, Select, Stack, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconPlus } from "@tabler/icons-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo } from "react";
 
@@ -10,7 +11,12 @@ import { SortableTable } from "@/components/shared/SortableTable/SortableTable.c
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { filterTypes, parseTypeScope } from "@/lib/masterdata/filterTypes";
 import type { EntityTypeSummary, TypeKind } from "@/lib/masterdata/model";
-import { editTypeFieldsHref, typeHref } from "@/lib/masterdata/typeHref";
+import type { TypeGroup } from "@/lib/masterdata/typeGroups";
+import {
+  editTypeFieldsHref,
+  TYPE_GROUPS_HREF,
+  typeHref,
+} from "@/lib/masterdata/typeHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import { NewEntityTypeDialog } from "./NewEntityTypeDialog.client";
 import { TypeListFilter } from "./TypeListFilter.client";
@@ -19,6 +25,8 @@ import { useAddressState } from "./useAddressState";
 export interface EntityTypeListProps {
   kind: TypeKind;
   types: readonly EntityTypeSummary[];
+  /** All groups of object types; `null` if these types have none. */
+  groups?: readonly TypeGroup[] | null;
   /** The user is an administrator of the server. @default false */
   canManage?: boolean;
 }
@@ -33,6 +41,7 @@ const COLUMNS = [
 export function EntityTypeList({
   kind,
   types,
+  groups,
   canManage = false,
 }: EntityTypeListProps) {
   const router = useRouter();
@@ -40,18 +49,26 @@ export function EntityTypeList({
   const address = useAddressState();
   const text = address.get("q") ?? "";
   const scope = parseTypeScope(address.get("show"));
+  const groupCode = address.get("group");
+  const group = groups?.find(({ code }) => code === groupCode);
   // Typing goes on while a long list is drawn.
   const shownText = useDeferredValue(text);
 
   const rows = useMemo(
     () =>
-      filterTypes(types, shownText, scope).map((type) => ({
+      filterTypes(
+        group
+          ? types.filter(({ code }) => group.typeCodes.includes(code))
+          : types,
+        shownText,
+        scope,
+      ).map((type) => ({
         code: type.code,
         description: type.description ?? "",
         fieldCount: type.fieldCount,
         href: typeHref(kind, type.code),
       })),
-    [types, shownText, scope, kind],
+    [types, group, shownText, scope, kind],
   );
 
   return (
@@ -61,14 +78,22 @@ export function EntityTypeList({
         <Title order={1} size="h2">
           {ENTITY_KIND_LABELS[kind]} types
         </Title>
-        {canManage && (
-          <Button
-            leftSection={<IconPlus size={16} aria-hidden />}
-            onClick={dialog.open}
-          >
-            New type
-          </Button>
-        )}
+        <Group gap="xs">
+          {/* The page of the groups, which has no entry in the navigation. */}
+          {groups && (canManage || groups.length > 0) && (
+            <Button component={Link} href={TYPE_GROUPS_HREF} variant="default">
+              Groups
+            </Button>
+          )}
+          {canManage && (
+            <Button
+              leftSection={<IconPlus size={16} aria-hidden />}
+              onClick={dialog.open}
+            >
+              New type
+            </Button>
+          )}
+        </Group>
       </Group>
       <TypeListFilter
         placeholder="Code or description"
@@ -80,7 +105,21 @@ export function EntityTypeList({
           address.set("show", value === "all" ? "" : value)
         }
         result={formatCount(rows.length, "type")}
-      />
+      >
+        {/* Only the types of one group. */}
+        {groups && groups.length > 0 && (
+          <Select
+            aria-label="Group"
+            placeholder="All groups"
+            data={groups.map(({ code }) => code)}
+            value={group?.code ?? null}
+            onChange={(code) => address.set("group", code ?? "")}
+            searchable
+            clearable
+            w={200}
+          />
+        )}
+      </TypeListFilter>
       <SortableTable
         data={rows}
         columns={COLUMNS}

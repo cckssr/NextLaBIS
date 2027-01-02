@@ -9,7 +9,7 @@ covers:
   - nextapp/src/lib/masterdata
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/openbis/typeGroups.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -23,6 +23,7 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList`   | All types of a kind; administrators can create one                                           |
 | `/settings/object-types/<code>`, …                              | `EntityTypePage`   | Properties of a type, and the form they make                                                 |
 | `/settings/object-types/<code>/edit`, …                         | `TypeFieldEditor`  | The same properties to change; other users than administrators get the type instead          |
+| `/settings/object-types/groups`                                 | `TypeGroupList`    | Groups of object types, only on openBIS 7; administrators can change them                    |
 | `/settings/property-types`                                      | `PropertyTypeList` | All property types, and how many types use each; administrators can create one               |
 | `/settings/property-types/<code>`                               | `PropertyTypePage` | Settings of a property type, and the types that have it                                      |
 | `/settings/vocabularies`                                        | `VocabularyList`   | All vocabularies, with the number of terms and property types; administrators can create one |
@@ -55,6 +56,17 @@ Administrators do all of it in dialogs on the pages above: `NewEntityTypeDialog`
 - **Internal types are locked.** openBIS 7 refuses changes of its property types, and of the description of its types; their other settings can change. openBIS 20.10 protects only property types and lets an administrator delete a type the ELN needs, so the page of an internal type does not offer it.
 - **openBIS checks the expression for the main file** only when a type is created, not when it changes.
 - **openBIS 20.10 has no arrays, no JSON, and no several values.** It ignores `multiValue` without an error, so the form does not offer it there.
+
+## Groups of object types
+
+openBIS 7 can put object types into groups; other types have none, nor does openBIS 20.10 (`typeGroups` in `ServerCapabilities`). A button above the list of object types opens the page of the groups, and the list can show the types of one group. `lib/masterdata/typeGroups.ts` holds the rules, `changeTypeGroups.ts` the domain functions behind `/api/type-groups` and `/api/types/object-types/<code>/groups`.
+
+- **A type can be in several groups.** An administrator changes this in the group, or on the page of the type, where it is saved at once.
+- **Only the differences are sent,** so types that somebody else has added in the meantime stay.
+- **Code and types change in one transaction.** The new code comes last, because the other operations name the old one.
+- **NextLaBIS looks for a taken code itself.** On a new code that exists, openBIS complains about a space.
+- **Codes are saved in upper case.** openBIS 7.1 stores a code in lower case as it is, but looks for it in upper case, so nobody can change or delete such a group. The page shows it without actions.
+- **Deleting a group keeps its types,** and deleting a type takes it out of its groups.
 
 ## Changing the properties of a type
 

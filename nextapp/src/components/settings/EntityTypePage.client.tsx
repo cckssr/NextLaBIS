@@ -17,17 +17,23 @@ import { PropertyFormPreview } from "@/components/properties/form/PropertyFormPr
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { FILES_TYPE_NOTE, isFilesType } from "@/lib/masterdata/internalTypes";
 import type { EntityTypeDetails } from "@/lib/masterdata/model";
+import type { TypeGroup } from "@/lib/masterdata/typeGroups";
 import { propertyTypeHref } from "@/lib/masterdata/typeHref";
 import type { SearchObjects } from "@/lib/objects/model";
 import { searchHref } from "@/lib/search/searchQuery";
 import { formatCount } from "@/lib/utils/pluralize";
 import { EntityTypeActions } from "./EntityTypeActions.client";
+import { GroupsOfType, type GroupsOfTypeProps } from "./GroupsOfType.client";
 import { TypeFieldTable } from "./TypeFieldTable.client";
 
 export interface EntityTypePageProps {
   type: EntityTypeDetails;
   /** The user is an administrator of the server. @default false */
   canEdit?: boolean;
+  /** All groups of object types; `null` if the type cannot be in one. */
+  groups?: readonly TypeGroup[] | null;
+  /** By default the server changes the groups. */
+  onChangeGroups?: GroupsOfTypeProps["onChange"];
   /** Finds objects in the preview; by default the server does. */
   onSearchObjects?: SearchObjects;
 }
@@ -36,6 +42,8 @@ export interface EntityTypePageProps {
 export function EntityTypePage({
   type,
   canEdit = false,
+  groups,
+  onChangeGroups,
   onSearchObjects,
 }: EntityTypePageProps) {
   const { kind, code, description, assignments, entityCount } = type;
@@ -101,6 +109,15 @@ export function EntityTypePage({
           </Text>
         )}
       </Stack>
+      {/* Groups that it is in. */}
+      {groups && (
+        <GroupsOfType
+          typeCode={code}
+          groups={groups}
+          canEdit={canEdit}
+          onChange={onChangeGroups}
+        />
+      )}
       {/* The fields as a list, or as the form for a new entity. */}
       <Tabs defaultValue="fields" keepMounted={false}>
         <Tabs.List>

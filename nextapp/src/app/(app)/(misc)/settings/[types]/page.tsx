@@ -5,6 +5,7 @@ import { EntityTypeList } from "@/components/settings/EntityTypeList.client";
 import { ENTITY_KIND_LABELS } from "@/lib/entities/entityKindLabels";
 import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 import { getEntityTypes } from "@/lib/masterdata/getEntityTypes";
+import { getTypeGroups } from "@/lib/masterdata/getTypeGroups";
 import { parseTypeKind } from "@/lib/masterdata/typeHref";
 
 export interface EntityTypeListPageProps {
@@ -25,8 +26,9 @@ export default async function EntityTypeListPage({
 }: EntityTypeListPageProps) {
   const kind = parseTypeKind((await params).types);
   if (!kind) notFound();
-  const [types, canManage] = await Promise.all([
+  const [types, groups, canManage] = await Promise.all([
     getEntityTypes(kind),
+    kind === "OBJECT" ? getTypeGroups() : null,
     getCanManageTypes(),
   ]);
   return (
@@ -34,6 +36,7 @@ export default async function EntityTypeListPage({
       key={kind}
       kind={kind}
       types={types}
+      groups={groups}
       canManage={canManage}
     />
   );

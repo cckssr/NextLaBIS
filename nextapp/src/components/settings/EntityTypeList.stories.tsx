@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
 import { getEntityTypesMock } from "@/lib/masterdata/mockProvider";
+import { getMockTypeGroups } from "@/lib/mocks/mockTypeGroups";
 import { EntityTypeList } from "./EntityTypeList.client";
 
 const meta = {
@@ -71,5 +72,23 @@ export const Administrator: Story = {
     await expect(
       canvas.getByRole("button", { name: "New type" }),
     ).toBeVisible();
+  },
+};
+
+/** openBIS 7 can have groups of object types; the address names the chosen one. */
+export const OfOneGroup: Story = {
+  args: { groups: getMockTypeGroups() },
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { query: { group: "ELECTRIC_AND_MAGNETIC" } },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("2 types")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Groups" })).toHaveAttribute(
+      "href",
+      "/settings/object-types/groups",
+    );
   },
 };

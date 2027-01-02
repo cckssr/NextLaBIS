@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
 import { getEntityTypeMock } from "@/lib/masterdata/mockProvider";
+import { getMockTypeGroups } from "@/lib/mocks/mockTypeGroups";
 import { EntityTypePage } from "./EntityTypePage.client";
 
 const xrd = getEntityTypeMock("OBJECT", "XRD")!;
@@ -37,7 +38,7 @@ export const Preview: Story = {
 
 /** Administrators of the server can change the fields. */
 export const Administrator: Story = {
-  args: { canEdit: true },
+  args: { canEdit: true, groups: getMockTypeGroups() },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: "Edit fields" }),
