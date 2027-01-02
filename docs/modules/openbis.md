@@ -60,6 +60,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `changeAfsFiles.ts` | [Renames, moves, and deletes](#changing-files) files of an object or a collection, and creates folders |
 | `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one or its preview |
 | `elnSettings.ts` | Reads and changes the settings of the ELN: the [inventory](settings.md#inventory) |
+| `fetchEventLog.ts` | Loads the [log](settings.md#log) of final deletions and freezes |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
 ## Rules of the API
@@ -81,6 +82,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **No text can end with a backslash** in a search, however it is escaped. `searchCriteria.ts` sends `?` for each, which stands for any character.
 - **20.10 has no search for the permId of a dataset**, and answers with an error. It is the code of the dataset, so search for that.
 - **openBIS cannot sort by name**, and cannot search for objects without parents in the same collection. The tree therefore loads all objects of a collection for one of its levels; 3000 objects are 6 MB from openBIS and took 0.4 s.
+- **Events can be sorted only by date and `ID`.** `IDENTIFIER` is an SQL error there, unlike for entities.
 - **Pages need a second field to sort by.** Many entities can have the same date or type. openBIS 7 returns these in another order for each request, so a page could repeat some and leave out others. A field that openBIS does not know is ignored without an error.
 - **A person does not know the roles of their groups.** The search for role assignments has them, but on 20.10 it also returns those of other users, and only administrators of a space or project may ask, so other users get no role there.
 - **Deleting an unknown role is no error.** Codes of groups are always stored in capitals.

@@ -25,6 +25,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/lib/masterdata/`         | Object, collection, dataset, and property types | [Settings](settings.md)                   |
 | `nextapp/src/lib/access/`             | Users, groups, and their roles                  | [Settings](settings.md)                   |
 | `nextapp/src/lib/eln/`                | Settings of the openBIS ELN                     | [Settings](settings.md#inventory)         |
+| `nextapp/src/lib/events/`             | Log of final deletions and freezes              | [Settings](settings.md#log)               |
 | `nextapp/src/lib/settings/`           | List of the pages of the settings               | [Settings](settings.md)                   |
 | `nextapp/src/lib/config/`             | Settings of a server from the environment       | [Configuration](configuration.md)         |
 | `nextapp/src/lib/branding/`           | Look of a server from its branding folder       | [Branding](branding.md)                   |

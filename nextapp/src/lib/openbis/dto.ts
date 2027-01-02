@@ -245,6 +245,31 @@ export interface DeletionDto {
   deletedObjects: Ref<DeletedObjectDto>[];
 }
 
+/** An entry of the log of the server. */
+export interface EventDto {
+  id: Ref<{ techId: number }>;
+  eventType: "DELETION" | "FREEZING" | "MOVEMENT";
+  /** With the names that the API has for everything, e.g. `SAMPLE`. */
+  entityType: string;
+  /** Code; `null` for what is in no space, and for freezes. */
+  entitySpace: string | null;
+  /** Path. */
+  entityProject: string | null;
+  /** User ID of who had created it. */
+  entityRegistrator: string | null;
+  entityRegistrationDate: number | null;
+  /** permId or code of something deleted, path of something frozen. */
+  identifier: string;
+  /** For a project its path, otherwise mostly the identifier again. */
+  description: string | null;
+  /** Of a freeze, it is JSON with the names of all its flags. */
+  reason: string | null;
+  /** JSON with attributes, properties, and links of something deleted. */
+  content: string | null;
+  registrator: Ref<PersonDto> | null;
+  registrationDate: number;
+}
+
 export interface SearchResultDto<T> {
   objects: Ref<T>[];
   /** Of all matches, also if the request limits how many are sent. */

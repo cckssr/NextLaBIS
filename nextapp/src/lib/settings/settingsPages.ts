@@ -1,10 +1,12 @@
 import { GROUPS_HREF, ROLES_HREF, USERS_HREF } from "@/lib/access/access";
 import { INVENTORY_HREF } from "@/lib/eln/inventory";
+import { EVENT_LOG_HREF } from "@/lib/events/eventLog";
 import {
   PROPERTY_TYPES_HREF,
   typeListHref,
   VOCABULARIES_HREF,
 } from "@/lib/masterdata/typeHref";
+import { SERVER_INFO_HREF } from "./serverInfo";
 
 export interface SettingsPageLink {
   href: string;
@@ -87,6 +89,17 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         description:
           "Which spaces are in the inventory, and which in the lab notebook",
         isForAdministrators: true,
+      },
+      {
+        href: EVENT_LOG_HREF,
+        label: "Log",
+        description: "What was deleted for good or frozen, when, and by whom",
+        isForAdministrators: true,
+      },
+      {
+        href: SERVER_INFO_HREF,
+        label: "About this server",
+        description: "Versions and configuration, e.g. for the support",
       },
     ],
   },

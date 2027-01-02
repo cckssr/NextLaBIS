@@ -35,6 +35,13 @@ const isUnsupported = (release: string) =>
   /^\d+\.\d/.test(release) && !/^(20\.10|7)\./.test(release);
 
 /**
+ * What the server tells after login. For an administrator, this contains its
+ * passwords: use `toOpenbisInfo` for everything that a page shows.
+ */
+export const fetchServerInformation = (session: OpenbisSession) =>
+  callOpenbis<Record<string, string | null>>(session, "getServerInformation");
+
+/**
  * Checks the release of the server, which it tells only after login. Releases
  * before 20.10 can have the same API version 3. A name without a number, as of
  * a development build, is accepted.
@@ -42,10 +49,7 @@ const isUnsupported = (release: string) =>
  * @throws UnsupportedServerError if NextLaBIS does not support the release
  */
 export async function checkRelease(session: OpenbisSession): Promise<void> {
-  const information = await callOpenbis<Record<string, string | null>>(
-    session,
-    "getServerInformation",
-  );
+  const information = await fetchServerInformation(session);
   const release = information["openbis-version"];
   if (release && isUnsupported(release))
     throw new UnsupportedServerError(`openBIS ${release}`);
