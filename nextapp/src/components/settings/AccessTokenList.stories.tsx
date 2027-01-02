@@ -82,16 +82,17 @@ export const Empty: Story = {
   args: { tokens: [] },
 };
 
+/** One word as long as this must not push the other columns away. */
 export const LongName: Story = {
-  args: {
-    tokens: [
-      {
-        ...ownTokens[0],
-        name: "Nightly_export_of_all_magnetometry_measurements_to_the_group_server_".repeat(
-          3,
-        ),
-      },
-    ],
+  args: { tokens: [{ ...ownTokens[0], name: "Export".repeat(50) }] },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("columnheader", { name: "Created" }),
+    ).toBeVisible();
+    const table = canvas.getByRole("table");
+    await expect(table.scrollWidth).toBeLessThanOrEqual(
+      table.parentElement!.parentElement!.clientWidth,
+    );
   },
 };
 

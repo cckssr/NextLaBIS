@@ -91,7 +91,15 @@ export function AccessTokenList({
   const tokenOf = (id: unknown) => tokens.find((token) => token.id === id);
 
   const columns: ColumnDef[] = [
-    { key: "name", label: "Name" },
+    {
+      key: "name",
+      label: "Name",
+      minWidth: 200,
+      // Other programs accept names of any length.
+      render: ({ name }) => (
+        <span style={{ overflowWrap: "anywhere" }}>{String(name)}</span>
+      ),
+    },
     ...(showsAll ? [{ key: "owner", label: "User" }] : []),
     {
       key: "validTo",
@@ -177,6 +185,7 @@ export function AccessTokenList({
           columns={columns}
           rowKey="id"
           showSearch={false}
+          pageSize={100}
           emptyMessage="No access tokens"
         />
       ) : (

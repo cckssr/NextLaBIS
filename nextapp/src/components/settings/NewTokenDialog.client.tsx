@@ -22,6 +22,9 @@ import { useSettingsForm } from "./useSettingsForm";
 
 const DAY = 86_400_000;
 
+/** openBIS has no limit, but the name has to fit into a list. */
+const MAX_NAME = 100;
+
 interface NewTokenFormProps {
   /** How long a token can be valid at most, in ms. */
   maxValidity: number;
@@ -122,6 +125,7 @@ function NewTokenForm({ maxValidity, onCreate, onClose }: NewTokenFormProps) {
           aria-required
           data-autofocus
           autoComplete="off"
+          maxLength={MAX_NAME}
           {...field("name")}
           value={values.name}
           onChange={(event) => set({ name: event.currentTarget.value })}
