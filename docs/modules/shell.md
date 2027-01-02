@@ -15,7 +15,7 @@ Code: `nextapp/src/components/shell/`, `nextapp/src/lib/navigation/`
 | – | `AppShellContent` | Holds the open/closed state of the navigation and arranges the parts |
 | – | `PageError` | Message when a page could not be loaded or failed in the browser ([Errors and logging](logging.md)) |
 | `header/` | `TopNav` | Header with title, main navigation, and user |
-| `header/` | `UserMenu` | The user who is signed in, and "Sign out" |
+| `header/` | `UserMenu` | The user who is signed in, a link to the [access tokens](settings.md#access-tokens), and "Sign out" |
 | `header/` | `SettingsMenu` | Menu with the pages of the [settings](settings.md) |
 | `search/` | `QuickSearch` | [Search](search.md) for entities of every kind, in a window above the page |
 | `tabs/` | `EntityTabs` | The entity pages that are open, second row of the header on wide screens |

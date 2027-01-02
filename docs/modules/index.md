@@ -24,6 +24,7 @@ All application code is in `nextapp/src/`.
 | `nextapp/src/lib/search/`             | Search for entities of every kind               | [Search](search.md)                       |
 | `nextapp/src/lib/masterdata/`         | Object, collection, dataset, and property types | [Settings](settings.md)                   |
 | `nextapp/src/lib/settings/`           | List of the pages of the settings               | [Settings](settings.md)                   |
+| `nextapp/src/lib/accessTokens/`       | Personal access tokens                          | [Settings](settings.md)                   |
 | `nextapp/src/lib/config/`             | Settings of a server from the environment       | [Configuration](configuration.md)         |
 | `nextapp/src/lib/branding/`           | Look of a server from its branding folder       | [Branding](branding.md)                   |
 | `nextapp/src/lib/logging/`            | Log of the server                               | [Errors and logging](logging.md)          |

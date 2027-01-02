@@ -8,9 +8,11 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconLogout } from "@tabler/icons-react";
+import { IconKey, IconLogout } from "@tabler/icons-react";
+import Link from "next/link";
 import { useState } from "react";
 
+import { ACCESS_TOKENS_HREF } from "@/lib/accessTokens/accessToken";
 import { signOut } from "@/lib/auth/sessionRequests";
 import type { PersonRef } from "@/lib/model/OpenBISModel";
 import { formatUserName } from "@/lib/utils/userFunctions";
@@ -23,7 +25,7 @@ export interface UserMenuProps {
   onSignOut?: () => Promise<void>;
 }
 
-/** The user who is signed in, with a menu to sign out. */
+/** The user who is signed in, with a menu for the account. */
 export function UserMenu({
   user,
   version,
@@ -72,6 +74,13 @@ export function UserMenu({
         <Menu.Label>
           {name === user.userId ? name : `${name} (${user.userId})`}
         </Menu.Label>
+        <Menu.Item
+          component={Link}
+          href={ACCESS_TOKENS_HREF}
+          leftSection={<IconKey size={16} aria-hidden />}
+        >
+          Access tokens
+        </Menu.Item>
         <Menu.Item
           leftSection={<IconLogout size={16} aria-hidden />}
           onClick={handleSignOut}
