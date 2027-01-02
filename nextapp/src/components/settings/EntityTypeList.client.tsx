@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, Select, Stack, Title } from "@mantine/core";
+import { Button, Group, Select, Stack, Text, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
@@ -34,7 +34,7 @@ export interface EntityTypeListProps {
 const COLUMNS = [
   { key: "code", label: "Code", linkKey: "href" },
   { key: "description", label: "Description", width: "60%" },
-  { key: "fieldCount", label: "Fields", minWidth: 90 },
+  { key: "fieldCount", label: "Properties", minWidth: 90 },
 ];
 
 /** All types of a kind, each a link to its page. */
@@ -82,7 +82,7 @@ export function EntityTypeList({
           {/* The page of the groups, which has no entry in the navigation. */}
           {groups && (canManage || groups.length > 0) && (
             <Button component={Link} href={TYPE_GROUPS_HREF} variant="default">
-              Groups
+              Type groups
             </Button>
           )}
           {canManage && (
@@ -109,7 +109,7 @@ export function EntityTypeList({
         {/* Only the types of one group. */}
         {groups && groups.length > 0 && (
           <Select
-            aria-label="Group"
+            aria-label="Type group"
             placeholder="All groups"
             data={groups.map(({ code }) => code)}
             value={group?.code ?? null}
@@ -120,6 +120,12 @@ export function EntityTypeList({
           />
         )}
       </TypeListFilter>
+      {/* An old link, or a group that somebody has renamed. */}
+      {groups && groupCode && !group && (
+        <Text size="sm" role="status" style={{ overflowWrap: "anywhere" }}>
+          There is no type group {groupCode} any more. These are all types.
+        </Text>
+      )}
       <SortableTable
         data={rows}
         columns={COLUMNS}

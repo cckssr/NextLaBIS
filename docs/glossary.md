@@ -66,7 +66,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **Collection type** (API: `ExperimentType`): schema of collections.
 - **Dataset type** (API: `DataSetType`): schema of datasets.
 - **Generated code prefix**: prefix for codes openBIS generates for new entities of a type (e.g. `QD` → `QD1`, `QD2`).
-- **Type group**: named [group of object types](modules/settings.md#groups-of-object-types), from openBIS 7 on. A type can be in several.
+- **Type group**: named [group of object types](modules/settings.md#type-groups), from openBIS 7 on. A type can be in several.
 
 ## Relationships
 

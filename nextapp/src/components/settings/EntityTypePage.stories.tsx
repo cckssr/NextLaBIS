@@ -41,7 +41,7 @@ export const Administrator: Story = {
   args: { canEdit: true, groups: getMockTypeGroups() },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("link", { name: "Edit fields" }),
+      canvas.getByRole("link", { name: "Edit properties" }),
     ).toHaveAttribute("href", "/settings/object-types/XRD/edit");
   },
 };
@@ -76,7 +76,9 @@ export const FilesType: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/in hidden datasets/)).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: /fields$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("link", { name: /properties$/ }),
+    ).toBeNull();
   },
 };
 
@@ -91,7 +93,7 @@ export const FilesTypeWithProperties: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("link", { name: "Remove fields" }),
+      canvas.getByRole("link", { name: "Remove properties" }),
     ).toHaveAttribute("href", "/settings/dataset-types/FILES/edit");
   },
 };

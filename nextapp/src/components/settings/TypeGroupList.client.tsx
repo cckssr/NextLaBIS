@@ -1,8 +1,7 @@
 "use client";
 
 import { Button, Group, Menu, Stack, Text, Title } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCheck, IconPencil, IconPlus } from "@tabler/icons-react";
+import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -21,6 +20,7 @@ import { formatCount } from "@/lib/utils/pluralize";
 import { DeleteTypeDialog } from "./DeleteTypeDialog.client";
 import { TypeGroupDialog } from "./TypeGroupDialog.client";
 import { TypeMenu } from "./TypeMenu.client";
+import { showDone } from "./UndoNotice.client";
 
 export interface TypeGroupListProps {
   groups: readonly TypeGroup[];
@@ -55,11 +55,7 @@ export function TypeGroupList({
   }
 
   function finish(message: string) {
-    notifications.show({
-      icon: <IconCheck size={18} aria-hidden />,
-      color: "success",
-      message,
-    });
+    showDone(message);
     close();
     router.refresh();
   }
@@ -120,7 +116,7 @@ export function TypeGroupList({
       {/* What the list shows, and a new one. */}
       <Group justify="space-between" gap="sm">
         <Title order={1} size="h2">
-          Groups of object types
+          Type groups
         </Title>
         {canManage && (
           <Button

@@ -26,22 +26,23 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       {
         href: typeListHref("OBJECT"),
         label: "Object types",
-        description: "Kinds of objects, e.g. samples, and the fields they have",
+        description:
+          "Kinds of objects, e.g. samples, and the properties they have",
       },
       {
         href: typeListHref("COLLECTION"),
         label: "Collection types",
-        description: "Kinds of collections and the fields they have",
+        description: "Kinds of collections and the properties they have",
       },
       {
         href: typeListHref("DATASET"),
         label: "Dataset types",
-        description: "Kinds of datasets and the fields they have",
+        description: "Kinds of datasets and the properties they have",
       },
       {
         href: PROPERTY_TYPES_HREF,
         label: "Property types",
-        description: "Every field of the server, and the types that use it",
+        description: "Every property of the server, and the types that use it",
       },
       {
         href: VOCABULARIES_HREF,

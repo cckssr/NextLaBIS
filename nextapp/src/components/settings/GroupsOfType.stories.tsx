@@ -26,13 +26,20 @@ type Story = StoryObj<typeof meta>;
 /** A choice is saved at once. */
 export const Administrator: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Groups" }));
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Type groups" }),
+    );
     await userEvent.click(
       await screen.findByRole("option", { name: "NOT_SORTED_YET" }),
     );
     await expect(args.onChange).toHaveBeenCalledWith("XRD", {
       added: ["NOT_SORTED_YET"],
       removed: [],
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith("XRD", {
+      added: [],
+      removed: ["NOT_SORTED_YET"],
     });
   },
 };
@@ -46,7 +53,9 @@ export const Refused: Story = {
     })),
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Groups" }));
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Type groups" }),
+    );
     await userEvent.click(
       await screen.findByRole("option", { name: "NOT_SORTED_YET" }),
     );

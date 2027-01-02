@@ -75,6 +75,19 @@ export const Administrator: Story = {
   },
 };
 
+/** An old link must not look as if the group had all types. */
+export const GroupIsGone: Story = {
+  args: { groups: getMockTypeGroups() },
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { query: { group: "GONE" } } },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/There is no type group GONE any more/),
+    ).toBeVisible();
+  },
+};
+
 /** openBIS 7 can have groups of object types; the address names the chosen one. */
 export const OfOneGroup: Story = {
   args: { groups: getMockTypeGroups() },
@@ -86,9 +99,8 @@ export const OfOneGroup: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2 types")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Groups" })).toHaveAttribute(
-      "href",
-      "/settings/object-types/groups",
-    );
+    await expect(
+      canvas.getByRole("link", { name: "Type groups" }),
+    ).toHaveAttribute("href", "/settings/object-types/groups");
   },
 };

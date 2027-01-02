@@ -435,7 +435,7 @@ export function TypeFieldEditor({
       {/* What is edited. */}
       <Group justify="space-between" gap="sm">
         <Title order={1} size="h2" style={{ overflowWrap: "anywhere" }}>
-          Edit fields of {typeCode}
+          Edit properties of {typeCode}
         </Title>
         {!isReadOnly && (
           <Button
@@ -455,7 +455,7 @@ export function TypeFieldEditor({
       {/* The list of fields, or the form they make. */}
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>
-          <Tabs.Tab value="fields">Fields ({edited.length})</Tabs.Tab>
+          <Tabs.Tab value="fields">Properties ({edited.length})</Tabs.Tab>
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="fields" pt="sm">

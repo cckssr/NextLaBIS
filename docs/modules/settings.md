@@ -57,11 +57,11 @@ Administrators do all of it in dialogs on the pages above: `NewEntityTypeDialog`
 - **openBIS checks the expression for the main file** only when a type is created, not when it changes.
 - **openBIS 20.10 has no arrays, no JSON, and no several values.** It ignores `multiValue` without an error, so the form does not offer it there.
 
-## Groups of object types
+## Type groups
 
-openBIS 7 can put object types into groups; other types have none, nor does openBIS 20.10 (`typeGroups` in `ServerCapabilities`). A button above the list of object types opens the page of the groups, and the list can show the types of one group. `lib/masterdata/typeGroups.ts` holds the rules, `changeTypeGroups.ts` the domain functions behind `/api/type-groups` and `/api/types/object-types/<code>/groups`.
+openBIS 7 can put object types into groups; other types have none, nor does openBIS 20.10 (`typeGroups` in `ServerCapabilities`). The button *Type groups* above the list of object types opens their page, and the list can show the types of one group. `lib/masterdata/typeGroups.ts` holds the rules, `changeTypeGroups.ts` the domain functions behind `/api/type-groups` and `/api/types/object-types/<code>/groups`.
 
-- **A type can be in several groups.** An administrator changes this in the group, or on the page of the type, where it is saved at once.
+- **A type can be in several groups.** An administrator changes this in the group, or on the page of the type, where it is saved at once and can be undone.
 - **Only the differences are sent,** so types that somebody else has added in the meantime stay.
 - **Code and types change in one transaction.** The new code comes last, because the other operations name the old one.
 - **NextLaBIS looks for a taken code itself.** On a new code that exists, openBIS complains about a space.

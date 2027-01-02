@@ -79,7 +79,7 @@ export function EntityTypeActions({
           variant="default"
           leftSection={<IconPencil size={16} aria-hidden />}
         >
-          {isFilesType(type) ? "Remove fields" : "Edit fields"}
+          {isFilesType(type) ? "Remove properties" : "Edit properties"}
         </Button>
       )}
       <TypeMenu
@@ -143,8 +143,8 @@ export function EntityTypeActions({
             <Text size="sm">
               The copy gets{" "}
               {assignments.length > 0
-                ? `the ${formatCount(assignments.length, "field")} of ${code}`
-                : "no fields"}
+                ? `the ${formatCount(assignments.length, "property", "properties")} of ${code}`
+                : "no properties"}
               , but no {kindLabel}s.
             </Text>
             <EntityTypeForm
@@ -171,7 +171,7 @@ export function EntityTypeActions({
         code={code}
         hint={
           assignments.length > 0
-            ? `Its list of ${formatCount(assignments.length, "field")} is lost. The property types stay.`
+            ? `Its list of ${formatCount(assignments.length, "property", "properties")} is lost. The property types stay.`
             : undefined
         }
         opened={dialog === "delete"}

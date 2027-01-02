@@ -121,7 +121,7 @@ export function EntityTypePage({
       {/* The fields as a list, or as the form for a new entity. */}
       <Tabs defaultValue="fields" keepMounted={false}>
         <Tabs.List>
-          <Tabs.Tab value="fields">Fields ({assignments.length})</Tabs.Tab>
+          <Tabs.Tab value="fields">Properties ({assignments.length})</Tabs.Tab>
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="fields" pt="sm">

@@ -7,7 +7,7 @@ import { getEntityTypes } from "@/lib/masterdata/getEntityTypes";
 import { getTypeGroups } from "@/lib/masterdata/getTypeGroups";
 import { parseTypeKind } from "@/lib/masterdata/typeHref";
 
-export const metadata: Metadata = { title: "Groups of object types" };
+export const metadata: Metadata = { title: "Type groups" };
 
 /** All groups of object types; other types have none, nor does openBIS 20.10. */
 export default async function TypeGroupsPage({
