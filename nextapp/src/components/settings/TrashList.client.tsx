@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Anchor,
   Button,
   Checkbox,
   Group,
@@ -12,8 +13,15 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconRestore, IconTrashX } from "@tabler/icons-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import {
+  Fragment,
+  useDeferredValue,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   SortableTable,
@@ -34,6 +42,7 @@ import { useDisplayTimeZone } from "@/lib/properties/format/displayTimeZoneConte
 import {
   describeContents,
   filterTrash,
+  getCode,
   getEntryName,
   getPlace,
   getSpaceCodes,
@@ -41,6 +50,7 @@ import {
   type DeleteForGood,
   type TrashEntry,
 } from "@/lib/trash/trash";
+import { entityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import { DeleteForGoodDialog } from "./DeleteForGoodDialog.client";
 import { SettingsFailure } from "./SettingsFailure.client";
@@ -75,6 +85,33 @@ function TwoLines({ first, second }: { first: string; second: string }) {
         </Text>
       )}
     </div>
+  );
+}
+
+/** More links than these would fill a notification. */
+const MAX_LINKS = 3;
+
+/** What is back, with the way there. */
+function RestoredNotice({ entries }: { entries: readonly TrashEntry[] }) {
+  const entities = entries.flatMap(({ deleted }) => deleted);
+  if (entities.length > MAX_LINKS)
+    return `${formatCount(entries.length, "entry", "entries")} restored`;
+  return (
+    <span style={{ overflowWrap: "anywhere" }}>
+      {entities.map((entity, index) => (
+        <Fragment key={entity.permId}>
+          {index > 0 && ", "}
+          <Anchor
+            component={Link}
+            href={entityHref(entity.kind, entity.permId)}
+            inherit
+          >
+            {getCode(entity)}
+          </Anchor>
+        </Fragment>
+      ))}{" "}
+      restored
+    </span>
   );
 }
 
@@ -138,15 +175,11 @@ export function TrashList({
     });
   }
 
-  function finish(done: readonly TrashEntry[], action: string) {
-    const [first] = done;
+  function finish(message: ReactNode) {
     notifications.show({
       icon: <IconCheck size={18} aria-hidden />,
       color: "success",
-      message:
-        done.length === 1
-          ? `${getEntryName(first)} ${action}`
-          : `${done.length} entries ${action}`,
+      message,
     });
     setChecked(new Set());
     router.refresh();
@@ -157,7 +190,7 @@ export function TrashList({
     setFailure(null);
     const result = await onRestore(...selected.map(({ id }) => id));
     setRestoring(false);
-    if (result.ok) finish(selected, "restored");
+    if (result.ok) finish(<RestoredNotice entries={selected} />);
     else setFailure(result);
   }
 
@@ -297,7 +330,9 @@ export function TrashList({
         onDelete={onDelete}
         onDone={(done) => {
           dialog.close();
-          finish(done, "deleted for good");
+          finish(
+            `${done.length === 1 ? getEntryName(done[0]) : `${done.length} entries`} deleted for good`,
+          );
         }}
       />
     </Stack>

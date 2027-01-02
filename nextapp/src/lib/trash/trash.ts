@@ -87,7 +87,7 @@ export const describeContents = ({
     .join(", ");
 
 export interface TrashFilter {
-  /** Part of an identifier, a type, or the reason. */
+  /** Words from identifiers, types, or the reason; all of them have to occur. */
   text: string;
   space: string | null;
   kind: string | null;
@@ -98,22 +98,22 @@ export function filterTrash(
   entries: readonly TrashEntry[],
   { text, space, kind }: TrashFilter,
 ): TrashEntry[] {
-  const query = text.trim().toLowerCase();
-  return entries.filter(
-    ({ deleted, reason }) =>
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter(({ deleted, reason }) => {
+    const entryText = [
+      reason,
+      ...deleted.map(({ identifier, typeCode }) => `${identifier} ${typeCode}`),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return (
       deleted.some(
         (entity) =>
           (!space || getSpaceCode(entity) === space) &&
           (!kind || entity.kind === kind),
-      ) &&
-      [
-        reason,
-        ...deleted.flatMap(({ identifier, typeCode }) => [
-          identifier,
-          typeCode,
-        ]),
-      ].some((value) => value.toLowerCase().includes(query)),
-  );
+      ) && words.every((word) => entryText.includes(word))
+    );
+  });
 }
 
 /**

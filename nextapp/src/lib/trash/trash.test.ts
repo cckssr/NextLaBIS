@@ -54,6 +54,9 @@ it("filters by text, space, and kind", () => {
   expect(ids({})).toHaveLength(4);
   expect(ids({ text: "qd_22" })).toEqual(["41"]);
   expect(ids({ text: "wrong sample" })).toEqual(["41"]);
+  // In any order, and from different parts of the entry.
+  expect(ids({ text: "numbers qd_22" })).toEqual(["41"]);
+  expect(ids({ text: "qd_22 primer" })).toEqual([]);
   expect(ids({ space: "BIOLAB" })).toEqual(["17"]);
   expect(ids({ kind: "DATASET" })).toEqual(["30"]);
   expect(ids({ space: "BIOLAB", kind: "COLLECTION" })).toEqual([]);

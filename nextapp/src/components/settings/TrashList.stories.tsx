@@ -51,6 +51,10 @@ export const Restore: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "Select XRD_OLD" }),
     ).not.toBeChecked();
+    // The way to what is back.
+    await expect(
+      await screen.findByRole("link", { name: "PRIMER_7" }),
+    ).toHaveAttribute("href", "/object/20251201100000000-77");
   },
 };
 
