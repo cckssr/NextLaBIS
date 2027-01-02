@@ -4,6 +4,7 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
 import { readErrorCode } from "@/lib/logging/errorCode";
 import { announceNavigationChange } from "@/lib/navigation/navigationChange";
+import type { DeleteForGood, FinalDeletionResult } from "@/lib/trash/trash";
 import { entityHref, entityKindPath } from "@/lib/utils/entityHref";
 import type {
   ActionFailure,
@@ -78,11 +79,11 @@ export const requestDeletion: DeleteEntity = (kind, permId, reason) =>
     reason,
   );
 
-export const requestRestore: RestoreDeletion = (deletionId) =>
-  postAndUpdateTree(
-    `/api/deletions/${encodeURIComponent(deletionId)}/restore`,
-    null,
-  );
+export const requestRestore: RestoreDeletion = (...deletionIds) =>
+  postAndUpdateTree("/api/deletions/restore", deletionIds);
+
+export const requestFinalDeletion: DeleteForGood = (...deletionIds) =>
+  post<FinalDeletionResult>("/api/deletions/delete", deletionIds);
 
 async function load<T>(route: string): Promise<T> {
   const response = await fetch(route);

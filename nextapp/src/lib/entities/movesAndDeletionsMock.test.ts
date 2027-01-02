@@ -8,6 +8,7 @@ import {
   changedPlaces,
   createdProjects,
   deletions,
+  trash,
 } from "@/lib/mocks/createdEntities";
 import {
   getMockCollections,
@@ -21,6 +22,7 @@ import type { NavigationQuery } from "@/lib/navigation/model";
 import { getObjectOverviewMock } from "@/lib/objects/mockProvider";
 import { createProjectMock } from "@/lib/projects/newProjectProvider";
 import { getProjectOverviewMock } from "@/lib/projects/mockProvider";
+import { deleteForGoodMock, getTrashMock } from "@/lib/trash/mockProvider";
 import { freezeEntityMock } from "./entityActionsMock";
 import {
   deleteEntityMock,
@@ -62,6 +64,7 @@ afterEach(() => {
   changedFlags.clear();
   changedPlaces.clear();
   deletions.clear();
+  trash.clear();
   createdProjects.length = 0;
 });
 
@@ -194,5 +197,43 @@ describe("deleteEntityMock", () => {
       expect(() => deleteEntityMock(kind, permId)).toThrow(
         `${measured.code} is frozen`,
       );
+  });
+});
+
+describe("the trash", () => {
+  it("lists a deletion with what went along", () => {
+    const { length: datasetCount } = datasetsOf(measured.permId);
+    deleteEntityMock("OBJECT", measured.permId, "Broken");
+    expect(getTrashMock()).toMatchObject([
+      {
+        reason: "Broken",
+        deleted: [{ kind: "OBJECT", identifier: measured.identifier }],
+        contents: {
+          COLLECTION: 0,
+          DATASET: datasetCount,
+        },
+      },
+    ]);
+  });
+
+  it("does not restore an object without its collection", () => {
+    const object = deleteEntityMock("OBJECT", measured.permId)!;
+    const place = deleteEntityMock("COLLECTION", collection.permId)!;
+    expect(getTrashMock().map(({ id }) => id)).toEqual([place, object]);
+    expect(() => restoreDeletionMock(object)).toThrow("Restore both together");
+    restoreDeletionMock(object, place);
+    expect(getTrashMock()).toEqual([]);
+    expect(getObjectOverviewMock(measured.permId)).not.toBeNull();
+  });
+
+  it("names what has to be deleted for good together", () => {
+    const object = deleteEntityMock("OBJECT", measured.permId)!;
+    const place = deleteEntityMock("COLLECTION", collection.permId)!;
+    expect(deleteForGoodMock([place])).toEqual([object]);
+    expect(getTrashMock()).toHaveLength(2);
+    expect(deleteForGoodMock([place, object])).toEqual([]);
+    expect(getTrashMock()).toEqual([]);
+    expect(getObjectOverviewMock(measured.permId)).toBeNull();
+    expect(() => restoreDeletionMock(object)).toThrow();
   });
 });

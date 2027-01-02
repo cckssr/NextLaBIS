@@ -13,7 +13,12 @@ import { fetchProjectOverview } from "@/lib/openbis/fetchProjectOverview";
 import { fetchRights } from "@/lib/openbis/fetchRights";
 import { callOpenbis, type OpenbisSession } from "@/lib/openbis/rpc";
 import { toSaveFailure } from "@/lib/openbis/saveFailure";
-import { sendDeletion, sendRestore } from "@/lib/openbis/sendDeletion";
+import {
+  sendDeletion,
+  sendFinalDeletion,
+  sendRestore,
+} from "@/lib/openbis/sendDeletion";
+import { fetchTrash } from "@/lib/openbis/fetchTrash";
 import { sendMove } from "@/lib/openbis/sendMove";
 import { categoryOf, connect } from "./connection";
 import {
@@ -239,5 +244,69 @@ describe.runIf(mayWrite)("deleting", () => {
     expect(await deleteProject()).toBeNull();
     expect(await fetchProjectOverview(session, space.projectId)).toBeNull();
     expect(await sendDeletion(session, "SPACE", space.code, REASON)).toBeNull();
+  });
+});
+
+describe.runIf(mayWrite)("the trash", () => {
+  const remove = async (kind: OpenbisEntityKind, permId: string) =>
+    (await sendDeletion(session, kind, permId, REASON))!;
+  const findEntry = async (id: string) =>
+    (await fetchTrash(session)).find((entry) => entry.id === id);
+
+  it("lists what was deleted, and counts what went along", async () => {
+    const { collection, dataset } = await createCollection("LISTED");
+    const id = await remove("COLLECTION", collection);
+    expect(await findEntry(id)).toMatchObject({
+      reason: REASON,
+      deleted: [
+        {
+          kind: "COLLECTION",
+          permId: collection,
+          identifier: `/${from.code}/PROJECT/LISTED`,
+          typeCode: "UNKNOWN",
+        },
+      ],
+      contents: { COLLECTION: 0, OBJECT: 1, DATASET: 1 },
+      canDeleteForGood: true,
+    });
+    await sendRestore(session, id);
+    expect(await findEntry(id)).toBeUndefined();
+
+    const alone = await remove("DATASET", dataset);
+    expect((await findEntry(alone))?.deleted[0]).toMatchObject({
+      kind: "DATASET",
+      identifier: dataset,
+    });
+    await sendRestore(session, alone);
+  });
+
+  it("restores an object only together with its collection", async () => {
+    const ids = await createCollection("NESTED");
+    const object = await remove("OBJECT", ids.object);
+    const collection = await remove("COLLECTION", ids.collection);
+    expect(await reasonOf(sendRestore(session, object))).toMatch(
+      /Restore both together/,
+    );
+    await sendRestore(session, object, collection);
+    expect((await loadObject(ids.object))?.collection?.permId).toBe(
+      ids.collection,
+    );
+  });
+
+  it("names what has to be deleted for good first", async () => {
+    const ids = await createCollection("FINAL");
+    const dataset = await remove("DATASET", ids.dataset);
+    const object = await remove("OBJECT", ids.object);
+    const collection = await remove("COLLECTION", ids.collection);
+    expect(await sendFinalDeletion(session, [object])).toEqual([dataset]);
+    expect(await reasonOf(sendFinalDeletion(session, [collection]))).toMatch(
+      /are in the trash as well/,
+    );
+    expect(await findEntry(object)).toBeDefined();
+
+    const all = [collection, object, dataset];
+    expect(await sendFinalDeletion(session, all)).toEqual([]);
+    expect(await findEntry(collection)).toBeUndefined();
+    expect(await categoryOf(sendRestore(session, object))).toBe("notFound");
   });
 });

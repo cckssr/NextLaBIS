@@ -20,7 +20,14 @@ import type {
   OpenbisProject,
   OpenbisSpace,
 } from "@/lib/model/OpenBISModel";
+import type { TrashEntry } from "@/lib/trash/trash";
 import { permId } from "./entityBuilders";
+
+interface MockTrashEntry {
+  entry: TrashEntry;
+  /** What the deleted entities were in, as `entityKey`. */
+  owners: string[];
+}
 
 interface CreatedEntities {
   spaces: OpenbisSpace[];
@@ -42,6 +49,8 @@ interface CreatedEntities {
   places: Map<string, PlaceRef>;
   /** What each deletion took along, as `entityKey`; by the id of the deletion. */
   deletions: Map<string, ReadonlySet<string>>;
+  /** The deletions that can be undone, by their id; the oldest first. */
+  trash: Map<string, MockTrashEntry>;
   /** When which object got which parents, for its history. */
   parentLog: { permId: string; time: number; parentIds: string[] }[];
   /** When which entity (`entityKey`) was moved where, for its history. */
@@ -73,6 +82,7 @@ export const {
   parents: changedParents,
   places: changedPlaces,
   deletions,
+  trash,
   commentLogs: changedCommentLogs,
   parentLog,
   placeLog,
@@ -93,6 +103,7 @@ export const {
   commentLogs: new Map(),
   places: new Map(),
   deletions: new Map(),
+  trash: new Map(),
   parentLog: [],
   placeLog: [],
   revision: { changes: 0 },
@@ -143,11 +154,16 @@ export function addMockDeletion(entities: readonly OpenbisEntity[]): string {
   return id;
 }
 
-/** Brings back what a deletion took along; `false` if there is none. */
-export function undoMockDeletion(id: string): boolean {
+/** Brings back what a deletion took along. */
+export function undoMockDeletion(id: string): void {
   revision.changes++;
-  return deletions.delete(id);
+  trash.delete(id);
+  deletions.delete(id);
 }
+
+/** Whether what one deletion in the trash took along was the place of another. */
+export const ownsDeletion = (id: string, other: string): boolean =>
+  trash.get(other)?.owners.some((key) => deletions.get(id)?.has(key)) ?? false;
 
 /** Whether an entity was deleted, itself or together with another one. */
 export const isMockDeleted = (entity: Pick<OpenbisEntity, "kind" | "permId">) =>

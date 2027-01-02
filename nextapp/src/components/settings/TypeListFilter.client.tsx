@@ -18,17 +18,17 @@ export interface TypeListFilterProps {
   /** Text at the start; the field keeps its own. */
   defaultText: string;
   onTextChange: (text: string) => void;
-  scope: TypeScope;
+  scope?: TypeScope;
   /** Choices for `scope`; without any, there is no field for it. */
   scopes?: readonly TypeScope[];
-  onScopeChange: (scope: TypeScope) => void;
-  /** Number of types left, e.g. "12 types". */
+  onScopeChange?: (scope: TypeScope) => void;
+  /** Number of rows left, e.g. "12 types". */
   result: string;
   /** More fields of the list. */
   children?: ReactNode;
 }
 
-/** Fields above a list of types that say which of them it shows. */
+/** Fields above a list that say which of them it shows. */
 export function TypeListFilter({
   placeholder,
   defaultText,
@@ -62,7 +62,7 @@ export function TypeListFilter({
           aria-label="Which types"
           data={scopes.map((value) => ({ value, label: SCOPE_LABELS[value] }))}
           value={scope}
-          onChange={(value) => value && onScopeChange(value as TypeScope)}
+          onChange={(value) => value && onScopeChange?.(value as TypeScope)}
           allowDeselect={false}
           w={170}
         />

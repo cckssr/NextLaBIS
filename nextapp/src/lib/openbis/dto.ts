@@ -236,13 +236,24 @@ export interface DataSetFileDto {
 
 /** The answer of a search. */
 export interface DeletedObjectDto {
+  id: Ref<{ permId: string }>;
+  /** The code of a dataset. */
+  identifier: string | null;
   entityTypeCode: string;
   entityKind: "EXPERIMENT" | "SAMPLE" | "DATA_SET";
 }
 
 /** An entry of the trash. */
 export interface DeletionDto {
+  id: Ref<{ techId: string | number }>;
+  reason: string | null;
+  deletionDate: number;
+  /** Only what somebody deleted, not what went along. */
   deletedObjects: Ref<DeletedObjectDto>[];
+  /** With what went along. */
+  totalExperimentsCount: number;
+  totalSamplesCount: number;
+  totalDataSetsCount: number;
 }
 
 export interface SearchResultDto<T> {
