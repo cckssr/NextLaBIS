@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Group, Text } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 
-import { ErrorCode } from "@/components/shared/ErrorCode/ErrorCode.client";
+import { SettingsFailure } from "./SettingsFailure.client";
 
 export interface SettingsFormFooterProps {
   /** What the button does, e.g. `Create`. */
@@ -28,14 +28,7 @@ export function SettingsFormFooter({
   return (
     <>
       {/* Why the server refused it. */}
-      {failure && (
-        <div role="alert">
-          <Text size="sm" c="danger">
-            {failure.text}
-          </Text>
-          <ErrorCode code={failure.code} />
-        </div>
-      )}
+      <SettingsFailure failure={failure} />
       <Group justify="flex-end">
         <Button variant="default" onClick={onCancel} disabled={sending}>
           Cancel

@@ -52,7 +52,7 @@ export const Minimal: Story = {
   },
   play: async ({ canvas }) => {
     // A guessed role would be wrong for some users.
-    await expect(canvas.queryByText("observer")).toBeNull();
+    await expect(canvas.queryByText("Observer")).toBeNull();
   },
 };
 

@@ -29,7 +29,7 @@ export const Default: Story = {
     await userEvent.type(dialog.getByLabelText(/^Code/), "optics lab");
     await userEvent.tab();
     await expect(
-      await dialog.findByText("Only letters, digits, and _ - ."),
+      await dialog.findByText(/^Use only letters/),
     ).toBeInTheDocument();
     await userEvent.clear(dialog.getByLabelText(/^Code/));
     await userEvent.type(dialog.getByLabelText(/^Code/), "optics_lab");

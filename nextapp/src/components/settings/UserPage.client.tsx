@@ -2,7 +2,6 @@
 
 import {
   ActionIcon,
-  Anchor,
   Badge,
   Button,
   Group,
@@ -11,19 +10,13 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCheck, IconDots, IconTrash } from "@tabler/icons-react";
-import Link from "next/link";
+import { IconDots, IconTrash } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { getGroupsOf, getRolesOf, USERS_HREF } from "@/lib/access/access";
 import {
-  getGroupsOf,
-  getRolesOf,
-  groupHref,
-  USERS_HREF,
-} from "@/lib/access/access";
-import {
+  requestGroupChange,
   requestUserActivation,
   requestUserDeletion,
 } from "@/lib/access/accessRequests";
@@ -33,13 +26,16 @@ import { AddRoleButton } from "./AddRoleButton.client";
 import { ConfirmDialog } from "./ConfirmDialog.client";
 import { HiddenAccessNotice } from "./HiddenAccessNotice.client";
 import { RoleTable, type RoleChangeProps } from "./RoleTable.client";
+import { showDone } from "./UndoNotice.client";
+import { UserGroups } from "./UserGroups.client";
 
 export interface UserPageProps extends RoleChangeProps {
   user: UserAccount;
   access: ServerAccess;
-  /** By default the server does both. */
+  /** By default the server does all of it. */
   onActivate?: typeof requestUserActivation;
   onDelete?: typeof requestUserDeletion;
+  onChangeGroup?: typeof requestGroupChange;
 }
 
 /** A user: status, groups, and roles, the own ones and those of the groups. */
@@ -48,6 +44,7 @@ export function UserPage({
   access,
   onActivate = requestUserActivation,
   onDelete = requestUserDeletion,
+  onChangeGroup = requestGroupChange,
   ...changes
 }: UserPageProps) {
   const { userId, email, isActive } = user;
@@ -62,14 +59,6 @@ export function UserPage({
   );
   const isDataStore = ownRoles.some(({ role }) => role === "ETL_SERVER");
   const close = () => setDialog(null);
-
-  function showDone(message: string) {
-    notifications.show({
-      icon: <IconCheck size={18} aria-hidden />,
-      color: "success",
-      message,
-    });
-  }
 
   return (
     <Stack gap="lg">
@@ -118,29 +107,14 @@ export function UserPage({
         </Text>
       </Stack>
       {/* Groups, whose roles the user has as well. */}
-      <Stack component="section" gap="xs">
-        <Title order={2} size="h4">
-          Groups{access.groups && ` (${groups.length})`}
-        </Title>
-        {!access.groups ? (
-          <HiddenAccessNotice name="groups" />
-        ) : (
-          groups.length > 0 && (
-            <Group gap="md">
-              {groups.map(({ code }) => (
-                <Anchor
-                  key={code}
-                  component={Link}
-                  href={groupHref(code)}
-                  size="sm"
-                >
-                  {code}
-                </Anchor>
-              ))}
-            </Group>
-          )
-        )}
-      </Stack>
+      <UserGroups
+        userId={userId}
+        name={name}
+        groups={access.groups}
+        canManage={canManage}
+        isCurrentUser={userId === currentUserId}
+        onChange={onChangeGroup}
+      />
       {/* Roles of the user alone. */}
       <Stack component="section" gap="xs">
         <Group justify="space-between">
@@ -150,6 +124,7 @@ export function UserPage({
           {canManage && (
             <AddRoleButton
               grantee={{ kind: "USER", id: userId }}
+              roles={ownRoles}
               places={places}
               withServer
               onAssign={changes.onAssign}
@@ -163,6 +138,7 @@ export function UserPage({
             roles={ownRoles}
             canManage={canManage}
             currentUserId={currentUserId}
+            groups={access.groups}
             hiddenColumn="grantee"
             {...changes}
           />

@@ -8,7 +8,7 @@ import {
   sendGroupDeletion,
   sendNewGroup,
   sendNewRole,
-  sendNewUser,
+  sendNewUsers,
   sendRoleDeletion,
   sendUserActivation,
   sendUserDeletion,
@@ -75,6 +75,14 @@ describe.runIf(mayWrite)("changes", () => {
     expect((await load()).group?.members).toEqual([]);
   });
 
+  it("puts users into a group who are in openBIS already", async () => {
+    await sendNewUsers(session, { userIds: [userId], groupCode: code });
+    // Once more, as from a list that somebody pastes again.
+    await sendNewUsers(session, { userIds: [userId], groupCode: code });
+    expect((await load()).group?.members).toHaveLength(1);
+    await sendGroupChanges(session, code, { remove: [userId] });
+  });
+
   it("gives, replaces, and removes roles", async () => {
     const scope = `/${space.code}`;
     await sendNewRole(session, { grantee: group, scope, role: "OBSERVER" });
@@ -91,12 +99,17 @@ describe.runIf(mayWrite)("changes", () => {
 
     const replace = (role: "ADMIN" | "OBSERVER") =>
       sendNewRole(session, { grantee: group, scope, role }, before[0].id);
-    await replace("ADMIN");
+    const newId = await replace("ADMIN");
+    // The old role is gone, as if somebody else had removed it.
+    expect(await failureOf(replace("OBSERVER"))).toMatch(/Somebody else/);
     const access = await fetchSpaceAccess(session, space.code);
     expect(access?.canManage).toBe(true);
     expect(access?.places).toEqual([scope, `${scope}/PROJECT`]);
     const changed = getRolesOf(access?.roles ?? [], group);
-    expect(changed).toMatchObject([{ role: "ADMIN" }, { role: "USER" }]);
+    expect(changed).toMatchObject([
+      { id: newId, role: "ADMIN" },
+      { role: "USER" },
+    ]);
 
     expect(
       await failureOf(
@@ -117,11 +130,10 @@ describe.runIf(mayWrite)("changes", () => {
 
   it("explains what openBIS refuses", async () => {
     expect(
-      await failureOf(sendNewUser(session, `nobody${Date.now()}`)),
-    ).toMatch(/login service/);
-    expect(await failureOf(sendNewUser(session, userId))).toMatch(
-      /in openBIS already/,
-    );
+      await failureOf(
+        sendNewUsers(session, { userIds: [userId, "nobody1", "nobody2"] }),
+      ),
+    ).toMatch(/login service .* nobody1, nobody2\./);
     expect(await failureOf(sendNewGroup(session, code, ""))).toMatch(
       /group with this code/,
     );

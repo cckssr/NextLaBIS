@@ -4,8 +4,11 @@ import type {
   Grantee,
   GroupChanges,
   NewRole,
+  NewUsers,
   RoleEntry,
   RoleScope,
+  ServerAccess,
+  UserAccount,
   UserGroup,
 } from "./model";
 
@@ -19,6 +22,10 @@ export const groupHref = (code: string) =>
   `${GROUPS_HREF}/${encodeURIComponent(code)}`;
 export const granteeHref = ({ kind, id }: Grantee) =>
   kind === "USER" ? userHref(id) : groupHref(id);
+
+/** Refusal to replace a role that somebody has removed. */
+export const ROLE_GONE =
+  "Somebody else has removed this role. Load the page again.";
 
 /** Scope of a role for the whole server. */
 export const SERVER_SCOPE: RoleScope = "/";
@@ -40,6 +47,21 @@ export const ROLE_LABELS: Record<OpenbisRole, string> = {
 };
 
 /**
+ * Most important rights of each role, from the
+ * [openBIS documentation](https://openbis.readthedocs.io/en/7.x/user-documentation/general-admin-users/admins-documentation/user-registration.html).
+ */
+export const ROLE_RIGHTS: Record<OpenbisRole, string> = {
+  ADMIN: "Can do everything, including deleting and assigning roles.",
+  POWER_USER:
+    "Can do what a user can, create projects, and delete projects, collections, objects, and datasets.",
+  USER: "Can view everything, create and edit collections and objects, and edit projects. Cannot delete.",
+  OBSERVER:
+    "Can view everything and download datasets. Cannot change anything.",
+  ETL_SERVER: "Technical role of data stores.",
+  DISABLED: "No access.",
+};
+
+/**
  * Roles to choose from. openBIS accepts `USER` and `POWER_USER` for the whole
  * server as well, but then the user can no longer sign in.
  */
@@ -56,6 +78,44 @@ export const getRolesOf = (roles: readonly RoleEntry[], grantee: Grantee) =>
 
 export const getGroupsOf = (groups: readonly UserGroup[], userId: string) =>
   groups.filter(({ members }) => members.some((m) => m.userId === userId));
+
+/** Whether the user has the role, alone or through a group. */
+export const isOwnRole = (
+  { grantee }: RoleEntry,
+  userId: string | undefined,
+  groups: readonly UserGroup[] | null,
+) =>
+  userId !== undefined &&
+  (grantee.kind === "USER"
+    ? grantee.id === userId
+    : getGroupsOf(groups ?? [], userId).some(
+        ({ code }) => code === grantee.id,
+      ));
+
+/** Which users a list shows. */
+export type UserFilter = "all" | "active" | "inactive" | "withoutRole";
+
+/** The users who pass the filter. Without a role, nobody can sign in. */
+export function filterUsers(
+  { users, groups, roles }: Pick<ServerAccess, "users" | "groups" | "roles">,
+  filter: UserFilter,
+): UserAccount[] {
+  if (filter === "all") return users;
+  if (filter !== "withoutRole")
+    return users.filter(({ isActive }) => isActive === (filter === "active"));
+  const withRole = new Set(
+    (roles ?? []).map(({ grantee }) => `${grantee.kind} ${grantee.id}`),
+  );
+  for (const { code, members } of groups ?? [])
+    if (withRole.has(`GROUP ${code}`))
+      for (const { userId } of members) withRole.add(`USER ${userId}`);
+  return users.filter(({ userId }) => !withRole.has(`USER ${userId}`));
+}
+
+/** The user IDs in a pasted text: one per line, or separated by commas. */
+export const splitUserIds = (text: string): string[] => [
+  ...new Set(text.split(/[\s,;]+/).filter(Boolean)),
+];
 
 /** Roles for the space and for its projects. */
 export const getRolesIn = (roles: readonly RoleEntry[], spaceCode: string) =>
@@ -94,6 +154,15 @@ export function parseNewRole(body: unknown): NewRole | null {
 
 const isTextList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(isText);
+
+/** The body of a request, or `null` if it names no users. */
+export function parseNewUsers(body: unknown): NewUsers | null {
+  if (!isRecord(body)) return null;
+  const { userIds, groupCode } = body;
+  if (!isTextList(userIds) || userIds.length === 0) return null;
+  if (groupCode !== undefined && !isText(groupCode)) return null;
+  return { userIds: splitUserIds(userIds.join("\n")), groupCode };
+}
 
 /** The body of a request, or `null` if it contains no changes of a group. */
 export function parseGroupChanges(body: unknown): GroupChanges | null {

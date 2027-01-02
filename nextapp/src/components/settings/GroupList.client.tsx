@@ -54,7 +54,7 @@ export function GroupList({
       {/* What the list shows, and a new group. */}
       <Group justify="space-between" gap="sm">
         <Title order={1} size="h2">
-          Groups
+          User groups
         </Title>
         {canManage && (
           <Button
@@ -71,8 +71,6 @@ export function GroupList({
             placeholder="Code or description"
             defaultText={text}
             onTextChange={(value) => address.set("q", value)}
-            scope="all"
-            onScopeChange={() => undefined}
             result={formatCount(shown.length, "group")}
           />
           <SortableTable
@@ -87,6 +85,8 @@ export function GroupList({
             columns={COLUMNS}
             rowKey="code"
             showSearch={false}
+            pageSize={100}
+            listKey={shownText}
             emptyMessage={text ? "No group matches the filter" : "No groups"}
           />
         </>

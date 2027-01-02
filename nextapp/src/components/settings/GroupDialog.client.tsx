@@ -2,7 +2,10 @@
 
 import { Modal, Stack, Textarea, TextInput } from "@mantine/core";
 
-import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
+import {
+  checkCode,
+  type TypeChangeResult,
+} from "@/lib/masterdata/typeSettings";
 import { SettingsFormFooter } from "./SettingsFormFooter.client";
 import { useSettingsForm } from "./useSettingsForm";
 
@@ -23,19 +26,12 @@ export interface GroupDialogProps extends GroupFormProps {
   opened: boolean;
 }
 
-function checkGroupCode(code: string): string | undefined {
-  if (!code.trim()) return "Required";
-  return /^[\w.-]+$/.test(code.trim())
-    ? undefined
-    : "Only letters, digits, and _ - .";
-}
-
 function GroupForm({ stored, onClose, onSubmit, onDone }: GroupFormProps) {
   const initial = stored ?? { code: "", description: "" };
   const { values, set, field, submit, sending, failure } = useSettingsForm({
     initial,
     check: (group) => {
-      const error = stored ? undefined : checkGroupCode(group.code);
+      const error = stored ? undefined : checkCode(group.code);
       return error ? { code: error } : {};
     },
     onSubmit: ({ code, description }) =>
@@ -89,13 +85,18 @@ function GroupForm({ stored, onClose, onSubmit, onDone }: GroupFormProps) {
   );
 }
 
-/** Form for a new group, or for the description of one. */
+/**
+ * Form for a new group, or for the description of one. Only its buttons close
+ * it and lose the input.
+ */
 export function GroupDialog({ opened, ...form }: GroupDialogProps) {
   return (
     <Modal
       opened={opened}
       onClose={form.onClose}
       title={form.stored ? `Description of ${form.stored.code}` : "New group"}
+      closeOnClickOutside={false}
+      closeOnEscape={false}
       closeButtonProps={{ "aria-label": "Close" }}
     >
       <GroupForm {...form} />

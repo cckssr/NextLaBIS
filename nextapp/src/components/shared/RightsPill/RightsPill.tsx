@@ -1,5 +1,6 @@
 import { Pill, Tooltip, VisuallyHidden } from "@mantine/core";
 
+import { ROLE_LABELS, ROLE_RIGHTS } from "@/lib/access/access";
 import type { OpenbisRole } from "@/lib/model/OpenBISModel";
 import classes from "./RightsPill.module.css";
 
@@ -7,49 +8,27 @@ export interface RightsPillProps {
   role: OpenbisRole;
 }
 
-/**
- * Look and most important rights of each role, from the
- * [openBIS documentation](https://openbis.readthedocs.io/en/7.x/user-documentation/general-admin-users/admins-documentation/user-registration.html).
- */
-const ROLES: Record<OpenbisRole, { className: string; rights: string }> = {
-  ADMIN: {
-    className: classes.admin,
-    rights:
-      "Can do everything in the space, including deleting and assigning roles.",
-  },
-  POWER_USER: {
-    className: classes.powerUser,
-    rights:
-      "Can do what a user can, create projects, and delete projects, collections, objects, and datasets.",
-  },
-  USER: {
-    className: classes.user,
-    rights:
-      "Can view everything, create and edit collections and objects, and edit projects. Cannot delete.",
-  },
-  OBSERVER: {
-    className: classes.observer,
-    rights:
-      "Can view everything and download datasets. Cannot change anything.",
-  },
+/** Look of each role. */
+const CLASS_NAMES: Record<OpenbisRole, string> = {
+  ADMIN: classes.admin,
+  POWER_USER: classes.powerUser,
+  USER: classes.user,
+  OBSERVER: classes.observer,
   // Technical roles look like the role without rights to change anything.
-  ETL_SERVER: {
-    className: classes.observer,
-    rights: "Technical role of data stores.",
-  },
-  DISABLED: { className: classes.observer, rights: "No access." },
+  ETL_SERVER: classes.observer,
+  DISABLED: classes.observer,
 };
 
 /**
- * Role of the user in a space, in a soft colour per role. A tooltip lists the
+ * A role, in a soft colour per role. A tooltip lists the
  * most important rights; screen readers read them after the name of the role.
  */
 export function RightsPill({ role }: RightsPillProps) {
-  const { className, rights } = ROLES[role];
+  const rights = ROLE_RIGHTS[role];
   return (
     <Tooltip label={rights} multiline w={260} withArrow>
-      <Pill className={className}>
-        {role.replace("_", " ").toLowerCase()}
+      <Pill className={CLASS_NAMES[role]}>
+        {ROLE_LABELS[role]}
         <VisuallyHidden>: {rights}</VisuallyHidden>
       </Pill>
     </Tooltip>

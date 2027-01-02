@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
+import type { NewUsers } from "@/lib/access/model";
 import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
 import { mockGroups, mockRoles, mockUsers } from "@/lib/mocks/mockAccess";
 import { UserList } from "./UserList.client";
@@ -14,9 +15,9 @@ const meta = {
     groups: mockGroups,
     roles: mockRoles,
     canManage: true,
-    onCreate: fn(async (userId: string): Promise<TypeChangeResult> => ({
+    onCreate: fn(async ({ userIds }: NewUsers): Promise<TypeChangeResult> => ({
       ok: true,
-      code: userId,
+      code: userIds[0],
     })),
   },
 } satisfies Meta<typeof UserList>;
@@ -29,7 +30,7 @@ export const Default: Story = {
     await expect(canvas.getByText("8 users")).toBeVisible();
     await expect(canvas.getByText("Inactive")).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "Add user" }),
+      canvas.getByRole("button", { name: "Add users" }),
     ).toBeVisible();
   },
 };
@@ -44,6 +45,20 @@ export const Filtered: Story = {
   },
 };
 
+/** They cannot sign in; a role of their group would do. */
+export const WithoutRole: Story = {
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { query: { show: "withoutRole" } },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("1 user")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /Brown/ })).toBeVisible();
+  },
+};
+
 /** openBIS 20.10 shows groups and roles only to administrators. */
 export const WithoutRights: Story = {
   args: { groups: null, roles: null, canManage: false },
@@ -51,6 +66,8 @@ export const WithoutRights: Story = {
     await expect(
       canvas.queryByRole("columnheader", { name: "Groups" }),
     ).toBeNull();
-    await expect(canvas.queryByRole("button", { name: "Add user" })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: "Add users" }),
+    ).toBeNull();
   },
 };

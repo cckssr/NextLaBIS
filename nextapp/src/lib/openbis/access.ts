@@ -1,8 +1,14 @@
 /** Users, groups, and roles. */
-import { getRolesIn, SERVER_SCOPE, toScopeCodes } from "@/lib/access/access";
+import {
+  getRolesIn,
+  ROLE_GONE,
+  SERVER_SCOPE,
+  toScopeCodes,
+} from "@/lib/access/access";
 import type {
   GroupChanges,
   NewRole,
+  NewUsers,
   RoleEntry,
   ServerAccess,
   SpaceAccess,
@@ -236,14 +242,49 @@ export async function fetchSpaceAccess(
   };
 }
 
-/**
- * Adds a user. openBIS takes the name and the email address from the service
- * that checks the passwords, which has to know the user already.
- */
-export const sendNewUser = (session: OpenbisSession, userId: string) =>
-  callOpenbis(session, "createPersons", [
-    [dto("person.create.PersonCreation", { userId })],
+/** Runs all operations, or none if openBIS refuses one. */
+const sendOperations = <T>(
+  session: OpenbisSession,
+  operations: readonly unknown[],
+) =>
+  callOpenbis<{ results: Ref<T>[] }>(session, "executeOperations", [
+    operations,
+    dto("operation.SynchronousOperationExecutionOptions"),
   ]);
+
+/**
+ * Adds users, and all of them to a group. openBIS takes names and email
+ * addresses from the service that checks the passwords, which has to know the
+ * users already. Who is in openBIS already only comes into the group.
+ */
+export async function sendNewUsers(
+  session: OpenbisSession,
+  { userIds, groupCode }: NewUsers,
+) {
+  const stored = new Set(
+    (await fetchUsers(session)).map(({ userId }) => userId),
+  );
+  const added = userIds.filter((userId) => !stored.has(userId));
+  const operations = [
+    ...(added.length > 0
+      ? [
+          dto("person.create.CreatePersonsOperation", {
+            creations: added.map((userId) =>
+              dto("person.create.PersonCreation", { userId }),
+            ),
+          }),
+        ]
+      : []),
+    ...(groupCode
+      ? [
+          dto("authorizationgroup.update.UpdateAuthorizationGroupsOperation", {
+            updates: [toGroupUpdate(groupCode, { add: userIds })],
+          }),
+        ]
+      : []),
+  ];
+  if (operations.length > 0) await sendOperations(session, operations);
+}
 
 const changed = (value: unknown) =>
   dto("common.update.FieldUpdateValue", { value, isModified: true });
@@ -267,7 +308,18 @@ export const sendUserDeletion = (session: OpenbisSession, userId: string) =>
   callOpenbis(session, "deletePersons", [
     [toPersonId(userId)],
     dto("person.delete.PersonDeletionOptions", { reason: DELETION_REASON }),
-  ]);
+  ]).catch((error: unknown) => {
+    // openBIS has no other text when a user has registered something.
+    if (
+      error instanceof OpenbisError &&
+      /^Could not commit Hibernate transaction/.test(error.message)
+    )
+      throw new OpenbisError(
+        "conflict",
+        "This user has created something in openBIS, so the account has to stay. Deactivate it instead.",
+      );
+    throw error;
+  });
 
 export const sendNewGroup = (
   session: OpenbisSession,
@@ -283,8 +335,7 @@ export const sendNewGroup = (
     ],
   ]);
 
-export function sendGroupChanges(
-  session: OpenbisSession,
+function toGroupUpdate(
   code: string,
   { description, add = [], remove = [] }: GroupChanges,
 ) {
@@ -296,20 +347,25 @@ export function sendGroupChanges(
           }),
         ]
       : [];
-  return callOpenbis(session, "updateAuthorizationGroups", [
-    [
-      dto("authorizationgroup.update.AuthorizationGroupUpdate", {
-        groupId: toGroupId(code),
-        ...(description !== undefined && {
-          description: changed(description || null),
-        }),
-        userIds: dto("common.update.IdListUpdateValue", {
-          actions: [...toAction("Add", add), ...toAction("Remove", remove)],
-        }),
-      }),
-    ],
-  ]);
+  return dto("authorizationgroup.update.AuthorizationGroupUpdate", {
+    groupId: toGroupId(code),
+    ...(description !== undefined && {
+      description: changed(description || null),
+    }),
+    userIds: dto("common.update.IdListUpdateValue", {
+      actions: [...toAction("Add", add), ...toAction("Remove", remove)],
+    }),
+  });
 }
+
+export const sendGroupChanges = (
+  session: OpenbisSession,
+  code: string,
+  changes: GroupChanges,
+) =>
+  callOpenbis(session, "updateAuthorizationGroups", [
+    [toGroupUpdate(code, changes)],
+  ]);
 
 export const sendGroupDeletion = (session: OpenbisSession, code: string) =>
   callOpenbis(session, "deleteAuthorizationGroups", [
@@ -341,28 +397,46 @@ function toRoleCreation({ grantee, scope, role }: NewRole) {
  *
  * @param replacedId The role it replaces, in the same transaction; openBIS
  *   cannot change a role
+ * @returns The id of the new role
  */
-export const sendNewRole = (
+export async function sendNewRole(
   session: OpenbisSession,
   role: NewRole,
   replacedId?: string,
-) =>
-  callOpenbis(session, "executeOperations", [
-    [
-      ...(replacedId === undefined
-        ? []
-        : [
-            dto("roleassignment.delete.DeleteRoleAssignmentsOperation", {
-              objectIds: [toRoleId(replacedId)],
-              options: toRoleDeletion(),
-            }),
-          ]),
-      dto("roleassignment.create.CreateRoleAssignmentsOperation", {
-        creations: [toRoleCreation(role)],
-      }),
-    ],
-    dto("operation.SynchronousOperationExecutionOptions"),
+): Promise<string> {
+  // openBIS deletes a role that is gone without a word, and would then give
+  // somebody the new one who has just lost the old one.
+  if (replacedId !== undefined) {
+    const stored = await callOpenbis<Record<string, unknown>>(
+      session,
+      "getRoleAssignments",
+      [
+        [toRoleId(replacedId)],
+        dto("roleassignment.fetchoptions.RoleAssignmentFetchOptions"),
+      ],
+    );
+    if (Object.keys(stored).length === 0)
+      throw new OpenbisError("conflict", ROLE_GONE);
+  }
+  const answer = await sendOperations<{
+    objectIds?: Ref<{ techId: number }>[];
+  }>(session, [
+    ...(replacedId === undefined
+      ? []
+      : [
+          dto("roleassignment.delete.DeleteRoleAssignmentsOperation", {
+            objectIds: [toRoleId(replacedId)],
+            options: toRoleDeletion(),
+          }),
+        ]),
+    dto("roleassignment.create.CreateRoleAssignmentsOperation", {
+      creations: [toRoleCreation(role)],
+    }),
   ]);
+  const reader = createDtoReader(answer);
+  const ids = answer.results.flatMap((ref) => reader.read(ref).objectIds ?? []);
+  return String(reader.read(ids[0]).techId);
+}
 
 const toRoleDeletion = () =>
   dto("roleassignment.delete.RoleAssignmentDeletionOptions", {
@@ -377,10 +451,6 @@ export const sendRoleDeletion = (session: OpenbisSession, id: string) =>
 
 /** What openBIS says, and what the user can do about it. */
 const FAILURES: [RegExp, string][] = [
-  [
-    /^Following persons unknown by the authentication service/,
-    "The login service of openBIS does not know this user ID. It has to be added there first, e.g. to LDAP or the password file.",
-  ],
   [/^User with User Id /, "This user is in openBIS already."],
   [
     /^Role assignment already exists/,
@@ -389,11 +459,6 @@ const FAILURES: [RegExp, string][] = [
   [
     /^Authorization group already exists/i,
     "There is a group with this code already.",
-  ],
-  // openBIS has no other text when a user has registered something.
-  [
-    /^Could not commit Hibernate transaction/,
-    "This user has created something in openBIS, so the account has to stay. Deactivate it instead.",
   ],
   [
     /^Object with PersonPermId = /,
@@ -411,6 +476,16 @@ const FAILURES: [RegExp, string][] = [
  * @throws The error itself if the user can do nothing about it
  */
 export function toAccessFailure(error: unknown): TypeChangeFailure {
+  const unknown =
+    error instanceof OpenbisError &&
+    /^Following persons unknown by the authentication service: \[(.*)\]/.exec(
+      error.message,
+    );
+  if (unknown)
+    return {
+      ok: false,
+      formError: `The login service of openBIS does not know ${unknown[1].split(/,\s*/).join(", ")}. Add them there first, e.g. to LDAP or the password file.`,
+    };
   const text =
     error instanceof OpenbisError &&
     FAILURES.find(([pattern]) => pattern.test(error.message))?.[1];

@@ -8,7 +8,7 @@ import { EntityListTable } from "@/components/entities/tables/EntityListTable.cl
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
 import { AddRoleButton } from "@/components/settings/AddRoleButton.client";
-import { RoleTable } from "@/components/settings/RoleTable.client";
+import { SpaceRoles } from "@/components/settings/SpaceRoles.client";
 import { getSpaceAccess } from "@/lib/access/getAccess";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { countContents } from "@/lib/entities/deletion";
@@ -96,16 +96,11 @@ export default async function SpaceOverviewPage({
               actions: access.canManage && (
                 <AddRoleButton
                   choices={access.choices}
+                  roles={access.roles}
                   places={access.places}
                 />
               ),
-              content: (
-                <RoleTable
-                  roles={access.roles}
-                  canManage={access.canManage}
-                  currentUserId={access.currentUserId}
-                />
-              ),
+              content: <SpaceRoles {...access} />,
             }
           : undefined,
       }}

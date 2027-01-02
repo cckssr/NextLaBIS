@@ -16,7 +16,7 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 
 ## Pages
 
-`SETTINGS_GROUPS` in `nextapp/src/lib/settings/settingsPages.ts` lists every page once. The menu in the header (`SettingsMenu`), the navigation beside the pages (`SettingsNav`), and the overview (`SettingsOverview`) take their entries from it. On small screens, `SettingsLayout` replaces the navigation with a link to the overview.
+`SETTINGS_GROUPS` in `nextapp/src/lib/settings/settingsPages.ts` lists every page once. The menu in the header (`SettingsMenu`), the navigation beside the pages (`SettingsNav`), and the overview (`SettingsOverview`) take their entries from it. On small screens, `SettingsLayout` replaces the navigation with a link to the list that the page belongs to, and from a list to the overview.
 
 | Address                                                         | Component          | Content                                                                                      |
 | --------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
@@ -100,11 +100,13 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 
 `lib/access/` holds the rules and the domain functions; `changeAccess.ts` is called by `/api/users`, `/api/groups`, and `/api/roles`. Administrators of the server manage all of it. Who has access to a space is also on its [page](entity-views.md#access-to-a-space).
 
-- **A user comes from the login service,** e.g. LDAP or the password file of openBIS. `NewUserDialog` therefore asks only for the user ID, and openBIS refuses one that the service does not know. Name and email come from there, too; the API can change neither them nor a password.
-- **Without a role, a user cannot sign in,** so the page of a new user opens next and says so.
+- **A user comes from the login service,** e.g. LDAP or the password file of openBIS. `NewUserDialog` therefore asks only for user IDs, and openBIS refuses all of them if the service does not know one. Name and email come from there, too; the API can change neither them nor a password.
+- **Lists of users can be pasted,** e.g. for a course, also with a group for all of them. Who is in openBIS already only comes into the group. Everything is one transaction (`sendNewUsers`).
+- **Without a role, a user cannot sign in,** so the page of a new user opens next and says so. The list of users has a filter for them; a role of a group counts (`filterUsers`).
 - **Roles that lock a user out are not offered.** openBIS accepts *User* and *Power user* for the whole server, but then refuses the login (`getRoleChoices`). Such roles that exist are shown and can be removed.
-- **A role is replaced, not changed,** because openBIS cannot change one. Both steps are one transaction, and `RoleTable` stays locked until it has the ID of the new role.
-- **Removing a role or a member can be undone** in the notification. Changing one's own role asks first, because the user could lose the right to take it back.
+- **A role is replaced, not changed,** because openBIS cannot change one. Both steps are one transaction, and `RoleTable` stays locked until it has the ID of the new role. If somebody else has removed the role in the meantime, it is not replaced: openBIS would not notice. Adding a second role for the same place offers to replace the first.
+- **Changes of roles and members can be undone** in the notification (`useInstantChange`). Whoever changes an own role, or leaves a group, is asked first and gets no undo, because they could lose the right to it. A role of an own group counts as an own role (`isOwnRole`). The role of a data store is asked about, too: without it, files cannot be opened.
+- **Long lists come in pages of 100 rows.** Each row of `RoleTable` has a field of its own, and hundreds of them make the page slow.
 - **openBIS 20.10 removes all roles of a user who is deactivated.** Activating does not bring them back. openBIS 7 keeps them, but sessions that are open go on. The dialog names the one that applies (`losesRoles`).
 - **Only a user who has created nothing can be deleted.** openBIS gives no reason, so `toAccessFailure` explains it and suggests deactivating.
 - **Administrators cannot lock themselves out.** openBIS refuses to deactivate or delete the own account, and to remove the own role as administrator of the server. The account `system` belongs to openBIS and has no actions.

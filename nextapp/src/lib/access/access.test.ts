@@ -1,19 +1,24 @@
 import { expect, it } from "vitest";
 
-import { mockGroups, mockRoles } from "@/lib/mocks/mockAccess";
+import { mockGroups, mockRoles, mockUsers } from "@/lib/mocks/mockAccess";
 import {
   filterByText,
+  filterUsers,
   getGroupsOf,
   getRoleChoices,
   getRolesIn,
   getRolesOf,
+  isOwnRole,
   parseGroupChanges,
   parseNewRole,
+  parseNewUsers,
 } from "./access";
 import {
   assignRoleMock,
   changeGroupMock,
   createGroupMock,
+  createUsersMock,
+  deleteUserMock,
   deleteGroupMock,
   getServerAccessMock,
   getSpaceAccessMock,
@@ -62,6 +67,34 @@ it("finds the roles and groups of a user, and the roles in a space", () => {
   expect(getRolesIn(mockRoles, "SPACE")).toEqual([]);
 });
 
+it("knows which roles a user has alone or through a group", () => {
+  const own = (userId?: string) =>
+    mockRoles
+      .filter((role) => isOwnRole(role, userId, mockGroups))
+      .map(({ id }) => id);
+  expect(own("jane.doe")).toEqual(["3", "4"]);
+  expect(own("john.doe")).toEqual(["3"]);
+  expect(own(undefined)).toEqual([]);
+});
+
+it("finds the users who cannot sign in", () => {
+  const access = { users: mockUsers, groups: mockGroups, roles: mockRoles };
+  const find = (filter: Parameters<typeof filterUsers>[1]) =>
+    filterUsers(access, filter).map(({ userId }) => userId);
+  expect(find("all")).toHaveLength(mockUsers.length);
+  expect(find("active")).toHaveLength(mockUsers.length - 1);
+  expect(find("inactive")).toEqual(["david.brown"]);
+  expect(find("withoutRole")).toEqual(["david.brown"]);
+});
+
+it("reads a pasted list of users", () => {
+  expect(parseNewUsers({ userIds: ["a", "b, c\n a"] })).toEqual({
+    userIds: ["a", "b", "c"],
+  });
+  for (const body of [null, {}, { userIds: [] }, { userIds: ["a", 1] }])
+    expect(parseNewUsers(body)).toBeNull();
+});
+
 it("finds entries by every word", () => {
   const texts = ["Jane Doe", "John Doe"];
   expect(filterByText(texts, "doe jo", (text) => text)).toEqual(["John Doe"]);
@@ -71,6 +104,10 @@ it("finds entries by every word", () => {
 it("keeps changes of the mock data", () => {
   expect(createGroupMock("OPTICS", "")).toMatchObject({ ok: true });
   expect(createGroupMock("OPTICS", "").ok).toBe(false);
+  createUsersMock({ userIds: ["emma", "jane.doe"], groupCode: "OPTICS" });
+  expect(getServerAccessMock().users).toHaveLength(mockUsers.length + 1);
+  deleteUserMock("emma");
+  changeGroupMock("OPTICS", { remove: ["jane.doe"] });
   changeGroupMock("OPTICS", { add: ["bob.smith"], description: "Lasers" });
   expect(changeGroupMock("OPTICS", { add: ["nobody"] }).ok).toBe(false);
 
@@ -79,7 +116,10 @@ it("keeps changes of the mock data", () => {
   const find = () => getRolesOf(getSpaceAccessMock("SPACE_ONE").roles, grantee);
   assignRoleMock({ grantee, scope, role: "USER" });
   expect(assignRoleMock({ grantee, scope, role: "USER" }).ok).toBe(false);
-  assignRoleMock({ grantee, scope, role: "ADMIN" }, find()[0].id);
+  const { id } = find()[0];
+  assignRoleMock({ grantee, scope, role: "ADMIN" }, id);
+  // Somebody else has removed the role that this one should replace.
+  expect(assignRoleMock({ grantee, scope, role: "USER" }, id).ok).toBe(false);
   expect(find().map(({ role }) => role)).toEqual(["ADMIN"]);
   removeRoleMock(find()[0].id);
   expect(find()).toEqual([]);

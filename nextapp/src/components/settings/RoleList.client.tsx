@@ -48,6 +48,7 @@ export function RoleList({
         {canManage && (
           <AddRoleButton
             choices={{ users, groups }}
+            roles={roles ?? []}
             places={places}
             withServer
             isMain
@@ -61,14 +62,14 @@ export function RoleList({
             placeholder="User, group, space, or role"
             defaultText={text}
             onTextChange={(value) => address.set("q", value)}
-            scope="all"
-            onScopeChange={() => undefined}
             result={formatCount(shown.length, "role")}
           />
           <RoleTable
             roles={shown}
             canManage={canManage}
             currentUserId={currentUserId}
+            groups={groups}
+            listKey={shownText}
             {...changes}
           />
         </>

@@ -212,7 +212,7 @@ openBIS does not store changes. It stores for each value and each link from when
 
 ## Access to a space
 
-The section *Access* of a space lists who has which role in the space and its projects (`RoleTable`); its administrators add, change, and remove roles there (`AddRoleButton`). Roles for the whole server are not in it, because only administrators of the server could change them. Rules are the same as on the [pages of the settings](settings.md#users-groups-and-roles). openBIS 20.10 tells only administrators who has access, so others do not get the section.
+The section *Access* of a space lists who has which role in the space and its projects (`SpaceRoles`); its administrators add, change, and remove roles there (`AddRoleButton`). Roles for the whole server are not in it, because only administrators of the server could change them; a line below the table says so. Rules are the same as on the [pages of the settings](settings.md#users-groups-and-roles). openBIS 20.10 tells only administrators who has access, so others do not get the section.
 
 ## Comments
 

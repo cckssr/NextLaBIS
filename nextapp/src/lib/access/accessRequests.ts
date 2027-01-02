@@ -2,7 +2,7 @@
 import { SESSION_ENDED } from "@/lib/entities/entityRequests";
 import { readErrorCode } from "@/lib/logging/errorCode";
 import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
-import type { GroupChanges, NewRole } from "./model";
+import type { GroupChanges, NewRole, NewUsers } from "./model";
 
 /** @throws If the server did not answer */
 async function send(
@@ -28,8 +28,8 @@ async function send(
   return response.json();
 }
 
-export const requestNewUser = (userId: string) =>
-  send("POST", ["users"], { userId });
+export const requestNewUsers = (users: NewUsers) =>
+  send("POST", ["users"], users);
 export const requestUserActivation = (userId: string, isActive: boolean) =>
   send("PATCH", ["users", userId], { isActive });
 export const requestUserDeletion = (userId: string) =>
@@ -42,7 +42,11 @@ export const requestGroupChange = (code: string, changes: GroupChanges) =>
 export const requestGroupDeletion = (code: string) =>
   send("DELETE", ["groups", code]);
 
-/** @param replacedId The role it replaces */
+/**
+ * The code of the answer is the id of the new role.
+ *
+ * @param replacedId The role it replaces
+ */
 export const requestNewRole = (role: NewRole, replacedId?: string) =>
   replacedId === undefined
     ? send("POST", ["roles"], role)

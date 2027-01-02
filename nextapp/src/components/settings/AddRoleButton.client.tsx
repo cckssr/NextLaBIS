@@ -3,6 +3,7 @@
 import {
   Autocomplete,
   Button,
+  Checkbox,
   Input,
   Modal,
   SegmentedControl,
@@ -17,7 +18,9 @@ import { useRouter } from "next/navigation";
 import {
   formatScope,
   getRoleChoices,
+  getRolesOf,
   ROLE_LABELS,
+  ROLE_RIGHTS,
   SERVER_SCOPE,
 } from "@/lib/access/access";
 import { requestNewRole } from "@/lib/access/accessRequests";
@@ -25,11 +28,14 @@ import type {
   AssignableRole,
   Grantee,
   GranteeChoices,
+  RoleEntry,
   RoleScope,
 } from "@/lib/access/model";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import { SettingsFormFooter } from "./SettingsFormFooter.client";
+import { showDone } from "./UndoNotice.client";
 import { useSettingsForm } from "./useSettingsForm";
+import { UserInput } from "./UserInput.client";
 
 export interface AddRoleButtonProps {
   /** Who gets the role; without it, the form asks. */
@@ -38,6 +44,8 @@ export interface AddRoleButtonProps {
   choices?: GranteeChoices;
   /** Spaces and projects to choose from. */
   places: readonly RoleScope[];
+  /** Roles that exist, to find those of the same user or group. */
+  roles?: readonly RoleEntry[];
   /** The role can apply to the whole server. @default false */
   withServer?: boolean;
   /** The main action of the page, not one of a section. @default false */
@@ -45,15 +53,6 @@ export interface AddRoleButtonProps {
   /** By default the server does it. */
   onAssign?: typeof requestNewRole;
 }
-
-/** What the roles allow, for those who assign them. */
-const ROLE_HINTS: Record<AssignableRole, string> = {
-  ADMIN: "Everything, also giving roles to others",
-  POWER_USER: "Also creates projects, and deletes",
-  USER: "Creates and changes objects and datasets",
-  OBSERVER: "Only reads",
-  ETL_SERVER: "For programs that register data",
-};
 
 interface RoleFormProps extends Omit<
   AddRoleButtonProps,
@@ -67,12 +66,25 @@ function RoleForm({
   grantee,
   choices,
   places,
+  roles = [],
   withServer = false,
   onAssign,
   onClose,
 }: RoleFormProps) {
   const router = useRouter();
+  const names = new Map(
+    choices?.users.map((user) => [user.userId, formatUserName(user)]),
+  );
   const scopes = withServer ? [SERVER_SCOPE, ...places] : places;
+  /** What this user or group may do there already. */
+  const getStored = (next: {
+    kind: Grantee["kind"];
+    id: string;
+    scope: RoleScope | null;
+  }) =>
+    getRolesOf(roles, { kind: next.kind, id: next.id.trim() }).filter(
+      ({ scope }) => scope === next.scope,
+    );
   const { values, set, field, submit, sending, failure } = useSettingsForm({
     initial: {
       kind: grantee?.kind ?? "USER",
@@ -80,27 +92,41 @@ function RoleForm({
       // A space has only itself and its projects, so the space comes first.
       scope: withServer ? null : (places[0] ?? null),
       role: null as AssignableRole | null,
+      replaces: true,
     },
-    check: ({ id, scope, role }) => ({
-      ...(!id.trim() && { id: "Required" }),
-      ...(!scope && { scope: "Required" }),
-      ...(!role && { role: "Required" }),
+    check: (next) => ({
+      ...(!next.id.trim() && { id: "Required" }),
+      ...(!next.scope && { scope: "Required" }),
+      ...(!next.role
+        ? { role: "Required" }
+        : getStored(next).some(({ role }) => role === next.role) && {
+            role: "Assigned there already",
+          }),
     }),
-    onSubmit: ({ kind, id, scope, role }) =>
-      onAssign({
-        grantee: { kind, id: id.trim() },
-        scope: scope!,
-        role: role!,
-      }),
+    onSubmit: (next) => {
+      const role = {
+        grantee: { kind: next.kind, id: next.id.trim() },
+        scope: next.scope!,
+        role: next.role!,
+      };
+      const [stored, ...others] = getStored(next);
+      return stored && others.length === 0 && next.replaces
+        ? onAssign(role, stored.id)
+        : onAssign(role);
+    },
     onDone: () => {
+      const { id, scope, role } = values;
+      const name = names.get(id.trim()) ?? id.trim();
+      showDone(
+        `${name} now has the role ${ROLE_LABELS[role!].toLowerCase()} for ${formatScope(scope!)}`,
+      );
       onClose();
       router.refresh();
     },
   });
+  const stored = getStored(values);
+  const isReplacing = stored.length === 1 && values.replaces;
   const isUser = values.kind === "USER";
-  const names = new Map(
-    choices?.users.map((user) => [user.userId, formatUserName(user)]),
-  );
 
   return (
     <form
@@ -129,43 +155,31 @@ function RoleForm({
                 }
               />
             </Input.Wrapper>
-            {/* Free text: openBIS 7 hides some users from administrators of a space. */}
-            <Autocomplete
-              label={isUser ? "User ID" : "Group"}
-              withAsterisk
-              aria-required
-              data-autofocus
-              autoComplete="off"
-              spellCheck={false}
-              limit={50}
-              data={
-                isUser
-                  ? [...names.keys()]
-                  : (choices?.groups ?? []).map(({ code }) => code)
-              }
-              filter={({ options, search }) =>
-                options.filter(
-                  (option) =>
-                    "value" in option &&
-                    `${option.value} ${names.get(option.value) ?? ""}`
-                      .toLowerCase()
-                      .includes(search.trim().toLowerCase()),
-                )
-              }
-              renderOption={({ option }) => (
-                <div>
-                  <Text size="sm">{option.value}</Text>
-                  {isUser && names.get(option.value) !== option.value && (
-                    <Text size="xs" c="dimmed">
-                      {names.get(option.value)}
-                    </Text>
-                  )}
-                </div>
-              )}
-              {...field("id")}
-              value={values.id}
-              onChange={(id) => set({ id })}
-            />
+            {isUser ? (
+              <UserInput
+                label="User ID"
+                withAsterisk
+                aria-required
+                data-autofocus
+                users={choices?.users ?? []}
+                {...field("id")}
+                value={values.id}
+                onChange={(id) => set({ id })}
+              />
+            ) : (
+              <Autocomplete
+                label="Group"
+                withAsterisk
+                aria-required
+                autoComplete="off"
+                spellCheck={false}
+                limit={50}
+                data={(choices?.groups ?? []).map(({ code }) => code)}
+                {...field("id")}
+                value={values.id}
+                onChange={(id) => set({ id })}
+              />
+            )}
           </>
         )}
         {/* Where it applies. */}
@@ -204,7 +218,7 @@ function RoleForm({
             <div>
               <Text size="sm">{option.label}</Text>
               <Text size="xs" c="dimmed">
-                {ROLE_HINTS[option.value as AssignableRole]}
+                {ROLE_RIGHTS[option.value as AssignableRole]}
               </Text>
             </div>
           )}
@@ -213,8 +227,25 @@ function RoleForm({
           value={values.role}
           onChange={(role) => set({ role: role as AssignableRole | null })}
         />
+        {/* Two roles in one place: only the one with more rights counts. */}
+        {stored.length === 1 && (
+          <Checkbox
+            label={`Replace the role ${ROLE_LABELS[stored[0].role].toLowerCase()}, which is assigned there already`}
+            checked={values.replaces}
+            disabled={sending}
+            onChange={(event) => set({ replaces: event.currentTarget.checked })}
+          />
+        )}
+        {stored.length > 1 && (
+          <Text size="sm" c="dimmed">
+            Assigned there already:{" "}
+            {stored
+              .map(({ role }) => ROLE_LABELS[role].toLowerCase())
+              .join(", ")}
+          </Text>
+        )}
         <SettingsFormFooter
-          action="Add role"
+          action={isReplacing ? "Replace role" : "Add role"}
           sending={sending}
           failure={failure}
           onCancel={onClose}
@@ -224,7 +255,10 @@ function RoleForm({
   );
 }
 
-/** Button with the form that gives a role to a user or a group. */
+/**
+ * Button with the form that gives a role to a user or a group. Only the
+ * buttons of the form close it and lose the input.
+ */
 export function AddRoleButton({
   onAssign = requestNewRole,
   isMain = false,
@@ -245,6 +279,8 @@ export function AddRoleButton({
         opened={opened}
         onClose={dialog.close}
         title={form.grantee ? `New role for ${form.grantee.id}` : "New role"}
+        closeOnClickOutside={false}
+        closeOnEscape={false}
         closeButtonProps={{ "aria-label": "Close" }}
       >
         <RoleForm {...form} onAssign={onAssign} onClose={dialog.close} />

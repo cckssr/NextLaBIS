@@ -5,7 +5,7 @@ import {
   sendGroupDeletion,
   sendNewGroup,
   sendNewRole,
-  sendNewUser,
+  sendNewUsers,
   sendRoleDeletion,
   sendUserActivation,
   sendUserDeletion,
@@ -14,7 +14,7 @@ import {
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 import type { OpenbisSession } from "@/lib/openbis/rpc";
 import * as mocks from "./mockProvider";
-import type { GroupChanges, NewRole } from "./model";
+import type { GroupChanges, NewRole, NewUsers } from "./model";
 
 async function run(
   code: string,
@@ -30,11 +30,12 @@ async function run(
   }
 }
 
-export const createUser = (userId: string) =>
+/** The code of the result is the first user ID. */
+export const createUsers = (users: NewUsers) =>
   run(
-    userId,
-    (session) => sendNewUser(session, userId),
-    () => mocks.createUserMock(userId),
+    users.userIds[0],
+    (session) => sendNewUsers(session, users),
+    () => mocks.createUsersMock(users),
   );
 
 export const setUserActive = (userId: string, isActive: boolean) =>
@@ -75,13 +76,27 @@ export const deleteGroup = (code: string) =>
     () => mocks.deleteGroupMock(code),
   );
 
-/** @param replacedId The role it replaces */
-export const assignRole = (role: NewRole, replacedId?: string) =>
-  run(
-    role.grantee.id,
-    (session) => sendNewRole(session, role, replacedId),
-    () => mocks.assignRoleMock(role, replacedId),
-  );
+/**
+ * The code of the result is the id of the new role.
+ *
+ * @param replacedId The role it replaces
+ */
+export async function assignRole(
+  role: NewRole,
+  replacedId?: string,
+): Promise<TypeChangeResult> {
+  if (!getOpenbisServer()) return mocks.assignRoleMock(role, replacedId);
+  try {
+    return {
+      ok: true,
+      code: await runInSession((session) =>
+        sendNewRole(session, role, replacedId),
+      ),
+    };
+  } catch (error) {
+    return toAccessFailure(error);
+  }
+}
 
 export const removeRole = (id: string) =>
   run(

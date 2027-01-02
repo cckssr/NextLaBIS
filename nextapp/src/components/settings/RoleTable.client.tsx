@@ -1,10 +1,10 @@
 "use client";
 
-import { ActionIcon, Alert, Select, Tooltip } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCheck, IconX } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { ActionIcon, Anchor, Select, Text, Tooltip } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import { IconX } from "@tabler/icons-react";
+import Link from "next/link";
+import { useState } from "react";
 
 import { RightsPill } from "@/components/shared/RightsPill/RightsPill";
 import {
@@ -15,16 +15,24 @@ import {
   formatScope,
   getRoleChoices,
   granteeHref,
+  isOwnRole,
   ROLE_LABELS,
 } from "@/lib/access/access";
 import {
   requestNewRole,
   requestRoleRemoval,
 } from "@/lib/access/accessRequests";
-import type { AssignableRole, NewRole, RoleEntry } from "@/lib/access/model";
-import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
+import type {
+  AssignableRole,
+  NewRole,
+  RoleEntry,
+  UserGroup,
+} from "@/lib/access/model";
 import { ConfirmDialog } from "./ConfirmDialog.client";
-import { UndoNotice } from "./UndoNotice.client";
+import { SettingsFailure } from "./SettingsFailure.client";
+import { useInstantChange } from "./useInstantChange";
+
+const PHONE = "(max-width: 47.99em)";
 
 /** What a table of roles needs to change them. */
 export interface RoleChangeProps {
@@ -37,103 +45,90 @@ export interface RoleTableProps extends RoleChangeProps {
   roles: readonly RoleEntry[];
   /** @default false */
   canManage?: boolean;
-  /** Asks before this user changes an own role. */
+  /** Asks before this user changes an own role, or one of an own group. */
   currentUserId?: string;
+  /** All groups, to find those of the user. */
+  groups?: readonly UserGroup[] | null;
   /** Column that would say the same in every row. */
   hiddenColumn?: "grantee" | "scope";
+  /** Names the list: with another one, the first page is shown again. */
+  listKey?: string;
 }
-
-/** How long a change can be undone, in ms. */
-const UNDO_TIME = 10_000;
 
 /** Who has which role for what. An administrator changes them in the rows. */
 export function RoleTable({
   roles,
   canManage = false,
   currentUserId,
+  groups = null,
   hiddenColumn,
+  listKey,
   onAssign = requestNewRole,
   onRemove = requestRoleRemoval,
 }: RoleTableProps) {
-  const router = useRouter();
-  const [sending, setSending] = useState(false);
-  // A changed role has a new id, so the old rows must not be used any more.
-  const [refreshing, startRefresh] = useTransition();
-  const isPending = sending || refreshing;
+  // Phones have no room for three columns: the scope goes below the name.
+  const isNarrow = useMediaQuery(PHONE) && hiddenColumn === undefined;
+  const { change, failure, isPending } = useInstantChange();
   const [asking, setAsking] = useState<{
     entry: RoleEntry;
     role?: AssignableRole;
   } | null>(null);
-  const [error, setError] = useState<string>();
-  const entryOf = (id: unknown) => roles.find((role) => role.id === id);
-
-  const refresh = () => startRefresh(() => router.refresh());
-  const isOwn = ({ grantee }: RoleEntry) =>
-    grantee.kind === "USER" && grantee.id === currentUserId;
-
-  async function change(
-    { granteeName }: RoleEntry,
-    send: () => Promise<TypeChangeResult>,
-    text: string,
-    undo?: () => Promise<TypeChangeResult>,
-  ) {
-    setSending(true);
-    setError(undefined);
-    try {
-      const result = await send();
-      if (result.ok) {
-        notifications.show({
-          icon: <IconCheck size={18} aria-hidden />,
-          color: "success",
-          autoClose: undo ? UNDO_TIME : undefined,
-          message: undo ? (
-            <UndoNotice
-              text={text}
-              onUndo={async () => {
-                const undone = await undo();
-                if (undone.ok) refresh();
-                return undone;
-              }}
-            />
-          ) : (
-            text
-          ),
-        });
-        refresh();
-      } else setError(`${granteeName}: ${result.formError}`);
-    } catch {
-      setError("The server did not answer. Load the page again.");
-    }
-    setSending(false);
-  }
+  const byId = new Map(roles.map((role) => [role.id, role]));
+  const entryOf = (id: unknown) => byId.get(String(id));
+  const isOwn = (entry: RoleEntry) => isOwnRole(entry, currentUserId, groups);
 
   /** Replaces the role, or removes it without a new one. */
   function apply({ entry, role }: { entry: RoleEntry; role?: AssignableRole }) {
-    return role
-      ? change(
-          entry,
-          () => onAssign({ ...toNewRole(entry), role }, entry.id),
-          `${entry.granteeName} is now ${ROLE_LABELS[role].toLowerCase()}`,
-        )
-      : change(
-          entry,
-          () => onRemove(entry.id),
-          `${entry.granteeName} no longer has the role ${ROLE_LABELS[entry.role].toLowerCase()}`,
-          () => onAssign(toNewRole(entry)),
-        );
+    const { id, granteeName: subject } = entry;
+    const stored = toNewRole(entry);
+    return change({
+      subject,
+      ...(role
+        ? {
+            send: () => onAssign({ ...stored, role }, id),
+            done: `${subject} is now ${ROLE_LABELS[role].toLowerCase()}`,
+            undo: (newId: string) => onAssign(stored, newId),
+          }
+        : {
+            send: () => onRemove(id),
+            done: `${subject} no longer has the role ${ROLE_LABELS[entry.role].toLowerCase()}`,
+            undo: () => onAssign(stored),
+          }),
+      // Nobody can undo it who has lost the right to.
+      ...(isOwn(entry) && { undo: undefined }),
+    });
   }
+
+  /** Asks first if somebody could be locked out. */
+  const start = (next: { entry: RoleEntry; role?: AssignableRole }) =>
+    isOwn(next.entry) || next.entry.role === "ETL_SERVER"
+      ? setAsking(next)
+      : void apply(next);
 
   const columns: ColumnDef[] = [
     {
       key: "grantee",
-      label: "User or group",
+      label: isNarrow ? "Name" : "User or group",
       linkKey: "href",
+      ...(isNarrow && {
+        minWidth: 90,
+        render: (row) => (
+          <div style={{ overflowWrap: "anywhere" }}>
+            <Anchor component={Link} href={String(row.href)} inherit fw={500}>
+              {String(row.grantee)}
+            </Anchor>
+            <Text size="xs" c="dimmed">
+              {String(row.scope)}
+            </Text>
+          </div>
+        ),
+      }),
     },
     { key: "scope", label: "Applies to" },
     {
       key: "roleLabel",
       label: "Role",
-      width: 220,
+      ...(isNarrow ? { minWidth: 150 } : { width: 220 }),
       render: (row) => {
         const entry = entryOf(row.id);
         if (!entry) return null;
@@ -152,10 +147,7 @@ export function RoleTable({
             onChange={(value) =>
               value &&
               value !== entry.role &&
-              (isOwn(entry) ? setAsking : apply)({
-                entry,
-                role: value as AssignableRole,
-              })
+              start({ entry, role: value as AssignableRole })
             }
           />
         );
@@ -181,9 +173,7 @@ export function RoleTable({
                     color="danger"
                     aria-label={label}
                     disabled={isPending}
-                    onClick={() =>
-                      (isOwn(entry) ? setAsking : apply)({ entry })
-                    }
+                    onClick={() => start({ entry })}
                   >
                     <IconX size={16} aria-hidden />
                   </ActionIcon>
@@ -198,11 +188,7 @@ export function RoleTable({
   return (
     <>
       {/* Why openBIS refused the last change. */}
-      {error && (
-        <Alert color="danger" role="alert" mb="xs">
-          {error}
-        </Alert>
-      )}
+      <SettingsFailure failure={failure} />
       <SortableTable
         data={roles.map((entry) => ({
           id: entry.id,
@@ -214,14 +200,19 @@ export function RoleTable({
           scope: formatScope(entry.scope),
           roleLabel: ROLE_LABELS[entry.role],
         }))}
-        columns={columns.filter(({ key }) => key !== hiddenColumn)}
+        columns={columns.filter(
+          ({ key }) => key !== (isNarrow ? "scope" : hiddenColumn),
+        )}
         rowKey="id"
+        horizontalSpacing={isNarrow ? "xs" : undefined}
         showSearch={false}
+        pageSize={100}
+        listKey={listKey}
         emptyMessage="No roles"
       />
-      {/* Nobody can undo it who has lost the right to. */}
+      {/* What can go wrong with the change. */}
       <ConfirmDialog
-        title="Change your own role"
+        title={asking?.role ? "Change role" : "Remove role"}
         action={asking?.role ? "Change role" : "Remove role"}
         opened={asking !== null}
         onClose={() => setAsking(null)}
@@ -231,8 +222,11 @@ export function RoleTable({
         }}
         onDone={() => setAsking(null)}
       >
-        You can lose access yourself, and then only another administrator can
-        give it back.
+        {asking?.entry.role === "ETL_SERVER" &&
+          `A data store may sign in as ${asking.entry.granteeName}, and could no longer serve files. `}
+        {asking &&
+          isOwn(asking.entry) &&
+          `${asking.entry.grantee.kind === "GROUP" ? `You are in the group ${asking.entry.grantee.id}. ` : ""}You can lose access yourself, and then only another administrator can give it back.`}
       </ConfirmDialog>
     </>
   );

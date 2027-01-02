@@ -2,8 +2,6 @@
 
 import {
   ActionIcon,
-  Alert,
-  Autocomplete,
   Button,
   Group,
   Menu,
@@ -12,8 +10,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCheck, IconPencil, IconX } from "@tabler/icons-react";
+import { IconPencil, IconX } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -25,23 +22,30 @@ import { getRolesOf, GROUPS_HREF, userHref } from "@/lib/access/access";
 import {
   requestGroupChange,
   requestGroupDeletion,
+  requestNewUsers,
 } from "@/lib/access/accessRequests";
-import type { GroupChanges, ServerAccess, UserGroup } from "@/lib/access/model";
+import type { ServerAccess, UserGroup } from "@/lib/access/model";
+import { formatCount } from "@/lib/utils/pluralize";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import { AddRoleButton } from "./AddRoleButton.client";
 import { ConfirmDialog } from "./ConfirmDialog.client";
 import { GroupDialog } from "./GroupDialog.client";
 import { HiddenAccessNotice } from "./HiddenAccessNotice.client";
+import { NewUserDialog } from "./NewUserDialog.client";
 import { RoleTable, type RoleChangeProps } from "./RoleTable.client";
+import { SettingsFailure } from "./SettingsFailure.client";
 import { TypeMenu } from "./TypeMenu.client";
-import { UndoNotice } from "./UndoNotice.client";
+import { showDone } from "./UndoNotice.client";
+import { useInstantChange } from "./useInstantChange";
+import { UserInput } from "./UserInput.client";
 
 export interface GroupPageProps extends RoleChangeProps {
   group: UserGroup;
   access: ServerAccess;
-  /** By default the server does both. */
+  /** By default the server does all of it. */
   onChange?: typeof requestGroupChange;
   onDelete?: typeof requestGroupDeletion;
+  onAddUsers?: typeof requestNewUsers;
 }
 
 /** A group: its members, and the roles all of them have. */
@@ -50,54 +54,43 @@ export function GroupPage({
   access,
   onChange = requestGroupChange,
   onDelete = requestGroupDeletion,
+  onAddUsers = requestNewUsers,
   ...changes
 }: GroupPageProps) {
   const { code, description = "", members } = group;
-  const { canManage, places, users } = access;
+  const { canManage, places, users, currentUserId } = access;
   const router = useRouter();
-  const [dialog, setDialog] = useState<"settings" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<
+    "settings" | "delete" | "leave" | "users" | null
+  >(null);
   const [newMember, setNewMember] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string>();
+  const { change, failure, setFailure, isPending } = useInstantChange();
   const roles = getRolesOf(access.roles ?? [], { kind: "GROUP", id: code });
   const close = () => setDialog(null);
   const isMember = (userId: string) =>
     members.some((member) => member.userId === userId);
-  const names = new Map(
-    users
-      .filter(({ userId }) => !isMember(userId))
-      .map((user) => [user.userId, formatUserName(user)]),
-  );
+  const nameOf = (userId: string) =>
+    formatUserName(users.find((user) => user.userId === userId)) || userId;
 
-  async function change(next: GroupChanges) {
-    const result = await onChange(code, next);
-    if (result.ok) router.refresh();
-    return result;
+  async function addMember(userId: string) {
+    const hasWorked = await change({
+      send: () => onChange(code, { add: [userId] }),
+      done: `${nameOf(userId)} added to ${code}`,
+      undo: () => onChange(code, { remove: [userId] }),
+    });
+    if (hasWorked) setNewMember("");
   }
 
-  async function changeMembers(
-    next: GroupChanges,
-    text: string,
-    undo: GroupChanges,
-  ) {
-    setPending(true);
-    setError(undefined);
-    try {
-      const result = await change(next);
-      if (result.ok) {
-        setNewMember("");
-        notifications.show({
-          icon: <IconCheck size={18} aria-hidden />,
-          color: "success",
-          autoClose: 10_000,
-          message: <UndoNotice text={text} onUndo={() => change(undo)} />,
-        });
-      } else setError(result.formError);
-    } catch {
-      setError("The server did not answer. Load the page again.");
-    }
-    setPending(false);
-  }
+  const removeMember = (userId: string) =>
+    change({
+      send: () => onChange(code, { remove: [userId] }),
+      done: `${nameOf(userId)} removed from ${code}`,
+      // Nobody can undo it who has lost the right to.
+      undo:
+        userId === currentUserId
+          ? undefined
+          : () => onChange(code, { add: [userId] }),
+    });
 
   const columns: ColumnDef[] = [
     { key: "name", label: "Name", linkKey: "href" },
@@ -119,13 +112,11 @@ export function GroupPage({
                     variant="subtle"
                     color="danger"
                     aria-label={`Remove ${row.name} from ${code}`}
-                    disabled={pending}
+                    disabled={isPending}
                     onClick={() =>
-                      void changeMembers(
-                        { remove: [userId] },
-                        `${row.name} removed from ${code}`,
-                        { add: [userId] },
-                      )
+                      userId === currentUserId
+                        ? setDialog("leave")
+                        : void removeMember(userId)
                     }
                   >
                     <IconX size={16} aria-hidden />
@@ -159,7 +150,11 @@ export function GroupPage({
             </Group>
           )}
         </Group>
-        {description && <Text size="sm">{description}</Text>}
+        {description && (
+          <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+            {description}
+          </Text>
+        )}
       </Stack>
       {/* Who is in it, and a new member. */}
       <Stack component="section" gap="xs">
@@ -174,53 +169,46 @@ export function GroupPage({
                 const userId = newMember.trim();
                 if (!userId) return;
                 if (isMember(userId))
-                  return setError(`${userId} is a member already.`);
-                void changeMembers(
-                  { add: [userId] },
-                  `${names.get(userId) ?? userId} added to ${code}`,
-                  { remove: [userId] },
-                );
+                  return setFailure({
+                    text: `${userId} is a member already.`,
+                  });
+                void addMember(userId);
               }}
             >
               <Group gap="xs" wrap="nowrap">
-                <Autocomplete
+                <UserInput
                   size="xs"
                   aria-label="User ID of a new member"
-                  placeholder="User ID"
-                  limit={50}
-                  data={[...names.keys()]}
-                  filter={({ options, search }) =>
-                    options.filter(
-                      (option) =>
-                        "value" in option &&
-                        `${option.value} ${names.get(option.value) ?? ""}`
-                          .toLowerCase()
-                          .includes(search.trim().toLowerCase()),
-                    )
-                  }
+                  placeholder="User ID or name"
+                  users={users.filter(({ userId }) => !isMember(userId))}
                   value={newMember}
                   onChange={setNewMember}
-                  disabled={pending}
+                  disabled={isPending}
                 />
                 <Button
                   type="submit"
                   variant="default"
                   size="xs"
                   flex="none"
-                  loading={pending}
+                  loading={isPending}
                 >
                   Add member
+                </Button>
+                <Button
+                  variant="default"
+                  size="xs"
+                  flex="none"
+                  disabled={isPending}
+                  onClick={() => setDialog("users")}
+                >
+                  Add several
                 </Button>
               </Group>
             </form>
           )}
         </Group>
         {/* Why openBIS refused the last change. */}
-        {error && (
-          <Alert color="danger" role="alert">
-            {error}
-          </Alert>
-        )}
+        <SettingsFailure failure={failure} />
         {members.length > 0 && (
           <SortableTable
             data={members.map((member) => ({
@@ -231,6 +219,7 @@ export function GroupPage({
             columns={columns}
             rowKey="userId"
             showSearch={false}
+            pageSize={100}
           />
         )}
       </Stack>
@@ -243,6 +232,7 @@ export function GroupPage({
           {canManage && (
             <AddRoleButton
               grantee={{ kind: "GROUP", id: code }}
+              roles={roles}
               places={places}
               withServer
               onAssign={changes.onAssign}
@@ -256,6 +246,8 @@ export function GroupPage({
             <RoleTable
               roles={roles}
               canManage={canManage}
+              currentUserId={currentUserId}
+              groups={access.groups}
               hiddenColumn="grantee"
               {...changes}
             />
@@ -266,8 +258,14 @@ export function GroupPage({
         stored={{ code, description }}
         opened={dialog === "settings"}
         onClose={close}
-        onSubmit={(settings) => change({ description: settings.description })}
-        onDone={close}
+        onSubmit={({ description: text }) =>
+          onChange(code, { description: text })
+        }
+        onDone={() => {
+          close();
+          showDone(`Description of ${code} saved`);
+          router.refresh();
+        }}
       />
       <ConfirmDialog
         title="Delete group"
@@ -276,17 +274,41 @@ export function GroupPage({
         onClose={close}
         onConfirm={() => onDelete(code)}
         onDone={() => {
-          notifications.show({
-            icon: <IconCheck size={18} aria-hidden />,
-            color: "success",
-            message: `${code} deleted`,
-          });
+          showDone(`${code} deleted`);
           router.push(GROUPS_HREF);
         }}
       >
         Delete {code}? Its members lose the roles they have through the group.
         This cannot be undone.
+        {isMember(currentUserId) &&
+          " You are a member, and can lose access yourself. Then only another administrator can give it back."}
       </ConfirmDialog>
+      <ConfirmDialog
+        title="Leave group"
+        action="Leave group"
+        opened={dialog === "leave"}
+        onClose={close}
+        onConfirm={async () => {
+          await removeMember(currentUserId);
+          return { ok: true, code };
+        }}
+        onDone={close}
+      >
+        You lose the roles you have through {code}. If you lose access, only
+        another administrator can give it back.
+      </ConfirmDialog>
+      <NewUserDialog
+        knownIds={users.map(({ userId }) => userId)}
+        groupCode={code}
+        opened={dialog === "users"}
+        onClose={close}
+        onSubmit={onAddUsers}
+        onDone={({ userIds }) => {
+          close();
+          showDone(`${formatCount(userIds.length, "user")} added to ${code}`);
+          router.refresh();
+        }}
+      />
     </Stack>
   );
 }

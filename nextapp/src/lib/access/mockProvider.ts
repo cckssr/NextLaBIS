@@ -6,10 +6,11 @@ import { mockGroups, mockRoles, mockUsers } from "@/lib/mocks/mockAccess";
 import { getMockProjects, getMockSpaces } from "@/lib/mocks/mockEntities";
 import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
 import { formatUserName } from "@/lib/utils/userFunctions";
-import { getRolesIn, toScopeCodes } from "./access";
+import { getRolesIn, ROLE_GONE, toScopeCodes } from "./access";
 import type {
   GroupChanges,
   NewRole,
+  NewUsers,
   RoleEntry,
   ServerAccess,
   SpaceAccess,
@@ -64,16 +65,25 @@ export const getSpaceAccessMock = (spaceCode: string): SpaceAccess => ({
   places: getPlaces().filter((place) => toScopeCodes(place)[0] === spaceCode),
 });
 
-/** See `createUser`. */
-export function createUserMock(userId: string): TypeChangeResult {
+/** See `createUsers`. */
+export function createUsersMock({
+  userIds,
+  groupCode,
+}: NewUsers): TypeChangeResult {
   const access = load();
-  if (access.users.some((user) => user.userId === userId))
-    return refuse("This user is in openBIS already.");
+  const added = userIds.filter(
+    (id) => !access.users.some(({ userId }) => userId === id),
+  );
   access.users = [
     ...access.users,
-    { userId, isActive: true, registrationDate: new Date() },
+    ...added.map((userId) => ({
+      userId,
+      isActive: true,
+      registrationDate: new Date(),
+    })),
   ].sort((a, b) => a.userId.localeCompare(b.userId));
-  return { ok: true, code: userId };
+  if (groupCode) changeGroupMock(groupCode, { add: userIds });
+  return { ok: true, code: userIds[0] };
 }
 
 /** See `setUserActive`. */
@@ -171,7 +181,13 @@ export function assignRoleMock(
     return refuse(
       "openBIS does not have this user. An administrator of the server can add users.",
     );
+  if (
+    replacedId !== undefined &&
+    !access.roles.some(({ id }) => id === replacedId)
+  )
+    return refuse(ROLE_GONE);
   const others = access.roles.filter(({ id }) => id !== replacedId);
+  const id = crypto.randomUUID();
   if (
     others.some(
       (entry) =>
@@ -185,7 +201,7 @@ export function assignRoleMock(
   access.roles = [
     ...others,
     {
-      id: crypto.randomUUID(),
+      id,
       grantee,
       granteeName: grantee.kind === "USER" ? formatUserName(user) : grantee.id,
       scope,
@@ -196,7 +212,7 @@ export function assignRoleMock(
       a.scope.localeCompare(b.scope) ||
       a.granteeName.localeCompare(b.granteeName),
   );
-  return { ok: true, code: grantee.id };
+  return { ok: true, code: id };
 }
 
 /** See `removeRole`. */

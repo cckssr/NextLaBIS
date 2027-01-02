@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
-import { mockGroups, mockUsers } from "@/lib/mocks/mockAccess";
+import { mockGroups, mockRoles, mockUsers } from "@/lib/mocks/mockAccess";
 import { AddRoleButton } from "./AddRoleButton.client";
 
 const meta = {
@@ -66,6 +66,45 @@ export const ForASpace: Story = {
     ).toHaveValue("/SPACE_ONE");
     await userEvent.click(dialog.getByRole("button", { name: "Add role" }));
     await expect(await dialog.findAllByText("Required")).toHaveLength(2);
+  },
+};
+
+/** Two roles in one place would only confuse. */
+export const ReplacesARole: Story = {
+  args: { grantee: { kind: "GROUP", id: "MAGNETISM" }, roles: mockRoles },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add role" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.click(
+      dialog.getByRole("combobox", { name: /^Applies to/ }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "/SPACE_ONE" }),
+    );
+    await expect(
+      dialog.getByRole("checkbox", { name: /^Replace the role user/ }),
+    ).toBeChecked();
+    const role = dialog.getByRole("combobox", { name: /^Role/ });
+    await userEvent.click(role);
+    await userEvent.click(await screen.findByRole("option", { name: /^User/ }));
+    const replace = dialog.getByRole("button", { name: "Replace role" });
+    await userEvent.click(replace);
+    await expect(
+      await dialog.findByText("Assigned there already"),
+    ).toBeInTheDocument();
+    await userEvent.click(role);
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Observer/ }),
+    );
+    await userEvent.click(replace);
+    await expect(args.onAssign).toHaveBeenCalledWith(
+      {
+        grantee: { kind: "GROUP", id: "MAGNETISM" },
+        scope: "/SPACE_ONE",
+        role: "OBSERVER",
+      },
+      "3",
+    );
   },
 };
 

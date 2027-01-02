@@ -32,6 +32,7 @@ const meta = {
     access,
     onActivate: fn(succeed),
     onDelete: fn(succeed),
+    onChangeGroup: fn(succeed),
   },
 } satisfies Meta<typeof UserPage>;
 

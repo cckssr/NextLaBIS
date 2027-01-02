@@ -57,7 +57,7 @@ export interface ServerAccess {
 /** Who can get a role, as far as openBIS tells it. */
 export interface GranteeChoices {
   users: readonly PersonRef[];
-  groups: readonly Pick<UserGroup, "code">[] | null;
+  groups: readonly UserGroup[] | null;
 }
 
 /** Who has access to a space. */
@@ -71,6 +71,13 @@ export interface SpaceAccess {
   currentUserId: string;
   /** The space and its projects. */
   places: RoleScope[];
+}
+
+/** Users to add, and the group they come into. */
+export interface NewUsers {
+  /** Login names. Those of users who are in openBIS already stay as they are. */
+  userIds: string[];
+  groupCode?: string;
 }
 
 export interface GroupChanges {

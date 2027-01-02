@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen, within } from "storybook/test";
 
 import type { TypeChangeResult } from "@/lib/masterdata/typeSettings";
 import { mockGroups, mockRoles, mockUsers } from "@/lib/mocks/mockAccess";
@@ -27,6 +27,7 @@ const meta = {
     },
     onChange: fn(succeed),
     onDelete: fn(succeed),
+    onAddUsers: fn(async () => succeed("")),
   },
 } satisfies Meta<typeof GroupPage>;
 
@@ -56,6 +57,49 @@ export const RemoveMember: Story = {
     await expect(args.onChange).toHaveBeenCalledWith("MAGNETISM", {
       remove: ["sophia.davis"],
     });
+  },
+};
+
+/** An administrator can depend on the group for that right. */
+export const Leave: Story = {
+  args: {
+    access: { ...meta.args.access, currentUserId: "sophia.davis" },
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove Prof. Davis from MAGNETISM" }),
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.click(dialog.getByRole("button", { name: "Leave group" }));
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+};
+
+/** E.g. the list of a course. */
+export const AddSeveral: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add several" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(
+      dialog.getByLabelText(/^User IDs/),
+      "bob.smith{Enter}emma.fischer",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Add users" }));
+    await expect(args.onAddUsers).toHaveBeenCalledWith({
+      userIds: ["bob.smith", "emma.fischer"],
+      groupCode: "MAGNETISM",
+    });
+  },
+};
+
+export const LongText: Story = {
+  args: {
+    group: {
+      code: "MAGNETOMETRY_".repeat(7),
+      description: "Magnetometry".repeat(20),
+      members: [],
+    },
   },
 };
 

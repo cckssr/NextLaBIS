@@ -40,6 +40,17 @@ export const Mobile: Story = {
   },
 };
 
+/** The list keeps its filter only with the Back button of the browser. */
+export const MobileDetails: Story = {
+  ...Mobile,
+  parameters: at("/settings/property-types/NAME"),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Property types" }),
+    ).toHaveAttribute("href", "/settings/property-types");
+  },
+};
+
 /** The overview lists the pages itself. */
 export const Overview: Story = {
   parameters: at("/settings"),

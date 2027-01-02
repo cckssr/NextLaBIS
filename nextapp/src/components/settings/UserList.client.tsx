@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Group, Stack, Title } from "@mantine/core";
+import { Badge, Button, Group, Select, Stack, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
@@ -12,24 +12,34 @@ import {
 } from "@/components/shared/SortableTable/SortableTable.client";
 import {
   filterByText,
+  filterUsers,
   getGroupsOf,
   getRolesOf,
   userHref,
+  type UserFilter,
 } from "@/lib/access/access";
-import { requestNewUser } from "@/lib/access/accessRequests";
-import type { ServerAccess } from "@/lib/access/model";
+import { requestNewUsers } from "@/lib/access/accessRequests";
+import type { NewUsers, ServerAccess } from "@/lib/access/model";
 import { formatCount } from "@/lib/utils/pluralize";
 import { formatUserName } from "@/lib/utils/userFunctions";
 import { NewUserDialog } from "./NewUserDialog.client";
 import { TypeListFilter } from "./TypeListFilter.client";
+import { showDone } from "./UndoNotice.client";
 import { useAddressState } from "./useAddressState";
+
+const FILTER_LABELS: Record<UserFilter, string> = {
+  all: "All users",
+  active: "Active",
+  inactive: "Inactive",
+  withoutRole: "Without a role",
+};
 
 export interface UserListProps extends Pick<
   ServerAccess,
   "users" | "groups" | "roles" | "canManage"
 > {
   /** By default the server does it. */
-  onCreate?: typeof requestNewUser;
+  onCreate?: typeof requestNewUsers;
 }
 
 /** All users of the server that the user may see. */
@@ -38,20 +48,37 @@ export function UserList({
   groups,
   roles,
   canManage,
-  onCreate = requestNewUser,
+  onCreate = requestNewUsers,
 }: UserListProps) {
   const router = useRouter();
   const [opened, dialog] = useDisclosure();
   const address = useAddressState();
   const text = address.get("q") ?? "";
+  // openBIS 20.10 tells only administrators who has a role.
+  const filters = (Object.keys(FILTER_LABELS) as UserFilter[]).filter(
+    (value) => value !== "withoutRole" || (groups && roles),
+  );
+  const filter =
+    filters.find((value) => value === address.get("show")) ?? "all";
   // Typing goes on while a long list is drawn.
   const shownText = useDeferredValue(text);
   const shown = filterByText(
-    users,
+    filterUsers({ users, groups, roles }, filter),
     shownText,
     (user) =>
       `${user.userId} ${formatUserName(user)} ${user.email ?? ""} ${user.isActive ? "" : "inactive"}`,
   );
+
+  function finishAdding({ userIds, groupCode }: NewUsers) {
+    // A new user needs a role next.
+    if (userIds.length === 1 && !groupCode)
+      return router.push(userHref(userIds[0]));
+    dialog.close();
+    showDone(
+      `${formatCount(userIds.length, "user")} added${groupCode ? ` to ${groupCode}` : ""}`,
+    );
+    router.refresh();
+  }
 
   const columns: ColumnDef[] = [
     { key: "name", label: "Name", linkKey: "href" },
@@ -86,7 +113,7 @@ export function UserList({
             leftSection={<IconPlus size={16} aria-hidden />}
             onClick={dialog.open}
           >
-            Add user
+            Add users
           </Button>
         )}
       </Group>
@@ -94,10 +121,23 @@ export function UserList({
         placeholder="Name, user ID, or email"
         defaultText={text}
         onTextChange={(value) => address.set("q", value)}
-        scope="all"
-        onScopeChange={() => undefined}
         result={formatCount(shown.length, "user")}
-      />
+      >
+        {/* Who cannot sign in, for example. */}
+        <Select
+          aria-label="Which users"
+          data={filters.map((value) => ({
+            value,
+            label: FILTER_LABELS[value],
+          }))}
+          value={filter}
+          onChange={(value) =>
+            address.set("show", !value || value === "all" ? "" : value)
+          }
+          allowDeselect={false}
+          w={170}
+        />
+      </TypeListFilter>
       <SortableTable
         data={shown.map((user) => ({
           userId: user.userId,
@@ -114,14 +154,17 @@ export function UserList({
         columns={columns}
         rowKey="userId"
         showSearch={false}
+        pageSize={100}
+        listKey={`${filter} ${shownText}`}
         emptyMessage="No user matches the filter"
       />
       <NewUserDialog
+        knownIds={users.map(({ userId }) => userId)}
+        groupCodes={groups?.map(({ code }) => code)}
         opened={opened}
         onClose={dialog.close}
         onSubmit={onCreate}
-        // A new user needs a role next.
-        onDone={(userId) => router.push(userHref(userId))}
+        onDone={finishAdding}
       />
     </Stack>
   );

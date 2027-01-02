@@ -52,7 +52,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
     ],
   },
   {
-    label: "Server",
+    label: "Access",
     pages: [
       {
         href: USERS_HREF,
@@ -61,7 +61,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       },
       {
         href: GROUPS_HREF,
-        label: "Groups",
+        label: "User groups",
         description: "Users who get their roles together",
       },
       {
@@ -73,6 +73,12 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
     ],
   },
 ];
+
+/** The page with this address, or the list that leads to it. */
+export const findSettingsPage = (pathname: string) =>
+  SETTINGS_GROUPS.flatMap(({ pages }) => pages).find(({ href }) =>
+    isSettingsPageOpen(href, pathname),
+  );
 
 /** Whether the page, or one below it, is open. */
 export const isSettingsPageOpen = (href: string, pathname: string) =>
