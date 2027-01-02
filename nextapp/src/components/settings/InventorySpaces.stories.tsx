@@ -37,16 +37,30 @@ export const Default: Story = {
     await expect(
       await screen.findByText("SPACE_ONE: Inventory"),
     ).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      "SPACE_ONE",
+      "NOTEBOOK",
+    );
   },
 };
 
 /** The text of the filter is in the address. */
 export const Filtered: Story = {
   parameters: {
-    nextjs: { appDirectory: true, navigation: { query: { q: "saf" } } },
+    nextjs: { appDirectory: true, navigation: { query: { q: "one space" } } },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1 space")).toBeVisible();
+  },
+};
+
+export const NoMatch: Story = {
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { query: { q: "nowhere" } } },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("No space matches the filter")).toBeVisible();
   },
 };
 
@@ -71,4 +85,10 @@ export const Refused: Story = {
 /** Without the ELN, nothing reads the setting. */
 export const WithoutEln: Story = { args: { spaces: null } };
 
-export const WithoutRights: Story = { args: { canChange: false } };
+/** openBIS does not show the settings to others either. */
+export const WithoutRights: Story = {
+  args: { spaces: null, canChange: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Only administrators/)).toBeVisible();
+  },
+};

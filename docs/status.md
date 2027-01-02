@@ -28,7 +28,7 @@ The project is in **Phase 1**: without `OPENBIS_URL`, the development server sho
 | Dashboard | Spaces, and the pages opened last |
 | Quick search in the header | Built, also with `OPENBIS_URL` |
 | Search page | Text search in every kind, filters, and the advanced search, also with `OPENBIS_URL` |
-| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL`. The same goes for users, groups, and roles |
+| Settings | Object, collection, dataset, and property types, and also vocabularies can be read, and administrators can create, change, and delete them, also with `OPENBIS_URL`. The same goes for users, groups, roles, and the inventory |
 | User page | Placeholder |
 | API adapter | Reads the server version, the user, everything the entity pages and the dashboard show, files, the history, and the navigation tree; searches entities of every kind; reads, creates, changes, and deletes types and property types; creates objects, collections, projects, spaces, and datasets, uploads, moves, and deletes files, saves changes of entities, moves, freezes, and deletes them, changes their tags, and adds comments, for openBIS 7 and 20.10 |
 | Authentication | Login with user and password and logout built, active with `OPENBIS_URL` |

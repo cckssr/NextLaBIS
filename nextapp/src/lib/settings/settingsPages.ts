@@ -66,12 +66,15 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         href: GROUPS_HREF,
         label: "User groups",
         description: "Users who get their roles together",
+        // openBIS shows others nothing, or only themselves.
+        isForAdministrators: true,
       },
       {
         href: ROLES_HREF,
         label: "Roles",
         description:
           "Who may do what on the server, in a space, or in a project",
+        isForAdministrators: true,
       },
     ],
   },

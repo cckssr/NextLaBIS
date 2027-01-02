@@ -114,6 +114,7 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **openBIS 20.10 removes all roles of a user who is deactivated.** Activating does not bring them back. openBIS 7 keeps them, but sessions that are open go on. The dialog names the one that applies (`losesRoles`).
 - **Only a user who has created nothing can be deleted.** openBIS gives no reason, so `toAccessFailure` explains it and suggests deactivating.
 - **Administrators cannot lock themselves out.** openBIS refuses to deactivate or delete the own account, and to remove the own role as administrator of the server. The account `system` belongs to openBIS and has no actions.
+- **Only administrators find groups and roles in the menus.** Administrators of a space manage its roles on its page.
 - **openBIS decides who sees what.** 20.10 shows groups and roles only to administrators, and 7 shows others only some users. The pages say so instead of showing empty lists (`HiddenAccessNotice`). A user ID can be typed in even if it is not in the list.
 
 ## Inventory

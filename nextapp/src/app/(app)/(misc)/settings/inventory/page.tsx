@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { InventorySpaces } from "@/components/settings/InventorySpaces.client";
-import { getCanChangeInventory, getInventory } from "@/lib/eln/getInventory";
+import { getInventory } from "@/lib/eln/getInventory";
+import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 
 export const metadata: Metadata = { title: "Inventory" };
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Inventory" };
 export default async function InventoryPage() {
   const [{ spaces }, canChange] = await Promise.all([
     getInventory(),
-    getCanChangeInventory(),
+    getCanManageTypes(),
   ]);
   return <InventorySpaces spaces={spaces} canChange={canChange} />;
 }
