@@ -33,6 +33,12 @@ const PATTERNS: [OpenbisErrorCategory, RegExp][] = [
     "conflict",
     /^(Space|Project|Experiment) already exists in the database and needs to be unique/s,
   ],
+  ["validation", /^Following persons unknown by the authentication service/s],
+  ["conflict", /^User with User Id \[.*\] already exists/s],
+  ["conflict", /^(Role assignment|Authorization group) already exists in /is],
+  // An administrator cannot lock themselves out.
+  ["conflict", /^For safety reason you cannot give away your own omnipotence/s],
+  ["conflict", /^You can ?not (deactivate yourself|remove your own user)/s],
   ["conflict", /^Circular dependency found: /s],
   ["conflict", /^(Project|Space) '[^']*' is being used\./s],
   ["conflict", /^Project '[^']*' can not be deleted because /s],

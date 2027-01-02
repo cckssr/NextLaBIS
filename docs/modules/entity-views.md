@@ -210,6 +210,10 @@ openBIS does not store changes. It stores for each value and each link from when
 - **"Use this value" selects an old value**, and a bar at the bottom counts them. *Edit with these values* opens the page of the entity in edit mode, with the old values as unsaved changes (`proposals` of `EntityPropertyFields`). Selecting and opening save nothing. Saving works as always, with the check of rights and conflicts, and adds a new entry to the history. The address has only the properties and the time (`?use=…&use=…&at=…`); the server looks up the values, so a link cannot bring in others. Unsaved changes of an earlier visit stay, and the old values are added to them, so values of different times can be combined.
 - **There is no way to restore a whole state.** It would also undo corrections of other people that the user does not see.
 
+## Access to a space
+
+The section *Access* of a space lists who has which role in the space and its projects (`RoleTable`); its administrators add, change, and remove roles there (`AddRoleButton`). Roles for the whole server are not in it, because only administrators of the server could change them. Rules are the same as on the [pages of the settings](settings.md#users-groups-and-roles). openBIS 20.10 tells only administrators who has access, so others do not get the section.
+
 ## Comments
 
 Pages of collections, objects, and datasets have a *Comments* section if the type has the comment log of the ELN (`XMLCOMMENTS`, on 20.10 `$XMLCOMMENTS`). The property itself is not shown among the others.

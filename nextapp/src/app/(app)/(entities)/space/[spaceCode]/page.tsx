@@ -7,6 +7,9 @@ import { DescribedEntityPage } from "@/components/entities/page/DescribedEntityP
 import { EntityListTable } from "@/components/entities/tables/EntityListTable.client";
 import { EntityTable } from "@/components/entities/tables/EntityTable.client";
 import { Breadcrumbs } from "@/components/entities/page/Breadcrumbs.client";
+import { AddRoleButton } from "@/components/settings/AddRoleButton.client";
+import { RoleTable } from "@/components/settings/RoleTable.client";
+import { getSpaceAccess } from "@/lib/access/getAccess";
 import { getBreadcrumbs } from "@/lib/breadcrumbs/getBreadcrumbs";
 import { countContents } from "@/lib/entities/deletion";
 import { getActionRights } from "@/lib/entities/getActionRights";
@@ -37,9 +40,10 @@ export default async function SpaceOverviewPage({
   params,
 }: SpaceOverviewPageProps) {
   const { spaceCode } = await params;
-  const [overview, crumbs] = await Promise.all([
+  const [overview, crumbs, access] = await Promise.all([
     getSpaceOverview(spaceCode),
     getBreadcrumbs("SPACE", spaceCode),
+    getSpaceAccess(spaceCode),
   ]);
   if (!overview) notFound();
   const { space, projects, objects, draftKey, canEdit, canCreate } = overview;
@@ -85,6 +89,25 @@ export default async function SpaceOverviewPage({
                 ),
               }
             : undefined,
+        // openBIS 20.10 tells it only to administrators.
+        access: access
+          ? {
+              count: access.roles.length,
+              actions: access.canManage && (
+                <AddRoleButton
+                  choices={access.choices}
+                  places={access.places}
+                />
+              ),
+              content: (
+                <RoleTable
+                  roles={access.roles}
+                  canManage={access.canManage}
+                  currentUserId={access.currentUserId}
+                />
+              ),
+            }
+          : undefined,
       }}
     />
   );

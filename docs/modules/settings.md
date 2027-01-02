@@ -1,15 +1,16 @@
 ---
 title: Settings
-description: Pages for the types of the server, how administrators change them, where all administration belongs, and how to add a page.
+description: Pages for the types, users, groups, and roles of the server, how administrators change them, where all administration belongs, and how to add a page.
 sidebar:
   order: 9
 covers:
   - nextapp/src/components/settings
   - nextapp/src/lib/settings
   - nextapp/src/lib/masterdata
+  - nextapp/src/lib/access
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/access/`, `nextapp/src/lib/openbis/access.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -28,6 +29,9 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/vocabularies`                                        | `VocabularyList`   | All vocabularies, with the number of terms and property types; administrators can create one |
 | `/settings/vocabularies/<code>`                                 | `VocabularyPage`   | Terms of a vocabulary, and the property types that have it                                   |
 | `/settings/vocabularies/<code>/edit`                            | `TermEditor`       | The same terms to change; other users than administrators get the vocabulary instead         |
+| `/settings/users`, `/settings/users/<user ID>`                  | `UserList`, `UserPage` | All users, and the groups and roles of one                                               |
+| `/settings/groups`, `/settings/groups/<code>`                   | `GroupList`, `GroupPage` | All groups, and the members and roles of one                                           |
+| `/settings/roles`                                               | `RoleList`         | Every role on the server                                                                     |
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
 
@@ -91,3 +95,17 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **Official is final.** Users without administration rights can only add unofficial terms. An administrator can approve them, and openBIS cannot take that back, so the column shows up only while something waits for approval.
 - **Internal vocabularies accept new terms,** but openBIS refuses every change of their settings. Its own terms are locked: openBIS 7.1 would let an administrator remove them, although the ELN needs them.
 - **A vocabulary with a property type cannot be deleted,** and there is no trash for it.
+
+## Users, groups, and roles
+
+`lib/access/` holds the rules and the domain functions; `changeAccess.ts` is called by `/api/users`, `/api/groups`, and `/api/roles`. Administrators of the server manage all of it. Who has access to a space is also on its [page](entity-views.md#access-to-a-space).
+
+- **A user comes from the login service,** e.g. LDAP or the password file of openBIS. `NewUserDialog` therefore asks only for the user ID, and openBIS refuses one that the service does not know. Name and email come from there, too; the API can change neither them nor a password.
+- **Without a role, a user cannot sign in,** so the page of a new user opens next and says so.
+- **Roles that lock a user out are not offered.** openBIS accepts *User* and *Power user* for the whole server, but then refuses the login (`getRoleChoices`). Such roles that exist are shown and can be removed.
+- **A role is replaced, not changed,** because openBIS cannot change one. Both steps are one transaction, and `RoleTable` stays locked until it has the ID of the new role.
+- **Removing a role or a member can be undone** in the notification. Changing one's own role asks first, because the user could lose the right to take it back.
+- **openBIS 20.10 removes all roles of a user who is deactivated.** Activating does not bring them back. openBIS 7 keeps them, but sessions that are open go on. The dialog names the one that applies (`losesRoles`).
+- **Only a user who has created nothing can be deleted.** openBIS gives no reason, so `toAccessFailure` explains it and suggests deactivating.
+- **Administrators cannot lock themselves out.** openBIS refuses to deactivate or delete the own account, and to remove the own role as administrator of the server. The account `system` belongs to openBIS and has no actions.
+- **openBIS decides who sees what.** 20.10 shows groups and roles only to administrators, and 7 shows others only some users. The pages say so instead of showing empty lists (`HiddenAccessNotice`). A user ID can be typed in even if it is not in the list.

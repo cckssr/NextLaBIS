@@ -1,3 +1,4 @@
+import { GROUPS_HREF, ROLES_HREF, USERS_HREF } from "@/lib/access/access";
 import {
   PROPERTY_TYPES_HREF,
   typeListHref,
@@ -47,6 +48,27 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         href: VOCABULARIES_HREF,
         label: "Vocabularies",
         description: "Lists of terms that a field lets users choose from",
+      },
+    ],
+  },
+  {
+    label: "Server",
+    pages: [
+      {
+        href: USERS_HREF,
+        label: "Users",
+        description: "Who can use openBIS, with their groups and roles",
+      },
+      {
+        href: GROUPS_HREF,
+        label: "Groups",
+        description: "Users who get their roles together",
+      },
+      {
+        href: ROLES_HREF,
+        label: "Roles",
+        description:
+          "Who may do what on the server, in a space, or in a project",
       },
     ],
   },
