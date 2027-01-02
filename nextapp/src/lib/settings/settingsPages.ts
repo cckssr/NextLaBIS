@@ -1,3 +1,4 @@
+import { ACCESS_TOKENS_HREF } from "@/lib/accessTokens/accessToken";
 import {
   PROPERTY_TYPES_HREF,
   typeListHref,
@@ -20,6 +21,16 @@ export const SETTINGS_HREF = "/settings";
 
 /** Every page of the settings, as the header, the navigation, and the overview list them. */
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
+  {
+    label: "Personal",
+    pages: [
+      {
+        href: ACCESS_TOKENS_HREF,
+        label: "Access tokens",
+        description: "Let scripts and programs work with openBIS as you",
+      },
+    ],
+  },
   {
     label: "Data model",
     pages: [

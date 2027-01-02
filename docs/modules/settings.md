@@ -7,9 +7,10 @@ covers:
   - nextapp/src/components/settings
   - nextapp/src/lib/settings
   - nextapp/src/lib/masterdata
+  - nextapp/src/lib/accessTokens
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/accessTokens/`, `nextapp/src/lib/openbis/accessTokens.ts`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -20,6 +21,7 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | Address                                                         | Component          | Content                                                                                      |
 | --------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
 | `/settings`                                                     | `SettingsOverview` | All pages with what they are for                                                             |
+| `/settings/access-tokens`                                       | `AccessTokenList`  | Access tokens of the user, to create and to revoke them                                      |
 | `/settings/object-types`, `/collection-types`, `/dataset-types` | `EntityTypeList`   | All types of a kind; administrators can create one                                           |
 | `/settings/object-types/<code>`, …                              | `EntityTypePage`   | Properties of a type, and the form they make                                                 |
 | `/settings/object-types/<code>/edit`, …                         | `TypeFieldEditor`  | The same properties to change; other users than administrators get the type instead          |
@@ -30,6 +32,16 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/vocabularies/<code>/edit`                            | `TermEditor`       | The same terms to change; other users than administrators get the vocabulary instead         |
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
+
+## Access tokens
+
+With a personal access token, a program signs in to openBIS as the user, without the password. `getAccessTokens` loads them, `POST /api/access-tokens` creates one, and `DELETE /api/access-tokens/<id>` revokes one. The menu of the user links to the page, too.
+
+- **The secret is shown once,** after the creation. In openBIS, it is also the permId of the token, and every search returns it. The list therefore gets a hash as id, and the server finds the token by it.
+- **The server limits the validity,** to 30 days by default. openBIS cuts a longer one without an error, so the calendar ends at the limit, and the dialog shows the end that openBIS has stored.
+- **A token cannot be changed,** only revoked. openBIS has no update for it.
+- **Administrators of the server see and can revoke the tokens of all users.** openBIS returns only their own to others. The switch _All users_ is there as soon as somebody else has a token.
+- **A server can switch tokens off.** The page then says so.
 
 ## Types
 

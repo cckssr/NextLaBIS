@@ -36,6 +36,7 @@ Domain words that only look similar are fine: a lab "sample" in a type code such
 - **JSON-RPC**: transport of the V3 API: `POST` with `{ method, params, id, jsonrpc: "2.0" }`. DTOs are JSON objects carrying an `@type` field with the Java class name (e.g. `as.dto.sample.Sample`).
 - **DTO**: a data transfer object of the V3 API, named by its Java package (`as.dto.<area>.<Class>`). Read DTOs (e.g. `Sample`), creation DTOs (`SampleCreation`), update DTOs (`SampleUpdate`), id DTOs (`SamplePermId`, `SampleIdentifier`).
 - **Session token**: string returned by `login`; the first parameter of every V3 call. Used on the server only.
+- **Personal access token**: a token with a name and an end that a user creates, so that a program can sign in as this user without the password. It is used like a session token.
 - **Fetch options**: part of a V3 request that says which related data to load with an entity (properties, type, parents, history, …). Anything not requested is absent from the response, not empty.
 - **Search criteria**: part of a V3 search request (`search<Entity>s`) that filters entities, e.g. by code, type, property value or registration date.
 - **ELN-LIMS**: the electronic lab notebook / LIMS web UI shipped with openBIS. Several conventions NextLaBIS follows (sections, custom widgets, `$`-prefixed internal property codes) come from it. It labels some collections "Experiment" and their objects "Experimental step"; technically they are collections and objects.

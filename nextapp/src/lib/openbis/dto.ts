@@ -26,6 +26,17 @@ export interface PersonDto {
   email: string | null;
 }
 
+/** A personal access token. */
+export interface AccessTokenDto {
+  /** The secret itself. */
+  permId: { permId: string };
+  sessionName: string;
+  validToDate: number;
+  registrationDate: number;
+  accessDate: number | null;
+  owner: Ref<PersonDto> | null;
+}
+
 export interface RoleAssignmentDto {
   role: OpenbisRole;
   roleLevel: OpenbisRoleLevel;

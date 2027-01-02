@@ -25,6 +25,9 @@ export const Default: Story = {
     const account = await screen.findByText("Dr. Garcia (maria.garcia)");
     await waitFor(() => expect(account).toBeVisible());
     await expect(screen.getByText("NextLaBIS 1.2.3")).toBeVisible();
+    await expect(
+      screen.getByRole("menuitem", { name: "Access tokens" }),
+    ).toHaveAttribute("href", "/settings/access-tokens");
     await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
     await expect(args.onSignOut).toHaveBeenCalledOnce();
   },

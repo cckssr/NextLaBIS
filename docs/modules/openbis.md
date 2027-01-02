@@ -36,6 +36,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `entityRequests.ts` | Names of the requests per entity kind; `sendUpdate` sends an update of any fields |
 | `sendFreeze.ts` | Freezes an entity, or only its files |
 | `sendMove.ts`, `fetchMovePlaces.ts` | Moves an entity, and lists where the user may move it |
+| `accessTokens.ts` | Lists, creates, and revokes [personal access tokens](settings.md#access-tokens) |
 | `sendDeletion.ts` | Deletes an entity, and restores it from the trash |
 | `sendTagPatch.ts`, `fetchOwnTags.ts` | Changes the tags of the user on an entity, and lists all tags of the user |
 | `createEntity.ts` | Creates an object, a collection, a project, or a space in one request |
@@ -104,6 +105,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 - **With home spaces, almost every user can therefore create spaces.** The ELN makes each user it registers the administrator of a space of their own. They get no access to the data of others this way, but they can fill the server with spaces and take codes, which are unique on the whole server. The ELN shows its button only to administrators of the server, which hides the right but does not remove it; NextLaBIS shows it to everyone who has the right. To restrict it, the operator of openBIS adds the line `CREATE_SPACE: INSTANCE_ADMIN` to the file `etc/capabilities` of the application server and restarts it (tested with 7.1.0 and 20.10.13). NextLaBIS cannot ask for this setting, so it still offers the form, and openBIS refuses to save it.
 - **openBIS hides linked objects without a hint**: those the user may not see, and those in the trash. A property with several objects then holds a shorter list, one with a single object looks unset, and saving it would remove the hidden links for good. The history still has them, those in the trash as a number instead of a permId, which no request resolves. `findHiddenLinks` compares both before saving, so changing a list of objects or an unset object property loads the history of the entity. On 20.10 the history does not load while a linked object is in the trash, so saving is refused without naming the reason. Once that object is deleted for good, 20.10 refuses every change of the properties of the object that links to it.
 - **Rich text is cleaned before it is saved**, by the same rules as before it is shown. Images inside the text itself (`data:`) are refused, because they would fill the database.
+- **The permId of a personal access token is the token itself.** It must not get into the browser, except once to the user who creates it, and not into a log. A token cannot manage tokens.
 - **Every failure is an `OpenbisError`**, also when openBIS does not answer. A login with a wrong password is no failure for openBIS: it returns `null`.
 
 ## File servers
