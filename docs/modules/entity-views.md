@@ -302,6 +302,7 @@ New objects, collections, projects, spaces, and datasets are made on pages of th
 | `EntityTypePicker` | The types, each a link to its form |
 | `NewEntityForm` | The form for an object, a collection, or a dataset; an `EntityEditProvider` that starts in edit mode |
 | `NewProjectForm`, `NewSpaceForm` | The same for a project and a space, with `NewEntityDescription` instead of properties; both use `NewDescribedEntityForm` |
+| `NewSpaceUse` | Lab notebook or [inventory](settings.md#inventory), for administrators of a server with the ELN |
 | `NewEntityFields` | Place and code, a part of the edit mode like the properties |
 | `NewDatasetFiles` | The files of a dataset, instead of place and code |
 

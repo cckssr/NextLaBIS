@@ -13,6 +13,7 @@ import {
   NAVIGATION_WIDTH_COOKIE,
   parseNavigationWidth,
 } from "@/lib/navigation/navigationState";
+import { getCanManageTypes } from "@/lib/masterdata/getCanManageTypes";
 import { getOpenbisServer } from "@/lib/openbis/getOpenbisServer";
 
 /** The app shell around every page except the login. */
@@ -23,6 +24,10 @@ export default async function AppLayout({
 }) {
   const server = getOpenbisServer();
   const user = server ? await getCurrentUser() : undefined;
+  // Only adds entries to menus: no reason to fail.
+  const isAdministrator =
+    (!server || user !== undefined) &&
+    (await getCanManageTypes().catch(() => false));
   const { title, links } = await getAppConfig();
   const { logo } = await getBrandFiles();
   const notice = await getNotice();
@@ -34,6 +39,7 @@ export default async function AppLayout({
       notice={notice}
       links={links}
       user={user}
+      isAdministrator={isAdministrator}
       version={APP_VERSION}
       navigation={{
         defaultOpen: cookieStore.get(NAVIGATION_OPEN_COOKIE)?.value === "true",

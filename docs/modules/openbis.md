@@ -59,6 +59,7 @@ The adapter calls the V3 API of openBIS and returns the [entity model](data-laye
 | `objectPlace.ts` | Collection, project, or space an object is directly in |
 | `changeAfsFiles.ts` | [Renames, moves, and deletes](#changing-files) files of an object or a collection, and creates folders |
 | `afsFiles.ts`, `datasetFiles.ts` | The [file servers](#file-servers): list the files of an entity, and open one or its preview |
+| `elnSettings.ts` | Reads and changes the settings of the ELN: the [inventory](settings.md#inventory) |
 | `fetchInventorySpaces.ts` | Which spaces the ELN counts as inventory |
 
 ## Rules of the API

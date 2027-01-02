@@ -3,15 +3,23 @@
 import { Button, EmptyState } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import Link from "next/link";
+import { useState } from "react";
 
+import type { SpaceUse } from "@/lib/eln/inventory";
 import { requestCreation } from "@/lib/entities/entityRequests";
 import type { CreateSpace } from "@/lib/spaces/model";
 import { NewDescribedEntityForm } from "./NewDescribedEntityForm.client";
 import { NewEntityKindNav } from "./NewEntityKindNav.client";
+import { NewSpaceUse } from "./NewSpaceUse.client";
 
 export interface NewSpaceFormProps {
   /** Whether the user has the right to create spaces. */
   canCreate: boolean;
+  /**
+   * Offers to put the space into the inventory of the ELN.
+   * @default false
+   */
+  canChangeInventory?: boolean;
   /** Without it, the server creates the space. */
   onCreate?: CreateSpace;
 }
@@ -25,8 +33,10 @@ const createOnServer: CreateSpace = (data) =>
  */
 export function NewSpaceForm({
   canCreate,
+  canChangeInventory = false,
   onCreate = createOnServer,
 }: NewSpaceFormProps) {
+  const [use, setUse] = useState<SpaceUse>("NOTEBOOK");
   if (!canCreate)
     return (
       <EmptyState>
@@ -50,7 +60,16 @@ export function NewSpaceForm({
       kind="SPACE"
       navigation={<NewEntityKindNav current="SPACE" canCreateSpace />}
       hint="A space holds projects and decides who has access to them. You become its administrator. Everyone else needs a role, which you add on its page."
-      onCreate={({ code, description }) => onCreate({ code, description })}
-    />
+      onCreate={({ code, description }) =>
+        onCreate({
+          code,
+          description,
+          ...(use !== "NOTEBOOK" && { inventory: use }),
+        })
+      }
+    >
+      {/* Lab notebook or inventory. */}
+      {canChangeInventory && <NewSpaceUse value={use} onChange={setUse} />}
+    </NewDescribedEntityForm>
   );
 }

@@ -57,6 +57,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `search`      | `getSearchPage`, `searchEntities`, `getFilterChoices` | [Search](search.md) for entities of every kind; the second is called by `/api/search`, the third by `/api/search/choices` |
 | `masterdata`  | `getEntityType`, `saveTypeFields`, … | [Types](settings.md#types) of all kinds, property types, and [vocabularies](settings.md#vocabularies); changing is called by `/api/types`, `/api/property-types`, and `/api/vocabularies` |
 | `access`      | `getServerAccess`, `getSpaceAccess`, … | [Users, groups, and roles](settings.md#users-groups-and-roles); changing is called by `/api/users`, `/api/groups`, and `/api/roles` |
+| `eln`         | `getInventory`, `getCanChangeInventory`, `setSpaceUse` | [Inventory](settings.md#inventory); changing is called by `/api/inventory` |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model

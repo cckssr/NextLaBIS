@@ -3,6 +3,7 @@ import type {
   DatasetCreation,
   UploadedDatasetCreation,
 } from "@/lib/datasets/model";
+import { isInventoryUse } from "@/lib/eln/inventory";
 import { isUploadId } from "@/lib/files/uploadParams";
 import type { ProjectCreation } from "@/lib/projects/model";
 import type { SpaceCreation } from "@/lib/spaces/model";
@@ -26,6 +27,7 @@ const optional = (check: (value: unknown) => boolean) => (value: unknown) =>
 const SPACE_CHECKS: Checks<SpaceCreation> = {
   code: isText,
   description: optional(isText),
+  inventory: optional(isInventoryUse),
 };
 
 const PROJECT_CHECKS: Checks<ProjectCreation> = {

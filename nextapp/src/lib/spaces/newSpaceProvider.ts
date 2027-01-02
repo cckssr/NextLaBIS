@@ -1,6 +1,7 @@
 // Mock data provider for creating spaces
 // This will be replaced with real openBIS API calls in Phase 2
 
+import { setSpaceUseMock } from "@/lib/eln/mockProvider";
 import {
   normalizeEntityCode,
   takenCodeError,
@@ -37,5 +38,6 @@ export function createSpaceMock(creation: SpaceCreation): EntityCreationResult {
     modificationDate: now,
   });
   createdSpaces.push(space);
+  if (creation.inventory) setSpaceUseMock(code, creation.inventory);
   return { ok: true, permId: space.permId, code };
 }

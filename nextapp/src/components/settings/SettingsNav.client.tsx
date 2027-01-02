@@ -7,9 +7,9 @@ import { useId } from "react";
 
 import {
   isSettingsPageOpen,
-  SETTINGS_GROUPS,
   type SettingsGroup,
 } from "@/lib/settings/settingsPages";
+import { useSettingsGroups } from "@/lib/settings/useSettingsGroups";
 
 /** Pages of one group below its name. */
 function NavGroup({ label, pages }: SettingsGroup) {
@@ -42,9 +42,10 @@ function NavGroup({ label, pages }: SettingsGroup) {
 
 /** Links to all pages of the settings, beside each of them. */
 export function SettingsNav() {
+  const groups = useSettingsGroups();
   return (
     <Stack component="nav" aria-label="Settings" gap="md">
-      {SETTINGS_GROUPS.map((group) => (
+      {groups.map((group) => (
         <NavGroup key={group.label} {...group} />
       ))}
     </Stack>
