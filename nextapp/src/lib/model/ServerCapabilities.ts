@@ -13,6 +13,8 @@ export interface ServerCapabilities {
   release?: string;
   /** Data types `JSON` and `ARRAY_*`. */
   arrayAndJsonTypes: boolean;
+  /** Groups of object types. */
+  typeGroups: boolean;
   /** Property types that hold several values. */
   multiValue: boolean;
   /** `pattern` and `unique` on property assignments. */

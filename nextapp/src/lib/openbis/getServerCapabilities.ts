@@ -22,6 +22,7 @@ export async function getServerCapabilities(
   return {
     majorVersion,
     arrayAndJsonTypes: is7,
+    typeGroups: is7,
     multiValue: is7,
     assignmentPatternUnique: is7,
     afs: is7,

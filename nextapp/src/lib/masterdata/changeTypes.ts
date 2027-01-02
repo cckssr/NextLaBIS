@@ -53,7 +53,8 @@ import {
   type TypeChangeResult,
 } from "./typeSettings";
 
-async function run(
+/** Sends a change of the types, or makes it in the mock data. */
+export async function runTypeChange(
   code: string,
   send: (session: OpenbisSession) => Promise<void>,
   mock: () => TypeChangeResult,
@@ -76,7 +77,7 @@ export async function createPropertyType(
   const settings = cleanPropertyType(input);
   const fieldErrors = checkPropertyType(settings);
   if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
-  return run(
+  return runTypeChange(
     settings.code,
     (session) => sendNewPropertyType(session, settings),
     () => createPropertyTypeMock(settings),
@@ -87,14 +88,14 @@ export const changePropertyType = (
   code: string,
   changes: Partial<PropertyTypeSettings>,
 ) =>
-  run(
+  runTypeChange(
     code,
     (session) => sendPropertyTypeChanges(session, code, changes),
     () => changePropertyTypeMock(code, changes),
   );
 
 export const deletePropertyType = (code: string) =>
-  run(
+  runTypeChange(
     code,
     (session) => sendPropertyTypeDeletion(session, code),
     () => deletePropertyTypeMock(code),
@@ -109,7 +110,7 @@ export async function createEntityType(
   const settings = cleanEntityType(input);
   const fieldErrors = checkEntityType(kind, settings);
   if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
-  return run(
+  return runTypeChange(
     settings.code,
     (session) => sendNewEntityType(session, kind, settings, copyOf),
     () => createEntityTypeMock(kind, settings, copyOf),
@@ -121,14 +122,14 @@ export const changeEntityType = (
   code: string,
   changes: Partial<EntityTypeSettings>,
 ) =>
-  run(
+  runTypeChange(
     code,
     (session) => sendEntityTypeChanges(session, kind, code, changes),
     () => changeEntityTypeMock(kind, code, changes),
   );
 
 export const deleteEntityType = (kind: TypeKind, code: string) =>
-  run(
+  runTypeChange(
     code,
     (session) => sendEntityTypeDeletion(session, kind, code),
     () => deleteEntityTypeMock(kind, code),
@@ -143,7 +144,7 @@ async function sendVocabulary(
   const settings = cleanVocabulary(input);
   const fieldErrors = checkVocabulary(settings);
   if (hasErrors(fieldErrors)) return { ok: false, fieldErrors };
-  return run(
+  return runTypeChange(
     settings.code,
     (session) => send(session, settings),
     () => mock(settings),
@@ -167,7 +168,7 @@ export const changeVocabulary = (settings: VocabularySettings) =>
   sendVocabulary(settings, sendVocabularySettings, changeVocabularyMock);
 
 export const deleteVocabulary = (code: string) =>
-  run(
+  runTypeChange(
     code,
     (session) => sendVocabularyDeletion(session, code),
     () => deleteVocabularyMock(code),

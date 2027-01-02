@@ -20,6 +20,13 @@ export const typeListHref = (kind: TypeKind) =>
 export const typeHref = (kind: TypeKind, code: string) =>
   `${typeListHref(kind)}/${encodeURIComponent(code)}`;
 
+/** List of all groups; no type can have this code, as codes are in upper case. */
+export const TYPE_GROUPS_HREF = `${typeListHref("OBJECT")}/groups`;
+
+/** The object types in a group. */
+export const typesOfGroupHref = (code: string) =>
+  `${typeListHref("OBJECT")}?${new URLSearchParams({ group: code })}`;
+
 /** Where an administrator edits the fields of a type. */
 export const editTypeFieldsHref = (kind: TypeKind, code: string) =>
   `${typeHref(kind, code)}/edit`;

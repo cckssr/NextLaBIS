@@ -3,6 +3,11 @@ import { SESSION_ENDED } from "@/lib/entities/entityRequests";
 import { readErrorCode } from "@/lib/logging/errorCode";
 import type { PropertyTypeDefinition } from "@/lib/properties/model";
 import type { TypeKind } from "./model";
+import type {
+  MembershipChange,
+  TypeGroupChange,
+  TypeGroupSettings,
+} from "./typeGroups";
 import type { SaveTypeFields } from "./typeFields";
 import {
   PROPERTY_TYPES_HREF,
@@ -141,3 +146,26 @@ export const requestVocabularyDeletion = (code: string) =>
 /** Asks the server to save the terms of a vocabulary. */
 export const requestTerms: SaveTerms = (code, patch) =>
   send("PATCH", toRoute(vocabularyHref(code), "/api"), patch);
+
+const typeGroupRoute = (code: string) =>
+  `/api/type-groups/${encodeURIComponent(code)}`;
+
+export const requestNewTypeGroup = (settings: TypeGroupSettings) =>
+  send("POST", "/api/type-groups", settings);
+
+export const requestTypeGroupChange = (code: string, change: TypeGroupChange) =>
+  send("PATCH", typeGroupRoute(code), change);
+
+export const requestTypeGroupDeletion = (code: string) =>
+  send("DELETE", typeGroupRoute(code));
+
+/** Puts an object type into groups, or takes it out. */
+export const requestGroupsOfType = (
+  typeCode: string,
+  change: MembershipChange,
+) =>
+  send(
+    "PATCH",
+    `${toRoute(typeHref("OBJECT", typeCode), "/api/types")}/groups`,
+    change,
+  );

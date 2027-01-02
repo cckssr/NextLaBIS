@@ -17,7 +17,7 @@ export async function generateMetadata({
   params,
 }: EditTypeFieldsPageProps): Promise<Metadata> {
   return {
-    title: `Edit fields of ${decodeURIComponent((await params).typeCode)}`,
+    title: `Edit properties of ${decodeURIComponent((await params).typeCode)}`,
   };
 }
 

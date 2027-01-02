@@ -34,7 +34,7 @@ export const Default: Story = {
   play: async ({ args, userEvent }) => {
     await userEvent.type(await screen.findByLabelText(/^Code/), "laser");
     await userEvent.click(
-      screen.getByRole("button", { name: "Create and add fields" }),
+      screen.getByRole("button", { name: "Create and add properties" }),
     );
     await expect(args.onCreated).toHaveBeenCalledWith("LASER");
   },

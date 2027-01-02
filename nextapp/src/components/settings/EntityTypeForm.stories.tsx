@@ -37,7 +37,7 @@ export const NewObjectType: Story = {
       canvas.getByLabelText(/^Generated codes start with/),
     ).toHaveValue("LAS");
     await userEvent.click(
-      canvas.getByRole("button", { name: "Create and add fields" }),
+      canvas.getByRole("button", { name: "Create and add properties" }),
     );
     await expect(args.onSubmit).toHaveBeenCalledWith(
       { ...EMPTY_ENTITY_TYPE, code: "LASER", generatedCodePrefix: "LAS" },
@@ -82,7 +82,7 @@ export const NewDatasetType: Story = {
 export const Incomplete: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Create and add fields" }),
+      canvas.getByRole("button", { name: "Create and add properties" }),
     );
     await expect(canvas.getAllByText("Required")).toHaveLength(2);
     await expect(args.onSubmit).not.toHaveBeenCalled();

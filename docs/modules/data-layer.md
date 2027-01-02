@@ -55,7 +55,7 @@ A domain is a folder such as `nextapp/src/lib/spaces/`:
 | `comments`    | `getComments`, `addComment` | [Comments](entity-views.md#comments) of collections, objects, and datasets; adding is called by `/api/entities` |
 | `history`     | `getEntityHistory`, `getEntityState`, `getPastValues` | [History](entity-views.md#history) of all entities but spaces, their [state at an earlier time](entity-views.md#state-at-an-earlier-time), and old values for the form |
 | `search`      | `getSearchPage`, `searchEntities`, `getFilterChoices` | [Search](search.md) for entities of every kind; the second is called by `/api/search`, the third by `/api/search/choices` |
-| `masterdata`  | `getEntityType`, `saveTypeFields`, … | [Types](settings.md#types) of all kinds, property types, and [vocabularies](settings.md#vocabularies); changing is called by `/api/types`, `/api/property-types`, and `/api/vocabularies` |
+| `masterdata`  | `getEntityType`, `saveTypeFields`, … | [Types](settings.md#types) of all kinds, property types, [groups](settings.md#type-groups), and [vocabularies](settings.md#vocabularies); changing is called by `/api/types`, `/api/type-groups`, `/api/property-types`, and `/api/vocabularies` |
 | `dashboard`   | `getDashboardOverview`  | Dashboard                            |
 
 ## Entity model

@@ -203,7 +203,11 @@ export function EntityTypeForm({
         />
         <SettingsFormFooter
           action={
-            !isNew ? "Save" : template ? "Create copy" : "Create and add fields"
+            !isNew
+              ? "Save"
+              : template
+                ? "Create copy"
+                : "Create and add properties"
           }
           sending={sending}
           disabled={!isNew && Object.keys(getChanges(values)).length === 0}
