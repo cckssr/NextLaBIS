@@ -99,3 +99,22 @@ export const WithoutRight: Story = {
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
 };
+
+/** Administrators of a server with the ELN choose where the space belongs. */
+export const Inventory: Story = {
+  args: { canChangeInventory: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByLabelText("Lab notebook")).toBeChecked();
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: /^Code/ }),
+      "chemicals",
+    );
+    await userEvent.click(canvas.getByLabelText("Inventory, read-only"));
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await expect(args.onCreate).toHaveBeenCalledWith({
+      code: "CHEMICALS",
+      description: undefined,
+      inventory: "INVENTORY_READ_ONLY",
+    });
+  },
+};

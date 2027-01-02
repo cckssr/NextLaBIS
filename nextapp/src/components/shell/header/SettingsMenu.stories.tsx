@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor } from "storybook/test";
 
+import { IsAdministratorContext } from "@/lib/settings/useSettingsGroups";
 import { SettingsMenu } from "./SettingsMenu.client";
 
 const meta = {
@@ -28,6 +29,26 @@ export const Default: Story = {
     await expect(
       screen.getByRole("menuitem", { name: "Property types" }),
     ).toHaveAttribute("aria-current", "true");
+    await expect(
+      screen.queryByRole("menuitem", { name: "Inventory" }),
+    ).toBeNull();
+  },
+};
+
+/** Pages that others have no use for. */
+export const Administrator: Story = {
+  decorators: [
+    (Story) => (
+      <IsAdministratorContext value>
+        <Story />
+      </IsAdministratorContext>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+    await expect(
+      await screen.findByRole("menuitem", { name: "Inventory" }),
+    ).toHaveAttribute("href", "/settings/inventory");
   },
 };
 

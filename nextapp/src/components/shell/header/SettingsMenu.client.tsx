@@ -8,12 +8,13 @@ import { Fragment } from "react";
 
 import {
   isSettingsPageOpen,
-  SETTINGS_GROUPS,
   SETTINGS_HREF,
 } from "@/lib/settings/settingsPages";
+import { useSettingsGroups } from "@/lib/settings/useSettingsGroups";
 
 /** The overview, and every page by group. */
 function SettingsEntries() {
+  const groups = useSettingsGroups();
   const pathname = usePathname();
   return (
     <Menu.Dropdown>
@@ -25,7 +26,7 @@ function SettingsEntries() {
         All settings
       </Menu.Item>
       {/* The pages, by group. */}
-      {SETTINGS_GROUPS.map(({ label, pages }) => (
+      {groups.map(({ label, pages }) => (
         <Fragment key={label}>
           <Menu.Divider />
           <Menu.Label>{label}</Menu.Label>

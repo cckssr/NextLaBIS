@@ -8,9 +8,10 @@ covers:
   - nextapp/src/lib/settings
   - nextapp/src/lib/masterdata
   - nextapp/src/lib/access
+  - nextapp/src/lib/eln
 ---
 
-Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/access/`, `nextapp/src/lib/openbis/access.ts`
+Code: `nextapp/src/components/settings/`, `nextapp/src/lib/settings/`, `nextapp/src/lib/masterdata/`, `nextapp/src/lib/openbis/fetchTypeDefinitions.ts`, `nextapp/src/lib/openbis/sendTypeFields.ts`, `nextapp/src/lib/openbis/sendTypeSettings.ts`, `nextapp/src/lib/openbis/vocabularies.ts`, `nextapp/src/lib/access/`, `nextapp/src/lib/openbis/access.ts`, `nextapp/src/lib/eln/`, `nextapp/src/lib/openbis/elnSettings.ts`
 
 Administration has no area of its own ([decision 29](../decisions/0029-put-administration-into-the-settings.md)). Props and states of the components are in [Storybook](https://cckssr.github.io/NextLaBIS/storybook/) under _Settings_.
 
@@ -32,6 +33,9 @@ Administration has no area of its own ([decision 29](../decisions/0029-put-admin
 | `/settings/users`, `/settings/users/<user ID>`                  | `UserList`, `UserPage` | All users, and the groups and roles of one                                               |
 | `/settings/groups`, `/settings/groups/<code>`                   | `GroupList`, `GroupPage` | All groups, and the members and roles of one                                           |
 | `/settings/roles`                                               | `RoleList`         | Every role on the server                                                                     |
+| `/settings/inventory`                                           | `InventorySpaces`  | Which spaces are in the inventory; only for administrators                                   |
+
+Pages with `isForAdministrators` are missing in all menus for other users (`useSettingsGroups`).
 
 A new page needs an entry in `SETTINGS_GROUPS` and a route below `nextapp/src/app/(app)/(misc)/settings/`, whose layout adds the navigation.
 
@@ -111,3 +115,15 @@ Only an administrator of the server may do it (`getCanManageTypes`); openBIS che
 - **Only a user who has created nothing can be deleted.** openBIS gives no reason, so `toAccessFailure` explains it and suggests deactivating.
 - **Administrators cannot lock themselves out.** openBIS refuses to deactivate or delete the own account, and to remove the own role as administrator of the server. The account `system` belongs to openBIS and has no actions.
 - **openBIS decides who sees what.** 20.10 shows groups and roles only to administrators, and 7 shows others only some users. The pages say so instead of showing empty lists (`HiddenAccessNotice`). A user ID can be typed in even if it is not in the list.
+
+## Inventory
+
+The openBIS ELN shows the spaces of the inventory apart from those of the lab notebook, and so does the [navigation tree](shell.md#navigation-tree). `lib/eln/inventory.ts` holds the rules, `elnSettings.ts` reads and writes the settings of the ELN, and `PATCH /api/inventory/<space>` changes the use of one space. [A new space](entity-views.md#creating-entities) can go into the inventory at once.
+
+- **The settings are one JSON text** in the property `ELN_SETTINGS` of an object, `/ELN_SETTINGS/GENERAL_ELN_SETTINGS`, with two lists of codes: `inventorySpaces` and `inventorySpacesReadOnly`. NextLaBIS loads it just before it saves, and changes nothing but these lists. If it cannot read the JSON, it saves nothing.
+- **A list that nobody saved stands for defaults,** which apply by the end of a code, such as `_METHODS`. They are gone once the list exists, so the first change writes all spaces into it that were in the inventory by default.
+- **A group of the ELN has settings of its own,** e.g. in `LAB_ELN_SETTINGS` for all spaces whose code starts with `LAB_`. They are used if they have lists already, otherwise those of the server.
+- **The spaces of the ELN stay where they are,** such as `METHODS` and `STORAGE`; the ELN does not let go of them either.
+- **Moving a space gives nobody a role.** The lists count for roles only when the ELN registers a user, or when a new space is created: then the users of the other spaces on the same list get a role in it, *User* or, if it is read-only, *Observer*. For a space of a group, the group gets it, and `<GROUP>_ADMIN` becomes its administrator.
+- **Creating the space, its roles, and its entry is one transaction.** The service of the ELN (`createSpace`) does the same in three steps, which is why NextLaBIS does not use it.
+- **Deleting a space removes its entry,** or a new space with the same code would be in the inventory at once. If the user may not change the settings, the entry stays.

@@ -1,4 +1,5 @@
 import { GROUPS_HREF, ROLES_HREF, USERS_HREF } from "@/lib/access/access";
+import { INVENTORY_HREF } from "@/lib/eln/inventory";
 import {
   PROPERTY_TYPES_HREF,
   typeListHref,
@@ -9,6 +10,8 @@ export interface SettingsPageLink {
   href: string;
   label: string;
   description: string;
+  /** Others do not see the page in any menu. */
+  isForAdministrators?: boolean;
 }
 
 export interface SettingsGroup {
@@ -69,6 +72,18 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         label: "Roles",
         description:
           "Who may do what on the server, in a space, or in a project",
+      },
+    ],
+  },
+  {
+    label: "Server",
+    pages: [
+      {
+        href: INVENTORY_HREF,
+        label: "Inventory",
+        description:
+          "Which spaces are in the inventory, and which in the lab notebook",
+        isForAdministrators: true,
       },
     ],
   },

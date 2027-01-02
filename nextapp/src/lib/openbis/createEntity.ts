@@ -29,6 +29,7 @@ import {
   fetchNextNumberOfType,
   type CodeScope,
 } from "./nextCode";
+import { sendInventorySpace } from "./elnSettings";
 import { OpenbisError } from "./OpenbisError";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 import { toSaveFailure } from "./saveFailure";
@@ -251,6 +252,7 @@ async function createDescribed(
   kind: "SPACE" | "PROJECT",
   creation: SpaceCreation,
   fields: Record<string, unknown>,
+  send = sendCreation,
 ): Promise<EntityCreationResult> {
   const code = normalizeEntityCode(creation.code);
   const codeError = code ? validateEntityCode(code) : "Required";
@@ -265,7 +267,7 @@ async function createDescribed(
       formError: Object.values(cleaned.propertyErrors).join("\n"),
     };
   try {
-    return await sendCreation(session, kind, code, {
+    return await send(session, kind, code, {
       ...fields,
       description: cleaned.values[DESCRIPTION_PROPERTY.code],
     });
@@ -277,8 +279,22 @@ async function createDescribed(
 }
 
 /** Creates a space. The user is its administrator afterwards. */
-export const createSpace = (session: OpenbisSession, creation: SpaceCreation) =>
-  createDescribed(session, "SPACE", creation, {});
+export const createSpace = (
+  session: OpenbisSession,
+  { inventory, ...creation }: SpaceCreation,
+) =>
+  createDescribed(
+    session,
+    "SPACE",
+    creation,
+    {},
+    inventory &&
+      (async (_session, _kind, code, fields) => {
+        await sendInventorySpace(session, { code, ...fields }, inventory);
+        // For spaces, the code is the permId.
+        return { ok: true, permId: code as OpenbisPermId, code };
+      }),
+  );
 
 /** Creates a project. */
 export async function createProject(

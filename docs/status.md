@@ -49,7 +49,6 @@ A gap is removed from this list in the PR that closes it.
 | Searches cannot look into the properties of linked objects. They cannot find objects *without* a certain parent or child, because openBIS cannot search for it. A text in quotes does not find the labels of vocabulary terms | [#68](https://github.com/cckssr/NextLaBIS/issues/68) |
 | The page for the user is a placeholder, and the settings have no page for personal preferences | [#631](https://github.com/cckssr/NextLaBIS/issues/631) |
 | The script of a property and semantic annotations can be set only in openBIS | [#66](https://github.com/cckssr/NextLaBIS/issues/66) |
-| A new space cannot be made part of the inventory. The ELN can: it adds the space to its settings and gives the users of the other inventory spaces a role in it | [#790](https://github.com/cckssr/NextLaBIS/issues/790) |
 | With home spaces, almost every user can create spaces, because openBIS allows it to the administrator of any space. Only [openBIS can restrict it](modules/openbis.md#rules-of-the-api); the form is then still offered, but refused | no issue yet |
 | Without openBIS, the user in the header is a fixed text | [#61](https://github.com/cckssr/NextLaBIS/issues/61) |
 | The tree shows what other users changed only after a reload, and an open tab keeps the old name of its entity | no issue yet |

@@ -1,4 +1,5 @@
 import type { OpenbisEntityKind } from "@/lib/model/OpenBISModel";
+import { sendSpaceRemoval } from "./elnSettings";
 import { ENTITY_REQUESTS, toPermId } from "./entityRequests";
 import { callOpenbis, dto, type OpenbisSession } from "./rpc";
 
@@ -22,6 +23,10 @@ export async function sendDeletion(
     request.delete,
     [[toPermId(kind, permId)], dto(request.deletionOptions, { reason })],
   );
+  // For spaces, the code is the permId. The space is gone already, so whoever
+  // may not change the settings of the ELN is not told.
+  if (kind === "SPACE")
+    await sendSpaceRemoval(session, permId).catch(() => undefined);
   return deletion && String(deletion.techId);
 }
 

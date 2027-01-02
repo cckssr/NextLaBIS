@@ -1,6 +1,7 @@
 // Mock data provider for the side navigation
 // This will be replaced with real openBIS API calls in Phase 2
 
+import { getSpaceUseMock } from "@/lib/eln/mockProvider";
 import {
   getMockCollections,
   getMockDatasets,
@@ -10,7 +11,6 @@ import {
 } from "@/lib/mocks/mockEntities";
 import { getMockRevision } from "@/lib/mocks/createdEntities";
 import { withMockName } from "@/lib/mocks/mockEntityProperties";
-import { labStockContent } from "@/lib/mocks/mockLabStock";
 import type {
   OpenbisCollection,
   OpenbisDataset,
@@ -34,9 +34,6 @@ type NavigationEntity =
   | OpenbisCollection
   | OpenbisObject
   | OpenbisDataset;
-
-/** Stands for the setting "Inventory Spaces" of the ELN. */
-const isInventory = (code: string) => code === labStockContent.space.code;
 
 const loadEntities = (): NavigationEntity[] => [
   ...getMockSpaces(),
@@ -95,7 +92,8 @@ function toNode(entity: NavigationEntity, isParent: boolean): NavigationNode {
     hasChildren: isParent,
   };
   if (kind === "SPACE") {
-    node.section = isInventory(code) ? "INVENTORY" : "LAB_NOTEBOOK";
+    node.section =
+      getSpaceUseMock(code) === "NOTEBOOK" ? "LAB_NOTEBOOK" : "INVENTORY";
   }
   return node;
 }

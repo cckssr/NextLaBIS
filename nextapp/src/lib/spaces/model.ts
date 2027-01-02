@@ -1,3 +1,4 @@
+import type { InventoryUse } from "@/lib/eln/inventory";
 import type { ListPage } from "@/lib/entities/entityList";
 import type { WithName } from "@/lib/entities/model";
 import type { EntityCreationResult } from "@/lib/entities/newEntity";
@@ -29,6 +30,8 @@ export interface SpaceCreation {
   /** openBIS does not generate codes for spaces. */
   code: string;
   description?: string;
+  /** Puts it into the inventory of the ELN; without it, it is for the lab notebook. */
+  inventory?: InventoryUse;
 }
 
 /** Creates one space. */

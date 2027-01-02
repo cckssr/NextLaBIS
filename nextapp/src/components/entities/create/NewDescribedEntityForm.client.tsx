@@ -29,6 +29,8 @@ export interface NewDescribedEntityFormProps {
   places?: readonly EntityPlace[];
   /** Chosen at the start. */
   place?: EntityPlace | null;
+  /** More fields of this kind. */
+  children?: ReactNode;
   onCreate: (
     creation: NewEntityIdentity & { description?: string },
   ) => Promise<EntityCreationResult>;
@@ -46,6 +48,7 @@ export function NewDescribedEntityForm({
   hint,
   places,
   place = null,
+  children,
   onCreate,
 }: NewDescribedEntityFormProps) {
   const router = useRouter();
@@ -102,6 +105,7 @@ export function NewDescribedEntityForm({
           value={identity}
           onChange={setIdentity}
         />
+        {children}
         <NewEntityDescription value={description} onChange={setDescription} />
       </Stack>
     </EntityEditProvider>

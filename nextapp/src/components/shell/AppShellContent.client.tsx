@@ -33,6 +33,7 @@ import {
 } from "@/lib/navigation/navigationRequests";
 import type { SearchEntities } from "@/lib/search/model";
 import { requestSearch } from "@/lib/search/searchRequests";
+import { IsAdministratorContext } from "@/lib/settings/useSettingsGroups";
 import { parseEntityHref } from "@/lib/utils/entityHref";
 import { formatCount } from "@/lib/utils/pluralize";
 import classes from "./AppShellContent.module.css";
@@ -83,6 +84,7 @@ function getViewType(pathname: string): string {
  * @property navigation - How the side navigation loads and starts
  * @property onSearch - Finds entities for the quick search
  * @property user - Who is signed in
+ * @property isAdministrator - Whether the user administers the server
  * @property version - Version of NextLaBIS
  * @property {React.ReactNode} children - The main content of the application
  */
@@ -109,6 +111,8 @@ export interface AppShellContentProps {
   onSearch?: SearchEntities;
   /** Who is signed in, see `TopNav`. */
   user?: PersonRef;
+  /** Adds the settings that only administrators of the server need. */
+  isAdministrator?: boolean;
   /** Version of NextLaBIS, see `TopNav`. */
   version?: string;
   children: React.ReactNode;
@@ -138,6 +142,7 @@ export default function AppShellContent({
   navigation,
   onSearch = requestSearch,
   user,
+  isAdministrator = false,
   version,
   children,
 }: AppShellContentProps) {
@@ -271,126 +276,128 @@ export default function AppShellContent({
   }
 
   return (
-    <AppShell
-      padding="md"
-      header={{
-        height: {
-          base: HEADER_HEIGHT,
-          sm: HEADER_HEIGHT + (hasTabs ? TABS_HEIGHT : 0),
-        },
-      }}
-      resize={resize}
-      navbar={{
-        width: NAVIGATION_WIDTH.default,
-        breakpoint: "sm",
-        collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
-      }}
-    >
-      {/* First stop of the Tab key: past the navigation and the open tabs. */}
-      <a href={`#${mainId}`} className={classes.skipLink}>
-        Skip to content
-      </a>
-
-      {/* Header: menu button, main navigation, user. */}
-      <TopNav
-        title={title}
-        logo={logo}
-        currentView={{ type: getViewType(pathname) }}
-        navigationId={navigationId}
-        isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
-        toggleNavigation={{
-          mobile: () => setMobileOpen(!mobileOpen),
-          desktop: toggleDesktop,
+    <IsAdministratorContext value={isAdministrator}>
+      <AppShell
+        padding="md"
+        header={{
+          height: {
+            base: HEADER_HEIGHT,
+            sm: HEADER_HEIGHT + (hasTabs ? TABS_HEIGHT : 0),
+          },
         }}
-        onOpenSearch={() => setSearchOpen(true)}
-        user={user}
-        version={version}
-        compactChildren={
-          entityTabs.tabs.length > 0 && (
-            <EntityTabsMenu
-              withCount
+        resize={resize}
+        navbar={{
+          width: NAVIGATION_WIDTH.default,
+          breakpoint: "sm",
+          collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
+        }}
+      >
+        {/* First stop of the Tab key: past the navigation and the open tabs. */}
+        <a href={`#${mainId}`} className={classes.skipLink}>
+          Skip to content
+        </a>
+
+        {/* Header: menu button, main navigation, user. */}
+        <TopNav
+          title={title}
+          logo={logo}
+          currentView={{ type: getViewType(pathname) }}
+          navigationId={navigationId}
+          isNavigationOpen={{ mobile: mobileOpen, desktop: desktopOpen }}
+          toggleNavigation={{
+            mobile: () => setMobileOpen(!mobileOpen),
+            desktop: toggleDesktop,
+          }}
+          onOpenSearch={() => setSearchOpen(true)}
+          user={user}
+          version={version}
+          compactChildren={
+            entityTabs.tabs.length > 0 && (
+              <EntityTabsMenu
+                withCount
+                tabs={entityTabs.tabs}
+                nodes={entityTabs.nodes}
+                activeHref={entityTabs.activeHref}
+                onSelect={entityTabs.announce}
+                onPin={entityTabs.pin}
+                onClose={handleCloseTab}
+                onCloseAll={handleCloseAll}
+              />
+            )
+          }
+        >
+          {/* The entity pages that are open. */}
+          {entityTabs.tabs.length > 0 && (
+            <EntityTabs
               tabs={entityTabs.tabs}
               nodes={entityTabs.nodes}
               activeHref={entityTabs.activeHref}
               onSelect={entityTabs.announce}
               onPin={entityTabs.pin}
+              onMove={entityTabs.move}
               onClose={handleCloseTab}
               onCloseAll={handleCloseAll}
             />
-          )
-        }
-      >
-        {/* The entity pages that are open. */}
-        {entityTabs.tabs.length > 0 && (
-          <EntityTabs
-            tabs={entityTabs.tabs}
-            nodes={entityTabs.nodes}
-            activeHref={entityTabs.activeHref}
-            onSelect={entityTabs.announce}
-            onPin={entityTabs.pin}
-            onMove={entityTabs.move}
-            onClose={handleCloseTab}
-            onCloseAll={handleCloseAll}
-          />
-        )}
-      </TopNav>
-
-      {/* Opened by the button in the header. */}
-      <QuickSearch
-        opened={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSearch={onSearch}
-        userId={user?.userId}
-        page={parseEntityHref(pathname)}
-      />
-
-      {/* Side navigation, opened by the menu button. */}
-      <AppShell.Navbar
-        p="xs"
-        bg="var(--app-navigation-background)"
-        id={navigationId}
-        aria-label="Side navigation"
-        className={classes.navbar}
-        mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
-      >
-        {wasOpened && isBrowser && (
-          <SideNav
-            loadChildren={loadChildren}
-            loadPath={loadPath}
-            loadEntities={loadEntities}
-            recentPages={recentPages}
-            isVisible={isOpen}
-            onOpenPage={() => setMobileOpen(false)}
-          />
-        )}
-      </AppShell.Navbar>
-
-      {/* The page. */}
-      <AppShell.Main
-        id={mainId}
-        tabIndex={-1}
-        className={classes.main}
-        // Nobody can see where the focus is behind the navigation.
-        inert={mobileOpen && isPhone}
-      >
-        <div className={classes.page}>
-          {/* What the operator wants to tell all users. */}
-          {notice && (
-            <Box mb="md">
-              <OperatorNotice message={notice} />
-            </Box>
           )}
-          <EntityTabsContext value={entityTabs.context}>
-            {children}
-          </EntityTabsContext>
-          {/* Imprint, privacy, and help. */}
-          {links.length > 0 && (
-            <Box component="footer" mt="xl">
-              <OperatorLinks links={links} />
-            </Box>
+        </TopNav>
+
+        {/* Opened by the button in the header. */}
+        <QuickSearch
+          opened={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onSearch={onSearch}
+          userId={user?.userId}
+          page={parseEntityHref(pathname)}
+        />
+
+        {/* Side navigation, opened by the menu button. */}
+        <AppShell.Navbar
+          p="xs"
+          bg="var(--app-navigation-background)"
+          id={navigationId}
+          aria-label="Side navigation"
+          className={classes.navbar}
+          mod={{ "mobile-open": mobileOpen, "desktop-open": desktopOpen }}
+        >
+          {wasOpened && isBrowser && (
+            <SideNav
+              loadChildren={loadChildren}
+              loadPath={loadPath}
+              loadEntities={loadEntities}
+              recentPages={recentPages}
+              isVisible={isOpen}
+              onOpenPage={() => setMobileOpen(false)}
+            />
           )}
-        </div>
-      </AppShell.Main>
-    </AppShell>
+        </AppShell.Navbar>
+
+        {/* The page. */}
+        <AppShell.Main
+          id={mainId}
+          tabIndex={-1}
+          className={classes.main}
+          // Nobody can see where the focus is behind the navigation.
+          inert={mobileOpen && isPhone}
+        >
+          <div className={classes.page}>
+            {/* What the operator wants to tell all users. */}
+            {notice && (
+              <Box mb="md">
+                <OperatorNotice message={notice} />
+              </Box>
+            )}
+            <EntityTabsContext value={entityTabs.context}>
+              {children}
+            </EntityTabsContext>
+            {/* Imprint, privacy, and help. */}
+            {links.length > 0 && (
+              <Box component="footer" mt="xl">
+                <OperatorLinks links={links} />
+              </Box>
+            )}
+          </div>
+        </AppShell.Main>
+      </AppShell>
+    </IsAdministratorContext>
   );
 }
